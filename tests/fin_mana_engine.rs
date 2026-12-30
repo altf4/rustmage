@@ -43,7 +43,7 @@ const GENERIC_DRAW: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    program: &[Instruction::draw(1)],
     sorcery: false,
     once_per_turn: false,
 };
@@ -69,6 +69,94 @@ fn ship_mana(card: CardId) -> Action {
         payment: [0; 6],
         counter_payment: Counters::default(),
         production: COLORLESS,
+    }
+}
+
+#[test]
+fn freya_crescent_can_pay_to_equip_but_not_to_attach_for_two_red() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let freya = put(&mut game, p, "Freya Crescent", Zone::Battlefield);
+    let collar = put(&mut game, p, "Sparring Collar", Zone::Battlefield);
+    let attach = Action::AnnounceActivate {
+        card: collar,
+        ability: 1,
+        counter_payment: Counters::default(),
+    };
+    let red = [0, 0, 0, 1, 0, 0];
+    game.state.players[p.index()].mana = red;
+    reject(&mut game, attach.clone());
+    act(
+        &mut game,
+        Action::ActivateMana {
+            card: freya,
+            ability: 0,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+            production: red,
+        },
+    );
+    reject(&mut game, attach.clone());
+    assert!(game.legal_actions().contains(&activate(collar)));
+
+    // Two unrestricted red mana can pay the distinct attachment cost.
+    game.state.players[p.index()].mana[3] += 1;
+    act(&mut game, attach);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(freya),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(collar).attached_to,
+        Some(game.object_ref(freya))
+    );
+    assert_eq!(game.state.players[p.index()].mana, red);
+}
+
+#[test]
+fn artifact_and_artifact_source_restrictions_distinguish_cycling_from_equip() {
+    let player = Player::P0;
+    for (name, amount, from_hand) in [
+        ("Cargo Ship", 1, true),
+        ("Dalakos, Crafter of Wonders", 2, false),
+        ("Renowned Weaponsmith", 2, false),
+    ] {
+        let mut game = scenario(player);
+        let source = put(&mut game, player, name, Zone::Battlefield);
+        let boots = put(&mut game, player, "Swiftfoot Boots", Zone::Battlefield);
+        put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let boulder = put(&mut game, player, "Runaway Boulder", Zone::Hand);
+        game.state.players[player.index()].mana = [0, 0, 0, 0, 0, 2 - amount];
+        let cycle = activate(boulder);
+        assert_eq!(game.legal_actions().contains(&cycle), from_hand, "{name}");
+        act(
+            &mut game,
+            Action::ActivateMana {
+                card: source,
+                ability: 0,
+                production: [0, 0, 0, 0, 0, amount],
+                payment: [0; 6],
+                counter_payment: Counters::default(),
+            },
+        );
+        assert!(game.legal_actions().contains(&activate(boots)));
+        if from_hand {
+            act(&mut game, cycle);
+            pay(&mut game);
+            settle(&mut game);
+            assert_eq!(game.object_view(boulder).zone, Zone::Graveyard);
+            assert_eq!(game.hand_count(player), 1);
+        } else {
+            reject(&mut game, cycle);
+            assert_eq!(
+                game.observe(player).mana_lots[0].restriction,
+                ManaRestrictionView::ArtifactSpellOrBattlefieldArtifactActivation
+            );
+        }
     }
 }
 
@@ -127,17 +215,14 @@ fn cargo_mana_pays_only_for_artifact_spells_and_abilities_of_artifacts() {
 const REALM_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::OtherControlledPermanentTapMana(
+    fragments: &[StaticAbilityFragment::tap_mana(
+        ManaRecipients::OtherControlled,
         ManaProduction::any_color(1),
     )],
 }];
 const REALM: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: REALM_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: REALM_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -271,16 +356,7 @@ fn town_discount_uses_other_controlled_towns_in_projection_and_payment() {
 
 const ARTIFACT_FUEL: AdditionalCost = AdditionalCost {
     kind: EffectChoiceKind::Sacrifice,
-    filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 16,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
+    filter: SacrificeFilter::ARTIFACT,
 };
 const ARTIFACT_FUEL_MANA: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

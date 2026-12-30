@@ -8,27 +8,9 @@ use rustmage_core::engine::*;
 
 const SAC: AdditionalCost = AdditionalCost {
     kind: EffectChoiceKind::SacrificeManaValue { value: None },
-    filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 1,
-        nonland: false,
-        other: true,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
+    filter: SacrificeFilter::OTHER_CREATURE,
 };
-const GY_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GY_CREATURE: TargetRule = TargetRule::in_your_graveyard(1);
 const SIDISI: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     activated: &[ActivatedAbility {
@@ -48,7 +30,7 @@ const SIDISI: CardRules = CardRules {
         })),
         program: &[
             Instruction::ActivationNonmanaX,
-            Instruction::ReturnToBattlefield,
+            Instruction::return_targets(ReturnSpec::OWNER),
         ],
         sorcery: true,
         once_per_turn: false,
@@ -58,11 +40,14 @@ const SIDISI: CardRules = CardRules {
 const NAHIRI_SACRIFICE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: usize::MAX,
         }),
-        &[Instruction::DamageDividedScaled(AmountValue::ChosenX)],
+        &[Instruction::DamageDivided {
+            total: AmountValue::ChosenX,
+            remember_creatures: false,
+        }],
     ),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
@@ -77,16 +62,7 @@ const NAHIRI_SACRIFICE: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
-const GRAVE_COUNT: CountFilter = CountFilter {
-    zone: CountZone::Graveyard,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-};
+const GRAVE_COUNT: CountFilter = CountFilter::in_your_graveyard(0);
 const TERSA: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::HASTE,
@@ -112,10 +88,7 @@ const RANDOM: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const LIFE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     ..CardRules::EMPTY
 };
 fn activate(card: CardId) -> Action {
@@ -580,10 +553,6 @@ fn nonmana_x_preserves_sorcery_sickness_tap_control_and_sacrifice_prohibition() 
     const BLOCK: CardRules = CardRules {
         effect: Effect::Permanent,
         static_groups: GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _s = fixture_rules::activate(&[
@@ -858,7 +827,7 @@ fn random_graveyard_normal_spell_cost_allows_nonzero_printed_x_and_rejects_unfun
     const X: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::GainLifeScaled(
+            &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::ChosenX,
             )],
@@ -1020,10 +989,6 @@ fn taxed_nonmana_x_requires_the_returned_sacrifice_material_up_front() {
     const TAX: CardRules = CardRules {
         effect: Effect::Creature(2, 1),
         static_groups: TAX_GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: TAX_GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const PRODUCER: CardRules = CardRules {
@@ -1126,8 +1091,8 @@ fn taxed_nonmana_x_requires_the_returned_sacrifice_material_up_front() {
 fn nonmana_x_copy_retargets_using_the_captured_value_without_paying_a_second_sacrifice() {
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
-            &[Instruction::CopyTargetAbility { group: 0 }],
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
+            &[Instruction::COPY_TARGET_ABILITY],
         ),
         ..CardRules::EMPTY
     };

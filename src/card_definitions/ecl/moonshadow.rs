@@ -1,9 +1,4 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
-const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
-    line: 0,
-    first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 7),
     enters: Counters {
@@ -14,25 +9,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         lore: 0,
     },
     keywords: Keywords::MENACE,
-    static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
-            guard: StepGuard::Expression {
-                value: StatValue::SourceCounters(CounterKind::MinusOne),
-                minimum: Some(1),
-                maximum: None,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
+            guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::MinusOne), 1),
             event: &TriggerCondition::PermanentCardsEnterYourGraveyard,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::RemoveSourceCounterIfAny {
+        &[Instruction::RemoveSourceCounterIfAny {
             kind: CounterKind::MinusOne,
             skip: 0,
         }],
-    }],
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
+    )],
     ..CardRules::EMPTY
 };

@@ -1,42 +1,31 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(8687),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card::from_catalogue_id(8687),
+        1,
+    )])],
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::creature_you_control()),
-        program: &[
-            Instruction::ActivationXWithMinimum {
-                symbols: 1,
-                minimum: 0,
-            },
-            Instruction::SetResolvedBaseStats {
-                subject: Subject::Targets,
-                power: Some(ResolvedStatValue::ChosenX),
-                toughness: Some(ResolvedStatValue::ChosenX),
-            },
-            Instruction::ChangeCreatureTypesUntilEndTurn {
-                subject: Subject::Targets,
-                types: &["Giant"],
-                additional: true,
-            },
-        ],
         sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::mana(ManaCost::ZERO),
+            one(TargetRule::YOUR_CREATURE),
+            &[
+                Instruction::ActivationXWithMinimum {
+                    symbols: 1,
+                    minimum: 0,
+                },
+                Instruction::SetResolvedBaseStats {
+                    subject: Subject::Targets,
+                    power: Some(ResolvedStatValue::ChosenX),
+                    toughness: Some(ResolvedStatValue::ChosenX),
+                },
+                Instruction::ChangeCreatureTypesUntilEndTurn {
+                    subject: Subject::Targets,
+                    types: &["Giant"],
+                    additional: true,
+                },
+            ],
+        )
     }],
 
     ..CardRules::EMPTY

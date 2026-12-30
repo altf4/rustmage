@@ -1,43 +1,34 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Colors {
                     filter: &CastFilter::Any,
-                    mask: 4,
+                    mask: colors::BLACK,
                 },
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 1,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+            &[Instruction::grow(Subject::Source, 1, 1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Colors {
                     filter: &CastFilter::Any,
-                    mask: 8,
+                    mask: colors::RED,
                 },
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantKeywords {
+            &[Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::FIRST_STRIKE,
             }],
-        },
+        ),
     ],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            generic: 1,
-            colored: [0, 0, 0, 1, 0, 0],
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(1, &[ChoiceColor::Red])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

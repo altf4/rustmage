@@ -7,16 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const GRANT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 4 | 8,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(4 | 8))),
         &[
             Instruction::GrantGraveyardCast(GraveyardCastKind::Flashback),
             Instruction::GrantGraveyardCast(GraveyardCastKind::FlashbackZero),

@@ -1,16 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InZone {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::CardDrawn {
                 relation: CastRelation::You,
                 ordinal: Some(3),
             },
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToBattlefield { tapped: true }],
-    }],
+        &[Instruction::ReturnSource(ReturnSpec::OWNER.tapped())],
+    )],
     ..CardRules::EMPTY
 };

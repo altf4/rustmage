@@ -10,19 +10,12 @@ const MARKED_NONTOKEN_DEATHS: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
-            relation: CastRelation::You,
-            destinations: &[Zone::Graveyard],
             nontoken: true,
             counters: DepartureCounters::Kind(CounterKind::PlusOne),
-            ..DepartureRule::ANY
+            ..DepartureRule::YOUR_CREATURE_DIES
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5241),
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card::from_catalogue_id(5241), 1)],
     }],
     ..CardRules::EMPTY
 };
@@ -40,12 +33,8 @@ const DEATH_OR_EXILE: CardRules = CardRules {
             }),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+                Instruction::gain_life(1),
             ],
         },
         TriggeredAbility {
@@ -56,20 +45,11 @@ const DEATH_OR_EXILE: CardRules = CardRules {
                 ..DepartureRule::ANY
             }),
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: -1,
-                    other: false,
-                    nonland: true,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::NONLAND_PERMANENT,
                 min: 0,
                 max: 1,
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
     ],
     ..CardRules::EMPTY
@@ -80,22 +60,13 @@ const OPTIONAL_COUNTER_DRAW: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CounterPlacedByYou {
             kind: CounterKind::PlusOne,
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            },
+            filter: CountFilter::controlled(1),
         },
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayOncePerTurn { skip: 2 },
             Instruction::RecordOncePerTurn,
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::CounterPlacementAmount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::CounterPlacementAmount),
         ],
     }],
     ..CardRules::EMPTY
@@ -318,9 +289,9 @@ fn counter_amount_survives_departure_and_only_acceptance_uses_the_turn_allowance
 const NONTOKEN_ARTIFACT_ENTRIES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenArtifact),
+        condition: TriggerCondition::enters_you(EntryPredicate::nontoken(16)),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -378,7 +349,7 @@ fn token_departure_observer_reads_pre_move_control_even_during_a_sweep() {
                 ..DepartureRule::ANY
             }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };

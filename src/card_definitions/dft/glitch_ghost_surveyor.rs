@@ -4,11 +4,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     static_groups: &[
         StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLYING)],
-        },
-        StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::StartYourEngines],
@@ -20,20 +15,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
         origin: ActivationOrigin::Graveyard,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
-            exile_self: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                exile_self: true,
+                ..ActivationCost::mana(generic(3))
+            },
+            &[Instruction::draw(1)],
+        )
     }],
     ..CardRules::EMPTY
 };

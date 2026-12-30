@@ -293,6 +293,15 @@ fn eoe_shock_lands_enter_tapped_or_pay_two_and_produce_only_their_two_colors() {
         assert_eq!(view.zone, Zone::Battlefield, "{name}");
         assert!(!view.tapped && !view.card.is_basic_land(), "{name}");
         assert!(
+            view.card.try_activation(0).is_none(),
+            "{name} has only intrinsic mana"
+        );
+        assert_eq!(
+            view.card.printed_intrinsic_mana_colors().count(),
+            2,
+            "{name}"
+        );
+        assert!(
             subtypes.iter().all(|subtype| view.has_subtype(subtype)),
             "{name}"
         );
@@ -312,6 +321,7 @@ fn eoe_shock_lands_enter_tapped_or_pay_two_and_produce_only_their_two_colors() {
                 }
             };
             if colors.contains(&color) {
+                reject(&mut game, mana(land, color));
                 let mut paid = game.clone();
                 let mut expected = paid.state.players[player.index()].mana;
                 expected[color] += 1;

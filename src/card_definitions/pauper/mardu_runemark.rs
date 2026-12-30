@@ -1,22 +1,11 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-    keywords: Keywords::NONE,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: BONUS,
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::AttachmentStats(BONUS.stats)],
+            fragments: &[StaticAbilityFragment::attachment_stats(2, 2)],
         },
         StaticAbilityGroup {
             line: 2,
@@ -24,29 +13,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::AttachmentConditionalBonus {
                 condition: StatValue::Sum(&[
                     StatValue::HasColor {
-                        filter: CountFilter {
-                            zone: CountZone::Battlefield,
-                            relation: 0,
-                            kind: 0,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: false,
-                        },
+                        filter: CountFilter::controlled(0),
                         color: ChoiceColor::White,
                     },
                     StatValue::HasColor {
-                        filter: CountFilter {
-                            zone: CountZone::Battlefield,
-                            relation: 0,
-                            kind: 0,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: false,
-                        },
+                        filter: CountFilter::controlled(0),
                         color: ChoiceColor::Black,
                     },
                 ]),

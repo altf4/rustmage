@@ -4,12 +4,13 @@ use rustmage_core::{cards::*, engine::*};
 
 const HALF_LIBRARY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        one(TargetRule::PLAYER),
         &[
             Instruction::DrawHalfLibraryRoundedUp(PlayerSet::Targeted),
-            Instruction::LoseHalfLifeRoundedUp(PlayerSet::Targeted),
+            Instruction::LoseLifeFraction {
+                players: PlayerSet::Targeted,
+                fraction: LifeFraction::HalfRoundedUp,
+            },
         ],
     ),
     ..CardRules::EMPTY

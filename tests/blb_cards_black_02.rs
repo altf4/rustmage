@@ -291,12 +291,7 @@ fn ruthless_negotiation_exiles_the_opponents_choice_and_draws_only_from_the_grav
             .any(|object| object.id == creature)
     );
     let object = game.object_ref(land);
-    act(
-        &mut game,
-        Action::ChooseHandCard {
-            object: Some(object),
-        },
-    );
+    act(&mut game, Action::SelectResolutionExile { object });
     assert_eq!(game.object_view(land).zone, Zone::Exile);
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
     act(&mut game, Action::AnnounceFlashback { card: spell });
@@ -305,12 +300,7 @@ fn ruthless_negotiation_exiles_the_opponents_choice_and_draws_only_from_the_grav
     pass_pair(&mut game);
     if game.state.pending != Pending::Priority {
         let object = game.object_ref(creature);
-        act(
-            &mut game,
-            Action::ChooseHandCard {
-                object: Some(object),
-            },
-        );
+        act(&mut game, Action::SelectResolutionExile { object });
     }
     assert_eq!(game.object_view(creature).zone, Zone::Exile);
     assert_eq!(game.object_view(spell).zone, Zone::Exile);

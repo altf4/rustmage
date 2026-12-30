@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Cda,
-            fragments: &[StaticAbilityFragment::DynamicStats(0, SIZE)],
+            fragments: &[StaticAbilityFragment::DynamicStats(SIZE)],
         },
         StaticAbilityGroup {
             line: 2,
@@ -20,14 +20,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::OpponentSpellsTargetingSourceGenericCost(2)],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    }],
-    extras: &CardExtras {
-        dynamic_stats: Some(SIZE),
-        ..CardExtras::EMPTY
-    },
+    triggers: &[TriggeredAbility::enters(&[Instruction::draw(1)])],
     ..CardRules::EMPTY
 };

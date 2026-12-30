@@ -2,14 +2,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 8,
                 count: LibrarySelectionCount::ManaValueBudget {
                     maximum_cards: 2,
                     maximum_total: 6,
                 },
-                filter: LibrarySelectionFilter::Kinds(1),
+                filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
                 optional: true,
                 reveal: false,
                 remainder: LibraryRemainder::BottomRandom,
@@ -21,10 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })],
     ),
     extras: &CardExtras {
-        sneak_costs: &[ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 3,
-        }],
+        sneak_costs: &[ManaCost::with_symbols(3, &[ChoiceColor::Green])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

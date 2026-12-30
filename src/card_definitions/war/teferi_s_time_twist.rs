@@ -1,15 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::your_permanent(0)),
         &[
             Instruction::ExileTargetsRemember,
             Instruction::ScheduleStepWithExiledResult {
@@ -19,18 +10,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[
             Instruction::ReturnDelayedExiledPermanentsToOwnersWithTypeCounters(&[
                 TypeEntryCounter {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     kind: CounterKind::PlusOne,
                     amount: 1,
                 },
             ]),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

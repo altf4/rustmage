@@ -10,7 +10,7 @@ const COUNT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DrawScaled(
+        program: &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::OtherControlledPermanentsManaValueAtLeast(3),
         )],
@@ -56,11 +56,11 @@ const MATCH_SOURCE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: one(TargetRule::Filtered {
-            base: &object(TargetZone::Battlefield, 0, 0),
+            base: &TargetRule::your_permanent(0),
             predicate: &TargetPredicate::Subtype("Human"),
         }),
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::SetBaseStatsFromSource {
                 subject: Subject::Targets,
             },
@@ -123,29 +123,20 @@ const CHOOSE_SMALLER: CardRules = CardRules {
                 guard: StepGuard::ControlsGreatestCreaturePower,
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::Skip(2),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::RememberPermanents {
                     require_battlefield_source: false,
                 },
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    kinds: 1,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
+                filter: SacrificeFilter::CREATURE,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::PutRememberedPermanentCounters {
                 kind: CounterKind::PlusOne,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
             },
         ],
     ),

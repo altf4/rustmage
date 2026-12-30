@@ -4,16 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target creature with power 4 or greater.",
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::PowerAtLeast(4),
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
-        SpellMode {
-            text: "Draw a card.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        },
+        SpellMode::untargeted("Draw a card.", &[Instruction::draw(1)]),
     ]),
     ..CardRules::EMPTY
 };

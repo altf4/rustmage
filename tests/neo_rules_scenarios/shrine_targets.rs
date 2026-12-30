@@ -4,14 +4,8 @@ use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const SHRINES: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Shrine"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 });
 
 const REFLEXIVE: CardRules = CardRules {
@@ -21,23 +15,23 @@ const REFLEXIVE: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
+                Instruction::may_pay(
+                    &[ResolutionCost::mana(ManaCost {
                         generic: 1,
                         colored: [0; 6],
-                    },
-                    skip: 1,
-                },
+                    })],
+                    1,
+                ),
                 Instruction::Reflexive { ability: 1 },
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::ToughnessAtMostStat(SHRINES),
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
     ],
     ..CardRules::EMPTY

@@ -25,16 +25,7 @@ const BLIND_EXILE: CardRules = CardRules {
             sacrifice: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::DiscardHand,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
             }),
             ..ActivationCost::ZERO
         },
@@ -54,14 +45,14 @@ const DAMAGE_PLAY: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayForPlayer {
-                player: PlayerSet::EventObjectController,
-                skip: 1,
-            },
-            Instruction::ExileTopPlayForPlayer {
-                player: PlayerSet::EventObjectController,
+            Instruction::may_for(PlayerSet::EventObjectController, 1),
+            Instruction::ExileTopLibrary {
+                players: PlayerSet::EventObjectController,
                 amount: AmountValue::DamageReceivedAmount,
-                next_turn: true,
+                result: LibraryExile::Grant(ExileGrant {
+                    recipient: ExileRecipient::Owner,
+                    ..ExileGrant::play(ExileWindow::ThroughNextTurn)
+                }),
             },
         ],
     }],
@@ -72,11 +63,7 @@ const THOPTER: Card = Card::from_catalogue_id(5266);
 const TEMPORARY_TOKENS: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateTemporaryTokensThenCleanup {
             token: THOPTER,
@@ -139,7 +126,7 @@ fn face_down_search_permission_outlasts_its_source_and_expires_on_zone_change() 
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::CaptureSearchResult,
-                Instruction::SearchRequired(SearchSpec {
+                Instruction::search_required(SearchSpec {
                     filter: SearchFilter::Any,
                     maximum: 1,
                     destination: SearchDestination::ExileFaceDown,

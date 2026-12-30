@@ -1,23 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Attacking,
         }),
         &[
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::PreventCombatDamageFromAndTo(Subject::Targets),
-            Instruction::ScheduleStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::Any,
-                ability: 0,
-            },
+            Instruction::schedule_next(TriggerStep::Upkeep, 0),
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

@@ -7,22 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Type,
         fragments: &[StaticAbilityFragment::Changeling],
     }],
-    extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Type,
-            fragments: &[StaticAbilityFragment::Changeling],
-        }],
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5494),
-            amount: 1,
-            tapped: true,
-        }],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::create_tapped_tokens(Card(5494), 1),
+    ])],
     ..CardRules::EMPTY
 };

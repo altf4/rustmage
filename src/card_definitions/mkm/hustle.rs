@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::RequireSubjectCombat {
             subject: Subject::Targets,
             requirement: CombatRequirement::AttackOrBlock,
@@ -9,10 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(2110)),
-        cost_alternatives: &[ManaCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 0,
-        }],
+        cost_alternatives: &[ManaCost::RED],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -9,26 +9,7 @@ const COPY_WITH_COUNTERS: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
-            filters: &[
-                BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                },
-                BattlefieldFilter {
-                    kinds: 16,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                },
-            ],
+            filters: &[BattlefieldFilter::CREATURE, BattlefieldFilter::ARTIFACT],
             optional: true,
         }),
         entry_copy_options: Some(&EntryCopyOptions {

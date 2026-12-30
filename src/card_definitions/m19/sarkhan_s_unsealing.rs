@@ -12,30 +12,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
             targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(4)],
+            program: &[Instruction::damage(4)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::CreaturePowerAtLeast(7),
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DamageBattlefieldAndTargets {
-                filters: &[BattlefieldFilter {
-                    kinds: 1 | PLANESWALKER_KIND,
-                    relation: 1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                players: Some(PlayerSet::Opponent),
-                amount: 4,
-                target_amount: 0,
-            }],
-        },
+            &[Instruction::affect_group(
+                BattlefieldGroup::OPPOSING_CREATURES_OR_PLANESWALKERS,
+                BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(4),
+                    players: GroupDamagePlayers::AfterPermanents(PlayerSet::Opponent),
+                    target_amount: 0,
+                    exile_if_dies: None,
+                },
+            )],
+        ),
     ],
     ..CardRules::EMPTY
 };

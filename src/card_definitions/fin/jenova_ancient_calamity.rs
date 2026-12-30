@@ -2,27 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 5),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: -1,
-                    other: true,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            }),
+            condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+            targets: TargetPlan::up_to(1, TargetRule::OTHER_CREATURE),
             program: &[
-                Instruction::PutCountersScaled {
+                Instruction::PutCounters {
                     subject: Subject::Targets,
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::SourcePower,
@@ -33,17 +16,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::YourTurn,
-                event: &TriggerCondition::ControlledPermanentWithSubtypeDies("Mutant"),
+                event: &TriggerCondition::BattlefieldDeparture(DepartureRule {
+                    subtypes: &["Mutant"],
+                    ..DepartureRule::YOUR_PERMANENT_DIES
+                }),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DrawScaled(
+            &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::DeathEventPower,
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

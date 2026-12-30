@@ -6,24 +6,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::AdditionalLandPlays(1)],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Any,
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DiscardHand(PlayerSet::Controller)],
-        },
+            &[Instruction::draw(2)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[Instruction::discard_hand(PlayerSet::Controller)],
+        ),
     ],
     ..CardRules::EMPTY
 };

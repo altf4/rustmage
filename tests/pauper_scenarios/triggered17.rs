@@ -37,8 +37,16 @@ fn either_players_face_up_event_triggers_farseer_and_valesk() {
 
 #[test]
 fn pioneer_can_decline_and_only_another_controlled_snow_permanent_triggers_cancrix() {
-    for (land, remaining) in [("Snow-Covered Forest", 6), ("Forest", 8)] {
+    for (land, start, remaining) in [
+        ("Snow-Covered Forest", 8, 6),
+        ("Snow-Covered Forest", 1, 1),
+        ("Forest", 8, 8),
+    ] {
         let mut g = scenario(P);
+        while g.library_card_count(Q) > start {
+            let id = *g.state.players[Q.index()].library.last().unwrap();
+            g.move_object(id, Zone::Exile);
+        }
         let crab = play(&mut g, "Iceberg Cancrix");
         resolve(&mut g);
         assert!(g.object_view(crab).snow);
@@ -58,7 +66,7 @@ fn pioneer_can_decline_and_only_another_controlled_snow_permanent_triggers_cancr
         assert_eq!(declined.object_view(basic).zone, Zone::Hand);
         let object = g.object_ref(basic);
         apply_raw_and_index(&mut g, Action::PutHandPermanent { object });
-        if remaining == 6 {
+        if land == "Snow-Covered Forest" {
             triggered(&mut g, &[Target::Player(Q)]);
         } else {
             resolve(&mut g);

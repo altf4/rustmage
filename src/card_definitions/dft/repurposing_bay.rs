@@ -2,43 +2,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 2,
-            alternatives: &[],
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 16,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
-            mana_component: true,
-            tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SearchSacrificedManaValue {
-            kinds: 16,
-            increment: 1,
-        }],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
+                    kinds: ARTIFACT_KIND,
+                    ..SacrificeFilter::OTHER_CREATURE
+                })),
+                ..ActivationCost::mana_and_tap(generic(2))
+            },
+            &[Instruction::SearchSacrificedManaValue {
+                kinds: ARTIFACT_KIND,
+                increment: 1,
+            }],
+        )
     }],
     ..CardRules::EMPTY
 };

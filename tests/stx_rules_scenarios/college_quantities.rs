@@ -30,21 +30,13 @@ const DISCOUNT: CardRules = CardRules {
 };
 const COST: AdditionalCost = AdditionalCost {
     kind: EffectChoiceKind::Sacrifice,
-    filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        kinds: 1,
-        other: false,
-        source_only: false,
-        nonland: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
+    filter: SacrificeFilter::CREATURE,
 };
 const TOKEN_COST: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokensScaled {
+        &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card::DrakeToken,
             amount: AmountValue::SacrificeCostPower,
             tapped: false,
@@ -69,7 +61,7 @@ const PUMP_COST: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::GrowScaled {
+        program: &[Instruction::Grow {
             subject: Subject::Source,
             amount: AmountValue::SacrificeCostPower,
             power: 1,
@@ -81,17 +73,10 @@ const PUMP_COST: CardRules = CardRules {
 };
 const TEAM: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::creature_you_control()),
+        one(TargetRule::YOUR_CREATURE),
         &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
-            Instruction::GrowOtherThanTargetedControlledCreatures {
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
+            Instruction::grow_group(BattlefieldGroup::YourCreaturesExceptTargets, 1, 1),
         ],
     ),
     ..CardRules::EMPTY
@@ -100,15 +85,7 @@ const FORM: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     activated: &[ActivatedAbility {
         program: &[Instruction::SetPermanentGroupBaseStats {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::YOUR_CREATURE],
             exclude_source: true,
             power: Some(ResolvedStatValue::SourcePower),
             toughness: Some(ResolvedStatValue::SourceToughness),
@@ -127,8 +104,8 @@ const NAMED: CardRules = CardRules {
         condition: TriggerCondition::OpponentCastsChosenName,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::LoseLife(PlayerSet::EventPlayer, 3),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(3)),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -351,14 +328,14 @@ const FILTERED_GRANT: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {
-        program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 1)],
+        program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
         ..TAP
     }],
     ..CardRules::EMPTY
 };
 const EXILE_GRANT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GrantTargetSelfAbilityUntilEndOfTurn(
             SelfGrantedAbilityKind::ExileOnLeavingBattlefield,
         )],

@@ -12,9 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         Instruction::SelectLibraryToRememberEntryCount {
             effect: LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 1,
                     count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Kinds(2),
+                    filter: LibrarySelectionFilter::Kinds(LAND_KIND),
                     optional: true,
                     reveal: false,
                     remainder: LibraryRemainder::Keep,
@@ -32,11 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             skip: 1,
         },
         Instruction::Skip(1),
-        Instruction::CreateTokens {
-            token: GOBLIN,
-            amount: 1,
-            tapped: false,
-        },
+        Instruction::create_tokens(GOBLIN, 1),
     ])],
     effect: Effect::Creature(3, 3),
     keywords: Keywords::MENACE,

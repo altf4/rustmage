@@ -8,16 +8,7 @@ const ONE: ManaCost = ManaCost {
     generic: 1,
     ..ManaCost::ZERO
 };
-const GRAVE_SPELL: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 12,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE_SPELL: TargetRule = TargetRule::graveyard(4 | 8, TargetRelation::Any);
 const BOOK: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
@@ -256,6 +247,16 @@ fn high_roll_copies_each_still_exiled_card_linked_to_the_old_source_and_allows_a
     assert_eq!(copies(&g).len(), 1);
 }
 
+fn prevent_move(object: ObjectRef) -> impl Drop {
+    struct Restore(Option<ObjectRef>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|cell| cell.set(self.0));
+        }
+    }
+    Restore(zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|cell| cell.replace(Some(object))))
+}
+
 #[test]
 fn prevented_exile_can_copy_the_original_from_its_public_zone_but_adds_no_link() {
     let _rules = fixture_rules::activate(&[(Card::Plains, &BOOK)]);
@@ -264,14 +265,7 @@ fn prevented_exile_can_copy_the_original_from_its_public_zone_but_adds_no_link()
     let book = spawn(&mut g, p, Card::Plains, Zone::Battlefield);
     let target = put(&mut g, p.other(), "Divination", Zone::Graveyard);
     activate(&mut g, book, target);
-    struct Clear;
-    impl Drop for Clear {
-        fn drop(&mut self) {
-            zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|cell| cell.set(None));
-        }
-    }
-    let _clear = Clear;
-    zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|cell| cell.set(Some(g.object_ref(target))));
+    let _clear = prevent_move(g.object_ref(target));
     resolve(&mut g, 26);
     let copy = copies(&g)[0];
     assert_eq!(g.object_view(target).zone, Zone::Graveyard);
@@ -283,16 +277,7 @@ fn prevented_exile_can_copy_the_original_from_its_public_zone_but_adds_no_link()
     );
 }
 
-const PERMANENT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1 | 16,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const PERMANENT: TargetRule = TargetRule::permanent(1 | 16, TargetRelation::Any);
 pub(super) const POLYMORPH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
@@ -400,11 +385,8 @@ const TALISMAN: CardRules = CardRules {
         condition: TriggerCondition::Granted(&TriggerCondition::SourceDealtCombatDamage),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MaySacrificeAttachmentGrantor { skip_if_unpaid: 1 },
-            Instruction::CreateCopyToken {
-                subject: Subject::Source,
-                amount: 1,
-            },
+            Instruction::may_sacrifice_for_grant(SacrificeFilter::SOURCE, 1),
+            Instruction::copy_tokens(Subject::Source, 1),
         ],
     }],
     ..CardRules::EMPTY
@@ -579,6 +561,21 @@ fn combat_trigger_copies_the_bearers_last_copiable_values_only_after_its_control
     };
     reject(&mut root, wrong);
     let action = Action::Sacrifice { object: grantor };
+    // The Talisman's "if you do" follows a paid cost even if a replacement
+    // prevents the move. A "when you do" trigger needs an actual event.
+    let mut prevented = root.clone();
+    {
+        let _prevent = prevent_move(grantor);
+        act(&mut prevented, action.clone());
+    }
+    assert_eq!(prevented.object_ref(first), grantor);
+    assert!(
+        prevented
+            .state
+            .objects
+            .iter()
+            .any(|o| o.is_token() && o.zone == Zone::Battlefield)
+    );
     let saved = root.snapshot();
     let i = root
         .legal_actions()
@@ -623,21 +620,12 @@ const CAST_DISCOUNT: SpellReduction = SpellReduction {
         factor: 1,
     },
 };
-const OWN_SPELLS: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 12,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_SPELLS: TargetRule = TargetRule::in_your_graveyard(4 | 8);
 const GRAVE_COST: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, CAST_DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(CAST_DISCOUNT)],
     },
     StaticAbilityGroup {
         line: 2,
@@ -648,14 +636,8 @@ const GRAVE_COST: &[StaticAbilityGroup] = &[
                 additional: AdditionalCost {
                     kind: EffectChoiceKind::ExileGraveyardCards(4),
                     filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
                         kinds: 12,
-                        nonland: false,
-                        other: true,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
+                        ..SacrificeFilter::OTHER_CREATURE
                     },
                 },
             },
@@ -666,8 +648,6 @@ const GRAVE_CASTER: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     static_groups: GRAVE_COST,
     extras: &rustmage_core::cards::authored::CardExtras {
-        cost_reductions: &[CAST_DISCOUNT],
-        static_ability_groups: GRAVE_COST,
         ..rustmage_core::cards::authored::CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {

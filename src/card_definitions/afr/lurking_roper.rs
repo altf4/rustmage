@@ -1,13 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LifeGained {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LifeGained {
             first_only: false,
             own_turn: false,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::UntapSource],
-    }],
+        &[Instruction::Untap(Subject::Source)],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,

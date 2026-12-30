@@ -1,17 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentLeaves(DepartureFilter {
-            kinds: 1,
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
+            kinds: CREATURE_KIND,
             relation: CastRelation::You,
-            other: true,
-            graveyard_only: false,
-            counters: DepartureCounters::Unrestricted,
-        }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    }],
+            subject: DepartureSubject::Other,
+            ..DepartureRule::ANY
+        },
+        &[Instruction::gain_life(1)],
+    )],
     extras: &CardExtras {
         zone_replacement: Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard),
         ..CardExtras::EMPTY

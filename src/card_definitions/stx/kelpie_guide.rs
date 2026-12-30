@@ -1,51 +1,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            exhaust: false,
-            cycling: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: 0,
+        ActivatedAbility::battlefield(
+            ActivationCost::TAP,
+            one(TargetRule::Object(ObjectTarget {
                 other: true,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::Untap],
-        },
+                ..ObjectTarget::YOURS
+            })),
+            &[Instruction::Untap(Subject::Targets)],
+        ),
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::ControlLandsAtLeast(8),
-            exhaust: false,
-            cycling: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::Tap],
+            guard: ActivationGuard::at_least(StatValue::CONTROLLER_LANDS, 8),
+            ..ActivatedAbility::battlefield(
+                ActivationCost::TAP,
+                one(TargetRule::PERMANENT),
+                &[Instruction::Tap(Subject::Targets)],
+            )
         },
     ],
     ..CardRules::EMPTY

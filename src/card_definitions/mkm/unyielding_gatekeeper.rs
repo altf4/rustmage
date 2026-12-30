@@ -3,16 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfTurnedFaceUp,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
+        targets: one(TargetRule::Object(ObjectTarget {
             other: true,
             nonland: true,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+            ..ObjectTarget::ANY
+        })),
         program: &[
             Instruction::IfSubjectControlledBy {
                 subject: Subject::Targets,
@@ -21,20 +16,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::BlinkImmediatelyUnderController { tapped: true },
             Instruction::Skip(2),
-            Instruction::Exile,
-            Instruction::CreateTokensFor {
+            Instruction::EXILE,
+            Instruction::CreateTokens {
                 players: PlayerSet::TargetController,
                 token: Card::from_catalogue_id(5329),
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 tapped: false,
             },
         ],
     }],
     extras: &CardExtras {
-        disguise: Some(DisguiseSpec::fixed(ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 1,
-        })),
+        disguise: Some(DisguiseSpec::fixed(ManaCost::with_symbols(
+            1,
+            &[ChoiceColor::White],
+        ))),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

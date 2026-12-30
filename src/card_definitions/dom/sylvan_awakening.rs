@@ -3,13 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::AnimatePermanentGroupUntilNextTurn {
             filters: &[BattlefieldFilter {
-                kinds: 2,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+                kinds: LAND_KIND,
+                ..BattlefieldFilter::YOURS
             }],
             creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
             base: (2, 2),

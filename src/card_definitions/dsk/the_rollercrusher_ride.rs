@@ -10,14 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: usize::MAX,
-        }),
+        targets: TargetPlan::up_to(usize::MAX, TargetRule::CREATURE),
         program: &[
             Instruction::UpToTargets(AmountValue::ChosenX),
-            Instruction::DamageScaled(AmountValue::ChosenX),
+            Instruction::damage_amount(AmountValue::ChosenX),
         ],
     }],
     static_groups: &[StaticAbilityGroup {
@@ -30,7 +26,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         x_symbols: 1,
-        replacement_effects: &[DOUBLE_NONCOMBAT_DAMAGE],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

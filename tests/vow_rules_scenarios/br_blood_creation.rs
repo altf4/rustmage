@@ -4,14 +4,8 @@ use rustmage_core::{cards::*, engine::*};
 
 const BLOOD: Card = Card::from_catalogue_id(5346);
 const COUNT: StatValue = StatValue::Tokens(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Blood"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 });
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -25,22 +19,13 @@ const OBSERVER: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
 const BLOOD_TARGET: TargetRule = TargetRule::Filtered {
     base: &TargetRule::Filtered {
-        base: &TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+        base: &TargetRule::your_permanent(0),
         predicate: &TargetPredicate::Token,
     },
     predicate: &TargetPredicate::Subtype("Blood"),
@@ -49,13 +34,16 @@ const BAT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(BLOOD_TARGET)),
         &[
-            Instruction::AnimateTargets(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Additional(&["Bat"]),
-                base: Some((2, 2)),
-                keywords: Keywords::FLYING.union(Keywords::HASTE),
-                duration: AnimationDuration::Permanent,
-            }),
+            Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Additional(&["Bat"]),
+                    base: Some((2, 2)),
+                    keywords: Keywords::FLYING.union(Keywords::HASTE),
+                    duration: AnimationDuration::Permanent,
+                },
+            ),
             Instruction::SetColors {
                 subject: Subject::Targets,
                 colors: ColorValue::Fixed(4),

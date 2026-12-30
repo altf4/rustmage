@@ -4,17 +4,19 @@ use crate::support::*;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const LOOK: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionSpec {
-    look: 7,
-    count: LibrarySelectionCount::Fixed(1),
-    filter: LibrarySelectionFilter::AllOf(&[
-        LibrarySelectionFilter::Kinds(1 | 2 | 16 | 32 | 64 | 256),
-        LibrarySelectionFilter::NonSubtype("Saga"),
-    ]),
-    optional: true,
-    reveal: true,
-    remainder: LibraryRemainder::BottomRandom,
-})];
+const LOOK: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+    LibraryLook::Fixed(7),
+    LibrarySelectionSpec {
+        count: LibrarySelectionCount::Fixed(1),
+        filter: LibrarySelectionFilter::AllOf(&[
+            LibrarySelectionFilter::Kinds(1 | 2 | 16 | 32 | 64 | 256),
+            LibrarySelectionFilter::NonSubtype("Saga"),
+        ]),
+        optional: true,
+        reveal: true,
+        remainder: LibraryRemainder::BottomRandom,
+    },
+))];
 
 const DEPLOY: &[Instruction] = &[Instruction::DeployFilteredHandPermanents {
     maximum: 2,
@@ -24,9 +26,8 @@ const DEPLOY: &[Instruction] = &[Instruction::DeployFilteredHandPermanents {
 const PRIVATE_TOP_PICK: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 0,
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Any,
                 optional: true,
@@ -152,18 +153,13 @@ const SAGA: CardRules = CardRules {
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 1,
-            nontoken: false,
-            subtype: None,
-            include_source: false,
-        },
+        condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

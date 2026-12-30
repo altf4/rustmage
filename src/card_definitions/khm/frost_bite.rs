@@ -1,15 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(65)),
+        one(TargetRule::CREATURE_OR_PLANESWALKER),
         &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::ControlledSnow(0)),
                 minimum: 3,
                 skip: 2,
             },
-            Instruction::Damage(3),
+            Instruction::damage(3),
             Instruction::Skip(1),
-            Instruction::Damage(2),
+            Instruction::damage(2),
         ],
     ),
     extras: &CardExtras {

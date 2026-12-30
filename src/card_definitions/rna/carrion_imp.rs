@@ -4,20 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any)),
         program: &[
-            Instruction::May { skip: 2 },
-            Instruction::Exile,
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::may(2),
+            Instruction::EXILE,
+            Instruction::gain_life(2),
         ],
     }],
     ..CardRules::EMPTY

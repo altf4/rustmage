@@ -1,24 +1,12 @@
 // Direct typed behavior from the pinned Oracle and complete XMage sources.
 const ELVES: AmountValue = AmountValue::Stat(StatValue::Sum(&[
     StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
         subtype: Some("Elf"),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::controlled(0)
     }),
     StatValue::Count(CountFilter {
-        zone: CountZone::Graveyard,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
         subtype: Some("Elf"),
-        basic: false,
-        other: false,
-        cards_only: true,
+        ..CountFilter::in_your_graveyard(0)
     }),
 ]));
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -26,32 +14,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
-            TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            },
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
+            TargetSpec::up_to(1, TargetRule::OPPOSING_CREATURE),
         ]),
         program: &[
-            Instruction::SelectGroup(0),
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: ELVES,
                 power: 1,
                 toughness: 0,
             },
             Instruction::SelectGroup(1),
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: ELVES,
                 power: 0,

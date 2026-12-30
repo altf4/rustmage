@@ -3,15 +3,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const CONTROLLED: BattlefieldFilter = BattlefieldFilter {
-    kinds: 0,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const CONTROLLED: BattlefieldFilter = BattlefieldFilter::YOURS;
 const SOURCE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
@@ -26,11 +18,7 @@ const SOURCE: CardRules = CardRules {
             program: &[
                 Instruction::ExileTopMayCastPaidFrom(PlayerSet::DamagedPlayer),
                 Instruction::IfOfferedCastCommitted { skip: 1 },
-                Instruction::CreateTokens {
-                    token: Card(5302),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card(5302), 1),
             ],
         },
         TriggeredAbility {
@@ -40,8 +28,8 @@ const SOURCE: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutPermanentGroupCounters {
-                filters: &[
+            program: &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::Matching(&[
                     BattlefieldFilter {
                         subtype: Some("Scout"),
                         ..CONTROLLED
@@ -54,9 +42,13 @@ const SOURCE: CardRules = CardRules {
                         subtype: Some("Rogue"),
                         ..CONTROLLED
                     },
-                ],
-                kind: CounterKind::PlusOne,
-                amount: 1,
+                ]),
+                predicates: &[],
+                effect: BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::Fixed(1),
+                    remember: false,
+                },
             }],
         },
     ],

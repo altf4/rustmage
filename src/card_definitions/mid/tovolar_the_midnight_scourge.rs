@@ -1,59 +1,35 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledSubtypeCombatDamagePlayerPerSource(&[
-            "Wolf", "Werewolf",
-        ]),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 0,
-            colored: [0, 0, 0, 1, 1, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::PlayerDamaged {
+            subject: DamageSubject::ControlledSubtypes(&["Wolf", "Werewolf"]),
+            combat_only: true,
+            opponent_only: false,
+            one_or_more: false,
         },
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        once_per_turn: false,
-        sorcery: false,
-        exhaust: false,
-        cycling: false,
-        targets: one(TargetRule::Union(&[
+        &[Instruction::draw(1)],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::Red, ChoiceColor::Green],
+        )),
+        one(TargetRule::Union(&[
             TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::your_permanent(0),
                 predicate: &TargetPredicate::Subtype("Wolf"),
             },
             TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::your_permanent(0),
                 predicate: &TargetPredicate::Subtype("Werewolf"),
             },
         ])),
-        program: &[
+        &[
             Instruction::ActivationXWithMinimum {
                 symbols: 1,
                 minimum: 0,
             },
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::ChosenX,
                 power: 1,
@@ -64,7 +40,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::TRAMPLE,
             },
         ],
-    }],
+    )],
     extras: &CardExtras {
         bound_face: Some(DayNight::Night),
         ..CardExtras::EMPTY

@@ -20,7 +20,7 @@ const BACK_RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfTransforms,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     extras: &CardExtras {
         bound_face: Some(DayNight::Night),
@@ -156,7 +156,7 @@ fn a_copied_spell_and_a_created_token_enter_front_face_up_before_transforming_at
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+            program: &[Instruction::gain_life(4)],
         }],
         ..FRONT_RULES
     };
@@ -169,28 +169,14 @@ fn a_copied_spell_and_a_created_token_enter_front_face_up_before_transforming_at
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CopyCastSpell {
-                prior_spells: false,
-            }],
+            program: &[Instruction::COPY_SPELL],
         }],
         ..CardRules::EMPTY
     };
     const CREATE_TOKEN: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            &[Instruction::CreateCopyToken {
-                subject: Subject::Targets,
-                amount: 1,
-            }],
+            one(TargetRule::in_your_graveyard(1)),
+            &[Instruction::copy_tokens(Subject::Targets, 1)],
         ),
         ..CardRules::EMPTY
     };

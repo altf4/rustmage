@@ -1,30 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        one(TargetRule::in_your_graveyard(CREATURE_KIND)),
         &[
             Instruction::RememberCount(AmountValue::TargetCardManaValue(0)),
-            Instruction::ReturnToBattlefield,
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::IfKicked { skip: 2 },
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
             Instruction::Skip(1),
-            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::MovedCount),
             Instruction::ExileResolvingSpell,
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 2,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::White])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

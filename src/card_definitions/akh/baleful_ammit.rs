@@ -4,12 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::LIFELINK,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::MinusOne,
-            amount: 1,
-        }],
+        targets: one(TargetRule::YOUR_CREATURE),
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::MinusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

@@ -1,39 +1,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::Any,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::CreatureDied,
+            event: &TriggerCondition::EACH_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ChooseObjects {
+        &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::CounterDistribution {
                 kind: CounterKind::Loyalty,
                 filter: BattlefieldFilter {
-                    kinds: 64,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
+                    kinds: PLANESWALKER_KIND,
                     subtype: Some("Liliana"),
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 },
             },
             players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                kinds: 0,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 1,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(1),
             optional_skip: Some(0),
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

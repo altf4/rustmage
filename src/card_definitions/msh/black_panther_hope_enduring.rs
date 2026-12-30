@@ -4,25 +4,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLASH.union(Keywords::DOUBLE_STRIKE),
     static_groups: &[StaticAbilityGroup {
         line: 2,
-        first_layer: AbilityLayer::Ability,
+        first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(
             0,
             ReplacementSpec::PreventAllDamageToSelf,
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    }],
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::PreventAllDamageToSelf],
-        ..CardExtras::EMPTY
-    },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

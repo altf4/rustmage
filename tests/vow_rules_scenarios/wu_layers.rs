@@ -6,7 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const OPTIONAL: TargetSpec = TargetSpec {
     rule: TargetRule::Grouped {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         constraint: TargetGroupConstraint::OptionalOtherThanEarlierGroups,
     },
     min: 0,
@@ -14,30 +14,20 @@ const OPTIONAL: TargetSpec = TargetSpec {
 };
 const DISJOINT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Groups(&[TargetSpec::one(TargetRule::Creature), OPTIONAL, OPTIONAL]),
+        TargetPlan::Groups(&[TargetSpec::one(TargetRule::CREATURE), OPTIONAL, OPTIONAL]),
         &[
-            Instruction::GrowTargetGroup {
-                group: 0,
-                power: 3,
-                toughness: 3,
-            },
-            Instruction::GrowTargetGroup {
-                group: 1,
-                power: 2,
-                toughness: 2,
-            },
-            Instruction::GrowTargetGroup {
-                group: 2,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Targets, 3, 3),
+            Instruction::SelectGroup(1),
+            Instruction::grow(Subject::Targets, 2, 2),
+            Instruction::SelectGroup(2),
+            Instruction::grow(Subject::Targets, 1, 1),
         ],
     ),
     ..CardRules::EMPTY
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,
@@ -104,18 +94,8 @@ fn all_preceding_occurrences_exclude_their_targets_when_a_middle_group_is_skippe
 }
 
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,

@@ -9,14 +9,8 @@ const BASE: BaseStatSetter = BaseStatSetter {
     }),
 };
 const WHALE_PERMANENTS: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Whale"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 };
 const WHALE_COUNT: AmountValue = AmountValue::Sum(&[
     AmountValue::Stat(StatValue::TappedCount(WHALE_PERMANENTS)),
@@ -36,38 +30,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtypes: &[],
                 keywords: Keywords::FLYING,
             },
-            StaticAbilityFragment::BaseStatSetter(0, BASE),
+            StaticAbilityFragment::BaseStatSetter(BASE),
         ],
     }],
-    extras: &CardExtras {
-        base_stat_setter: Some(BASE),
-        ..CardExtras::EMPTY
-    },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::May { skip: 1 },
-                Instruction::Search(SearchSpec {
-                    filter: SearchFilter::Subtype("Whale"),
-                    maximum: 1,
-                    destination: SearchDestination::Hand,
-                    tapped: false,
-                    reveal: true,
-                }),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
+        TriggeredAbility::enters(&[
+            Instruction::may(1),
+            Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::Subtype("Whale"),
+                1,
+            )),
+        ]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+            &[
+                Instruction::draw(1),
                 Instruction::IfAmountAtLeast {
                     value: WHALE_COUNT,
                     minimum: 1,
@@ -81,37 +58,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     power_up_prohibited: false,
                 },
             ],
-        },
+        ),
     ],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: true,
-        once_per_turn: false,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::TapPermanents(1),
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: AmountValue::TappedCostCreaturePower,
-        }],
-    }],
+    activated: &[ActivatedAbility::STATION],
     ..CardRules::EMPTY
 };

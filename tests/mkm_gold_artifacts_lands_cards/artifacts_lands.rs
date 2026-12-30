@@ -371,6 +371,15 @@ fn every_mkm_surveillance_land_has_both_printed_types_and_surveils_on_tapped_ent
         let view = game.object_view(land);
         assert!(view.tapped, "{name}");
         let colors = [first.0, second.0];
+        assert!(
+            view.card.try_activation(0).is_none(),
+            "{name} has only intrinsic mana"
+        );
+        assert_eq!(
+            view.card.printed_intrinsic_mana_colors().count(),
+            2,
+            "{name}"
+        );
         for (index, subtype) in ["Plains", "Island", "Swamp", "Mountain", "Forest"]
             .into_iter()
             .enumerate()

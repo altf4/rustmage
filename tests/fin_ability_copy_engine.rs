@@ -30,14 +30,17 @@ const MIMIC: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        TargetPlan::Single(TargetSpec::one(TargetRule::YourAbility)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_ABILITY)),
         &[
             Instruction::ActivationXWithMinimum {
                 symbols: 2,
                 minimum: 1,
             },
             Instruction::ActivationCannotBeCopied,
-            Instruction::CopyTargetAbilityX { group: 0 },
+            Instruction::CopyTargetAbility {
+                group: 0,
+                amount: AmountValue::ChosenX,
+            },
         ],
     )],
     ..CardRules::EMPTY
@@ -51,10 +54,10 @@ const TARGETED: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::ActivationX,
-            Instruction::PutCountersScaled {
+            Instruction::PutCounters {
                 subject: Subject::Targets,
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::ChosenX,
@@ -68,7 +71,7 @@ const GAIN_LIFE: CardRules = CardRules {
     activated: &[activated(
         ActivationCost::ZERO,
         TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        &[Instruction::gain_life(1)],
     )],
     ..CardRules::EMPTY
 };
@@ -304,7 +307,7 @@ const EXHAUST: CardRules = CardRules {
             TargetPlan::NONE,
             &[
                 Instruction::ActivationCannotBeCopied,
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
         )
     }],
@@ -339,9 +342,8 @@ const HIDEAWAY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 4,
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Any,
                 optional: false,

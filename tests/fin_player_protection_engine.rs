@@ -15,7 +15,7 @@ const PROVIDER: CardRules = CardRules {
 };
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::GainControlUntilEndTurn],
     ),
     ..CardRules::EMPTY
@@ -24,10 +24,10 @@ const MIXED: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::DamagePlayers(PlayerSet::Opponent, 2),
-            Instruction::LoseLife(PlayerSet::Opponent, 1),
+            Instruction::damage_players(PlayerSet::Opponent, 2),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
             Instruction::DamageCannotBePreventedThisTurn,
-            Instruction::DamagePlayers(PlayerSet::Opponent, 2),
+            Instruction::damage_players(PlayerSet::Opponent, 2),
         ],
     ),
     ..CardRules::EMPTY
@@ -45,7 +45,7 @@ const DEALER: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::Damage(2)],
+        program: &[Instruction::damage(2)],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -53,8 +53,8 @@ const DEALER: CardRules = CardRules {
 };
 const FORK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };

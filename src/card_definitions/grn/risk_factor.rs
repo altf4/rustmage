@@ -1,16 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[
-            Instruction::MayForPlayer {
-                player: PlayerSet::Targeted,
-                skip: 2,
-            },
-            Instruction::Damage(4),
+            Instruction::may_for(PlayerSet::Targeted, 2),
+            Instruction::damage(4),
             Instruction::Skip(1),
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::draw(3),
         ],
     ),
     extras: &CardExtras {

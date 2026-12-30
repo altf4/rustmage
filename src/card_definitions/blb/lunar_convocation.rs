@@ -2,58 +2,30 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                event: &TriggerCondition::YOUR_END_STEP,
                 guard: StepGuard::GainedLife,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::Opponent, 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+            &[Instruction::LoseLife(
+                PlayerSet::Opponent,
+                AmountValue::Fixed(1),
+            )],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                event: &TriggerCondition::YOUR_END_STEP,
                 guard: StepGuard::GainedAndLostLife,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5276),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+            &[Instruction::create_tokens(Card(5276), 1)],
+        ),
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 1,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             life: 2,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

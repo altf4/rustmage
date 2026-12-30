@@ -7,23 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             UntapRestriction::ControllerStep,
         )],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 3,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            tap: false,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::UntapSource],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        sorcery: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(3)),
+        &[Instruction::Untap(Subject::Source)],
+    )],
     extras: &CardExtras {
         prototype: Some(Card(6954)),
         ..CardExtras::EMPTY

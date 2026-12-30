@@ -5,14 +5,8 @@ const AFFINITY: SpellReduction = SpellReduction {
     guard: StepGuard::Always,
     amount: SpellReductionAmount::Stat {
         value: StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 2,
-            exclude: 0,
             subtype: Some("Island"),
-            basic: false,
-            other: false,
-            cards_only: false,
+            ..CountFilter::controlled(LAND_KIND)
         }),
         factor: 1,
     },
@@ -23,11 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, AFFINITY)],
+        fragments: &[StaticAbilityFragment::CostReduction(AFFINITY)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[AFFINITY],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

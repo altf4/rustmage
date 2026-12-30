@@ -76,28 +76,12 @@ impl Game {
             })
             .map(|(id, _)| self.object_ref(id as CardId))
             .collect();
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
-            uncast_to_hand: false,
-            siege_transformed: false,
-            spell_kinds: 0,
-            paid: None,
-            casts_remaining: Some(1),
-            pending_cast: None,
-            remaining_mana_value: None,
-            alternative_cost: None,
-            maximum_mana_value: None,
-            origin: Zone::Exile,
-            exile_on_graveyard: false,
-            allow_lands: false,
+        self.offer_resolution_casts(ResolutionFreeCasts::new(
             player,
+            Zone::Exile,
             remaining,
-        }));
-        self.state.pending = Pending::ResolutionCasts { player };
+            Some(1),
+        ));
     }
     pub(super) fn complete_special_zone_move(
         &mut self,

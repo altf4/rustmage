@@ -3,23 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::ExileTargetsLinkedToSource],
+            targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
+            program: &[Instruction::EXILE_LINKED],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnLinkedExileUnderControl],
-        },
+        TriggeredAbility::dies(&[Instruction::ReturnLinkedExileUnderControl]),
     ],
     ..CardRules::EMPTY
 };

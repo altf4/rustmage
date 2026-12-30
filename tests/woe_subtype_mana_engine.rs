@@ -13,10 +13,10 @@ const FOOD_GRANT: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledSubtypeTapMana {
-            subtype: "Food",
-            production: ManaProduction::Fixed(GREEN),
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::ControlledSubtype("Food"),
+            ManaProduction::Fixed(GREEN),
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -26,7 +26,7 @@ const FOOD_CREATURE: CardRules = CardRules {
 };
 const BLANK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
     ),
     ..CardRules::EMPTY

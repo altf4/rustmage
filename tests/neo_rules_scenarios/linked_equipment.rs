@@ -1,15 +1,21 @@
 //! Keywords inherited by a bearer track the exact cards exiled by its Equipment.
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::{cards::*, engine::*};
 
 const EQUIPMENT: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedCreatureDies,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subject: DepartureSubject::AttachedToSource,
+            ..DepartureRule::CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileEventGraveyardCardLinked],
+        program: &[Instruction::ExileGraveyardArrival {
+            from: TriggerObject::Event,
+            result: ArrivalExile::Link,
+        }],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,
@@ -20,16 +26,6 @@ const EQUIPMENT: CardRules = CardRules {
                 .union(Keywords::FLYING),
         )],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

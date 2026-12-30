@@ -45,7 +45,7 @@ const SPLIT_SEARCH: CardRules = CardRules {
 const SCRY_TWICE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Scry(1), Instruction::Scry(1)],
+        &[Instruction::scry(1), Instruction::scry(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -73,17 +73,8 @@ const LINKED_OFFER: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         cycling: false,
         cost: ActivationCost::ZERO,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        program: &[Instruction::ExileTargetsLinkedToSource],
+        targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
+        program: &[Instruction::EXILE_LINKED],
         sorcery: false,
         once_per_turn: false,
     }],

@@ -8,9 +8,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::LIFELINK.union(Keywords::MENACE),
     static_groups: DISCOUNT,
-    extras: &CardExtras {
-        static_ability_groups: DISCOUNT,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

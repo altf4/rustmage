@@ -8,10 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Any,
             ordinal: Some(2),
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
-        program: &[Instruction::Damage(2)],
+        targets: one(TargetRule::OPPONENT),
+        program: &[Instruction::damage(2)],
     }],
     ..CardRules::EMPTY
 };

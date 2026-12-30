@@ -1,8 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[Instruction::SelectTargetLibraryFaceDownPlay {
             look: 2,
             count: 1,
@@ -10,10 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            generic: 1,
-            colored: [0, 1, 1, 0, 0, 0],
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(
+            1,
+            &[ChoiceColor::Blue, ChoiceColor::Black],
+        )),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

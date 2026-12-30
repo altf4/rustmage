@@ -6,16 +6,7 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const EQUIP_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const EQUIP_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE));
 
 const ACTIVATION: ActivatedAbility = ActivatedAbility {
     guard: ActivationGuard::Always,
@@ -40,7 +31,7 @@ const GRANTOR: CardRules = CardRules {
             },
             sorcery: true,
             targets: EQUIP_TARGET,
-            program: &[Instruction::AttachSource],
+            program: &[Instruction::Equip(EquipMode::Standard)],
             ..ACTIVATION
         },
         ActivatedAbility {

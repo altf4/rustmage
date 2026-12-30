@@ -4,18 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         mutate: Some(&MutateSpec {
             costs: &[
-                ManaCost {
-                    generic: 0,
-                    colored: [0, 2, 0, 0, 0, 0],
-                },
-                ManaCost {
-                    generic: 0,
-                    colored: [0, 1, 0, 1, 0, 0],
-                },
-                ManaCost {
-                    generic: 0,
-                    colored: [0, 0, 0, 2, 0, 0],
-                },
+                ManaCost::with_symbols(0, &[ChoiceColor::Blue; 2]),
+                ManaCost::with_symbols(0, &[ChoiceColor::Blue, ChoiceColor::Red]),
+                ManaCost::with_symbols(0, &[ChoiceColor::Red; 2]),
             ],
             from_graveyard: false,
         }),
@@ -23,17 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfMutates,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 4 | 8,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        program: &[Instruction::ReturnToHand],
+        targets: one(TargetRule::in_your_graveyard(INSTANT_OR_SORCERY)),
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     ..CardRules::EMPTY
 };

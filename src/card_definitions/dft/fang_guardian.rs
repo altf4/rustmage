@@ -4,15 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLASH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::CreatureOrVehicle { relation: 0 },
+        targets: one(TargetRule::Filtered {
+            base: &TargetRule::CreatureOrVehicle(CastRelation::You),
             predicate: &TargetPredicate::OtherThanSource,
-        })),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 2,
-            toughness: 2,
-        }],
+        }),
+        program: &[Instruction::grow(Subject::Targets, 2, 2)],
     }],
     ..CardRules::EMPTY
 };

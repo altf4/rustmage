@@ -2,20 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5296),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::mill(PlayerSet::Controller, 3),
+            Instruction::create_tokens(Card::from_catalogue_id(5296), 1),
         ],
     ),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(1566)),
-        cost_alternatives: &[ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 1,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(1, &[ChoiceColor::Blue])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

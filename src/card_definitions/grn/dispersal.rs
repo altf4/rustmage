@@ -5,20 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnGreatestManaValueNonlandToHand,
                 players: PlayerSet::Opponent,
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
-            Instruction::Discard(PlayerSet::Opponent, 1),
+            Instruction::discard_from(PlayerSet::Opponent, AmountValue::Fixed(1)),
         ],
     ),
     extras: &CardExtras {

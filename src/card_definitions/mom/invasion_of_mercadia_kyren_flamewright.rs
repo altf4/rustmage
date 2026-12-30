@@ -2,32 +2,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
-        transforming_double_face: true,
         battle_defense: 4,
-        ..CardExtras::EMPTY
+        ..CardExtras::TRANSFORMING
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Discard,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
-                optional_skip: Some(1),
-            },
-            Instruction::Draw(PlayerSet::Controller, 2),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&Instruction::may_discard_to_draw(
+        1, 2,
+    ))],
     ..CardRules::EMPTY
 };

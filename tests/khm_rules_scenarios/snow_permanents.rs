@@ -10,7 +10,11 @@ const ATTACKER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapControlledSnowPermanents],
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_PERMANENTS,
+            predicates: &[TargetPredicate::Snow],
+            effect: BattlefieldGroupEffect::UNTAP,
+        }],
     }],
     extras: &CardExtras {
         snow: true,
@@ -18,41 +22,24 @@ const ATTACKER: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
-const OTHER_SNOW: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::OtherControlledSnow(0),
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const OTHER_SNOW: ScalingModifier =
+    ScalingModifier::source(StatValue::OtherControlledSnow(0), 1, 0);
 const SPIRIT: CardRules = CardRules {
     effect: Effect::Creature(0, 4),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, OTHER_SNOW)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(OTHER_SNOW)],
     }],
     extras: &CardExtras {
         snow: true,
-        scaling_modifiers: &[OTHER_SNOW],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY
 };
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(one(object(2))),
-    aura: Some(AuraSpec {
-        kinds: 2,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::LAND),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Type,
@@ -64,15 +51,7 @@ const COPY: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
-            filters: &[BattlefieldFilter {
-                kinds: 0,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::YOURS],
             optional: true,
         }),
         entry_copy_options: Some(&EntryCopyOptions {

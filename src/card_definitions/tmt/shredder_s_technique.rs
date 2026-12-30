@@ -1,19 +1,12 @@
 // Direct typed behavior from complete pinned Oracle/XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 32,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(object(CREATURE_KIND | ENCHANTMENT_KIND)),
         &[
-            Instruction::DestroyCounted { kinds: 32 },
-            Instruction::LoseLifeScaled(
+            Instruction::DestroyCounted {
+                kinds: ENCHANTMENT_KIND,
+            },
+            Instruction::LoseLife(
                 PlayerSet::Controller,
                 AmountValue::Multiple {
                     value: &AmountValue::MovedCount,
@@ -23,10 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        sneak_costs: &[ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 0,
-        }],
+        sneak_costs: &[ManaCost::BLACK],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

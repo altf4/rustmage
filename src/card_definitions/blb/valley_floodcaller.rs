@@ -1,12 +1,4 @@
-const CONTROLLED: BattlefieldFilter = BattlefieldFilter {
-    kinds: 0,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const CONTROLLED: BattlefieldFilter = BattlefieldFilter::YOURS;
 const VALLEY: &[BattlefieldFilter] = &[
     BattlefieldFilter {
         subtype: Some("Bird"),
@@ -29,40 +21,24 @@ const VALLEY: &[BattlefieldFilter] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLASH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Noncreature,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::GrowPermanentGroup {
-                filters: VALLEY,
-                power: 1,
-                toughness: 1,
-            },
-            Instruction::UntapPermanentGroup(VALLEY),
+        &[
+            Instruction::grow_group(BattlefieldGroup::Matching(VALLEY), 1, 1),
+            Instruction::affect_group(
+                BattlefieldGroup::Matching(VALLEY),
+                BattlefieldGroupEffect::UNTAP,
+            ),
         ],
+    )],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CastTiming(CastFilter::Noncreature)],
     }],
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLASH)],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CastTiming(
-                0,
-                CastFilter::Noncreature,
-            )],
-        },
-    ],
-    extras: &CardExtras {
-        cast_timing_grants: &[CastFilter::Noncreature],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

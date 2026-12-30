@@ -12,29 +12,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEnters,
-            guard: StepGuard::Expression {
-                value: StatValue::OpponentLostLifeThisTurn,
-                minimum: Some(1),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::OpponentLostLifeThisTurn, 1),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutOtherPermanentGroupCounters {
-            filters: &[BattlefieldFilter {
-                kinds: 0,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                 subtype: Some("Vampire"),
-                max_mana: u32::MAX,
-            }],
-            kind: CounterKind::PlusOne,
-            amount: 1,
+                ..BattlefieldFilter::YOURS
+            }]),
+            predicates: &[TargetPredicate::OtherThanSource],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+                remember: false,
+            },
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

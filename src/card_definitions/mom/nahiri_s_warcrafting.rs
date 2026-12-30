@@ -1,26 +1,18 @@
 // Directly authored from the pinned Oracle and XMage implementation.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Union(&[
-            object(1 | 64),
-            TargetRule::Filtered {
-                base: &object(0),
-                predicate: &TargetPredicate::Kinds(256),
-            },
-        ])),
+        one(object(CREATURE_KIND | PLANESWALKER_KIND | BATTLE_KIND)),
         &[
             Instruction::DamageForExcess(AmountValue::Fixed(5)),
-            Instruction::RememberExcessDamage,
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Any,
                     optional: true,
                     reveal: false,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::Amount(AmountValue::RememberedCount),
+                look: LibraryLook::Amount(AmountValue::ExcessDamage),
                 destination: LibraryPickDestination::ExilePlayThisTurn,
                 public: false,
                 maximum_mana_value: None,

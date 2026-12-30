@@ -1,7 +1,7 @@
 //! Hand abilities that return an unblocked attacker and choose a new defender on entry.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const PRICE: ManaCost = ManaCost {
@@ -18,14 +18,8 @@ const HAND_ABILITY: ActivatedAbility = ActivatedAbility {
         additional: Some(AdditionalCost {
             kind: EffectChoiceKind::ReturnUnblockedAttacker,
             filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
                 subtype: Some("Rogue"),
+                ..SacrificeFilter::CREATURE
             },
         }),
         ..ActivationCost::ZERO
@@ -43,7 +37,7 @@ const HAND_CREATURE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 8)],
+        program: &[Instruction::gain_life(8)],
     }],
     ..CardRules::EMPTY
 };
@@ -55,19 +49,15 @@ const DISCOUNT_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const NINJUTSU_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: DISCOUNT_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: DISCOUNT_GROUP,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::NinjutsuActivated,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
 const COUNTER_ABILITY: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Ability), &[Instruction::Counter]),
+    effect: Effect::Spell(one(TargetRule::ABILITY), &[Instruction::Counter]),
     ..CardRules::EMPTY
 };
 
@@ -413,8 +403,8 @@ fn an_opponents_copy_cannot_take_the_revealed_creature_from_its_owners_hand() {
     let copy = Card::from_name("Opt").unwrap();
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Ability),
-            &[Instruction::CopyTargetAbility { group: 0 }],
+            one(TargetRule::ABILITY),
+            &[Instruction::COPY_TARGET_ABILITY],
         ),
         ..CardRules::EMPTY
     };

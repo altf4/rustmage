@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::funding::FundingGoal;
 use rustmage_core::{cards::*, engine::*};
@@ -27,14 +27,7 @@ const TAP_ABILITY: ActivatedAbility = ActivatedAbility {
     targets: TargetPlan::NONE,
     program: &[],
 };
-const UNTAPPED_BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::SourceUntapped,
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-};
+const UNTAPPED_BONUS: ScalingModifier = ScalingModifier::source(StatValue::SourceUntapped, 2, 0);
 const AUDIENCE: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     activated: &[ActivatedAbility {
@@ -51,12 +44,8 @@ const AUDIENCE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, UNTAPPED_BONUS)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(UNTAPPED_BONUS)],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[UNTAPPED_BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const GREATEST_POWER: CardRules = CardRules {
@@ -74,11 +63,13 @@ const GUIDE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledKindOrSubtypeTapMana {
-            kinds: 2,
-            subtype: "Ally",
-            production: ManaProduction::any_color(1),
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::ControlledKindOrSubtype {
+                kinds: 2,
+                subtype: "Ally",
+            },
+            ManaProduction::any_color(1),
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -107,55 +98,30 @@ const LAND_COUNTERS: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, LAND_COUNTER_STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(LAND_COUNTER_STATS)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(LAND_COUNTER_STATS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const LAND_CREATURE_OR_ENTRY: StatValue = StatValue::AtLeast {
     value: &StatValue::Sum(&[
-        StatValue::CountAllKinds(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 3,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: false,
-        }),
+        StatValue::CountAllKinds(CountFilter::controlled(3)),
         StatValue::LandsEnteredThisTurn,
     ]),
     minimum: 1,
 };
-const WRESTLER_BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: LAND_CREATURE_OR_ENTRY,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const WRESTLER_BONUS: ScalingModifier = ScalingModifier::source(LAND_CREATURE_OR_ENTRY, 1, 0);
 const WRESTLERS: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: LAND_CREATURE_OR_ENTRY,
-                keywords: Keywords::TRAMPLE,
-            },
-            StaticAbilityFragment::ScalingModifier(0, WRESTLER_BONUS),
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::TRAMPLE).when(LAND_CREATURE_OR_ENTRY),
+            ),
+            StaticAbilityFragment::ScalingModifier(WRESTLER_BONUS),
         ],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[WRESTLER_BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

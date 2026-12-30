@@ -1,24 +1,8 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherCreatureEntersYou,
-        targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 1,
-            toughness: 1,
-        }],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
+        &[Instruction::grow(Subject::Source, 1, 1)],
+    )],
     ..CardRules::EMPTY
 };

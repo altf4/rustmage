@@ -4,28 +4,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::LifeLostThisTurn,
-            keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::FLYING.union(Keywords::VIGILANCE))
+                .when(StatValue::LifeLostThisTurn),
+        )],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::LifeGained {
+        TriggeredAbility::untargeted(
+            TriggerCondition::LifeGained {
                 first_only: false,
                 own_turn: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
-        },
+            &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
-            targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::PutSourceCountersOnTargets],
+            targets: one(TargetRule::YOUR_CREATURE),
+            program: &[Instruction::PutSavedCounters {
+                from: TriggerObject::Source,
+                subject: Subject::Targets,
+            }],
         },
     ],
     ..CardRules::EMPTY

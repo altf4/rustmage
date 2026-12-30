@@ -530,6 +530,9 @@ fn kayla_returns_one_of_each_discarded_mana_value() {
         activate(&mut game, spell, 0, None);
         act(&mut game, Action::Pass);
         act(&mut game, Action::Pass);
+        for card in [land, three, instant, duplicate, artifact, two] {
+            act(&mut game, Action::Discard { card });
+        }
         assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 6);
         for id in [artifact, two, duplicate, three, instant, land] {
             assert_eq!(game.object_view(id).zone, zone);

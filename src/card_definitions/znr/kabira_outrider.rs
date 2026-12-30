@@ -2,8 +2,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::GrowScaled {
+        targets: one(TargetRule::CREATURE),
+        program: &[Instruction::Grow {
             subject: Subject::Targets,
             amount: AmountValue::Stat(StatValue::PartySize),
             power: 1,

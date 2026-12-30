@@ -33,45 +33,41 @@ const TREE: CardRules = CardRules {
                 sacrifice: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::Subtype("God"),
-                maximum: u64::MAX,
-                destination: SearchDestination::Battlefield,
-                tapped: false,
-                reveal: false,
-            })],
+            program: &[Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::Subtype("God"),
+                u64::MAX,
+                false,
+            ))],
             ..TAP
         },
     ],
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Ability,
-        fragments: &[
-            StaticAbilityFragment::ConditionalControlledPermanentTapMana {
-                kinds: 2,
-                condition: StatValue::AtLeast {
-                    value: &StatValue::CONTROLLER_LANDS,
-                    minimum: 6,
-                },
-                production: ManaProduction::Choice {
-                    mask: 31,
-                    amount: 1,
-                },
+        fragments: &[StaticAbilityFragment::TapMana {
+            recipients: ManaRecipients::Controlled(2),
+            condition: Some(StatValue::AtLeast {
+                value: &StatValue::CONTROLLER_LANDS,
+                minimum: 6,
+            }),
+            production: ManaProduction::Choice {
+                mask: 31,
+                amount: 1,
             },
-        ],
+        }],
     }],
     ..CardRules::EMPTY
 };
 const BOUNCE_LAND: CardRules = CardRules {
-    effect: Effect::Spell(one(object(2)), &[Instruction::ReturnToHand]),
+    effect: Effect::Spell(one(object(2)), &[Instruction::RETURN_TO_HAND]),
     ..CardRules::EMPTY
 };
 const GOD: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherCreatureEntersYou,
+        condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

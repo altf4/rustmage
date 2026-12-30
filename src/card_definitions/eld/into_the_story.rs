@@ -3,34 +3,17 @@ const REDUCTION: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     turn: CostTurn::Any,
     amount: SpellReductionAmount::Fixed(3),
-    guard: StepGuard::Expression {
-        value: StatValue::Count(CountFilter {
-            zone: CountZone::Graveyard,
-            relation: 1,
-            kind: 0,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: true,
-        }),
-        minimum: Some(7),
-        maximum: None,
-    },
+    guard: StepGuard::at_least(
+        StatValue::Count(CountFilter::graveyard(CastRelation::Opponent, 0)),
+        7,
+    ),
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 4)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(4)]),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

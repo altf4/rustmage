@@ -31,16 +31,7 @@ const PRINTED_FORAGE: CardRules = CardRules {
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::Forage,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::ANY,
         }),
         ..CardExtras::EMPTY
     },
@@ -70,10 +61,6 @@ const LIFE_RULE: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const LIFE_PROVIDER: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: LIFE_RULE,
-    extras: &CardExtras {
-        static_ability_groups: LIFE_RULE,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

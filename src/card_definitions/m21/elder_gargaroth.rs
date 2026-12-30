@@ -1,23 +1,10 @@
 const MODES: &[SpellMode] = &[
-    SpellMode {
-        text: "Create a Beast",
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5271),
-            amount: 1,
-            tapped: false,
-        }],
-    },
-    SpellMode {
-        text: "Gain three life",
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
-    },
-    SpellMode {
-        text: "Draw one card",
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    },
+    SpellMode::untargeted(
+        "Create a Beast",
+        &[Instruction::create_tokens(Card(5271), 1)],
+    ),
+    SpellMode::untargeted("Gain three life", &[Instruction::gain_life(3)]),
+    SpellMode::untargeted("Draw one card", &[Instruction::draw(1)]),
 ];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -25,10 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::REACH
         .union(Keywords::VIGILANCE)
         .union(Keywords::TRAMPLE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacksOrBlocks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(MODES)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfAttacksOrBlocks,
+        &[Instruction::modal(MODES)],
+    )],
     ..CardRules::EMPTY
 };

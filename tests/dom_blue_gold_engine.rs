@@ -25,14 +25,10 @@ const HISTORIC_OBSERVER: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::CastTiming(0, CastFilter::Historic),
+            StaticAbilityFragment::CastTiming(CastFilter::Historic),
             StaticAbilityFragment::CannotBeBlockedAfterHistoricCast,
         ],
     }],
-    extras: &CardExtras {
-        cast_timing_grants: &[CastFilter::Historic],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SpellCast {
             relation: CastRelation::You,
@@ -40,7 +36,7 @@ const HISTORIC_OBSERVER: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -103,14 +99,16 @@ fn historic_cast_uses_one_live_union_across_timing_triggers_and_combat() {
 const HISTORIC_LIBRARY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibrary(LibrarySelectionSpec {
-            look: 4,
-            count: LibrarySelectionCount::Fixed(1),
-            filter: LibrarySelectionFilter::Historic,
-            optional: true,
-            reveal: true,
-            remainder: LibraryRemainder::BottomRandom,
-        })],
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(4),
+            LibrarySelectionSpec {
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::Historic,
+                optional: true,
+                reveal: true,
+                remainder: LibraryRemainder::BottomRandom,
+            },
+        ))],
     ),
     ..CardRules::EMPTY
 };
@@ -152,16 +150,7 @@ fn historic_library_filter_keeps_eligibility_private_and_accepts_legendary_land(
     }
 }
 
-const HISTORIC_HAND_FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const HISTORIC_HAND_FILTER: SacrificeFilter = SacrificeFilter::ANY;
 
 const HISTORIC_DISCARD: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -252,18 +241,16 @@ const FREE_HAND_CAST: CardRules = CardRules {
 const LEGENDARY_SUNDERING: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::one(TargetRule::PLAYER),
             TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 0,
                 max: 1,
             },
         ]),
         &[
             Instruction::ExtraTurnForTargetPlayer { group: 0 },
-            Instruction::ReturnAllTargetsToHand,
+            Instruction::all_targets(TargetMove::Hand),
             Instruction::ExileResolvingSpell,
         ],
     ),
@@ -442,7 +429,7 @@ const ENTRY_DRAW: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -507,7 +494,7 @@ const SIMPLE_WALKER: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         cycling: false,
         exhaust: false,
         sorcery: true,
@@ -570,7 +557,7 @@ const FIRESPELL_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::LifeGainedFromWhiteInstantSorcery,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -681,9 +668,10 @@ const RONA_LINKS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopLibraryRememberLinked {
+        program: &[Instruction::ExileTopLibrary {
             players: PlayerSet::Controller,
             amount: AmountValue::Fixed(2),
+            result: LibraryExile::Link,
         }],
     }],
     ..CardRules::EMPTY
@@ -756,11 +744,10 @@ fn exact_recovery_returns_only_current_own_creature_arrivals() {
 const RETAINED_SPLIT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::AddTurnRetainedManaSplitScaled {
-            first: ChoiceColor::Red,
-            second: ChoiceColor::Green,
-            amount: AmountValue::Fixed(5),
-        }],
+        &[Instruction::add_turn_mana(
+            ManaUnit::Split(ChoiceColor::Red, ChoiceColor::Green),
+            AmountValue::Fixed(5),
+        )],
     ),
     ..CardRules::EMPTY
 };
@@ -793,15 +780,10 @@ fn split_mana_keeps_only_the_chosen_mana_colors_through_the_turn() {
 const WHITE_ASSIGNED_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::PLAYER),
         ]),
-        &[Instruction::CreaturePowerDamageBatch {
-            source: 0,
-            recipients: CreaturePowerDamageRecipients::TargetGroup(1),
-        }],
+        &[Instruction::power_damage(&[0], 1)],
     ),
     ..CardRules::EMPTY
 };
@@ -847,8 +829,8 @@ const CREATURE_TARGETER: CardRules = CardRules {
         cost: ActivationCost::ZERO,
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        program: &[Instruction::Tap],
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        program: &[Instruction::Tap(Subject::Targets)],
         cycling: false,
         exhaust: false,
         sorcery: false,
@@ -932,8 +914,9 @@ const SCOPED_CAST_COPY: CardRules = CardRules {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
             program: &[Instruction::CopyCapturedSpell {
-                count: SpellCopyCount::One,
+                count: SpellCopyCount::Fixed(1),
                 retarget: false,
+                modification: CapturedSpellModification::None,
             }],
         },
     ],
@@ -1019,7 +1002,7 @@ const EACH_GRAVEYARD_LANDS: CardRules = CardRules {
             kind: EffectChoiceKind::ReturnOwnGraveyardLands,
             players: PlayerSet::Each,
             filter: HISTORIC_HAND_FILTER,
-            amount: 2,
+            amount: AmountValue::Fixed(2),
             optional_skip: None,
         }],
     ),
@@ -1145,18 +1128,8 @@ fn white_spell_sacrifice_replacement_can_cause_opponent_life_gain_during_casting
 }
 
 const LEGENDARY_AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Type,
@@ -1279,10 +1252,10 @@ const KNIGHT_TAP_THRESHOLD: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::PowerAtMostX {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             x: None,
         })),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
         cycling: false,
         exhaust: false,
         sorcery: false,

@@ -23,7 +23,6 @@ const FLAMESAGE: CardRules = CardRules {
     triggers: &[attack_trigger(&[
         Instruction::SelectLibraryToExileRemember(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 0,
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Kinds(4 | 8),
                 optional: true,
@@ -45,7 +44,6 @@ const RULIK: CardRules = CardRules {
         Instruction::SelectLibraryToRememberEntryCount {
             effect: LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 1,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Kinds(2),
                     optional: true,
@@ -65,11 +63,7 @@ const RULIK: CardRules = CardRules {
             skip: 1,
         },
         Instruction::Skip(1),
-        Instruction::CreateTokens {
-            token: GOBLIN,
-            amount: 1,
-            tapped: false,
-        },
+        Instruction::create_tokens(GOBLIN, 1),
     ])],
     ..ATTACKER
 };
@@ -88,11 +82,7 @@ const JHOIRA: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Ingenuity,
-                amount: 2,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Ingenuity, 2),
             Instruction::PutHandFilteredUpTo {
                 filter: SearchFilter::Artifact,
                 maximum: AmountValue::SourceCounterQuantity(CounterKind::Ingenuity),
@@ -105,24 +95,15 @@ const BORTUK: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCastByController,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(1))),
         program: &[
-            Instruction::IfTargetManaValueAtMostAmount {
+            Instruction::IfTargetManaValueAtMost {
                 maximum: AmountValue::Stat(StatValue::ControllerDomain),
                 skip: 2,
             },
-            Instruction::ReturnToBattlefield,
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::Skip(1),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
         ],
     }],
     ..CardRules::EMPTY

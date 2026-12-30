@@ -1,7 +1,7 @@
 //! Live subtype grants, dependencies between keyword effects, and combat options.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const GRANT: CardRules = CardRules {
@@ -16,8 +16,8 @@ const GRANT: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::Tap],
+        targets: one(TargetRule::CREATURE),
+        program: &[Instruction::Tap(Subject::Targets)],
         sorcery: false,
         once_per_turn: false,
         cycling: false,
@@ -34,13 +34,8 @@ const GRANT: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const FILTER: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: true,
     subtype: Some("Human"),
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
+    ..CreatureFilter::OTHER_YOURS
 };
 const LORD: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -89,26 +84,19 @@ const LORD: CardRules = CardRules {
     ],
     ..CardRules::EMPTY
 };
-const SCALE: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::OtherControlledCreatureKeywordCount(Keywords::FLYING),
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+const SCALE: ScalingModifier = ScalingModifier::source(
+    StatValue::OtherControlledCreatureKeywordCount(Keywords::FLYING),
+    1,
+    1,
+);
 const FLYER: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::FLYING,
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, SCALE)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(SCALE)],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[SCALE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const BYPASS: CardRules = CardRules {
@@ -123,20 +111,9 @@ const BYPASS: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const COMBAT_AURA: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
-};
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(COMBAT_AURA),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
@@ -144,10 +121,6 @@ const AURA: CardRules = CardRules {
             Keywords::VIGILANCE,
         )],
     }],
-    extras: &CardExtras {
-        aura: Some(COMBAT_AURA),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const LARGE: CardRules = CardRules {
@@ -172,7 +145,7 @@ const DAMAGE_OBSERVER: CardRules = CardRules {
             one_or_more: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::DamageEventAmount,
         )],

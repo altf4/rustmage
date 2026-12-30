@@ -18,7 +18,7 @@ const CONDITIONAL_DEATH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -109,16 +109,7 @@ fn conditional_persist_keeps_its_predeparture_grant_and_uses_the_old_counter_cou
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::SourceConditionalDeathTrigger {
                 condition: StatValue::HasColor {
-                    filter: CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 1,
-                        exclude: 0,
-                        subtype: None,
-                        other: false,
-                        basic: false,
-                        cards_only: false,
-                    },
+                    filter: CountFilter::controlled(1),
                     color: ChoiceColor::Red,
                 },
                 ability: 0,
@@ -165,7 +156,7 @@ fn owned_creature_deaths_follow_the_graveyard_instead_of_the_last_controller() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::ReturnDeath(ReturnDeathFilter::OwnedCreature),
             targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnEventCardToBattlefieldUnderControl],
+            program: &[Instruction::ReturnEventCard(ReturnSpec::YOUR_CONTROL)],
         }],
         ..CardRules::EMPTY
     };

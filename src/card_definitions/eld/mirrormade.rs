@@ -3,13 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter {
-                kinds: 16 | 32,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+                kinds: ARTIFACT_KIND | ENCHANTMENT_KIND,
+                ..BattlefieldFilter::ANY
             }],
             optional: true,
         }),

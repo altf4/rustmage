@@ -50,28 +50,16 @@ const LAND_RECOVERY: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const MILL_BOTH: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(3))],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::mill(PlayerSet::Each, 3)]),
     ..CardRules::EMPTY
 };
-const fn graveyard_card(relation: i8) -> TargetRule {
-    TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 0,
-        relation,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }
-}
 const EXILE_GRAVEYARD_CARD: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(graveyard_card(-1))),
-        &[Instruction::Exile],
+        TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+            0,
+            TargetRelation::Any,
+        ))),
+        &[Instruction::EXILE],
     ),
     ..CardRules::EMPTY
 };
@@ -79,29 +67,20 @@ const EXILE_GRAVEYARD_CARD: CardRules = CardRules {
 const SHUFFLE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16 | 32,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            TargetSpec::one(TargetRule::opposing_permanent(16 | 32)),
             TargetSpec {
-                rule: graveyard_card(0),
+                rule: TargetRule::in_your_graveyard(0),
                 min: 0,
                 max: 4,
             },
         ]),
         &[
             Instruction::ShuffleTargetIntoLibrary,
-            Instruction::MayPlayer {
-                player: PlayerSet::Controller,
-                skip: 1,
+            Instruction::may(1),
+            Instruction::ShuffleGraveyardTargets {
+                library: ShuffleLibrary::Controller,
+                cards_group: 1,
             },
-            Instruction::ShuffleGraveyardTargetsIntoControllerLibrary { cards_group: 1 },
         ],
     ),
     ..CardRules::EMPTY
@@ -110,9 +89,9 @@ const SHUFFLE: CardRules = CardRules {
 const GRAVEYARD_DEPARTURE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CardsLeaveGraveyard,
+        condition: TriggerCondition::CardsLeaveGraveyard(0),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -355,9 +334,9 @@ fn capped_graveyard_return_enters_as_one_nonland_permanent_batch() {
     const WITNESS: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::OtherCreatureEntersYou,
+            condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -393,7 +372,7 @@ fn keyword_grant_survives_the_source_and_cleanup_but_ends_on_blink() {
         effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             program: &[Instruction::GrantKeywordsForIncarnation {
                 subject: Subject::Targets,
                 keywords: Keywords::FLYING,

@@ -5,53 +5,34 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                relation: 0,
-                other: true,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS],
             stats: Stats {
                 power: 1,
                 toughness: 1,
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::AnyOf(&[CastFilter::Creature, CastFilter::Subtype("Spacecraft")]),
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(6008),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
+        &[Instruction::create_tokens(Card(6008), 1)],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::TapPermanents(7),
                 filter: SacrificeFilter {
-                    kinds: 1,
-                    other: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
                     subtype: Some("Officer"),
+                    ..SacrificeFilter::CREATURE
                 },
             }),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SearchWithEntryCounters {
+        &[Instruction::SearchWithEntryCounters {
+            player: PlayerSet::Controller,
             spec: SearchSpec {
                 filter: SearchFilter::Subtype("Spacecraft"),
                 maximum: 1,
@@ -61,12 +42,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             amounts: &[(CounterKind::Charge, 7)],
         }],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

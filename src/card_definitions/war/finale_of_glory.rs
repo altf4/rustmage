@@ -5,7 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: SOLDIER,
                 amount: AmountValue::ChosenX,
                 tapped: false,
@@ -15,7 +16,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 10,
                 skip: 1,
             },
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: ANGEL,
                 amount: AmountValue::ChosenX,
                 tapped: false,

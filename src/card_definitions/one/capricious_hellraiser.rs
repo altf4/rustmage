@@ -3,11 +3,7 @@ const REDUCTION: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Fixed(3),
     turn: CostTurn::Any,
-    guard: StepGuard::Expression {
-        value: StatValue::GraveyardCards,
-        minimum: Some(9),
-        maximum: None,
-    },
+    guard: StepGuard::at_least(StatValue::GRAVEYARD_CARDS, 9),
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -16,21 +12,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ExileRandomGraveyardRemember(3),
-            Instruction::CopyRememberedExileCastFree {
-                excluded_kinds: 1 | 2,
-            },
-        ],
-    }],
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        ..CardExtras::EMPTY
-    },
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::ExileRandomGraveyardRemember(3),
+        Instruction::CopyRememberedExileCastFree {
+            excluded_kinds: CREATURE_KIND | LAND_KIND,
+        },
+    ])],
     ..CardRules::EMPTY
 };

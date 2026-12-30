@@ -40,19 +40,13 @@ const WIN_RESTRICTION: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const DRAW_THREE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 3)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(3)]),
     ..CardRules::EMPTY
 };
 const DRAW_AND_GAIN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::draw(1), Instruction::gain_life(1)],
     ),
     ..CardRules::EMPTY
 };

@@ -5,34 +5,31 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
-            program: &[Instruction::DamagePlayersAndTheirCreatures {
-                players: PlayerSet::Targeted,
-                amount: AmountValue::Fixed(3),
-            }],
+            targets: one(TargetRule::OPPONENT),
+            program: &[Instruction::affect_group(
+                BattlefieldGroup::TARGET_PLAYERS_CREATURES,
+                BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(3),
+                    players: GroupDamagePlayers::BeforePermanents(PlayerSet::Targeted),
+                    target_amount: 0,
+                    exile_if_dies: None,
+                },
+            )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5302),
-                amount: 3,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::create_tokens(Card::from_catalogue_id(5302), 3)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::GrantInstantSorceryFromAnyGraveyardThisTurn,
                 Instruction::ExileBattlefieldSourceReturn {
                     transformed: false,
                     under_owner: false,
                 },
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

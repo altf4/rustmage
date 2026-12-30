@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const RAT: Card = Card(5323);
@@ -16,25 +16,24 @@ const RECIPIENT: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     static_groups: GROUPS,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCreatureDies,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subject: DepartureSubject::SelfOnly,
+            ..DepartureRule::CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+        program: &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: RAT,
             amount: AmountValue::SourceDamageReceivedThisTurn,
             tapped: false,
         }],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[HEAL],
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
 const BLINK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::BlinkImmediately {
             counter: None,
             tapped: false,

@@ -1,27 +1,10 @@
-const CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
-const DION_FLYING: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CREATURES,
-    source_only: true,
-    own_turn: true,
-    keywords: Keywords::FLYING,
-};
+const DION_FLYING: KeywordGrant = KeywordGrant::source(Keywords::FLYING).during_your_turn();
 const KNIGHT_FLYING: KeywordGrant = KeywordGrant {
-    filter: CreatureFilter {
+    recipients: KeywordRecipients::Matching(CreatureFilter {
         other: true,
         subtype: Some("Knight"),
-        ..CREATURES
-    },
-    source_only: false,
+        ..CreatureFilter::YOURS
+    }),
     ..DION_FLYING
 };
 
@@ -31,43 +14,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::KeywordGrant(0, DION_FLYING),
-            StaticAbilityFragment::KeywordGrant(1, KNIGHT_FLYING),
+            StaticAbilityFragment::KeywordGrant(DION_FLYING),
+            StaticAbilityFragment::KeywordGrant(KNIGHT_FLYING),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5236),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card(5236),
+        1,
+    )])],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 4,
-            colored: [2, 0, 0, 0, 0, 0],
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileBattlefieldSourceReturn {
-            transformed: true,
-            under_owner: true,
-        }],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(4, &[ChoiceColor::White; 2])),
+            &[Instruction::ExileBattlefieldSourceReturn {
+                transformed: true,
+                under_owner: true,
+            }],
+        )
     }],
-    extras: &CardExtras {
-        transforming_double_face: true,
-        keyword_grants: &[DION_FLYING, KNIGHT_FLYING],
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     ..CardRules::EMPTY
 };

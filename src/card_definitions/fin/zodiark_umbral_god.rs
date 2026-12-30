@@ -2,33 +2,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::INDESTRUCTIBLE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseHalf {
-                kind: EffectChoiceKind::SacrificeCreaturesExceptSubtype("God"),
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SacrificedByAny {
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+        TriggeredAbility::enters(&[Instruction::ChooseHalf {
+            players: PlayerSet::Each,
+            kind: EffectChoiceKind::SacrificeCreaturesExceptSubtype("God"),
+            filter: SacrificeFilter::ANY,
+            round_up: false,
+        }]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SacrificedByAny {
+                filter: SacrificeFilter::OTHER_CREATURE,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
-        },
+            &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -6,15 +6,7 @@ use rustmage_core::cards::*;
 use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::*;
 
-const CONTROLLED: BattlefieldFilter = BattlefieldFilter {
-    kinds: 0,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const CONTROLLED: BattlefieldFilter = BattlefieldFilter::YOURS;
 const FROST_COPY: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     keywords: Keywords::CHANGELING,
@@ -45,7 +37,7 @@ const ORDINARY_COPY: CardRules = CardRules {
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter {
-                relation: -1,
+                relation: CastRelation::Any,
                 ..CONTROLLED
             }],
             optional: true,
@@ -158,7 +150,7 @@ fn copying_an_animated_land_checks_the_entrant_for_counters_and_changeling() {
 const REFLECT: CardRules = CardRules {
     effect: Effect::Spell(
         rustmage_core::cards::authored::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Nonlegendary,
         }),
         &[Instruction::NextEntryCohortCopiesTarget { kinds: 1 | 64 }],

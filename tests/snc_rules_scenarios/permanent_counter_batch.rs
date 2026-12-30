@@ -6,24 +6,27 @@ use rustmage_core::{cards::*, engine::*};
 const COUNTERS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::PutControlledPermanentCounterBatch(&[
-            (
-                ControlledPermanentFilter {
-                    all_kinds: 1,
-                    ..ControlledPermanentFilter::ANY
-                },
-                CounterKind::PlusOne,
-                1,
-            ),
-            (
-                ControlledPermanentFilter {
-                    all_kinds: 64,
-                    ..ControlledPermanentFilter::ANY
-                },
-                CounterKind::Loyalty,
-                1,
-            ),
-        ])],
+        &[Instruction::PutControlledPermanentCounterBatch {
+            all: &[
+                (
+                    ControlledPermanentFilter {
+                        all_kinds: 1,
+                        ..ControlledPermanentFilter::ANY
+                    },
+                    CounterKind::PlusOne,
+                    1,
+                ),
+                (
+                    ControlledPermanentFilter {
+                        all_kinds: 64,
+                        ..ControlledPermanentFilter::ANY
+                    },
+                    CounterKind::Loyalty,
+                    1,
+                ),
+            ],
+            other: &[],
+        }],
     ),
     ..CardRules::EMPTY
 };

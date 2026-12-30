@@ -18,7 +18,10 @@ const EMBLEM: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::DamageScaled(AmountValue::ManaSpent)],
+        program: &[Instruction::Damage {
+            amount: AmountValue::ManaSpent,
+            mode: DamageMode::Normal,
+        }],
     }],
     ..CardRules::EMPTY
 };

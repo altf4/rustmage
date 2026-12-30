@@ -4,9 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[Instruction::SelectLibraryThenReflexiveEntry {
             effect: LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 7,
                     count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Kinds(1),
+                    filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
                     optional: true,
                     reveal: false,
                     remainder: LibraryRemainder::BottomRandom,
@@ -17,22 +16,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum_mana_value: None,
             },
             ability: 0,
-            kinds: 1,
+            kinds: CREATURE_KIND,
         }],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        program: &[Instruction::EventObjectPowerDamage],
+        targets: one(TargetRule::OPPOSING_CREATURE),
+        program: &[Instruction::DamageByObject {
+            actor: DamageActor::EventPower,
+            players: None,
+        }],
     }],
     ..CardRules::EMPTY
 };

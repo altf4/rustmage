@@ -1,32 +1,14 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Targets, 1, 0),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::FIRST_STRIKE,
             },
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::CardTypes(CountFilter {
-                        zone: CountZone::Graveyard,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: true,
-                    }),
-                    minimum: Some(4),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES, 4),
                 skip: 1,
             },
             Instruction::GrantKeywords {
@@ -35,16 +17,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     ),
-    triggers: &[],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

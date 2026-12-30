@@ -9,41 +9,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ConditionalCreatureModifier {
-                condition: StatValue::HasEnduringStory,
-                modifier: StaticModifier {
-                    own_turn: false,
-                    requires_life_gain: false,
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
-                    stats: Stats {
-                        power: 1,
-                        toughness: 1,
-                    },
+            fragments: &[StaticAbilityFragment::CreatureGroupScaling {
+                filters: &[CreatureFilter::YOURS],
+                value: StatValue::HasEnduringStory,
+                stats: Stats {
+                    power: 1,
+                    toughness: 1,
                 },
             }],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 0,
-            nontoken: true,
-            subtype: Some("Dwarf"),
-            include_source: true,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5407),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::SourceOr(
+            &EntryPredicate::nontoken_subtypes(&["Dwarf"]),
+        )),
+        &[Instruction::create_tokens(Card(5407), 1)],
+    )],
     ..CardRules::EMPTY
 };

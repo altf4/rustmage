@@ -5,9 +5,7 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::rng::Rng;
 use rustmage_core::{cards::*, engine::*};
 
-const OPPONENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-    opponent_only: true,
-}));
+const OPPONENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT));
 const XANATHAR: CardRules = CardRules {
     effect: Effect::Spell(
         OPPONENT,
@@ -26,23 +24,7 @@ const ROGUE: CardRules = CardRules {
     }],
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Creatures {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
-                    qualification: DamageQualification::Any,
-                },
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            },
+            condition: TriggerCondition::YOUR_CREATURE_COMBAT_DAMAGE_TO_PLAYER,
             targets: TargetPlan::NONE,
             program: &[Instruction::ExileLibraryTopLinkedFaceDownLook {
                 player: PlayerSet::DamagedPlayer,
@@ -53,7 +35,7 @@ const ROGUE: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::PlayCardExiledWithSource,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..CardRules::EMPTY

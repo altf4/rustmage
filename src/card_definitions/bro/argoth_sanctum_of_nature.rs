@@ -1,45 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
+        ActivatedAbility::TAP_GREEN,
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 1, 0,
-            ]))],
-            sorcery: false,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                mana_component: true,
-                generic: 2,
-                colored: [0, 0, 0, 0, 2, 0],
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::CreateTokens {
-                    token: Card(5414),
-                    amount: 1,
-                    tapped: false,
-                },
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
-            ],
             sorcery: true,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Green; 2])),
+                &[
+                    Instruction::create_tokens(Card(5414), 1),
+                    Instruction::mill(PlayerSet::Controller, 3),
+                ],
+            )
         },
     ],
     entry: EntryTapped::UnlessControlsLegendaryCreatureOfColor(ChoiceColor::Green),

@@ -6,14 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         subtype: "Mountain",
         minimum: 3,
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersUntapped,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: DWARF,
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersUntapped,
+        &[Instruction::create_tokens(DWARF, 1)],
+    )],
     ..CardRules::EMPTY
 };

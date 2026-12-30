@@ -189,6 +189,15 @@ fn glorifier_sacrifices_another_eligible_permanent_then_puts_a_counter_on_each_t
     let payment = Action::Sacrifice {
         object: game.object_ref(artifact),
     };
+    let mut prevented = game.clone();
+    with_prevented_zone_move(game.object_ref(artifact), || {
+        act(&mut prevented, payment.clone())
+    });
+    assert_eq!(prevented.object_ref(artifact), game.object_ref(artifact));
+    assert_eq!(prevented.state.pending, Pending::Priority);
+    assert!(prevented.state.stack.is_empty());
+    assert_eq!(prevented.counter_count(friendly, CounterKind::PlusOne), 0);
+
     act(&mut game, payment);
     assert_eq!(game.object_view(artifact).zone, Zone::Graveyard);
     act(&mut game, target(friendly));

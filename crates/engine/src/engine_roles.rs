@@ -331,24 +331,14 @@ impl Game {
             return;
         };
         let instruction = resolving.program.get(resolving.pc.saturating_sub(1));
-        let follows = resolving.program[resolving.pc..].iter().any(|i| {
-            matches!(
-                i,
-                Instruction::Reflexive { .. }
-                    | Instruction::ReflexiveSacrificedPower { .. }
-                    | Instruction::ReflexiveSacrificedPowerWithSubtypeBonus { .. }
-            )
-        });
+        let follows = resolving.program[resolving.pc..]
+            .iter()
+            .any(|i| matches!(i, Instruction::Reflexive { .. }));
         let matches_action = match (action, instruction) {
             (
                 ReflexiveAction::Sacrifice,
-                Some(
-                    Instruction::SacrificeSourceReflexive { .. }
-                    | Instruction::MaySacrificeSourceReflexive { .. }
-                    | Instruction::MaySacrificeReflexive { .. }
-                    | Instruction::MaySacrificeForGrantedReflexive { .. },
-                ),
-            ) => true,
+                Some(Instruction::SacrificeSourceOrSkip { .. } | Instruction::MaySacrifice { .. }),
+            ) => follows,
             (ReflexiveAction::Mill, Some(Instruction::MillThenReflexive { .. })) => true,
             (ReflexiveAction::Sacrifice, Some(Instruction::ChooseObjects { kind, .. })) => {
                 follows
@@ -493,14 +483,10 @@ impl Game {
                 additional_objects: subjects.collect(),
             })
         });
-        if reflexive.program().is_some_and(|(_, program)| {
-            program.iter().any(|instruction| {
-                matches!(
-                    instruction,
-                    Instruction::EventObjectPowerDamage | Instruction::EventObjectDamageTargets(_)
-                )
-            })
-        }) && let Some(object) = subject
+        if reflexive
+            .program()
+            .is_some_and(|(_, program)| program.iter().any(Instruction::uses_event_damage_actor))
+            && let Some(object) = subject
         {
             reflexive.set_event_object(EventObjectView {
                 object,
@@ -519,43 +505,21 @@ impl Game {
                 && !self.state.objects[source.id as usize].tapped
         })
     }
-    pub(super) fn sacrifice_source_reflexive(&mut self, item: &SpellView, ability: u16) {
-        if self.try_sacrifice_exact_source(item) {
-            // Departure refreshes the saved packet's last-known source facts.
-            let sacrificed = self.state.active_resolution().item.clone();
-            self.queue_reflexive_objects(
-                &sacrificed,
-                ability,
-                sacrificed.reflexive_action_objects(),
-            );
-        }
-    }
-
-    pub(super) fn complete_optional_source_reflexive(&mut self) {
+    pub(super) fn complete_optional_source_tap(&mut self) {
         let resolution = self.state.active_resolution();
-        match resolution
-            .program
-            .get(resolution.pc.saturating_sub(1))
-            .copied()
+        if let Some(&Instruction::MayTapSourceReflexive { ability }) =
+            resolution.program.get(resolution.pc.saturating_sub(1))
+            && self.exact_source_can_tap(&resolution.item)
         {
-            Some(Instruction::MayTapSourceReflexive { ability })
-                if self.exact_source_can_tap(&resolution.item) =>
+            let item = resolution.item.clone();
+            let source = item.source.or_rollback("tap source was checked");
+            self.tap_objects_as(item.controller, &[source.id]);
+            if self.on_battlefield(source.id)
+                && self.object_ref(source.id) == source.object
+                && self.state.objects[source.id as usize].tapped
             {
-                let item = resolution.item.clone();
-                let source = item.source.or_rollback("tap source was checked");
-                self.tap_objects_as(item.controller, &[source.id]);
-                if self.on_battlefield(source.id)
-                    && self.object_ref(source.id) == source.object
-                    && self.state.objects[source.id as usize].tapped
-                {
-                    self.queue_reflexive(&item, ability, None);
-                }
+                self.queue_reflexive(&item, ability, None);
             }
-            Some(Instruction::MaySacrificeSourceReflexive { ability }) => {
-                let item = resolution.item.clone();
-                self.sacrifice_source_reflexive(&item, ability);
-            }
-            _ => {}
         }
     }
     pub(super) fn resolve_role_reflexive(&mut self, item: &SpellView, token: Card, ability: u16) {
@@ -708,42 +672,14 @@ impl Game {
     }
 
     pub(super) fn resolve_role(&mut self, item: &SpellView, token: Card, subject: Subject) {
-        let Some(source) = item.source else {
+        if item.source.is_none() {
             return;
-        };
+        }
         assert!(
             token.role().is_some(),
             "Role instruction requires a predefined Role factory"
         );
-        let recipients: Vec<_> = match subject {
-            Subject::Source => (self.on_battlefield(source.id)
-                && self.object_ref(source.id) == source.object)
-                .then_some(source.object)
-                .into_iter()
-                .collect(),
-            Subject::Attached => self
-                .attached_subject(item)
-                .map(|id| self.object_ref(id))
-                .into_iter()
-                .collect(),
-            Subject::Entering => self
-                .entering_subject(item)
-                .map(|id| self.object_ref(id))
-                .into_iter()
-                .collect(),
-            Subject::Targets => item
-                .targets
-                .iter()
-                .filter(|&&b| self.same_target_object(b))
-                .filter_map(|b| {
-                    if let Target::Card(id) = b.target {
-                        Some(self.object_ref(id))
-                    } else {
-                        None
-                    }
-                })
-                .collect(),
-        };
+        let recipients = self.characteristic_subjects(item, subject);
         for recipient in recipients {
             if self.aura_can_enchant(token, item.controller, recipient) {
                 self.stage_token_creation(

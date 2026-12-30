@@ -7,15 +7,10 @@ use rustmage_core::{cards::*, engine::*};
 const DAMAGE_OFFER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Attached,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::ATTACHED_COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::CastHandFreeUpTo(AmountValue::DamageEventAmount),
         ],
     }],
@@ -145,9 +140,8 @@ const LEGENDARY_HIDEAWAY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 4,
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Any,
                 optional: false,

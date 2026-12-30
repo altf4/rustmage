@@ -127,10 +127,12 @@ for each recipient that scans all attackers turns a simple haste grant into
 quadratic work. Repeating that evaluation for each combatant compounds it.
 
 - Use the narrowest fragment that expresses the rule. For creatures you
-  control, consider `ControlledPermanentKeywords` with `kinds: 1` or
-  `ControlledCreatureKindBonus`. Preserve “other”, controller, mode, timing
-  and ability group. For an artifact **and** creature keyword grant, check
-  `ControlledPermanentAllKindsKeywords` for the required intersection.
+  control, use `KeywordGrant::matching` or `CreatureGroupBonus` with
+  `CreatureFilter::YOURS`. Preserve “other”, controller, mode, timing and
+  ability group. For an artifact **and** creature grant, add
+  `required_kinds: ARTIFACT_KIND` to that creature filter, as on
+  [Command Subadjunct](../../src/card_definitions/trk/command_subadjunct.rs).
+  `KeywordGrant::controlled` accepts any of the listed permanent types.
 - Resolve attack status and subtypes only when the filter needs them. Share
   one recipient's facts across subtype alternatives. Check a self-only
   effect on its source. Evaluate a provider's threshold once per unchanged
@@ -163,6 +165,27 @@ optional choices, targets and restrictions, triggers, static effects, replacemen
 rules, alternate faces and tokens. A card with any unimplemented obligation stays
 gated. For a whole set, maintain an issue listing complete cards and concrete
 remaining engine blockers; do not equate catalogue metadata with support.
+
+## Find a rules match before writing each card
+
+**Correctness comes first.** During the set audit, search across sets for
+cards with the same effect or decision. Try a distinctive Oracle phrase,
+then search `src/card_definitions/` and `tests/` for the mechanic or typed
+effect. Look for matches at the ability level even if the rest of the cards
+differ.
+
+Read the closest implementations and their tests. Compare both cards' full
+rules, including costs, timing, who chooses, legal targets, zones, duration
+and wording such as “another” or “one or more”. Copy and adapt the verified
+parts of the closest Rust implementation. Keep the new card's own provenance.
+If an existing pattern misses a rule, fix the shared behavior or implement
+the difference explicitly.
+
+Test the shared behavior and a case that distinguishes the cards. For
+example, New Horizons and Grafted Growth grant the same mana ability to a
+land. Only Grafted Growth can put its counter on a noncreature Vehicle.
+The [cross-set examples](../../docs/card-implementation-patterns.md) show
+how to find related cards and preserve differences in their rules.
 
 ## Author ordinary typed Rust
 

@@ -36,16 +36,7 @@ const ROOM_HALF: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
-const OWN_OTHER_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 0,
-    other: true,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_OTHER_CREATURE: TargetRule = TargetRule::OTHER_CREATURE_YOU_CONTROL;
 const CREATOR: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::HASTE,
@@ -71,11 +62,8 @@ const CREATOR: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        one(TargetRule::CREATURE),
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };

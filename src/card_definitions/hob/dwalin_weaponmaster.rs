@@ -2,36 +2,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::FIRST_STRIKE,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::FIRST_STRIKE,
-        )],
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutFilteredCounters {
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 16,
-                exclude: 0,
-                subtype: Some("Equipment"),
-                basic: false,
-                other: false,
-                cards_only: false,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrAttacks,
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::ControlledBy {
+                players: PlayerSet::Controller,
+                kinds: ARTIFACT_KIND,
             },
-            kind: CounterKind::Hone,
-            amount: 1,
+            predicates: &[TargetPredicate::Subtype("Equipment")],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::Hone,
+                amount: AmountValue::Fixed(1),
+                remember: false,
+            },
         }],
-    }],
+    )],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 1,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(1, &[ChoiceColor::White])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

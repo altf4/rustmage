@@ -1,16 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 3,
-        }),
+        TargetPlan::up_to(3, TargetRule::CREATURE),
         &[
-            Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::CANT_BLOCK,
-            },
-            Instruction::Discover(4),
+            Instruction::prevent_blocking(Subject::Targets),
+            Instruction::Discover(AmountValue::Fixed(4)),
         ],
     ),
     ..CardRules::EMPTY

@@ -2,13 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::Controller, 2),
-            Instruction::Discard(PlayerSet::Controller, 1),
-            Instruction::CreateTokens {
-                token: Card(6972),
-                amount: 1,
-                tapped: true,
-            },
+            Instruction::draw(2),
+            Instruction::discard(1),
+            Instruction::create_tapped_tokens(Card(6972), 1),
         ],
     ),
 

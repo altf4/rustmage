@@ -10,40 +10,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ConditionalCreatureModifier {
-                condition: StatValue::HasCitysBlessing,
-                modifier: StaticModifier {
-                    own_turn: false,
-                    requires_life_gain: false,
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: Some("Saproling"),
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
-                    stats: Stats {
-                        power: 2,
-                        toughness: 2,
-                    },
+            fragments: &[StaticAbilityFragment::CreatureGroupScaling {
+                filters: &[CreatureFilter::YOURS.with_subtype("Saproling")],
+                value: StatValue::HasCitysBlessing,
+                stats: Stats {
+                    power: 2,
+                    toughness: 2,
                 },
             }],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(6979),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EACH_UPKEEP,
+        &[Instruction::create_tokens(Card::from_catalogue_id(6979), 1)],
+    )],
     ..CardRules::EMPTY
 };

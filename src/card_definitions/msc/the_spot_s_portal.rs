@@ -1,39 +1,20 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::BottomLibrary,
+            Instruction::PutTargetsInLibrary(LibraryPosition::Bottom),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
+                guard: StepGuard::at_most(
+                    StatValue::Count(CountFilter {
                         subtype: Some("Villain"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
+                        ..CountFilter::controlled(0)
                     }),
-                    minimum: None,
-                    maximum: Some(0),
-                },
+                    0,
+                ),
                 skip: 1,
             },
-            Instruction::LoseLife(PlayerSet::Controller, 2),
+            Instruction::lose_life(2),
         ],
     ),
-    triggers: &[],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

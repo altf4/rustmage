@@ -1,71 +1,38 @@
 // Direct typed behavior from the complete pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Each opponent sacrifices a nontoken artifact of their choice.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 16,
-                    nonland: false,
-                    other: false,
+        SpellMode::untargeted(
+            "Each opponent sacrifices a nontoken artifact of their choice.",
+            &[Instruction::sacrifice(
+                PlayerSet::Opponent,
+                SacrificeFilter {
                     tokens: Some(false),
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    ..SacrificeFilter::ARTIFACT
                 },
-                amount: 1,
-                optional_skip: None,
-            }],
-        },
+                1,
+            )],
+        ),
         SpellMode {
             text: "Return target artifact or creature card with mana value 2 or less from your graveyard to the battlefield.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 17,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
+            targets: one(TargetRule::Object(ObjectTarget {
+                kinds: CREATURE_KIND | ARTIFACT_KIND,
                 max_mana: 2,
+                ..ObjectTarget::YOUR_GRAVEYARD
             })),
-            program: &[Instruction::ReturnToBattlefield],
+            program: &[Instruction::return_targets(ReturnSpec::OWNER)],
         },
-        SpellMode {
-            text: "Creatures you control get +1/+1 and gain trample until end of turn.",
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GrowCreatures {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
+        SpellMode::untargeted(
+            "Creatures you control get +1/+1 and gain trample until end of turn.",
+            &[Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::Modify {
                     power: 1,
                     toughness: 1,
-                },
-                Instruction::GrantCreatures {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
+                    amount: AmountValue::Fixed(1),
                     keywords: Keywords::TRAMPLE,
                 },
-            ],
-        },
+            )],
+        ),
     ]),
     ..CardRules::EMPTY
 };

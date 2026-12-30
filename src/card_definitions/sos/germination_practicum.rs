@@ -3,18 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::PutPlayerCreatureCounters {
-                players: PlayerSet::Controller,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
+            Instruction::put_group_counters(
+                BattlefieldGroup::YOUR_CREATURES,
+                CounterKind::PlusOne,
+                2,
+            ),
             Instruction::Paradigm { ability: 0 },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CastParadigmCopy],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::CastParadigmCopy],
+    )],
     ..CardRules::EMPTY
 };

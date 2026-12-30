@@ -8,7 +8,11 @@ pub(super) fn exercise(audit: &mut Audit) {
 }
 
 fn optional_creatures_from_both_graveyards(audit: &mut Audit) {
-    const DISCARD: CardRules = spell(&[Instruction::Discard(PlayerSet::Each, 1)]);
+    const DISCARD: CardRules = spell(&[Instruction::Discard {
+        players: PlayerSet::Each,
+        amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+        remember: None,
+    }]);
     const RETURN: CardRules = spell(&[Instruction::ChooseGraveyardReturnFromEitherUpTo(2)]);
     let mut t = Deal::new(&["Opt", "Consider", "Bear Cub"])
         .other(&["Grizzly Bears"])
@@ -42,10 +46,7 @@ fn subtype_milled_after_permission(audit: &mut Audit) {
     const GRANT: CardRules = spell(&[Instruction::GrantOwnGraveyardSpellSubtypeCastThisTurn(
         "Zombie",
     )]);
-    const MILL: CardRules = spell(&[Instruction::Mill(
-        PlayerSet::Controller,
-        MillAmount::Fixed(1),
-    )]);
+    const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 1)]);
     let mut t = Deal::new(&["Opt", "Consider"])
         .top(&["Walking Corpse"])
         .rules("Opt", &GRANT)

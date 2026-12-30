@@ -1,7 +1,7 @@
 //! Projected and whole-board stat reads share only their own hand quantities.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const HAND_SCALE: StatExpr = StatExpr {
@@ -18,12 +18,8 @@ const HAND_CREATURE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, HAND_STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(HAND_STATS)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(HAND_STATS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

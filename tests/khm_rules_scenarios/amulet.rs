@@ -17,8 +17,8 @@ const GEAR: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::AttachSource],
+        targets: one(TargetRule::YOUR_CREATURE),
+        program: &[Instruction::Equip(EquipMode::Standard)],
         sorcery: true,
         once_per_turn: false,
     }],
@@ -26,10 +26,7 @@ const GEAR: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 0,
-                toughness: 1,
-            }),
+            StaticAbilityFragment::attachment_stats(0, 1),
             StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(
                 Keywords::HEXPROOF,
             ),
@@ -38,21 +35,17 @@ const GEAR: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const UNTAP: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Untap]),
+    effect: Effect::Spell(
+        one(TargetRule::CREATURE),
+        &[Instruction::Untap(Subject::Targets)],
+    ),
     ..CardRules::EMPTY
 };
 const BLANK_ATTACHMENT: CardRules = CardRules {
     effect: Effect::Aura(one(object(0))),
     aura: Some(AuraSpec {
         kinds: 0,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
+        relation: CastRelation::Any,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 0,

@@ -1,35 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        one(TargetRule::PLAYER),
         &[
-            Instruction::LoseLife(PlayerSet::Targeted, 4),
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(4)),
+            Instruction::gain_life(4),
         ],
     ),
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            discard: true,
-            generic: 1,
-            colored: [0, 0, 1, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Hand,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::BasicLand,
-            maximum: 1,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: true,
-        })],
-        sorcery: false,
-        cycling: true,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::cycling_with(
+        ManaCost::with_symbols(1, &[ChoiceColor::Black]),
+        &[Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::BasicLand,
+            1,
+        ))],
+    )],
     ..CardRules::EMPTY
 };

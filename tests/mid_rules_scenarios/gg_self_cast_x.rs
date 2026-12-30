@@ -12,7 +12,7 @@ const X_SPELL: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCast,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::ChosenX,
         )],
@@ -57,8 +57,7 @@ const SELF_CAST_MODES: &[TriggeredAbility] = &[
     TriggeredAbility {
         condition: TriggerCondition::SelfCast,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalUpToStat {
-            maximum: StatValue::Fixed(2),
+        program: &[Instruction::Modal {
             modes: &[
                 SpellMode {
                     text: "Choose no modes",
@@ -68,7 +67,7 @@ const SELF_CAST_MODES: &[TriggeredAbility] = &[
                 SpellMode {
                     text: "Choose two modes",
                     targets: TargetPlan::NONE,
-                    program: &[Instruction::GainLifeScaled(
+                    program: &[Instruction::GainLife(
                         PlayerSet::Controller,
                         AmountValue::ChosenX,
                     )],
@@ -76,7 +75,7 @@ const SELF_CAST_MODES: &[TriggeredAbility] = &[
                 SpellMode {
                     text: "Choose three modes",
                     targets: TargetPlan::NONE,
-                    program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+                    program: &[Instruction::draw(1)],
                 },
                 SpellMode {
                     text: "Pay for a new triggered ability",
@@ -88,13 +87,16 @@ const SELF_CAST_MODES: &[TriggeredAbility] = &[
                     }],
                 },
             ],
-            counts: &[0, 2, 3, 1],
+            selection: ModeSelection::UpToStat {
+                counts: &[0, 2, 3, 1],
+                maximum: StatValue::Fixed(2),
+            },
         }],
     },
     TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalUpToX {
+        program: &[Instruction::Modal {
             modes: &[
                 SpellMode {
                     text: "Choose no modes",
@@ -104,13 +106,13 @@ const SELF_CAST_MODES: &[TriggeredAbility] = &[
                 SpellMode {
                     text: "Choose three modes",
                     targets: TargetPlan::NONE,
-                    program: &[Instruction::GainLifeScaled(
+                    program: &[Instruction::GainLife(
                         PlayerSet::Controller,
                         AmountValue::ChosenX,
                     )],
                 },
             ],
-            counts: &[0, 3],
+            selection: ModeSelection::UpToX(&[0, 3]),
         }],
     },
 ];

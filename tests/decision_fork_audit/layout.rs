@@ -27,7 +27,7 @@ check_record!(
         attack_enlist, attack_exert, ending_turn, turn_skips, untap_skips, player_control, turn_schedule, day_night,
         dungeons, bound_sources, mana_lots, controls, temporary_controls, casting_prohibited,
         noncreature_casting_prohibited, spell_allowance_until_cleanup, damage_prevention_prohibited,
-        life_gain_prohibited, temporary_abilities, adapt_counter_overrides, self_granted_abilities, suspected,
+        temporary_abilities, adapt_counter_overrides, self_granted_abilities, suspected,
         solved_cases, death_exile_replacements, roles, hand_size, replacements,
         activation_payment, delayed_sacrifices, delayed_returns, earthbend_returns, mobilize,
         exertions, saddle_history, saddle_payment, crew, objects, named_counters,
@@ -459,7 +459,7 @@ check_record!(
 check_record!(
     programs::RememberedDamage,
     switch [],
-    replay [permanents, creatures_only, permanent_subtype, missing_colors, players, amount]
+    replay [permanents, record, missing_colors, players, amount]
 );
 
 check_record!(
@@ -484,7 +484,7 @@ check_record!(
     programs::ResolutionFacts,
     switch [],
     replay [
-        card_type, targets, copy_targets, damage, creature_destruction_power, revealed_library_batch,
+        card_type, targets, copy_targets, damage, excess, creature_destruction_power, revealed_library_batch,
         revealed_library_life, remembered_controller_counts, removed_counter_amount, sacrificed_card_types,
         remembered_counter_distribution, resolution_x, die_roll
     ]
@@ -494,6 +494,12 @@ check_record!(
     library_life::RevealedLibraryLife,
     switch [],
     replay [remaining, current, paid, life]
+);
+
+check_record!(
+    combat_allocations::ExcessDamage,
+    switch [],
+    replay [source, target, lethal, dealt]
 );
 
 check_record!(programs::CreatureDestructionPower, switch [], replay [player, cohort]);

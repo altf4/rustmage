@@ -3,11 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[
-            Instruction::RevealTargetHandExileExceptKindsUntilSourceLeaves { excluded: 1 | 2 },
+            Instruction::RevealTargetHandExileExceptKindsUntilSourceLeaves {
+                excluded: CREATURE_KIND | LAND_KIND,
+            },
         ],
     }],
     ..CardRules::EMPTY

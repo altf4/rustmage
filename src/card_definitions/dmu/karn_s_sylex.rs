@@ -1,15 +1,3 @@
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost::ZERO,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    targets: TargetPlan::NONE,
-    program: &[],
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     entry: EntryTapped::Always,
@@ -19,18 +7,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CantPayLifeForSpellsOrNonmanaAbilities],
     }],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
-            exile_self: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        program: &[
-            Instruction::ActivationX,
-            Instruction::DestroyNonlandsAtMostManaValue(AmountValue::ChosenX),
-        ],
         sorcery: true,
-        ..ABILITY
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                exile_self: true,
+                ..ActivationCost::mana_and_tap(ManaCost::ZERO)
+            },
+            &[
+                Instruction::ActivationX,
+                Instruction::DestroyNonlandsAtMostManaValue(AmountValue::ChosenX),
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

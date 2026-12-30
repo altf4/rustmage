@@ -1,8 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(1 | 64)),
+        one(TargetRule::CREATURE_OR_PLANESWALKER),
         &[
-            Instruction::Damage(5),
+            Instruction::damage(5),
             Instruction::DamageTargetController(2),
         ],
     ),

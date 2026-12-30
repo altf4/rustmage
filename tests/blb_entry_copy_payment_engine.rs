@@ -17,19 +17,15 @@ const REDUCE: SpellReduction = SpellReduction {
 const COPY_ENTRY: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::FLYING,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCE)],
+    }],
     extras: &CardExtras {
         x_symbols: 1,
-        cost_reductions: &[REDUCE],
         entry_copy: Some(EntryCopySpec {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::CREATURE],
             optional: true,
         }),
         entry_copy_options: Some(&EntryCopyOptions {

@@ -718,7 +718,7 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ("engine_subtypes.rs", "for_source", "rows"),
         (
             "engine_ability_evaluation.rs",
-            "stack_target_creature",
+            "stack_target_matches",
             "get",
         ),
         (
@@ -815,6 +815,21 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ),
         ("engine_targeting.rs", "target_clause", "paid_contributor"),
         (
+            "engine_power_up.rs",
+            "entry_controller_this_turn",
+            "entry_controller",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "entry_controller",
+            "exact_reference_row",
+        ),
+        (
+            "engine_battlefield_groups.rs",
+            "affect_battlefield_group",
+            "during_visit",
+        ),
+        (
             "engine_targeting.rs",
             "target_clause",
             "entered_graveyard_from_battlefield",
@@ -828,6 +843,11 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "engine_stack_copies.rs",
             "stack_target_rule_matches",
             "rows",
+        ),
+        (
+            "engine_stack_copies.rs",
+            "stack_target_rule_matches",
+            "stack_target_matches",
         ),
         ("engine_evidence.rs", "evidence_selection_total", "insert"),
         (
@@ -1337,10 +1357,22 @@ fn scan(root: &Path) -> BTreeSet<String> {
             "exact_reference_row",
             "insert",
         ),
+        ("engine_characteristic_layers.rs", "all_basic", "rows"),
         (
             "engine_characteristic_layers.rs",
-            "characteristic_sources_for_controller",
+            "nonland_color_time",
+            "rows",
+        ),
+        (
+            "engine_characteristic_layers.rs",
+            "type_providers",
             "provider_time",
+        ),
+        ("engine_characteristic_layers.rs", "type_grants", "charge"),
+        (
+            "engine_characteristic_layers.rs",
+            "kind_timeline",
+            "type_grants",
         ),
         (
             "engine_characteristic_layers.rs",
@@ -1360,7 +1392,7 @@ fn scan(root: &Path) -> BTreeSet<String> {
         (
             "engine_subtypes.rs",
             "nonbasic_land_type_setters",
-            "provider_time",
+            "type_providers",
         ),
         ("engine.rs", "observe", "during_visit"),
         ("engine_legality_work.rs", "deref", "charge"),

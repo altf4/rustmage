@@ -10,14 +10,14 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OpponentTargetsControlledCreature,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::OtherThanEventObject {
-            base: &TargetRule::creature_you_control(),
+            base: &TargetRule::YOUR_CREATURE,
             excluded: None,
         })),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

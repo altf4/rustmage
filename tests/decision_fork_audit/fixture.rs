@@ -618,7 +618,7 @@ pub(super) const fn ability(program: &'static [Instruction]) -> ActivatedAbility
 pub(super) const fn on_creature(program: &'static [Instruction]) -> CardRules {
     CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             program,
         ),
         ..CardRules::EMPTY

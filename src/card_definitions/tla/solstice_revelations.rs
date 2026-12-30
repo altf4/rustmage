@@ -4,22 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::ExileUntilNonlandCastBelowOrHand(
             AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 2,
-                exclude: 0,
                 subtype: Some("Mountain"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(LAND_KIND)
             })),
         )],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 6,
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(6, &[ChoiceColor::Red])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

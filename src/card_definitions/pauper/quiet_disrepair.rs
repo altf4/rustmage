@@ -1,37 +1,19 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(48))),
+    effect: Effect::Aura(one(TargetRule::ARTIFACT_OR_ENCHANTMENT)),
     aura: Some(AuraSpec {
-        kinds: 48,
-        relation: -1,
-        bonus: BONUS,
+        kinds: ARTIFACT_KIND | ENCHANTMENT_KIND,
+        relation: CastRelation::Any,
     }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
-            SpellMode {
-                text: "Destroy enchanted permanent.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::DestroyAttached],
-            },
-            SpellMode {
-                text: "You gain 2 life.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[Instruction::modal(&[
+            SpellMode::untargeted(
+                "Destroy enchanted permanent.",
+                &[Instruction::destroy_permanent(Subject::Attached)],
+            ),
+            SpellMode::untargeted("You gain 2 life.", &[Instruction::gain_life(2)]),
         ])],
-    }],
+    )],
 
     ..CardRules::EMPTY
 };

@@ -2,15 +2,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Spell),
-            TargetSpec::one(object(2)),
+            TargetSpec::one(TargetRule::SPELL),
+            TargetSpec::one(TargetRule::LAND),
         ]),
         &[
             Instruction::Counter,
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+            Instruction::draw(1),
+            Instruction::mill(PlayerSet::Controller, 3),
             Instruction::SelectGroup(1),
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
         ],
     ),
     ..CardRules::EMPTY

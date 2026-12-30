@@ -1,7 +1,7 @@
 //! Counter changes caused by damage prevention are part of the same damage batch.
 use crate::support::*;
 use crate::thb::branch;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const GROW: ReplacementSpec =
@@ -15,10 +15,6 @@ const ARMORED: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, GROW)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[GROW],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const COUNTER_SHIELD: CardRules = CardRules {
@@ -28,10 +24,6 @@ const COUNTER_SHIELD: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, SHRINK)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[SHRINK],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

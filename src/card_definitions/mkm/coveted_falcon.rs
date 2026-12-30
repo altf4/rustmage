@@ -6,16 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::opposing_permanent(0),
                 predicate: &TargetPredicate::OwnedByController,
             }),
             program: &[Instruction::GainControl {
@@ -26,38 +17,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfTurnedFaceUp,
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: true,
-                }),
-                TargetSpec {
-                    rule: TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
-                    min: 0,
-                    max: usize::MAX,
-                },
+                TargetSpec::one(TargetRule::OPPONENT),
+                TargetSpec::up_to(usize::MAX, TargetRule::your_permanent(0)),
             ]),
             program: &[
                 Instruction::GainControlRememberCount {
                     subject: Subject::Targets,
                     controller: PlayerSet::Targeted,
                 },
-                Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
+                Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
             ],
         },
     ],
     extras: &CardExtras {
-        disguise: Some(DisguiseSpec::fixed(ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 1,
-        })),
+        disguise: Some(DisguiseSpec::fixed(ManaCost::with_symbols(
+            1,
+            &[ChoiceColor::Blue],
+        ))),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

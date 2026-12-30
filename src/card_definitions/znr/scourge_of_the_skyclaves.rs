@@ -13,19 +13,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCastKicked,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseHalfLifeRoundedUp(PlayerSet::Each)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfCastKicked,
+        &[Instruction::LoseLifeFraction {
+            players: PlayerSet::Each,
+            fraction: LifeFraction::HalfRoundedUp,
+        }],
+    )],
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 4,
-        }),
-        dynamic_stats: Some(STATS),
+        kicker_cost: Some(ManaCost::with_symbols(4, &[ChoiceColor::Black])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

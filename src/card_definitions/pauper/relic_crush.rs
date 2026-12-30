@@ -1,11 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: object(48),
-            min: 1,
-            max: 2,
-        }),
-        &[Instruction::Destroy],
+        TargetPlan::between(1, 2, TargetRule::ARTIFACT_OR_ENCHANTMENT),
+        &[Instruction::DESTROY],
     ),
     ..CardRules::EMPTY
 };

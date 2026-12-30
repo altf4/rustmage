@@ -1,26 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::ProhibitBlocksWithColorsThisTurn(1 | 16)],
+        &[Instruction::ProhibitBlocksWithColorsThisTurn(
+            colors::WHITE | colors::GREEN,
+        )],
     ),
     extras: &CardExtras {
         flashback_additional: Some(AdditionalCost {
             kind: EffectChoiceKind::PayLife(3),
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::ANY,
         }),
-        flashback_cost: Some(ManaCost {
-            generic: 1,
-            colored: [0, 0, 0, 1, 0, 0],
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

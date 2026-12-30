@@ -1,15 +1,6 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
 const LANDS: StatExpr = StatExpr {
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 2,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    }),
+    value: StatValue::CONTROLLER_LANDS,
     multiplier: 1,
     offset: 0,
 };
@@ -23,19 +14,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(STATS),
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
-            Instruction::ReturnOwnedGraveyardLandsTapped,
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::mill(PlayerSet::Controller, 4),
+        Instruction::ReturnOwnedGraveyardLandsTapped,
+    ])],
     ..CardRules::EMPTY
 };

@@ -4,9 +4,9 @@ use rustmage_core::{cards::*, engine::*};
 
 const TARGET_CONTROLLER_ENTRANT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::ExileAllTargets,
+            Instruction::all_targets(TargetMove::Exile),
             Instruction::DeployFirstCreatureFromTargetControllersLibrary,
         ],
     ),
@@ -49,16 +49,7 @@ const INSTANT_PHASE_WALKER: CardRules = CardRules {
             loyalty: Some(-3),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::OPPOSING_CREATURE),
         program: &[Instruction::PhaseOut(Subject::Targets)],
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,

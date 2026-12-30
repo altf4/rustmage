@@ -2,41 +2,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::CANT_BE_BLOCKED,
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEntersOrTransforms,
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::GrantUntilEndTurn { ability: 1 }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(
-                &TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker,
-            ),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Main1,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [1, 0, 0, 0, 0, 0],
-                        generic: 0,
-                    },
-                    skip: 1,
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker),
+            &[Instruction::draw(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_FIRST_MAIN,
+            &[
+                Instruction::may_pay(&[ResolutionCost::mana(ManaCost::WHITE)], 1),
                 Instruction::TransformSource,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

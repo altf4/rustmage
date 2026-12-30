@@ -2,42 +2,32 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 5,
-                    count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Any,
-                    optional: false,
-                    reveal: false,
-                    remainder: LibraryRemainder::BottomRandom,
-                },
-                look: LibraryLook::Fixed(5),
-                destination: LibraryPickDestination::Hideaway,
-                public: false,
-                maximum_mana_value: None,
-            })],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
+        TriggeredAbility::enters(&[Instruction::SelectLibrary(LibrarySelectionEffect {
+            spec: LibrarySelectionSpec {
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::Any,
+                optional: false,
+                reveal: false,
+                remainder: LibraryRemainder::BottomRandom,
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayMill(3),
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+            look: LibraryLook::Fixed(5),
+            destination: LibraryPickDestination::Hideaway,
+            public: false,
+            maximum_mana_value: None,
+        })]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[
+                Instruction::may(1),
+                Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::IfAmountAtLeast {
-                    value: AmountValue::Stat(StatValue::GraveyardCards),
+                    value: AmountValue::Stat(StatValue::GRAVEYARD_CARDS),
                     minimum: 20,
                     skip: 1,
                 },
                 Instruction::PlayHideaway,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

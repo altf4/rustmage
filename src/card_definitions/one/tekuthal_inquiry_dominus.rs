@@ -11,49 +11,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, TWICE)],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 2, 0, 0, 0, 0],
-            generic: 1,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::RemoveOtherPermanentCounters {
                     amount: printed_nonzero!(3),
-                    bearer_kinds: 1 | 16 | 64,
+                    bearer_kinds: CREATURE_KIND | ARTIFACT_KIND | PLANESWALKER_KIND,
                 },
                 filter: SacrificeFilter {
-                    source_only: false,
-                    other: true,
-                    nonland: false,
-                    tokens: None,
-                    subtype: None,
-                    kinds: 1 | 16 | 64,
-                    keywords: Keywords::NONE,
-                    artifact_enchantment_or_token: false,
+                    kinds: CREATURE_KIND | ARTIFACT_KIND | PLANESWALKER_KIND,
+                    ..SacrificeFilter::OTHER_CREATURE
                 },
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Blue; 2]))
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::PhyrexianActivationCost(ChoiceColor::Blue),
             Instruction::PhyrexianActivationCost(ChoiceColor::Blue),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Indestructible,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Indestructible, 1),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    extras: &CardExtras {
-        replacement_effects: &[TWICE],
-        ..CardExtras::EMPTY
-    },
+    )],
     ..CardRules::EMPTY
 };

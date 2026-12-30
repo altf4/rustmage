@@ -363,6 +363,37 @@ fn damage_to_raphael_adds_red_mana_that_survives_the_step() {
 }
 
 #[test]
+fn savanti_counts_all_counters_once_in_play_or_at_departure() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let savanti = put(
+        &mut game,
+        p,
+        "Savanti Romero, Time's Exile",
+        Zone::Battlefield,
+    );
+    game.add_counter(savanti, CounterKind::PlusOne, 2);
+    game.add_counter(savanti, CounterKind::Stun, 1);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert_eq!(game.state.step, Step::BeginCombat);
+    assert_eq!(game.state.stack.len(), 1);
+
+    let mut bounced = game.clone();
+    let unsummon = put(&mut bounced, p, "Unsummon", Zone::Hand);
+    bounced.state.players[p.index()].mana = [0, 1, 0, 0, 0, 0];
+    cast(&mut bounced, unsummon, Some(Target::Card(savanti)));
+    drain(&mut bounced, None);
+    assert_eq!(bounced.object_view(savanti).zone, Zone::Hand);
+    assert_eq!(bounced.state.players[p.index()].cards_drawn_this_turn, 3);
+    assert_eq!(bounced.state.players[p.index()].life, 17);
+
+    drain(&mut game, None);
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 4);
+    assert_eq!(game.state.players[p.index()].life, 16);
+}
+
+#[test]
 fn damage_to_venus_puts_that_many_counters_on_her() {
     let p = Player::P0;
     let mut g = scenario(p);

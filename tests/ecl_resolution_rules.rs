@@ -5,16 +5,14 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const GOBLIN: Card = Card::test_index(5299);
 const ALL_COLORS: Keywords = Keywords::PROTECTION_WHITE
     .union(Keywords::PROTECTION_BLUE)
     .union(Keywords::PROTECTION_BLACK)
     .union(Keywords::PROTECTION_RED)
     .union(Keywords::PROTECTION_GREEN);
-const PLAYER: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-}));
+const PLAYER: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER));
 const fn spell(targets: TargetPlan, program: &'static [Instruction]) -> CardRules {
     CardRules {
         effect: Effect::Spell(targets, program),
@@ -26,17 +24,8 @@ const PAIR: CardRules = spell(
     &[Instruction::ChooseObjects {
         kind: EffectChoiceKind::PowerDifferenceBoost,
         players: PlayerSet::Controller,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 1,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
-        amount: 2,
+        filter: SacrificeFilter::CREATURE,
+        amount: AmountValue::Fixed(2),
         optional_skip: None,
     }],
 );
@@ -49,7 +38,7 @@ const HAND_ATTACK: CardRules = spell(
 const MILL_TARGET: CardRules = spell(
     PLAYER,
     &[
-        Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
+        Instruction::mill(PlayerSet::Targeted, 3),
         Instruction::SelectTargetPlayerMilled(MilledSelectionSpec {
             filter: MilledFilter::Kinds(1),
             count: MilledCount::Range {
@@ -81,7 +70,8 @@ const BOUNCE: CardRules = spell(
     CREATURE,
     &[
         Instruction::ReturnToHandCounted,
-        Instruction::CreateTokensScaled {
+        Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: GOBLIN,
             amount: AmountValue::MovedCount,
             tapped: false,
@@ -91,24 +81,28 @@ const BOUNCE: CardRules = spell(
 const CRIB: CardRules = spell(
     CREATURE,
     &[
-        Instruction::Exile,
-        Instruction::CreateTokensFor {
+        Instruction::EXILE,
+        Instruction::CreateTokens {
             players: PlayerSet::TargetController,
             token: GOBLIN,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             tapped: false,
         },
     ],
 );
 const COUNTER_DRAW: CardRules = spell(
-    TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
-    &[Instruction::CounterAndDrawForController { amount: 1 }],
+    TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
+    &[
+        Instruction::Counter,
+        Instruction::Draw(PlayerSet::TargetController, AmountValue::Fixed(1)),
+    ],
 );
 const COUNTER_ALL: CardRules = spell(
     TargetPlan::NONE,
     &[
         Instruction::CounterOpponentsCounted,
-        Instruction::CreateTokensScaled {
+        Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: GOBLIN,
             amount: AmountValue::MovedCount,
             tapped: false,
@@ -128,7 +122,7 @@ const WATCH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -508,22 +502,13 @@ fn combat_callback_survives_its_source_and_uses_actual_dealer_controller() {
 
 #[test]
 fn graveyard_pair_mode_and_first_target_need_a_distinct_shared_creature_type() {
-    const GRAVE: TargetRule = TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 1,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    };
+    const GRAVE: TargetRule = TargetRule::in_your_graveyard(1);
     const RECOVER: CardRules = CardRules {
         effect: Effect::Modal(&[
             SpellMode {
                 text: "Return one",
                 targets: TargetPlan::Single(TargetSpec::one(GRAVE)),
-                program: &[Instruction::ReturnToHand],
+                program: &[Instruction::RETURN_TO_HAND],
             },
             SpellMode {
                 text: "Return a pair",
@@ -535,13 +520,13 @@ fn graveyard_pair_mode_and_first_target_need_a_distinct_shared_creature_type() {
                     min: 2,
                     max: 2,
                 }),
-                program: &[Instruction::ReturnToHand],
+                program: &[Instruction::RETURN_TO_HAND],
             },
         ]),
         ..CardRules::EMPTY
     };
     const FORK: CardRules = spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,
@@ -623,7 +608,7 @@ fn graveyard_pair_mode_and_first_target_need_a_distinct_shared_creature_type() {
 #[test]
 fn a_copy_retaining_a_departed_target_does_not_trigger_the_returned_creatures_ward() {
     const FORK: CardRules = spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,
@@ -709,32 +694,22 @@ fn death_with_a_counter_returns_untapped_to_its_owner_without_abilities() {
 #[test]
 fn counter_history_records_the_recipient_as_a_creature_at_the_event() {
     const PUT: CardRules = spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 2,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Charge,
-            amount: 1,
-        }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::opposing_permanent(0))),
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Charge,
+            1,
+        )],
     );
     const OBSERVER: CardRules = CardRules {
         effect: Effect::Permanent,
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::Any,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::PutCounterOnCreatureThisTurn,
+                event: &TriggerCondition::EACH_END_STEP,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -759,16 +734,7 @@ fn counter_history_records_the_recipient_as_a_creature_at_the_event() {
 
 #[test]
 fn bounded_entry_type_choice_is_retained_after_the_activation_sacrifices_its_source() {
-    const GRAVE: TargetRule = TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 0,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    };
+    const GRAVE: TargetRule = TargetRule::in_your_graveyard(0);
     const PENNANT: CardRules = CardRules {
         effect: Effect::Permanent,
         activated: &[ActivatedAbility {
@@ -787,7 +753,7 @@ fn bounded_entry_type_choice_is_retained_after_the_activation_sacrifices_its_sou
                 base: &GRAVE,
                 predicate: &TargetPredicate::SourceChosenCreatureType,
             })),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
             sorcery: false,
             once_per_turn: false,
         }],

@@ -11,7 +11,7 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledStackItemCounteredSpell,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -93,7 +93,7 @@ fn an_activated_counter_triggers_but_countering_an_ability_does_not() {
             origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::Always,
             cost: ActivationCost::ZERO,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
             program: &[Instruction::Counter],
             sorcery: false,
             cycling: false,

@@ -7,23 +7,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, PREVENT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[PREVENT],
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::Kinds(PLANESWALKER_KIND),
-                maximum: 1,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            }),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::may(1),
+        Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::Kinds(PLANESWALKER_KIND),
+            1,
+        )),
+    ])],
     ..CardRules::EMPTY
 };

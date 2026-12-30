@@ -1,21 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Targets, 1, 2),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::DEATHTOUCH,
             },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5246),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5246), 1),
         ],
     ),
     ..CardRules::EMPTY

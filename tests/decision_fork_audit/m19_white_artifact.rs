@@ -9,9 +9,7 @@ pub(super) fn exercise(audit: &mut Audit) {
                 ..ActivationCost::ZERO
             },
             origin: ActivationOrigin::Battlefield,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             program: &[Instruction::ExileTargetLibraryUntilInstantSorceryCastAndBottom],
             guard: ActivationGuard::Always,
             exhaust: false,

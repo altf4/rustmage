@@ -1,31 +1,14 @@
-const CITIZEN: Instruction = Instruction::CreateTokens {
-    token: Card::from_catalogue_id(11161),
-    amount: 1,
-    tapped: false,
-};
-const RETURN_TARGET: TargetSpec = TargetSpec::one(TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 0,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
-    predicate: &TargetPredicate::Permanent,
-});
+const CITIZEN: Instruction = Instruction::create_tokens(Card::from_catalogue_id(11161), 1);
+const RETURN_TARGET: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(PERMANENT_KINDS));
 const PROLIFERATE: Instruction = Instruction::Proliferate(AmountValue::Fixed(1));
-const GAIN_LIFE: Instruction = Instruction::GainLife(PlayerSet::Controller, 4);
+const GAIN_LIFE: Instruction = Instruction::gain_life(4);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Create a Citizen, Create a Citizen, Create a Citizen, Create a Citizen",
-            targets: TargetPlan::NONE,
-            program: &[CITIZEN, CITIZEN, CITIZEN, CITIZEN],
-        },
+        SpellMode::untargeted(
+            "Create a Citizen, Create a Citizen, Create a Citizen, Create a Citizen",
+            &[CITIZEN, CITIZEN, CITIZEN, CITIZEN],
+        ),
         SpellMode {
             text: "Create a Citizen, Create a Citizen, Create a Citizen, Return a permanent card",
             targets: TargetPlan::Groups(&[RETURN_TARGET]),
@@ -34,19 +17,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 CITIZEN,
                 CITIZEN,
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
             ],
         },
-        SpellMode {
-            text: "Create a Citizen, Create a Citizen, Create a Citizen, Proliferate",
-            targets: TargetPlan::NONE,
-            program: &[CITIZEN, CITIZEN, CITIZEN, PROLIFERATE],
-        },
-        SpellMode {
-            text: "Create a Citizen, Create a Citizen, Create a Citizen, Gain 4 life",
-            targets: TargetPlan::NONE,
-            program: &[CITIZEN, CITIZEN, CITIZEN, GAIN_LIFE],
-        },
+        SpellMode::untargeted(
+            "Create a Citizen, Create a Citizen, Create a Citizen, Proliferate",
+            &[CITIZEN, CITIZEN, CITIZEN, PROLIFERATE],
+        ),
+        SpellMode::untargeted(
+            "Create a Citizen, Create a Citizen, Create a Citizen, Gain 4 life",
+            &[CITIZEN, CITIZEN, CITIZEN, GAIN_LIFE],
+        ),
         SpellMode {
             text: "Create a Citizen, Create a Citizen, Return a permanent card, Return a permanent card",
             targets: TargetPlan::Groups(&[RETURN_TARGET, RETURN_TARGET]),
@@ -54,9 +35,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 CITIZEN,
                 CITIZEN,
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
             ],
         },
         SpellMode {
@@ -66,7 +47,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 CITIZEN,
                 CITIZEN,
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 PROLIFERATE,
             ],
         },
@@ -77,36 +58,33 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 CITIZEN,
                 CITIZEN,
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 GAIN_LIFE,
             ],
         },
-        SpellMode {
-            text: "Create a Citizen, Create a Citizen, Proliferate, Proliferate",
-            targets: TargetPlan::NONE,
-            program: &[CITIZEN, CITIZEN, PROLIFERATE, PROLIFERATE],
-        },
-        SpellMode {
-            text: "Create a Citizen, Create a Citizen, Proliferate, Gain 4 life",
-            targets: TargetPlan::NONE,
-            program: &[CITIZEN, CITIZEN, PROLIFERATE, GAIN_LIFE],
-        },
-        SpellMode {
-            text: "Create a Citizen, Create a Citizen, Gain 4 life, Gain 4 life",
-            targets: TargetPlan::NONE,
-            program: &[CITIZEN, CITIZEN, GAIN_LIFE, GAIN_LIFE],
-        },
+        SpellMode::untargeted(
+            "Create a Citizen, Create a Citizen, Proliferate, Proliferate",
+            &[CITIZEN, CITIZEN, PROLIFERATE, PROLIFERATE],
+        ),
+        SpellMode::untargeted(
+            "Create a Citizen, Create a Citizen, Proliferate, Gain 4 life",
+            &[CITIZEN, CITIZEN, PROLIFERATE, GAIN_LIFE],
+        ),
+        SpellMode::untargeted(
+            "Create a Citizen, Create a Citizen, Gain 4 life, Gain 4 life",
+            &[CITIZEN, CITIZEN, GAIN_LIFE, GAIN_LIFE],
+        ),
         SpellMode {
             text: "Create a Citizen, Return a permanent card, Return a permanent card, Return a permanent card",
             targets: TargetPlan::Groups(&[RETURN_TARGET, RETURN_TARGET, RETURN_TARGET]),
             program: &[
                 CITIZEN,
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(2),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
             ],
         },
         SpellMode {
@@ -115,9 +93,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 CITIZEN,
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 PROLIFERATE,
             ],
         },
@@ -127,9 +105,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 CITIZEN,
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 GAIN_LIFE,
             ],
         },
@@ -139,7 +117,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 CITIZEN,
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 PROLIFERATE,
                 PROLIFERATE,
             ],
@@ -150,7 +128,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 CITIZEN,
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 PROLIFERATE,
                 GAIN_LIFE,
             ],
@@ -161,31 +139,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: &[
                 CITIZEN,
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 GAIN_LIFE,
                 GAIN_LIFE,
             ],
         },
-        SpellMode {
-            text: "Create a Citizen, Proliferate, Proliferate, Proliferate",
-            targets: TargetPlan::NONE,
-            program: &[CITIZEN, PROLIFERATE, PROLIFERATE, PROLIFERATE],
-        },
-        SpellMode {
-            text: "Create a Citizen, Proliferate, Proliferate, Gain 4 life",
-            targets: TargetPlan::NONE,
-            program: &[CITIZEN, PROLIFERATE, PROLIFERATE, GAIN_LIFE],
-        },
-        SpellMode {
-            text: "Create a Citizen, Proliferate, Gain 4 life, Gain 4 life",
-            targets: TargetPlan::NONE,
-            program: &[CITIZEN, PROLIFERATE, GAIN_LIFE, GAIN_LIFE],
-        },
-        SpellMode {
-            text: "Create a Citizen, Gain 4 life, Gain 4 life, Gain 4 life",
-            targets: TargetPlan::NONE,
-            program: &[CITIZEN, GAIN_LIFE, GAIN_LIFE, GAIN_LIFE],
-        },
+        SpellMode::untargeted(
+            "Create a Citizen, Proliferate, Proliferate, Proliferate",
+            &[CITIZEN, PROLIFERATE, PROLIFERATE, PROLIFERATE],
+        ),
+        SpellMode::untargeted(
+            "Create a Citizen, Proliferate, Proliferate, Gain 4 life",
+            &[CITIZEN, PROLIFERATE, PROLIFERATE, GAIN_LIFE],
+        ),
+        SpellMode::untargeted(
+            "Create a Citizen, Proliferate, Gain 4 life, Gain 4 life",
+            &[CITIZEN, PROLIFERATE, GAIN_LIFE, GAIN_LIFE],
+        ),
+        SpellMode::untargeted(
+            "Create a Citizen, Gain 4 life, Gain 4 life, Gain 4 life",
+            &[CITIZEN, GAIN_LIFE, GAIN_LIFE, GAIN_LIFE],
+        ),
         SpellMode {
             text: "Return a permanent card, Return a permanent card, Return a permanent card, Return a permanent card",
             targets: TargetPlan::Groups(&[
@@ -196,13 +170,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(2),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(3),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
             ],
         },
         SpellMode {
@@ -210,11 +184,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Groups(&[RETURN_TARGET, RETURN_TARGET, RETURN_TARGET]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(2),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 PROLIFERATE,
             ],
         },
@@ -223,11 +197,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Groups(&[RETURN_TARGET, RETURN_TARGET, RETURN_TARGET]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(2),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 GAIN_LIFE,
             ],
         },
@@ -236,9 +210,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Groups(&[RETURN_TARGET, RETURN_TARGET]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 PROLIFERATE,
                 PROLIFERATE,
             ],
@@ -248,9 +222,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Groups(&[RETURN_TARGET, RETURN_TARGET]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 PROLIFERATE,
                 GAIN_LIFE,
             ],
@@ -260,9 +234,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Groups(&[RETURN_TARGET, RETURN_TARGET]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 GAIN_LIFE,
                 GAIN_LIFE,
             ],
@@ -272,7 +246,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Groups(&[RETURN_TARGET]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 PROLIFERATE,
                 PROLIFERATE,
                 PROLIFERATE,
@@ -283,7 +257,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Groups(&[RETURN_TARGET]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 PROLIFERATE,
                 PROLIFERATE,
                 GAIN_LIFE,
@@ -294,7 +268,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Groups(&[RETURN_TARGET]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 PROLIFERATE,
                 GAIN_LIFE,
                 GAIN_LIFE,
@@ -305,37 +279,32 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: TargetPlan::Groups(&[RETURN_TARGET]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 GAIN_LIFE,
                 GAIN_LIFE,
                 GAIN_LIFE,
             ],
         },
-        SpellMode {
-            text: "Proliferate, Proliferate, Proliferate, Proliferate",
-            targets: TargetPlan::NONE,
-            program: &[PROLIFERATE, PROLIFERATE, PROLIFERATE, PROLIFERATE],
-        },
-        SpellMode {
-            text: "Proliferate, Proliferate, Proliferate, Gain 4 life",
-            targets: TargetPlan::NONE,
-            program: &[PROLIFERATE, PROLIFERATE, PROLIFERATE, GAIN_LIFE],
-        },
-        SpellMode {
-            text: "Proliferate, Proliferate, Gain 4 life, Gain 4 life",
-            targets: TargetPlan::NONE,
-            program: &[PROLIFERATE, PROLIFERATE, GAIN_LIFE, GAIN_LIFE],
-        },
-        SpellMode {
-            text: "Proliferate, Gain 4 life, Gain 4 life, Gain 4 life",
-            targets: TargetPlan::NONE,
-            program: &[PROLIFERATE, GAIN_LIFE, GAIN_LIFE, GAIN_LIFE],
-        },
-        SpellMode {
-            text: "Gain 4 life, Gain 4 life, Gain 4 life, Gain 4 life",
-            targets: TargetPlan::NONE,
-            program: &[GAIN_LIFE, GAIN_LIFE, GAIN_LIFE, GAIN_LIFE],
-        },
+        SpellMode::untargeted(
+            "Proliferate, Proliferate, Proliferate, Proliferate",
+            &[PROLIFERATE, PROLIFERATE, PROLIFERATE, PROLIFERATE],
+        ),
+        SpellMode::untargeted(
+            "Proliferate, Proliferate, Proliferate, Gain 4 life",
+            &[PROLIFERATE, PROLIFERATE, PROLIFERATE, GAIN_LIFE],
+        ),
+        SpellMode::untargeted(
+            "Proliferate, Proliferate, Gain 4 life, Gain 4 life",
+            &[PROLIFERATE, PROLIFERATE, GAIN_LIFE, GAIN_LIFE],
+        ),
+        SpellMode::untargeted(
+            "Proliferate, Gain 4 life, Gain 4 life, Gain 4 life",
+            &[PROLIFERATE, GAIN_LIFE, GAIN_LIFE, GAIN_LIFE],
+        ),
+        SpellMode::untargeted(
+            "Gain 4 life, Gain 4 life, Gain 4 life, Gain 4 life",
+            &[GAIN_LIFE, GAIN_LIFE, GAIN_LIFE, GAIN_LIFE],
+        ),
     ]),
     mode_counts: Some(&[4; 35]),
     ..CardRules::EMPTY

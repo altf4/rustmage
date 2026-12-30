@@ -4,17 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::AttackWithoutDefenderIf(
-            StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
-                subtype: Some("Gate"),
-                basic: false,
-                other: false,
-                cards_only: false,
-            }),
+        fragments: &[StaticAbilityFragment::AttackWithoutDefenderWhen(
+            StepGuard::at_least(
+                StatValue::Count(CountFilter {
+                    subtype: Some("Gate"),
+                    ..CountFilter::controlled(0)
+                }),
+                1,
+            ),
         )],
     }],
     ..CardRules::EMPTY

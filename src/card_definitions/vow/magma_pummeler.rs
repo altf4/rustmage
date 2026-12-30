@@ -10,7 +10,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::Replacement(0, PREVENT)],
     }],
     extras: &CardExtras {
-        replacement_effects: &[PREVENT],
         x_symbols: 1,
         entry_counter_rules: &[EntryCounterRule {
             guard: StepGuard::Always,
@@ -20,8 +19,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::DamageScaled(
+        targets: one(TargetRule::Any),
+        program: &[Instruction::damage_amount(
             AmountValue::CountersRemovedByPrevention,
         )],
     }],

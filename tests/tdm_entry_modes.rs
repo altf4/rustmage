@@ -9,40 +9,23 @@ use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::engine::*;
 
 const MODES: &[&str] = &["Jeskai", "Temur"];
-const OWN_CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
-const BONUS: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: OWN_CREATURES,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
-const GRANT: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: OWN_CREATURES,
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
-};
+const OWN_CREATURES: CreatureFilter = CreatureFilter::YOURS;
+const GRANT: KeywordGrant =
+    KeywordGrant::matching(OWN_CREATURES, Keywords::TRAMPLE.union(Keywords::HASTE));
 const STATIC: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::EntryMode(1),
-            StaticAbilityFragment::KeywordGrant(0, GRANT),
-            StaticAbilityFragment::StaticModifier(0, BONUS),
+            StaticAbilityFragment::KeywordGrant(GRANT),
+            StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[OWN_CREATURES],
+                stats: Stats {
+                    power: 1,
+                    toughness: 0,
+                },
+            },
         ],
     },
     StaticAbilityGroup {
@@ -67,18 +50,14 @@ const SIEGE: CardRules = CardRules {
     static_groups: STATIC,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_END_STEP,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfLeaves,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
     ],
     activated: &[
@@ -93,33 +72,15 @@ const SIEGE: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
             sorcery: false,
             once_per_turn: false,
         },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 1, 0,
-            ]))],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ActivatedAbility::TAP_GREEN,
     ],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::NamedModes(MODES)),
         entry_mode_triggers: &[(0, 0), (1, 0)],
-        static_ability_groups: STATIC,
-        static_modifiers: &[BONUS],
-        keyword_grants: &[GRANT],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY
@@ -142,16 +103,10 @@ const GRAVEYARD: CardRules = CardRules {
 };
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            0,
+            TargetRelation::Any,
+        ))),
         &[Instruction::GainControl {
             subject: Subject::Targets,
             controller: PlayerSet::Controller,
@@ -165,12 +120,7 @@ const COPY: CardRules = CardRules {
         entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter {
                 kinds: 32,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOURS
             }],
             optional: false,
         }),
@@ -180,26 +130,13 @@ const COPY: CardRules = CardRules {
 };
 
 const BLANK: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 0,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+        0,
+        TargetRelation::Any,
+    )))),
     aura: Some(AuraSpec {
         kinds: 0,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
+        relation: CastRelation::Any,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 0,
@@ -687,11 +624,10 @@ fn a_mode_gated_keyword_group_without_activated_templates_has_no_fast_path_leak(
             first_layer: AbilityLayer::Ability,
             fragments: &[
                 StaticAbilityFragment::EntryMode(1),
-                StaticAbilityFragment::ControlledPermanentKeywords {
-                    kinds: 1,
-                    other: false,
-                    keywords: Keywords::VIGILANCE,
-                },
+                StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                    CreatureFilter::YOURS,
+                    Keywords::VIGILANCE,
+                )),
             ],
         }],
         extras: &CardExtras {

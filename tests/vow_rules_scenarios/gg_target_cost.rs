@@ -20,21 +20,12 @@ const SACRIFICE: CardRules = CardRules {
                         CostMatch::TokenWithSubtype("Blood"),
                     ],
                 },
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
             }),
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -115,29 +106,19 @@ const FRONT: CardRules = CardRules {
             enchanted_creature: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
 const BACK: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrTargetedByAuraSpell {
             enchanted_creature: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -150,9 +131,7 @@ const COPIER: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCastSpell {
-            prior_spells: false,
-        }],
+        program: &[Instruction::COPY_SPELL],
     }],
     ..CardRules::EMPTY
 };

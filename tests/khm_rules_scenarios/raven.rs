@@ -16,10 +16,7 @@ const WATCH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::LookEventPlayerHand,
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::LookEventPlayerHand, Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -30,7 +27,7 @@ const DOUBLE_FLIER: CardRules = CardRules {
 };
 const GRANT_FLIGHT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::FLYING,
@@ -195,10 +192,7 @@ const OUTSIDE_TOP: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const DRAW: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     ..CardRules::EMPTY
 };
 

@@ -4,61 +4,33 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                relation: 0,
-                other: true,
-                subtype: Some("Dwarf"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Dwarf")],
             stats: Stats {
                 power: 1,
                 toughness: 0,
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledPermanentOfSubtypeBecomesTapped("Dwarf"),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5302),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledPermanentOfSubtypeBecomesTapped("Dwarf"),
+        &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificePermanents(5),
                 filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
                     subtype: Some("Treasure"),
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
             }),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::AnyOf(&[SearchFilter::Artifact, SearchFilter::Subtype("Dragon")]),
-            maximum: 1,
-            destination: SearchDestination::Battlefield,
-            tapped: false,
-            reveal: false,
-        })],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[Instruction::search(SearchSpec::to_battlefield(
+            SearchFilter::AnyOf(&[SearchFilter::Artifact, SearchFilter::Subtype("Dragon")]),
+            1,
+            false,
+        ))],
+    )],
     ..CardRules::EMPTY
 };

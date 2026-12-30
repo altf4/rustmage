@@ -3,27 +3,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
+            targets: one(TargetRule::Object(ObjectTarget {
+                kinds: CREATURE_KIND,
                 max_mana: 3,
-            }),
-            program: &[Instruction::Exile],
+                ..ObjectTarget::OPPONENTS
+            })),
+            program: &[Instruction::EXILE],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfLeaves,
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
-            program: &[Instruction::CreateTokensFor {
+            targets: one(TargetRule::OPPONENT),
+            program: &[Instruction::CreateTokens {
                 players: PlayerSet::Targeted,
                 token: Card::from_catalogue_id(12307),
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 tapped: false,
             }],
         },

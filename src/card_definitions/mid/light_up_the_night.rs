@@ -1,41 +1,32 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+        one(TargetRule::Any),
         &[
-            Instruction::IfTargetCardKinds {
+            Instruction::IfTargetKinds {
                 group: 0,
-                kinds: 65,
+                kinds: CREATURE_KIND | PLANESWALKER_KIND,
                 skip: 2,
             },
-            Instruction::DamageScaled(AmountValue::Sum(&[
+            Instruction::damage_amount(AmountValue::Sum(&[
                 AmountValue::ChosenX,
                 AmountValue::Fixed(1),
             ])),
             Instruction::Skip(1),
-            Instruction::DamageScaled(AmountValue::ChosenX),
+            Instruction::damage_amount(AmountValue::ChosenX),
         ],
     ),
     extras: &CardExtras {
         x_symbols: 1,
-        flashback_cost: Some(ManaCost {
-            generic: 3,
-            colored: [0, 0, 0, 1, 0, 0],
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(3, &[ChoiceColor::Red])),
         flashback_additional: Some(AdditionalCost {
             kind: EffectChoiceKind::RemoveChosenXPermanentCounters {
                 amount: None,
                 kind: CounterKind::Loyalty,
-                bearer_kinds: 64,
+                bearer_kinds: PLANESWALKER_KIND,
             },
             filter: SacrificeFilter {
-                kinds: 64,
-                keywords: Keywords::NONE,
-                nonland: false,
-                source_only: false,
-                other: false,
-                subtype: None,
-                tokens: None,
-                artifact_enchantment_or_token: false,
+                kinds: PLANESWALKER_KIND,
+                ..SacrificeFilter::ANY
             },
         }),
         ..CardExtras::EMPTY

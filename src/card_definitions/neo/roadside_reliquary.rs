@@ -1,70 +1,28 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 1,
-            ]))],
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(generic(2)).with_self_sacrifice(),
+            &[
                 Instruction::IfResolvedStatAtLeast {
-                    value: ResolvedStatValue::Stat(StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 16,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    })),
+                    value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(
+                        ARTIFACT_KIND,
+                    ))),
                     minimum: 1,
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 Instruction::IfResolvedStatAtLeast {
-                    value: ResolvedStatValue::Stat(StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 32,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    })),
+                    value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(
+                        ENCHANTMENT_KIND,
+                    ))),
                     minimum: 1,
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

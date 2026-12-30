@@ -645,6 +645,47 @@ fn salt_vampire_privately_exiles_only_nonland_then_victim_draws() {
 }
 
 #[test]
+fn starfleet_academy_uses_a_mana_ability_and_counts_only_distinct_non_borg_types() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let academy = put(&mut g, p, "Starfleet Academy", Zone::Battlefield);
+    for name in [
+        "Bear Cub",
+        "Grizzly Bears",
+        "Llanowar Elves",
+        "Free Borg Revolutionaries",
+        "Three Tree Mascot",
+    ] {
+        put(&mut g, p, name, Zone::Battlefield);
+    }
+    put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+    let payment = [0, 0, 0, 0, 0, 5];
+    g.state.players[p.index()].mana = payment;
+    let activate = |production| Action::ActivateMana {
+        card: academy,
+        ability: 1,
+        payment,
+        counter_payment: Counters::default(),
+        production,
+    };
+    // Bear, Elf, Druid. Neither the Borg Rebel nor a changeling contributes.
+    let blue = [0, 3, 0, 0, 0, 0];
+    let mixed = [0, 2, 1, 0, 0, 0];
+    reject(&mut g, activate(mixed));
+    if g.legal_actions().contains(&activate(blue)) {
+        act(&mut g, activate(blue));
+    } else {
+        act(&mut g, activate([0; 6]));
+        reject(&mut g, Action::ChooseMana { production: mixed });
+        act(&mut g, Action::ChooseMana { production: blue });
+    }
+    assert!(g.state.stack.is_empty());
+    assert_eq!(g.state.pending, Pending::Priority);
+    assert_eq!(g.state.players[p.index()].mana, blue);
+    assert!(g.object_view(academy).tapped);
+}
+
+#[test]
 fn sarek_draws_per_five_non_borg_creature_types_at_own_combat() {
     let mut game = scenario(Player::P0);
     let sarek = put(

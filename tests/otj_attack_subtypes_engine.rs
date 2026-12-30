@@ -1,27 +1,19 @@
 //! One receipt for each declared Mount or Vehicle, including both types at once.
 use crate::support::*;
 use rustmage::Card;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
 const fn own_turn_hexproof(subtype: &'static str) -> KeywordGrant {
-    KeywordGrant {
-        condition: None,
-        requires_life_gain: false,
-        filter: CreatureFilter {
-            relation: 0,
-            other: false,
+    KeywordGrant::matching(
+        CreatureFilter {
             subtype: Some(subtype),
-            keyword: Keywords::NONE,
-            attacking: false,
-            tokens: None,
-            artifact: false,
+            ..CreatureFilter::YOURS
         },
-        source_only: false,
-        own_turn: true,
-        keywords: Keywords::HEXPROOF,
-    }
+        Keywords::HEXPROOF,
+    )
+    .during_your_turn()
 }
 const MOUNT: KeywordGrant = own_turn_hexproof("Mount");
 const VEHICLE: KeywordGrant = own_turn_hexproof("Vehicle");
@@ -30,24 +22,20 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledSubtypeAttacksAny(&["Mount", "Vehicle"]),
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Entering,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Entering,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::KeywordGrant(0, MOUNT),
-            StaticAbilityFragment::KeywordGrant(1, VEHICLE),
+            StaticAbilityFragment::KeywordGrant(MOUNT),
+            StaticAbilityFragment::KeywordGrant(VEHICLE),
         ],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[MOUNT, VEHICLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const MOUNT_FIXTURE: CardRules = CardRules {
@@ -56,7 +44,7 @@ const MOUNT_FIXTURE: CardRules = CardRules {
 };
 const ADD_MOUNT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::AddCreatureTypes {
             subject: Subject::Targets,
             types: &["Mount"],

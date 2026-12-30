@@ -1,47 +1,31 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::RememberOpposingPermanentsWithoutKinds(32),
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                    amount: 4,
-                    optional_skip: None,
-                },
-                Instruction::PutRememberedPermanentCounters {
-                    kind: CounterKind::Aim,
-                    amount: 1,
-                },
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Expression {
-                    value: StatValue::OpposingPermanentsWithCounter(CounterKind::Aim),
-                    minimum: Some(2),
-                    maximum: None,
-                },
+        TriggeredAbility::enters(&[
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::RememberOpposingPermanentsWithoutKinds(ENCHANTMENT_KIND),
+                players: PlayerSet::Controller,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(4),
+                optional_skip: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DestroyRandomOpposingPermanentWithCounter(
+            Instruction::PutRememberedPermanentCounters {
+                kind: CounterKind::Aim,
+                amount: AmountValue::Fixed(1),
+            },
+        ]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                guard: StepGuard::at_least(
+                    StatValue::OpposingPermanentsWithCounter(CounterKind::Aim),
+                    2,
+                ),
+                event: &TriggerCondition::YOUR_END_STEP,
+            },
+            &[Instruction::DestroyRandomOpposingPermanentWithCounter(
                 CounterKind::Aim,
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

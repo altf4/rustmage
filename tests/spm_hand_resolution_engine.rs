@@ -7,16 +7,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const ANOTHER_CREATURE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: true,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANOTHER_CREATURE: SacrificeFilter = SacrificeFilter::OTHER_CREATURE;
 const RECEIPT: AmountValue = AmountValue::ResolutionSacrificedManaValue;
 const ATTACKER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
@@ -24,11 +15,8 @@ const ATTACKER: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MaySacrificeForManaValue {
-                filter: ANOTHER_CREATURE,
-                skip: 2,
-            },
-            Instruction::DrawScaled(PlayerSet::Controller, RECEIPT),
+            Instruction::may_sacrifice_remembering(ANOTHER_CREATURE, SacrificeValue::ManaValue, 2),
+            Instruction::Draw(PlayerSet::Controller, RECEIPT),
             Instruction::PutHandPermanent {
                 maximum: RECEIPT,
                 tapped: false,

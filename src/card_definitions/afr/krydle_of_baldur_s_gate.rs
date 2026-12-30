@@ -1,37 +1,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::LoseLife(PlayerSet::DamagedPlayer, 1),
-                Instruction::Mill(PlayerSet::DamagedPlayer, MillAmount::Fixed(1)),
-                Instruction::GainLife(PlayerSet::Controller, 1),
-                Instruction::Scry(1),
+        TriggeredAbility::untargeted(
+            TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+            &[
+                Instruction::LoseLife(PlayerSet::DamagedPlayer, AmountValue::Fixed(1)),
+                Instruction::mill(PlayerSet::DamagedPlayer, 1),
+                Instruction::gain_life(1),
+                Instruction::scry(1),
             ],
-        },
+        ),
         TriggeredAbility {
-            condition: TriggerCondition::AttackDeclared {
-                minimum: 1,
-                power_min: None,
-                guard: StepGuard::Always,
-            },
-            targets: one(TargetRule::Creature),
+            condition: TriggerCondition::YouAttack,
+            targets: one(TargetRule::CREATURE),
             program: &[
-                Instruction::MayPayMana {
-                    cost: generic(2),
-                    skip: 1,
-                },
-                Instruction::GrantKeywords {
-                    subject: Subject::Targets,
-                    keywords: Keywords::CANT_BE_BLOCKED,
-                },
+                Instruction::may_pay_generic::<2>(1),
+                Instruction::cannot_be_blocked(Subject::Targets),
             ],
         },
     ],

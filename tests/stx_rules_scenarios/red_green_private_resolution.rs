@@ -8,11 +8,15 @@ const FOREIGN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Opponent,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
             },
-            Instruction::GrantExiledResultAnyColorCastTo(PlayerSet::Controller),
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::AnyColor,
+                ..ExileGrant::cast(ExileWindow::ThisTurn)
+            }),
         ],
     ),
     ..CardRules::EMPTY
@@ -32,21 +36,17 @@ const LOOK: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::SelectLibraryToHandRememberCount(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 5,
+            Instruction::SelectLibraryToHandRememberCount(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(5),
+                LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(5),
                     filter: LibrarySelectionFilter::Any,
                     optional: true,
                     reveal: false,
                     remainder: LibraryRemainder::Graveyard,
                 },
-                look: LibraryLook::Fixed(5),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            }),
-            Instruction::LoseLifeScaled(
+            )),
+            Instruction::LoseLife(
                 PlayerSet::Controller,
                 AmountValue::Multiple {
                     value: &AmountValue::MovedCount,
@@ -70,11 +70,12 @@ const MASTERY: CardRules = CardRules {
                 paid: true,
                 skip: 1,
             },
-            Instruction::DiscardUpToDrawScaled {
+            Instruction::DiscardThenDraw {
                 players: PlayerSet::Opponent,
-                maximum: AmountValue::Stat(StatValue::OpponentHandSize),
+                count: DiscardCount::UpTo(AmountValue::Stat(StatValue::OpponentHandSize)),
+                bonus: 0,
             },
-            Instruction::Search(SearchSpec {
+            Instruction::search(SearchSpec {
                 filter: SearchFilter::Any,
                 maximum: 3,
                 destination: SearchDestination::Hand,
@@ -251,15 +252,15 @@ fn selected_alternative_draws_before_exile_only_if_a_target_survives() {
     };
     const SPELL: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
                 Instruction::IfPrintedManaAlternative {
                     cost: COST,
                     paid: true,
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Opponent, 1),
-                Instruction::Exile,
+                Instruction::Draw(PlayerSet::Opponent, AmountValue::Fixed(1)),
+                Instruction::EXILE,
             ],
         ),
         static_groups: &[StaticAbilityGroup {

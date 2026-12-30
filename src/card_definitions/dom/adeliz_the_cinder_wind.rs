@@ -2,24 +2,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLYING.union(Keywords::HASTE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::InstantSorcery,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::BoostControlledPermanents {
-            filter: ControlledPermanentFilter {
-                subtype: Some("Wizard"),
-                ..ControlledPermanentFilter::ANY
-            },
-            stats: Stats {
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_PERMANENTS,
+            predicates: &[TargetPredicate::Subtype("Wizard")],
+            effect: BattlefieldGroupEffect::Modify {
                 power: 1,
                 toughness: 1,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::NONE,
             },
-            keywords: Keywords::NONE,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

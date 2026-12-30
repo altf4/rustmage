@@ -29,11 +29,9 @@ impl SourceClasses {
         let neutral = providers.iter().all(|&id| {
             let groups = world.definition(id).static_ability_groups();
             !groups.is_empty()
-                && groups.iter().all(|g| {
-                    g.fragments
-                        .iter()
-                        .all(|f| matches!(f, F::DeathBaronLord | F::IntrinsicKeywords(_)))
-                })
+                && groups
+                    .iter()
+                    .all(|g| g.fragments.iter().all(|f| matches!(f, F::DeathBaronLord)))
         });
         let basic = goal.source.is_none()
             && goal.reserve.is_none()

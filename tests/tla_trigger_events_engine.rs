@@ -15,12 +15,12 @@ const EXILE_OBSERVER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::CastFromExile(&EXILE_CAST),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::ControlledPermanentEntersFrom(Zone::Exile),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
     ],
     ..CardRules::EMPTY
@@ -28,24 +28,23 @@ const EXILE_OBSERVER: CardRules = CardRules {
 const DEATH_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentToGraveyard {
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: 1 | 2,
             relation: CastRelation::You,
-            exclude_source_kinds: 1,
-        },
+            subject: DepartureSubject::OtherOrSourceKinds(2),
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
 const FLYING_ATTACKS: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(
-            Keywords::FLYING,
-        ),
+        condition: TriggerCondition::attack_with(1, AttackerFilter::Keywords(Keywords::FLYING)),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -54,7 +53,7 @@ const POWER_ATTACKS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttackPlayerWithPowerAtLeast(4),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -63,7 +62,7 @@ const COMPANION_ATTACKS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksWithOthers,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+        program: &[Instruction::gain_life(4)],
     }],
     ..CardRules::EMPTY
 };
@@ -71,16 +70,12 @@ const COMPANION_ATTACKS: CardRules = CardRules {
 const FRONT: &str = "Brigid, Clachan's Heart";
 const BACK: &str = "Brigid, Doun's Mind";
 const OPTIONAL: TriggeredAbility = TriggeredAbility {
-    condition: TriggerCondition::AtStep {
-        step: TriggerStep::Upkeep,
-        relation: CastRelation::You,
-        guard: StepGuard::Always,
-    },
+    condition: TriggerCondition::YOUR_UPKEEP,
     targets: TargetPlan::NONE,
     program: &[
-        Instruction::MayTransformSource { skip: 2 },
+        Instruction::may_if(OptionalCondition::TransformableSource, 2),
         Instruction::TransformSource,
-        Instruction::GainLife(PlayerSet::Controller, 4),
+        Instruction::gain_life(4),
     ],
 };
 const OPTIONAL_FRONT: CardRules = CardRules {
@@ -102,11 +97,7 @@ const DELAYED_FRONT: CardRules = CardRules {
                 ..DepartureRule::ANY
             }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::Any,
-                ability: 1,
-            }],
+            program: &[Instruction::schedule_next(TriggerStep::Upkeep, 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,

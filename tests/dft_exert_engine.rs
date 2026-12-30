@@ -19,10 +19,7 @@ const EXERT_RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ExertCost,
-            Instruction::GainLife(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::ExertCost, Instruction::gain_life(1)],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -30,15 +27,15 @@ const EXERT_RULES: CardRules = CardRules {
 };
 const COUNTER_RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY
 };
 const UNTAP_RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::Untap],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::Untap(Subject::Targets)],
     ),
     ..CardRules::EMPTY
 };

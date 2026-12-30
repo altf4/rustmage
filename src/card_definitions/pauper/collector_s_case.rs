@@ -2,36 +2,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, TargetRule::CREATURE),
         program: &[
-            Instruction::Tap,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Stun,
-                amount: 2,
-            },
+            Instruction::Tap(Subject::Targets),
+            Instruction::put_counters(Subject::Targets, CounterKind::Stun, 2),
         ],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 3,
-            colored: [0, 1, 0, 0, 0, 0],
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::Tap],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(3, &[ChoiceColor::Blue])),
+        one(TargetRule::CREATURE),
+        &[Instruction::Tap(Subject::Targets)],
+    )],
     ..CardRules::EMPTY
 };

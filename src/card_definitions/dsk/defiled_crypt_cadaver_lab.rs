@@ -1,28 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::OncePerTurn(&TriggerCondition::CardsLeaveGraveyard),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5670),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::OncePerTurn(&TriggerCondition::CardsLeaveGraveyard(0)),
+            &[Instruction::create_tokens(Card(5670), 1)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::ReturnToHand],
+            targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
+            program: &[Instruction::RETURN_TO_HAND],
         },
     ],
     extras: &CardExtras {

@@ -1,55 +1,18 @@
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: true,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::NONE,
             &[Instruction::GrantCastAsThoughFlash {
-                kinds: 4,
+                kinds: SORCERY_KIND,
                 duration: CastFlashDuration::UntilControllerNextTurn,
             }],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -3,
-            TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1 | 16 | 32,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            }),
-            &[
-                Instruction::ReturnToHand,
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            TargetPlan::up_to(1, object(CREATURE_KIND | ARTIFACT_KIND | ENCHANTMENT_KIND)),
+            &[Instruction::RETURN_TO_HAND, Instruction::draw(1)],
         ),
     ],
     static_groups: &[StaticAbilityGroup {

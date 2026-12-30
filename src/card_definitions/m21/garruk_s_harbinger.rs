@@ -1,17 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     keywords: Keywords::hexproof_from_color(ChoiceColor::Black),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look: 0,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker,
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Amount(AmountValue::DamageEventAmount),
+            LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::AnyOf(&[
-                    LibrarySelectionFilter::Kinds(1),
+                    LibrarySelectionFilter::Kinds(CREATURE_KIND),
                     LibrarySelectionFilter::AllOf(&[
-                        LibrarySelectionFilter::Kinds(64),
+                        LibrarySelectionFilter::Kinds(PLANESWALKER_KIND),
                         LibrarySelectionFilter::Subtype("Garruk"),
                     ]),
                 ]),
@@ -19,11 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
-            look: LibraryLook::Amount(AmountValue::DamageEventAmount),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        })],
-    }],
+        ))],
+    )],
     ..CardRules::EMPTY
 };

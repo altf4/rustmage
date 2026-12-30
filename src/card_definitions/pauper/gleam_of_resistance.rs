@@ -2,36 +2,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 1,
-                toughness: 2,
-            },
-            Instruction::UntapPlayerCreatures(PlayerSet::Controller),
+            Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 1, 2),
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::UNTAP,
+            ),
         ],
     ),
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            discard: true,
-            generic: 1,
-            colored: [1, 0, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Hand,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::BasicLand,
-            maximum: 1,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: true,
-        })],
-        sorcery: false,
-        cycling: true,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::cycling_with(
+        ManaCost::with_symbols(1, &[ChoiceColor::White]),
+        &[Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::BasicLand,
+            1,
+        ))],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,55 +1,46 @@
 //! Exact exclusions, live permanent predicates, and simultaneous WAR effects.
 
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const FRIENDLY_CREATURES: BattlefieldFilter = BattlefieldFilter {
-    kinds: 1,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
 const STRAY: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutOtherNamedPermanentCountersScaled {
-            filters: &[FRIENDLY_CREATURES],
-            name: "Bear Cub",
-            kind: CounterKind::PlusOne,
-            amount: AmountValue::Fixed(1),
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[
+                TargetPredicate::OtherThanSource,
+                TargetPredicate::Name("Bear Cub"),
+            ],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+                remember: false,
+            },
         }],
     }],
     ..CardRules::EMPTY
 };
 
-const PERMANENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const PERMANENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+    0,
+    TargetRelation::Any,
+)));
 const TOPPLE: CardRules = CardRules {
     effect: Effect::Spell(
         PERMANENT,
         &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::IfLiveTarget {
                 predicate: LiveTargetPredicate::Kinds(16),
                 skip: 1,
             },
-            Instruction::Destroy,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::DESTROY,
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -80,10 +71,6 @@ const BASE: BaseStatSetter = BaseStatSetter {
 };
 const MIXED_WALKER: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        base_stat_setter: Some(BASE),
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Type,
@@ -96,7 +83,7 @@ const MIXED_WALKER: CardRules = CardRules {
                 subtypes: &["Human", "Soldier"],
                 keywords: Keywords::NONE,
             },
-            StaticAbilityFragment::BaseStatSetter(0, BASE),
+            StaticAbilityFragment::BaseStatSetter(BASE),
         ],
     }],
     activated: &[ActivatedAbility {
@@ -109,7 +96,7 @@ const MIXED_WALKER: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutControlledPermanentCounterBatchWithOthers {
+        program: &[Instruction::PutControlledPermanentCounterBatch {
             all: &[(
                 ControlledPermanentFilter {
                     all_kinds: 1,

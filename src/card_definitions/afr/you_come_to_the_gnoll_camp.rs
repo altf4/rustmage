@@ -2,21 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Intimidate Them",
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 2,
-            }),
-            program: &[Instruction::PreventTargetsBlockingThisTurn],
+            targets: TargetPlan::up_to(2, TargetRule::CREATURE),
+            program: &[Instruction::prevent_blocking(Subject::Targets)],
         },
         SpellMode {
             text: "Fend Them Off",
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 3,
-                toughness: 1,
-            }],
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::grow(Subject::Targets, 3, 1)],
         },
     ]),
 

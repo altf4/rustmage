@@ -1,19 +1,10 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 32,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::ENCHANTMENT),
         &[
             Instruction::DestroyThenRememberControlledOrToken,
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY

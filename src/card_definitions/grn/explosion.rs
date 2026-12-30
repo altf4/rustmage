@@ -2,14 +2,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::Any),
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::one(TargetRule::PLAYER),
         ]),
         &[
-            Instruction::DamageScaled(AmountValue::ChosenX),
+            Instruction::damage_amount(AmountValue::ChosenX),
             Instruction::SelectGroup(1),
-            Instruction::DrawScaled(PlayerSet::Targeted, AmountValue::ChosenX),
+            Instruction::Draw(PlayerSet::Targeted, AmountValue::ChosenX),
         ],
     ),
     extras: &CardExtras {

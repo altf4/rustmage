@@ -9,8 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttackExerted,
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::PreventTargetsBlockingThisTurn],
+        targets: one(TargetRule::CREATURE),
+        program: &[Instruction::prevent_blocking(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };

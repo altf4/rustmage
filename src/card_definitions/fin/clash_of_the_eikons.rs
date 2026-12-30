@@ -1,25 +1,7 @@
-const YOUR_CREATURE: TargetSpec = TargetSpec::one(TargetRule::creature_you_control());
-const OPPOSING_CREATURE: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const YOUR_CREATURE: TargetSpec = TargetSpec::one(TargetRule::YOUR_CREATURE);
+const OPPOSING_CREATURE: TargetSpec = TargetSpec::one(TargetRule::OPPOSING_CREATURE);
 const YOUR_SAGA: TargetSpec = TargetSpec::one(TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 0,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    base: &TargetRule::your_permanent(0),
     predicate: &TargetPredicate::Subtype("Saga"),
 });
 
@@ -27,15 +9,12 @@ const FIGHT: Instruction = Instruction::Fight {
     source: 0,
     recipient: 1,
 };
-const REMOVE_LORE: Instruction = Instruction::RemoveCounter {
+const REMOVE_LORE: Instruction = Instruction::RemoveCountersOfKind {
     subject: Subject::Targets,
     kind: CounterKind::Lore,
+    amount: AmountValue::Fixed(1),
 };
-const ADD_LORE: Instruction = Instruction::PutCounters {
-    subject: Subject::Targets,
-    kind: CounterKind::Lore,
-    amount: 1,
-};
+const ADD_LORE: Instruction = Instruction::put_counters(Subject::Targets, CounterKind::Lore, 1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

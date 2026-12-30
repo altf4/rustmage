@@ -1,12 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 3,
-        }),
+        TargetPlan::up_to(3, TargetRule::CREATURE),
         &[
-            Instruction::PreventTargetsBlockingThisTurn,
+            Instruction::prevent_blocking(Subject::Targets),
             Instruction::DestroyTargetsWithSubtype("Wall"),
         ],
     ),

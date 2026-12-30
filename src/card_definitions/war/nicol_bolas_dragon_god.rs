@@ -1,63 +1,37 @@
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: true,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::NONE,
             &[
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileFromHandOrControlledPermanent,
                     players: PlayerSet::Opponent,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                    amount: 1,
+                    filter: SacrificeFilter::ANY,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                 },
             ],
         ),
-        loyalty(-3, one(object(1 | 64)), &[Instruction::Destroy]),
-        loyalty(
+        ActivatedAbility::loyalty(
+            -3,
+            one(TargetRule::CREATURE_OR_PLANESWALKER),
+            &[Instruction::DESTROY],
+        ),
+        ActivatedAbility::loyalty(
             -8,
             TargetPlan::NONE,
             &[Instruction::LoseGame(
                 PlayerSet::OpponentsWithoutControlledPermanents(&[
                     ControlledPermanentFilter {
-                        all_kinds: 1,
+                        all_kinds: CREATURE_KIND,
                         legendary: true,
                         ..ControlledPermanentFilter::ANY
                     },
                     ControlledPermanentFilter {
-                        all_kinds: 64,
+                        all_kinds: PLANESWALKER_KIND,
                         legendary: true,
                         ..ControlledPermanentFilter::ANY
                     },

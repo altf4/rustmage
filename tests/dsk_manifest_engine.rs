@@ -4,18 +4,6 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const ENCHANT_CREATURE: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
-};
-
 const REPEATED: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -41,7 +29,7 @@ const ATTACHMENT: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ManifestDread,
-            Instruction::AttachSourceToLastManifested,
+            Instruction::AttachSourceTo(AttachmentRecipient::LastManifested),
         ],
     }],
     ..CardRules::EMPTY
@@ -52,11 +40,11 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YouManifestDread,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -344,9 +332,9 @@ fn linked_exile_owners_choose_once_each_before_either_manifest_commits() {
 fn destruction_sends_the_private_choice_to_the_targets_controller_even_if_it_survives() {
     const REMAKE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::ManifestDreadForTargetController,
             ],
         ),
@@ -396,7 +384,7 @@ fn destruction_sends_the_private_choice_to_the_targets_controller_even_if_it_sur
 fn the_spell_controller_manifests_after_a_counter_attempt() {
     const COUNTER: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
             &[Instruction::CounterAndManifestForController],
         ),
         ..CardRules::EMPTY
@@ -460,17 +448,8 @@ fn manifest_observer_returns_only_a_card_from_its_own_graveyard_receipt() {
             program: &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnManifestGraveyardToHand,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             }],
         }],
@@ -603,14 +582,9 @@ fn an_attached_face_up_prohibition_follows_the_exact_aura() {
         fragments: &[StaticAbilityFragment::AttachedFaceUpProhibited],
     }];
     const AURA: CardRules = CardRules {
-        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-        aura: Some(ENCHANT_CREATURE),
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+        aura: Some(AuraSpec::CREATURE),
         static_groups: GROUPS,
-        extras: &CardExtras {
-            aura: Some(ENCHANT_CREATURE),
-            static_ability_groups: GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[
@@ -652,8 +626,8 @@ fn an_attached_face_up_prohibition_follows_the_exact_aura() {
 #[test]
 fn shuffling_uses_the_last_exact_attachment_then_manifests_even_if_it_left() {
     const AURA: CardRules = CardRules {
-        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-        aura: Some(ENCHANT_CREATURE),
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+        aura: Some(AuraSpec::CREATURE),
         activated: &[ActivatedAbility {
             cost: ActivationCost {
                 colored: [0, 2, 0, 0, 0, 0],
@@ -672,10 +646,6 @@ fn shuffling_uses_the_last_exact_attachment_then_manifests_even_if_it_left() {
             sorcery: true,
             once_per_turn: false,
         }],
-        extras: &CardExtras {
-            aura: Some(ENCHANT_CREATURE),
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[(Card::from_name("Pacifism").unwrap(), &AURA)]);
@@ -737,10 +707,6 @@ fn a_look_permission_learns_face_down_creatures_through_a_live_provider() {
     const PROVIDER: CardRules = CardRules {
         effect: Effect::Permanent,
         static_groups: LOOK,
-        extras: &CardExtras {
-            static_ability_groups: LOOK,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const REMOVE: CardRules = CardRules {
@@ -818,13 +784,13 @@ fn an_entry_only_observer_ignores_face_up_entries_and_turning_a_permanent_up() {
     const ENTRY_ONLY: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::FaceDown),
+            condition: TriggerCondition::enters_you(EntryPredicate::FaceDown),
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
         }],
         ..CardRules::EMPTY
     };
@@ -886,19 +852,20 @@ fn the_effect_player_can_turn_an_opponents_permanent_face_up() {
             TriggeredAbility {
                 condition: TriggerCondition::YouTurnPermanentFaceUp,
                 targets: TargetPlan::NONE,
-                program: &[Instruction::PutCountersOnEventPermanent {
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                }],
+                program: &[Instruction::put_counters(
+                    Subject::Event,
+                    CounterKind::PlusOne,
+                    1,
+                )],
             },
             TriggeredAbility {
                 condition: TriggerCondition::FaceDownPermanentEntersOrTurnsUpYou,
                 targets: TargetPlan::NONE,
-                program: &[Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                }],
+                program: &[Instruction::put_counters(
+                    Subject::Source,
+                    CounterKind::PlusOne,
+                    1,
+                )],
             },
         ],
         ..CardRules::EMPTY

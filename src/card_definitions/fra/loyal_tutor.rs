@@ -2,8 +2,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::Kinds(64),
+        &[Instruction::search(SearchSpec {
+            filter: SearchFilter::Kinds(PLANESWALKER_KIND),
             maximum: 1,
             destination: SearchDestination::Top,
             tapped: false,

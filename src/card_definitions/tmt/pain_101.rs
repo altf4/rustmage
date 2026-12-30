@@ -1,7 +1,7 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        one(TargetRule::CREATURE),
         &[
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
@@ -10,13 +10,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::GrantUntilEndTurn { ability: 0 },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnGrantedSource {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::SelfDies),
+        &[Instruction::ReturnGrantedSource {
             counter: None,
             role: None,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

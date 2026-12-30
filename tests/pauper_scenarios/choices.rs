@@ -267,6 +267,42 @@ fn optional_tapping_phasing_and_color_choices() {
 }
 
 #[test]
+fn cradle_to_grave_indexes_this_turns_entries_once_for_the_menu() {
+    const SPIRIT: Card = Card::from_catalogue_id(5326);
+    for count in [96, 512] {
+        let mut game = scenario(P);
+        let spell = put(&mut game, P, "Cradle to Grave", Zone::Hand);
+        let spirits = game.create_token_batch_capture(Q, SPIRIT, count, false, None, true);
+        act(&mut game, Action::AnnounceCast { card: spell });
+
+        Game::take_entry_history_rows();
+        Game::limit_next_legality_check(64 * game.state.objects.len());
+        let choices = game.legal_actions();
+        assert_eq!(Game::take_entry_history_rows(), count as usize);
+        let targets: Vec<_> = choices
+            .iter()
+            .filter_map(|action| match action {
+                Action::ChooseTarget {
+                    target: Target::Card(id),
+                } => Some(*id),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            targets.len(),
+            count as usize,
+            "entry history for {count} creatures"
+        );
+        assert!(
+            targets
+                .iter()
+                .copied()
+                .eq(spirits.iter().map(|spirit| spirit.card))
+        );
+    }
+}
+
+#[test]
 fn creature_changes_and_narrow_removal_use_live_characteristics() {
     for (name, creature) in [
         ("Cradle to Grave", "Hill Giant"),

@@ -1,13 +1,4 @@
-const GRAVE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE: TargetRule = TargetRule::in_your_graveyard(CREATURE_KIND);
 const HUMAN: TargetSpec = TargetSpec::one(TargetRule::Filtered {
     base: &GRAVE,
     predicate: &TargetPredicate::Subtype("Human"),
@@ -21,17 +12,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Human",
             targets: TargetPlan::Single(HUMAN),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Non-Human",
             targets: TargetPlan::Single(NONHUMAN),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Both",
             targets: TargetPlan::Groups(&[HUMAN, NONHUMAN]),
-            program: &[Instruction::ReturnAllTargetsToHand],
+            program: &[Instruction::all_targets(TargetMove::Hand)],
         },
     ]),
     mode_counts: Some(&[1, 1, 2]),

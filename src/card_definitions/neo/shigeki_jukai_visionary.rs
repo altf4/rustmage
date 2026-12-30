@@ -1,40 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
-    keywords: Keywords::NONE,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 1,
-                colored: [0, 0, 0, 0, 1, 0],
-                tap: true,
-                mana_component: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::ReturnToHand,
-                    filter: SacrificeFilter {
-                        kinds: 0,
-                        subtype: None,
-                        keywords: Keywords::NONE,
-                        other: false,
-                        source_only: true,
-                        nonland: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                    },
+                    filter: SacrificeFilter::SOURCE,
                 }),
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Green]))
             },
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 4,
                     count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Kinds(2),
+                    filter: LibrarySelectionFilter::Kinds(LAND_KIND),
                     optional: true,
                     reveal: true,
                     remainder: LibraryRemainder::Graveyard,
@@ -44,46 +22,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 public: true,
                 maximum_mana_value: None,
             })],
-        },
+        ),
         ActivatedAbility {
-            cost: ActivationCost {
-                generic: 0,
-                colored: [0, 0, 0, 0, 2, 0],
-                discard: true,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
             origin: ActivationOrigin::Hand,
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Graveyard,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
+            ..ActivatedAbility::battlefield(
+                ActivationCost {
+                    discard: true,
+                    ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Green; 2]))
+                },
+                TargetPlan::up_to(
+                    usize::MAX,
+                    TargetRule::Filtered {
+                        base: &TargetRule::in_your_graveyard(0),
+                        predicate: &TargetPredicate::Nonlegendary,
                     },
-                    predicate: &TargetPredicate::Nonlegendary,
-                },
-                min: 0,
-                max: usize::MAX,
-            }),
-            program: &[
-                Instruction::ActivationXWithMinimum {
-                    symbols: 2,
-                    minimum: 0,
-                },
-                Instruction::TargetsExactlyX,
-                Instruction::ReturnAllTargetsToHand,
-            ],
+                ),
+                &[
+                    Instruction::ActivationXWithMinimum {
+                        symbols: 2,
+                        minimum: 0,
+                    },
+                    Instruction::TargetsExactlyX,
+                    Instruction::RETURN_TO_HAND,
+                ],
+            )
         },
     ],
     ..CardRules::EMPTY

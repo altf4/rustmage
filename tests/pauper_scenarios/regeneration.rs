@@ -8,7 +8,7 @@ const Q: Player = Player::P1;
 fn setup() -> (fixture_rules::Guard, Game, CardId, CardId) {
     const SHIELD: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::Regenerate(Subject::Targets)],
         ),
         ..CardRules::EMPTY

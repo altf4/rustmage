@@ -8,29 +8,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ChoiceColor::Green,
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Colors {
                 filter: &CastFilter::Permanent,
-                mask: 1 << 4,
+                mask: colors::GREEN,
             },
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCreatureCounters {
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
-    }],
+        &[Instruction::put_group_counters(
+            BattlefieldGroup::YOUR_CREATURES,
+            CounterKind::PlusOne,
+            1,
+        )],
+    )],
     ..CardRules::EMPTY
 };

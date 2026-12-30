@@ -13,39 +13,16 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::Ward),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CounterUnlessPay {
-            cost: generic(1),
-            subject: CounterSubject::Related,
-            exile: false,
-            unpaid_skip: 0,
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::AttachSource],
-        sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::Ward),
+        &[Instruction::counter_unless_pay::<1>(
+            CounterSubject::Related,
+        )],
+    )],
+    activated: &[ActivatedAbility::equip(generic(3))],
     static_groups: GROUPS,
     extras: &CardExtras {
         activation_other_subtype_discounts: &[(0, "Equipment")],
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        }),
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
 

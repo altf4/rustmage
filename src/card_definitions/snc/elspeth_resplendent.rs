@@ -1,34 +1,9 @@
-const fn loyalty(
-    change: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            loyalty: Some(change),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        guard: ActivationGuard::Always,
-        exhaust: false,
-        cycling: false,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
-            TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
+            TargetPlan::up_to(1, TargetRule::CREATURE),
             &[Instruction::ChooseTargetCounterKindToPut(
                 &CounterPlacementChoice {
                     options: &[
@@ -41,12 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             )],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -3,
             TargetPlan::NONE,
-            &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 7,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::AllOf(&[
                         LibrarySelectionFilter::Permanent,
@@ -65,14 +39,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum_mana_value: None,
             })],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -7,
             TargetPlan::NONE,
-            &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5313),
-                amount: 5,
-                tapped: false,
-            }],
+            &[Instruction::create_tokens(Card::from_catalogue_id(5313), 5)],
         ),
     ],
     extras: &CardExtras {

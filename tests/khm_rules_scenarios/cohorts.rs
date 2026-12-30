@@ -6,7 +6,11 @@ use rustmage_core::{cards::*, engine::*};
 const SACRIFICE_PAIR: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::EachPlayerSacrificesCreatures(2)],
+        &[Instruction::sacrifice(
+            PlayerSet::Each,
+            SacrificeFilter::CREATURE,
+            2,
+        )],
     ),
     ..CardRules::EMPTY
 };
@@ -26,7 +30,7 @@ const DWARF_TAP_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledPermanentOfSubtypeBecomesTapped("Dwarf"),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

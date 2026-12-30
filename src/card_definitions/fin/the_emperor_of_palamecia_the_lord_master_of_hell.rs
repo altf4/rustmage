@@ -1,32 +1,17 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::Tagged {
+    activated: &[ActivatedAbility::tap(&[Instruction::AddMana(
+        ManaProduction::Tagged {
             production: &ManaProduction::Choice {
-                mask: 2 | 8,
+                mask: colors::BLUE | colors::RED,
                 amount: 1,
             },
-            quality: &ManaQuality {
-                restriction: ManaRestriction::NoncreatureSpell,
-                spell_bonus: ManaSpellBonus::None,
-                retention: ManaRetention::Step,
-            },
-        })],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ManaSpent {
+            quality: &ManaQuality::restricted(ManaRestriction::NoncreatureSpell),
+        },
+    )])],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ManaSpent {
             minimum: 4,
             increment: false,
             event: &TriggerCondition::SpellCast {
@@ -35,13 +20,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+        &[
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
                 minimum: 3,
@@ -49,10 +29,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::TransformSource,
         ],
-    }],
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    )],
+    extras: &CardExtras::TRANSFORMING,
     ..CardRules::EMPTY
 };

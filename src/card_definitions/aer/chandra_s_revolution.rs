@@ -2,13 +2,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(object(2)),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::LAND),
         ]),
         &[
-            Instruction::Damage(4),
+            Instruction::damage(4),
             Instruction::SelectGroup(1),
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::PreventNextControllerUntap(Subject::Targets),
         ],
     ),

@@ -1,24 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::Discard(PlayerSet::Controller, 1),
-        ],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(generic(2)),
+        &[Instruction::draw(1), Instruction::discard(1)],
+    )],
     ..CardRules::EMPTY
 };

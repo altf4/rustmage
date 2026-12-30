@@ -13,7 +13,7 @@ const CREATOR: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[Instruction::CreateTokensThenCleanup {
                 token: Card::from_catalogue_id(6072),
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 attacking: true,
                 cleanup: temporary_tokens::TokenCleanup::EndCombatExile { ability: 1 },
             }],

@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const LIBRARY_EMPTY: StatValue = StatValue::ControllerLibraryEmpty;
@@ -26,42 +26,28 @@ const CONUNDRUM: CardRules = CardRules {
             line: 2,
             first_layer: AbilityLayer::Ability,
             fragments: &[
-                StaticAbilityFragment::SourceConditionalKeywords {
-                    condition: LIBRARY_EMPTY,
-                    keywords: EMPTY_KEYWORDS,
-                },
-                StaticAbilityFragment::BaseStatSetter(0, EMPTY_BASE),
+                StaticAbilityFragment::KeywordGrant(
+                    KeywordGrant::source(EMPTY_KEYWORDS).when(LIBRARY_EMPTY),
+                ),
+                StaticAbilityFragment::BaseStatSetter(EMPTY_BASE),
             ],
         },
     ],
-    extras: &CardExtras {
-        base_stat_setter: Some(EMPTY_BASE),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const DRAW_THREE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 3)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(3)]),
     ..CardRules::EMPTY
 };
 const DRAW_AND_BOUNCE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::creature_you_control()),
-        &[
-            Instruction::Draw(PlayerSet::Controller, 3),
-            Instruction::ReturnToHand,
-        ],
+        one(TargetRule::YOUR_CREATURE),
+        &[Instruction::draw(3), Instruction::RETURN_TO_HAND],
     ),
     ..CardRules::EMPTY
 };
 const DRAW_ONE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     ..CardRules::EMPTY
 };
 
@@ -96,14 +82,10 @@ const MEMORY: CardRules = CardRules {
                 minimum: Some(2),
                 maximum: None,
             },
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         },
-        targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::PutCountersScaled {
+        targets: one(TargetRule::YOUR_CREATURE),
+        program: &[Instruction::PutCounters {
             subject: Subject::Targets,
             kind: CounterKind::PlusOne,
             amount: AmountValue::Stat(StatValue::CardsDrawnAfterFirstThisTurn),
@@ -280,13 +262,12 @@ const DRAW_REDUCTION_GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CastTiming(0, CastFilter::Any)],
+        fragments: &[StaticAbilityFragment::CastTiming(CastFilter::Any)],
     },
     StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(
-            0,
             OPPONENT_DRAW_REDUCTION,
         )],
     },
@@ -294,12 +275,6 @@ const DRAW_REDUCTION_GROUPS: &[StaticAbilityGroup] = &[
 const DRAW_REDUCTION_PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: DRAW_REDUCTION_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: DRAW_REDUCTION_GROUPS,
-        cast_timing_grants: &[CastFilter::Any],
-        cost_reductions: &[OPPONENT_DRAW_REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -400,10 +375,7 @@ const SPELL_TIMING_SETUP: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::Fixed(2),
-            retarget: true,
-        }],
+        program: &[Instruction::copy_spell(SpellCopyCount::Fixed(2))],
     }],
     ..CardRules::EMPTY
 };

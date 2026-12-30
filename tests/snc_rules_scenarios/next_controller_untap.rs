@@ -4,20 +4,20 @@ use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const LOCK: CardRules = CardRules {
     effect: Effect::Spell(
         TARGET,
         &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::PreventNextControllerUntap(Subject::Targets),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY
 };
 const UNTAP: CardRules = CardRules {
-    effect: Effect::Spell(TARGET, &[Instruction::Untap]),
+    effect: Effect::Spell(TARGET, &[Instruction::Untap(Subject::Targets)]),
     ..CardRules::EMPTY
 };
 
@@ -121,7 +121,7 @@ fn multiple_steps_follow_the_controller_and_overlap_in_parallel() {
         effect: Effect::Spell(
             TARGET,
             &[
-                Instruction::Tap,
+                Instruction::Tap(Subject::Targets),
                 Instruction::PreventControllerUntaps {
                     subject: Subject::Targets,
                     steps: 2,

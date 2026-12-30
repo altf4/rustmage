@@ -4,25 +4,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         plus_one: 4,
         ..CardRules::EMPTY.enters
     },
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             remove: Some((Some(CounterKind::PlusOne), 1)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        one(TargetRule::CREATURE),
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
+    )],
     ..CardRules::EMPTY
 };

@@ -13,16 +13,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::OtherControlledMulticoloredCreatureDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleNextEndStepWithDeathCards { ability: 1 }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::DelayedTargetEvent,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnDelayedGraveyardObjectsToHand],
-        },
+        TriggeredAbility::on_departure(
+            DepartureRule {
+                multicolored: true,
+                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
+            },
+            &[Instruction::ScheduleNextEndStepWithDeathCards { ability: 1 }],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::DelayedTargetEvent,
+            &[Instruction::ReturnDelayedGraveyardObjectsToHand],
+        ),
     ],
     ..CardRules::EMPTY
 };

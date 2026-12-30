@@ -270,26 +270,10 @@ const SYNTHETIC_FACTORIES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5531),
-                amount: 1,
-                tapped: false,
-            },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5532),
-                amount: 1,
-                tapped: false,
-            },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5533),
-                amount: 1,
-                tapped: false,
-            },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5534),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5531), 1),
+            Instruction::create_tokens(Card::from_catalogue_id(5532), 1),
+            Instruction::create_tokens(Card::from_catalogue_id(5533), 1),
+            Instruction::create_tokens(Card::from_catalogue_id(5534), 1),
             Instruction::CreateEmblem(Card::from_catalogue_id(5535)),
         ],
     ),
@@ -1382,10 +1366,20 @@ fn terra_recovers_its_milled_enchantment_and_esper_copies_a_saga_then_returns() 
     pass_pair(&mut game);
     for card in [old, instant] {
         let object = game.object_ref(card);
-        reject(&mut game, Action::SelectMilled { object });
+        reject(
+            &mut game,
+            Action::RecoverMilled {
+                object: Some(object),
+            },
+        );
     }
     let object = game.object_ref(milled);
-    act(&mut game, Action::SelectMilled { object });
+    act(
+        &mut game,
+        Action::RecoverMilled {
+            object: Some(object),
+        },
+    );
     assert_eq!(game.object_view(milled).zone, Zone::Hand);
     assert_eq!(game.object_view(instant).zone, Zone::Graveyard);
 

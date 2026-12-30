@@ -2,12 +2,9 @@ use rustmage_core::engine::temporary_tokens::TokenCleanup;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: object(16),
-            min: 0,
-            max: usize::MAX,
-        }),
+        TargetPlan::up_to(usize::MAX, TargetRule::ARTIFACT),
         &[
+            Instruction::UpToTargets(AmountValue::ChosenX),
             Instruction::DestroyTargetsRememberCopies { minimum_x: 5 },
             Instruction::CreateRememberedCopiesThenCleanup {
                 keywords: Keywords::HASTE,
@@ -15,14 +12,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileDelayedBattlefieldObjects],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::ExileDelayedBattlefieldObjects],
+    )],
     extras: &CardExtras {
         x_symbols: 1,
-        targets_up_to_x: true,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

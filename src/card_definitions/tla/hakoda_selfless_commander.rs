@@ -1,13 +1,4 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
@@ -26,29 +17,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
     ],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::GrowCreatures {
-                filter: CREATURES,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::ZERO.with_self_sacrifice(),
+        &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            BattlefieldGroupEffect::Modify {
                 power: 0,
                 toughness: 5,
-            },
-            Instruction::GrantCreatures {
-                filter: CREATURES,
+                amount: AmountValue::Fixed(1),
                 keywords: Keywords::INDESTRUCTIBLE,
             },
-        ],
-    }],
+        )],
+    )],
     ..CardRules::EMPTY
 };

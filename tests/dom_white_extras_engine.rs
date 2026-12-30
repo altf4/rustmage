@@ -4,7 +4,7 @@ use rustmage as _;
 use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
 
 const GREATEST_CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-    base: &TargetRule::creature_you_control(),
+    base: &TargetRule::YOUR_CREATURE,
     predicate: &TargetPredicate::GreatestPowerYouControl,
 }));
 const GREATER_CHAPTERS: CardRules = CardRules {
@@ -13,11 +13,11 @@ const GREATER_CHAPTERS: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: GREATEST_CREATURE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
@@ -45,16 +45,7 @@ const MASS_EXILE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const NAMED_ARTIFACTS: StatValue = StatValue::NamedCount {
-    filter: CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 16,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    },
+    filter: CountFilter::controlled(16),
     name: "Arcane Signet",
 };
 const NAMED_MANA: ActivatedAbility = ActivatedAbility {
@@ -508,16 +499,7 @@ fn a_resolving_land_type_choice_adds_mana_without_replacing_printed_types_or_abi
     let spell = Card::Shock;
     const RULES: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 2,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(2))),
             &[Instruction::AddTargetBasicLandTypeUntilCleanup],
         ),
         ..CardRules::EMPTY

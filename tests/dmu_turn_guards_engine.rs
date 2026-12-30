@@ -16,7 +16,7 @@ const ACTIVATION: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::ReturnSourceToBattlefield { tapped: true }],
+    program: &[Instruction::ReturnSource(ReturnSpec::OWNER.tapped())],
     cycling: false,
     exhaust: false,
     sorcery: false,
@@ -62,14 +62,10 @@ const DISCARD_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::AnyPlayerDiscardedThisTurn,
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::Any,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::EACH_END_STEP,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -232,9 +228,12 @@ fn end_step_observes_a_discard_by_either_player_before_the_observer_entered() {
 fn a_power_guard_uses_signed_power_at_announcement_and_a_discard_guard_checks_the_actor() {
     const BASE: ActivatedAbility = ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::ControlTotalCreaturePowerAtLeast(8),
+        guard: ActivationGuard::StatAtLeast {
+            value: StatValue::ControlledTotalCreaturePower,
+            minimum: 8,
+        },
         cost: ActivationCost::ZERO,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         ..ACTIVATION
     };
     const SOURCE: CardRules = CardRules {
@@ -242,7 +241,10 @@ fn a_power_guard_uses_signed_power_at_announcement_and_a_discard_guard_checks_th
         activated: &[
             BASE,
             ActivatedAbility {
-                guard: ActivationGuard::DiscardedThisTurn,
+                guard: ActivationGuard::StatAtLeast {
+                    value: StatValue::CardsDiscardedThisTurn,
+                    minimum: 1,
+                },
                 ..BASE
             },
         ],

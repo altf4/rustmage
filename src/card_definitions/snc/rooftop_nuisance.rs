@@ -1,10 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::PreventNextControllerUntap(Subject::Targets),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     extras: &CardExtras {

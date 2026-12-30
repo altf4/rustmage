@@ -1,11 +1,9 @@
 //! Shared loyalty costs and announcement-time allocation used by ONE planeswalkers.
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const PLAYER_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-}));
+const PLAYER_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER));
 const ACTIVATE: ActivatedAbility = ActivatedAbility {
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,
@@ -24,15 +22,15 @@ const MILL_DRAW: ActivatedAbility = ActivatedAbility {
     },
     targets: PLAYER_TARGET,
     program: &[
-        Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
+        Instruction::mill(PlayerSet::Targeted, 3),
         Instruction::IfAmountAtLeast {
             value: AmountValue::Stat(StatValue::LargestGraveyard),
             minimum: 20,
             skip: 2,
         },
-        Instruction::Draw(PlayerSet::Controller, 3),
+        Instruction::draw(3),
         Instruction::Skip(1),
-        Instruction::Draw(PlayerSet::Controller, 1),
+        Instruction::draw(1),
     ],
     ..ACTIVATE
 };
@@ -70,30 +68,14 @@ const DIVIDE: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::permanent(1 | PLANESWALKER_KIND, TargetRelation::Any),
             min: 0,
             max: usize::MAX,
         }),
-        program: &[Instruction::DamageDividedScaled(
-            AmountValue::GreatestCreaturePower(CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            }),
-        )],
+        program: &[Instruction::DamageDivided {
+            total: AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
+            remember_creatures: false,
+        }],
         ..ACTIVATE
     }],
     ..CardRules::EMPTY
@@ -279,16 +261,10 @@ fn divided_damage_can_omit_positive_x_targets_and_drops_only_an_illegal_share() 
     assert_eq!(game.object_view(doomed_target).damage, 0);
 }
 
-const DAMAGE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1 | 64,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const DAMAGE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+    1 | PLANESWALKER_KIND,
+    TargetRelation::Any,
+)));
 const EXILING_DAMAGE: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
@@ -302,8 +278,10 @@ const EXILING_DAMAGE: CardRules = CardRules {
                 Instruction::SourceCounterCost {
                     kind: CounterKind::Loyalty,
                 },
-                Instruction::DamageScaled(AmountValue::ChosenX),
-                Instruction::ExileDamagedIfDiesThisTurn,
+                Instruction::Damage {
+                    amount: AmountValue::ChosenX,
+                    mode: DamageMode::ExileIfDies(DamageExile::Permanents),
+                },
             ],
             ..ACTIVATE
         },
@@ -313,7 +291,7 @@ const EXILING_DAMAGE: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: DAMAGE_TARGET,
-            program: &[Instruction::Damage(1)],
+            program: &[Instruction::damage(1)],
             ..ACTIVATE
         },
     ],
@@ -327,10 +305,6 @@ const REDIRECTOR: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REDIRECT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -460,12 +434,7 @@ fn loyalty_exiling_damage_marks_actual_positive_recipients_of_the_exact_packet()
 const FOLLOWER: Card = Card::from_catalogue_id(5547);
 const RED_WALKERS: BattlefieldFilter = BattlefieldFilter {
     kinds: 64,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
+    ..BattlefieldFilter::YOURS
 };
 const FOLLOWERS: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -475,11 +444,14 @@ const FOLLOWERS: CardRules = CardRules {
                 loyalty: Some(0),
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::PutPermanentCountersWithAnyColor {
-                filters: &[RED_WALKERS],
-                colors: 8,
-                kind: CounterKind::Loyalty,
-                amount: AmountValue::Fixed(1),
+            program: &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::Matching(&[RED_WALKERS]),
+                predicates: &[TargetPredicate::Colors(8)],
+                effect: BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::Loyalty,
+                    amount: AmountValue::Fixed(1),
+                    remember: false,
+                },
             }],
             ..ACTIVATE
         },
@@ -499,6 +471,58 @@ const FOLLOWERS: CardRules = CardRules {
     ],
     ..CardRules::EMPTY
 };
+
+#[test]
+fn reality_sculptor_sums_only_controlled_jaces_when_activating_zero_loyalty() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = put(
+        &mut game,
+        player,
+        "Jace, Reality Sculptor",
+        Zone::Battlefield,
+    );
+    let ally = put(
+        &mut game,
+        player,
+        "Jace, Arcane Strategist",
+        Zone::Battlefield,
+    );
+    let enemy = put(
+        &mut game,
+        opponent,
+        "Jace, the Perfected Mind",
+        Zone::Battlefield,
+    );
+    let ajani = walker(&mut game, player);
+    for (card, amount) in [(source, 5), (ally, 19), (enemy, 4)] {
+        game.add_counter(card, CounterKind::Loyalty, amount);
+    }
+    let ultimate = Action::AnnounceActivate {
+        card: source,
+        ability: 2,
+        counter_payment: Counters::default(),
+    };
+    assert!(!game.legal_actions().contains(&ultimate));
+    reject(&mut game, ultimate.clone());
+    game.add_counter(ally, CounterKind::Loyalty, 1);
+    assert!(game.legal_actions().contains(&ultimate));
+    announce(&mut game, source, 2);
+    pay(&mut game);
+    assert_eq!(game.counter_count(source, CounterKind::Loyalty), 5);
+
+    // Only the activation is restricted. The stack item survives the loss of a Jace.
+    game.move_object(ally, Zone::Hand);
+    let bottom = game.state.players[opponent.index()].library[0];
+    settle(&mut game);
+    assert_eq!(
+        game.state.players[opponent.index()].library.as_slice(),
+        &[bottom]
+    );
+    assert_eq!(game.state.players[player.index()].library.len(), 8);
+    assert_eq!(game.counter_count(ajani, CounterKind::Loyalty), 5);
+}
 
 #[test]
 fn loyalty_counters_include_multicolored_walkers_with_the_requested_color() {

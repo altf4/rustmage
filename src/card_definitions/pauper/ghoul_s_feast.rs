@@ -1,20 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
-        &[Instruction::GrowScaled {
+        one(TargetRule::CREATURE),
+        &[Instruction::Grow {
             subject: Subject::Targets,
             power: 1,
             toughness: 0,
-            amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: true,
-            })),
+            amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                CREATURE_KIND,
+            ))),
         }],
     ),
     ..CardRules::EMPTY

@@ -653,6 +653,18 @@ fn hostile_hostel_transforms_untapped_and_the_inn_counts_its_linked_creatures_ac
     assert_eq!(g.counter_count(inn, CounterKind::Soul), 0);
     assert!(!g.object_view(inn).tapped);
     assert_eq!(stats(&g, inn), (3, 7));
+    let mut doubled = g.clone();
+    put(
+        &mut doubled,
+        p,
+        "Bloodletter of Aclazotz",
+        Zone::Battlefield,
+    );
+    attack_with_inn(&mut doubled, inn);
+    exile_for_inn(&mut doubled, a);
+    assert_eq!(doubled.state.players[p.other().index()].life, 18);
+    assert_eq!(doubled.state.players[p.index()].life, 21);
+
     attack_with_inn(&mut g, inn);
     let selection = g.snapshot();
     choose_reject_exile(&mut g, other);

@@ -2,60 +2,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Threshold {
-                value: StepValue::TappedCreatures,
-                minimum: Some(2),
-                maximum: None,
-            },
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            guard: StepGuard::at_least(StatValue::CONTROLLER_TAPPED_CREATURES, 2),
+            event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        targets: one(TargetRule::YOUR_CREATURE),
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::RemoveCreatureCounter(CounterKind::PlusOne),
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    other: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(2))
         },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 16,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        program: &[Instruction::Tap],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        one(TargetRule::ARTIFACT_OR_CREATURE),
+        &[Instruction::Tap(Subject::Targets)],
+    )],
     ..CardRules::EMPTY
 };

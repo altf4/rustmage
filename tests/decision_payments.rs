@@ -52,10 +52,6 @@ fn retained_shuffle_restores_a_reversed_library_spell_at_the_top() {
     const PROVIDER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         static_groups: TOP,
-        extras: &CardExtras {
-            static_ability_groups: TOP,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[
@@ -495,10 +491,7 @@ fn inference_tries_decline_after_an_overflowing_optional_payment() {
             effect: Effect::Spell(
                 TargetPlan::NONE,
                 &[
-                    Instruction::MayPlayer {
-                        player: PlayerSet::Opponent,
-                        skip: 2,
-                    },
+                    const { Instruction::may_for(PlayerSet::Opponent, 2) },
                     Instruction::AddMana(ManaProduction::Fixed([u32::MAX, 0, 0, 0, 0, 0])),
                     Instruction::AddMana(ManaProduction::Fixed([1, 0, 0, 0, 0, 0])),
                 ],

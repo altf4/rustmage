@@ -60,15 +60,13 @@ impl Game {
             && self.state.attachment_sources.iter().any(|&id| {
                 let aura = &self.state.objects[id as usize];
                 aura.attached_to == Some(source)
-                    && aura.card.static_ability_groups().iter().any(|group| {
-                        group.fragments.iter().any(|fragment| {
+                    && aura.card.static_fragments().any(|fragment| {
                             matches!(
                                 fragment,
                                 crate::cards::StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
                                     | crate::cards::StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
                             )
                         })
-                    })
             })
         {
             // An otherwise untracked permanent can acquire a timestamped static ability

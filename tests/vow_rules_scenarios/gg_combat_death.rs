@@ -19,9 +19,14 @@ const RETURNER: CardRules = CardRules {
 const PACK: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrOtherControlledSubtypesDie(&["Bear", "Wolf"]),
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subtypes: &["Bear", "Wolf"],
+            relation: CastRelation::You,
+            subject: DepartureSubject::SelfOrOtherMatching,
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -73,7 +78,7 @@ fn a_stolen_dying_card_returns_untapped_and_transformed_only_from_its_exact_grav
 
 const COPIES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::CreateTargetCopyTappedAttackingDoubleForSubtypes(&["Bear"])],
     ),
     ..CardRules::EMPTY
@@ -83,7 +88,7 @@ const TEMPORARY: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::CreateTokensThenCleanup {
             token: Card::from_catalogue_id(5710),
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             attacking: true,
             cleanup: TokenCleanup::EndCombatSacrifice,
         }],

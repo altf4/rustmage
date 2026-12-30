@@ -3,25 +3,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::REACH,
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 1, 0, 0],
-            mana_component: true,
-            discard: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(2)],
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                discard: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
+            },
+            one(TargetRule::Any),
+            &[Instruction::damage(2)],
+        )
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(2)],
+        program: &[Instruction::damage(2)],
     }],
     ..CardRules::EMPTY
 };

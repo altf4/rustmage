@@ -1,33 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5342),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            mana_component: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ScheduleStep {
-            step: TriggerStep::End,
-            relation: CastRelation::Any,
-            ability: 0,
-        }],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::create_tokens(Card::from_catalogue_id(5342), 1)],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::WHITE).with_self_sacrifice(),
+        &[Instruction::schedule_next(TriggerStep::End, 0)],
+    )],
     ..CardRules::EMPTY
 };

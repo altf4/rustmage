@@ -1,9 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::IfTargetManaValueAtMost {
-                maximum: 3,
+                maximum: AmountValue::Fixed(3),
                 skip: 1,
             },
             Instruction::Skip(1),
@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 3,
                 skip: 1,
             },
-            Instruction::Exile,
+            Instruction::EXILE,
         ],
     ),
     ..CardRules::EMPTY

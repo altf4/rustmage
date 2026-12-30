@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const BALL: CardRules = CardRules {
@@ -16,7 +16,7 @@ const BALL: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 2)],
+        program: &[Instruction::draw(2)],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -30,11 +30,10 @@ const QUEST: CardRules = CardRules {
             event: &TriggerCondition::AtStep {
                 step: TriggerStep::EndCombat,
                 relation: CastRelation::You,
-                guard: StepGuard::Always,
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -50,10 +49,6 @@ const TURTLE: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REDIRECT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const PROTECTOR: CardRules = CardRules {
@@ -282,12 +277,7 @@ fn a_damage_receipt_places_scaled_poison_as_one_replaceable_event_after_the_sour
     const ATTACKER: CardRules = CardRules {
         effect: Effect::Creature(3, 3),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            },
+            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
             targets: TargetPlan::NONE,
             program: &[Instruction::PutPlayerCountersScaled {
                 players: PlayerSet::DamagedPlayer,
@@ -312,10 +302,6 @@ fn a_damage_receipt_places_scaled_poison_as_one_replaceable_event_after_the_sour
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, ADD_POISON)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[ADD_POISON],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[

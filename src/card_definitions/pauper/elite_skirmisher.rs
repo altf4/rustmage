@@ -9,8 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             ordinal: None,
         },
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::May { skip: 1 }, Instruction::Tap],
+        targets: one(TargetRule::CREATURE),
+        program: &[Instruction::may(1), Instruction::Tap(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };

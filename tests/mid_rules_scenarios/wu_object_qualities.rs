@@ -68,10 +68,10 @@ fn disturb_is_a_removable_object_ability_and_search_uses_its_library_face() {
     const SPELL: CardRules = CardRules {
         effect: Effect::Spell(
             one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::HasDisturb,
             }),
-            &[Instruction::Exile],
+            &[Instruction::EXILE],
         ),
         ..CardRules::EMPTY
     };
@@ -115,7 +115,7 @@ fn discard_joins_subtype_or_disturb_without_doubling_or_requiring_a_creature() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::DiscardedSubtypeOrDisturb("Spirit"),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CardRules::EMPTY
     };

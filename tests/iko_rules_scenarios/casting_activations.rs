@@ -7,7 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 const ONE: Mana = [0, 0, 0, 0, 0, 1];
 const GREEN: Mana = [0, 0, 0, 0, 1, 0];
 const BLACK: Mana = [0, 0, 1, 0, 0, 0];
-const DRAW: &[Instruction] = &[Instruction::Draw(PlayerSet::Controller, 1)];
+const DRAW: &[Instruction] = &[Instruction::draw(1)];
 
 const REDUCER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -222,29 +222,18 @@ const HYBRID: CardRules = CardRules {
             }],
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    other: true,
-                    keywords: Keywords::NONE,
-                    nonland: false,
-                    source_only: false,
-                    tokens: None,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
-                },
+                filter: SacrificeFilter::OTHER_CREATURE,
             }),
             ..ActivationCost::ZERO
         },
         sorcery: true,
         program: &[
             Instruction::ActivationX,
-            Instruction::SearchCreaturesUpToChosenX(SearchSpec {
-                filter: SearchFilter::Creature,
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: false,
-                reveal: false,
-            }),
+            Instruction::SearchCreaturesUpToChosenX(SearchSpec::to_battlefield(
+                SearchFilter::Creature,
+                1,
+                false,
+            )),
         ],
         ..THREE
     }],

@@ -1,13 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::Snow),
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        condition: TriggerCondition::other_enters_you(EntryPredicate::Snow),
+        targets: one(TargetRule::PLAYER),
         program: &[
-            Instruction::May { skip: 1 },
-            Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(2)),
+            Instruction::may(1),
+            Instruction::mill(PlayerSet::Targeted, 2),
         ],
     }],
     extras: &CardExtras {

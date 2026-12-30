@@ -104,16 +104,11 @@ impl Game {
             return true;
         }
         let item = self.state.active_resolution().item.clone();
-        let players = if player == item.controller {
-            PlayerSet::Controller
-        } else {
-            PlayerSet::Opponent
-        };
         self.start_effect_choice(
             &item,
             EffectChoiceKind::OrderExiledTypeReplacements,
-            players,
-            evidence::cost(0).filter,
+            item.player_set_for(player),
+            SacrificeFilter::ANY,
             1,
             None,
         );

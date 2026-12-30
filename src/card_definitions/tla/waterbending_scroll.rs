@@ -1,35 +1,17 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 6,
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(generic(6)),
+        &[Instruction::draw(1)],
+    )],
     extras: &CardExtras {
         activation_generic_reductions: &[(
             0,
             ActivationGenericReduction::Stat {
                 value: StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 2,
-                    exclude: 0,
                     subtype: Some("Island"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(LAND_KIND)
                 }),
                 multiplier: 1,
             },

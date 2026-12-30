@@ -241,11 +241,7 @@ impl Game {
             let definition = self
                 .copy_recipe(self.object_ref(id))
                 .map_or(object.card, |recipe| recipe.definition);
-            for fragment in definition
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
-            {
+            for fragment in definition.static_fragments() {
                 let source = self.object_ref(id);
                 let offer = match *fragment {
                     StaticAbilityFragment::ReplaceDrawWithTopExilePlay(amount) => {
@@ -323,7 +319,7 @@ impl Game {
                 1
             }
         };
-        self.exile_top_play_from(player, player, u128::from(amount), false);
+        self.exile_for_draw(player, u128::from(amount));
     }
     fn start_draw_look(&mut self, player: Player) {
         let cards = exile::top_library_cards(self, player, 3);
@@ -1084,12 +1080,10 @@ impl Game {
             Zone::Hand,
             vec![copy],
             Some(1),
+            0,
             ResolutionPaidCast {
                 generic_reduction,
-                kinds: u8::MAX,
-                exile_instants_sorceries: false,
-                bottom_on_graveyard: false,
-                spend_any_mana: false,
+                ..ResolutionPaidCast::default()
             },
         );
         if self.visit_resolution_casts(item.controller, &mut |action| {
@@ -1174,30 +1168,10 @@ impl Game {
         {
             return false;
         }
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
-            uncast_to_hand: false,
-            siege_transformed: false,
-            spell_kinds: 0,
-            paid: None,
-            casts_remaining: None,
-            pending_cast: None,
-            remaining_mana_value: None,
+        self.offer_resolution_casts(ResolutionFreeCasts {
             alternative_cost: Some(cost),
-            maximum_mana_value: None,
-            origin: Zone::Hand,
-            exile_on_graveyard: false,
-            allow_lands: false,
-            player: item.controller,
-            remaining: vec![source.object],
-        }));
-        self.state.pending = Pending::ResolutionCasts {
-            player: item.controller,
-        };
+            ..ResolutionFreeCasts::new(item.controller, Zone::Hand, vec![source.object], None)
+        });
         true
     }
 }

@@ -36,10 +36,13 @@ const AMULET: CardRules = CardRules {
             mana_component: true,
             ..TAP_ABILITY.cost
         },
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[
             REMOVE_CHARGE,
-            Instruction::DamageScaled(AmountValue::PaidSourceCounterQuantity(CounterKind::Charge)),
+            Instruction::Damage {
+                amount: AmountValue::PaidSourceCounterQuantity(CounterKind::Charge),
+                mode: DamageMode::Normal,
+            },
         ],
         ..TAP_ABILITY
     }],
@@ -111,7 +114,10 @@ const TYRANT: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Any),
-            program: &[Instruction::DamageScaled(AmountValue::ChosenX)],
+            program: &[Instruction::Damage {
+                amount: AmountValue::ChosenX,
+                mode: DamageMode::Normal,
+            }],
         },
     ],
     static_groups: &[StaticAbilityGroup {
@@ -128,25 +134,17 @@ const LARGE_CREATURE: CardRules = CardRules {
 const SMASHING: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::permanent(1 | PLANESWALKER_KIND, TargetRelation::Any),
             min: 0,
             max: 2,
         }),
-        &[Instruction::DamageDividedScaled(
-            AmountValue::ChosenXWithThresholdMultiplier {
+        &[Instruction::DamageDivided {
+            total: AmountValue::ChosenXWithThresholdMultiplier {
                 minimum: 6,
                 factor: 2,
             },
-        )],
+            remember_creatures: false,
+        }],
     ),
     extras: &CardExtras {
         x_symbols: 1,
@@ -436,20 +434,24 @@ const KINDS: CardRules = CardRules {
     activated: &[
         ActivatedAbility {
             targets: one(TargetRule::ManaValueAtMost {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 amount: AmountValue::PaidSourceCounterQuantity(CounterKind::Ki),
                 maximum: None,
             }),
-            program: &[KI, Instruction::ReturnToHand],
+            program: &[KI, Instruction::RETURN_TO_HAND],
             ..TAP_ABILITY
         },
         ActivatedAbility {
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 0,
                 max: usize::MAX,
             }),
-            program: &[KI, Instruction::TargetsExactlyX, Instruction::Tap],
+            program: &[
+                KI,
+                Instruction::TargetsExactlyX,
+                Instruction::Tap(Subject::Targets),
+            ],
             cost: ActivationCost {
                 generic: 1,
                 mana_component: true,

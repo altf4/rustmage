@@ -1,12 +1,6 @@
-const WARD_TWO: &[Instruction] = &[Instruction::CounterUnlessPay {
-    cost: ManaCost {
-        colored: [0; 6],
-        generic: 2,
-    },
-    subject: CounterSubject::Related,
-    exile: false,
-    unpaid_skip: 0,
-}];
+const WARD_TWO: &[Instruction] = &[Instruction::counter_unless_pay::<2>(
+    CounterSubject::Related,
+)];
 const WARD_DRAGON_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 2,
     first_layer: AbilityLayer::Ability,
@@ -24,32 +18,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     static_groups: WARD_DRAGON_GROUP,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: WARD_TWO,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::Ward),
-            targets: TargetPlan::NONE,
-            program: WARD_TWO,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(TriggerCondition::Ward, WARD_TWO),
+        TriggeredAbility::untargeted(TriggerCondition::Granted(&TriggerCondition::Ward), WARD_TWO),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::OpponentPermanentDealtExcessDamageThisTurn,
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5293),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+            &[Instruction::create_tokens(Card(5293), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

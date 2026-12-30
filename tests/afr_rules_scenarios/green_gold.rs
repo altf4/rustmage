@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const VOLO: CardRules = CardRules {
@@ -13,8 +13,9 @@ const VOLO: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::One,
+            count: SpellCopyCount::Fixed(1),
             retarget: false,
+            modification: CapturedSpellModification::None,
         }],
     }],
     ..CardRules::EMPTY
@@ -26,10 +27,9 @@ const TARRASQUE: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::SourceWasCast,
-                keywords: Keywords::HASTE,
-            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::HASTE).when(StatValue::SourceWasCast),
+            ),
             StaticAbilityFragment::SourceConditionalWard {
                 condition: StatValue::SourceWasCast,
                 ability: 0,
@@ -39,15 +39,9 @@ const TARRASQUE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::Ward),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CounterUnlessPay {
-            cost: ManaCost {
-                colored: [0; 6],
-                generic: 10,
-            },
-            subject: CounterSubject::Related,
-            exile: false,
-            unpaid_skip: 0,
-        }],
+        program: &[Instruction::counter_unless_pay::<10>(
+            CounterSubject::Related,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -57,7 +51,7 @@ const DRIZZT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CreatureDiesWithPowerGreaterThanSource,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::DeathPowerAboveSource,
@@ -68,16 +62,7 @@ const DRIZZT: CardRules = CardRules {
 
 const LAND_ANIMATION: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(2))),
         &[Instruction::AnimateTargetsWithAbility {
             spec: AnimationSpec {
                 artifact: false,
@@ -105,13 +90,9 @@ const BEAR_FORM: CardRules = CardRules {
         first_layer: AbilityLayer::Type,
         fragments: &[
             StaticAbilityFragment::SourceControllerTurnCreatureTypes(&["Bear"]),
-            StaticAbilityFragment::BaseStatSetter(0, BEAR_BASE),
+            StaticAbilityFragment::BaseStatSetter(BEAR_BASE),
         ],
     }],
-    extras: &CardExtras {
-        base_stat_setter: Some(BEAR_BASE),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -404,24 +385,16 @@ fn actual_graveyard_exiles_are_counted_separately_for_counters_and_life() {
     const RULES: CardRules = CardRules {
         effect: Effect::Creature(3, 3),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            },
+            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::DamagedPlayerObject {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                },
+                rule: TargetRule::graveyard(0, TargetRelation::DamagedPlayer),
                 min: 0,
                 max: usize::MAX,
             }),
             program: &[
                 Instruction::UpToTargets(AmountValue::DamageEventAmount),
                 Instruction::ExileTargetsRemember,
-                Instruction::PutCountersScaled {
+                Instruction::PutCounters {
                     subject: Subject::Source,
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::MilledCardKinds {
@@ -429,7 +402,7 @@ fn actual_graveyard_exiles_are_counted_separately_for_counters_and_life() {
                         excluded: 0,
                     },
                 },
-                Instruction::GainLifeScaled(
+                Instruction::GainLife(
                     PlayerSet::Controller,
                     AmountValue::MilledCardKinds {
                         any: 0,
@@ -520,7 +493,7 @@ fn damage_callback_uses_each_actual_opposing_recipient_and_survives_its_source()
             TriggeredAbility {
                 condition: TriggerCondition::Reflexive,
                 targets: TargetPlan::NONE,
-                program: &[Instruction::DestroyEventPermanent],
+                program: &[Instruction::destroy_permanent(Subject::Event)],
             },
         ],
         ..CardRules::EMPTY
@@ -587,11 +560,7 @@ const EXACT_SEARCH: CardRules = CardRules {
                 AmountValue::SourceCounterQuantity(CounterKind::Harmony),
             ),
             Instruction::IfSearchedCardLegendary { skip: 1 },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5302),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5302), 1),
             Instruction::ShuffleAfterSearches,
         ],
         cycling: false,
@@ -673,20 +642,16 @@ fn legendary_top_selection_reveals_only_selected_cards_and_gains_life_only_for_t
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[Instruction::SelectLibraryToHandGainLifeIfLegendary {
-                effect: LibrarySelectionEffect {
-                    spec: LibrarySelectionSpec {
-                        look: 6,
+                effect: LibrarySelectionEffect::to_hand(
+                    LibraryLook::Fixed(6),
+                    LibrarySelectionSpec {
                         count: LibrarySelectionCount::Fixed(1),
                         filter: LibrarySelectionFilter::Kinds(1),
                         optional: true,
                         reveal: true,
                         remainder: LibraryRemainder::BottomRandom,
                     },
-                    look: LibraryLook::Fixed(6),
-                    destination: LibraryPickDestination::Hand,
-                    public: false,
-                    maximum_mana_value: None,
-                },
+                ),
                 life: 3,
             }],
         ),
@@ -743,16 +708,15 @@ fn private_search_excludes_the_printed_name_and_each_name_already_selected() {
     const SEARCH: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::SearchDifferentNames(SearchSpec {
-                filter: SearchFilter::AllOf(&[
-                    SearchFilter::Subtype("Dragon"),
-                    SearchFilter::NotNamed("Shivan Dragon"),
-                ]),
-                maximum: 5,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            })],
+            &[Instruction::SearchDifferentNames(
+                SearchSpec::reveal_to_hand(
+                    SearchFilter::AllOf(&[
+                        SearchFilter::Subtype("Dragon"),
+                        SearchFilter::NotNamed("Shivan Dragon"),
+                    ]),
+                    5,
+                ),
+            )],
         ),
         ..CardRules::EMPTY
     };

@@ -213,11 +213,7 @@ impl Game {
                 continue;
             };
             let source = self.object_view(grant.recipient.card);
-            let related = match relation {
-                CastRelation::You => source.controller == caster,
-                CastRelation::Opponent => source.controller != caster,
-                CastRelation::Any => true,
-            };
+            let related = relation.matches(source.controller, caster);
             if !related
                 || !ability.condition.matches_play_origin(origin)
                 || !source.grant_available(
@@ -346,10 +342,26 @@ impl Game {
             .push(grant);
     }
     /// Preserve each active grant's exact recipient, slot and timestamp.
+    /// Damage redirection changes the recipient, not the defending player
+    /// named by a granted ability. Share one attack lookup for the batch.
+    pub(super) fn combat_damage_grant(
+        &self,
+        grant: TemporaryAbilityView,
+        attackers: &std::cell::OnceCell<linear::IdIndex>,
+    ) -> AttachmentTriggerView {
+        let defender = ability_evaluation::query_attacker(self, grant.recipient.card, attackers)
+            .and_then(|attack| attack.defender);
+        AttachmentTriggerView {
+            defender: Some(self.defending_player_for_attack(defender)),
+            ..grant.context()
+        }
+    }
+
     pub(super) fn temporary_damage_trigger_sources(
         &self,
         matches: impl Fn(TriggerCondition) -> bool,
     ) -> Vec<(ObjectView, AttachmentTriggerView, usize)> {
+        let attackers = std::cell::OnceCell::new();
         self.state
             .temporary_abilities
             .iter()
@@ -372,7 +384,21 @@ impl Game {
                         grant.ability,
                         Some(grant.timestamp),
                     )
-                    .then(|| (recipient, grant.context(), index))
+                    .then(|| {
+                        let context = if matches!(
+                            condition,
+                            TriggerCondition::PlayerDamaged {
+                                subject: DamageSubject::Source,
+                                combat_only: true,
+                                ..
+                            }
+                        ) {
+                            self.combat_damage_grant(*grant, &attackers)
+                        } else {
+                            grant.context()
+                        };
+                        (recipient, context, index)
+                    })
             })
             .collect()
     }
@@ -427,7 +453,7 @@ impl Game {
                     TriggerCondition::SelfEnters => {
                         can_inherit_grant && grant.recipient == entered.reference
                     }
-                    TriggerCondition::LandEntersYou => {
+                    TriggerCondition::LANDFALL => {
                         land_entry
                             && self.on_battlefield(grant.recipient.card)
                             && self.object_ref(grant.recipient.card) == grant.recipient
@@ -565,29 +591,6 @@ impl Game {
         }
     }
 
-    pub(super) fn granted_departure_mana_value(&self, before: &ObjectView) -> u64 {
-        let needs_mana_value = self.state.temporary_abilities.as_ref().is_some_and(|rows| {
-            rows.iter().any(|grant| {
-                grant.recipient == before.reference
-                    && (grant.permanent || grant.expires_turn == self.state.turn)
-                    && grant.granting_card.triggers()[usize::from(grant.ability)]
-                        .program
-                        .contains(&Instruction::DamageEachCreatureByDepartureManaValue)
-                    && before.grant_available(
-                        grant.grantor,
-                        grant.granting_card,
-                        grant.ability,
-                        Some(grant.timestamp),
-                    )
-            })
-        });
-        if needs_mana_value {
-            self.object_mana_value(before.id)
-        } else {
-            0
-        }
-    }
-
     pub(super) fn temporary_departure_triggers(&mut self, event: &ZoneChange) {
         if event.before.zone != Zone::Battlefield || !event.moved {
             return;
@@ -636,25 +639,9 @@ impl Game {
             ) {
                 continue;
             }
-            let captured = self.capture_token_entry_departure_facts(event, ability.program);
+            self.capture_battlefield_departure_facts(event, ability.program);
             if let Some(filter) = return_death {
                 self.capture_return_death(event, filter);
-            } else if !captured
-                && ability
-                    .program
-                    .contains(&Instruction::DamageEachCreatureByDepartureManaValue)
-            {
-                self.state
-                    .pending_trigger_mut()
-                    .set_event_object(EventObjectView {
-                        object: event.before.reference,
-                        facts: EventObjectFacts::DepartureManaValue(
-                            event.granted_departure_mana_value,
-                        ),
-                        semantic_objects: None,
-                        conniver_creature: None,
-                        subtype_lki: None,
-                    });
             }
         }
         // Dispatch before erasing the exact old incarnation, including each

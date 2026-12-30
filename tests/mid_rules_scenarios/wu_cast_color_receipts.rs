@@ -3,16 +3,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const PERMANENT_COLORS: StatValue = StatValue::Colors(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-});
+const PERMANENT_COLORS: StatValue = StatValue::Colors(CountFilter::controlled(0));
 
 const WATCH: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
@@ -25,24 +16,29 @@ const WATCH: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::May { skip: 2 },
-                Instruction::DiscardHandRememberCount(PlayerSet::Controller),
-                Instruction::DrawScaled(PlayerSet::Controller, AmountValue::SpellColors),
+                Instruction::may(2),
+                Instruction::Discard {
+                    players: PlayerSet::Controller,
+                    amount: DiscardAmount::Hand,
+                    remember: Some(DiscardResult::Count),
+                },
+                Instruction::Draw(PlayerSet::Controller, AmountValue::SpellColors),
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: one(TargetRule::Any),
-            program: &[Instruction::DamageScaled(AmountValue::Stat(
-                PERMANENT_COLORS,
-            ))],
+            program: &[Instruction::Damage {
+                amount: AmountValue::Stat(PERMANENT_COLORS),
+                mode: DamageMode::Normal,
+            }],
         },
     ],
     ..CardRules::EMPTY
 };
 const PAINT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::SetColors {
             subject: Subject::Targets,
             colors: ColorValue::Fixed(2 | 8 | 16),
@@ -101,6 +97,7 @@ fn draw_reads_changed_spell_colors_on_the_stack_and_last_known_colors_after_coun
     indexed.apply_index(who, indexed.revision(), i).unwrap();
     act(&mut g, a);
     assert_eq!(g.snapshot(), indexed.snapshot());
+    act(&mut g, Action::Discard { card: spell });
     assert_eq!(g.hand_count(who), 3);
     assert_eq!(g.object_view(spell).zone, Zone::Graveyard);
     g.restore(&checkpoint).unwrap();
@@ -120,6 +117,7 @@ fn choosing_to_discard_for_a_face_down_spell_draws_zero_and_an_adventure_uses_it
     assert_eq!(g.object_view(face_down.card).colors, 0);
     resolve_top(&mut g);
     act(&mut g, Action::ChooseOptional { accept: true });
+    act(&mut g, Action::Discard { card: extra });
     assert_eq!(g.hand_count(who), 0);
     assert_eq!(g.object_view(extra).zone, Zone::Graveyard);
 
@@ -208,29 +206,18 @@ fn death_damage_recounts_granted_colors_on_all_controlled_permanents_at_resoluti
 
 #[test]
 fn color_changes_follow_a_permanent_spell_through_replacement_preview_entry_and_cleanup() {
-    const POWER_FROM_COLORS: ScalingModifier = ScalingModifier {
-        subject: Subject::Source,
-        value: PERMANENT_COLORS,
-        stats: Stats {
-            power: 1,
-            toughness: 0,
-        },
-    };
+    const POWER_FROM_COLORS: ScalingModifier = ScalingModifier::source(PERMANENT_COLORS, 1, 0);
     const ENTRANT: CardRules = CardRules {
         effect: Effect::Creature(0, 3),
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(0, POWER_FROM_COLORS)],
+            fragments: &[StaticAbilityFragment::ScalingModifier(POWER_FROM_COLORS)],
         }],
-        extras: &CardExtras {
-            scaling_modifiers: &[POWER_FROM_COLORS],
-            ..CardExtras::EMPTY
-        },
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLifeScaled(
+            program: &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Stat(PERMANENT_COLORS),
             )],
@@ -362,11 +349,20 @@ fn a_recolored_room_keeps_its_door_colors_and_a_copied_cast_trigger_keeps_the_ex
     let mut countered = g.clone();
     let spell = countered.state.stack[0].id;
     assert!(countered.counter_stack_item(spell, false));
-    for _ in 0..2 {
+    for hand_size in [0, 3] {
         resolve_top(&mut countered);
+        assert_eq!(countered.hand_count(p), hand_size);
         act(&mut countered, Action::ChooseOptional { accept: true });
+        for _ in 0..hand_size {
+            assert_eq!(countered.hand_count(p), hand_size);
+            choose(&mut countered, |a| matches!(a, Action::Discard { .. }));
+        }
     }
     assert_eq!(countered.hand_count(p), 3);
+    assert_eq!(
+        countered.state.players[p.index()].cards_discarded_this_turn,
+        3
+    );
     assert_eq!(countered.state.players[p.index()].cards_drawn_this_turn, 6);
     let captured = g.state.stack.last().unwrap().clone();
     g.state

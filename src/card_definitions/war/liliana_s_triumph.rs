@@ -3,40 +3,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
-                optional_skip: None,
-            },
+            Instruction::sacrifice(PlayerSet::Opponent, SacrificeFilter::CREATURE, 1),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: PLANESWALKER_KIND,
-                        exclude: 0,
+                guard: StepGuard::at_least(
+                    StatValue::Count(CountFilter {
                         subtype: Some("Liliana"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
+                        ..CountFilter::controlled(PLANESWALKER_KIND)
                     }),
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                    1,
+                ),
                 skip: 1,
             },
-            Instruction::Discard(PlayerSet::Opponent, 1),
+            Instruction::discard_from(PlayerSet::Opponent, AmountValue::Fixed(1)),
         ],
     ),
     ..CardRules::EMPTY

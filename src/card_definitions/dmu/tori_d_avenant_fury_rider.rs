@@ -1,34 +1,22 @@
 const OTHERS_ATTACKING: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: true,
-    subtype: None,
-    keyword: Keywords::NONE,
     attacking: true,
-    tokens: None,
-    artifact: false,
+    ..CreatureFilter::OTHER_YOURS
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::VIGILANCE.union(Keywords::TRAMPLE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::GrowCreatures {
-                filter: OTHERS_ATTACKING,
-                power: 1,
-                toughness: 1,
-            },
-            Instruction::GrantColoredCreatures {
-                filter: OTHERS_ATTACKING,
-                color: ChoiceColor::Red,
-                keywords: Keywords::TRAMPLE,
-            },
-            Instruction::UntapColoredCreatures {
-                filter: OTHERS_ATTACKING,
-                color: ChoiceColor::White,
-            },
-        ],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::grow_group(BattlefieldGroup::Creatures(&[OTHERS_ATTACKING]), 1, 1),
+        Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::Creatures(&[OTHERS_ATTACKING]),
+            predicates: &[TargetPredicate::Colors(colors::RED)],
+            effect: BattlefieldGroupEffect::Grant(Keywords::TRAMPLE),
+        },
+        Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::Creatures(&[OTHERS_ATTACKING]),
+            predicates: &[TargetPredicate::Colors(colors::WHITE)],
+            effect: BattlefieldGroupEffect::UNTAP,
+        },
+    ])],
     ..CardRules::EMPTY
 };

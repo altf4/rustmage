@@ -2,26 +2,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 4),
     keywords: Keywords::VIGILANCE.union(Keywords::MENACE),
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::GraveyardCardsAtLeast {
-            kind: 1 | 2 | 16 | 32 | 64 | 256,
-            minimum: 8,
-        },
-        cycling: false,
+        guard: ActivationGuard::at_least(
+            StatValue::Count(CountFilter::in_your_graveyard(PERMANENT_KINDS)),
+            8,
+        ),
         origin: ActivationOrigin::Graveyard,
-        cost: ActivationCost {
-            colored: [0, 1, 1, 0, 0, 0],
-            generic: 4,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToBattlefieldWithCounter {
-            tapped: false,
-            counter: CounterKind::Finality,
-        }],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(
+                4,
+                &[ChoiceColor::Blue, ChoiceColor::Black],
+            )),
+            &[Instruction::ReturnSource(
+                ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
+            )],
+        )
     }],
     ..CardRules::EMPTY
 };

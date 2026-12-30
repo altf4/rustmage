@@ -1,35 +1,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(8, 8),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LifeLost {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LifeLost {
             relation: CastRelation::You,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DrawScaled(
+        &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::LifeEventAmount,
         )],
-    }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            mana_component: true,
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             life: 2,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::BLACK)
         },
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: -1,
-            toughness: -1,
-        }],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        one(TargetRule::CREATURE),
+        &[Instruction::grow(Subject::Targets, -1, -1)],
+    )],
     ..CardRules::EMPTY
 };

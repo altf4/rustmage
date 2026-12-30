@@ -1,27 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GrowPlayerCreatures {
-            players: PlayerSet::Opponent,
-            power: -2,
-            toughness: 0,
-        }],
+        &[Instruction::grow_group(
+            BattlefieldGroup::OPPOSING_CREATURES,
+            -2,
+            0,
+        )],
     ),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Hand,
-        guard: ActivationGuard::Always,
-        cycling: true,
-        cost: ActivationCost {
-            generic: 2,
-            discard: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::cycling(generic(2))],
     ..CardRules::EMPTY
 };

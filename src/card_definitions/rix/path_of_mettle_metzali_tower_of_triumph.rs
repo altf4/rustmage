@@ -5,36 +5,19 @@ const QUALIFYING: Keywords = Keywords::FIRST_STRIKE
     .union(Keywords::HASTE);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DamageBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: QUALIFYING,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                players: None,
-                amount: 1,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::ControlledCreatureWithAnyKeywordAttackDeclarationAtLeast {
-                keywords: QUALIFYING,
-                minimum: 2,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::TransformSource],
-        },
+        TriggeredAbility::enters(&[Instruction::damage_group(
+            BattlefieldGroup::Matching(&[BattlefieldFilter {
+                without: QUALIFYING,
+                ..BattlefieldFilter::CREATURE
+            }]),
+            AmountValue::Fixed(1),
+        )]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::attack_with(2, AttackerFilter::AnyKeyword(QUALIFYING)),
+            &[Instruction::TransformSource],
+        ),
     ],
     ..CardRules::EMPTY
 };

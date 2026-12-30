@@ -10,7 +10,7 @@ const EACH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CommittedCrime,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -20,7 +20,7 @@ const ONCE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -33,7 +33,7 @@ const GRAVE: CardRules = CardRules {
             event: &TriggerCondition::CommittedCrime,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+        program: &[Instruction::gain_life(4)],
     }],
     ..CardRules::EMPTY
 };
@@ -45,7 +45,7 @@ const TWO_TARGETS: CardRules = CardRules {
             min: 2,
             max: 2,
         }),
-        &[Instruction::Damage(1)],
+        &[Instruction::damage(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -171,7 +171,7 @@ fn two_targets_are_one_crime_and_later_items_reach_unlimited_and_graveyard_obser
 
 const COPY_OWN_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::YourSpell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -207,7 +207,7 @@ const OUTLAW_CAST: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -242,23 +242,14 @@ const SACRIFICE_OBSERVER: CardRules = CardRules {
             mana_component: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    other: true,
-                    kinds: 1,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::OTHER_CREATURE,
             }),
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfSacrificedOutlaw { skip: 1 },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
         sorcery: false,
         once_per_turn: false,
@@ -294,8 +285,8 @@ fn outlaw_sacrifice_uses_the_exact_cost_object_even_when_death_is_redirected() {
 
 const CRIME_FLASH: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::Damage(1)],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::damage(1)],
     ),
     extras: &CardExtras {
         self_cast_timing: Some(SelfCastTiming::FlashAfterCrime),

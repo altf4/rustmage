@@ -206,13 +206,14 @@ const RECOLOR: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::AtLeast {
-                    value: &StatValue::UnspentMana,
-                    minimum: 6,
-                },
-                keywords: Keywords::FLYING.union(Keywords::INDESTRUCTIBLE),
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::FLYING.union(Keywords::INDESTRUCTIBLE)).when(
+                    StatValue::AtLeast {
+                        value: &StatValue::UnspentMana,
+                        minimum: 6,
+                    },
+                ),
+            )],
         },
     ],
     ..CardRules::EMPTY
@@ -328,24 +329,18 @@ fn conversion_changes_expired_mana_and_keeps_each_spending_rule() {
 const FIGHT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
+            TargetSpec::one(TargetRule::OPPOSING_CREATURE),
         ]),
         &[
             Instruction::FightForExcess {
                 source: 0,
                 recipient: 1,
             },
-            Instruction::AddExcessDamageMana(ChoiceColor::Red),
+            Instruction::add_mana(
+                ManaUnit::Colored(ChoiceColor::Red),
+                AmountValue::ExcessDamage,
+            ),
             Instruction::RetainManaColorThisTurn(ChoiceColor::Red),
         ],
     ),
@@ -404,10 +399,10 @@ fn fight_adds_actual_excess_and_retains_red_from_before_and_after_resolution() {
 fn excess_life_accounts_for_existing_marked_damage() {
     const LIFE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
                 Instruction::DamageForExcess(AmountValue::Fixed(4)),
-                Instruction::GainExcessDamageLife,
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::ExcessDamage),
             ],
         ),
         ..CardRules::EMPTY
@@ -433,15 +428,17 @@ fn excess_life_accounts_for_existing_marked_damage() {
 const RESTRICTED_TURN_MANA: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
-        program: &[Instruction::AddTurnColorlessManaExceptNonArtifactSpells(
-            AmountValue::Fixed(4),
-        )],
+        program: &[Instruction::AddManaScaled {
+            players: PlayerSet::Controller,
+            unit: ManaUnit::Colorless,
+            amount: AmountValue::Fixed(4),
+            quality: &ManaQuality {
+                restriction: ManaRestriction::ExceptNonArtifactSpells,
+                ..ManaQuality::THROUGH_TURN
+            },
+        }],
     }],
     ..CardRules::EMPTY
 };

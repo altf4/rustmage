@@ -42,7 +42,7 @@ const ENTRANT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::TreasureManaSpent(&TriggerCondition::SelfEnters),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::TreasureManaSpent,
         )],
@@ -142,7 +142,7 @@ fn selected_units_from_one_treasure_follow_the_cast_and_exact_entry() {
 fn copied_permanent_keeps_chosen_x_and_only_the_original_receives_treasure_counters() {
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
             &[Instruction::CopyTargetSpell {
                 group: 0,
                 retarget: false,
@@ -205,20 +205,17 @@ fn paid_growth_applies_to_the_first_creature_before_it_deals_damage() {
     const SPOILS: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Creature),
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::CREATURE),
+                TargetSpec::one(TargetRule::CREATURE),
             ]),
             &[
-                Instruction::GrowScaled {
+                Instruction::Grow {
                     subject: Subject::Targets,
                     amount: AmountValue::TreasureManaSpent,
                     power: 1,
                     toughness: 0,
                 },
-                Instruction::GroupPowerDamage {
-                    source: 0,
-                    recipient: 1,
-                },
+                Instruction::power_damage(&[0], 1),
             ],
         ),
         ..CardRules::EMPTY
@@ -264,7 +261,7 @@ fn activated_ability_spends_treasure_and_the_copy_uses_zero_units() {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::GainLifeScaled(
+            program: &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::TreasureManaSpent,
             )],
@@ -274,8 +271,8 @@ fn activated_ability_spends_treasure_and_the_copy_uses_zero_units() {
     };
     const COPY_ABILITY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
-            &[Instruction::CopyTargetAbility { group: 0 }],
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
+            &[Instruction::COPY_TARGET_ABILITY],
         ),
         ..CardRules::EMPTY
     };
@@ -315,7 +312,7 @@ const PACK: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksWithTotalPowerAtLeast(6),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

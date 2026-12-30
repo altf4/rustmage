@@ -1,27 +1,18 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const GRAVEYARD_CARDS: CountFilter = CountFilter {
-    zone: CountZone::Graveyard,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-};
+const GRAVEYARD_CARDS: CountFilter = CountFilter::in_your_graveyard(0);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        one(TargetRule::SPELL),
         &[
-            Instruction::Surveil(2),
-            Instruction::CounterUnlessPayCosts {
+            Instruction::surveil(2),
+            Instruction::CounterUnlessPay {
                 subject: CounterSubject::Targets,
-                costs: &[ResolutionCost {
-                    extra_generic: Some(AmountValue::Stat(StatValue::Count(GRAVEYARD_CARDS))),
-                    ..ResolutionCost::FREE
-                }],
+                costs: &[ResolutionCost::generic(AmountValue::Stat(
+                    StatValue::Count(GRAVEYARD_CARDS),
+                ))],
                 exile: false,
+                unpaid_skip: 0,
             },
         ],
     ),

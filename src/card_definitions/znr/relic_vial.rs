@@ -5,59 +5,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::SourceConditionalDeathTrigger {
             condition: StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Cleric"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             }),
             ability: 0,
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::CreatureDies {
-            relation: CastRelation::You,
-            other: false,
-            nontoken: false,
-            subtype: None,
-        }),
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::LoseLife(PlayerSet::Opponent, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
-        ],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            tap: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    keywords: Keywords::NONE,
-                    other: false,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
-            ..ActivationCost::ZERO
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::BattlefieldDeparture(
+            DepartureRule::YOUR_CREATURE_DIES,
+        )),
+        &[Instruction::lose_and_gain_life(1)],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
+            ..ActivationCost::mana_and_tap(generic(2))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

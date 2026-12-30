@@ -4,16 +4,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const ANY: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANY: SacrificeFilter = SacrificeFilter::ANY;
 const PERMANENT_KINDS: u16 = 1 | 2 | 16 | 32 | 64 | 256;
 
 const RETURN_ANOTHER: CardRules = CardRules {
@@ -21,13 +12,10 @@ const RETURN_ANOTHER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::ReturnToHand,
-            players: PlayerSet::Controller,
-            filter: SacrificeFilter { other: true, ..ANY },
-            amount: 1,
-            optional_skip: Some(0),
-        }],
+        program: &[Instruction::return_controlled(
+            SacrificeFilter { other: true, ..ANY },
+            Some(0),
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -35,19 +23,12 @@ const RETURN_ANOTHER: CardRules = CardRules {
 const RETURN_LAND: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::ReturnToHand,
-            players: PlayerSet::Controller,
-            filter: SacrificeFilter { kinds: 2, ..ANY },
-            amount: 1,
-            optional_skip: None,
-        }],
+        program: &[Instruction::return_controlled(
+            SacrificeFilter { kinds: 2, ..ANY },
+            None,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -58,14 +39,14 @@ const MILL_AND_RETURN: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+            Instruction::mill(PlayerSet::Controller, 2),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnGraveyardToHand {
                     kinds: PERMANENT_KINDS,
                 },
                 players: PlayerSet::Controller,
                 filter: ANY,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
         ],
@@ -556,20 +537,20 @@ const STUN_CHOICE: EffectChoiceKind = EffectChoiceKind::CountersOnTarget {
 const TAP_AND_CHOOSE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: 3,
         }),
         &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::ChooseObjects {
                 kind: STUN_CHOICE,
                 players: PlayerSet::Controller,
                 filter: ANY,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -755,7 +736,7 @@ const ATTACK_FOR_LORE: CardRules = CardRules {
             kind: LORE_CHOICE,
             players: PlayerSet::Controller,
             filter: ANY,
-            amount: 0,
+            amount: AmountValue::Fixed(0),
             optional_skip: None,
         }],
     }],
@@ -789,16 +770,7 @@ fn lore_removal_chooses_any_subset_of_distinct_controlled_sagas() {
     parent.state.objects[stolen as usize].controller = player;
     let opposing = lore_saga(&mut parent, opponent, 2);
     let empty = lore_saga(&mut parent, player, 0);
-    let enchantment = TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 32,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    };
+    let enchantment = TargetRule::your_permanent(32);
     for (saga, targetable) in [(protected, false), (stolen, true)] {
         assert_eq!(
             parent.activation_target_matches(

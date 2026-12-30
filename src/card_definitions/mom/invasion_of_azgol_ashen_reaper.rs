@@ -1,33 +1,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
-        transforming_double_face: true,
         battle_defense: 4,
-        ..CardExtras::EMPTY
+        ..CardExtras::TRANSFORMING
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        targets: one(TargetRule::PLAYER),
         program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Targeted,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1 | 64,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+            Instruction::sacrifice(
+                PlayerSet::Targeted,
+                SacrificeFilter {
+                    kinds: CREATURE_KIND | PLANESWALKER_KIND,
+                    ..SacrificeFilter::ANY
                 },
-                amount: 1,
-                optional_skip: None,
-            },
-            Instruction::LoseLife(PlayerSet::Targeted, 1),
+                1,
+            ),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
         ],
     }],
     ..CardRules::EMPTY

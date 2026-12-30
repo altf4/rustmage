@@ -1,21 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InstantSorceryCastOrCopied(CastRelation::You),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AttackWithoutDefenderThisTurn],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InstantSorceryCastOrCopied(CastRelation::You),
+        &[Instruction::AttackWithoutDefenderThisTurn],
+    )],
     keywords: Keywords::DEFENDER,
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                generic: 0,
-                colored: [0, 1, 0, 1, 0, 0],
-            },
-            ManaCost {
-                generic: 0,
-                colored: [0, 2, 0, 0, 0, 0],
-            },
+            ManaCost::with_symbols(0, &[ChoiceColor::Blue, ChoiceColor::Red]),
+            ManaCost::with_symbols(0, &[ChoiceColor::Blue; 2]),
         ],
         ..CardExtras::EMPTY
     },

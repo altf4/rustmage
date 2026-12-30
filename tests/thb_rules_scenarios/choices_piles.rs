@@ -7,12 +7,10 @@ use rustmage_core::{cards::*, engine::*};
 
 const SPLIT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[
             Instruction::OpponentPartitionsHiddenLibraryPiles(3),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
     ),
     ..CardRules::EMPTY

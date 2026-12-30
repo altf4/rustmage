@@ -1,9 +1,12 @@
 //! Typed earlier-layer changes over borrowed actual or speculative object worlds.
 use super::ability_world::CharacteristicWorld;
 use super::*;
+// Keep the layer fixtures and authored cards on the same type.
+pub use crate::cards::AnimationTypeMode;
 use crate::cards::{
     AnimationCreatureTypes, AnimationDuration, AnimationSpec, AttachedCharacteristics,
     CharacteristicAddition, PermanentForm, SourceCreatureForm, StaticAbilityFragment,
+    nonland_permanent,
 };
 use std::rc::Rc;
 
@@ -134,18 +137,6 @@ fn is_false(value: &bool) -> bool {
 }
 fn is_zero_u16(value: &u16) -> bool {
     *value == 0
-}
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy)]
-pub(super) enum AnimationTypeMode {
-    AddCreature,
-    AddCreatureWithoutEquipment,
-    AddCreatureWithManaValueBase,
-    AddCreatureWithBaseExceptSubtype(&'static str),
-    AddCreatureAndLand,
-    PreserveCardTypes,
-    ReplaceWithCreature,
-    AddLegendary,
 }
 
 #[derive(Clone, Copy)]
@@ -460,7 +451,12 @@ pub(super) fn land_kind_events<W: CharacteristicWorld + ?Sized>(
     id: CardId,
 ) -> Vec<(u64, LandKindEvent)> {
     let object = world.object(id);
-    let (mut kinds, changes) = kind_timeline(world, id, original_kinds(world, id, object), true);
+    let (mut kinds, changes) = kind_timeline(
+        world,
+        id,
+        original_kinds(world, id, object),
+        TypeDetail::LandEvents,
+    );
     changes
         .into_iter()
         .flat_map(|(timestamp, change)| {
@@ -574,29 +570,210 @@ pub(super) fn original_kinds<W: CharacteristicWorld + ?Sized>(
     definition.kind_mask()
 }
 
-fn nonland_permanent(kinds: u16) -> bool {
-    kinds & 2 == 0 && kinds & crate::cards::PERMANENT_KINDS != 0
+/// Providers are shared by all recipients of a single immutable world.
+/// Keep the timelines ordered so a type query can skip repeated grants.
+#[derive(Default)]
+pub(super) struct TypeProviders {
+    loyalty: Vec<u64>,
+    pub(super) land_setters: Vec<(ObjectRef, u64, crate::cards::BasicLandType)>,
+    food: Vec<(u64, CardId)>,
+    controlled: [ControlledTypes; 2],
 }
 
-fn nonland_artifact_source(fragment: &StaticAbilityFragment) -> bool {
-    matches!(
-        fragment,
-        StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
-    )
+#[derive(Default)]
+struct ControlledTypes {
+    artifact_food: bool,
+    all_basic: Vec<(ObjectRef, u64)>,
+    all_colors: Vec<(ObjectRef, u64)>,
+    latest_color_time: std::cell::OnceCell<Option<u64>>,
+    creature_lands: Vec<(u64, CardTypeChange)>,
+    nonland_artifacts: Vec<(u64, CardTypeChange)>,
+    artifact_lands: Vec<(u64, CardTypeChange)>,
 }
 
-fn artifact_land_source(fragment: &StaticAbilityFragment) -> bool {
-    matches!(
-        fragment,
-        StaticAbilityFragment::ControlledNontokenArtifactsAreLands
-    )
+impl TypeProviders {
+    pub(super) fn artifact_food(&self, controller: Player) -> bool {
+        self.controlled[controller.index()].artifact_food
+    }
+    pub(super) fn all_basic(&self, controller: Player) -> &[(ObjectRef, u64)] {
+        legality_work::rows(&self.controlled[controller.index()].all_basic)
+    }
+    fn nonland_color_time<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        id: CardId,
+    ) -> Option<u64> {
+        let recipient = world.object(id);
+        let group = &self.controlled[recipient.controller.index()];
+        if group.all_colors.is_empty()
+            || recipient.zone != Zone::Battlefield
+            || world.kinds(id) & 2 != 0
+        {
+            return None;
+        }
+        // A nonbasic-land setter can remove this ability from its source.
+        // At least one setter survives any mutual dependency among setters.
+        *group.latest_color_time.get_or_init(|| {
+            legality_work::rows(&group.all_colors)
+                .iter()
+                .filter(|(source, _)| {
+                    self.land_setters.is_empty() || !subtypes::is_nonbasic_land(world, source.card)
+                })
+                .map(|&(_, time)| time)
+                .max()
+        })
+    }
+    fn food_time(&self, id: CardId) -> Option<u64> {
+        // Only the newest provider can be excluded by "other".
+        self.food
+            .iter()
+            .rev()
+            .take(2)
+            .find_map(|&(time, source)| (source != id).then_some(time))
+    }
 }
 
-fn creature_land_source(fragment: &StaticAbilityFragment) -> bool {
-    matches!(
-        fragment,
-        StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
-    )
+pub(super) fn type_providers<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Option<Rc<TypeProviders>> {
+    let rows = &world.roles()?.characteristic_sources;
+    if rows.is_empty() {
+        return None;
+    }
+    Some(ability_evaluation::type_providers(world, || {
+        use StaticAbilityFragment as F;
+        let mut providers = TypeProviders::default();
+        for &source in rows {
+            #[cfg(feature = "test-support")]
+            {
+                LOYALTY_KIND_PROVIDER_ROWS.set(LOYALTY_KIND_PROVIDER_ROWS.get().saturating_add(1));
+                CHARACTERISTIC_PROVIDER_ROWS
+                    .set(CHARACTERISTIC_PROVIDER_ROWS.get().saturating_add(1));
+            }
+            let object = world.object(source.card);
+            if object.zone != Zone::Battlefield || world.reference(source.card) != source {
+                continue;
+            }
+            let time =
+                std::cell::LazyCell::new(|| ability_evaluation::provider_time(world, source));
+            let controller = &mut providers.controlled[object.controller.index()];
+            // These effects start before ability loss in layer six.
+            let groups = object.card.static_ability_groups();
+            legality_work::charge(groups.len());
+            let mut has_setter = false;
+            for group in groups {
+                let enabled =
+                    std::cell::LazyCell::new(|| entry_modes::group_enabled(world, source, group));
+                legality_work::charge(group.fragments.len());
+                for &fragment in group.fragments {
+                    let (list, change) = match fragment {
+                        F::ControlledArtifactFood(_) if *enabled => {
+                            controller.artifact_food = true;
+                            continue;
+                        }
+                        F::NonbasicLandTypeWhileCounter { kind, counter }
+                            if !has_setter
+                                && *enabled
+                                && world.counter_count(source.card, counter) != 0 =>
+                        {
+                            if let Some(time) = *time {
+                                providers.land_setters.push((source, time, kind));
+                            }
+                            has_setter = true;
+                            continue;
+                        }
+                        F::ControlledNonlandAllColors if *enabled => {
+                            if let Some(time) = *time {
+                                controller.all_colors.push((source, time));
+                            }
+                            continue;
+                        }
+                        F::ControlledLandsAllBasicTypes if *enabled => {
+                            if let Some(time) = *time {
+                                controller.all_basic.push((source, time));
+                            }
+                            continue;
+                        }
+                        F::LoyaltyPlaneswalkerCreature if *enabled => {
+                            providers.loyalty.push(
+                                (*time).or_rollback("continuous type effect needs a timestamp"),
+                            );
+                            continue;
+                        }
+                        F::OtherCreaturesFood(_) if *enabled => {
+                            if let Some(time) = *time {
+                                providers.food.push((time, source.card));
+                            }
+                            continue;
+                        }
+                        F::ControlledNontokenCreaturesGainLandType(kind) if *enabled => (
+                            &mut controller.creature_lands,
+                            CardTypeChange::CreatureLand(kind),
+                        ),
+                        F::ControlledNonlandPermanentsAreArtifacts if *enabled => (
+                            &mut controller.nonland_artifacts,
+                            CardTypeChange::NonlandPermanentArtifact,
+                        ),
+                        F::ControlledNontokenArtifactsAreLands if *enabled => {
+                            (&mut controller.artifact_lands, CardTypeChange::ArtifactLand)
+                        }
+                        _ => continue,
+                    };
+                    if let Some(time) = *time {
+                        list.push((time, change));
+                    }
+                }
+            }
+        }
+        linear::order(&mut providers.loyalty, |&time| u128::from(time));
+        providers.loyalty.dedup();
+        linear::order(&mut providers.food, |&(time, id)| {
+            (u128::from(time) << 32) | u128::from(id)
+        });
+        providers.food.dedup();
+        for group in &mut providers.controlled {
+            for list in [
+                &mut group.creature_lands,
+                &mut group.nonland_artifacts,
+                &mut group.artifact_lands,
+            ] {
+                linear::order(list, |row| u128::from(row.0));
+            }
+        }
+        providers
+    }))
+}
+
+/// For the card-type bits an identical addition only matters once between
+/// local changes. Keep the first provider at or after each change, including
+/// ties (local changes go first). Each search probes at most usize::BITS + 1
+/// entries. Charge each probe, even when there is no later addition.
+fn type_grants(
+    providers: &[(u64, CardTypeChange)],
+    changes: &[(u64, CardTypeChange)],
+) -> Vec<(u64, CardTypeChange)> {
+    let Some(&first) = providers.first() else {
+        return Vec::new();
+    };
+    let mut grants = vec![first];
+    let mut last = first.0;
+    if providers.len() > 1 {
+        for &(start, _) in legality_work::rows(changes) {
+            if start <= last {
+                continue;
+            }
+            let next = providers.partition_point(|&(time, _)| {
+                legality_work::charge(1);
+                time < start
+            });
+            let Some(&grant) = providers.get(next) else {
+                break;
+            };
+            last = grant.0;
+            grants.push(grant);
+        }
+    }
+    grants
 }
 
 pub(super) fn add_nonland_permanent_artifact<W: CharacteristicWorld + ?Sized>(
@@ -606,9 +783,11 @@ pub(super) fn add_nonland_permanent_artifact<W: CharacteristicWorld + ?Sized>(
 ) -> u16 {
     if kinds & 16 == 0
         && nonland_permanent(kinds)
-        && characteristic_sources_for_controller(world, controller, nonland_artifact_source)
-            .next()
-            .is_some()
+        && type_providers(world).is_some_and(|providers| {
+            !providers.controlled[controller.index()]
+                .nonland_artifacts
+                .is_empty()
+        })
     {
         kinds | 16
     } else {
@@ -652,13 +831,27 @@ impl CardTypeChange {
     }
 }
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum TypeDetail {
+    Creature,
+    Kinds,
+    LandEvents,
+}
+
+impl TypeDetail {
+    fn kinds(all: bool) -> Self {
+        if all { Self::Kinds } else { Self::Creature }
+    }
+}
+
 // Keep uncommon projection/sort work out of ordinary type queries.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn kind_timeline<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
     mut result: u16,
-    all_kinds: bool,
+    detail: TypeDetail,
 ) -> (u16, Vec<(u64, CardTypeChange)>) {
     let auras = aura_effects(world, id);
     let mut vehicle_auras = Vec::new();
@@ -750,8 +943,11 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
         result |= 17;
     }
     linear::order(&mut changes, |c| u128::from(c.0));
-    if world.counter_count(id, CounterKind::Loyalty) != 0 {
-        insert_loyalty_type_changes(result, &mut changes, &loyalty_creature_effects(world));
+    let providers = std::cell::LazyCell::new(|| type_providers(world));
+    if world.counter_count(id, CounterKind::Loyalty) != 0
+        && let Some(index) = providers.as_ref()
+    {
+        insert_loyalty_type_changes(result, &mut changes, &index.loyalty);
     }
     if !vehicle_auras.is_empty()
         && let Some(vehicle_since) =
@@ -764,80 +960,71 @@ fn kind_timeline<W: CharacteristicWorld + ?Sized>(
         );
         linear::order(&mut changes, |row| u128::from(row.0));
     }
-    if !all_kinds {
+    if detail == TypeDetail::Creature {
         return (result, changes);
     }
-    if let Some(timestamp) = other_creatures_food_timestamp(world, id)
+    let Some(index) = providers.as_ref() else {
+        return (result, changes);
+    };
+    if let Some(timestamp) = index.food_time(id)
         && let Some(creature_since) = kind_scope_timestamp(result, &changes, 1)
     {
         let timestamp = timestamp.max(creature_since);
-        let after = changes.partition_point(|change| change.0 <= timestamp);
+        let after = changes.partition_point(|change| {
+            legality_work::charge(1);
+            change.0 <= timestamp
+        });
         changes.insert(after, (timestamp, CardTypeChange::Add(16)));
     }
-    if !world.is_token(id) {
-        // A recipient can acquire the creature type at a later timestamp.
-        let mut grants = Vec::new();
-        for (source, time) in controlled_characteristic_sources(world, id, creature_land_source) {
-            let definition = world.object(source.card).card;
-            let subtypes = definition
-                .static_ability_groups()
-                .iter()
-                .filter(|group| entry_modes::group_enabled(world, source, group))
-                .flat_map(|group| group.fragments)
-                .filter_map(|fragment| match *fragment {
-                    StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(kind) => {
-                        Some(kind)
-                    }
-                    _ => None,
-                });
-            grants.extend(subtypes.map(|kind| (time, kind)));
-        }
-        if !grants.is_empty() {
-            let (_, times) = first_type_times(result, &changes, 1, grants.iter().map(|g| g.0));
-            let base_changes = changes.len();
-            changes.extend(
-                grants
-                    .into_iter()
-                    .zip(times)
-                    .filter_map(|((_, kind), at)| Some((at?, CardTypeChange::CreatureLand(kind)))),
-            );
-            if changes.len() != base_changes {
-                linear::order(&mut changes, |c| u128::from(c.0));
-            }
-        }
+    let recipient = world.object(id);
+    if recipient.zone != Zone::Battlefield {
+        return (result, changes);
     }
-    // An effect that changes whether this object is a nonland permanent
-    // changes the recipient set of the artifact effect in this layer.
-    let mut artifact_providers =
-        controlled_characteristic_sources(world, id, nonland_artifact_source).peekable();
-    let has_artifact_provider = artifact_providers.peek().is_some();
-    let artifact_land_time = kind_scope_timestamp(result, &changes, 16);
-    let prior_count = changes.len();
-    if has_artifact_provider
-        && let Some(scope_since) = type_scope_timestamp(result, &changes, nonland_permanent)
-    {
-        changes.extend(artifact_providers.map(|(_, time)| {
-            (
-                time.max(scope_since),
-                CardTypeChange::NonlandPermanentArtifact,
-            )
-        }));
-    }
-    if !world.is_token(id) && (has_artifact_provider || artifact_land_time.is_some()) {
-        // Adding artifact and making artifacts lands can change each other's
-        // recipients. Apply those two effects in timestamp order (CR 613.8b),
-        // while retaining dependencies on independent type effects.
+    let controlled = &index.controlled[recipient.controller.index()];
+    let nontoken = !world.is_token(id);
+    if nontoken && !controlled.creature_lands.is_empty() {
+        // Basic-land abilities need every subtype timestamp. For a query
+        // about the Land bit alone, all subtypes have the same effect.
+        let grants = if detail == TypeDetail::LandEvents {
+            legality_work::rows(&controlled.creature_lands).to_vec()
+        } else {
+            type_grants(&controlled.creature_lands, &changes)
+        };
+        let (_, times) = first_type_times(result, &changes, 1, grants.iter().map(|g| g.0));
         changes.extend(
-            controlled_characteristic_sources(world, id, artifact_land_source).map(|(_, time)| {
-                (
-                    time.max(artifact_land_time.unwrap_or(0)),
-                    CardTypeChange::ArtifactLand,
-                )
-            }),
+            grants
+                .into_iter()
+                .zip(times)
+                .filter_map(|((_, change), at)| Some((at?, change))),
         );
+        linear::order(&mut changes, |row| u128::from(row.0));
     }
-    if changes.len() != prior_count {
-        linear::order(&mut changes, |c| u128::from(c.0));
+    // The two artifact effects can change each other's recipients. Preserve
+    // their source ordering (CR 613.8b), with artifact additions first at a tie.
+    let has_artifacts = !controlled.nonland_artifacts.is_empty();
+    let artifact_since = kind_scope_timestamp(result, &changes, 16);
+    if has_artifacts && let Some(since) = type_scope_timestamp(result, &changes, nonland_permanent)
+    {
+        let grants = type_grants(&controlled.nonland_artifacts, &changes);
+        changes.extend(
+            grants
+                .into_iter()
+                .map(|(time, change)| (time.max(since), change)),
+        );
+        linear::order(&mut changes, |row| u128::from(row.0));
+    }
+    if nontoken
+        && (has_artifacts || artifact_since.is_some())
+        && !controlled.artifact_lands.is_empty()
+    {
+        // Include the potential artifact additions above as interval boundaries.
+        let grants = type_grants(&controlled.artifact_lands, &changes);
+        changes.extend(
+            grants
+                .into_iter()
+                .map(|(time, change)| (time.max(artifact_since.unwrap_or(0)), change)),
+        );
+        linear::order(&mut changes, |row| u128::from(row.0));
     }
     (result, changes)
 }
@@ -848,7 +1035,7 @@ fn changed_kinds<W: CharacteristicWorld + ?Sized>(
     result: u16,
     all_kinds: bool,
 ) -> u16 {
-    let (initial, changes) = kind_timeline(world, id, result, all_kinds);
+    let (initial, changes) = kind_timeline(world, id, result, TypeDetail::kinds(all_kinds));
     changes
         .into_iter()
         .fold(initial, |kinds, (_, change)| change.apply(kinds))
@@ -911,47 +1098,6 @@ fn loyalty_timeline_probe() {
     LOYALTY_TIMELINE_ROWS.set(LOYALTY_TIMELINE_ROWS.get().saturating_add(1));
 }
 
-fn loyalty_creature_effects<W: CharacteristicWorld + ?Sized>(world: &W) -> Rc<[u64]> {
-    ability_evaluation::loyalty_creature_timestamps(world, || {
-        let mut timestamps: Vec<_> = world
-            .roles()
-            .into_iter()
-            .flat_map(|roles| {
-                roles
-                    .characteristic_sources
-                    .iter()
-                    .filter(move |&&source| {
-                        #[cfg(feature = "test-support")]
-                        LOYALTY_KIND_PROVIDER_ROWS
-                            .set(LOYALTY_KIND_PROVIDER_ROWS.get().saturating_add(1));
-                        world.object(source.card).zone == Zone::Battlefield
-                            && world.reference(source.card) == source
-                            && world
-                                .definition(source.card)
-                                .static_ability_groups()
-                                .iter()
-                                .any(|group| {
-                                    entry_modes::group_enabled(world, source, group)
-                                        && group.fragments.iter().any(|fragment| {
-                                            matches!(
-                                                fragment,
-                                                StaticAbilityFragment::LoyaltyPlaneswalkerCreature
-                                            )
-                                        })
-                                })
-                    })
-                    .map(|&source| {
-                        ability_evaluation::provider_time(world, source)
-                            .or_rollback("continuous type effect needs a timestamp")
-                    })
-            })
-            .collect();
-        linear::order(&mut timestamps, |&time| u128::from(time));
-        timestamps.dedup();
-        timestamps
-    })
-}
-
 /// Later layers reuse the layer-four result, even though a recipient usually
 /// no longer has planeswalker type by the time ability or base stats apply.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -962,11 +1108,16 @@ pub(super) fn loyalty_creature_applications<W: CharacteristicWorld + ?Sized>(
     let object = world.object(id);
     let (_, changes) = if object.zone == Zone::Battlefield
         && world.counter_count(id, CounterKind::Loyalty) > 0
-        && !loyalty_creature_effects(world).is_empty()
+        && type_providers(world).is_some_and(|index| !index.loyalty.is_empty())
     {
         // Later global additions of land and artifact never change whether
         // a loyalty conversion was applicable at its layer-four timestamp.
-        kind_timeline(world, id, original_kinds(world, id, object), false)
+        kind_timeline(
+            world,
+            id,
+            original_kinds(world, id, object),
+            TypeDetail::Creature,
+        )
     } else {
         (0, Vec::new())
     };
@@ -982,33 +1133,7 @@ pub(super) fn other_creatures_food_timestamp<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
 ) -> Option<u64> {
-    let roles = world.roles()?;
-    roles
-        .characteristic_sources
-        .iter()
-        .copied()
-        .filter(|source| {
-            let provider = world.object(source.card);
-            source.card != id
-                && provider.zone == Zone::Battlefield
-                && world.reference(source.card) == *source
-                && provider.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| {
-                        matches!(fragment, StaticAbilityFragment::OtherCreaturesFood(_))
-                    }) && entry_modes::group_enabled(world, *source, group)
-                })
-        })
-        .filter_map(|source| ability_evaluation::provider_time(world, source))
-        .max()
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn loyalty_affects_entry<W: CharacteristicWorld + ?Sized>(
-    world: &W,
-    kinds: u16,
-    loyalty: u64,
-) -> bool {
-    kinds & 64 != 0 && loyalty > 0 && !loyalty_creature_effects(world).is_empty()
+    type_providers(world)?.food_time(id)
 }
 
 /// Fast entry paths have no entrant-specific layer-four changes. The existing
@@ -1022,40 +1147,33 @@ pub(super) fn fast_entry_kinds<W: CharacteristicWorld + ?Sized>(
     starting_loyalty: u64,
     nontoken: bool,
 ) -> u16 {
-    if loyalty_affects_entry(world, kinds, starting_loyalty) {
+    let Some(index) = type_providers(world) else {
+        return kinds;
+    };
+    if kinds & 64 != 0 && starting_loyalty > 0 && !index.loyalty.is_empty() {
         kinds = 1;
     }
-    if kinds & (1 | 16) == 1 && other_creatures_food_timestamp(world, entrant).is_some() {
+    if kinds & (1 | 16) == 1 && index.food_time(entrant).is_some() {
         kinds |= 16;
     }
-    if world
-        .roles()
-        .is_none_or(|roles| roles.characteristic_sources.is_empty())
-    {
-        return kinds;
-    }
-    if nontoken
-        && kinds & 1 != 0
-        && characteristic_sources_for_controller(world, controller, creature_land_source)
-            .next()
-            .is_some()
-    {
+    let controlled = &index.controlled[controller.index()];
+    if nontoken && kinds & 1 != 0 && !controlled.creature_lands.is_empty() {
         kinds |= 2;
     }
     let artifact_since = if kinds & 16 != 0 {
         Some(0)
     } else if nonland_permanent(kinds) {
-        characteristic_sources_for_controller(world, controller, nonland_artifact_source)
-            .map(|(_, time)| time)
-            .min()
+        controlled.nonland_artifacts.first().map(|row| row.0)
     } else {
         None
     };
     if let Some(since) = artifact_since {
         kinds |= 16;
         if nontoken
-            && characteristic_sources_for_controller(world, controller, artifact_land_source)
-                .any(|(_, time)| time >= since)
+            && controlled
+                .artifact_lands
+                .last()
+                .is_some_and(|row| row.0 >= since)
         {
             kinds |= 2;
         }
@@ -1130,7 +1248,12 @@ pub(super) fn creature_addition_timestamp<W: CharacteristicWorld + ?Sized>(
     id: CardId,
 ) -> Option<u64> {
     let object = world.object(id);
-    let (result, changes) = kind_timeline(world, id, original_kinds(world, id, object), false);
+    let (result, changes) = kind_timeline(
+        world,
+        id,
+        original_kinds(world, id, object),
+        TypeDetail::Creature,
+    );
     kind_scope_timestamp(result, &changes, 1).filter(|&timestamp| timestamp != 0)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1202,46 +1325,6 @@ fn battlefield_name_change<W: CharacteristicWorld + ?Sized>(
         .map(|(_, name)| name)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn controlled_characteristic_sources<'a, W: CharacteristicWorld + ?Sized>(
-    world: &'a W,
-    id: CardId,
-    matches: impl Fn(&StaticAbilityFragment) -> bool + Copy + 'a,
-) -> impl Iterator<Item = (ObjectRef, u64)> + 'a {
-    let recipient = world.object(id);
-    characteristic_sources_for_controller(world, recipient.controller, matches)
-        .filter(move |_| recipient.zone == Zone::Battlefield)
-}
-
-fn characteristic_sources_for_controller<'a, W: CharacteristicWorld + ?Sized>(
-    world: &'a W,
-    controller: Player,
-    matches: impl Fn(&StaticAbilityFragment) -> bool + Copy + 'a,
-) -> impl Iterator<Item = (ObjectRef, u64)> + 'a {
-    world.roles().into_iter().flat_map(move |roles| {
-        roles
-            .characteristic_sources
-            .iter()
-            .filter_map(move |&reference| {
-                #[cfg(feature = "test-support")]
-                CHARACTERISTIC_PROVIDER_ROWS
-                    .set(CHARACTERISTIC_PROVIDER_ROWS.get().saturating_add(1));
-                let source = world.object(reference.card);
-                if source.zone != Zone::Battlefield
-                    || world.reference(reference.card) != reference
-                    || source.controller != controller
-                    || !source.card.static_ability_groups().iter().any(|group| {
-                        group.fragments.iter().any(matches)
-                            && entry_modes::group_enabled(world, reference, group)
-                    })
-                {
-                    return None;
-                }
-                ability_evaluation::provider_time(world, reference).map(|time| (reference, time))
-            })
-    })
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[inline]
 pub(super) fn colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 {
     let object = world.object(id);
@@ -1304,15 +1387,9 @@ fn changed_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) -> u8 
         })
         .chain(chosen_aura_colors(world, id))
         .chain(
-            controlled_characteristic_sources(world, id, |fragment| {
-                matches!(fragment, StaticAbilityFragment::ControlledNonlandAllColors)
-            })
-            .filter(|(source, _)| {
-                world.kinds(id) & 2 == 0
-                    && (!subtypes::is_nonbasic_land(world, source.card)
-                        || subtypes::nonbasic_land_type_setters(world).next().is_none())
-            })
-            .map(|(_, timestamp)| (timestamp, 31)),
+            type_providers(world)
+                .and_then(|index| index.nonland_color_time(world, id))
+                .map(|time| (time, 31)),
         )
         .chain(
             animations(world, id)
@@ -1500,9 +1577,14 @@ fn vehicle_since<W: CharacteristicWorld + ?Sized>(
         // replacing the existing artifact subtype.
         let nonland_artifact = type_scope_timestamp(kinds, type_changes, nonland_permanent)
             .and_then(|scope| {
-                controlled_characteristic_sources(world, id, nonland_artifact_source)
-                    .map(|(_, time)| time.max(scope))
-                    .min()
+                let recipient = world.object(id);
+                if recipient.zone != Zone::Battlefield {
+                    return None;
+                }
+                type_providers(world)?.controlled[recipient.controller.index()]
+                    .nonland_artifacts
+                    .first()
+                    .map(|row| row.0.max(scope))
             });
         let food = kind_scope_timestamp(kinds, type_changes, 1)
             .zip(other_creatures_food_timestamp(world, id))
@@ -1551,7 +1633,7 @@ fn changed_subtypes<W: CharacteristicWorld + ?Sized>(
             world,
             id,
             original_kinds(world, id, world.object(id)),
-            all_types,
+            TypeDetail::kinds(all_types),
         )
     });
     let creature_since =
@@ -1654,7 +1736,7 @@ impl Game {
         addition: CharacteristicAddition,
     ) {
         let recipients: Vec<_> = self
-            .keyword_subjects(item, subject)
+            .permanent_subjects(item, subject)
             .into_iter()
             .filter(|&id| self.on_battlefield(id))
             .map(|id| self.object_ref(id))
@@ -1744,7 +1826,13 @@ impl Game {
         self.grant_self_ability_at(item, kind, timestamp);
     }
     pub(super) fn animate_source(&mut self, item: &SpellView, spec: AnimationSpec) {
-        self.change_source_form(item, spec, AnimationTypeMode::AddCreature);
+        self.change_subject_form(
+            item,
+            Subject::Source,
+            AnimationTypeMode::AddCreature,
+            spec,
+            None,
+        );
     }
     pub(super) fn become_legendary_equipment(
         &mut self,
@@ -1806,17 +1894,6 @@ impl Game {
             Some(colors),
             AnimationLimit::AsSpecified,
         )
-    }
-    pub(super) fn change_source_form(
-        &mut self,
-        item: &SpellView,
-        spec: AnimationSpec,
-        type_mode: AnimationTypeMode,
-    ) {
-        let Some(source) = item.source else {
-            return;
-        };
-        self.change_object_form(source.object, spec, type_mode);
     }
     pub(super) fn become_named_legendary_creature(
         &mut self,
@@ -1939,14 +2016,30 @@ impl Game {
         }
     }
 
-    pub(super) fn animate_subject(
+    pub(super) fn change_subject_form(
         &mut self,
         item: &SpellView,
         subject: Subject,
+        mode: AnimationTypeMode,
         spec: AnimationSpec,
+        colors: Option<u8>,
     ) {
-        for id in self.keyword_subjects(item, subject) {
-            self.change_object_form(self.object_ref(id), spec, AnimationTypeMode::AddCreature);
+        if subject == Subject::Targets {
+            self.change_targets_form_with_limit(
+                item,
+                spec,
+                mode,
+                colors,
+                AnimationLimit::AsSpecified,
+            );
+        } else if let Some(id) = self.single_permanent_subject(item, subject) {
+            self.change_object_form_colored(
+                self.object_ref(id),
+                spec,
+                mode,
+                colors,
+                AnimationLimit::AsSpecified,
+            );
         }
     }
     pub(super) fn change_targets_form(
@@ -1955,7 +2048,13 @@ impl Game {
         spec: AnimationSpec,
         type_mode: AnimationTypeMode,
     ) {
-        self.change_targets_form_with_limit(item, spec, type_mode, AnimationLimit::AsSpecified);
+        self.change_targets_form_with_limit(
+            item,
+            spec,
+            type_mode,
+            None,
+            AnimationLimit::AsSpecified,
+        );
     }
     pub(super) fn replace_targets_without_abilities(
         &mut self,
@@ -2050,6 +2149,7 @@ impl Game {
             item,
             spec,
             AnimationTypeMode::AddCreatureWithManaValueBase,
+            None,
             limit,
         );
     }
@@ -2072,6 +2172,7 @@ impl Game {
             item,
             spec,
             AnimationTypeMode::AddCreature,
+            None,
             AnimationLimit::NextTurn(item.controller),
         );
     }
@@ -2094,13 +2195,14 @@ impl Game {
         item: &SpellView,
         spec: AnimationSpec,
         type_mode: AnimationTypeMode,
+        colors: Option<u8>,
         limit: AnimationLimit,
     ) {
         for target in &item.targets {
             if self.same_target_object(*target)
                 && let Some(object) = target.object
             {
-                self.change_object_form_colored(object, spec, type_mode, None, limit);
+                self.change_object_form_colored(object, spec, type_mode, colors, limit);
             }
         }
     }
@@ -2118,7 +2220,7 @@ impl Game {
             keywords: Keywords::NONE,
             duration: AnimationDuration::Permanent,
         };
-        for id in self.keyword_subjects(item, subject) {
+        for id in self.permanent_subjects(item, subject) {
             self.change_object_form(self.object_ref(id), spec, AnimationTypeMode::AddLegendary);
         }
     }
@@ -2131,7 +2233,7 @@ impl Game {
             keywords: Keywords::NONE,
             duration: AnimationDuration::Permanent,
         };
-        let recipients = self.keyword_subjects(item, subject);
+        let recipients = self.permanent_subjects(item, subject);
         for id in recipients {
             if self.on_battlefield(id) && self.is_creature(id) {
                 self.change_object_form(
@@ -2324,34 +2426,6 @@ impl Game {
             Some(1 << color.index()),
             AnimationLimit::AsSpecified,
         );
-    }
-    pub(super) fn change_target_forms_scaled(
-        &mut self,
-        item: &SpellView,
-        creature_types: AnimationCreatureTypes,
-        colors: Option<u8>,
-        size: AmountValue,
-        keywords: Keywords,
-        type_mode: AnimationTypeMode,
-    ) {
-        let value =
-            i128::try_from(self.item_amount(size, item)).capacity("creature form base exhausted");
-        let spec = AnimationSpec {
-            artifact: false,
-            creature_types,
-            base: Some((value, value)),
-            keywords,
-            duration: AnimationDuration::EndOfTurn,
-        };
-        for id in self.keyword_subjects(item, Subject::Targets) {
-            let _ = self.change_object_form_colored(
-                self.object_ref(id),
-                spec,
-                type_mode,
-                colors,
-                AnimationLimit::AsSpecified,
-            );
-        }
     }
     pub(super) fn forget_animations(&mut self, object: ObjectRef) {
         if let Some(state) = &mut self.state.roles {
@@ -2730,11 +2804,10 @@ fn chosen_aura_colors<W: CharacteristicWorld + ?Sized>(world: &W, id: CardId) ->
             if provider.zone != Zone::Battlefield
                 || world.reference(reference.card) != reference
                 || provider.attached_to != Some(world.reference(id))
-                || !provider.card.static_ability_groups().iter().any(|g| {
-                    g.fragments
-                        .iter()
-                        .any(|f| matches!(f, StaticAbilityFragment::AttachedChosenColor))
-                })
+                || !provider
+                    .card
+                    .static_fragments()
+                    .any(|f| matches!(f, StaticAbilityFragment::AttachedChosenColor))
             {
                 return None;
             }

@@ -1,20 +1,32 @@
 const ALTERNATIVES: &[ManaCost] = &[
-    ManaCost {
-        colored: [3, 0, 0, 1, 0, 0],
-        generic: 0,
-    },
-    ManaCost {
-        colored: [2, 0, 0, 2, 0, 0],
-        generic: 0,
-    },
-    ManaCost {
-        colored: [1, 0, 0, 3, 0, 0],
-        generic: 0,
-    },
-    ManaCost {
-        colored: [0, 0, 0, 4, 0, 0],
-        generic: 0,
-    },
+    ManaCost::with_symbols(
+        0,
+        &[
+            ChoiceColor::White,
+            ChoiceColor::White,
+            ChoiceColor::White,
+            ChoiceColor::Red,
+        ],
+    ),
+    ManaCost::with_symbols(
+        0,
+        &[
+            ChoiceColor::White,
+            ChoiceColor::White,
+            ChoiceColor::Red,
+            ChoiceColor::Red,
+        ],
+    ),
+    ManaCost::with_symbols(
+        0,
+        &[
+            ChoiceColor::White,
+            ChoiceColor::Red,
+            ChoiceColor::Red,
+            ChoiceColor::Red,
+        ],
+    ),
+    ManaCost::with_symbols(0, &[ChoiceColor::Red; 4]),
 ];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -24,25 +36,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cost_alternatives: ALTERNATIVES,
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [4, 0, 0, 0, 0, 0],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             alternatives: ALTERNATIVES,
-            mana_component: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::White; 4]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 1,
-            toughness: 1,
-        }],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[Instruction::grow(Subject::Source, 1, 1)],
+    )],
     ..CardRules::EMPTY
 };

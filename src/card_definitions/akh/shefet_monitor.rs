@@ -1,29 +1,15 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 5),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Hand,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 3,
-            mana_component: true,
-            discard: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        cycling: true,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCycled,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::Search(SearchSpec {
+    activated: &[ActivatedAbility::cycling(ManaCost::with_symbols(
+        3,
+        &[ChoiceColor::Green],
+    ))],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfCycled,
+        &[
+            Instruction::may(1),
+            Instruction::search(SearchSpec {
                 filter: SearchFilter::AnyOf(&[
                     SearchFilter::BasicLand,
                     SearchFilter::Subtype("Desert"),
@@ -34,6 +20,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 reveal: true,
             }),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

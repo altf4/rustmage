@@ -7,18 +7,8 @@ use rustmage_core::{cards::*, engine::*};
 macro_rules! form_aura {
     ($form:expr) => {
         CardRules {
-            effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-            aura: Some(AuraSpec {
-                kinds: 1,
-                relation: -1,
-                bonus: EquipmentSpec {
-                    stats: Stats {
-                        power: 0,
-                        toughness: 0,
-                    },
-                    keywords: Keywords::NONE,
-                },
-            }),
+            effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+            aura: Some(AuraSpec::CREATURE),
             static_groups: &[StaticAbilityGroup {
                 line: 0,
                 first_layer: AbilityLayer::Type,
@@ -41,10 +31,10 @@ const COLORLESS: CardRules = form_aura!(PermanentForm::PreserveWithColors);
 const LIBRARY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
-            TargetRule::Spell,
-            TargetRule::Creature,
+            TargetRule::SPELL,
+            TargetRule::CREATURE,
         ]))),
-        &[Instruction::OwnerLibrary],
+        &[Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom)],
     ),
     ..CardRules::EMPTY
 };
@@ -84,16 +74,6 @@ macro_rules! counter_replacement {
                     },
                 )],
             }],
-            extras: &CardExtras {
-                replacement_effects: &[ReplacementSpec::Counters {
-                    filter: ReplacementFilter::Permanent,
-                    kind: None,
-                    factor: $factor,
-                    add: $add,
-                    effects_only: false,
-                }],
-                ..CardExtras::EMPTY
-            },
             ..CardRules::EMPTY
         }
     };
@@ -303,7 +283,7 @@ fn owner_library_moves_uncounterable_spells_and_copies_with_exact_owned_choices(
 fn explore_reveals_and_moves_the_card_even_when_placement_is_prohibited() {
     const EXPLORE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::Explore(Subject::Targets)],
         ),
         ..CardRules::EMPTY
@@ -604,7 +584,7 @@ fn opposing_creature_counter_ban_blocks_only_matching_activation_cost() {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         sorcery: false,
         once_per_turn: false,
     };

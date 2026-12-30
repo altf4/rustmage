@@ -9,14 +9,15 @@ const EXPLORATION: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::LandEntersYou,
+            condition: TriggerCondition::LANDFALL,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::ExileTopLibraryRememberLinked {
+                Instruction::ExileTopLibrary {
                     players: PlayerSet::Controller,
                     amount: AmountValue::Fixed(1),
+                    result: LibraryExile::Link,
                 },
-                Instruction::GrantRememberedExilePlayWhileExiled,
+                Instruction::GrantExiled(ExileGrant::play(ExileWindow::WhileExiled)),
             ],
         },
         TriggeredAbility {
@@ -27,7 +28,7 @@ const EXPLORATION: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::ReturnLinkedExileToGraveyardRememberCount,
-                Instruction::DamagePlayersScaled(PlayerSet::Opponent, AmountValue::MovedCount),
+                Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::MovedCount),
             ],
         },
     ],
@@ -50,7 +51,7 @@ const SHADE: CardRules = CardRules {
                 guard: StepGuard::YourTurn,
                 event: &TriggerCondition::InterveningIf {
                     guard: StepGuard::SourceInYourGraveyard,
-                    event: &TriggerCondition::LandEntersYou,
+                    event: &TriggerCondition::LANDFALL,
                 },
             },
         },

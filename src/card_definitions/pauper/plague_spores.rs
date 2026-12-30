@@ -2,12 +2,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
-                predicate: &TargetPredicate::WithoutColors(4),
+                base: &TargetRule::CREATURE,
+                predicate: &TargetPredicate::WithoutColors(colors::BLACK),
             }),
-            TargetSpec::one(object(2)),
+            TargetSpec::one(TargetRule::LAND),
         ]),
-        &[Instruction::DestroyWithoutRegeneration],
+        &[Instruction::DESTROY_WITHOUT_REGENERATION],
     ),
     ..CardRules::EMPTY
 };

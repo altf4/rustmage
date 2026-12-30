@@ -4,48 +4,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::AtLeast {
-                value: &StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 16,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::HEXPROOF).when(StatValue::AtLeast {
+                value: &StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
                 minimum: 4,
-            },
-            keywords: Keywords::HEXPROOF,
-        }],
+            }),
+        )],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::TapPermanents(2),
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 16,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ARTIFACT,
             }),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        cycling: false,
-        sorcery: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

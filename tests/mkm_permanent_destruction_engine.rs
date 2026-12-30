@@ -7,24 +7,20 @@ use rustmage_core::{cards::*, engine::*};
 
 const BOTH_KINDS: BattlefieldFilter = BattlefieldFilter {
     kinds: 16 | 32,
-    relation: -1,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
+    ..BattlefieldFilter::ANY
 };
 
 const OPPOSING_ARTIFACTS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::MoveBattlefield {
-            filters: &[BattlefieldFilter {
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                 kinds: 16,
-                relation: 1,
+                relation: CastRelation::Opponent,
                 ..BOTH_KINDS
-            }],
-            exile: false,
+            }]),
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Destroy,
         }],
     ),
     ..CardRules::EMPTY
@@ -32,9 +28,10 @@ const OPPOSING_ARTIFACTS: CardRules = CardRules {
 const ARTIFACTS_AND_ENCHANTMENTS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::MoveBattlefield {
-            filters: &[BOTH_KINDS],
-            exile: false,
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::Matching(&[BOTH_KINDS]),
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Destroy,
         }],
     ),
     ..CardRules::EMPTY
@@ -42,13 +39,12 @@ const ARTIFACTS_AND_ENCHANTMENTS: CardRules = CardRules {
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentDiesBatch {
+        condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
             kinds: 16 | 32,
-            relation: CastRelation::Any,
-            other: false,
-        },
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };

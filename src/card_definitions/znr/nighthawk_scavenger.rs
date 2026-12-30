@@ -1,15 +1,6 @@
 const POWER: DynamicStats = DynamicStats {
     power: Some(StatExpr {
-        value: StatValue::CardTypes(CountFilter {
-            zone: CountZone::Graveyard,
-            relation: 1,
-            kind: 0,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: true,
-        }),
+        value: StatValue::CardTypes(CountFilter::graveyard(CastRelation::Opponent, 0)),
         multiplier: 1,
         offset: 1,
     }),
@@ -24,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, POWER)],
+        fragments: &[StaticAbilityFragment::DynamicStats(POWER)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(POWER),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -1,19 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::AddManaScaled {
-            color: ChoiceColor::Red,
-            amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            })),
-        }],
+        &[Instruction::add_mana(
+            ManaUnit::Colored(ChoiceColor::Red),
+            AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
+        )],
     ),
     ..CardRules::EMPTY
 };

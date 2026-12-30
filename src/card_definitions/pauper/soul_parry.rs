@@ -1,10 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 1,
-            max: 2,
-        }),
+        TargetPlan::between(1, 2, TargetRule::CREATURE),
         &[Instruction::PreventDamageFromTargetsThisTurn { combat_only: false }],
     ),
     ..CardRules::EMPTY

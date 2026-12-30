@@ -4,25 +4,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::Always,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [0, 0, 1, 0, 0, 0],
-                    generic: 2,
-                },
-                skip: 1,
-            },
-            Instruction::ReturnToHand,
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost::with_symbols(
+                    2,
+                    &[ChoiceColor::Black],
+                ))],
+                1,
+            ),
+            Instruction::RETURN_TO_HAND,
         ],
     }],
     ..CardRules::EMPTY

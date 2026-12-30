@@ -3,32 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEnters,
-            guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    other: false,
-                    basic: false,
-                    cards_only: true,
-                }),
-                minimum: Some(4),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(
+                StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
+                4,
+            ),
         },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        program: &[Instruction::May { skip: 1 }, Instruction::ReturnToHand],
+        targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
+        program: &[Instruction::may(1), Instruction::RETURN_TO_HAND],
     }],
     ..CardRules::EMPTY
 };

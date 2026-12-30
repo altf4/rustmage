@@ -8,7 +8,6 @@ struct SourceDamageHits {
     total: u128,
     creatures: BTreeSet<ObjectRef>,
     planeswalkers: BTreeMap<ObjectRef, u128>,
-    opponents: BTreeMap<(Player, bool), u128>,
 }
 
 #[derive(Default)]
@@ -166,11 +165,9 @@ impl Game {
                 let facts = dealer.facts;
                 facts.battlefield
                     && facts.is_creature()
-                    && match filter.relation {
-                        0 => dealer.controller == source.controller,
-                        1 => dealer.controller != source.controller,
-                        _ => true,
-                    }
+                    && filter
+                        .relation
+                        .matches(source.controller, dealer.controller)
                     && (!filter.other || dealer.reference != source.reference)
                     && filter
                         .subtype
@@ -180,7 +177,7 @@ impl Game {
                     && filter
                         .tokens
                         .is_none_or(|tokens| facts.is_token() == tokens)
-                    && (!filter.artifact || facts.kinds & 16 != 0)
+                    && facts.kinds & filter.required_kinds == filter.required_kinds
                     && match qualification {
                         DamageQualification::Any => true,
                         DamageQualification::EnteredBattlefieldThisTurn => {
@@ -204,10 +201,8 @@ impl Game {
             condition.minimum_dealt_damage().is_some()
                 || matches!(
                     condition,
-                    TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
-                        | TriggerCondition::SourceDealtDamageToCreature { .. }
+                    TriggerCondition::SourceDealtDamageToCreature { .. }
                         | TriggerCondition::SourceDealtDamageToPlaneswalker
-                        | TriggerCondition::SourceDealtDamageToOpponent
                 )
         });
         if self.state.damage_sources.is_empty() && granted.is_empty() {
@@ -235,8 +230,7 @@ impl Game {
             let creature_event = |condition| {
                 matches!(
                     condition,
-                    TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
-                        | TriggerCondition::SourceDealtDamageToCreature { .. }
+                    TriggerCondition::SourceDealtDamageToCreature { .. }
                 )
             };
             let wants_creatures = grants.clone().any(creature_event)
@@ -244,22 +238,11 @@ impl Game {
                     creature_event(ability.condition.event())
                 });
             let walker = TriggerCondition::SourceDealtDamageToPlaneswalker;
-            let wants_planeswalkers = grants.clone().any(|condition| condition == walker)
+            let wants_planeswalkers = grants.any(|condition| condition == walker)
                 || self.has_trigger(reference.card, |ability| {
                     ability.condition.event() == walker
                 });
-            let opponent_hit = if let Target::Player(player) = event.target
-                && player != event.source.controller
-                && (grants
-                    .any(|condition| condition == TriggerCondition::SourceDealtDamageToOpponent)
-                    || self.has_trigger(reference.card, |ability| {
-                        ability.condition.event() == TriggerCondition::SourceDealtDamageToOpponent
-                    })) {
-                Some(player)
-            } else {
-                None
-            };
-            if !wants_total && !wants_creatures && !wants_planeswalkers && opponent_hit.is_none() {
+            if !wants_total && !wants_creatures && !wants_planeswalkers {
                 continue;
             }
             let hit = hits.entry(reference).or_default();
@@ -268,12 +251,6 @@ impl Game {
                     .total
                     .checked_add(event.amount as u128)
                     .capacity("damage dealt amount exhausted");
-            }
-            if let Some(player) = opponent_hit {
-                let amount = hit.opponents.entry((player, event.combat)).or_default();
-                *amount = amount
-                    .checked_add(event.amount as u128)
-                    .capacity("damage dealt to opponent exhausted");
             }
             if (wants_creatures || wants_planeswalkers)
                 && let Target::Card(id) = event.target
@@ -310,17 +287,7 @@ impl Game {
                 );
             for (index, ability, grant) in templates {
                 match ability.condition.event() {
-                    condition @ (TriggerCondition::SourceDealtDamageToCreatureSubtype(_)
-                    | TriggerCondition::SourceDealtDamageToCreature { .. }) => {
-                        let types: &[&str] = match &condition {
-                            TriggerCondition::SourceDealtDamageToCreatureSubtype(subtype) => {
-                                std::slice::from_ref(subtype)
-                            }
-                            TriggerCondition::SourceDealtDamageToCreature { any_subtype } => {
-                                any_subtype
-                            }
-                            _ => unreachable!(),
-                        };
+                    TriggerCondition::SourceDealtDamageToCreature { any_subtype: types } => {
                         for &recipient in &hit.creatures {
                             if (types.is_empty()
                                 || types.iter().any(|t| self.has_subtype(recipient.card, t)))
@@ -328,23 +295,6 @@ impl Game {
                             {
                                 self.state.pending_trigger_mut().refer_objects([recipient]);
                             }
-                        }
-                    }
-                    TriggerCondition::SourceDealtDamageToOpponent => {
-                        for (&(player, combat), &amount) in &hit.opponents {
-                            self.queue_damage_trigger(
-                                &source,
-                                index,
-                                grant,
-                                DamageTriggerView {
-                                    dealer: Some(reference),
-                                    player,
-                                    amount,
-                                    combat,
-                                },
-                                None,
-                                Vec::new(),
-                            );
                         }
                     }
                     TriggerCondition::SourceDealtDamageToPlaneswalker => {
@@ -520,7 +470,7 @@ impl Game {
         }
         // One dealer damaging one player simultaneously is one occurrence,
         // regardless of the number of assignment fragments in the event batch.
-        let mut hits = std::collections::BTreeMap::new();
+        let mut hits = BTreeMap::new();
         for event in events {
             if event.amount <= 0 {
                 continue;
@@ -528,9 +478,9 @@ impl Game {
             let Target::Player(player) = event.target else {
                 continue;
             };
-            let amount = hits
-                .entry((event.source, player, event.combat))
-                .or_insert(0u128);
+            let (_, amount) = hits
+                .entry((event.source.reference, player, event.combat))
+                .or_insert((event.source, 0u128));
             *amount = amount
                 .checked_add(u128::try_from(event.amount).capacity("positive damage"))
                 .capacity("damage amount exhausted");
@@ -546,11 +496,7 @@ impl Game {
                 self.controlled_player_damage_trigger_sources()
                     .into_iter()
                     .chain(self.temporary_damage_trigger_sources(|condition| {
-                        matches!(
-                            condition,
-                            TriggerCondition::PlayerDamaged { .. }
-                                | TriggerCondition::AttachedDealtCombatDamageToPlayer
-                        )
+                        matches!(condition, TriggerCondition::PlayerDamaged { .. })
                     }))
                     .map(|(source, grant, ability)| (source, Some(grant), Some(ability))),
             );
@@ -564,7 +510,7 @@ impl Game {
                     let player = source.controller;
                     let amount = hits
                         .iter()
-                        .filter_map(|(&(_, recipient, combat), &amount)| {
+                        .filter_map(|(&(_, recipient, combat), &(_, amount))| {
                             (combat && recipient == player).then_some(amount)
                         })
                         .try_fold(0u128, u128::checked_add)
@@ -594,9 +540,6 @@ impl Game {
                             opponent_only,
                             one_or_more,
                         } => (subject, combat_only, opponent_only, one_or_more, None),
-                        TriggerCondition::AttachedDealtCombatDamageToPlayer => {
-                            (DamageSubject::Attached, true, false, false, None)
-                        }
                         TriggerCondition::AttachedPlayerDamaged
                         | TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer => {
                             let Some(player) = source.attached_to_player else {
@@ -614,22 +557,43 @@ impl Game {
                         }
                         _ => continue,
                     };
-                let mut aggregate = std::collections::BTreeMap::new();
+                // A source or attachment observes only one incarnation. Seek
+                // directly to its hits instead of rescanning the entire combat.
+                use std::ops::Bound::{Included, Unbounded};
+                let exact = match subject {
+                    DamageSubject::Source
+                    | DamageSubject::SourceWithTurnDamageToPlayerAtLeast(_) => {
+                        Some(source.reference)
+                    }
+                    DamageSubject::Attached => {
+                        let Some(bearer) = source.attached_to else {
+                            continue;
+                        };
+                        Some(bearer)
+                    }
+                    _ => None,
+                };
+                let range = exact.map_or((Unbounded, Unbounded), |dealer| {
+                    (
+                        Included((dealer, Player::P0, false)),
+                        Included((dealer, Player::P1, true)),
+                    )
+                });
+                let mut aggregate = BTreeMap::new();
                 let names_dealer = !matches!(
                     subject,
                     DamageSubject::AnySources | DamageSubject::AnyNoncombatSources
                 );
-                for (&(dealer, player, combat), &amount) in &hits {
+                for (&(_, player, combat), &(dealer, amount)) in hits.range(range) {
                     if (matches!(
                         subject,
                         DamageSubject::AnyNoncombatSources
                             | DamageSubject::ControlledNoncombatSources
                     ) && combat)
-                        || (matches!(
-                            condition,
-                            TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer
-                                | TriggerCondition::AttachedDealtCombatDamageToPlayer
-                        ) && !dealer.facts.is_creature())
+                        || ((condition
+                            == TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer
+                            || (combat_only && subject == DamageSubject::Attached))
+                            && !dealer.facts.is_creature())
                         || (combat_only && !combat)
                         || (opponent_only && source.controller == player)
                         || enchanted_player.is_some_and(|enchanted| enchanted != player)
@@ -644,7 +608,7 @@ impl Game {
                             .checked_add(amount)
                             .capacity("damage amount exhausted");
                         total.1 &= combat;
-                        if names_dealer && !total.2.contains(&dealer.reference) {
+                        if names_dealer {
                             total.2.push(dealer.reference);
                         }
                     } else {
@@ -1248,21 +1212,21 @@ impl Game {
         amount: u128,
     ) {
         if program.iter().any(|instruction| {
-            matches!(
-                instruction,
-                Instruction::EventObjectDamageReceivedPlayers(_)
-                    | Instruction::DamagePlayersScaled(PlayerSet::EventObjectController, _)
-            )
+            instruction.uses_event_damage_actor()
+                || matches!(
+                    instruction,
+                    Instruction::DamagePlayers(PlayerSet::EventObjectController, _)
+                )
         }) {
             self.bind_trigger_damage_actor(recipient);
         } else if program.iter().any(|instruction| {
             matches!(
                 instruction,
-                Instruction::MayForPlayer {
+                Instruction::May {
                     player: PlayerSet::EventObjectController,
                     ..
-                } | Instruction::ExileTopPlayForPlayer {
-                    player: PlayerSet::EventObjectController,
+                } | Instruction::ExileTopLibrary {
+                    players: PlayerSet::EventObjectController,
                     ..
                 }
             )
@@ -1301,18 +1265,9 @@ impl Game {
             .or_rollback("pending trigger")
             .triggered_ability();
         let program = ability.program;
-        let copy_dealer = program.iter().any(|instruction| {
-            matches!(
-                instruction,
-                Instruction::CreateNonlegendaryCopyTokens {
-                    subject: Subject::Entering,
-                    ..
-                } | Instruction::CreateLegendaryCopyTokens {
-                    subject: Subject::Entering,
-                    ..
-                }
-            )
-        });
+        let copy_dealer = program
+            .iter()
+            .any(|op| op.copies_subject(Subject::Entering));
         let recipe = event
             .dealer
             .filter(|dealer| {
@@ -1334,7 +1289,16 @@ impl Game {
                 )
             });
         packet.damage_event = Some(event);
-        if ability.condition.event() == TriggerCondition::AttachedDealtCombatDamageToPlayer {
+        let combat_dealer = event.combat
+            && matches!(
+                ability.condition.event(),
+                TriggerCondition::PlayerDamaged {
+                    subject: DamageSubject::Source | DamageSubject::Attached,
+                    ..
+                }
+            );
+        let cohort = event.combat && event.dealer.is_none() && !semantic_dealers.is_empty();
+        if combat_dealer {
             packet.creature_combat_event = event.dealer.map(|dealer| {
                 Box::new(CreatureCombatEventView {
                     dealer,
@@ -1343,6 +1307,16 @@ impl Game {
             });
         }
         packet.refer_objects(semantic_dealers);
+        if cohort {
+            packet
+                .event_object
+                .as_mut()
+                .or_rollback("combat contributors")
+                .facts = EventObjectFacts::CombatDamageCohort {
+                battle: None,
+                amount: event.amount,
+            };
+        }
         if let Some((dealer, recipe)) = recipe {
             packet.entering_object = Some(dealer);
             packet.set_event_object(EventObjectView {
@@ -1357,10 +1331,23 @@ impl Game {
             && program.iter().any(|instruction| {
                 matches!(
                     instruction,
-                    Instruction::MayPayDamageDealerLife { .. }
-                        | Instruction::GrantExiledResultAnyColorPlayTo(
+                    Instruction::MayPayLife {
+                        payer: crate::cards::LifePayer::DamageDealer,
+                        ..
+                    } | Instruction::GrantExiled(crate::cards::ExileGrant {
+                        recipient: crate::cards::ExileRecipient::Player(
                             PlayerSet::EventObjectController
-                        )
+                        ),
+                        ..
+                    }) | Instruction::ExileTopLibrary {
+                        result: crate::cards::LibraryExile::Grant(crate::cards::ExileGrant {
+                            recipient: crate::cards::ExileRecipient::Player(
+                                PlayerSet::EventObjectController
+                            ),
+                            ..
+                        }),
+                        ..
+                    }
                 )
             })
         {
@@ -1374,6 +1361,8 @@ impl Game {
         }
         if retain_event_player {
             packet.event_player = dealer_controller;
+        } else if combat_dealer || cohort {
+            packet.event_player = Some(event.player);
         }
     }
 }

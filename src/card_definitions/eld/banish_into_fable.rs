@@ -1,46 +1,20 @@
-const ARTIFACTS: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 16,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-};
+const ARTIFACTS: CountFilter = CountFilter::controlled(ARTIFACT_KIND);
 const ENCHANTMENTS: CountFilter = CountFilter {
-    kind: 32,
+    kind: ENCHANTMENT_KIND,
     ..ARTIFACTS
 };
-const COPY: Instruction = Instruction::CopyCapturedSpell {
-    count: SpellCopyCount::One,
-    retarget: true,
-};
+const COPY: Instruction = Instruction::COPY_SPELL;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: true,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::NONLAND_PERMANENT),
         &[
-            Instruction::ReturnToHand,
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5259),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::RETURN_TO_HAND,
+            Instruction::create_tokens(Card::from_catalogue_id(5259), 1),
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CastFromHand(&TriggerCondition::SelfCast),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CastFromHand(&TriggerCondition::SelfCast),
+        &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::Count(ARTIFACTS)),
                 minimum: 1,
@@ -54,6 +28,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             COPY,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

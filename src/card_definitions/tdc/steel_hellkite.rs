@@ -34,15 +34,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::FLYING,
     activated: &[
-        ability(
-            2,
-            false,
-            &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 0,
-            }],
-        ),
+        ability(2, false, &[Instruction::grow(Subject::Source, 1, 0)]),
         ability(
             0,
             true,

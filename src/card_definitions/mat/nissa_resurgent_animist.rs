@@ -5,18 +5,13 @@ const ELF_OR_ELEMENTAL: LibrarySelectionFilter = LibrarySelectionFilter::AnyOf(&
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LandEntersYou,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::AddMana(ManaProduction::Choice {
-                mask: 31,
-                amount: 1,
-            }),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LANDFALL,
+        &[
+            Instruction::AddMana(ManaProduction::any_color(1)),
             Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: ELF_OR_ELEMENTAL,
                     optional: false,
@@ -29,6 +24,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum_mana_value: None,
             }),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

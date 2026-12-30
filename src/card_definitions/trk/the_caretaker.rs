@@ -3,29 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 6),
     keywords: Keywords::VIGILANCE,
     triggers: &[
+        TriggeredAbility::ward::<2>(),
         TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterUnlessPay {
-                cost: generic(2),
-                subject: CounterSubject::Related,
-                exile: false,
-                unpaid_skip: 0,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::Any,
-                guard: StepGuard::Expression {
-                    value: StatValue::DilemmasFacedThisTurn,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+            condition: TriggerCondition::InterveningIf {
+                guard: StepGuard::at_least(StatValue::DilemmasFacedThisTurn, 1),
+                event: &TriggerCondition::EACH_END_STEP,
             },
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[Instruction::ExileTargetLibraryUntilNonlandCastFree],
         },
     ],

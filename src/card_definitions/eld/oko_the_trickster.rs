@@ -1,14 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    sorcery: true,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-};
 const TEN: ResolvedStatValue = ResolvedStatValue::Stat(StatValue::Fixed(10));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -18,70 +7,36 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::creature_you_control(),
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            }],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(0),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::creature_you_control()),
-            program: &[
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
+            &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                2,
+            )],
+        ),
+        ActivatedAbility::loyalty(
+            0,
+            one(TargetRule::YOUR_CREATURE),
+            &[
                 Instruction::CopyTargetOntoSourceUntilEnd(&CopyExceptions::NONE),
                 Instruction::PreventDamageToSourceThisTurn,
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-7),
-                ..ActivationCost::ZERO
-            },
-            program: &[
+        ),
+        ActivatedAbility::loyalty(
+            -7,
+            TargetPlan::NONE,
+            &[
                 Instruction::SetPermanentGroupBaseStats {
-                    filters: &[BattlefieldFilter {
-                        kinds: 1,
-                        relation: 0,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
+                    filters: &[BattlefieldFilter::YOUR_CREATURE],
                     exclude_source: false,
                     power: Some(TEN),
                     toughness: Some(TEN),
                 },
-                Instruction::GrantCreatures {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
-                    keywords: Keywords::TRAMPLE,
-                },
+                Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::TRAMPLE),
             ],
-            ..LOYALTY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

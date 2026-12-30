@@ -4,29 +4,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Filtered {
-                    base: &TargetRule::creature_you_control(),
-                    predicate: &TargetPredicate::OtherThanSource,
-                },
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, TargetRule::OTHER_CREATURE_YOU_CONTROL),
             program: &[Instruction::BlinkUntilEndStep { under_owner: true }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::CardExiledThisTurn,
+                event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
-        },
+            &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Search(SearchSpec {
+        &[Instruction::search(SearchSpec {
             filter: SearchFilter::BasicLand,
             maximum: 2,
             destination: SearchDestination::Battlefield,
@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })],
     ),
     extras: &CardExtras {
-        sneak_costs: &[ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 2,
-        }],
+        sneak_costs: &[ManaCost::with_symbols(2, &[ChoiceColor::Green])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

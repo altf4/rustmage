@@ -1,16 +1,7 @@
-const DRAW: Instruction = Instruction::Draw(PlayerSet::Controller, 1);
-const LAND: Instruction = Instruction::PutHandLand { tapped: true };
-
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    once_per_turn: false,
+const DRAW: Instruction = Instruction::draw(1);
+const LAND: Instruction = Instruction::MayPutHandLand {
+    tapped: true,
+    skip: 0,
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -20,33 +11,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             ordinal: Some(2),
         },
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[
-            Instruction::LoseLife(PlayerSet::Targeted, 2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
+            Instruction::gain_life(2),
         ],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
-            ..ActivationCost::ZERO
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
+            ..ActivationCost::TAP
         },
-        program: &[
+        &[
             DRAW,
             LAND,
             Instruction::IfAmountAtLeast {
@@ -57,7 +33,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             DRAW,
             LAND,
         ],
-        ..ACTIVATION
-    }],
+    )],
     ..CardRules::EMPTY
 };

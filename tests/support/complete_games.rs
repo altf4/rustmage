@@ -615,8 +615,7 @@ pub(super) fn run_pair<M: Mechanics>(
         let mut coverage = Coverage::default();
         let mut mechanics = M::default();
         let mut journal = Vec::new();
-        let mut rejected_attackers = BTreeSet::new();
-        let mut last_attacker = None;
+        let mut attacks = policy::AttackAttempts::default();
         let started = Instant::now();
         let played = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             while game.outcome().is_none() && journal.len() < MAX_DECISIONS {
@@ -629,11 +628,8 @@ pub(super) fn run_pair<M: Mechanics>(
                     .actions
                     .iter()
                     .enumerate()
-                    .filter(|(_, action)| match action {
-                        Action::Attack { card }
-                        | Action::AttackPlaneswalker { card, .. }
-                        | Action::AttackBattle { card, .. } => !rejected_attackers.contains(card),
-                        _ => !matches!(action, Action::Concede),
+                    .filter(|(_, action)| {
+                        !matches!(action, Action::Concede) && attacks.allows(action)
                     })
                     .collect();
                 assert!(!eligible.is_empty(), "{label} has no natural continuation");
@@ -643,24 +639,10 @@ pub(super) fn run_pair<M: Mechanics>(
                     .collect();
                 let selected = mechanics
                     .preferred_action(&before, &actions)
-                    .unwrap_or_else(|| policy::smoke_index_from_observation(&before, &actions));
+                    .unwrap_or_else(|| attacks.smoke_index_from_observation(&before, &actions));
                 let (index, action) = eligible[selected];
 
-                // An attack tax can leave a declaration fundable only after
-                // omitting a previously proposed attacker. Avoid retrying it.
-                match action {
-                    Action::Attack { card }
-                    | Action::AttackPlaneswalker { card, .. }
-                    | Action::AttackBattle { card, .. } => last_attacker = Some(*card),
-                    Action::CancelAttackDeclaration => {
-                        rejected_attackers.extend(last_attacker.take())
-                    }
-                    Action::FinishAttackers => {
-                        rejected_attackers.clear();
-                        last_attacker = None;
-                    }
-                    _ => {}
-                }
+                attacks.record(action, &actions);
                 let first_forced = coverage.singleton_branches == 0
                     && before
                         .actions

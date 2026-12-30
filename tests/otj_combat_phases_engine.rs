@@ -8,12 +8,7 @@ use rustmage_core::engine::*;
 const EXTRA_UPKEEP: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[Instruction::AdditionalUpkeepsAfterCombat(
             AmountValue::DamageEventAmount,
@@ -24,13 +19,9 @@ const EXTRA_UPKEEP: CardRules = CardRules {
 const WATCH_UPKEEP: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -38,7 +29,11 @@ const EXTRA_COMBAT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::UntapPlayerCreatures(PlayerSet::Controller),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::UNTAP,
+            },
             Instruction::If {
                 guard: StepGuard::YourCombatPhase,
                 skip: 1,
@@ -50,26 +45,20 @@ const EXTRA_COMBAT: CardRules = CardRules {
 };
 const COPY_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };
 const DAMAGE_CALLBACK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[Instruction::ScheduleTargetPlayerCombatDamageTrigger { ability: 0 }],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5302),
-            amount: 1,
-            tapped: true,
-        }],
+        program: &[Instruction::create_tapped_tokens(Card(5302), 1)],
     }],
     ..CardRules::EMPTY
 };

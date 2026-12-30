@@ -1,33 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedCreatureDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileEventGraveyardCardLinked],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: true,
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::AttachSource],
-    }],
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::EQUIPPED_CREATURE_DIES,
+        &[Instruction::ExileGraveyardArrival {
+            from: TriggerObject::Event,
+            result: ArrivalExile::Link,
+        }],
+    )],
+    activated: &[ActivatedAbility::equip(generic(1))],
     static_groups: &[
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::AttachmentStats(Stats {
-                power: 2,
-                toughness: 0,
-            })],
+            fragments: &[StaticAbilityFragment::attachment_stats(2, 0)],
         },
         StaticAbilityGroup {
             line: 2,
@@ -49,15 +34,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
     ],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 2,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

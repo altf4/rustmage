@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const MARKER: CounterKind = CounterKind::Collection;
@@ -13,22 +13,18 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileGraveyardArrivalWithCounter(MARKER)],
+        program: &[Instruction::ExileGraveyardArrival {
+            from: TriggerObject::Event,
+            result: ArrivalExile::WithCounter(MARKER),
+        }],
     }],
     static_groups: GROUP,
-    extras: &CardExtras {
-        static_ability_groups: GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const MILL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Mill(
-            PlayerSet::Controller,
-            MillAmount::Fixed(3),
-        )],
+        &[Instruction::mill(PlayerSet::Controller, 3)],
     ),
     ..CardRules::EMPTY
 };

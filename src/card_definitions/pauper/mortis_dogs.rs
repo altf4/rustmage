@@ -1,23 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 2,
-                toughness: 0,
-            }],
-        },
+        TriggeredAbility::attacks(&[Instruction::grow(Subject::Source, 2, 0)]),
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            program: &[Instruction::LoseLifeScaled(
+            targets: one(TargetRule::PLAYER),
+            program: &[Instruction::LoseLife(
                 PlayerSet::Targeted,
-                AmountValue::SourceLastKnownPower,
+                AmountValue::DeathEventPower,
             )],
         },
     ],

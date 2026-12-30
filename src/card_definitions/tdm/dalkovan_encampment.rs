@@ -3,47 +3,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::UnlessControlsEitherSubtype("Swamp", "Mountain"),
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                1, 0, 0, 0, 0, 0,
-            ]))],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 2,
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleAttackTriggerThisTurn { ability: 0 }],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ActivatedAbility::TAP_WHITE,
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::White])),
+            &[Instruction::ScheduleAttackTriggerThisTurn { ability: 0 }],
+        ),
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DelayedTargetEvent,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Mobilize {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DelayedTargetEvent,
+        &[Instruction::Mobilize {
             token: Card(5255),
             amount: AmountValue::Fixed(2),
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

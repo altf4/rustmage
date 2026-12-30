@@ -106,16 +106,24 @@ fn cradle_flash_protects_its_bearer_and_fear_of_death_counts_its_controllers_gra
     settle(&mut g);
     assert_eq!(stats(&g, own), (3, 3));
     assert!(g.object_view(own).keywords.contains(Keywords::HEXPROOF));
-    let mut g = scenario(p);
-    let enemy = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
-    let fear = put(&mut g, p, "Fear of Death", Zone::Hand);
-    cast(&mut g, fear, Some(Target::Card(enemy)));
-    settle(&mut g);
-    assert_eq!(stats(&g, enemy), (1, 3));
-    let extra = put(&mut g, p, "Island", Zone::Graveyard);
-    assert_eq!(stats(&g, enemy), (0, 3));
-    g.move_object(extra, Zone::Hand);
-    assert_eq!(stats(&g, enemy), (1, 3));
+    for (name, after_entry, owner) in [
+        ("Fear of Death", 1, p),
+        ("Spontaneous Mutation", 3, p),
+        ("Disturbing Conversion", 1, p.other()),
+    ] {
+        let mut g = scenario(p);
+        let enemy = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+        let aura = put(&mut g, p, name, Zone::Hand);
+        cast(&mut g, aura, Some(Target::Card(enemy)));
+        settle(&mut g);
+        assert_eq!(stats(&g, enemy), (after_entry, 3), "{name}");
+        put(&mut g, owner.other(), "Mountain", Zone::Graveyard);
+        assert_eq!(stats(&g, enemy), (after_entry, 3), "{name}");
+        let extra = put(&mut g, owner, "Island", Zone::Graveyard);
+        assert_eq!(stats(&g, enemy), (after_entry - 1, 3), "{name}");
+        g.move_object(extra, Zone::Hand);
+        assert_eq!(stats(&g, enemy), (after_entry, 3), "{name}");
+    }
 }
 
 #[test]
@@ -231,10 +239,14 @@ fn dreamshackle_and_hullbreaker_allow_zero_or_one_independent_targeted_mode() {
         g.begin_step(Step::BeginCombat);
         g.give_priority();
         g.prepare_triggers();
-        resolve(&mut g, |a| {
-            matches!(a,Action::ChooseMode{mode:m} if *m==mode)
-                || matches!(a,Action::ChooseTarget{target:Target::Card(id)} if *id==foe)
-        });
+        act(&mut g, Action::ChooseMode { mode });
+        if mode == 0 {
+            assert_eq!(g.state.stack.len(), 0);
+        }
+        resolve(
+            &mut g,
+            |a| matches!(a,Action::ChooseTarget{target:Target::Card(id)} if *id==foe),
+        );
         assert_eq!(g.object_view(foe).tapped, mode == 1);
         if mode == 2 {
             g.state.objects[foe as usize].tapped = true;
@@ -252,9 +264,12 @@ fn dreamshackle_and_hullbreaker_allow_zero_or_one_independent_targeted_mode() {
         act(&mut g, Action::Pass);
         let spell = put(&mut g, p, "Giant Growth", Zone::Hand);
         cast(&mut g, spell, Some(Target::Card(hull)));
+        act(&mut g, Action::ChooseMode { mode });
+        if mode == 0 {
+            assert_eq!(g.state.stack.len(), 2);
+        }
         resolve(&mut g, |a| {
-            matches!(a,Action::ChooseMode{mode:m}if *m==mode)
-                || matches!(a,Action::ChooseTarget{target:Target::Card(id)}if *id==foe)
+            matches!(a,Action::ChooseTarget{target:Target::Card(id)}if *id==foe)
                 || matches!(a,Action::ChooseTarget{target:Target::Spell(id)}if *id==creature)
         });
         assert_eq!(
@@ -381,22 +396,36 @@ fn screaming_swarm_mills_for_declared_attackers_and_returns_second_from_top() {
 
 #[test]
 fn serpentine_ambush_changes_color_creature_types_and_base_stats_until_cleanup() {
-    let p = Player::P0;
-    let mut g = scenario(p);
-    let host = put(&mut g, p.other(), "Goldhound", Zone::Battlefield);
-    g.add_counter(host, CounterKind::PlusOne, 1);
-    let spell = put(&mut g, p, "Serpentine Ambush", Zone::Hand);
-    cast(&mut g, spell, Some(Target::Card(host)));
-    settle(&mut g);
-    assert_eq!(stats(&g, host), (6, 6));
-    let v = g.object_view(host);
-    assert_eq!(v.colors, 2);
-    assert!(g.has_subtype(host, "Serpent") && !g.has_subtype(host, "Dog"));
-    assert!(v.keywords.contains(Keywords::MENACE));
-    assert_ne!(g.current_kinds(host) & 16, 0);
-    g.begin_step(Step::End);
-    g.give_priority();
-    passes(&mut g);
-    assert!(g.has_subtype(host, "Dog") && !g.has_subtype(host, "Serpent"));
-    assert_eq!(stats(&g, host), (2, 2));
+    for (name, base) in [("Serpentine Ambush", 5), ("Startling Development", 4)] {
+        let p = Player::P0;
+        let mut g = scenario(p);
+        let host = put(&mut g, p.other(), "Goldhound", Zone::Battlefield);
+        g.add_counter(host, CounterKind::PlusOne, 1);
+        let spell = put(&mut g, p, name, Zone::Hand);
+        cast(&mut g, spell, Some(Target::Card(host)));
+        settle(&mut g);
+        assert_eq!(stats(&g, host), (base + 1, base + 1));
+        for viewer in [p, p.other()] {
+            let view = g.observe(viewer);
+            let mut forms = view
+                .animations
+                .iter()
+                .filter(|row| row.object == g.object_ref(host));
+            let form = forms.next().unwrap();
+            assert_eq!(form.base, Some((base, base)));
+            assert_eq!(form.colors, Some(2), "{name}");
+            assert!(forms.next().is_none());
+        }
+        let v = g.object_view(host);
+        assert_eq!(v.colors, 2);
+        assert!(g.has_subtype(host, "Serpent") && !g.has_subtype(host, "Dog"));
+        assert!(v.keywords.contains(Keywords::MENACE));
+        assert_ne!(g.current_kinds(host) & 16, 0);
+        g.begin_step(Step::End);
+        g.give_priority();
+        passes(&mut g);
+        assert!(g.has_subtype(host, "Dog") && !g.has_subtype(host, "Serpent"));
+        assert_eq!(stats(&g, host), (2, 2));
+        assert_eq!(g.object_view(host).colors, 8);
+    }
 }

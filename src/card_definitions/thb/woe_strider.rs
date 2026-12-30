@@ -1,51 +1,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(10344),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card::from_catalogue_id(10344),
+        1,
+    )])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::FilteredCost {
                     action: CostAction::Sacrifice,
-                    any: &[CostMatch::OtherKinds(1)],
+                    any: &[CostMatch::OtherKinds(CREATURE_KIND)],
                 },
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    kinds: 1,
-                    other: true,
-                    tokens: None,
-                    nonland: false,
-                    subtype: None,
-                    source_only: false,
-                    artifact_enchantment_or_token: false,
-                },
+                filter: SacrificeFilter::OTHER_CREATURE,
             }),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Scry(1)],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }],
+        &[Instruction::scry(1)],
+    )],
     extras: &CardExtras {
-        escape_cost: Some((
-            ManaCost {
-                generic: 3,
-                colored: [0, 0, 2, 0, 0, 0],
-            },
-            4,
-        )),
+        escape_cost: Some((ManaCost::with_symbols(3, &[ChoiceColor::Black; 2]), 4)),
         entry_counter_rules: &[EntryCounterRule {
             guard: StepGuard::Always,
             amount: EntryCounterAmount::IfEscaped {

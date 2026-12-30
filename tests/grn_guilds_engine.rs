@@ -131,11 +131,11 @@ const POWER_COLLECTOR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OtherControlledCreatureEntersOrDiesIfGreaterPower,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -241,25 +241,16 @@ fn creature_owners_receive_current_creatures_from_both_sides_with_a_new_timestam
     assert_eq!(game.object_view(artifact).controller, opponent);
 }
 
-const GRAVEYARD_CREATURES: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
-    zone: CountZone::Graveyard,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-}));
+const GRAVEYARD_CREATURES: AmountValue =
+    AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(1)));
 
 const GREEN_PERMANENT_LOOK: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCast,
         targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 0,
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::AllOf(&[
                     LibrarySelectionFilter::Permanent,
@@ -341,21 +332,12 @@ const OWN_LAND_TO_TOP: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Controller, 3),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::PutOwnedGraveyardCardOnTop { kinds: 2 },
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    other: false,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(0),
             },
         ],
@@ -412,11 +394,7 @@ fn mill_can_choose_either_old_or_fresh_owned_land_without_targeting() {
 const QUALIFYING_UPKEEP_EXILE: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ExileGraveyardCardsOfKindsThenSkip {
@@ -469,7 +447,7 @@ fn required_upkeep_exile_cannot_pay_with_a_noncreature_or_an_opponents_card() {
 
 const DESTRUCTION_LIFE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::DestroyTargetGainLifeEqualToughness],
     ),
     ..CardRules::EMPTY
@@ -516,17 +494,14 @@ const PROTECTED_UNTAP_KEYWORDS: Keywords = Keywords::HEXPROOF.union(Keywords::IN
 const PROTECTED_UNTAP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::UntapPermanentGroupAndGrantKeywords {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            keywords: PROTECTED_UNTAP_KEYWORDS,
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Untap {
+                power: 0,
+                toughness: 0,
+                keywords: PROTECTED_UNTAP_KEYWORDS,
+            },
         }],
     ),
     ..CardRules::EMPTY
@@ -541,16 +516,11 @@ const ARTIFACT_CREATURE_ANIMATOR: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object(ObjectTarget {
             kinds: 16,
-            relation: 0,
             other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+            ..ObjectTarget::YOURS
+        }))),
         program: &[Instruction::AnimateArtifactTargetsWhileSourceTapped { base: (4, 4) }],
         sorcery: false,
         once_per_turn: false,
@@ -740,16 +710,7 @@ fn either_seat_can_pay_to_remove_an_exact_sources_abilities_at_instant_speed() {
     }
 }
 
-const RETURN_MAXIMUM_FILTER: SacrificeFilter = SacrificeFilter {
-    kinds: 0,
-    keywords: Keywords::NONE,
-    other: false,
-    source_only: false,
-    nonland: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const RETURN_MAXIMUM_FILTER: SacrificeFilter = SacrificeFilter::ANY;
 
 const fn return_maximum_then_discard(players: PlayerSet) -> CardRules {
     let program = match players {
@@ -758,20 +719,28 @@ const fn return_maximum_then_discard(players: PlayerSet) -> CardRules {
                 kind: EffectChoiceKind::ReturnGreatestManaValueNonlandToHand,
                 players: PlayerSet::Each,
                 filter: RETURN_MAXIMUM_FILTER,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
-            Instruction::Discard(PlayerSet::Each, 1),
+            Instruction::Discard {
+                players: PlayerSet::Each,
+                amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+                remember: None,
+            },
         ],
         _ => &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnGreatestManaValueNonlandToHand,
                 players: PlayerSet::Opponent,
                 filter: RETURN_MAXIMUM_FILTER,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
-            Instruction::Discard(PlayerSet::Opponent, 1),
+            Instruction::Discard {
+                players: PlayerSet::Opponent,
+                amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+                remember: None,
+            },
         ],
     };
     CardRules {

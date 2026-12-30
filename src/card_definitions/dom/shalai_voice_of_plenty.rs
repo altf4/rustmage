@@ -6,46 +6,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::PlayerHexproof,
-            StaticAbilityFragment::ControlledPermanentKeywords {
-                kinds: 64,
-                other: false,
-                keywords: Keywords::HEXPROOF,
-            },
-            StaticAbilityFragment::ControlledPermanentKeywords {
-                kinds: 1,
-                other: true,
-                keywords: Keywords::HEXPROOF,
-            },
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::controlled(
+                64,
+                false,
+                Keywords::HEXPROOF,
+            )),
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter::OTHER_YOURS,
+                Keywords::HEXPROOF,
+            )),
         ],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 4,
-            colored: [0, 0, 0, 0, 2, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutFilteredCounters {
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            },
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Green; 2])),
+        &[Instruction::put_group_counters(
+            BattlefieldGroup::YOUR_CREATURES,
+            CounterKind::PlusOne,
+            1,
+        )],
+    )],
     ..CardRules::EMPTY
 };

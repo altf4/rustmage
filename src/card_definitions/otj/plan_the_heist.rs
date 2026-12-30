@@ -4,22 +4,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::If {
-                guard: StepGuard::Threshold {
-                    value: StepValue::Hand,
-                    minimum: None,
-                    maximum: Some(0),
-                },
+                guard: StepGuard::at_most(StatValue::ControllerHandSize, 0),
                 skip: 1,
             },
-            Instruction::Surveil(3),
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::surveil(3),
+            Instruction::draw(3),
         ],
     ),
     extras: &CardExtras {
-        plot_cost: Some(ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 3,
-        }),
+        plot_cost: Some(ManaCost::with_symbols(3, &[ChoiceColor::Blue])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

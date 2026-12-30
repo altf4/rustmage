@@ -6,24 +6,21 @@ use rustmage_core::{cards::*, engine::*};
 
 const FIRE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 64,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::permanent(
+            1 | PLANESWALKER_KIND,
+            TargetRelation::Any,
+        )),
         &[
             Instruction::IfBeheld {
                 beheld: true,
                 skip: 2,
             },
-            Instruction::DamageScaled(AmountValue::ChosenCostCreaturePower),
+            Instruction::Damage {
+                amount: AmountValue::ChosenCostCreaturePower,
+                mode: DamageMode::Normal,
+            },
             Instruction::Skip(1),
-            Instruction::Damage(3),
+            Instruction::damage(3),
         ],
     ),
     extras: &CardExtras {
@@ -38,7 +35,7 @@ const FIRE: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -49,13 +46,9 @@ const COPY: CardRules = CardRules {
 };
 const KICK: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,
@@ -70,7 +63,7 @@ const KICK: CardRules = CardRules {
 };
 const STRIP: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::RemoveAbilities {
             subject: Subject::Targets,
             duration: AnimationDuration::EndOfTurn,
@@ -93,23 +86,13 @@ const TOOLS: CardRules = CardRules {
         },
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::AttachSource],
+        targets: one(TargetRule::YOUR_CREATURE),
+        program: &[Instruction::Equip(EquipMode::Standard)],
         sorcery: true,
         once_per_turn: false,
         cycling: false,
         exhaust: false,
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

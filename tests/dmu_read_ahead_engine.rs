@@ -10,17 +10,17 @@ const SAGA: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+            program: &[Instruction::gain_life(4)],
         },
     ],
     extras: &CardExtras {
@@ -33,35 +33,30 @@ const SAGA: CardRules = CardRules {
 const ADD_LORE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 32,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::your_permanent(32),
             predicate: &TargetPredicate::Subtype("Saga"),
         })),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Lore,
-            amount: 2,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Lore,
+            2,
+        )],
     ),
     ..CardRules::EMPTY
 };
 
 const DOUBLE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::DoubleCountersPlacedByController {
-            condition: StatValue::Fixed(1),
-        }],
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(
+            0,
+            ReplacementSpec::DoubleCountersPlacedByController {
+                condition: StatValue::Fixed(1),
+            },
+        )],
+    }],
     ..CardRules::EMPTY
 };
 
@@ -80,13 +75,8 @@ const COPY: CardRules = CardRules {
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter {
-                kinds: 32,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
                 subtype: Some("Saga"),
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::ENCHANTMENT
             }],
             optional: false,
         }),

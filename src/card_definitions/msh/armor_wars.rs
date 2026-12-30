@@ -1,40 +1,27 @@
 // Direct typed behavior for all three frozen Oracle chapters.
-const ARTIFACTS: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    cards_only: false,
-    kind: 16,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-};
+const ARTIFACTS: CountFilter = CountFilter::controlled(ARTIFACT_KIND);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::May { skip: 2 },
-                Instruction::DrawScaled(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[
+                Instruction::may(2),
+                Instruction::Draw(
                     PlayerSet::Controller,
                     AmountValue::Stat(StatValue::Count(ARTIFACTS)),
                 ),
-                Instruction::Draw(PlayerSet::Opponent, 1),
+                Instruction::Draw(PlayerSet::Opponent, AmountValue::Fixed(1)),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReduceArtifactSpellCostsThisTurn(1)],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::ReduceArtifactSpellCostsThisTurn(1)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
-            program: &[Instruction::DamageScaled(AmountValue::Stat(
+            targets: one(TargetRule::OPPONENT),
+            program: &[Instruction::damage_amount(AmountValue::Stat(
                 StatValue::GreatestManaValue(ARTIFACTS),
             ))],
         },

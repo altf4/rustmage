@@ -1,48 +1,25 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::InstantSorcery,
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(8111),
-                amount: 1,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::Upkeep,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
-                guard: StepGuard::Expression {
-                    value: StatValue::Tokens(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 1,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    }),
-                    minimum: Some(3),
-                    maximum: None,
-                },
+            &[Instruction::create_tokens(Card(8111), 1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                event: &TriggerCondition::YOUR_UPKEEP,
+                guard: StepGuard::at_least(
+                    StatValue::Tokens(CountFilter::controlled(CREATURE_KIND)),
+                    3,
+                ),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::May { skip: 1 }, Instruction::TransformSource],
-        },
+            &[Instruction::may(1), Instruction::TransformSource],
+        ),
     ],
     ..CardRules::EMPTY
 };

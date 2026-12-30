@@ -2,32 +2,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::May { skip: 1 },
-                Instruction::Search(SearchSpec {
-                    filter: SearchFilter::AnyOf(&[
-                        SearchFilter::Subtype("Bird"),
-                        SearchFilter::BasicLand,
-                    ]),
-                    maximum: 1,
-                    destination: SearchDestination::Hand,
-                    tapped: false,
-                    reveal: true,
-                }),
-            ],
-        },
+        TriggeredAbility::enters(&[
+            Instruction::may(1),
+            Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::AnyOf(&[SearchFilter::Subtype("Bird"), SearchFilter::BasicLand]),
+                1,
+            )),
+        ]),
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::DoubleCounterKind {
                     subject: Subject::Targets,
                     kind: CounterKind::PlusOne,

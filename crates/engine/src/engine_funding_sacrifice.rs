@@ -28,9 +28,7 @@ fn selected_sacrifice(
             })
         && !ability.sorcery
         && !ability.has_use_limit()
-        && !definition.grants_activation(index)
-        && !definition.self_granted_activation_template(index)
-        && !definition.legacy_subtype_mana_activation(index)
+        && !definition.activation_is_template(index)
         && definition.activation_snow_cost(index) == 0
         && definition.activation_put_counter(index).is_none())
     .then_some((spec, *production))

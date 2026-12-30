@@ -10,39 +10,18 @@ use rustmage_core::{
 };
 
 const PRODUCTION: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 16,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
+        TargetRule::your_permanent(16),
+    ))),
     aura: Some(AuraSpec {
         kinds: 16,
-        relation: 0,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
+        relation: CastRelation::You,
     }),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::CreateCopyToken {
-                subject: Subject::Attached,
-                amount: 1,
-            },
+            Instruction::copy_tokens(Subject::Attached, 1),
             Instruction::WinIfSameNamedArtifacts { minimum: 8 },
         ],
     }],
@@ -129,17 +108,10 @@ fn simultaneous_departure_preserves_the_copiable_exact_attachment() {
     const CLEAR: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: -1,
-                    nonland: true,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                exile: false,
+            &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::NONLAND_PERMANENTS,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Destroy,
             }],
         ),
         ..CardRules::EMPTY

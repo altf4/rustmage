@@ -3,9 +3,8 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const fn pick(counter: Option<CounterKind>, remainder: LibraryRemainder) -> Instruction {
-    Instruction::SelectLibraryTo(LibrarySelectionEffect {
+    Instruction::SelectLibrary(LibrarySelectionEffect {
         spec: LibrarySelectionSpec {
-            look: 3,
             count: LibrarySelectionCount::Fixed(1),
             filter: LibrarySelectionFilter::Any,
             optional: false,
@@ -31,7 +30,12 @@ const HATCH: CardRules = CardRules {
 const EGG: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrOtherControlledSubtypeDies("Dragon"),
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subtypes: &["Dragon"],
+            relation: CastRelation::You,
+            subject: DepartureSubject::SelfOrOtherMatching,
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::CastOwnedCounteredExileFree {
             counter: CounterKind::Hatching,

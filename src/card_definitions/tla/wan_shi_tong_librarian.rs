@@ -5,48 +5,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         .union(Keywords::FLYING)
         .union(Keywords::VIGILANCE),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::PutCountersScaled {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: AmountValue::ChosenX,
+        TriggeredAbility::enters(&[
+            Instruction::PutCounters {
+                subject: Subject::Source,
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::ChosenX,
+            },
+            Instruction::Draw(
+                PlayerSet::Controller,
+                AmountValue::Divided {
+                    value: &AmountValue::ChosenX,
+                    divisor: printed_nonzero!(2),
                 },
-                Instruction::DrawScaled(
-                    PlayerSet::Controller,
-                    AmountValue::Divided {
-                        value: &AmountValue::ChosenX,
-                        divisor: printed_nonzero!(2),
-                    },
-                ),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::LibrarySearched {
+            ),
+        ]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::LibrarySearched {
                 relation: CastRelation::Opponent,
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
-                Instruction::Draw(PlayerSet::Controller, 1),
+            &[
+                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+                Instruction::draw(1),
             ],
-        },
+        ),
     ],
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::FLASH
-                .union(Keywords::FLYING)
-                .union(Keywords::VIGILANCE),
-        )],
-    }],
     extras: &CardExtras {
         x_symbols: 1,
         ..CardExtras::EMPTY

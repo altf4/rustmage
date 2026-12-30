@@ -4,31 +4,19 @@ const BONUS: Stats = Stats {
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::AttachmentStats(BONUS)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             subject: DepartureSubject::AttachedToSource,
             ..DepartureRule::ANY
-        }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5342),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+        },
+        &[Instruction::create_tokens(Card::from_catalogue_id(5342), 1)],
+    )],
     ..CardRules::EMPTY
 };

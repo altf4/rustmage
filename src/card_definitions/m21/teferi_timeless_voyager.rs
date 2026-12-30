@@ -1,15 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: true,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -17,34 +5,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::TopLibrary],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-8),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
-            program: &[Instruction::PhaseOutTargetPlayerCreaturesUntilNextTurnEnd],
-            ..LOYALTY
-        },
+        ActivatedAbility::loyalty(1, TargetPlan::NONE, &[Instruction::draw(1)]),
+        ActivatedAbility::loyalty(
+            -3,
+            one(TargetRule::CREATURE),
+            &[Instruction::PutTargetsInLibrary(LibraryPosition::TOP)],
+        ),
+        ActivatedAbility::loyalty(
+            -8,
+            one(TargetRule::OPPONENT),
+            &[Instruction::PhaseOutTargetPlayerCreaturesUntilNextTurnEnd],
+        ),
     ],
     ..CardRules::EMPTY
 };

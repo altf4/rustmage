@@ -1,33 +1,17 @@
 const WIZARDS: &[BattlefieldFilter] = &[BattlefieldFilter {
-    kinds: 0,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
     subtype: Some("Wizard"),
-    max_mana: u32::MAX,
+    ..BattlefieldFilter::YOURS
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::Controller, 2),
-            Instruction::LoseLife(PlayerSet::Controller, 2),
-            Instruction::CreateTokens {
-                token: Card(5531),
-                amount: 1,
-                tapped: false,
-            },
-            Instruction::GrowPermanentGroup {
-                filters: WIZARDS,
-                power: 1,
-                toughness: 0,
-            },
-            Instruction::GrantPermanentGroupKeywords {
-                filters: WIZARDS,
-                keywords: Keywords::LIFELINK,
-            },
+            Instruction::draw(2),
+            Instruction::lose_life(2),
+            Instruction::create_tokens(Card(5531), 1),
+            Instruction::grow_group(BattlefieldGroup::Matching(WIZARDS), 1, 0),
+            Instruction::grant_group(BattlefieldGroup::Matching(WIZARDS), Keywords::LIFELINK),
         ],
     ),
     ..CardRules::EMPTY

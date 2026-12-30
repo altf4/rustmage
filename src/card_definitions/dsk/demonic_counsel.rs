@@ -1,27 +1,14 @@
-const GRAVEYARD_TYPES: StatValue = StatValue::CardTypes(CountFilter {
-    zone: CountZone::Graveyard,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-});
+const GRAVEYARD_TYPES: StatValue = StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: GRAVEYARD_TYPES,
-                    minimum: Some(4),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(GRAVEYARD_TYPES, 4),
                 skip: 2,
             },
-            Instruction::SearchRequired(SearchSpec {
+            Instruction::search_required(SearchSpec {
                 filter: SearchFilter::Any,
                 maximum: 1,
                 destination: SearchDestination::Hand,
@@ -29,13 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 reveal: false,
             }),
             Instruction::Skip(1),
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::Subtype("Demon"),
-                maximum: 1,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            }),
+            Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::Subtype("Demon"),
+                1,
+            )),
         ],
     ),
     ..CardRules::EMPTY

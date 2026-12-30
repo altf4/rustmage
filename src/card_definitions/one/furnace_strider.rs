@@ -1,22 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             remove: Some((Some(CounterKind::Oil), 1)),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::GrantKeywords {
+        one(TargetRule::YOUR_CREATURE),
+        &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::HASTE,
         }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     extras: &CardExtras {
         fixed_entry_counters: &[(CounterKind::Oil, 2)],
         ..CardExtras::EMPTY

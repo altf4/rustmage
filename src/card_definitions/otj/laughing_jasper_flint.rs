@@ -1,7 +1,7 @@
 const fn controlled_subtype(subtype: &'static str) -> CountFilter {
     CountFilter {
         zone: CountZone::Battlefield,
-        relation: 0,
+        relation: CastRelation::You,
         kind: 0,
         exclude: 0,
         subtype: Some(subtype),
@@ -19,27 +19,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::ControlledForeignOwnedCreatureSubtype("Mercenary")],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
-        program: &[
-            Instruction::ExileTopLibraryRemember {
-                players: PlayerSet::Targeted,
-                amount: AmountValue::Stat(StatValue::CountUnion(&[
-                    controlled_subtype("Assassin"),
-                    controlled_subtype("Mercenary"),
-                    controlled_subtype("Pirate"),
-                    controlled_subtype("Rogue"),
-                    controlled_subtype("Warlock"),
-                ])),
-            },
-            Instruction::GrantExiledResultFlexibleCast,
-        ],
+        condition: TriggerCondition::YOUR_UPKEEP,
+        targets: one(TargetRule::OPPONENT),
+        program: &[Instruction::ExileTopLibrary {
+            players: PlayerSet::Targeted,
+            amount: AmountValue::Stat(StatValue::CountUnion(&[
+                controlled_subtype("Assassin"),
+                controlled_subtype("Mercenary"),
+                controlled_subtype("Pirate"),
+                controlled_subtype("Rogue"),
+                controlled_subtype("Warlock"),
+            ])),
+            result: LibraryExile::Grant(ExileGrant {
+                payment: ExilePayment::AnyType,
+                ..ExileGrant::cast(ExileWindow::ThisTurn)
+            }),
+        }],
     }],
     ..CardRules::EMPTY
 };

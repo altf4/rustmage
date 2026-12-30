@@ -9,41 +9,16 @@ const REDUCTION: SpellReduction = SpellReduction {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+    fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     static_groups: GROUPS,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        once_per_turn: false,
-        sorcery: false,
-        targets: TargetPlan::NONE,
-        cost: ActivationCost {
-            colored: [1, 1, 1, 1, 1, 0],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        program: &[Instruction::Proliferate(AmountValue::Stat(
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(0, &ChoiceColor::ALL)),
+        &[Instruction::Proliferate(AmountValue::Stat(
             StatValue::DistinctControlledPlaneswalkerTypes,
         ))],
-    }],
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
+    )],
     ..CardRules::EMPTY
 };

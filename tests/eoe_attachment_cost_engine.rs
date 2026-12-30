@@ -4,18 +4,11 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-    keywords: Keywords::NONE,
-};
 const GRANTS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
     fragments: &[
-        StaticAbilityFragment::AttachmentStats(BONUS.stats),
+        StaticAbilityFragment::attachment_stats(1, 1),
         StaticAbilityFragment::AttachmentActivation {
             ability: 0,
             tap_attachment: false,
@@ -28,9 +21,7 @@ const CONTROL: ActivatedAbility = ActivatedAbility {
         mana_component: true,
         ..ActivationCost::ZERO
     },
-    targets: one(TargetRule::Player {
-        opponent_only: true,
-    }),
+    targets: one(TargetRule::OPPONENT),
     program: &[Instruction::ControlTargetPlayerNextTurn],
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,
@@ -43,8 +34,6 @@ const BRACELET: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GRANTS,
     extras: &CardExtras {
-        equipment: Some(BONUS),
-        static_ability_groups: GRANTS,
         attachment_activation_exile_costs: &[0],
         activation_generic_reductions: &[(0, ActivationGenericReduction::SourcePower)],
         ..CardExtras::EMPTY

@@ -2,26 +2,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
-        transforming_double_face: true,
         battle_defense: 4,
-        ..CardExtras::EMPTY
+        ..CardExtras::TRANSFORMING
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DamageBattlefield {
-            filters: &[BattlefieldFilter {
-                kinds: 1 | 64,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            players: None,
-            amount: 3,
-        }],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::damage_group(
+        BattlefieldGroup::CREATURES_OR_PLANESWALKERS,
+        AmountValue::Fixed(3),
+    )])],
     ..CardRules::EMPTY
 };

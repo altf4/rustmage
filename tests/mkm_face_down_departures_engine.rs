@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const FACE_DOWN_OBSERVER: CardRules = CardRules {
@@ -16,15 +16,12 @@ const FACE_DOWN_OBSERVER: CardRules = CardRules {
                 one_or_more: true,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                kinds: 1,
-                relation: CastRelation::You,
-                destinations: &[Zone::Graveyard],
                 face_down: true,
-                ..DepartureRule::ANY
+                ..DepartureRule::YOUR_CREATURE_DIES
             }),
             targets: TargetPlan::NONE,
             program: &[
@@ -100,10 +97,6 @@ const LOCK: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const TURN_UP_LOCK: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: LOCK,
-    extras: &CardExtras {
-        static_ability_groups: LOCK,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

@@ -6,96 +6,54 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Create a token that is a copy of target Elemental you control. Target player draws two cards.",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    base: &TargetRule::your_permanent(0),
                     predicate: &TargetPredicate::Subtype("Elemental"),
                 }),
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::CreateCopyToken {
-                    subject: Subject::Targets,
-                    amount: 1,
-                },
+                Instruction::copy_tokens(Subject::Targets, 1),
                 Instruction::SelectGroup(1),
-                Instruction::Draw(PlayerSet::Targeted, 2),
+                Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
             ],
         },
         SpellMode {
             text: "Create a token that is a copy of target Elemental you control. Deal 2 damage to each creature target player controls.",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    base: &TargetRule::your_permanent(0),
                     predicate: &TargetPredicate::Subtype("Elemental"),
                 }),
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::CreateCopyToken {
-                    subject: Subject::Targets,
-                    amount: 1,
-                },
+                Instruction::copy_tokens(Subject::Targets, 1),
                 Instruction::SelectGroup(1),
-                Instruction::DamagePlayerCreatures {
-                    players: PlayerSet::Targeted,
-                    amount: 2,
-                },
+                Instruction::damage_group(
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
+                    AmountValue::Fixed(2),
+                ),
             ],
         },
         SpellMode {
             text: "Create a token that is a copy of target Elemental you control. Target player creates two Treasure tokens.",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    base: &TargetRule::your_permanent(0),
                     predicate: &TargetPredicate::Subtype("Elemental"),
                 }),
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::CreateCopyToken {
-                    subject: Subject::Targets,
-                    amount: 1,
-                },
+                Instruction::copy_tokens(Subject::Targets, 1),
                 Instruction::SelectGroup(1),
-                Instruction::CreateTokensFor {
+                Instruction::CreateTokens {
                     players: PlayerSet::Targeted,
                     token: Card(5302),
-                    amount: 2,
+                    amount: AmountValue::Fixed(2),
                     tapped: false,
                 },
             ],
@@ -103,41 +61,33 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Target player draws two cards. Deal 2 damage to each creature target player controls.",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(TargetRule::PLAYER),
+                TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::Draw(PlayerSet::Targeted, 2),
+                Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
                 Instruction::SelectGroup(1),
-                Instruction::DamagePlayerCreatures {
-                    players: PlayerSet::Targeted,
-                    amount: 2,
-                },
+                Instruction::damage_group(
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
+                    AmountValue::Fixed(2),
+                ),
             ],
         },
         SpellMode {
             text: "Target player draws two cards. Target player creates two Treasure tokens.",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(TargetRule::PLAYER),
+                TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::Draw(PlayerSet::Targeted, 2),
+                Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
                 Instruction::SelectGroup(1),
-                Instruction::CreateTokensFor {
+                Instruction::CreateTokens {
                     players: PlayerSet::Targeted,
                     token: Card(5302),
-                    amount: 2,
+                    amount: AmountValue::Fixed(2),
                     tapped: false,
                 },
             ],
@@ -145,24 +95,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Deal 2 damage to each creature target player controls. Target player creates two Treasure tokens.",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(TargetRule::PLAYER),
+                TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::DamagePlayerCreatures {
-                    players: PlayerSet::Targeted,
-                    amount: 2,
-                },
+                Instruction::damage_group(
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
+                    AmountValue::Fixed(2),
+                ),
                 Instruction::SelectGroup(1),
-                Instruction::CreateTokensFor {
+                Instruction::CreateTokens {
                     players: PlayerSet::Targeted,
                     token: Card(5302),
-                    amount: 2,
+                    amount: AmountValue::Fixed(2),
                     tapped: false,
                 },
             ],

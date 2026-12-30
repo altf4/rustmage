@@ -6,22 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::AttackExert { trigger: None }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureExertedByYou,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrowCreatures {
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
-            power: 1,
-            toughness: 0,
-        }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CreatureExertedByYou,
+        &[Instruction::grow_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            1,
+            0,
+        )],
+    )],
     ..CardRules::EMPTY
 };

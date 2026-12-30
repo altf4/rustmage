@@ -1,16 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledSubtypeAttacks {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledSubtypeAttacks {
             subtype: "Vampire",
             exclude: false,
-            one_or_more: false,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::LoseLife(PlayerSet::Opponent, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
-        ],
-    }],
+        &[Instruction::lose_and_gain_life(1)],
+    )],
     ..CardRules::EMPTY
 };

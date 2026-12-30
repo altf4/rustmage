@@ -1,12 +1,10 @@
 // Ancestral Craving prepared face; gated pending validation.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        one(TargetRule::PLAYER),
         &[
-            Instruction::Draw(PlayerSet::Targeted, 3),
-            Instruction::LoseLife(PlayerSet::Targeted, 3),
+            Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(3)),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(3)),
         ],
     ),
     extras: &CardExtras {

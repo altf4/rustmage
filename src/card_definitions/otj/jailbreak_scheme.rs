@@ -4,42 +4,28 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Counter and evasion",
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
-                Instruction::GrantKeywords {
-                    subject: Subject::Targets,
-                    keywords: Keywords::CANT_BE_BLOCKED,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
+                Instruction::cannot_be_blocked(Subject::Targets),
             ],
         },
         SpellMode {
             text: "Owner chooses library end",
-            targets: one(object(17)),
-            program: &[Instruction::OwnerLibrary],
+            targets: one(TargetRule::ARTIFACT_OR_CREATURE),
+            program: &[Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom)],
         },
         SpellMode {
             text: "Counter and evasion + Owner chooses library end",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Creature),
-                TargetSpec::one(object(17)),
+                TargetSpec::one(TargetRule::CREATURE),
+                TargetSpec::one(TargetRule::ARTIFACT_OR_CREATURE),
             ]),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
-                Instruction::GrantKeywords {
-                    subject: Subject::Targets,
-                    keywords: Keywords::CANT_BE_BLOCKED,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
+                Instruction::cannot_be_blocked(Subject::Targets),
                 Instruction::SelectGroup(1),
-                Instruction::OwnerLibrary,
+                Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom),
             ],
         },
     ]),

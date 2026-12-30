@@ -1,15 +1,13 @@
-const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-});
+const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
 const RECIPIENT: TargetSpec = TargetSpec::one(TargetRule::Any);
-const ARTIFACT: TargetSpec = TargetSpec::one(object(16));
-const DAMAGE: Instruction = Instruction::Damage(2);
-const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, 2);
-const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, 2);
-const TREASURE: Instruction = Instruction::CreateTokensFor {
+const ARTIFACT: TargetSpec = TargetSpec::one(TargetRule::ARTIFACT);
+const DAMAGE: Instruction = Instruction::damage(2);
+const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2));
+const DISCARD: Instruction = Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(2));
+const TREASURE: Instruction = Instruction::CreateTokens {
     players: PlayerSet::Targeted,
     token: Card::from_catalogue_id(5302),
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     tapped: false,
 };
 const SECOND: Instruction = Instruction::SelectGroup(1);
@@ -28,7 +26,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Damage and destroy an artifact",
             targets: TargetPlan::Groups(&[RECIPIENT, ARTIFACT]),
-            program: &[DAMAGE, SECOND, Instruction::Destroy],
+            program: &[DAMAGE, SECOND, Instruction::DESTROY],
         },
         SpellMode {
             text: "Exchange cards and create Treasure",
@@ -38,12 +36,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Exchange cards and destroy an artifact",
             targets: TargetPlan::Groups(&[PLAYER, ARTIFACT]),
-            program: &[DRAW, DISCARD, SECOND, Instruction::Destroy],
+            program: &[DRAW, DISCARD, SECOND, Instruction::DESTROY],
         },
         SpellMode {
             text: "Create Treasure and destroy an artifact",
             targets: TargetPlan::Groups(&[PLAYER, ARTIFACT]),
-            program: &[TREASURE, SECOND, Instruction::Destroy],
+            program: &[TREASURE, SECOND, Instruction::DESTROY],
         },
     ]),
     mode_counts: Some(&[2; 6]),

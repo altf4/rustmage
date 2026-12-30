@@ -4,39 +4,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 2,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::your_permanent(LAND_KIND)),
             program: &[
                 Instruction::AnimateEarthbendTargets,
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 4,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 4),
                 Instruction::RegisterEarthbendReturn,
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::UntapControlledLands,
+        TriggeredAbility::untargeted(
+            TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+            &[
+                Instruction::affect_group(
+                    BattlefieldGroup::YOUR_LANDS,
+                    BattlefieldGroupEffect::UNTAP,
+                ),
                 Instruction::AdditionalLandCreatureCombat,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

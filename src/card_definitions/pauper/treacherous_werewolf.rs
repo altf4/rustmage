@@ -1,15 +1,8 @@
 const THRESHOLD: StatValue = StatValue::AtLeast {
-    value: &StatValue::GraveyardCards,
+    value: &StatValue::GRAVEYARD_CARDS,
     minimum: 7,
 };
-const BOOST: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: THRESHOLD,
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-};
+const BOOST: ScalingModifier = ScalingModifier::source(THRESHOLD, 2, 2);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: &[StaticAbilityGroup {
@@ -20,17 +13,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 condition: THRESHOLD,
                 ability: 0,
             },
-            StaticAbilityFragment::ScalingModifier(0, BOOST),
+            StaticAbilityFragment::ScalingModifier(BOOST),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::Controller, 4)],
-    }],
-    extras: &CardExtras {
-        scaling_modifiers: &[BOOST],
-        ..CardExtras::EMPTY
-    },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::SelfDies),
+        &[Instruction::lose_life(4)],
+    )],
     ..CardRules::EMPTY
 };

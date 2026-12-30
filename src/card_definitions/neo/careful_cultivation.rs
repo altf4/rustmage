@@ -14,55 +14,30 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     fragments: &[
         StaticAbilityFragment::LiveKeywords(0, BONUS),
         StaticAbilityFragment::LiveBonus(0, BONUS),
-        StaticAbilityFragment::AttachmentCreatureMana(ManaProduction::Fixed([0, 0, 0, 0, 2, 0])),
+        StaticAbilityFragment::attached_mana(
+            CREATURE_KIND,
+            ManaProduction::colored(ChoiceColor::Green, 2),
+        ),
     ],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 1 | 16,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    })),
+    effect: Effect::Aura(one(TargetRule::ARTIFACT_OR_CREATURE)),
     aura: Some(AuraSpec {
-        kinds: 1 | 16,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
+        kinds: CREATURE_KIND | ARTIFACT_KIND,
+        relation: CastRelation::Any,
     }),
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 1, 0],
-            discard: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
         origin: ActivationOrigin::Hand,
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(7500),
-            amount: 1,
-            tapped: false,
-        }],
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                discard: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green]))
+            },
+            &[Instruction::create_tokens(Card(7500), 1)],
+        )
     }],
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         live_static_effects: &[BONUS],
         ..CardExtras::EMPTY
     },

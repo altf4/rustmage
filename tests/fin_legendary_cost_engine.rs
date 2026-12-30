@@ -10,8 +10,9 @@ const FEE: Mana = [0, 1, 0, 0, 0, 2];
 const COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
-            TargetRule::Ability,
-            TargetRule::SpellKinds {
+            TargetRule::ABILITY,
+            TargetRule::Spell {
+                controller: CastRelation::Any,
                 kinds: 0,
                 excluded: 1,
             },
@@ -24,16 +25,7 @@ const COUNTER: CardRules = CardRules {
                 action: CostAction::Sacrifice,
                 any: &[CostMatch::Legendary],
             },
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
         }),
         additional_mana_alternative: Some(ManaCost {
             generic: 2,
@@ -45,18 +37,8 @@ const COUNTER: CardRules = CardRules {
 };
 
 const LEGENDARY_MANA_AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Type,
@@ -245,8 +227,8 @@ const COUNTER_PAYMENT_ATTACKER: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::Damage(3)],
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+            program: &[Instruction::damage(3)],
         },
     ],
     ..CardRules::EMPTY
@@ -348,11 +330,7 @@ fn one_resolution_counter_cost_decline_or_shortfall_runs_the_unless_branch() {
     const PAYMENT: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_END_STEP,
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::MayPaySourceCounters {

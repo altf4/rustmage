@@ -3,27 +3,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec {
-                min: 0,
-                max: 2,
-                rule: TargetRule::Grouped {
-                    base: &TargetRule::Filtered {
-                        base: &TargetRule::Creature,
-                        predicate: &TargetPredicate::OtherThanSource,
-                    },
+            targets: TargetPlan::up_to(
+                2,
+                TargetRule::Grouped {
+                    base: &TargetRule::OTHER_CREATURE,
                     constraint: TargetGroupConstraint::DifferentControllers,
                 },
-            }),
-            program: &[Instruction::ExileUntilSourceLeavesWithReturnTrigger { ability: 1 }],
+            ),
+            program: &[Instruction::ExileUntilSourceLeaves(
+                ExileFollowUp::ReturnTrigger(1),
+            )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::DelayedTargetEvent,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCountersOnEventPermanent {
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::DelayedTargetEvent,
+            &[Instruction::put_counters(
+                Subject::Event,
+                CounterKind::PlusOne,
+                2,
+            )],
+        ),
     ],
     ..CardRules::EMPTY
 };

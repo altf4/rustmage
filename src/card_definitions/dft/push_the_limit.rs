@@ -9,34 +9,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ])),
             Instruction::AnimatePermanentGroup {
                 filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
                     subtype: Some("Vehicle"),
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 }],
-                spec: AnimationSpec {
-                    artifact: true,
-                    creature_types: AnimationCreatureTypes::Unchanged,
-                    base: None,
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
-                },
+                spec: AnimationSpec::artifact(AnimationDuration::EndOfTurn),
             },
-            Instruction::GrantCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                keywords: Keywords::HASTE,
-            },
+            Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::HASTE),
         ],
     ),
     ..CardRules::EMPTY

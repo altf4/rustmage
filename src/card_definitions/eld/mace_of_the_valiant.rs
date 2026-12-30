@@ -4,49 +4,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStatsBySourceStat {
-                value: StatValue::SourceCounters(CounterKind::Charge),
-                factor: Stats {
-                    power: 1,
-                    toughness: 1,
-                },
-            },
+            StaticAbilityFragment::ScalingModifier(ScalingModifier::attached_creature(
+                StatValue::SourceCounters(CounterKind::Charge),
+                1,
+                1,
+            )),
             StaticAbilityFragment::AttachmentKeywords(Keywords::VIGILANCE),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEntersYou,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: 1,
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::AttachSource],
-        cycling: false,
-        sorcery: true,
-        exhaust: false,
-        once_per_turn: false,
-    }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::VIGILANCE,
-        }),
-        ..CardExtras::EMPTY
-    },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_CREATURE_ENTERS,
+        &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Charge,
+            1,
+        )],
+    )],
+    activated: &[ActivatedAbility::equip(generic(3))],
     ..CardRules::EMPTY
 };

@@ -1,59 +1,27 @@
-const CHARGE: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    cost: ActivationCost {
-        mana_component: true,
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[
+const CHARGE: ActivatedAbility = ActivatedAbility::untargeted(
+    ActivationCost::mana_and_tap(ManaCost::ZERO),
+    &[
         Instruction::ActivationXWithMinimum {
             symbols: 2,
             minimum: 0,
         },
-        Instruction::PutCountersScaled {
+        Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::Charge,
             amount: AmountValue::ChosenX,
         },
     ],
-    sorcery: false,
-    once_per_turn: false,
-};
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 1,
-            ]))],
-            sorcery: false,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-        },
+        ActivatedAbility::TAP_COLORLESS,
         CHARGE,
         ActivatedAbility {
-            cost: ActivationCost {
-                mana_component: true,
-                tap: true,
-                sacrifice: true,
-                generic: 3,
-                ..ActivationCost::ZERO
-            },
+            cost: ActivationCost::mana_and_tap(generic(3)).with_self_sacrifice(),
             program: &[Instruction::DestroyManaValueExactly {
                 kinds: u16::MAX,
-                excluded: 2,
+                excluded: LAND_KIND,
                 amount: AmountValue::SourceCounterQuantity(CounterKind::Charge),
             }],
             ..CHARGE

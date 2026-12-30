@@ -7,30 +7,29 @@ use rustmage_core::{cards::*, engine::*};
 
 const WHITE: Mana = [1, 0, 0, 0, 0, 0];
 
-const fn optional_artifact_or_creature(relation: i8) -> TargetSpec {
-    TargetSpec {
-        rule: TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 17,
-            relation,
-            other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
-        min: 0,
-        max: 1,
-    }
-}
-
 const CONVERTER: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Groups(&[
-            optional_artifact_or_creature(0),
-            optional_artifact_or_creature(1),
+            TargetSpec {
+                rule: TargetRule::Object(ObjectTarget {
+                    kinds: 1 | 16,
+                    other: true,
+                    ..ObjectTarget::YOURS
+                }),
+                min: 0,
+                max: 1,
+            },
+            TargetSpec {
+                rule: TargetRule::Object(ObjectTarget {
+                    kinds: 1 | 16,
+                    other: true,
+                    ..ObjectTarget::OPPONENTS
+                }),
+                min: 0,
+                max: 1,
+            },
         ]),
         program: &[Instruction::MakeTargetsTreasureWhileSourceRemains],
     }],

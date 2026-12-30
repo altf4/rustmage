@@ -6,13 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: COMBAT_KEYWORDS,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Backup,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::GrantBackupAbilities(BackupGrants {
                 keywords: COMBAT_KEYWORDS,
                 ..BackupGrants::NONE

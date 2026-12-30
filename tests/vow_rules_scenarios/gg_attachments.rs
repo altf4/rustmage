@@ -1,42 +1,23 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const MANA: [u32; 6] = [0, 0, 0, 0, 2, 0];
 const GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::AttachmentLandMana(
+    fragments: &[StaticAbilityFragment::attached_mana(
+        2,
         ManaProduction::Fixed(MANA),
     )],
 }];
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 1 | 2,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    })),
+    effect: Effect::Aura(one(TargetRule::permanent(1 | 2, TargetRelation::Any))),
     aura: Some(AuraSpec {
         kinds: 1 | 2,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
+        relation: CastRelation::Any,
     }),
     static_groups: GROUP,
-    extras: &CardExtras {
-        static_ability_groups: GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 #[test]
@@ -84,21 +65,11 @@ const EQUIPMENT: CardRules = CardRules {
             keywords: Keywords::TRAMPLE,
         }],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const TREASURE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::MakeTargetsTreasure],
     ),
     ..CardRules::EMPTY

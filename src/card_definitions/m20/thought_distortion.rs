@@ -1,9 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
-        &[Instruction::RevealTargetHandExileHandAndGraveyardExceptKinds(1 | 2)],
+        one(TargetRule::OPPONENT),
+        &[
+            Instruction::RevealTargetHandExileHandAndGraveyardExceptKinds(
+                CREATURE_KIND | LAND_KIND,
+            ),
+        ],
     ),
     extras: &CardExtras {
         uncounterable: true,

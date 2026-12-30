@@ -1,25 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::creature_you_control(),
-            min: 0,
-            max: usize::MAX,
-        }),
+        TargetPlan::up_to(usize::MAX, TargetRule::YOUR_CREATURE),
         &[
-            Instruction::DistributeCountersScaled {
+            Instruction::DistributeCounters {
                 kind: CounterKind::PlusOne,
-                total: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                })),
+                total: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                    CREATURE_KIND,
+                ))),
             },
-            Instruction::GrantControlledCreaturesThisTurn(Keywords::VIGILANCE),
+            Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::VIGILANCE),
         ],
     ),
     ..CardRules::EMPTY

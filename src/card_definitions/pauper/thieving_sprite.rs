@@ -3,19 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        targets: one(TargetRule::PLAYER),
         program: &[Instruction::RevealTargetHandSubsetDiscard(
             AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Faerie"),
-                other: false,
-                basic: false,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             })),
         )],
     }],

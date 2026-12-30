@@ -13,17 +13,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             filter: CastFilter::Colors {
                 filter: &CastFilter::Permanent,
-                mask: 4,
+                mask: colors::BLACK,
             },
             ordinal: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Targets, 1, 1),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::MENACE,

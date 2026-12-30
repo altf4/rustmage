@@ -7,31 +7,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::your_permanent(ARTIFACT_KIND)),
         program: &[Instruction::GrantTargetActivationWhileSourceControlled(0)],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(2)],
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::TAP,
+        one(TargetRule::Any),
+        &[Instruction::damage(2)],
+    )],
     ..CardRules::EMPTY
 };

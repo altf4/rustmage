@@ -2,30 +2,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Exile target creature you don't control.",
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-                tapped: false,
-            }),
-            program: &[Instruction::Exile],
+            targets: one(TargetRule::OPPOSING_CREATURE),
+            program: &[Instruction::EXILE],
         },
         SpellMode {
             text: "Exile target creature you control, then return it under its owner's control.",
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-                tapped: false,
-            }),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::BlinkImmediately {
                 counter: None,
                 tapped: false,
@@ -34,29 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Choose both",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                    tapped: false,
-                }),
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                    tapped: false,
-                }),
+                TargetSpec::one(TargetRule::OPPOSING_CREATURE),
+                TargetSpec::one(TargetRule::YOUR_CREATURE),
             ]),
             program: &[
-                Instruction::Exile,
+                Instruction::EXILE,
                 Instruction::SelectGroup(1),
                 Instruction::BlinkImmediately {
                     counter: None,

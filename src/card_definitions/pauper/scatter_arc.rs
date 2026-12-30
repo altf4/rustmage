@@ -1,13 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::SpellKinds {
+        one(TargetRule::Spell {
+            controller: CastRelation::Any,
             kinds: 0,
-            excluded: 1,
+            excluded: CREATURE_KIND,
         }),
-        &[
-            Instruction::Counter,
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::Counter, Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };

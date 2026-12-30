@@ -11,29 +11,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     static_groups: HEXPROOF,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::Any),
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::one(TargetRule::PLAYER),
         ]),
         program: &[
             Instruction::RememberCount(AmountValue::Stat(StatValue::ControlledTwoColorPairs)),
-            Instruction::DamageScaled(AmountValue::MovedCount),
+            Instruction::damage_amount(AmountValue::MovedCount),
             Instruction::SelectGroup(1),
-            Instruction::DrawScaled(PlayerSet::Targeted, AmountValue::MovedCount),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::Draw(PlayerSet::Targeted, AmountValue::MovedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     }],
-    extras: &CardExtras {
-        static_ability_groups: HEXPROOF,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

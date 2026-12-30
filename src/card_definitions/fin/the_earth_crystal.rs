@@ -3,7 +3,7 @@ const REDUCTION: SpellReduction = SpellReduction {
     source_only: false,
     filter: CastFilter::Colors {
         filter: &CastFilter::Any,
-        mask: 16,
+        mask: colors::GREEN,
     },
     amount: SpellReductionAmount::Fixed(1),
     turn: CostTurn::Any,
@@ -20,7 +20,7 @@ const STATIC: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     },
     StaticAbilityGroup {
         line: 1,
@@ -32,35 +32,13 @@ const STATIC: &[StaticAbilityGroup] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: STATIC,
-    extras: &CardExtras {
-        static_ability_groups: STATIC,
-        cost_reductions: &[REDUCTION],
-        replacement_effects: &[DOUBLE_COUNTERS],
-        ..CardExtras::EMPTY
-    },
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 2, 0],
-            generic: 4,
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::creature_you_control(),
-            min: 1,
-            max: 2,
-        }),
-        program: &[Instruction::DistributeCounters {
-            total: 2,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(4, &[ChoiceColor::Green; 2])),
+        TargetPlan::between(1, 2, TargetRule::YOUR_CREATURE),
+        &[Instruction::DistributeCounters {
+            total: AmountValue::Fixed(2),
             kind: CounterKind::PlusOne,
         }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

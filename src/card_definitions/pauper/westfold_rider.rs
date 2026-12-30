@@ -1,18 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(object(16 | 32)),
-        program: &[Instruction::Destroy],
-        once_per_turn: false,
         sorcery: true,
-        cycling: false,
-        exhaust: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::ZERO.with_self_sacrifice(),
+            one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
+            &[Instruction::DESTROY],
+        )
     }],
     ..CardRules::EMPTY
 };

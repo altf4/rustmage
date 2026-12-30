@@ -4,15 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfKicked,
         targets: one(TargetRule::Any),
-        program: &[Instruction::DamageScaled(AmountValue::Stat(
+        program: &[Instruction::damage_amount(AmountValue::Stat(
             StatValue::AllAttackingCreatures,
         ))],
     }],
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 2,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Red])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -16,12 +16,7 @@ const BREACH: CardRules = CardRules {
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::PermanentEntersYou {
-                kinds: 0,
-                nontoken: false,
-                subtype: Some("Dragon"),
-                include_source: false,
-            },
+            condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Dragon"])),
             targets: TargetPlan::NONE,
             program: &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
         },
@@ -32,14 +27,14 @@ const GLACIAL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::MayDiscardNonlandReflexive(0),
         ],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        program: &[Instruction::Damage(3)],
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        program: &[Instruction::damage(3)],
     }],
     extras: &CardExtras {
         harmonize_cost: Some(ManaCost {
@@ -71,13 +66,9 @@ const LOTUS: CardRules = CardRules {
 const RHYTHM: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SearchCreaturesUpToChosenX(SearchSpec {
-            filter: SearchFilter::Creature,
-            maximum: 1,
-            destination: SearchDestination::Battlefield,
-            tapped: false,
-            reveal: false,
-        })],
+        &[Instruction::SearchCreaturesUpToChosenX(
+            SearchSpec::to_battlefield(SearchFilter::Creature, 1, false),
+        )],
     ),
     extras: &CardExtras {
         x_symbols: 1,
@@ -529,7 +520,7 @@ fn glacial_redirected_discard_still_triggers_but_prevented_discard_does_not() {
 fn harmonized_glacial_is_exiled_before_its_counterable_reflexive_target_is_chosen() {
     const COUNTER: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
             &[Instruction::Counter],
         ),
         ..CardRules::EMPTY
@@ -770,45 +761,26 @@ fn harmonize_chosen_x_survives_power_discount_and_zero_x_finds_zero_mana_value_c
 const CALL: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::PutColorCountersAndWin { subtype: "Dragon" }],
     }],
     ..CardRules::EMPTY
 };
-const LAND_AMOUNT: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 2,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-}));
+const LAND_AMOUNT: AmountValue = AmountValue::Stat(StatValue::CONTROLLER_LANDS);
 const URENI: CardRules = CardRules {
     effect: Effect::Creature(10, 10),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::opposing_permanent(1 | PLANESWALKER_KIND),
             min: 0,
             max: usize::MAX,
         }),
-        program: &[Instruction::DamageDividedScaled(LAND_AMOUNT)],
+        program: &[Instruction::DamageDivided {
+            total: LAND_AMOUNT,
+            remember_creatures: false,
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -826,10 +798,6 @@ const DOUBLE_COUNTER_RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE_COUNTER)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE_COUNTER],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 fn dragon(g: &mut Game, p: Player, colors: u8) -> CardId {
@@ -914,24 +882,15 @@ fn one_multicolor_dragon_receives_one_simultaneous_five_counter_batch_without_wi
             TriggeredAbility {
                 condition: TriggerCondition::ControlledCreatureCountersPlaced { first_only: false },
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                program: &[Instruction::gain_life(1)],
             },
             TriggeredAbility {
                 condition: TriggerCondition::CounterBatchPlacedByYou {
                     kind: CounterKind::PlusOne,
-                    filter: CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 1,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    },
+                    filter: CountFilter::controlled(1),
                 },
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+                program: &[Instruction::gain_life(4)],
             },
         ],
         ..CardRules::EMPTY
@@ -1003,16 +962,6 @@ fn counter_replacements_do_not_turn_one_dragon_into_five_successes_and_prohibiti
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::AttachedCounterProhibition],
         }],
-        extras: &CardExtras {
-            equipment: Some(EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            }),
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[
@@ -1278,8 +1227,8 @@ fn illegal_or_blinked_division_target_loses_only_its_share_and_planeswalker_is_a
 fn copied_scaled_trigger_retains_original_total_and_per_target_shares() {
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
-            &[Instruction::CopyTargetAbility { group: 0 }],
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
+            &[Instruction::COPY_TARGET_ABILITY],
         ),
         ..CardRules::EMPTY
     };

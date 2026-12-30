@@ -6,10 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Type,
         fragments: &[
             StaticAbilityFragment::BlankOpposingNamedLands,
-            StaticAbilityFragment::LandMana {
-                recipients: LandManaRecipients::OpposingSourceChosenName,
-                production: ManaProduction::any_color(1),
-            },
+            StaticAbilityFragment::tap_mana(
+                ManaRecipients::OpposingNamedLands,
+                ManaProduction::any_color(1),
+            ),
         ],
     }],
     extras: &CardExtras {

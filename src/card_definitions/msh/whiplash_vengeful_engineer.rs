@@ -2,12 +2,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     entry: EntryTapped::Always,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacksIfEquipped,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseOpponentGainSame(
-            AmountValue::SourceEquipmentCount,
-        )],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfAttacksIfEquipped,
+        &[Instruction::DrainLife {
+            amount: AmountValue::SourceEquipmentCount,
+            gain: DrainGain::SameAmount,
+        }],
+    )],
     ..CardRules::EMPTY
 };

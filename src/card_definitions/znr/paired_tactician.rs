@@ -1,13 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacksWithOtherSubtype("Warrior"),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfAttacksWithOtherSubtype("Warrior"),
+        &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
+    )],
     ..CardRules::EMPTY
 };

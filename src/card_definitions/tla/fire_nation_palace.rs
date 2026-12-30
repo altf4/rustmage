@@ -2,45 +2,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::UnlessBasic,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddCombatRed(4)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
+        &[Instruction::AddCombatRed(AmountValue::Fixed(4))],
+    )],
     activated: &[
-        ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 1, 0, 0,
-            ]))],
-        },
-        ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 1, 0, 0],
-                generic: 1,
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-            program: &[Instruction::GrantTargetTriggerUntilEndOfTurn(0)],
-        },
+        ActivatedAbility::TAP_RED,
+        ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
+            one(TargetRule::YOUR_CREATURE),
+            &[Instruction::GrantTargetTriggerUntilEndOfTurn(0)],
+        ),
     ],
     ..CardRules::EMPTY
 };

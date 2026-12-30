@@ -3,51 +3,33 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::creature_you_control(),
-                min: 1,
-                max: 2,
-            }),
+            targets: TargetPlan::between(1, 2, TargetRule::YOUR_CREATURE),
             program: &[Instruction::DistributeCounters {
-                total: 2,
+                total: AmountValue::Fixed(2),
                 kind: CounterKind::PlusOne,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::SourceUnsolved(&StepGuard::Threshold {
-                    value: StepValue::TotalCreaturePower,
-                    minimum: Some(8),
-                    maximum: None,
-                }),
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                guard: StepGuard::SourceUnsolved(&StepGuard::at_least(
+                    StatValue::ControlledTotalCreaturePower,
+                    8,
+                )),
+                event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SolveSource],
-        },
+            &[Instruction::SolveSource],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::When {
                 guard: StepGuard::SourceSolved,
-                event: &TriggerCondition::AttackDeclared {
-                    minimum: 1,
-                    power_min: None,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::YouAttack,
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+            targets: one(TargetRule::Filtered {
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Attacking,
-            })),
+            }),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::TRAMPLE,

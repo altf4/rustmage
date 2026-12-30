@@ -3,30 +3,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::INDESTRUCTIBLE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDamaged,
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
-        program: &[Instruction::DamageScaled(AmountValue::DamageReceivedAmount)],
+        targets: one(TargetRule::OPPONENT),
+        program: &[Instruction::damage_amount(
+            AmountValue::DamageReceivedAmount,
+        )],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 2,
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
-            predicate: &TargetPredicate::OtherThanSource,
-        }),
-        program: &[Instruction::FightSource],
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Red])),
+        one(TargetRule::OTHER_CREATURE),
+        &[Instruction::FightSource],
+    )],
     ..CardRules::EMPTY
 };

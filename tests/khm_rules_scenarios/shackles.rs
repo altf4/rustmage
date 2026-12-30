@@ -5,10 +5,10 @@ use rustmage_core::{cards::*, engine::*};
 
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::GainControlUntilEndTurn,
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,
@@ -22,7 +22,7 @@ const STEAL: CardRules = CardRules {
             base: &object(0),
             predicate: &TargetPredicate::EquipmentAttachedToSource,
         }),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     ..CardRules::EMPTY
 };
@@ -32,7 +32,7 @@ const GEAR: CardRules = CardRules {
         cost: ActivationCost::ZERO,
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::AttachSource],
         sorcery: false,
         once_per_turn: false,
@@ -50,13 +50,8 @@ const VOLLEY: CardRules = CardRules {
         }),
         &[Instruction::PermanentsDealPowerDamage {
             filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
                 subtype: Some("Bear"),
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOUR_CREATURE
             }],
             exclude_source: false,
         }],

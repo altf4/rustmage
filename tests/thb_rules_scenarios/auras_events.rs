@@ -7,13 +7,9 @@ use rustmage_core::{cards::*, engine::*};
 
 const CONDITIONAL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Targets, 2, 2),
             Instruction::IfLiveTarget {
                 predicate: LiveTargetPredicate::EnchantedOrEnchantment,
                 skip: 1,
@@ -29,10 +25,10 @@ const CONDITIONAL: CardRules = CardRules {
 const RESTRICTED: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::creature_you_control(),
+            base: &TargetRule::YOUR_CREATURE,
             predicate: &TargetPredicate::EnchantedOrEnchantment,
         }),
-        &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        &[Instruction::gain_life(3)],
     ),
     ..CardRules::EMPTY
 };
@@ -51,12 +47,12 @@ const OBSERVER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::ControlledAuraAttachesToOpponentNonland,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+            program: &[Instruction::gain_life(5)],
         },
         TriggeredAbility {
             condition: TriggerCondition::ControlledAuraAttachesToControlledCreature,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -65,7 +61,7 @@ const MOVE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec::one(object(32)),
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[Instruction::MayMoveAttachmentByGroups {
             attachment: 0,
@@ -211,13 +207,11 @@ const ANY_AURA_DEATH: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
-            destinations: &[Zone::Graveyard],
             subject: DepartureSubject::Enchanted { by_you: false },
-            ..DepartureRule::ANY
+            ..DepartureRule::CREATURE_DIES
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::DrawScaled(
+        program: &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::DeathEventControlledAuras,
         )],
@@ -228,13 +222,11 @@ const OWN_AURA_DEATH: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
-            destinations: &[Zone::Graveyard],
             subject: DepartureSubject::Enchanted { by_you: true },
-            ..DepartureRule::ANY
+            ..DepartureRule::CREATURE_DIES
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

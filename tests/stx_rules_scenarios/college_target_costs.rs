@@ -1,7 +1,7 @@
 //! Target-conditional prices on the spell's caster and on an exact grant.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const DISCOUNT_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -12,10 +12,6 @@ const DISCOUNT_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const DISCOUNT: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: DISCOUNT_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: DISCOUNT_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const VARIABLE_TARGETS: CardRules = CardRules {
@@ -29,16 +25,7 @@ const VARIABLE_TARGETS: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
-const GRAVE_SPELL: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 4 | 8,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE_SPELL: TargetRule = TargetRule::in_your_graveyard(4 | 8);
 const HIGHER_PRICE: CardRules = CardRules {
     effect: Effect::Spell(
         one(GRAVE_SPELL),

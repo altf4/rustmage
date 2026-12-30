@@ -13,9 +13,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::TransformOnLethalLifeLoss { life: 3 }],
         },
     ],
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     ..CardRules::EMPTY
 };

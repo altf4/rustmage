@@ -139,12 +139,7 @@ impl Game {
             if object.zone != Zone::Battlefield || object.controller != defender {
                 continue;
             }
-            for fragment in object
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
-            {
+            for fragment in object.card.static_fragments() {
                 let Some((amount, condition, affects_walkers)) = attack_tax(fragment) else {
                     continue;
                 };
@@ -190,9 +185,7 @@ impl Game {
             .flat_map(|attack| {
                 self.state.objects[attack.card as usize]
                     .card
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments)
+                    .static_fragments()
                     .filter_map(|fragment| {
                         let BlockTaxWhileAttacking(amount) = *fragment else {
                             return None;
@@ -293,9 +286,7 @@ impl Game {
                 self.on_battlefield(id)
                     && self.state.objects[id as usize]
                         .card
-                        .static_ability_groups()
-                        .iter()
-                        .flat_map(|group| group.fragments.iter())
+                        .static_fragments()
                         .any(|fragment| attack_tax(fragment).is_some())
             })
     }
@@ -364,7 +355,7 @@ impl Game {
             && !self.state.static_sources.iter().any(|&source|{
                 let provider=&self.state.objects[source as usize];
                 provider.controller==actor && self.on_battlefield(source)
-                    && provider.card.static_ability_groups().iter().flat_map(|group|group.fragments).any(|fragment|{
+                    && provider.card.static_fragments().any(|fragment|{
                         matches!(*fragment,crate::cards::StaticAbilityFragment::ControlledAttacksRequireSubtype(subtype)
                         if !self.has_subtype(id,subtype) && self.continuous_fragment_available(source,|f| std::ptr::eq(f, fragment)))
                     })
@@ -374,27 +365,16 @@ impl Game {
     fn source_ignores_defender(&self, player: Player, id: CardId) -> bool {
         use crate::cards::StaticAbilityFragment;
         let card = self.state.objects[id as usize].card;
-        card.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|fragment| {
-                let applies = match *fragment {
-                    StaticAbilityFragment::AttackWithoutDefenderIfScried => {
-                        self.state.players[player.index()].scried_or_surveilled_this_turn
-                    }
-                    StaticAbilityFragment::AttackWithoutDefenderIf(value) => {
-                        self.stat_value(value, self.object_ref(id), player) != 0
-                    }
-                    StaticAbilityFragment::AttackWithoutDefenderWhen(guard) => self.step_guard(
-                        guard,
-                        player,
-                        self.object_ref(id),
-                        self.state.objects[id as usize].tapped,
-                    ),
-                    _ => false,
-                };
-                applies
-                    && self
-                        .continuous_fragment_available(id, |active| std::ptr::eq(active, fragment))
-            })
+        card.static_fragments().any(|fragment| {
+            let StaticAbilityFragment::AttackWithoutDefenderWhen(guard) = *fragment else {
+                return false;
+            };
+            self.step_guard(
+                guard,
+                player,
+                self.object_ref(id),
+                self.state.objects[id as usize].tapped,
+            ) && self.continuous_fragment_available(id, |active| std::ptr::eq(active, fragment))
         })
     }
 
@@ -438,9 +418,8 @@ impl Game {
                     && self
                         .copy_recipe(self.object_ref(source))
                         .map_or(provider.card, |copy| copy.definition)
-                        .static_ability_groups()
-                        .iter()
-                        .any(|group| group.fragments.iter().any(requires_attack))
+                        .static_fragments()
+                        .any(requires_attack)
                     && self.continuous_fragment_available(source, requires_attack)
             })
             .count()
@@ -589,9 +568,9 @@ impl Game {
     pub(super) fn has_planeswalker_attack_limit_provider(&self) -> bool {
         self.state.static_sources.iter().any(|&id| {
             self.on_battlefield(id) && self.state.objects[id as usize].card
-                .static_ability_groups().iter().any(|group| group.fragments.iter().any(|fragment|
+                .static_fragments().any(|fragment|
                     matches!(fragment, crate::cards::StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
-                        | crate::cards::StaticAbilityFragment::SourcePlaneswalkerAttackLimit)))
+                        | crate::cards::StaticAbilityFragment::SourcePlaneswalkerAttackLimit))
         })
     }
 
@@ -612,11 +591,7 @@ impl Game {
                 crate::cards::StaticAbilityFragment::SourcePlaneswalkerAttackLimit
             )
         };
-        if object
-            .card
-            .static_ability_groups()
-            .iter()
-            .any(|group| group.fragments.iter().any(self_limit))
+        if object.card.static_fragments().any(self_limit)
             && self.continuous_fragment_available(walker.card, self_limit)
         {
             return true;
@@ -626,13 +601,11 @@ impl Game {
             let giver = &self.state.objects[provider as usize];
             giver.zone == Zone::Battlefield
                 && giver.controller == object.controller
-                && giver.card.static_ability_groups().iter().any(|g| {
-                    g.fragments.iter().any(|f| {
-                        matches!(
-                            f,
-                            crate::cards::StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
-                        )
-                    })
+                && giver.card.static_fragments().any(|f| {
+                    matches!(
+                        f,
+                        crate::cards::StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
+                    )
                 })
                 && view.static_grant_available(
                     self.object_ref(provider),
@@ -656,12 +629,7 @@ impl Game {
         let mut named = legality_work::table(false, self.state.objects.len());
         for &id in &self.state.static_sources {
             let object = &self.state.objects[id as usize];
-            for fragment in object
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
-            {
+            for fragment in object.card.static_fragments() {
                 match fragment {
                     F::AttacksEachCombat | F::AttacksEachCombatUnless(_) => {
                         named[id as usize] = true
@@ -721,8 +689,7 @@ impl Game {
         self.active_rule_fragment(id, |fragment| {
             matches!(
                 fragment,
-                crate::cards::StaticAbilityFragment::CantAttackOrBlockAlone
-                    | crate::cards::StaticAbilityFragment::CantBlockAlone
+                crate::cards::StaticAbilityFragment::CantBlockAlone
             )
         })
     }
@@ -730,8 +697,7 @@ impl Game {
         self.active_rule_fragment(id, |fragment| {
             matches!(
                 fragment,
-                crate::cards::StaticAbilityFragment::CantAttackOrBlockAlone
-                    | crate::cards::StaticAbilityFragment::CantAttackAlone
+                crate::cards::StaticAbilityFragment::CantAttackAlone
             )
         })
     }
@@ -764,9 +730,8 @@ impl Game {
                     && self
                         .copy_recipe(self.object_ref(id))
                         .map_or(source.card, |copy| copy.definition)
-                        .static_ability_groups()
-                        .iter()
-                        .any(|group| group.fragments.iter().any(requires_attack))
+                        .static_fragments()
+                        .any(requires_attack)
                     && query
                         .get_or_init(|| self.characteristic_query())
                         .continuous_fragment_available(id, requires_attack)
@@ -1308,20 +1273,15 @@ impl Game {
 
     fn combat_restriction_from(&self, source: CardId, subject: CardId, attack: bool) -> bool {
         let object = &self.state.objects[source as usize];
-        // The compact card field is a presence check on the declaration path.
-        // Separate abilities on one source may have independent guards.
-        if object.zone != Zone::Battlefield || object.card.combat_restriction().is_none() {
+        if object.zone != Zone::Battlefield {
             return false;
         }
-        let query = self.characteristic_query();
+        // The restriction and its guard belong to the same printed ability.
+        let mut query = None;
         let reference = self.object_ref(source);
         for (index, group) in object.card.static_ability_groups().iter().enumerate() {
-            if !query.continuous_group_available(reference, index, group) {
-                continue;
-            }
             for fragment in group.fragments {
-                let crate::cards::StaticAbilityFragment::CombatRestriction(_, rule) = fragment
-                else {
+                let crate::cards::StaticAbilityFragment::CombatRestriction(rule) = fragment else {
                     continue;
                 };
                 let applies = match rule.subject {
@@ -1331,6 +1291,9 @@ impl Game {
                 };
                 if applies
                     && (if attack { rule.attack } else { rule.block })
+                    && query
+                        .get_or_insert_with(|| self.characteristic_query())
+                        .continuous_group_available(reference, index, group)
                     && rule.unless.is_none_or(|guard| {
                         !self.step_guard(guard, object.controller, reference, object.tapped)
                     })
@@ -1342,6 +1305,19 @@ impl Game {
         false
     }
     pub(super) fn combat_restricted(&self, id: CardId, attack: bool) -> bool {
+        if !attack {
+            let rules = self.state.combat_rules.as_ref();
+            let keywords = self.keywords(id);
+            if keywords.intersects(Keywords::CANT_BLOCK.union(Keywords::DECAYED))
+                || rules
+                    .and_then(|rules| rules.blocker_keywords_prohibited_this_turn)
+                    .is_some_and(|prohibited| keywords.intersects(prohibited))
+                || (rules.is_some_and(|rules| rules.nonflying_cannot_block_this_turn)
+                    && !keywords.contains(Keywords::FLYING))
+            {
+                return true;
+            }
+        }
         self.state.roles.as_ref().is_some_and(|roles| {
             roles.source_linked_effects.iter().any(|row| {
                 (matches!(
@@ -1356,8 +1332,7 @@ impl Game {
                         row.kind,
                         SourceLinkedEffectKind::AttackLockUntilNextTurn
                             | SourceLinkedEffectKind::AttackLockUntilCleanup
-                    ))
-                    || (!attack && row.kind == SourceLinkedEffectKind::BlockLockUntilCleanup))
+                    )))
                     && row.recipient == self.object_ref(id)
                     && source_linked_effects::active(self, row)
             })

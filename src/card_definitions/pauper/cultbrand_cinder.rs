@@ -2,18 +2,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::MinusOne,
-            amount: 1,
-        }],
+        targets: one(TargetRule::CREATURE),
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::MinusOne,
+            1,
+        )],
     }],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            generic: 4,
-            colored: [0, 0, 0, 1, 0, 0],
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(4, &[ChoiceColor::Red])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

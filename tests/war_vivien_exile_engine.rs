@@ -1,15 +1,10 @@
 //! Resolve the private exile first and authorize only its actual creature spell faces.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::{
-    cards::authored::{CardExtras, CardRules},
-    cards::*,
-    engine::*,
-};
+use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
 
-const SELECT: Instruction = Instruction::SelectLibraryTo(LibrarySelectionEffect {
+const SELECT: Instruction = Instruction::SelectLibrary(LibrarySelectionEffect {
     spec: LibrarySelectionSpec {
-        look: 3,
         count: LibrarySelectionCount::Fixed(1),
         filter: LibrarySelectionFilter::Any,
         optional: false,
@@ -27,10 +22,11 @@ const SPELL: CardRules = CardRules {
 };
 const WALKER: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        cast_timing_grants: &[CastFilter::Creature],
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CastTiming(CastFilter::Creature)],
+    }],
     activated: &[ActivatedAbility {
         exhaust: false,
         guard: ActivationGuard::Always,

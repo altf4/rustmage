@@ -1,8 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        one(TargetRule::PLAYER),
         &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::CreaturesDiedThisTurn),
@@ -14,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtypes: &[],
             },
             Instruction::Skip(1),
-            Instruction::Discard(PlayerSet::Targeted, 2),
+            Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(2)),
         ],
     ),
     ..CardRules::EMPTY

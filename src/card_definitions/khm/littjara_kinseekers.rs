@@ -6,24 +6,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Type,
         fragments: &[StaticAbilityFragment::Changeling],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEnters,
-            guard: StepGuard::Expression {
-                value: StatValue::LargestControlledCreatureTypeGroup,
-                minimum: Some(3),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::LargestControlledCreatureTypeGroup, 3),
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
-            Instruction::Scry(1),
+        &[
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+            Instruction::scry(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

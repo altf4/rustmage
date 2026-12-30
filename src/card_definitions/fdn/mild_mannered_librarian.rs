@@ -3,38 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     activated: &[ActivatedAbility {
         exhaust: true,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 3,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::SetCreatureTypes {
-                subject: Subject::Source,
-                types: &["Werewolf"],
-            },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green])),
+            &[
+                Instruction::SetCreatureTypes {
+                    subject: Subject::Source,
+                    types: &["Werewolf"],
+                },
+                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
+                Instruction::draw(1),
+            ],
+        )
     }],
     extras: &CardExtras {
         exhaust_mask: 1,

@@ -52,19 +52,13 @@ impl Game {
             if source.zone != Zone::Battlefield || source.controller != actor {
                 return None;
             }
-            source
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|g| g.fragments)
-                .find_map(|fragment| {
-                    let (minimum, result) = qualify(fragment)?;
-                    (source.class_level >= minimum
-                        && query.continuous_fragment_available(id, |found| {
-                            std::ptr::eq(found, fragment)
-                        }))
-                    .then_some(result)
-                })
+            source.card.static_fragments().find_map(|fragment| {
+                let (minimum, result) = qualify(fragment)?;
+                (source.class_level >= minimum
+                    && query
+                        .continuous_fragment_available(id, |found| std::ptr::eq(found, fragment)))
+                .then_some(result)
+            })
         })
     }
     fn graveyard_sneak_permission(&self, actor: Player) -> bool {

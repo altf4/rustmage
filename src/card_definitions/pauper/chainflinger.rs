@@ -1,42 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[
+        ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
+            one(TargetRule::Any),
+            &[Instruction::damage(1)],
+        ),
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 1,
-                colored: [0, 0, 0, 1, 0, 0],
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(1)],
-            once_per_turn: false,
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::GraveyardCardsAtLeast {
-                kind: 0,
-                minimum: 7,
-            },
-            cost: ActivationCost {
-                generic: 2,
-                colored: [0, 0, 0, 1, 0, 0],
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(2)],
-            once_per_turn: false,
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
+            guard: ActivationGuard::THRESHOLD,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Red])),
+                one(TargetRule::Any),
+                &[Instruction::damage(2)],
+            )
         },
     ],
     ..CardRules::EMPTY

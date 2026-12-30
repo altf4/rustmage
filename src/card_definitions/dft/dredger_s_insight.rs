@@ -2,26 +2,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::CardsLeaveGraveyardKinds(17),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
-                Instruction::SelectMilled(MilledSelectionSpec {
-                    filter: MilledFilter::Kinds(19),
-                    count: MilledCount::Range {
-                        minimum: 0,
-                        maximum: 1,
-                    },
-                    destination: MilledDestination::Hand,
-                }),
-            ],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::CardsLeaveGraveyard(17),
+            &[Instruction::gain_life(1)],
+        ),
+        TriggeredAbility::enters(&[
+            Instruction::mill(PlayerSet::Controller, 4),
+            Instruction::may_recover_milled(MilledFilter::Kinds(
+                CREATURE_KIND | LAND_KIND | ARTIFACT_KIND,
+            )),
+        ]),
     ],
     ..CardRules::EMPTY
 };

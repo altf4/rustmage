@@ -75,7 +75,7 @@ fn attachment(audit: &mut Audit) {
         effect: Effect::Permanent,
         triggers: &[
             enters(&[
-                Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+                Instruction::mill(PlayerSet::Controller, 2),
                 ExileGraveyardCreaturesUntilSourceLeaves {
                     maximum_mana_value: 4,
                 },
@@ -87,19 +87,9 @@ fn attachment(audit: &mut Audit) {
             },
         ],
         activated: &[ActivatedAbility {
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             ..ability(&[AttachSource])
         }],
-        extras: &CardExtras {
-            equipment: Some(EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            }),
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let mut t = Deal::new(&["Short Bow", "Grizzly Bears"])

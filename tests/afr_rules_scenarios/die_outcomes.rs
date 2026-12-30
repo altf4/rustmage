@@ -25,7 +25,11 @@ const DECK: CardRules = CardRules {
                 maximum: 0,
                 skip: 1,
             },
-            Instruction::DiscardHandRememberCount(PlayerSet::Controller),
+            Instruction::Discard {
+                players: PlayerSet::Controller,
+                amount: DiscardAmount::Hand,
+                remember: Some(DiscardResult::Count),
+            },
             Instruction::IfDieResult {
                 minimum: 1,
                 maximum: 9,
@@ -37,7 +41,7 @@ const DECK: CardRules = CardRules {
                 maximum: 19,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::draw(2),
             Instruction::IfDieResult {
                 minimum: 20,
                 maximum: 20,
@@ -77,7 +81,7 @@ const CHEST: CardRules = CardRules {
                 maximum: 20,
                 skip: 1,
             },
-            Instruction::SearchRequired(SearchSpec {
+            Instruction::search_required(SearchSpec {
                 filter: SearchFilter::Any,
                 maximum: 1,
                 destination: SearchDestination::HandOrBattlefieldIfArtifact,
@@ -100,10 +104,10 @@ const DAMAGE_EMBLEM: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::OpponentLifeLostLessThan(8),
-            event: &TriggerCondition::ControlledCreatureCombatDamageOpponentCohort,
+            event: &TriggerCondition::YOUR_CREATURES_COMBAT_DAMAGE_TO_OPPONENT_ONCE,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLifeScaled(
+        program: &[Instruction::LoseLife(
             PlayerSet::EventPlayer,
             AmountValue::OpponentLifeLossShortfall(8),
         )],
@@ -113,13 +117,18 @@ const DAMAGE_EMBLEM: CardRules = CardRules {
 const COMBAT_EMBLEM: CardRules = CardRules {
     effect: Effect::Emblem,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::EndCombat,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::FirstCombatPhase,
+            event: &TriggerCondition::AtStep {
+                step: TriggerStep::EndCombat,
+                relation: CastRelation::You,
+            },
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-        program: &[Instruction::Untap, Instruction::AdditionalCombat],
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
+        program: &[
+            Instruction::Untap(Subject::Targets),
+            Instruction::AdditionalCombat,
+        ],
     }],
     ..CardRules::EMPTY
 };
@@ -161,6 +170,9 @@ fn deck_random_return_uses_the_owned_stream_and_discards_or_draws_in_the_other_b
             .map(|_| put(&mut discard, player, "Forest", Zone::Hand))
             .collect::<Vec<_>>();
         roll(&mut discard, deck, 7); // 8 - 9
+        for &card in hand.iter().rev() {
+            act(&mut discard, Action::Discard { card });
+        }
         assert!(
             hand.iter()
                 .all(|&id| discard.object_view(id).zone == Zone::Graveyard)

@@ -7,10 +7,10 @@ use rustmage_core::{cards::*, engine::*};
 const REQUIRE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
             TargetSpec {
                 rule: TargetRule::Grouped {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     constraint: TargetGroupConstraint::OtherThanGroup(0),
                 },
                 min: 0,
@@ -18,11 +18,7 @@ const REQUIRE: CardRules = CardRules {
             },
         ]),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 7,
-                toughness: 7,
-            },
+            Instruction::grow(Subject::Targets, 7, 7),
             Instruction::RequireTargetBlock {
                 attacker: 0,
                 blocker: 1,
@@ -50,17 +46,8 @@ const SAC: CardRules = CardRules {
         program: &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::SacrificeBlockingEventAttacker,
             players: PlayerSet::EventPlayer,
-            filter: SacrificeFilter {
-                kinds: 1,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 1,
+            filter: SacrificeFilter::CREATURE,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }],
     }],
@@ -68,23 +55,15 @@ const SAC: CardRules = CardRules {
 };
 const BLOCKING: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::IfLiveTarget {
                 predicate: LiveTargetPredicate::Blocking,
                 skip: 2,
             },
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
             Instruction::Skip(1),
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Targets, 2, 2),
         ],
     ),
     ..CardRules::EMPTY

@@ -7,13 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Creature,
             ordinal: None,
         },
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::FLYING,
@@ -21,10 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     extras: &CardExtras {
-        web_slinging_cost: Some(ManaCost {
-            colored: [1, 0, 0, 0, 1, 0],
-            generic: 1,
-        }),
+        web_slinging_cost: Some(ManaCost::with_symbols(
+            1,
+            &[ChoiceColor::White, ChoiceColor::Green],
+        )),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -1,17 +1,12 @@
-use rustmage_core::engine::Zone;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::MENACE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
-            kinds: 1 | 16,
-            relation: CastRelation::You,
-            destinations: &[Zone::Graveyard],
-            ..DepartureRule::ANY
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
+            kinds: CREATURE_KIND | ARTIFACT_KIND,
+            ..DepartureRule::YOUR_PERMANENT_DIES
         }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Surveil(1)],
-    }],
+        &[Instruction::surveil(1)],
+    )],
     ..CardRules::EMPTY
 };

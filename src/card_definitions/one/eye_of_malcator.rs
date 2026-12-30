@@ -1,25 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::OtherArtifactEntersYou,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AnimateSubject {
-                subject: Subject::Source,
-                spec: AnimationSpec {
+        TriggeredAbility::enters(&[Instruction::scry(2)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_OTHER_ARTIFACT_ENTERS,
+            &[Instruction::animate(
+                Subject::Source,
+                &AnimationSpec {
                     artifact: true,
                     creature_types: AnimationCreatureTypes::Additional(&["Phyrexian", "Eye"]),
                     base: Some((4, 4)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
-            }],
-        },
+            )],
+        ),
     ],
     ..CardRules::EMPTY
 };

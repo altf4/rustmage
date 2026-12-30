@@ -9,12 +9,9 @@ const ATTACKER: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacksDefendingPlayer,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayDrawForPlayer {
-                player: PlayerSet::EventPlayer,
-                skip: 3,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::UntapSource,
+            Instruction::may_for(PlayerSet::EventPlayer, 3),
+            Instruction::draw(1),
+            Instruction::Untap(Subject::Source),
             Instruction::RemoveFromCombat(Subject::Source),
         ],
     }],

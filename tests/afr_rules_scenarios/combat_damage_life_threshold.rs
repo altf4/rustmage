@@ -11,10 +11,10 @@ const THRESHOLD: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::OpponentLifeLostLessThan(8),
-            event: &TriggerCondition::ControlledCreatureCombatDamageOpponentCohort,
+            event: &TriggerCondition::YOUR_CREATURES_COMBAT_DAMAGE_TO_OPPONENT_ONCE,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLifeScaled(
+        program: &[Instruction::LoseLife(
             PlayerSet::EventPlayer,
             AmountValue::OpponentLifeLossShortfall(8),
         )],

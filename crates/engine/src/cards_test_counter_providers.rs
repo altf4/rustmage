@@ -240,35 +240,33 @@ const OUTSIDE_RETURN_PAIR: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     ],
 }];
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub(super) fn provider(
-    card: Card,
-) -> Option<(&'static [StaticAbilityGroup], &'static [ReplacementSpec])> {
+pub(super) fn provider(card: Card) -> Option<&'static [StaticAbilityGroup]> {
     if OUTSIDE_ACTIVE.with(Cell::get) {
         if Some(card) == Card::from_name("Healer's Hawk") {
-            return Some((OUTSIDE_GROUP, &[OUTSIDE_PREVENT, OUTSIDE_EXILE]));
+            return Some(OUTSIDE_GROUP);
         }
         if Some(card) == Card::from_name("Aegis Turtle") {
-            return Some((OUTSIDE_EXILE_PAIR, &[OUTSIDE_EXILE, OUTSIDE_EXILE]));
+            return Some(OUTSIDE_EXILE_PAIR);
         }
         if Some(card) == Card::from_name("Hill Giant") {
-            return Some((OUTSIDE_RETURN_PAIR, &[OUTSIDE_RETURN, OUTSIDE_RETURN]));
+            return Some(OUTSIDE_RETURN_PAIR);
         }
     }
     if !ACTIVE.with(Cell::get) {
         return None;
     }
     if Some(card) == Card::from_name("Bear Cub") {
-        Some((BLOCK_GROUP, &[]))
+        Some(BLOCK_GROUP)
     } else if Some(card) == Card::from_name("Hill Giant") {
-        Some((DOUBLE_GROUP, &[DOUBLE]))
+        Some(DOUBLE_GROUP)
     } else if Some(card) == Card::from_name("Grizzly Bears") {
-        Some((PLUS_GROUP, &[PLUS]))
+        Some(PLUS_GROUP)
     } else if Some(card) == Card::from_name("Aegis Turtle") {
-        Some((EFFECT_GROUP, &[EFFECT_ONLY]))
+        Some(EFFECT_GROUP)
     } else if Some(card) == Card::from_name("Goblin Piker") {
-        Some((ENERGY_GROUP, &[ENERGY_DOUBLE, ENERGY_PLUS]))
+        Some(ENERGY_GROUP)
     } else if Some(card) == Card::from_name("Serra Angel") {
-        Some((EVENT_GROUP, &[EVENT_DOUBLE]))
+        Some(EVENT_GROUP)
     } else {
         None
     }

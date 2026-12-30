@@ -1,20 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
     keywords: Keywords::MENACE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfKicked,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(12119),
-            amount: 8,
-            tapped: false,
-        }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfKicked,
+        &[Instruction::create_tokens(
+            Card::from_catalogue_id(12119),
+            8,
+        )],
+    )],
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 5,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(5, &[ChoiceColor::Black])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

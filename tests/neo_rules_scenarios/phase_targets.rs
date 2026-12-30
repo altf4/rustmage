@@ -5,7 +5,7 @@ use rustmage_core::{cards::*, engine::*};
 const PHASE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: 3,
         }),
@@ -76,11 +76,7 @@ fn phasing_multiple_targets_rechecks_objects_and_preserves_indirect_attachments(
 const PHASE_SOURCE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::PhaseOut(Subject::Source)],
     }],

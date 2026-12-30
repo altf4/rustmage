@@ -147,9 +147,7 @@ impl ManaTapBonus {
             }
             let native = world
                 .definition(source)
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
+                .static_fragments()
                 .map(|fragment| (fragment, false));
             let acquired = acquired_tap_mana_triggers(world, source)
                 .filter(|_| {

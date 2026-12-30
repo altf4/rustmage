@@ -9,20 +9,14 @@ fn optional_two_player_exchange(audit: &mut Audit) {
     const AXIS: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_UPKEEP,
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Player {
-                    opponent_only: false,
-                },
+                rule: TargetRule::PLAYER,
                 min: 2,
                 max: 2,
             }),
             program: &[
-                Instruction::MayExchangeTargetPlayersLifeTotals { group: 0, skip: 1 },
+                Instruction::may_if(OptionalCondition::ExchangePlayerLifeTotals(0), 1),
                 Instruction::ExchangeTargetPlayersLifeTotals(0),
             ],
         }],
@@ -73,10 +67,13 @@ fn combat_target_after_exact_source_departure(audit: &mut Audit) {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::CombatOpponentOfSource,
             })),
-            program: &[Instruction::DamageScaled(AmountValue::SourceToughness)],
+            program: &[Instruction::Damage {
+                amount: AmountValue::SourceToughness,
+                mode: DamageMode::Normal,
+            }],
             cycling: false,
             sorcery: false,
             exhaust: false,

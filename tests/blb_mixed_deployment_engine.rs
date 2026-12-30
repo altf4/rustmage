@@ -19,7 +19,7 @@ const COMBAT_OBSERVER: CardRules = CardRules {
             one_or_more: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Deploy a Bird",
                 targets: TargetPlan::NONE,
@@ -28,7 +28,7 @@ const COMBAT_OBSERVER: CardRules = CardRules {
             SpellMode {
                 text: "Draw a card",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+                program: &[Instruction::draw(1)],
             },
         ])],
     }],

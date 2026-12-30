@@ -5,30 +5,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[
                 Instruction::DrawIfLifeAtLeastSourceNote,
                 Instruction::NoteControllerLife,
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Colors {
                     filter: &CastFilter::Any,
-                    mask: 1,
+                    mask: colors::WHITE,
                 },
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        },
+            &[Instruction::gain_life(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

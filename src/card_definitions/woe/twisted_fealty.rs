@@ -1,17 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            },
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::up_to(1, TargetRule::CREATURE),
         ]),
         &[
-            Instruction::SelectGroup(0),
             Instruction::GainControlUntilEndTurn,
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,

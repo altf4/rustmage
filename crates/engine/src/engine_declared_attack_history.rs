@@ -59,8 +59,7 @@ fn collect(condition: TriggerCondition, result: &mut Vec<&'static str>) {
     }
     for clause in condition.clauses() {
         match clause {
-            TriggerCondition::AtStep { guard: value, .. }
-            | TriggerCondition::When { guard: value, .. }
+            TriggerCondition::When { guard: value, .. }
             | TriggerCondition::InterveningIf { guard: value, .. } => guard(value, result),
             TriggerCondition::CopiedTemplate(_)
             | TriggerCondition::ManaSpentAboveSourcePower(_)

@@ -1,7 +1,7 @@
 //! Counter transfers and active-player resolution payments use the replacement scheduler.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -16,16 +16,7 @@ const TRANSFER: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         program: &[Instruction::MoveCountersFromSource {
             kind: CounterKind::PlusOne,
             amount: AmountValue::Fixed(1),
@@ -45,7 +36,7 @@ const TRANSFER: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -55,21 +46,22 @@ const CROWD: CardRules = CardRules {
         condition: TriggerCondition::AtStep {
             step: TriggerStep::Main1,
             relation: CastRelation::Any,
-            guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfSourceCanReceiveCounters { skip: 3 },
-            Instruction::MayForPlayer {
-                player: PlayerSet::Active,
-                skip: 2,
-            },
+            Instruction::may_for(PlayerSet::Active, 2),
             Instruction::PaySourceCounterPlacement {
                 player: PlayerSet::Active,
                 kind: CounterKind::PlusOne,
                 amount: 1,
             },
-            Instruction::AddColorlessScaledFor(PlayerSet::Active, AmountValue::SourceTotalCounters),
+            Instruction::AddManaScaled {
+                players: PlayerSet::Active,
+                unit: ManaUnit::Colorless,
+                amount: AmountValue::SourceTotalCounters,
+                quality: &ManaQuality::ORDINARY,
+            },
         ],
     }],
     ..CardRules::EMPTY
@@ -104,10 +96,6 @@ const BLOCK_PLACEMENT: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, ZERO)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ZERO],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const ADD_COUNTER: CardRules = CardRules {
@@ -117,10 +105,6 @@ const ADD_COUNTER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, INCREASE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[INCREASE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

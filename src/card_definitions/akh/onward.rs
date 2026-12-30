@@ -1,14 +1,14 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::TargetCreaturePower,
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::DoubleTargetPower,
+            Instruction::double_power(Subject::Targets),
         ],
     ),
     extras: &CardExtras {

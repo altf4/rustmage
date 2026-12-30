@@ -2,21 +2,8 @@ use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const CREATURE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
-const END: TriggerCondition = TriggerCondition::AtStep {
-    step: TriggerStep::End,
-    relation: CastRelation::You,
-    guard: StepGuard::Always,
-};
+const CREATURE: SacrificeFilter = SacrificeFilter::CREATURE;
+const END: TriggerCondition = TriggerCondition::YOUR_END_STEP;
 const COPY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
@@ -28,7 +15,7 @@ const COPY: CardRules = CardRules {
                     except_subtype: Some("Demon"),
                 },
                 players: PlayerSet::Controller,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
                 filter: CREATURE,
             },
@@ -37,10 +24,7 @@ const COPY: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::CreateCopyToken {
-                subject: Subject::Source,
-                amount: 1,
-            },
+            Instruction::copy_tokens(Subject::Source, 1),
         ],
     }],
     ..CardRules::EMPTY
@@ -54,7 +38,7 @@ const OFFER: CardRules = CardRules {
                     except_subtype: None,
                 },
                 players: PlayerSet::Opponent,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(0),
                 filter: CREATURE,
             },
@@ -64,7 +48,7 @@ const OFFER: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::gain_life(4),
         ],
     ),
     ..CardRules::EMPTY

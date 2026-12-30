@@ -27,9 +27,7 @@ const HOPE: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Player {
-                opponent_only: false,
-            },
+            base: &TargetRule::PLAYER,
             predicate: &TargetPredicate::PlayerCombatDamagedBySource,
         })),
         program: &[Instruction::ProhibitNoncreatureCastingUntilNextTurn(
@@ -48,16 +46,10 @@ const ASSEMBLER: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            16,
+            TargetRelation::Any,
+        ))),
         program: &[
             Instruction::CreateTargetCopyWithPermanentKeywordsAndCleanup {
                 keywords: Keywords::HASTE,

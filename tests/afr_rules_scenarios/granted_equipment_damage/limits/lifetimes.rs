@@ -13,7 +13,7 @@ const COPY_GEAR: CardRules = CardRules {
         ActivatedAbility {
             cost: ActivationCost::ZERO,
             targets: TargetPlan::Single(TargetSpec::one(
-                TargetRule::another_nonland_permanent_you_control(),
+                TargetRule::OTHER_NONLAND_PERMANENT_YOU_CONTROL,
             )),
             program: &[Instruction::CopyTargetOntoSourceUntilEnd(
                 &CopyExceptions::NONE,
@@ -30,7 +30,7 @@ const LIFETIME_GEAR: CardRules = CardRules {
 const PHASE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(
-            TargetRule::another_nonland_permanent_you_control(),
+            TargetRule::OTHER_NONLAND_PERMANENT_YOU_CONTROL,
         )),
         &[Instruction::PhaseOut(Subject::Targets)],
     ),

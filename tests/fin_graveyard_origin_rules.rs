@@ -17,10 +17,6 @@ const PAID_ORIGIN: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: PAID_ORIGIN,
-    extras: &CardExtras {
-        static_ability_groups: PAID_ORIGIN,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -292,6 +288,14 @@ fn phyrexian_spell_cost_still_applies_when_played_normally_from_exile() {
 
 const COMPLEATED_PAYMENT: CardRules = CardRules {
     effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(
+            0,
+            ReplacementSpec::Compleated,
+        )],
+    }],
     extras: &CardExtras {
         phyrexian_spell_symbols: &[
             PhyrexianSymbol::Mono(ChoiceColor::Black),
@@ -300,7 +304,6 @@ const COMPLEATED_PAYMENT: CardRules = CardRules {
                 secondary: ChoiceColor::Blue,
             },
         ],
-        replacement_effects: &[ReplacementSpec::Compleated],
         starting_loyalty: 6,
         ..CardExtras::EMPTY
     },
@@ -419,10 +422,6 @@ fn compleated_ignores_other_life_fees_and_uncast_entries() {
     }];
     const WALKER_PROVIDER: CardRules = CardRules {
         static_groups: PAID_WALKER,
-        extras: &CardExtras {
-            static_ability_groups: PAID_WALKER,
-            ..CardExtras::EMPTY
-        },
         ..PROVIDER
     };
     let _rules =
@@ -477,16 +476,7 @@ const COUNTED_DISCARD: CardRules = CardRules {
             mana_component: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::DiscardCards(std::num::NonZeroU16::new(2).unwrap()),
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
             }),
             ..ActivationCost::ZERO
         },
@@ -494,11 +484,7 @@ const COUNTED_DISCARD: CardRules = CardRules {
         program: &[
             Instruction::PhyrexianActivationCost(ChoiceColor::Red),
             Instruction::PhyrexianActivationCost(ChoiceColor::Red),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Indestructible,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Indestructible, 1),
         ],
         sorcery: false,
         once_per_turn: false,

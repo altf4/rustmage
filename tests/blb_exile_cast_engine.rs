@@ -13,9 +13,7 @@ const EXILE_SPELL: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const OPPONENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-    opponent_only: true,
-}));
+const OPPONENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT));
 const HAND_EXILE: CardRules = CardRules {
     effect: Effect::Spell(
         OPPONENT,

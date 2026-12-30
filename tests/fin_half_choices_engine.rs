@@ -7,7 +7,10 @@ const HALF_CREATURES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::ChooseHalf {
+            players: PlayerSet::Each,
             kind: EffectChoiceKind::SacrificeCreaturesExceptSubtype("God"),
+            filter: SacrificeFilter::ANY,
+            round_up: false,
         }],
     ),
     ..CardRules::EMPTY
@@ -96,23 +99,14 @@ fn either_players_actual_sacrifice_qualifies_even_when_the_cards_are_exiled() {
         effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SacrificedByAny {
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::OTHER_CREATURE,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
         }],
         ..CardRules::EMPTY
     };

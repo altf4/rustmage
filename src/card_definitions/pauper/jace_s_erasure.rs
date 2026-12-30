@@ -5,12 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             ordinal: None,
         },
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        targets: one(TargetRule::PLAYER),
         program: &[
-            Instruction::May { skip: 1 },
-            Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(1)),
+            Instruction::may(1),
+            Instruction::mill(PlayerSet::Targeted, 1),
         ],
     }],
     ..CardRules::EMPTY

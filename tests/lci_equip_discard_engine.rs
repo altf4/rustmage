@@ -17,11 +17,8 @@ const FLAIL: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-        program: &[
-            Instruction::EquipDiscardAlternative,
-            Instruction::AttachSource,
-        ],
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
+        program: &[Instruction::Equip(EquipMode::DiscardAlternative)],
         sorcery: true,
         once_per_turn: false,
     }],
@@ -309,7 +306,7 @@ const PHYREXIAN_ACTIVATION: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::PhyrexianActivationCost(ChoiceColor::Black),
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::gain_life(4),
         ],
         sorcery: true,
         once_per_turn: false,
@@ -324,14 +321,8 @@ const DOUBLE_PHYREXIAN_ACTIVATION: CardRules = CardRules {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificePermanents(2),
                 filter: SacrificeFilter {
-                    kinds: 1 | 16,
-                    other: true,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    kinds: 17,
+                    ..SacrificeFilter::OTHER_CREATURE
                 },
             }),
             ..PHYREXIAN_ACTIVATION.activated[0].cost
@@ -339,7 +330,7 @@ const DOUBLE_PHYREXIAN_ACTIVATION: CardRules = CardRules {
         program: &[
             Instruction::PhyrexianActivationCost(ChoiceColor::Black),
             Instruction::PhyrexianActivationCost(ChoiceColor::Black),
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::gain_life(4),
         ],
         ..PHYREXIAN_ACTIVATION.activated[0]
     }],

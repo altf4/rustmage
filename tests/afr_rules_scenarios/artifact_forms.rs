@@ -7,32 +7,35 @@ const SWORD: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AttachedCreatureDies,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subject: DepartureSubject::AttachedToSource,
+                ..DepartureRule::CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::May { skip: 2 },
-                Instruction::AnimateSourceWithoutEquipment(AnimationSpec {
-                    artifact: true,
-                    creature_types: AnimationCreatureTypes::Named(&["Construct"]),
-                    base: Some((2, 1)),
-                    keywords: Keywords::FLYING,
-                    duration: AnimationDuration::Permanent,
-                }),
+                Instruction::may(2),
+                Instruction::ChangeForm {
+                    subject: Subject::Source,
+                    mode: AnimationTypeMode::AddCreatureWithoutEquipment,
+                    spec: &AnimationSpec {
+                        artifact: true,
+                        creature_types: AnimationCreatureTypes::Named(&["Construct"]),
+                        base: Some((2, 1)),
+                        keywords: Keywords::FLYING,
+                        duration: AnimationDuration::Permanent,
+                    },
+                    colors: None,
+                    base_size: None,
+                },
                 Instruction::GrantSourcePermanentTrigger(1),
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::Ward),
             targets: TargetPlan::NONE,
-            program: &[Instruction::CounterUnlessPay {
-                cost: ManaCost {
-                    colored: [0; 6],
-                    generic: 1,
-                },
-                subject: CounterSubject::Related,
-                exile: false,
-                unpaid_skip: 0,
-            }],
+            program: &[Instruction::counter_unless_pay::<1>(
+                CounterSubject::Related,
+            )],
         },
     ],
     ..CardRules::EMPTY
@@ -51,16 +54,11 @@ const STAFF: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
+            base: &TargetRule::Object(ObjectTarget {
                 kinds: 16,
-                relation: 0,
                 other: true,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+                ..ObjectTarget::YOURS
+            }),
             predicate: &TargetPredicate::Nontoken,
         })),
         program: &[Instruction::AnimateArtifactTargetsWhileSourceTapped { base: (4, 4) }],

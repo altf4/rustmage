@@ -1,6 +1,4 @@
-const OPPONENT: TargetPlan = one(TargetRule::Player {
-    opponent_only: true,
-});
+const OPPONENT: TargetPlan = one(TargetRule::OPPONENT);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
@@ -9,14 +7,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::RevealTargetHandExileNonlandRemember,
             Instruction::IfRememberedExileMatches {
                 filter: LibrarySelectionFilter::AnyOf(&[
-                    LibrarySelectionFilter::Kinds(8),
+                    LibrarySelectionFilter::Kinds(INSTANT_KIND),
                     LibrarySelectionFilter::Keyword(Keywords::FLASH),
                 ]),
                 skip: 2,
             },
-            Instruction::LoseLife(PlayerSet::Targeted, 1),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
             Instruction::Skip(1),
-            Instruction::LoseLife(PlayerSet::Controller, 1),
+            Instruction::lose_life(1),
         ],
     ),
     ..CardRules::EMPTY

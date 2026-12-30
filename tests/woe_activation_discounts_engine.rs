@@ -42,7 +42,7 @@ const fn ability(cost: ActivationCost, program: &'static [Instruction]) -> Activ
         once_per_turn: false,
     }
 }
-const LIFE: &[Instruction] = &[Instruction::GainLife(PlayerSet::Controller, 1)];
+const LIFE: &[Instruction] = &[Instruction::gain_life(1)];
 const SAC_BLUE: ActivatedAbility = ability(
     ActivationCost {
         sacrifice: true,
@@ -120,14 +120,14 @@ const PRODUCING_LAND: CardRules = CardRules {
 };
 const TARGETED_CREATURE: CardRules = CardRules {
     activated: &[ActivatedAbility {
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         ..ability(
             ActivationCost {
                 generic: 2,
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            &[Instruction::Tap],
+            &[Instruction::Tap(Subject::Targets)],
         )
     }],
     extras: &CardExtras {
@@ -135,7 +135,7 @@ const TARGETED_CREATURE: CardRules = CardRules {
             0,
             TargetActivationReduction {
                 rule: TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::PowerAtMost(3),
                 },
                 generic: 1,

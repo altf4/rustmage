@@ -38,10 +38,6 @@ const DOUBLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const PROHIBIT_CREATURE: CardRules = CardRules {
@@ -269,14 +265,7 @@ fn entry_counter_bonus_uses_current_control_and_disabled_providers_are_inert() {
         effect: Effect::Aura(TargetPlan::NONE),
         aura: Some(AuraSpec {
             kinds: 0,
-            relation: -1,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            },
+            relation: CastRelation::Any,
         }),
         static_groups: &[StaticAbilityGroup {
             line: 0,

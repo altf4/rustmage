@@ -11,20 +11,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+            fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
         },
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Goblin",
-                keywords: Keywords::HASTE,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter::YOURS.with_subtype("Goblin"),
+                Keywords::HASTE,
+            ))],
         },
     ],
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

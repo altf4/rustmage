@@ -3,11 +3,10 @@ const RESTRICTION: CombatRestriction = CombatRestriction {
     subject: Subject::Source,
     attack: true,
     block: true,
-    unless: Some(StepGuard::Expression {
-        value: StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES,
-        minimum: Some(4),
-        maximum: None,
-    }),
+    unless: Some(StepGuard::at_least(
+        StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES,
+        4,
+    )),
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -15,23 +14,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CombatRestriction(0, RESTRICTION)],
+        fragments: &[StaticAbilityFragment::CombatRestriction(RESTRICTION)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayMill(1),
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
+            Instruction::may(1),
+            Instruction::mill(PlayerSet::Controller, 1),
         ],
-    }],
-    extras: &CardExtras {
-        combat_restriction: Some(RESTRICTION),
-        ..CardExtras::EMPTY
-    },
+    )],
     ..CardRules::EMPTY
 };

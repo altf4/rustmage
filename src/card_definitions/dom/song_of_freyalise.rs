@@ -1,60 +1,38 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantControlledCreatureActivationUntilNextTurn(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::GrantControlledCreatureActivationUntilNextTurn(
                 0,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantControlledCreatureActivationUntilNextTurn(
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::GrantControlledCreatureActivationUntilNextTurn(
                 0,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::PutCreatureCountersAndRemember {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
+                Instruction::affect_group(
+                    BattlefieldGroup::YOUR_CREATURES,
+                    BattlefieldGroupEffect::AddCounters {
+                        kind: CounterKind::PlusOne,
+                        amount: AmountValue::Fixed(1),
+                        remember: true,
                     },
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                ),
                 Instruction::GrantRememberedCreatures(
                     Keywords::VIGILANCE
                         .union(Keywords::TRAMPLE)
                         .union(Keywords::INDESTRUCTIBLE),
                 ),
             ],
-        },
+        ),
     ],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::TAP_ANY_COLOR],
     extras: &CardExtras {
         self_granted_activation_templates: &[0],
         ..CardExtras::EMPTY

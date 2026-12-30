@@ -3,13 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::TRAMPLE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBecomesPlotted,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 3,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Targets, 3, 2),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::TRAMPLE,
@@ -17,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     extras: &CardExtras {
-        plot_cost: Some(ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 1,
-        }),
+        plot_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::Green])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

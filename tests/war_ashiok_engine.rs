@@ -16,25 +16,16 @@ const PROHIBITION: CardRules = CardRules {
             relation: CastRelation::Opponent,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
 
-const FIND_LAND: SearchSpec = SearchSpec {
-    filter: SearchFilter::BasicLand,
-    maximum: 1,
-    destination: SearchDestination::Hand,
-    tapped: false,
-    reveal: true,
-};
+const FIND_LAND: SearchSpec = SearchSpec::reveal_to_hand(SearchFilter::BasicLand, 1);
 const MANDATORY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[
-            Instruction::Search(FIND_LAND),
-            Instruction::GainLife(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::search(FIND_LAND), Instruction::gain_life(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -42,10 +33,10 @@ const OPTIONAL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::SearchWithoutShuffle(FIND_LAND),
             Instruction::ShuffleAfterSearches,
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY

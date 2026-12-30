@@ -2,8 +2,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ManaSpent {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ManaSpent {
             minimum: 0,
             increment: false,
             event: &TriggerCondition::SpellCast {
@@ -12,23 +12,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 0,
-            },
+        &[
+            Instruction::grow(Subject::Source, 1, 0),
             Instruction::IfManaSpent {
                 minimum: Some(5),
                 maximum: None,
                 skip: 1,
             },
-            Instruction::ExileTopPlay {
-                amount: 1,
-                next_turn: true,
-            },
+            Instruction::exile_and_play_through_next_turn(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

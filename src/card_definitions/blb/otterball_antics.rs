@@ -10,18 +10,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 counters: AmountValue::Fixed(1),
             },
             Instruction::Skip(1),
-            Instruction::CreateTokens {
-                token: Card(5467),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5467), 1),
         ],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 3,
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(3, &[ChoiceColor::Blue])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

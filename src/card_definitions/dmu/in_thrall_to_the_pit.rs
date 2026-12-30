@@ -1,9 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        one(TargetRule::CREATURE),
         &[
             Instruction::GainControlUntilEndTurn,
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,
@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 2,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Black])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

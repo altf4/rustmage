@@ -2,53 +2,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 1,
-                tap: true,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Player {
-                    opponent_only: false,
-                },
-                min: 0,
-                max: 2,
-            }),
-            program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(2))],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(generic(1)),
+            TargetPlan::up_to(2, TargetRule::PLAYER),
+            &[Instruction::mill(PlayerSet::Targeted, 2)],
+        ),
         ActivatedAbility {
             exhaust: true,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 2,
-                colored: [0, 2, 0, 0, 0, 0],
-                tap: true,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Player {
-                    opponent_only: false,
-                },
-                min: 0,
-                max: 2,
-            }),
-            program: &[Instruction::Mill(
-                PlayerSet::Targeted,
-                MillAmount::RecipientGraveyard,
-            )],
-            sorcery: false,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Blue; 2])),
+                TargetPlan::up_to(2, TargetRule::PLAYER),
+                &[Instruction::Mill(
+                    PlayerSet::Targeted,
+                    MillAmount::RecipientGraveyard,
+                )],
+            )
         },
     ],
     extras: &CardExtras {

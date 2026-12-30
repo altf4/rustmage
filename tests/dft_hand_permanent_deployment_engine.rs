@@ -15,18 +15,13 @@ const EACH: CardRules = CardRules {
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 1,
-            nontoken: false,
-            subtype: None,
-            include_source: false,
-        },
+        condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -258,12 +253,7 @@ fn as_entry_copy_uses_existing_blueprints_and_never_other_incoming_selected_obje
             entry_copy: Some(EntryCopySpec {
                 filters: &[BattlefieldFilter {
                     kinds: 17,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 }],
                 optional: true,
             }),
@@ -386,9 +376,7 @@ fn owned_private_selection_can_finish_independently_after_parent_drop_raw_index_
 fn completed_deployment_metadata_does_not_intercept_a_following_positive_hand_selector() {
     const FOLLOW: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             &[
                 Instruction::DeployHandPermanents,
                 Instruction::RevealTargetHandChoose {

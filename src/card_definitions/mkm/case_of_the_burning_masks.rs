@@ -3,51 +3,29 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
-            program: &[Instruction::Damage(3)],
+            targets: one(TargetRule::OPPOSING_CREATURE),
+            program: &[Instruction::damage(3)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::SourceUnsolved(&StepGuard::Expression {
-                    value: StatValue::DistinctControlledDamageSourcesThisTurn,
-                    minimum: Some(3),
-                    maximum: None,
-                }),
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                guard: StepGuard::SourceUnsolved(&StepGuard::at_least(
+                    StatValue::DistinctControlledDamageSourcesThisTurn,
+                    3,
+                )),
+                event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SolveSource],
-        },
+            &[Instruction::SolveSource],
+        ),
     ],
     activated: &[ActivatedAbility {
-        exhaust: false,
         guard: ActivationGuard::SourceSolved,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopChoosePlay {
-            amount: 3,
-            next_turn: false,
-        }],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::ZERO.with_self_sacrifice(),
+            &[Instruction::ExileTopChoosePlay {
+                amount: AmountValue::Fixed(3),
+                next_turn: false,
+            }],
+        )
     }],
     ..CardRules::EMPTY
 };

@@ -2,9 +2,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 4,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Permanent,
                     optional: true,
@@ -16,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 public: true,
                 maximum_mana_value: None,
             }),
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(13274),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(13274), 1),
         ],
     ),
     ..CardRules::EMPTY

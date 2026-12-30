@@ -784,6 +784,18 @@ fn inherited_lands_five_shocks_actual_preentry_payment_and_exact_two_intrinsic_c
                     assert!(g.has_subtype(id, typ));
                 }
                 assert!(!g.state.objects[id as usize].card.is_basic_land());
+                assert!(
+                    g.object_view(id).card.try_activation(0).is_none(),
+                    "{name} has only intrinsic mana"
+                );
+                assert_eq!(
+                    g.object_view(id)
+                        .card
+                        .printed_intrinsic_mana_colors()
+                        .count(),
+                    2,
+                    "{name}"
+                );
                 let choices = g
                     .legal_actions()
                     .into_iter()

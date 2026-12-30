@@ -7,7 +7,7 @@ use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::engine::*;
 
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const fn ability(
     cost: ActivationCost,
     targets: TargetPlan,
@@ -66,7 +66,7 @@ const COYOTE: CardRules = CardRules {
 const DAMAGE_SOURCE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[
-        ability(ActivationCost::ZERO, CREATURE, &[Instruction::Damage(2)]),
+        ability(ActivationCost::ZERO, CREATURE, &[Instruction::damage(2)]),
         ability(
             ActivationCost::ZERO,
             TargetPlan::NONE,
@@ -473,13 +473,7 @@ fn temporary_creature_protection_distinguishes_humans_and_opposing_controllers()
 #[test]
 fn protection_color_is_chosen_during_resolution_and_ends_at_cleanup() {
     const COLOR: CardRules = CardRules {
-        effect: Effect::Spell(
-            CREATURE,
-            &[
-                Instruction::ChooseColor,
-                Instruction::GrantChosenColorProtection(Subject::Targets),
-            ],
-        ),
+        effect: Effect::Spell(CREATURE, &[Instruction::PROTECTION_FROM_COLOR]),
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[(Card::GiantGrowth, &COLOR)]);
@@ -490,12 +484,22 @@ fn protection_color_is_chosen_during_resolution_and_ends_at_cleanup() {
     cast(&mut g, card, Some(Target::Card(target)));
     act(&mut g, Action::Pass);
     act(&mut g, Action::Pass);
-    assert!(matches!(g.state.pending, Pending::ResolutionColor { .. }));
+    let view = g.observe(p).keyword_choice.unwrap();
+    assert_eq!(view.recipients, [g.object_ref(target)]);
+    assert_eq!(
+        view.choices,
+        [
+            Keywords::PROTECTION_WHITE,
+            Keywords::PROTECTION_BLUE,
+            Keywords::PROTECTION_BLACK,
+            Keywords::PROTECTION_RED,
+            Keywords::PROTECTION_GREEN,
+        ]
+    );
+    reject(&mut g, Action::ChooseKeyword { index: 5 });
     let before = g.snapshot();
     let mut indexed = g.clone();
-    let choice = Action::ChooseResolutionColor {
-        color: ChoiceColor::Red,
-    };
+    let choice = Action::ChooseKeyword { index: 3 };
     let index = g
         .legal_actions()
         .iter()
@@ -505,12 +509,7 @@ fn protection_color_is_chosen_during_resolution_and_ends_at_cleanup() {
     indexed.apply_index(p, indexed.revision(), index).unwrap();
     assert_eq!(g.snapshot(), indexed.snapshot());
     indexed.restore(&before).unwrap();
-    act(
-        &mut indexed,
-        Action::ChooseResolutionColor {
-            color: ChoiceColor::White,
-        },
-    );
+    act(&mut indexed, Action::ChooseKeyword { index: 0 });
     assert!(
         indexed
             .keywords(target)

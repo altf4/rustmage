@@ -2,24 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::CreateTokens {
-                token: Card(5296),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5296), 1),
             Instruction::IfCastFromGraveyard { skip: 1 },
-            Instruction::CreateTokens {
-                token: Card(5296),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5296), 1),
         ],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            generic: 3,
-            colored: [0, 1, 0, 0, 0, 0],
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(3, &[ChoiceColor::Blue])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -2,33 +2,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     keywords: Keywords::DEFENDER,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::DEFENDER)],
-    }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
+    activated: &[ActivatedAbility::tap(&[
+        Instruction::mill(PlayerSet::Controller, 1),
+        Instruction::may_recover_milled(MilledFilter::Land),
+        Instruction::IfAmountAtLeast {
+            value: AmountValue::MilledSubtypeCount("Lesson"),
+            minimum: 1,
+            skip: 1,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
-            Instruction::RecoverMilled(RecoveryFilter::Land),
-            Instruction::IfAmountAtLeast {
-                value: AmountValue::MilledSubtypeCount("Lesson"),
-                minimum: 1,
-                skip: 1,
-            },
-            Instruction::GainLife(PlayerSet::Controller, 2),
-        ],
-    }],
+        Instruction::gain_life(2),
+    ])],
     ..CardRules::EMPTY
 };

@@ -3,8 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfCastDuringYourMainPhase { skip: 1 },
-            Instruction::Scry(3),
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::scry(3),
+            Instruction::draw(3),
         ],
     ),
     ..CardRules::EMPTY

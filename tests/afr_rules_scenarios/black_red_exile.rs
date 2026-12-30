@@ -3,19 +3,21 @@ use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
-const OPPONENT: TargetPlan = one(TargetRule::Player {
-    opponent_only: true,
-});
+const OPPONENT: TargetPlan = one(TargetRule::OPPONENT);
 const SKULL: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileDepartedSourceRememberOrSkip(2),
-            Instruction::AppendTopLibraryToRememberedExile {
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Source,
+                result: ArrivalExile::RememberOrSkip(2),
+            },
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Append,
             },
             Instruction::GrantLimitedExilePlays {
                 limit: 1,
@@ -30,9 +32,10 @@ const PRISONERS: CardRules = CardRules {
     effect: Effect::Spell(
         OPPONENT,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Targeted,
                 amount: AmountValue::Fixed(3),
+                result: LibraryExile::Remember,
             },
             Instruction::ChooseExileForAnyColorPlayThroughNextTurn {
                 owner: PlayerSet::Targeted,
@@ -53,9 +56,9 @@ const TRAPS: CardRules = CardRules {
                 ]),
                 skip: 2,
             },
-            Instruction::LoseLife(PlayerSet::Targeted, 1),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
             Instruction::Skip(1),
-            Instruction::LoseLife(PlayerSet::Controller, 1),
+            Instruction::lose_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -64,8 +67,8 @@ const CUBE: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::ExileUntilSourceLeaves],
+        targets: one(TargetRule::CREATURE),
+        program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,

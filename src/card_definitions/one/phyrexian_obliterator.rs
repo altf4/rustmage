@@ -1,23 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::TRAMPLE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDamagedBySourceTrackController,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SacrificeScaled {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfDamagedBySourceTrackController,
+        &[Instruction::ChooseObjects {
+            kind: EffectChoiceKind::Sacrifice,
             players: PlayerSet::EventObjectController,
-            filter: SacrificeFilter {
-                kinds: 0,
-                nonland: false,
-                other: false,
-                keywords: Keywords::NONE,
-                source_only: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::ANY,
             amount: AmountValue::DamageReceivedAmount,
+            optional_skip: None,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -20,11 +20,9 @@ const REACTOR: CardRules = CardRules {
         sorcery: false,
         once_per_turn: false,
         targets: TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::one(TargetRule::PLAYER),
             TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 0,
                 max: 1,
             },
@@ -133,8 +131,8 @@ fn sacrifice_damage_to_two_recipients_gains_life_once_and_rechecks_each_target()
 const SAME_CREATURE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[Instruction::DamageAllTargetsScaled(AmountValue::Fixed(2))],
     ),

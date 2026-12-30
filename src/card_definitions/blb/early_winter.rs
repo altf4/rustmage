@@ -2,37 +2,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Exile target creature.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
-            program: &[Instruction::Exile],
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::EXILE],
         },
         SpellMode {
             text: "Target opponent exiles an enchantment they control.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            targets: one(TargetRule::OPPONENT),
             program: &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileControlled,
                 players: PlayerSet::Targeted,
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 32,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    kinds: ENCHANTMENT_KIND,
+                    ..SacrificeFilter::ANY
                 },
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             }],
         },

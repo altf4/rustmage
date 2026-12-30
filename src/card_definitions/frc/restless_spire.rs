@@ -2,54 +2,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::Always,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Scry(1)],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[Instruction::scry(1)])],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Choice {
-                mask: 10,
-                amount: 1,
-            })],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            exhaust: false,
-            cycling: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [0, 1, 0, 1, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AnimateSourceColoredWithAbility {
+        ActivatedAbility::tap_for_colors::<{ colors::BLUE | colors::RED }>(),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(
+                0,
+                &[ChoiceColor::Blue, ChoiceColor::Red],
+            )),
+            &[Instruction::AnimateSourceColoredWithAbility {
                 spec: &AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
                     base: Some((2, 1)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
-                colors: 10,
+                colors: colors::BLUE | colors::RED,
                 kind: rustmage_core::engine::SelfGrantedAbilityKind::OwnTurnFirstStrike,
             }],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            exhaust: false,
-            cycling: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

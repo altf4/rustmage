@@ -45,13 +45,12 @@ fn conditional_flash_and_as_though_timing_use_the_same_live_subtype_condition() 
 const HAND_HISTORY: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::NoSpellCastFromOwnHandThisTurn,
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
@@ -61,20 +60,22 @@ const NONCREATURE_HISTORY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::SourceNoncreature,
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
+            event: &TriggerCondition::InterveningIf {
                 guard: StepGuard::NoSpellCastFromOwnHandThisTurn,
+                event: &TriggerCondition::YOUR_END_STEP,
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::AnimateSource(AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Named(&["Spirit"]),
-            base: Some((3, 3)),
-            keywords: Keywords::FLYING,
-            duration: AnimationDuration::Permanent,
-        })],
+        program: &[Instruction::animate(
+            Subject::Source,
+            &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Named(&["Spirit"]),
+                base: Some((3, 3)),
+                keywords: Keywords::FLYING,
+                duration: AnimationDuration::Permanent,
+            },
+        )],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -83,13 +84,16 @@ const NONCREATURE_HISTORY: CardRules = CardRules {
         cycling: false,
         cost: ActivationCost::ZERO,
         targets: TargetPlan::NONE,
-        program: &[Instruction::AnimateSource(AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Named(&["Construct"]),
-            base: Some((2, 2)),
-            keywords: Keywords::NONE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        program: &[Instruction::animate(
+            Subject::Source,
+            &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Named(&["Construct"]),
+                base: Some((2, 2)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -400,11 +404,7 @@ const KITHKIN_TOKEN: Card = Card::from_catalogue_id(5306);
 const KITHKIN_FACTORY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: KITHKIN_TOKEN,
-            amount: 1,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(KITHKIN_TOKEN, 1)],
     ),
     ..CardRules::EMPTY
 };

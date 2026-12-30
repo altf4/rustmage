@@ -23,16 +23,7 @@ const TAP_TWO: CardRules = CardRules {
         cost: ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::TapPermanents(2),
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    source_only: false,
-                    other: false,
-                    nonland: false,
-                    tokens: None,
-                    subtype: None,
-                    keywords: Keywords::NONE,
-                    artifact_enchantment_or_token: false,
-                },
+                filter: SacrificeFilter::CREATURE,
             }),
             ..ActivationCost::ZERO
         },
@@ -53,7 +44,7 @@ const OUTER: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         ..BASE
     }],
     ..CardRules::EMPTY

@@ -5,39 +5,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
+            targets: one(TargetRule::Object(ObjectTarget {
+                kinds: CREATURE_KIND,
                 max_mana: 3,
-            }),
+                ..ObjectTarget::YOUR_GRAVEYARD
+            })),
             program: &[Instruction::ReturnToBattlefieldWithAttackTrigger(1)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeSource],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
+            &[Instruction::SacrificeSource],
+        ),
     ],
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::TRAMPLE)],
-    }],
     extras: &CardExtras {
-        mayhem_cost: Some(ManaCost {
-            colored: [0, 0, 1, 1, 0, 0],
-            generic: 0,
-        }),
+        mayhem_cost: Some(ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::Black, ChoiceColor::Red],
+        )),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

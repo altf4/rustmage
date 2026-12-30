@@ -1,7 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::EnsureGoblinArmy, Instruction::AmassGoblins(2)],
+        &[
+            Instruction::ensure_army(Card::GoblinArmyToken),
+            Instruction::amass(&["Goblin"], 2),
+        ],
     ),
     extras: &CardExtras {
         adventure_parent: Some(Card(1867)),

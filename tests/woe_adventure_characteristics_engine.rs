@@ -5,16 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const OWN_GRAVE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_GRAVE: TargetRule = TargetRule::in_your_graveyard(0);
 const OWN_EXILE: TargetRule = TargetRule::FaceUpExiledCard {
     owner: CastRelation::You,
 };
@@ -30,17 +21,23 @@ const fn adventure_targets(base: &'static TargetRule) -> TargetPlan {
 }
 
 const RETURN_GRAVE_ADVENTURE: CardRules = CardRules {
-    effect: Effect::Spell(adventure_targets(&OWN_GRAVE), &[Instruction::ReturnToHand]),
+    effect: Effect::Spell(
+        adventure_targets(&OWN_GRAVE),
+        &[Instruction::RETURN_TO_HAND],
+    ),
     ..CardRules::EMPTY
 };
 const RETURN_EXILED_ADVENTURE: CardRules = CardRules {
-    effect: Effect::Spell(adventure_targets(&OWN_EXILE), &[Instruction::ReturnToHand]),
+    effect: Effect::Spell(
+        adventure_targets(&OWN_EXILE),
+        &[Instruction::RETURN_TO_HAND],
+    ),
     ..CardRules::EMPTY
 };
 const BOTTOM_EXILED_ADVENTURE: CardRules = CardRules {
     effect: Effect::Spell(
         adventure_targets(&OTHER_EXILE),
-        &[Instruction::BottomLibrary],
+        &[Instruction::PutTargetsInLibrary(LibraryPosition::Bottom)],
     ),
     ..CardRules::EMPTY
 };
@@ -49,17 +46,16 @@ const ADVENTURE_HASTE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::OwnExiledAdventurerCard,
-            keywords: Keywords::HASTE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::HASTE).when(StatValue::OwnExiledAdventurerCard),
+        )],
     }],
     ..CardRules::EMPTY
 };
 const GRAVEYARD_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamagePlayersScaled(
+        &[Instruction::DamagePlayers(
             PlayerSet::Opponent,
             AmountValue::Sum(&[
                 AmountValue::Fixed(2),

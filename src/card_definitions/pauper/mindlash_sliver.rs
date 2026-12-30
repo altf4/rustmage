@@ -11,21 +11,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ability: 0,
         }],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Discard(PlayerSet::Each, 1)],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(1)).with_self_sacrifice(),
+        &[Instruction::discard_from(
+            PlayerSet::Each,
+            AmountValue::Fixed(1),
+        )],
+    )],
     ..CardRules::EMPTY
 };

@@ -8,15 +8,7 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::PlayerDamaged {
             subject: DamageSubject::Creatures {
-                filter: CreatureFilter {
-                    relation: -1,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                filter: CreatureFilter::ANY,
                 qualification: DamageQualification::Any,
             },
             combat_only: true,
@@ -25,8 +17,12 @@ const OBSERVER: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayDamageDealerLife { amount: 1, skip: 1 },
-            Instruction::Draw(PlayerSet::EventPlayer, 1),
+            Instruction::MayPayLife {
+                payer: LifePayer::DamageDealer,
+                amount: AmountValue::Fixed(1),
+                skip: 1,
+            },
+            Instruction::Draw(PlayerSet::EventPlayer, AmountValue::Fixed(1)),
         ],
     }],
     ..CardRules::EMPTY

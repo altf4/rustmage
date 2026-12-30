@@ -3,20 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
-            kinds: 1,
-            other: false,
-            keywords: Keywords::HASTE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter::YOURS,
+            Keywords::HASTE,
+        ))],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+    triggers: &[TriggeredAbility::enters(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 5,
                 count: LibrarySelectionCount::Fixed(1),
-                filter: LibrarySelectionFilter::Kinds(2),
+                filter: LibrarySelectionFilter::Kinds(LAND_KIND),
                 optional: false,
                 reveal: false,
                 remainder: LibraryRemainder::Graveyard,
@@ -25,7 +21,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             destination: LibraryPickDestination::BattlefieldTapped,
             public: false,
             maximum_mana_value: None,
-        })],
-    }],
+        },
+    )])],
     ..CardRules::EMPTY
 };

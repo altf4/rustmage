@@ -1,4 +1,4 @@
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 use crate::support::*;
@@ -16,27 +16,18 @@ const PHYRESIS_BASE: BaseStatSetter = BaseStatSetter {
 const CHANGED_BY_PHYRESIS: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDies {
-            relation: CastRelation::You,
-            other: false,
-            nontoken: false,
-            subtype: None,
-        },
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Phyresis,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Phyresis, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Phyresis),
                 minimum: 7,
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::Skip(1),
-            Instruction::Scry(1),
+            Instruction::scry(1),
         ],
     }],
     static_groups: &[StaticAbilityGroup {
@@ -51,13 +42,9 @@ const CHANGED_BY_PHYRESIS: CardRules = CardRules {
                 subtypes: &["Phyrexian"],
                 keywords: Keywords::NONE,
             },
-            StaticAbilityFragment::BaseStatSetter(0, PHYRESIS_BASE),
+            StaticAbilityFragment::BaseStatSetter(PHYRESIS_BASE),
         ],
     }],
-    extras: &CardExtras {
-        base_stat_setter: Some(PHYRESIS_BASE),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

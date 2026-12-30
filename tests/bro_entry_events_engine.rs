@@ -7,36 +7,39 @@ const OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(
-                EntryPredicate::CreaturePowerEqualsToughness,
-            ),
+            condition: TriggerCondition::enters_you(EntryPredicate::CreaturePowerEqualsToughness),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersOpponent(EntryPredicate::NonbasicLand),
+            condition: TriggerCondition::Enters {
+                relation: CastRelation::Opponent,
+                other: false,
+                predicate: EntryPredicate::NonbasicLand,
+            },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::LandCardsEnterYourGraveyard,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
     ],
     ..CardRules::EMPTY
 };
 const MILL: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(3))],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::mill(PlayerSet::Each, 3)]),
     ..CardRules::EMPTY
 };
 const DISCARD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DiscardHand(PlayerSet::Each)],
+        &[Instruction::Discard {
+            players: PlayerSet::Each,
+            amount: DiscardAmount::Hand,
+            remember: None,
+        }],
     ),
     ..CardRules::EMPTY
 };

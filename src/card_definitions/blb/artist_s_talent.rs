@@ -14,7 +14,7 @@ const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     },
     StaticAbilityGroup {
         line: 2,
@@ -23,50 +23,23 @@ const GROUPS: &[StaticAbilityGroup] = &[
     },
 ];
 const LEVEL: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
     guard: ActivationGuard::ClassLevelExactly(1),
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    cost: ActivationCost {
-        colored: [0, 0, 0, 1, 0, 0],
-        generic: 2,
-        mana_component: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::GainClassLevel(2)],
     sorcery: true,
-    once_per_turn: false,
+    ..ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red])),
+        &[Instruction::GainClassLevel(2)],
+    )
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Noncreature,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Discard,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    artifact_enchantment_or_token: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    subtype: None,
-                },
-                amount: 1,
-                optional_skip: Some(1),
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
-    }],
+        &Instruction::may_discard_to_draw(1, 1),
+    )],
     activated: &[
         LEVEL,
         ActivatedAbility {
@@ -76,11 +49,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        cost_reductions: &[REDUCTION],
-        replacement_effects: &[DAMAGE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

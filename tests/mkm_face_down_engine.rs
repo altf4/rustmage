@@ -22,7 +22,7 @@ const CLOAK_OPPOSING_TOP: CardRules = CardRules {
 };
 const REMOVE_ABILITIES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
     ),
     ..CardRules::EMPTY
@@ -35,7 +35,7 @@ const CLOAK_AND_ATTACH: CardRules = CardRules {
         program: &[
             Instruction::CaptureEntryResult,
             Instruction::CloakLibraryTop(PlayerSet::Controller),
-            Instruction::AttachSourceToEntryResult,
+            Instruction::AttachSourceTo(AttachmentRecipient::EntryResult),
         ],
     }],
     ..CardRules::EMPTY
@@ -210,7 +210,7 @@ const VARIABLE_DISGUISE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfTurnedFaceUp,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::ChosenX,
@@ -244,16 +244,9 @@ const MIXED_DISGUISE: CardRules = CardRules {
                     generic: 4,
                 },
             ],
-            modifier: DisguiseCostModifier::GenericReduction(StatValue::Count(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 12,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: true,
-            })),
+            modifier: DisguiseCostModifier::GenericReduction(StatValue::Count(
+                CountFilter::in_your_graveyard(12),
+            )),
         }),
         ..CardExtras::EMPTY
     },
@@ -372,15 +365,11 @@ const TURN_UP_WATCH: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const WATCHDOG: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: TURN_UP_WATCH,
-    extras: &CardExtras {
-        static_ability_groups: TURN_UP_WATCH,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const FORCE_TURN_UP: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::TurnTargetFaceUp],
     ),
     ..CardRules::EMPTY
@@ -469,14 +458,8 @@ fn paying_copied_disguise_on_a_cloaked_instant_reveals_it_without_turning_it_up(
 }
 
 const OTHER_CREATURES: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
     other: true,
-    cards_only: false,
+    ..CountFilter::controlled(1)
 });
 const WARDEN: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
@@ -499,7 +482,10 @@ const PERFORMER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfOrControlledCreatureTurnedFaceUp,
         targets: TargetPlan::NONE,
-        program: &[Instruction::EnteringPowerDamagePlayers(PlayerSet::Opponent)],
+        program: &[Instruction::DamageByObject {
+            actor: DamageActor::EventPower,
+            players: Some(PlayerSet::Opponent),
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -555,14 +541,10 @@ const ENTRY_TIPSTER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::FaceDownCreatureEnteredThisTurn,
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::Fixed(1),

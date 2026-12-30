@@ -53,7 +53,7 @@ fn cast_target_preflight_projects_the_departure_for_a_live_power_filter() {
     let source = game.object_ref(flashback);
     let target = Target::Card(drake);
     let rule = TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::PowerAtMost(0),
     };
 

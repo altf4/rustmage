@@ -7,12 +7,12 @@ const SECOND_CAST: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCastOrdinal(2),
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        targets: one(TargetRule::CREATURE),
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -20,11 +20,11 @@ const SECOND_CAST: CardRules = CardRules {
 const ENTERING_TOUGHNESS: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::SubtypeAny(&[
+        condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&[
             "Angel", "Cleric",
         ])),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::EnteringCreatureToughness,
         )],
@@ -37,7 +37,7 @@ const DEATH_POWER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDiesWithPowerAtLeast(3),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -84,7 +84,7 @@ const SIGNED_BOAST: CardRules = CardRules {
         cost: ActivationCost::ZERO,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::SetResolvedBaseStats {
                 subject: Subject::Source,
                 power: Some(ResolvedStatValue::GreatestOtherControlledCreaturePowerPlusOne),
@@ -255,7 +255,7 @@ const ACTIVATION_LOCK: CardRules = CardRules {
     effect: Effect::Spell(
         one(rustmage_core::cards::authored::object(0)),
         &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::PreventTargetActivationsUntilCleanup,
         ],
     ),
@@ -264,13 +264,9 @@ const ACTIVATION_LOCK: CardRules = CardRules {
 
 const GHOSTFORM_GRANT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Ghostform,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::Ghostform, 1),
             Instruction::GrantTargetPermanentTrigger(0),
         ],
     ),
@@ -285,7 +281,7 @@ const GHOSTFORM_GRANT: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ReturnEventCardToHand,
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -394,18 +390,8 @@ fn only_the_own_hand_cast_bounces_nonlands_without_either_live_subtype() {
 }
 
 const BINDING_AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
@@ -417,8 +403,11 @@ const BINDING_AURA: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::TapAttached,
-            Instruction::AttachedCreaturePowerDamagePlayers(PlayerSet::Controller),
+            Instruction::Tap(Subject::Attached),
+            Instruction::DamageByObject {
+                actor: DamageActor::AttachedPower,
+                players: Some(PlayerSet::Controller),
+            },
         ],
     }],
     ..CardRules::EMPTY

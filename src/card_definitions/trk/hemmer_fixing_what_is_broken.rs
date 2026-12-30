@@ -4,18 +4,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn {
-            subtype: "Spacecraft",
-            keywords: Keywords::HEXPROOF,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::matching(
+                CreatureFilter::YOURS.with_subtype("Spacecraft"),
+                Keywords::HEXPROOF,
+            )
+            .during_your_turn(),
+        )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfBecomesTapped,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::Discard(PlayerSet::Controller, 1),
-        ],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfBecomesTapped,
+        &[Instruction::draw(1), Instruction::discard(1)],
+    )],
     ..CardRules::EMPTY
 };

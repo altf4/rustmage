@@ -5,100 +5,61 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::creature_you_control()),
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                TargetSpec::one(TargetRule::YOUR_CREATURE),
+                TargetSpec::one(TargetRule::OPPOSING_CREATURE),
             ]),
-            program: &[Instruction::PowerDamage {
-                source: 0,
-                recipient: 1,
-            }],
+            program: &[Instruction::power_damage(&[0], 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(2),
-                event: &TriggerCondition::AttackDeclared {
-                    minimum: 1,
-                    power_min: None,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::YouAttack,
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+            targets: one(TargetRule::Filtered {
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Attacking,
-            })),
+            }),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 1,
-                    toughness: 0,
-                },
+                Instruction::grow(Subject::Targets, 1, 0),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::TRAMPLE,
                 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(3),
                 event: &TriggerCondition::InterveningIf {
-                    guard: StepGuard::Threshold {
-                        value: StepValue::GreatestCreaturePower,
-                        minimum: Some(4),
-                        maximum: None,
-                    },
-                    event: &TriggerCondition::AtStep {
-                        step: TriggerStep::End,
-                        relation: CastRelation::You,
-                        guard: StepGuard::Always,
-                    },
+                    guard: StepGuard::at_least(
+                        StatValue::ControlledCreaturePowerAtLeast {
+                            minimum: 4,
+                            other: false,
+                        },
+                        1,
+                    ),
+                    event: &TriggerCondition::YOUR_END_STEP,
                 },
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        },
+            &[Instruction::draw(1)],
+        ),
     ],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
             guard: ActivationGuard::ClassLevelExactly(1),
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                generic: 1,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(2)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green])),
+                &[Instruction::GainClassLevel(2)],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
             guard: ActivationGuard::ClassLevelExactly(2),
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                generic: 3,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(3)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green])),
+                &[Instruction::GainClassLevel(3)],
+            )
         },
     ],
     ..CardRules::EMPTY

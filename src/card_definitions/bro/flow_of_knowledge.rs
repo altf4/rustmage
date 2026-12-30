@@ -2,20 +2,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 2,
-                    exclude: 0,
                     subtype: Some("Island"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(LAND_KIND)
                 })),
             ),
-            Instruction::Discard(PlayerSet::Controller, 2),
+            Instruction::discard(2),
         ],
     ),
 

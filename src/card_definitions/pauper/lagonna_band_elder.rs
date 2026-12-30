@@ -1,25 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEnters,
-            guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 32,
-                    exclude: 0,
-                    subtype: None,
-                    other: false,
-                    basic: false,
-                    cards_only: false,
-                }),
-                minimum: Some(1),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(
+                StatValue::Count(CountFilter::controlled(ENCHANTMENT_KIND)),
+                1,
+            ),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
-    }],
+        &[Instruction::gain_life(3)],
+    )],
     ..CardRules::EMPTY
 };

@@ -2,48 +2,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Counter target creature spell.",
-            targets: one(TargetRule::SpellKinds {
-                kinds: 1,
-                excluded: 0,
-            }),
+            targets: one(TargetRule::spell(CREATURE_KIND)),
             program: &[Instruction::Counter],
         },
         SpellMode {
             text: "Return target creature card from your graveyard to your hand.",
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::ReturnToHand],
+            targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Choose both",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::SpellKinds {
-                    kinds: 1,
-                    excluded: 0,
-                }),
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                TargetSpec::one(TargetRule::spell(CREATURE_KIND)),
+                TargetSpec::one(TargetRule::in_your_graveyard(CREATURE_KIND)),
             ]),
             program: &[
                 Instruction::Counter,
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
             ],
         },
     ]),

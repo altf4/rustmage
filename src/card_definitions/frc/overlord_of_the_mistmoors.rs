@@ -5,19 +5,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEntersOrAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5673), // White flying Insect Token
-                amount: 2,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(
+                // White flying Insect Token
+                Card::from_catalogue_id(5673),
+                2,
+            )],
         },
     ],
     extras: &CardExtras {
         impending: Some(ImpendingSpec {
-            cost: ManaCost {
-                colored: [2, 0, 0, 0, 0, 0],
-                generic: 2,
-            },
+            cost: ManaCost::with_symbols(2, &[ChoiceColor::White; 2]),
             time_counters: 4,
         }),
         ..CardExtras::EMPTY

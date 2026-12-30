@@ -3,30 +3,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ControlledCreatureKindBonus {
-            kinds: 1 | 32,
-            other: true,
+        fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+            filters: &[CreatureFilter {
+                required_kinds: ENCHANTMENT_KIND,
+                ..CreatureFilter::OTHER_YOURS
+            }],
             stats: Stats {
                 power: 1,
                 toughness: 1,
             },
         }],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YourAbilityFromSourceKinds { kinds: 32 }),
-        program: &[Instruction::CopyTargetAbility { group: 0 }],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana_and_tap(ManaCost::GREEN),
+        one(TargetRule::YourAbilityFromSourceKinds {
+            kinds: ENCHANTMENT_KIND,
+        }),
+        &[Instruction::COPY_TARGET_ABILITY],
+    )],
     ..CardRules::EMPTY
 };

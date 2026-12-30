@@ -6,15 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                relation: 0,
-                other: true,
-                subtype: Some("Wizard"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Wizard")],
             stats: Stats {
                 power: 1,
                 toughness: 1,
@@ -23,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::YourSpellKinds { kinds: 4 | 8 }),
+        targets: one(TargetRule::your_spell(INSTANT_OR_SORCERY)),
         program: &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,

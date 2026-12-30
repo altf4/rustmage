@@ -2,74 +2,33 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     triggers: &[
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card(5246), 1)]),
         TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5246),
-                amount: 1,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::PermanentLeftBattlefieldThisTurn,
+                event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 17,
-                    relation: -1,
+            targets: TargetPlan::up_to(
+                1,
+                TargetRule::Object(ObjectTarget {
+                    kinds: CREATURE_KIND | ARTIFACT_KIND,
                     other: true,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            }),
+                    ..ObjectTarget::ANY
+                }),
+            ),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 3,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
                 Instruction::AnimateNoncreatureTargets(AnimationSpec {
-                    artifact: false,
                     creature_types: AnimationCreatureTypes::Additional(&["Mutant"]),
                     base: Some((0, 0)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::Permanent,
+                    ..AnimationSpec::PERMANENT
                 }),
             ],
         },
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 10,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: true,
-            sacrifice: true,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 15)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(generic(10)).with_self_sacrifice(),
+        &[Instruction::gain_life(15)],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,107 +1,39 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
-    triggers: &[],
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                generic: 1,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::GrantKeywords {
+        ActivatedAbility::battlefield(
+            ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green])),
+            one(TargetRule::CREATURE),
+            &[Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::DEATHTOUCH,
             }],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                generic: 0,
-                alternatives: &[ManaCost {
-                    colored: [1, 0, 0, 0, 0, 0],
-                    generic: 0,
-                }],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost {
+                alternatives: &[ManaCost::WHITE],
+                ..ActivationCost::mana(ManaCost::GREEN)
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::GrantKeywords {
+            one(TargetRule::CREATURE),
+            &[Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::VIGILANCE,
             }],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 2,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::GrantKeywords {
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::White])),
+            one(TargetRule::CREATURE),
+            &[Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::DOUBLE_STRIKE,
             }],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [2, 0, 0, 0, 1, 0],
-            generic: 0,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::White, ChoiceColor::White, ChoiceColor::Green],
+        )],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

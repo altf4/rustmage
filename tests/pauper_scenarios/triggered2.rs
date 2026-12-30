@@ -7,6 +7,26 @@ use rustmage_core::{cards::*, engine::*};
 const P: Player = Player::P0;
 const Q: Player = Player::P1;
 
+#[test]
+fn a_short_library_skips_optional_milling_but_not_mandatory_milling() {
+    for (name, left, after) in [
+        ("Daggerfang Duo", 1, 1),
+        ("Circle of the Land Druid", 3, 3),
+        ("Stitcher's Supplier", 2, 0),
+    ] {
+        let mut g = scenario(P);
+        while g.library_card_count(P) > left {
+            let id = *g.state.players[P.index()].library.last().unwrap();
+            g.move_object(id, Zone::Exile);
+        }
+        play(&mut g, name);
+        // No optional decision is legal when the whole amount is unavailable.
+        settle(&mut g);
+        assert_eq!(g.library_card_count(P), after, "{name}");
+        assert!(!g.state.players[P.index()].attempted_empty_draw);
+    }
+}
+
 // When a death trigger is under test, verify that entry didn't cause
 // the effect. Resolve the complete stack before moving the creature.
 pub(super) fn event(g: &mut Game, name: &str, death: bool) -> CardId {
@@ -79,6 +99,11 @@ fn graveyard_triggers_recover_exile_or_reorder_real_cards() {
         ("Cadaver Imp", "Bear Cub", false),
         ("Cartographer", "Island", false),
         ("Disciple of the Sun", "Phyrexian Arena", false),
+        (
+            "Disciple of the Sun",
+            "Invasion of Gobakhan // Lightshield Array",
+            false,
+        ),
         ("Disposal Mummy", "Shock", false),
         ("Dukhara Scavenger", "Bear Cub", false),
         ("Dutiful Attendant", "Bear Cub", true),

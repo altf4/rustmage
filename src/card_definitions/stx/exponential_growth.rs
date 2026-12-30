@@ -1,7 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
-        &[Instruction::DoubleTargetPowerTimes(AmountValue::ChosenX)],
+        one(TargetRule::CREATURE),
+        &[Instruction::DoublePower {
+            subject: Subject::Targets,
+            times: AmountValue::ChosenX,
+        }],
     ),
     extras: &CardExtras {
         x_symbols: 2,

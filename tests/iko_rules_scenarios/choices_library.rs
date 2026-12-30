@@ -9,9 +9,10 @@ const CAST_BATCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(3),
+                result: LibraryExile::Remember,
             },
             Instruction::GrantExiledCreatureCastWhileControlPlaneswalker("Liliana"),
         ],
@@ -68,13 +69,12 @@ fn permissions_are_exact_cast_only_and_check_the_current_provider() {
 const CREATURE: LibrarySelectionFilter = LibrarySelectionFilter::Kinds(1);
 const TRADE_UP: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(TargetZone::Battlefield, 1, 0)),
+        one(TargetRule::YOUR_CREATURE),
         &[
             Instruction::RememberCount(AmountValue::TargetPermanentManaValue(0)),
-            Instruction::Exile,
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::EXILE,
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: CREATURE,
                     optional: false,
@@ -83,7 +83,7 @@ const TRADE_UP: CardRules = CardRules {
                 },
                 look: LibraryLook::UntilMatchAboveManaValue {
                     filter: CREATURE,
-                    bound: AmountValue::RememberedCount,
+                    bound: AmountValue::MovedCount,
                 },
                 destination: LibraryPickDestination::Battlefield,
                 public: true,
@@ -136,15 +136,7 @@ const DEALERS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::PermanentsDealPowerDamageToPlayers {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::YOUR_CREATURE],
             players: PlayerSet::Opponent,
         }],
     ),
@@ -194,7 +186,7 @@ const EXILE_CHOICE: CardRules = CardRules {
                 filter: LibrarySelectionFilter::NonlandPermanent,
                 skip: 4,
             },
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::ReturnExiledResultToHands,
             Instruction::Skip(1),
             Instruction::PutRememberedExiledPermanentsOntoBattlefield,

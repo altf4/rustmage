@@ -1,20 +1,14 @@
 //! Live subtype ward grants and historical excess-damage qualification.
 
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
 use rustmage_core::{cards::*, engine::*};
 
 const DRAGON: Card = Card::from_catalogue_id(5293);
-const WARD_TWO: &[Instruction] = &[Instruction::CounterUnlessPay {
-    cost: ManaCost {
-        colored: [0; 6],
-        generic: 2,
-    },
-    subject: CounterSubject::Related,
-    exile: false,
-    unpaid_skip: 0,
-}];
+const WARD_TWO: &[Instruction] = &[Instruction::counter_unless_pay::<2>(
+    CounterSubject::Related,
+)];
 const WARD_DRAGON_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 2,
     first_layer: AbilityLayer::Ability,
@@ -45,18 +39,10 @@ const OBSERVER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::OpponentPermanentDealtExcessDamageThisTurn,
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::YOUR_END_STEP,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: DRAGON,
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(DRAGON, 1)],
         },
     ],
     ..CardRules::EMPTY
@@ -66,15 +52,9 @@ const PRINTED_WARD: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Ward,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CounterUnlessPay {
-            cost: ManaCost {
-                colored: [0; 6],
-                generic: 1,
-            },
-            subject: CounterSubject::Related,
-            exile: false,
-            unpaid_skip: 0,
-        }],
+        program: &[Instruction::counter_unless_pay::<1>(
+            CounterSubject::Related,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -330,7 +310,7 @@ const PAINFUL_MANA: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::AddMana(ManaProduction::Fixed(RED_MANA)),
-            Instruction::DamagePlayers(PlayerSet::Controller, 3),
+            Instruction::damage_players(PlayerSet::Controller, 3),
         ],
         sorcery: false,
         once_per_turn: false,
@@ -339,27 +319,13 @@ const PAINFUL_MANA: CardRules = CardRules {
 };
 const REDIRECT: ReplacementSpec = ReplacementSpec::RedirectControllerDamageToEnchantedCreature;
 const REDIRECTING_AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REDIRECT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

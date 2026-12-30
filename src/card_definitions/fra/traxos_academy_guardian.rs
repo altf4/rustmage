@@ -5,50 +5,16 @@ const REDUCTION: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Fixed(2),
     turn: CostTurn::Any,
-    guard: StepGuard::Expression {
-        value: StatValue::NoncreatureSpellsCastThisTurn,
-        minimum: Some(1),
-        maximum: None,
-    },
+    guard: StepGuard::at_least(StatValue::NoncreatureSpellsCastThisTurn, 1),
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 5),
     keywords: KEYWORDS,
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLYING)],
-        },
-        StaticAbilityGroup {
-            line: 2,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                Keywords::VIGILANCE,
-            )],
-        },
-    ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
-            relation: CastRelation::You,
-            filter: CastFilter::Noncreature,
-            ordinal: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 1,
-            toughness: 1,
-        }],
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        ..CardExtras::EMPTY
-    },
+    triggers: &[TriggeredAbility::PROWESS],
     ..CardRules::EMPTY
 };

@@ -1,46 +1,26 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Noncreature,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5342),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    other: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: Some("Spirit"),
-                },
-            }),
+        &[Instruction::create_tokens(Card::from_catalogue_id(5342), 1)],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
+                subtype: Some("Spirit"),
+                ..SacrificeFilter::ANY
+            })),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::Fixed([
-            0, 0, 0, 1, 0, 0,
-        ]))],
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::AddMana(ManaProduction::colored(
+            ChoiceColor::Red,
+            1,
+        ))],
+    )],
     ..CardRules::EMPTY
 };

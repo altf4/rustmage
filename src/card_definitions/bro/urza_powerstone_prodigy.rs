@@ -1,37 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     keywords: Keywords::VIGILANCE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::DiscardedKindsOneOrMore {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OncePerTurn(&TriggerCondition::DiscardedKindsOneOrMore {
             relation: CastRelation::You,
-            kinds: 16,
+            kinds: ARTIFACT_KIND,
         }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(6972),
-            amount: 1,
-            tapped: true,
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::Discard(PlayerSet::Controller, 1),
-        ],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        sorcery: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::create_tapped_tokens(Card(6972), 1)],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(generic(1)),
+        &[Instruction::draw(1), Instruction::discard(1)],
+    )],
     ..CardRules::EMPTY
 };

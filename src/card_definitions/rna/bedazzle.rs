@@ -3,20 +3,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::Filtered {
-                base: &object(2),
+                base: &TargetRule::LAND,
                 predicate: &TargetPredicate::Nonbasic,
             }),
             TargetSpec::one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: true,
-                },
-                object(PLANESWALKER_KIND as u8),
+                TargetRule::OPPONENT,
+                TargetRule::PLANESWALKER,
             ])),
         ]),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(1),
-            Instruction::Damage(2),
+            Instruction::damage(2),
         ],
     ),
     extras: &CardExtras {

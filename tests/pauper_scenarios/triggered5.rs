@@ -529,7 +529,14 @@ fn returning_a_permanent_is_a_choice_at_resolution() {
         }
         pass_pair(&mut g);
         if name == "Aviary Mechanic" {
-            act(&mut g, Action::ChooseOptional { accept: true });
+            let mut declined = g.clone();
+            act(&mut declined, Action::ChooseOptional { accept: false });
+            resolve(&mut declined);
+            assert!(declined.on_battlefield(friend));
+            assert!(declined.on_battlefield(land));
+            assert!(g.legal_actions().contains(&Action::ChooseEffectObject {
+                object: g.object_ref(land),
+            }));
         }
         let object = g.object_ref(foe);
         reject(&mut g, Action::ChooseEffectObject { object });

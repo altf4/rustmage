@@ -1,20 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
-            TargetSpec {
-                rule: TargetRule::Grouped {
-                    base: &TargetRule::Creature,
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
+            TargetSpec::exactly(
+                2,
+                TargetRule::Grouped {
+                    base: &TargetRule::CREATURE,
                     constraint: TargetGroupConstraint::OtherThanGroup(0),
                 },
-                min: 2,
-                max: 2,
-            },
+            ),
         ]),
-        &[Instruction::CreaturePowerDamageBatch {
-            source: 0,
-            recipients: CreaturePowerDamageRecipients::TargetGroup(1),
-        }],
+        &[Instruction::power_damage(&[0], 1)],
     ),
     ..CardRules::EMPTY
 };

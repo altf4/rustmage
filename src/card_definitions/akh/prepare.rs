@@ -1,14 +1,10 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Untap,
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            },
+            Instruction::Untap(Subject::Targets),
+            Instruction::grow(Subject::Targets, 2, 2),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::LIFELINK,

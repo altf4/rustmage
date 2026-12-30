@@ -2,32 +2,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::REACH,
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Graveyard,
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 64,
-                exclude: 0,
+        guard: ActivationGuard::at_least(
+            StatValue::Count(CountFilter {
                 subtype: Some("Vivien"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(PLANESWALKER_KIND)
             }),
-            minimum: 1,
-        },
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
+            1,
+        ),
+        origin: ActivationOrigin::Graveyard,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Green])),
+            &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
+        )
     }],
     ..CardRules::EMPTY
 };

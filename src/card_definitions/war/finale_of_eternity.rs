@@ -1,16 +1,15 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::ToughnessAtMostX {
-                base: &TargetRule::Creature,
+        TargetPlan::up_to(
+            3,
+            TargetRule::ToughnessAtMostX {
+                base: &TargetRule::CREATURE,
                 x: None,
             },
-            min: 0,
-            max: 3,
-        }),
+        ),
         &[
-            Instruction::DestroyAllTargets,
+            Instruction::DESTROY,
             Instruction::IfAmountAtLeast {
                 value: AmountValue::ChosenX,
                 minimum: 10,

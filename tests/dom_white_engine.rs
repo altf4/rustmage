@@ -153,10 +153,6 @@ fn legendary_mana_samples_colored_creatures_and_planeswalkers_and_can_yield_zero
 const SHIELD_PREVENTION: ReplacementSpec = ReplacementSpec::PreventDamageToEquippedCreature(2);
 const EQUIPPED_DAMAGE_PREVENTION: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        replacement_effects: &[SHIELD_PREVENTION],
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
@@ -437,7 +433,7 @@ const CAPPED_PREVENTION: CardRules = CardRules {
                 group: 0,
                 amount: 3,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
     ),
     ..CardRules::EMPTY
@@ -446,7 +442,7 @@ const REPEATED_DAMAGE: CardRules = CardRules {
     effect: Effect::Creature(3, 6),
     activated: &[ActivatedAbility {
         targets: ANY_TARGET,
-        program: &[Instruction::Damage(2)],
+        program: &[Instruction::damage(2)],
         cost: ActivationCost::ZERO,
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
@@ -718,11 +714,7 @@ fn opponent_chooses_between_two_public_cards_and_the_other_gets_a_silver_counter
 const EQUIPPED_COPY: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateNonlegendaryEquippedCopyWithKeywords(
             Keywords::HASTE,

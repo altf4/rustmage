@@ -6,30 +6,28 @@ const GUARDS: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Threshold {
-                    value: StepValue::ControlledCreaturesWithToughnessGreaterThanPower,
+            condition: TriggerCondition::InterveningIf {
+                guard: StepGuard::Expression {
+                    value: StatValue::ControlledCreaturesWithToughnessGreaterThanPower,
                     minimum: Some(3),
                     maximum: None,
                 },
+                event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+            program: &[Instruction::gain_life(4)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Threshold {
-                    value: StepValue::CardsDiscardedThisTurn,
+            condition: TriggerCondition::InterveningIf {
+                guard: StepGuard::Expression {
+                    value: StatValue::CardsDiscardedThisTurn,
                     minimum: Some(1),
                     maximum: None,
                 },
+                event: &TriggerCondition::YOUR_END_STEP,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
     ],
     activated: &[ActivatedAbility {
@@ -38,21 +36,12 @@ const GUARDS: CardRules = CardRules {
             mana_component: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    other: true,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    subtype: None,
-                    keywords: Keywords::NONE,
-                    artifact_enchantment_or_token: false,
-                },
+                filter: SacrificeFilter::OTHER_CREATURE,
             }),
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLifeScaled(
+        program: &[Instruction::LoseLife(
             PlayerSet::Opponent,
             AmountValue::SacrificedToughness,
         )],

@@ -17,17 +17,8 @@ const AID: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::RememberAnyPermanents,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    artifact_enchantment_or_token: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    subtype: None,
-                },
-                amount: 1,
+                filter: SacrificeFilter::CREATURE,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::PreventCombatDamageFromRememberedPermanents,
@@ -146,9 +137,7 @@ const MASTER_OF_METAL: CardRules = CardRules {
             loyalty: Some(-8),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[Instruction::GainControlOfTargetPlayersPermanents { kinds: 1 | 16 }],
         sorcery: true,
         cycling: false,
@@ -249,21 +238,8 @@ const BANDAR: CardRules = CardRules {
         ..CardRules::EMPTY.enters
     },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: -1,
-            other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        condition: TriggerCondition::YOUR_UPKEEP,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OTHER_CREATURE)),
         program: &[Instruction::ChooseAmountToMoveCountersFromSource(
             CounterKind::PlusOne,
         )],
@@ -394,26 +370,13 @@ fn upkeep_counter_transfer_chooses_a_bounded_live_amount_and_preserves_exact_obj
 }
 
 const TOUCH: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 16,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+        16,
+        TargetRelation::Any,
+    )))),
     aura: Some(AuraSpec {
         kinds: 16,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
+        relation: CastRelation::Any,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 1,
@@ -432,8 +395,7 @@ const TOUCH: CardRules = CardRules {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             kinds: 16,
             subject: DepartureSubject::AttachedToSource,
-            destinations: &[Zone::Graveyard],
-            ..DepartureRule::ANY
+            ..DepartureRule::DIES
         }),
         targets: TargetPlan::NONE,
         program: &[Instruction::ReturnEventCardToHand],

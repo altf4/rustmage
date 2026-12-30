@@ -2,7 +2,7 @@
 use crate::support::*;
 
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const GROUPS: &[StaticAbilityGroup] = &[
@@ -22,10 +22,6 @@ const GROUPS: &[StaticAbilityGroup] = &[
 const PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

@@ -1,15 +1,12 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: object(16),
-            min: 0,
-            max: usize::MAX,
-        }),
+        TargetPlan::up_to(usize::MAX, TargetRule::ARTIFACT),
         &[
             Instruction::TargetsExactlyX,
-            Instruction::Destroy,
-            Instruction::CreateTokensScaled {
+            Instruction::DESTROY,
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card::from_catalogue_id(17718),
                 amount: AmountValue::ChosenX,
                 tapped: false,

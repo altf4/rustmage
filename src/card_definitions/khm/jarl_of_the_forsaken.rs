@@ -4,25 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 65,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::opposing_permanent(CREATURE_KIND | PLANESWALKER_KIND),
             predicate: &TargetPredicate::Damaged,
         }),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     extras: &CardExtras {
-        foretell_cost: Some(ManaCost {
-            generic: 1,
-            colored: [0, 0, 1, 0, 0, 0],
-        }),
+        foretell_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::Black])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -79,9 +79,15 @@ fn cartouche_offers_the_fight_only_if_the_exact_enchanted_creature_can_fight() {
 const FLYING_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageCreaturesWithKeyword {
-            keyword: Keywords::FLYING,
-            amount: AmountValue::Fixed(1),
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::CREATURES,
+            predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(1),
+                players: GroupDamagePlayers::None,
+                target_amount: 0,
+                exile_if_dies: None,
+            },
         }],
     ),
     ..CardRules::EMPTY
@@ -89,17 +95,15 @@ const FLYING_DAMAGE: CardRules = CardRules {
 const GROUND_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageBattlefieldScaled {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::FLYING,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            amount: AmountValue::Fixed(1),
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::CREATURES_WITHOUT_FLYING,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(1),
+                players: GroupDamagePlayers::None,
+                target_amount: 0,
+                exile_if_dies: None,
+            },
         }],
     ),
     ..CardRules::EMPTY
@@ -168,13 +172,13 @@ const DEFERMENT: CardRules = CardRules {
     keywords: Keywords::FLASH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[
             Instruction::IfLiveTarget {
                 predicate: LiveTargetPredicate::AttackedOrBlockedThisTurn,
                 skip: 2,
             },
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::BlinkUntilEndStep { under_owner: true },
         ],
     }],

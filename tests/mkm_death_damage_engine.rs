@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const CLUE: Card = Card::from_catalogue_id(5296);
@@ -16,18 +16,15 @@ const GRAVEYARD_SPELL_DAMAGE: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
-                    mana: ManaCost {
-                        colored: RED,
-                        generic: 0,
-                    },
-                    ..ResolutionCost::FREE
-                }],
-                skip: 3,
-            },
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
+                    colored: RED,
+                    generic: 0,
+                })],
+                3,
+            ),
             Instruction::CaptureEntryResult,
-            Instruction::ReturnSourceToBattlefield { tapped: false },
+            Instruction::ReturnSource(ReturnSpec::OWNER),
             Instruction::GrantEntryResultKeywords {
                 keywords: Keywords::HASTE,
                 permanent: false,
@@ -39,16 +36,22 @@ const GRAVEYARD_SPELL_DAMAGE: CardRules = CardRules {
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamagePlayersAndTheirCreatures {
-            players: PlayerSet::Each,
-            amount: AmountValue::Fixed(2),
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::CREATURES,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(2),
+                players: GroupDamagePlayers::BeforePermanents(PlayerSet::Each),
+                target_amount: 0,
+                exile_if_dies: None,
+            },
         }],
     ),
     ..CardRules::EMPTY
 };
 const FORK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -62,11 +65,7 @@ const DAMAGE_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDamagedAtLeast(3),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: CLUE,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(CLUE, 1)],
     }],
     ..CardRules::EMPTY
 };
@@ -89,11 +88,10 @@ const WITHER_OBSERVER: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
-            kinds: 1,
-            other: false,
-            keywords: Keywords::WITHER,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter::YOURS,
+            Keywords::WITHER,
+        ))],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CreatureDiesWithMaximumToughness {
@@ -101,7 +99,7 @@ const WITHER_OBSERVER: CardRules = CardRules {
             maximum: 0,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -114,30 +112,24 @@ const ZERO_POWER: CardRules = CardRules {
 const DEATH_OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDiesWithCounter {
-            relation: CastRelation::You,
-            kind: CounterKind::Impostor,
-        },
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            counters: DepartureCounters::Kind(CounterKind::Impostor),
+            ..DepartureRule::YOUR_CREATURE_DIES
+        }),
         targets: TargetPlan::Single(TargetSpec {
             rule: TargetRule::OtherThanEventObject {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::in_your_graveyard(1),
                 excluded: None,
             },
             min: 0,
             max: 1,
         }),
         program: &[
-            Instruction::ExileEventGraveyardCard,
-            Instruction::ReturnToBattlefield,
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Event,
+                result: ArrivalExile::Only,
+            },
+            Instruction::return_targets(ReturnSpec::OWNER),
         ],
     }],
     ..CardRules::EMPTY
@@ -251,19 +243,16 @@ fn opposing_damage_triggers_per_dealer_and_recipient_with_frozen_payment_actor()
             condition: TriggerCondition::OpposingSourceDamagesYouOrControlledPermanent,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayPayCostsFor {
-                    players: PlayerSet::EventPlayer,
-                    costs: &[ResolutionCost {
-                        mana: ManaCost {
-                            colored: [0; 6],
-                            generic: 1,
-                        },
-                        ..ResolutionCost::FREE
-                    }],
+                Instruction::MayPayCosts {
+                    payer: PlayerSet::EventPlayer,
+                    costs: &[ResolutionCost::mana(ManaCost {
+                        colored: [0; 6],
+                        generic: 1,
+                    })],
                     skip: 1,
                 },
                 Instruction::Skip(1),
-                Instruction::LoseLife(PlayerSet::EventPlayer, 1),
+                Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(1)),
             ],
         }],
         ..CardRules::EMPTY
@@ -795,10 +784,6 @@ const INCREASE: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DAMAGE_INCREASE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DAMAGE_INCREASE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -811,10 +796,6 @@ fn mom_damage_replacement_checks_the_dealer_and_recipient() {
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, DAMAGE_MULTIPLIER)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[DAMAGE_MULTIPLIER],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[
@@ -890,10 +871,7 @@ fn mom_damage_replacement_checks_the_dealer_and_recipient() {
 fn mom_creature_or_battle_spell_can_be_countered() {
     const COUNTER: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::SpellKinds {
-                kinds: 1 | BATTLE_KIND,
-                excluded: 0,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::spell(1 | BATTLE_KIND))),
             &[Instruction::Counter],
         ),
         ..CardRules::EMPTY
@@ -924,9 +902,7 @@ fn mom_creature_or_battle_spell_can_be_countered() {
 
 #[test]
 fn mom_damage_from_two_groups_to_one_recipient_is_one_event() {
-    const TARGET: TargetSpec = TargetSpec::one(TargetRule::Player {
-        opponent_only: true,
-    });
+    const TARGET: TargetSpec = TargetSpec::one(TargetRule::OPPONENT);
     const DAMAGE: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Groups(&[TARGET, TARGET]),
@@ -1116,19 +1092,12 @@ const OBLITERATOR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDamagedBySourceTrackController,
         targets: TargetPlan::NONE,
-        program: &[Instruction::SacrificeScaled {
+        program: &[Instruction::ChooseObjects {
+            kind: EffectChoiceKind::Sacrifice,
             players: PlayerSet::EventObjectController,
-            filter: SacrificeFilter {
-                kinds: 0,
-                nonland: false,
-                other: false,
-                keywords: Keywords::NONE,
-                source_only: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::ANY,
             amount: AmountValue::DamageReceivedAmount,
+            optional_skip: None,
         }],
     }],
     ..CardRules::EMPTY
@@ -1308,11 +1277,7 @@ fn self_target_acquisition_binds_the_controlled_creature_of_the_required_subtype
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::ControlledCreatureSubtypeTargeted("Bear"),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Entering,
-                power: 0,
-                toughness: 2,
-            }],
+            program: &[Instruction::grow(Subject::Entering, 0, 2)],
         }],
         ..CardRules::EMPTY
     };
@@ -1334,16 +1299,10 @@ fn self_target_acquisition_binds_the_controlled_creature_of_the_required_subtype
 fn a_permanent_land_type_replacement_survives_cleanup_but_not_blink() {
     const SPELL: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 2,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+                2,
+                TargetRelation::Any,
+            ))),
             &[Instruction::SetFixedBasicLandType(BasicLandType::Swamp)],
         ),
         ..CardRules::EMPTY
@@ -1381,7 +1340,7 @@ fn madness_payment_receipt_triggers_on_entry_only_for_the_alternate_cast() {
             TriggeredAbility {
                 condition: TriggerCondition::SelfEntersMadnessPaid,
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                program: &[Instruction::gain_life(1)],
             },
         ],
         ..CardRules::EMPTY

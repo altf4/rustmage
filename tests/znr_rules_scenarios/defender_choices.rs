@@ -73,29 +73,19 @@ const CLERIC_DEPARTURES: CardRules = CardRules {
     static_groups: CLERIC_TYPE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subtypes: &["Cleric"],
             relation: CastRelation::You,
-            subtype: Some("Cleric"),
             subject: DepartureSubject::SelfOrOtherMatching,
-            destinations: &[Zone::Graveyard],
-            ..DepartureRule::ANY
+            ..DepartureRule::DIES
         }),
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
             base: &TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::in_your_graveyard(0),
                 predicate: &TargetPredicate::Subtype("Cleric"),
             },
             predicate: &TargetPredicate::ManaValueLessThanEvent { other: false },
         })),
-        program: &[Instruction::ReturnToBattlefield],
+        program: &[Instruction::return_targets(ReturnSpec::OWNER)],
     }],
     ..CardRules::EMPTY
 };

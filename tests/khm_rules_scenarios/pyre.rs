@@ -12,16 +12,7 @@ const SACRIFICE_SEARCH: CardRules = CardRules {
             mana_component: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    keywords: Keywords::NONE,
-                    other: false,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
             }),
             ..ActivationCost::ZERO
         },

@@ -3,40 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::DistinctControlledCreaturePowers,
-                    minimum: Some(3),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::DistinctControlledCreaturePowers, 3),
                 skip: 2,
             },
-            Instruction::GrowCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                power: 2,
-                toughness: 1,
-            },
+            Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 2, 1),
             Instruction::Skip(1),
-            Instruction::GrowCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 1, 1),
         ],
     ),
     ..CardRules::EMPTY

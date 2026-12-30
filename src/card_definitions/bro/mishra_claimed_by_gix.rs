@@ -6,24 +6,19 @@ const PAIR: MeldPair = MeldPair {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttackDeclared {
-            minimum: 1,
-            power_min: None,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::LoseLifeScaled(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YouAttack,
+        &[
+            Instruction::LoseLife(
                 PlayerSet::Opponent,
                 AmountValue::Stat(StatValue::AllAttackingCreatures),
             ),
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::AllAttackingCreatures),
             ),
             Instruction::MeldIfOwned(PAIR, MeldCondition::AttackingPair),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

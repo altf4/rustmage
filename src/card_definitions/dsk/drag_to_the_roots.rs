@@ -4,35 +4,15 @@ const REDUCTION: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Fixed(2),
     turn: CostTurn::Any,
-    guard: StepGuard::Expression {
-        value: StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES,
-        minimum: Some(4),
-        maximum: None,
-    },
+    guard: StepGuard::at_least(StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES, 4),
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: true,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        &[Instruction::Destroy],
-    ),
+    effect: Effect::Spell(one(TargetRule::NONLAND_PERMANENT), &[Instruction::DESTROY]),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

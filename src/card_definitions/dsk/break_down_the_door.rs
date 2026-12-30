@@ -3,19 +3,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Exile target artifact.",
-            targets: one(object(16)),
-            program: &[Instruction::Exile],
+            targets: one(TargetRule::ARTIFACT),
+            program: &[Instruction::EXILE],
         },
         SpellMode {
             text: "Exile target enchantment.",
-            targets: one(object(32)),
-            program: &[Instruction::Exile],
+            targets: one(TargetRule::ENCHANTMENT),
+            program: &[Instruction::EXILE],
         },
-        SpellMode {
-            text: "Manifest dread.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ManifestDread],
-        },
+        SpellMode::untargeted("Manifest dread.", &[Instruction::ManifestDread]),
     ]),
     ..CardRules::EMPTY
 };

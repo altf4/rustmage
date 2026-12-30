@@ -13,12 +13,16 @@ fn pass_pair(game: &mut Game) {
 const OTHER_ENTRANT_CONTROLLER_DAMAGE: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEnters {
+        condition: TriggerCondition::Enters {
             relation: CastRelation::Any,
             other: true,
+            predicate: EntryPredicate::kinds(1),
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamageEventObjectController(1)],
+        program: &[Instruction::damage_players(
+            PlayerSet::EventObjectController,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -64,7 +68,10 @@ const ROUNDED_THIRD_LIFE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseThirdLifeRoundedUp(PlayerSet::Each)],
+        program: &[Instruction::LoseLifeFraction {
+            players: PlayerSet::Each,
+            fraction: LifeFraction::ThirdRoundedUp,
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -105,17 +112,13 @@ const RANDOM_SHARED_DISCARD: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::draw(3),
             Instruction::DiscardRandomRememberSharedKinds(PlayerSet::Controller, 2),
             Instruction::IfDiscardedKinds {
                 kinds: u16::MAX,
                 skip: 1,
             },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
         ],
     }],
     ..CardRules::EMPTY

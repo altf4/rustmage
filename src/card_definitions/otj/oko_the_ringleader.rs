@@ -1,10 +1,5 @@
 // Complete Oracle and pinned XMage behavior; admission awaits gameplay validation.
-const fn loyalty(amount: i32) -> ActivationCost {
-    ActivationCost {
-        loyalty: Some(amount),
-        ..ActivationCost::ZERO
-    }
-}
+
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -12,16 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::creature_you_control(),
-            min: 0,
-            max: 1,
-        }),
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        targets: TargetPlan::up_to(1, TargetRule::YOUR_CREATURE),
         program: &[Instruction::BecomeCopy(InPlaceCopySpec {
             recipient_group: None,
             blueprint_group: 0,
@@ -38,52 +25,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })],
     }],
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(1),
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[
+                Instruction::draw(2),
                 Instruction::If {
                     guard: StepGuard::CommittedCrimeThisTurn,
                     skip: 2,
                 },
-                Instruction::Discard(PlayerSet::Controller, 1),
+                Instruction::discard(1),
                 Instruction::Skip(1),
-                Instruction::Discard(PlayerSet::Controller, 2),
+                Instruction::discard(2),
             ],
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-1),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5474),
-                amount: 1,
-                tapped: false,
-            }],
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-5),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CopyOtherControlledNonlands],
-            sorcery: true,
-            once_per_turn: false,
-        },
+        ),
+        ActivatedAbility::loyalty(
+            -1,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card(5474), 1)],
+        ),
+        ActivatedAbility::loyalty(
+            -5,
+            TargetPlan::NONE,
+            &[Instruction::CopyOtherControlledNonlands],
+        ),
     ],
     ..CardRules::EMPTY
 };

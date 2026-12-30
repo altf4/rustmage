@@ -1,19 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(1 | 16 | 32)), &[Instruction::Exile]),
+    effect: Effect::Spell(
+        one(object(CREATURE_KIND | ARTIFACT_KIND | ENCHANTMENT_KIND)),
+        &[Instruction::EXILE],
+    ),
     extras: &CardExtras {
-        additional_cost: Some(AdditionalCost {
-            kind: EffectChoiceKind::Sacrifice,
-            filter: SacrificeFilter {
-                kinds: 0,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-        }),
+        additional_cost: Some(AdditionalCost::sacrifice(SacrificeFilter::ANY)),
 
         ..CardExtras::EMPTY
     },

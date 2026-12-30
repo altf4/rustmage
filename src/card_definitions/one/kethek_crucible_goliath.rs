@@ -1,34 +1,20 @@
 const LOWER_CREATURE: LibrarySelectionFilter = LibrarySelectionFilter::AllOf(&[
-    LibrarySelectionFilter::Kinds(1),
+    LibrarySelectionFilter::Kinds(CREATURE_KIND),
     LibrarySelectionFilter::Nonlegendary,
 ]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MaySacrificeForManaValue {
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                skip: 1,
-            },
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[
+            Instruction::may_sacrifice_remembering(
+                SacrificeFilter::OTHER_CREATURE,
+                SacrificeValue::ManaValue,
+                1,
+            ),
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LOWER_CREATURE,
                     optional: false,
@@ -44,6 +30,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum_mana_value: None,
             }),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

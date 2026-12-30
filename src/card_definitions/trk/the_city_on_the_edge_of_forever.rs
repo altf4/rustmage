@@ -2,49 +2,33 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[
                 Instruction::PhaseOutAll(1 | 16),
-                Instruction::CreateTokens {
-                    token: Card(6017),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card(6017), 1),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
-                Instruction::LoseLife(PlayerSet::Each, 2),
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[
+                Instruction::draw(2),
+                Instruction::LoseLife(PlayerSet::Each, AmountValue::Fixed(2)),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: false,
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
+                Instruction::may_sacrifice(
+                    SacrificeFilter {
                         tokens: Some(true),
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
+                        ..SacrificeFilter::CREATURE
                     },
-                    amount: 1,
-                    optional_skip: Some(1),
-                },
-                Instruction::GainLife(PlayerSet::Controller, 5),
+                    1,
+                ),
+                Instruction::gain_life(5),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

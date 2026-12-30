@@ -4,31 +4,20 @@ const REDUCTION: SpellReduction = SpellReduction {
     turn: CostTurn::Any,
     guard: StepGuard::Always,
     amount: SpellReductionAmount::CreaturePower {
-        filter: CreatureFilter {
-            relation: 0,
-            other: false,
-            subtype: None,
-            keyword: Keywords::NONE,
-            attacking: false,
-            tokens: None,
-            artifact: false,
-        },
+        filter: CreatureFilter::YOURS,
         greatest: false,
     },
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: object(1 | 64),
-            min: 0,
-            max: 2,
-        }),
+        TargetPlan::up_to(2, TargetRule::CREATURE_OR_PLANESWALKER),
         &[Instruction::DamageAllTargetsScaled(AmountValue::Fixed(6))],
     ),
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
+    }],
     ..CardRules::EMPTY
 };

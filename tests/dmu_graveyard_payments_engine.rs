@@ -6,16 +6,7 @@ use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 use std::num::NonZeroU16;
 
-const ANY: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANY: SacrificeFilter = SacrificeFilter::ANY;
 
 const EXILE_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
@@ -34,7 +25,6 @@ const EXILE_RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: EXILE_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: EXILE_GROUPS,
         self_graveyard_alternative_mana: Some(ManaCost {
             colored: [0, 0, 0, 1, 0, 0],
             generic: 3,
@@ -59,10 +49,6 @@ const DISCARD_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const DISCARD_RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: DISCARD_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: DISCARD_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

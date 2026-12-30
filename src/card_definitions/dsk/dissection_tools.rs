@@ -1,57 +1,29 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-    keywords: Keywords::DEATHTOUCH.union(Keywords::LIFELINK),
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ManifestDread,
-            Instruction::AttachSourceToLastManifested,
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::ManifestDread,
+        Instruction::AttachSourceTo(AttachmentRecipient::LastManifested),
+    ])],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(BONUS.stats),
-            StaticAbilityFragment::AttachmentKeywords(BONUS.keywords),
+            StaticAbilityFragment::attachment_stats(2, 2),
+            StaticAbilityFragment::AttachmentKeywords(
+                Keywords::DEATHTOUCH.union(Keywords::LIFELINK),
+            ),
         ],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::AttachSource],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
+                ..ActivationCost::ZERO
+            },
+            one(TargetRule::YOUR_CREATURE),
+            &[Instruction::Equip(EquipMode::Standard)],
+        )
     }],
-    extras: &CardExtras {
-        equipment: Some(BONUS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

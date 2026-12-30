@@ -3,15 +3,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy a Vampire",
             targets: one(TargetRule::Filtered {
-                base: &object(0),
+                base: &TargetRule::PERMANENT,
                 predicate: &TargetPredicate::Subtype("Vampire"),
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Destroy an enchantment",
-            targets: one(object(32)),
-            program: &[Instruction::Destroy],
+            targets: one(TargetRule::ENCHANTMENT),
+            program: &[Instruction::DESTROY],
         },
     ]),
     ..CardRules::EMPTY

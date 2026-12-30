@@ -9,41 +9,18 @@ const REDUCTION: SpellReduction = SpellReduction {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+    fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
 }];
-
-const fn loyalty(
-    delta: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(delta),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        sorcery: true,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }
-}
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
         starting_loyalty: 2,
-        static_ability_groups: GROUPS,
-        cost_reductions: &[REDUCTION],
         ..CardExtras::EMPTY
     },
     static_groups: GROUPS,
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::NONE,
             &[
@@ -52,12 +29,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 3,
                     skip: 2,
                 },
-                Instruction::DamagePlayers(PlayerSet::Opponent, 3),
+                Instruction::damage_players(PlayerSet::Opponent, 3),
                 Instruction::Skip(1),
-                Instruction::DamagePlayers(PlayerSet::Opponent, 1),
+                Instruction::damage_players(PlayerSet::Opponent, 1),
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -4,
             TargetPlan::NONE,
             &[Instruction::CreateEmblem(Card::from_catalogue_id(8987))],

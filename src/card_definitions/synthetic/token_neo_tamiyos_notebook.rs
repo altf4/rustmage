@@ -9,28 +9,11 @@ const REDUCTION: SpellReduction = SpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     deck_limit: None,
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        exhaust: false,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    }],
+    activated: &[ActivatedAbility::tap(&[Instruction::draw(1)])],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

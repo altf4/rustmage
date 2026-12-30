@@ -8,16 +8,7 @@ use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::engine::*;
 
-const CONTROLLED_LANDS: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 2,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-};
+const CONTROLLED_LANDS: CountFilter = CountFilter::controlled(2);
 const GUARDED_ENTRY: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     extras: &CardExtras {
@@ -128,12 +119,10 @@ const DOUBLE_ONE_KIND: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ChangeControlledPermanentGroupCounters {
-            filters: &[ControlledPermanentFilter {
-                all_kinds: 1,
-                ..ControlledPermanentFilter::ANY
-            }],
-            effect: PermanentGroupCounters::DoubleKind(CounterKind::PlusOne),
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::DoubleCounters(CounterKind::PlusOne),
         }],
         sorcery: false,
         once_per_turn: false,
@@ -151,7 +140,7 @@ const OBSERVE_BATCH: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

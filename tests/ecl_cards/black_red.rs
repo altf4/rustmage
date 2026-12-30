@@ -291,44 +291,55 @@ fn targeted(g: &mut Game, id: CardId, mode: Option<u16>, targets: &[Target]) {
 }
 #[test]
 fn unbury_modes_restrict_owner_number_and_shared_type_including_changeling() {
-    for p in [Player::P0, Player::P1] {
-        let mut g = setup(p);
-        let elf = named(&mut g, p, "Llanowar Elves", Zone::Graveyard);
-        let bear = named(&mut g, p, "Grizzly Bears", Zone::Graveyard);
-        let changeling = named(&mut g, p, "Graveshifter", Zone::Graveyard);
-        let enemy = named(&mut g, p.other(), "Llanowar Elves", Zone::Graveyard);
-        let id = named(&mut g, p, "Unbury", Zone::Hand);
-        checked(&mut g, Action::AnnounceCast { card: id });
-        checked(&mut g, Action::ChooseMode { mode: 1 });
-        checked(
-            &mut g,
-            Action::ChooseTarget {
-                target: Target::Card(elf),
-            },
-        );
-        reject(&mut g, Action::FinishTargets);
-        for invalid in [bear, enemy] {
-            reject(
+    for name in ["Unbury", "Raise the Draugr", "Return from Extinction"] {
+        for p in [Player::P0, Player::P1] {
+            let mut g = setup(p);
+            let elf = named(&mut g, p, "Llanowar Elves", Zone::Graveyard);
+            let bear = named(&mut g, p, "Grizzly Bears", Zone::Graveyard);
+            let changeling = named(&mut g, p, "Graveshifter", Zone::Graveyard);
+            let enemy = named(&mut g, p.other(), "Llanowar Elves", Zone::Graveyard);
+            let id = named(&mut g, p, name, Zone::Hand);
+            let mut combat = g.clone();
+            combat.state.step = Step::BeginCombat;
+            assert_eq!(
+                combat
+                    .legal_actions()
+                    .contains(&Action::AnnounceCast { card: id }),
+                name != "Return from Extinction",
+                "{name}"
+            );
+            checked(&mut g, Action::AnnounceCast { card: id });
+            checked(&mut g, Action::ChooseMode { mode: 1 });
+            checked(
                 &mut g,
                 Action::ChooseTarget {
-                    target: Target::Card(invalid),
+                    target: Target::Card(elf),
                 },
             );
+            reject(&mut g, Action::FinishTargets);
+            for invalid in [bear, enemy] {
+                reject(
+                    &mut g,
+                    Action::ChooseTarget {
+                        target: Target::Card(invalid),
+                    },
+                );
+            }
+            checked(
+                &mut g,
+                Action::ChooseTarget {
+                    target: Target::Card(changeling),
+                },
+            );
+            settle(&mut g);
+            assert_eq!(g.state.objects[elf as usize].zone, Zone::Hand);
+            assert_eq!(g.state.objects[changeling as usize].zone, Zone::Hand);
+            assert_eq!(g.state.objects[bear as usize].zone, Zone::Graveyard);
+            g.state.players[p.index()].mana = [30; 6];
+            let id = named(&mut g, p, name, Zone::Hand);
+            targeted(&mut g, id, Some(0), &[Target::Card(bear)]);
+            assert_eq!(g.state.objects[bear as usize].zone, Zone::Hand);
         }
-        checked(
-            &mut g,
-            Action::ChooseTarget {
-                target: Target::Card(changeling),
-            },
-        );
-        settle(&mut g);
-        assert_eq!(g.state.objects[elf as usize].zone, Zone::Hand);
-        assert_eq!(g.state.objects[changeling as usize].zone, Zone::Hand);
-        assert_eq!(g.state.objects[bear as usize].zone, Zone::Graveyard);
-        g.state.players[p.index()].mana = [30; 6];
-        let id = named(&mut g, p, "Unbury", Zone::Hand);
-        targeted(&mut g, id, Some(0), &[Target::Card(bear)]);
-        assert_eq!(g.state.objects[bear as usize].zone, Zone::Hand);
     }
 }
 #[test]
@@ -2103,7 +2114,7 @@ fn simultaneous_hand_exile_preserves_apnap_choice_privacy_until_every_player_has
             &item,
             EffectChoiceKind::ExileFromHand,
             PlayerSet::Each,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             2,
             None,
         );

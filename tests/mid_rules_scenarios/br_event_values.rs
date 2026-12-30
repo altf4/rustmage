@@ -6,17 +6,16 @@ use rustmage_core::{cards::*, engine::*};
 const WATCH: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Threshold {
-                value: StepValue::ControlledCreaturesWithKeyword(Keywords::DECAYED),
+        condition: TriggerCondition::InterveningIf {
+            guard: StepGuard::Expression {
+                value: StatValue::ControlledCreatureKeywordCount(Keywords::DECAYED),
                 minimum: None,
                 maximum: Some(0),
             },
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -29,9 +28,12 @@ const BRANCH_ON_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         &[
-            Instruction::DamageRememberPlayers(2),
+            Instruction::Damage {
+                amount: AmountValue::Fixed(2),
+                mode: DamageMode::Record(DamageRecord::Players),
+            },
             Instruction::IfDealtDamageToPlayer { skip: 1 },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
     ),
     ..CardRules::EMPTY

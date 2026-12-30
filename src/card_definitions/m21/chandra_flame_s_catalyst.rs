@@ -1,15 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    cycling: false,
-    sorcery: true,
-    once_per_turn: false,
-    exhaust: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -17,50 +5,31 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 3)],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 4 | 8,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                predicate: &TargetPredicate::Colors(1 << 3),
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::damage_players(PlayerSet::Opponent, 3)],
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            one(TargetRule::Filtered {
+                base: &TargetRule::in_your_graveyard(INSTANT_OR_SORCERY),
+                predicate: &TargetPredicate::Colors(colors::RED),
             }),
-            program: &[Instruction::CastTargetedGraveyardPaid {
+            &[Instruction::CastTargetedGraveyardPaid {
                 spend_any_mana: false,
                 exile_on_graveyard: true,
             }],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-8),
-                ..ActivationCost::ZERO
-            },
-            program: &[
-                Instruction::DiscardHand(PlayerSet::Controller),
-                Instruction::Draw(PlayerSet::Controller, 7),
+        ),
+        ActivatedAbility::loyalty(
+            -8,
+            TargetPlan::NONE,
+            &[
+                Instruction::discard_hand(PlayerSet::Controller),
+                Instruction::draw(7),
                 Instruction::GrantFreeHandCastThisTurn,
             ],
-            ..LOYALTY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

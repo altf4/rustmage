@@ -8,33 +8,19 @@ const NO_BONUS: EquipmentSpec = EquipmentSpec {
 const LEGENDARY_ATTACHMENT: StatValue = StatValue::AttachedPermanentIsLegendary;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: NO_BONUS,
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::Ward),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterUnlessPay {
-                cost: generic(1),
-                subject: CounterSubject::Related,
-                exile: false,
-                unpaid_skip: 0,
-            }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
+            &[Instruction::draw(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::Ward),
+            &[Instruction::counter_unless_pay::<1>(
+                CounterSubject::Related,
+            )],
+        ),
     ],
     static_groups: &[
         StaticAbilityGroup {

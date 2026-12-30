@@ -4,9 +4,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const FRONT: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Player {
-        opponent_only: false,
-    })),
+    effect: Effect::Aura(one(TargetRule::PLAYER)),
     extras: &CardExtras {
         transforming_double_face: true,
         bound_face: Some(DayNight::Day),
@@ -17,14 +15,13 @@ const FRONT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
             guard: StepGuard::EnchantedPlayerTurn,
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::Any,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::EACH_UPKEEP,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::EventPlayer, 1)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::EventPlayer,
+            AmountValue::Fixed(1),
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -41,7 +38,7 @@ const DAY: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::BecomeDayNight(DayNight::Day),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
     ),
     ..CardRules::EMPTY
@@ -143,7 +140,7 @@ fn an_entry_choice_finishes_before_the_attaching_transform_and_following_instruc
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::ReturnGraveyardSourceTransformed,
-                Instruction::GainLife(PlayerSet::Controller, 4),
+                Instruction::gain_life(4),
             ],
         }],
         ..FRONT

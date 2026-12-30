@@ -5,15 +5,13 @@ use rustmage_core::{cards::*, engine::*};
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::CastNoncreatureSpellThisTurn,
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 5,
                 count: LibrarySelectionCount::DistinctNoncreatureSpellTypesThisTurn,
                 filter: LibrarySelectionFilter::Any,
                 optional: true,

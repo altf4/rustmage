@@ -1,24 +1,14 @@
-const OPPONENT: TargetPlan = one(TargetRule::Player {
-    opponent_only: true,
-});
+const OPPONENT: TargetPlan = one(TargetRule::OPPONENT);
 
-const fn sacrifice(kinds: u8) -> Instruction {
-    Instruction::ChooseObjects {
-        kind: EffectChoiceKind::Sacrifice,
-        players: PlayerSet::Targeted,
-        filter: SacrificeFilter {
+const fn sacrifice(kinds: u16) -> Instruction {
+    Instruction::sacrifice(
+        PlayerSet::Targeted,
+        SacrificeFilter {
             kinds,
-            keywords: Keywords::NONE,
-            source_only: false,
-            other: false,
-            nonland: false,
-            subtype: None,
-            tokens: None,
-            artifact_enchantment_or_token: false,
+            ..SacrificeFilter::ANY
         },
-        amount: 1,
-        optional_skip: None,
-    }
+        1,
+    )
 }
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -26,12 +16,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Target opponent sacrifices a creature of their choice.",
             targets: OPPONENT,
-            program: &[sacrifice(1)],
+            program: &[sacrifice(CREATURE_KIND)],
         },
         SpellMode {
             text: "Target opponent sacrifices an enchantment of their choice.",
             targets: OPPONENT,
-            program: &[sacrifice(32)],
+            program: &[sacrifice(ENCHANTMENT_KIND)],
         },
     ]),
     ..CardRules::EMPTY

@@ -1,12 +1,7 @@
 const OTHER_PIRATE: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Pirate"),
-    basic: false,
     other: true,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 });
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -19,28 +14,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: OTHER_PIRATE,
-                minimum: Some(1),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(OTHER_PIRATE, 1),
             event: &TriggerCondition::SelfEnters,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 0,
-            max: 2,
-        }),
-        program: &[Instruction::Tap],
+        targets: TargetPlan::up_to(2, TargetRule::NONLAND_PERMANENT),
+        program: &[Instruction::Tap(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };

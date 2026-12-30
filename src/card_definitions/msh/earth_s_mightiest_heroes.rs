@@ -4,11 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfTeamwork { skip: 2 },
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 8,
                     count: LibrarySelectionCount::Fixed(8),
-                    filter: LibrarySelectionFilter::Kinds(1),
+                    filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
                     optional: true,
                     reveal: true,
                     remainder: LibraryRemainder::Graveyard,
@@ -19,11 +18,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum_mana_value: None,
             }),
             Instruction::Skip(1),
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 8,
                     count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Kinds(1),
+                    filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
                     optional: true,
                     reveal: true,
                     remainder: LibraryRemainder::Graveyard,

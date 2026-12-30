@@ -8,19 +8,8 @@ use rustmage_core::{
     engine::*,
 };
 
-const CREATURE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    kinds: 1,
-    source_only: false,
-    other: false,
-    nonland: false,
-    tokens: None,
-    subtype: None,
-    artifact_enchantment_or_token: false,
-};
-const TARGET: TargetPlan = one(TargetRule::Player {
-    opponent_only: true,
-});
+const CREATURE: SacrificeFilter = SacrificeFilter::CREATURE;
+const TARGET: TargetPlan = one(TargetRule::OPPONENT);
 
 fn resolve(g: &mut Game) {
     act(g, Action::Pass);
@@ -53,7 +42,7 @@ fn costs_use_current_color_and_subtypes_at_announcement_and_payment() {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -61,9 +50,8 @@ fn costs_use_current_color_and_subtypes_at_announcement_and_payment() {
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::MayPayCostsFor {
-                    players: PlayerSet::Controller,
-                    costs: &[ResolutionCost {
+                Instruction::may_pay(
+                    &[ResolutionCost {
                         objects: Some(ResolutionObjectCost {
                             cost: AdditionalCost {
                                 kind: EffectChoiceKind::FilteredCost {
@@ -76,9 +64,9 @@ fn costs_use_current_color_and_subtypes_at_announcement_and_payment() {
                         }),
                         ..ResolutionCost::FREE
                     }],
-                    skip: 1,
-                },
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                    1,
+                ),
+                Instruction::gain_life(1),
             ],
         ),
         ..CardRules::EMPTY
@@ -150,10 +138,9 @@ fn private_followup_requires_an_actual_nonblack_exile() {
     let land = put(&mut g, P0, "Plains", Zone::Hand);
     cast(&mut g, source, Some(Target::Player(P0)));
     resolve(&mut g);
-    let [denied, free, taxed, payment] =
-        [land, black, target, spare].map(|id| Action::ChooseHandCard {
-            object: Some(g.object_ref(id)),
-        });
+    let [denied, free, taxed] = [land, black, target].map(|id| Action::ChooseHandCard {
+        object: Some(g.object_ref(id)),
+    });
     assert!(g.observe(P1).known_hand.contains(&g.object_ref(land)));
     reject(&mut g, denied);
     let mut declined = g.clone();
@@ -168,9 +155,10 @@ fn private_followup_requires_an_actual_nonblack_exile() {
     branch(&mut g, taxed);
     assert_eq!(g.object_view(target).zone, Zone::Exile);
     assert_eq!(g.actor(), Some(P1));
-    assert!(g.observe(P0).hand_choice.is_none());
-    reject(&mut g, Action::ChooseHandCard { object: None });
-    branch(&mut g, payment);
+    assert!(g.observe(P0).effect_choice.is_none());
+    reject(&mut g, Action::DeclineEffectPayment);
+    let object = g.object_ref(spare);
+    branch(&mut g, Action::SelectResolutionExile { object });
     settle(&mut g);
     assert_eq!(g.object_view(spare).zone, Zone::Exile);
     assert!(!g.observe(P0).known_hand.contains(&g.object_ref(other)));
@@ -225,10 +213,10 @@ fn choosing_an_ally_pays_the_damage_instruction_even_when_prevented() {
                         other: true,
                         ..CREATURE
                     },
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: Some(1),
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
         }],
         ..CardRules::EMPTY
@@ -263,22 +251,13 @@ fn private_order_uses_only_surviving_graveyard_targets() {
     const ORDER: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::in_your_graveyard(1),
                 min: 0,
                 max: usize::MAX,
             }),
             &[
                 Instruction::PutOwnGraveyardTargetsOnTop,
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
         ),
         ..CardRules::EMPTY

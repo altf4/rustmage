@@ -6,50 +6,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::SpendManaAsAnyColor],
     }],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 5,
-            ]))],
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 5,
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DrawScaled(
+        ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::colorless(5))]),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(generic(5)),
+            &[Instruction::Draw(
                 PlayerSet::Controller,
-                AmountValue::Stat(StatValue::Colors(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                })),
+                AmountValue::Stat(StatValue::Colors(CountFilter::controlled(0))),
             )],
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -78,6 +78,65 @@ pub struct EntryChoiceView {
     pub opponent_hand: Option<Vec<ObjectView>>,
     pub selected: Vec<(ObjectRef, EntryChoiceValue)>,
 }
+
+impl EntryChoiceView {
+    /// Offered creature types printed on the deciding player's main-deck cards
+    /// that match this source's mana restriction, in prompt order. Includes
+    /// modal spell faces and counts only printed types for changelings.
+    /// An empty result means no match or no such restriction. The full legal
+    /// menu remains available regardless of the supplied cards.
+    pub fn deck_mana_types(
+        &self,
+        main: impl IntoIterator<Item = Card>,
+    ) -> Vec<crate::cards::CreatureType> {
+        use crate::cards::{
+            CREATURE_KIND, CreatureType, Instruction, KINDRED_KIND, ManaRestriction,
+        };
+
+        let Some(names) = self.kind.creature_type_names() else {
+            return Vec::new();
+        };
+        let mut kinds = 0;
+        for instruction in self
+            .card
+            .activations()
+            .iter()
+            .flat_map(|ability| ability.program)
+        {
+            let Instruction::AddMana(production) = instruction else {
+                continue;
+            };
+            kinds |= match production.quality().restriction {
+                ManaRestriction::ChosenCreatureSpell
+                | ManaRestriction::ChosenCreatureSpellOrActivation
+                | ManaRestriction::ChosenTypeOrLegendaryCreatureSpell => CREATURE_KIND,
+                ManaRestriction::ChosenSubtypeSpellOrActivation => CREATURE_KIND | KINDRED_KIND,
+                _ => 0,
+            };
+        }
+        if kinds == 0 {
+            return Vec::new();
+        }
+
+        let mut types = subtypes::CreatureTypeSet::default();
+        for card in main {
+            let back = card
+                .back_face()
+                .filter(|_| !card.transforming_double_face());
+            for face in std::iter::once(card).chain(back) {
+                if face.kind_mask() & kinds != 0 {
+                    types.add_printed(face);
+                }
+            }
+        }
+        names
+            .iter()
+            .filter_map(|name| CreatureType::from_name(name))
+            .filter(|&typ| types.contains_type(typ))
+            .collect()
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn owned_bytes(rows: &Rows) -> usize {
     rows.as_ref().map_or(0, |r| {
@@ -629,31 +688,30 @@ impl<W: CharacteristicWorld + ?Sized> super::characteristic_query::Characteristi
             {
                 continue;
             }
-            for group in self.object(source).card.static_ability_groups() {
-                for fragment in group.fragments {
-                    use crate::cards::StaticAbilityFragment::{
-                        ChosenModifier, EntryChosenPermanentBonus,
-                    };
-                    match *fragment {
-                        ChosenModifier(modifier)
-                            if self.continuous_fragment_available(source, |candidate| {
-                                matches!(candidate, ChosenModifier(m) if *m == modifier)
-                            }) =>
-                        {
-                            result += modifier_bonus(self, source, target, modifier);
-                        }
-                        EntryChosenPermanentBonus(stats)
-                            if self.object(target).zone == Zone::Battlefield
-                                && CharacteristicWorld::entry_value(self, row.object)
-                                    == Some(EntryChoiceValue::Object(self.object_ref(target)))
-                                && self.continuous_fragment_available(source, |candidate| {
-                                    std::ptr::eq(candidate, fragment)
-                                }) =>
-                        {
-                            result += stats;
-                        }
-                        _ => {}
+            for fragment in self.object(source).card.static_fragments() {
+                use crate::cards::StaticAbilityFragment::{
+                    ChosenModifier, EntryChosenPermanentBonus,
+                };
+                match *fragment {
+                    ChosenModifier(modifier)
+                        if self.continuous_fragment_available(
+                            source,
+                            |candidate| matches!(candidate, ChosenModifier(m) if *m == modifier),
+                        ) =>
+                    {
+                        result += modifier_bonus(self, source, target, modifier);
                     }
+                    EntryChosenPermanentBonus(stats)
+                        if self.object(target).zone == Zone::Battlefield
+                            && CharacteristicWorld::entry_value(self, row.object)
+                                == Some(EntryChoiceValue::Object(self.object_ref(target)))
+                            && self.continuous_fragment_available(source, |candidate| {
+                                std::ptr::eq(candidate, fragment)
+                            }) =>
+                    {
+                        result += stats;
+                    }
+                    _ => {}
                 }
             }
         }

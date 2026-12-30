@@ -2,22 +2,17 @@ use super::*;
 
 mod lifetimes;
 
-const HIT: TriggerCondition = TriggerCondition::Granted(&TriggerCondition::PlayerDamaged {
-    subject: DamageSubject::Source,
-    combat_only: false,
-    opponent_only: true,
-    one_or_more: false,
-});
+const HIT: TriggerCondition = TriggerCondition::Granted(&TriggerCondition::DAMAGE_TO_OPPONENT);
 const BENEFIT: TriggeredAbility = TriggeredAbility {
     condition: HIT,
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    program: &[Instruction::gain_life(1)],
 };
 const BEARER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[ActivatedAbility {
         cost: ActivationCost::ZERO,
-        program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 1)],
+        program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
         ..GRANT
     }],
     ..CardRules::EMPTY
@@ -67,7 +62,7 @@ const OPTIONAL_PLAYER: CardRules = CardRules {
         program: &[
             Instruction::MayOncePerTurn { skip: 2 },
             Instruction::RecordOncePerTurn,
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
         ..BENEFIT
     }],
@@ -78,7 +73,7 @@ const OPTIONAL_ABILITY: CardRules = CardRules {
         program: &[
             Instruction::MayOncePerAbilityEachTurn { skip: 2 },
             Instruction::RecordOncePerTurn,
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
         ..BENEFIT
     }],
@@ -113,7 +108,9 @@ fn order_and_observe(game: &mut Game, bearer: CardId) -> Vec<AttachmentTriggerVi
 fn attack_and_entry_observers_preserve_each_static_fragment() {
     const ATTACK: CardRules = CardRules {
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::OncePerTurn(&TriggerCondition::GrantedAttacks),
+            condition: TriggerCondition::OncePerTurn(&TriggerCondition::Granted(
+                &TriggerCondition::SelfAttacks,
+            )),
             ..BENEFIT
         }],
         ..TURN
@@ -121,7 +118,7 @@ fn attack_and_entry_observers_preserve_each_static_fragment() {
     const ENTRY: CardRules = CardRules {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::OncePerTurn(&TriggerCondition::Granted(
-                &TriggerCondition::CreatureEntersYou,
+                &TriggerCondition::YOUR_CREATURE_ENTERS,
             )),
             ..BENEFIT
         }],

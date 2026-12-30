@@ -1,21 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(32)), &[Instruction::Exile]),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Hand,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 3,
-            mana_component: true,
-            discard: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        sorcery: false,
-        cycling: true,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    effect: Effect::Spell(one(TargetRule::ENCHANTMENT), &[Instruction::EXILE]),
+    activated: &[ActivatedAbility::cycling(generic(3))],
     ..CardRules::EMPTY
 };

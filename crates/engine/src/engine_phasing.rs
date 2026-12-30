@@ -161,7 +161,7 @@ impl Game {
     }
 
     pub(super) fn phase_out_target_while_source_controlled(&mut self, item: &SpellView) {
-        let direct = self.keyword_subjects(item, Subject::Targets);
+        let direct = self.permanent_subjects(item, Subject::Targets);
         assert!(
             direct.len() <= 1,
             "phase-in prohibition requires a single target"
@@ -237,20 +237,10 @@ impl Game {
     }
 
     fn phase_in_prohibited(&self) -> bool {
-        self.state.static_sources.iter().copied().any(|id| {
-            self.on_battlefield(id)
-                && self.state.objects[id as usize]
-                    .card
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| {
-                        group.fragments.iter().any(|fragment| {
-                            matches!(fragment, StaticAbilityFragment::PermanentsCantPhaseIn)
-                        })
-                    })
-                && self.continuous_fragment_available(id, |fragment| {
-                    matches!(fragment, StaticAbilityFragment::PermanentsCantPhaseIn)
-                })
+        self.state.static_sources.iter().any(|&id| {
+            self.active_rule_fragment(id, |fragment| {
+                matches!(fragment, StaticAbilityFragment::PermanentsCantPhaseIn)
+            })
         })
     }
 

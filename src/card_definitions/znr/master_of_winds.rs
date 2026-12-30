@@ -2,16 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
-                Instruction::Discard(PlayerSet::Controller, 1),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::enters(&[Instruction::draw(2), Instruction::discard(1)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::AnyOf(&[
                     CastFilter::InstantSorcery,
@@ -19,10 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ]),
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayIfSourceOnBattlefield { skip: 4 },
-                Instruction::May { skip: 2 },
+            &[
+                Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Battlefield), 4),
+                Instruction::may(2),
                 Instruction::SetBaseStats {
                     subject: Subject::Source,
                     power: Some(4),
@@ -35,7 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     toughness: Some(4),
                 },
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -4,7 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ControlledCreatureRecipientScaling {
+            fragments: &[StaticAbilityFragment::CreatureGroupRecipientScaling {
+                filters: &[CreatureFilter::YOURS],
                 value: StatValue::SourceColorCountMatches(ColorCount::Exactly(0)),
                 stats: Stats {
                     power: 2,
@@ -18,14 +19,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::ControlledPermanentColorlessTapManaBonus],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Colorless,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
-    }],
+        &[Instruction::gain_life(2)],
+    )],
     ..CardRules::EMPTY
 };

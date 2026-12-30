@@ -5,40 +5,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                relation: 0,
-                other: true,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS],
             stats: Stats {
                 power: 1,
                 toughness: 0,
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::When {
-            guard: StepGuard::Expression {
-                value: StatValue::ControllerTurn,
-                minimum: Some(1),
-                maximum: None,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OncePerTurn(&TriggerCondition::When {
+            guard: StepGuard::at_least(StatValue::ControllerTurn, 1),
             event: &TriggerCondition::BattlefieldDeparture(DepartureRule {
                 relation: CastRelation::You,
                 subject: DepartureSubject::Other,
                 ..DepartureRule::ANY
             }),
         }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5272),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(5272), 1)],
+    )],
     ..CardRules::EMPTY
 };

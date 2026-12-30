@@ -1,19 +1,13 @@
 const ENCHANT: AuraSpec = AuraSpec {
-    kinds: 1 | 2,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
+    kinds: CREATURE_KIND | LAND_KIND,
+    relation: CastRelation::Any,
 };
 const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::AttachmentLandMana(
+        fragments: &[StaticAbilityFragment::attached_mana(
+            LAND_KIND,
             ManaProduction::any_color(2),
         )],
     },
@@ -33,22 +27,8 @@ const GROUPS: &[StaticAbilityGroup] = &[
     },
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 1 | 2,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    })),
+    effect: Effect::Aura(one(object(CREATURE_KIND | LAND_KIND))),
     aura: Some(ENCHANT),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        aura: Some(ENCHANT),
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

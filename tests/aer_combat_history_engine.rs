@@ -9,25 +9,23 @@ use rustmage_core::{
 const DRAGSTER: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::EndCombat,
-            relation: CastRelation::Any,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::SourceDeclaredAttackOrBlockThisCombat,
+            event: &TriggerCondition::AtStep {
+                step: TriggerStep::EndCombat,
+                relation: CastRelation::Any,
+            },
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Velocity,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Velocity, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Velocity),
                 minimum: 2,
                 skip: 2,
             },
             Instruction::SacrificeSource,
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::draw(2),
         ],
     }],
     ..CardRules::EMPTY

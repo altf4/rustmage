@@ -5,24 +5,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::GraveyardCardsCannotBeTargeted],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 4,
-            tap: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(generic(4)),
+        &[
             Instruction::ExileSourceAndGraveyards(PlayerSet::Each),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

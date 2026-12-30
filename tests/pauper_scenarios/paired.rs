@@ -120,6 +120,34 @@ fn fighting_and_one_sided_damage_use_the_first_creatures_current_power() {
     }
 }
 #[test]
+fn souls_fire_uses_the_creatures_current_power_and_lifelink_against_a_player() {
+    let mut g = scenario(P);
+    let source = put(&mut g, P, "Healer's Hawk", Zone::Battlefield);
+    let spell = put(&mut g, P, "Soul's Fire", Zone::Hand);
+    announce(
+        &mut g,
+        spell,
+        &[Target::Card(source), Target::Player(P.other())],
+    );
+
+    let mut removed = g.clone();
+    let bounce = put(&mut removed, P, "Unsummon", Zone::Hand);
+    cast(&mut removed, bounce, Some(Target::Card(source)));
+    settle(&mut removed);
+    assert_eq!(removed.object_view(source).zone, Zone::Hand);
+    assert_eq!(removed.state.players[1].life, 20);
+
+    let pump = put(&mut g, P, "Giant Growth", Zone::Hand);
+    cast(&mut g, pump, Some(Target::Card(source)));
+    super::keywords::pass_pair(&mut g);
+    act(&mut g, Action::Pass);
+    crate::flows::apply_raw_and_index(&mut g, Action::Pass);
+    assert_eq!(g.object_view(spell).zone, Zone::Graveyard);
+    assert_eq!(g.state.players[1].life, 16);
+    assert_eq!(g.state.players[0].life, 24);
+}
+
+#[test]
 fn simultaneous_damage_separates_the_player_and_creature_amounts() {
     for (name, a, b) in [
         ("Cunning Strike", 2, 2),

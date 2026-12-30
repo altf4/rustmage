@@ -8,10 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Keywords::HASTE,
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenEquipment),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CopyEnteringWithEquipDiscount(2)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::NONTOKEN_EQUIPMENT),
+        &[Instruction::CopyEnteringWithEquipDiscount(2)],
+    )],
     ..CardRules::EMPTY
 };

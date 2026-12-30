@@ -4,92 +4,84 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Destroy artifact",
-            targets: one(object(16)),
-            program: &[Instruction::Destroy],
+            targets: one(TargetRule::ARTIFACT),
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Destroy enchantment",
-            targets: one(object(32)),
-            program: &[Instruction::Destroy],
+            targets: one(TargetRule::ENCHANTMENT),
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Destroy artifact + Destroy enchantment",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(object(16)),
-                TargetSpec::one(object(32)),
+                TargetSpec::one(TargetRule::ARTIFACT),
+                TargetSpec::one(TargetRule::ENCHANTMENT),
             ]),
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(1),
-                Instruction::Destroy,
+                Instruction::DESTROY,
             ],
         },
         SpellMode {
             text: "Counters on selected player creatures",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            program: &[Instruction::PutPlayerCreatureCounters {
-                players: PlayerSet::Targeted,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            targets: one(TargetRule::PLAYER),
+            program: &[Instruction::put_group_counters(
+                BattlefieldGroup::TARGET_PLAYERS_CREATURES,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
         SpellMode {
             text: "Destroy artifact + Counters on selected player creatures",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(object(16)),
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(TargetRule::ARTIFACT),
+                TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(1),
-                Instruction::PutPlayerCreatureCounters {
-                    players: PlayerSet::Targeted,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_group_counters(
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
+                    CounterKind::PlusOne,
+                    1,
+                ),
             ],
         },
         SpellMode {
             text: "Destroy enchantment + Counters on selected player creatures",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(object(32)),
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(TargetRule::ENCHANTMENT),
+                TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(1),
-                Instruction::PutPlayerCreatureCounters {
-                    players: PlayerSet::Targeted,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_group_counters(
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
+                    CounterKind::PlusOne,
+                    1,
+                ),
             ],
         },
         SpellMode {
             text: "Destroy artifact + Destroy enchantment + Counters on selected player creatures",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(object(16)),
-                TargetSpec::one(object(32)),
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
+                TargetSpec::one(TargetRule::ARTIFACT),
+                TargetSpec::one(TargetRule::ENCHANTMENT),
+                TargetSpec::one(TargetRule::PLAYER),
             ]),
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(1),
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(2),
-                Instruction::PutPlayerCreatureCounters {
-                    players: PlayerSet::Targeted,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_group_counters(
+                    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
+                    CounterKind::PlusOne,
+                    1,
+                ),
             ],
         },
     ]),

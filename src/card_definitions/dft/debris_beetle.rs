@@ -1,58 +1,12 @@
 // Complete pinned Oracle and XMage behavior, with actual card-specific outcome proof.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[
-            Instruction::LoseLife(PlayerSet::Opponent, 3),
-            Instruction::GainLife(PlayerSet::Controller, 3),
-        ],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: false,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Crew { minimum: 2 }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::lose_and_gain_life(3),
+    ])],
+    activated: &[ActivatedAbility::crew::<2>()],
     keywords: Keywords::TRAMPLE,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::TRAMPLE)],
-    }],
     extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::TRAMPLE)],
-        }],
         vehicle_stats: Some(Stats {
             power: 6,
             toughness: 6,

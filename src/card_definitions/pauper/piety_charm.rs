@@ -3,39 +3,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target Aura attached to a creature.",
             targets: one(TargetRule::Filtered {
-                base: &object(32),
+                base: &TargetRule::ENCHANTMENT,
                 predicate: &TargetPredicate::AuraAttachedToCreature,
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Target Soldier creature gets +2/+2 until end of turn.",
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Subtype("Soldier"),
             }),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            }],
+            program: &[Instruction::grow(Subject::Targets, 2, 2)],
         },
-        SpellMode {
-            text: "Creatures you control gain vigilance until end of turn.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                keywords: Keywords::VIGILANCE,
-            }],
-        },
+        SpellMode::untargeted(
+            "Creatures you control gain vigilance until end of turn.",
+            &[Instruction::grant_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                Keywords::VIGILANCE,
+            )],
+        ),
     ]),
     ..CardRules::EMPTY
 };

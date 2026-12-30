@@ -6,13 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         enters_prepared: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Draw(PlayerSet::Controller, 2),
-            Instruction::Discard(PlayerSet::Controller, 2),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::draw(2),
+        Instruction::discard(2),
+    ])],
     ..CardRules::EMPTY
 };

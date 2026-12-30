@@ -1,92 +1,50 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Weaken opposing creatures and Create a Powerstone",
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GrowPlayerCreatures {
-                    players: PlayerSet::Opponent,
-                    power: -2,
-                    toughness: 0,
-                },
-                Instruction::CreateTokens {
-                    token: Card(6972),
-                    amount: 1,
-                    tapped: true,
-                },
+        SpellMode::untargeted(
+            "Weaken opposing creatures and Create a Powerstone",
+            &[
+                Instruction::grow_group(BattlefieldGroup::OPPOSING_CREATURES, -2, 0),
+                Instruction::create_tapped_tokens(Card(6972), 1),
             ],
-        },
-        SpellMode {
-            text: "Weaken opposing creatures and Create a Construct",
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GrowPlayerCreatures {
-                    players: PlayerSet::Opponent,
-                    power: -2,
-                    toughness: 0,
-                },
-                Instruction::CreateTokens {
-                    token: Card(5345),
-                    amount: 1,
-                    tapped: true,
-                },
+        ),
+        SpellMode::untargeted(
+            "Weaken opposing creatures and Create a Construct",
+            &[
+                Instruction::grow_group(BattlefieldGroup::OPPOSING_CREATURES, -2, 0),
+                Instruction::create_tapped_tokens(Card(5345), 1),
             ],
-        },
-        SpellMode {
-            text: "Weaken opposing creatures and Scry and draw",
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GrowPlayerCreatures {
-                    players: PlayerSet::Opponent,
-                    power: -2,
-                    toughness: 0,
-                },
-                Instruction::Scry(1),
-                Instruction::Draw(PlayerSet::Controller, 1),
+        ),
+        SpellMode::untargeted(
+            "Weaken opposing creatures and Scry and draw",
+            &[
+                Instruction::grow_group(BattlefieldGroup::OPPOSING_CREATURES, -2, 0),
+                Instruction::scry(1),
+                Instruction::draw(1),
             ],
-        },
-        SpellMode {
-            text: "Create a Powerstone and Create a Construct",
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::CreateTokens {
-                    token: Card(6972),
-                    amount: 1,
-                    tapped: true,
-                },
-                Instruction::CreateTokens {
-                    token: Card(5345),
-                    amount: 1,
-                    tapped: true,
-                },
+        ),
+        SpellMode::untargeted(
+            "Create a Powerstone and Create a Construct",
+            &[
+                Instruction::create_tapped_tokens(Card(6972), 1),
+                Instruction::create_tapped_tokens(Card(5345), 1),
             ],
-        },
-        SpellMode {
-            text: "Create a Powerstone and Scry and draw",
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::CreateTokens {
-                    token: Card(6972),
-                    amount: 1,
-                    tapped: true,
-                },
-                Instruction::Scry(1),
-                Instruction::Draw(PlayerSet::Controller, 1),
+        ),
+        SpellMode::untargeted(
+            "Create a Powerstone and Scry and draw",
+            &[
+                Instruction::create_tapped_tokens(Card(6972), 1),
+                Instruction::scry(1),
+                Instruction::draw(1),
             ],
-        },
-        SpellMode {
-            text: "Create a Construct and Scry and draw",
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::CreateTokens {
-                    token: Card(5345),
-                    amount: 1,
-                    tapped: true,
-                },
-                Instruction::Scry(1),
-                Instruction::Draw(PlayerSet::Controller, 1),
+        ),
+        SpellMode::untargeted(
+            "Create a Construct and Scry and draw",
+            &[
+                Instruction::create_tapped_tokens(Card(5345), 1),
+                Instruction::scry(1),
+                Instruction::draw(1),
             ],
-        },
+        ),
     ]),
     mode_counts: Some(&[2, 2, 2, 2, 2, 2]),
     ..CardRules::EMPTY

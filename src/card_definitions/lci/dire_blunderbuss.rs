@@ -14,50 +14,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::GrantedAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::MaySacrificeForGrantedReflexive {
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 16,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                ability: 1,
-            }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
+            &[
+                Instruction::may_sacrifice_for_grant(
+                    SacrificeFilter {
+                        kinds: ARTIFACT_KIND,
+                        ..SacrificeFilter::OTHER_CREATURE
+                    },
+                    1,
+                ),
+                Instruction::Reflexive { ability: 1 },
+            ],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::DamageScaled(AmountValue::SourcePower)],
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::damage_amount(AmountValue::SourcePower)],
         },
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::AttachSource],
-        sorcery: true,
-        once_per_turn: false,
-    }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
+    activated: &[ActivatedAbility::equip(generic(1))],
     ..CardRules::EMPTY
 };

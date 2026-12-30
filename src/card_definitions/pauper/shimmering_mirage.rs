@@ -1,9 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(2)),
+        one(TargetRule::LAND),
         &[
             Instruction::SetTargetBasicLandTypeUntilCleanup,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

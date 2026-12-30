@@ -1,11 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[
-            Instruction::LoseLife(PlayerSet::Targeted, 4),
-            Instruction::May { skip: 1 },
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(4)),
+            Instruction::may(1),
             Instruction::SearchLibraryAndOrGraveyardToHand(SearchFilter::Name(
                 "Vraska, Scheming Gorgon",
             )),

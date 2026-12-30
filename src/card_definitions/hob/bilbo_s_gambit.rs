@@ -1,7 +1,6 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        one(TargetRule::SPELL),
         &[
             Instruction::GiveGift,
             Instruction::ReturnSpellToHand,
@@ -12,23 +11,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ProhibitCastingThisTurn,
         ],
     ),
-    triggers: &[],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     extras: &CardExtras {
         gift: {
             const SPEC: GiftSpec = GiftSpec {
                 kind: GiftKind::Treasure,
                 token: Some(Card(5302)),
-                promised_targets: TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+                promised_targets: one(TargetRule::SPELL),
             };
             Some(SPEC)
         },

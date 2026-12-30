@@ -7,23 +7,13 @@ use rustmage_core::{cards::*, engine::*};
 const DEFENDER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::DEFENDER,
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::DEFENDER)],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::AttackWithoutDefenderIf(
-                StatValue::AtLeast {
-                    value: &StatValue::ControlledCreatureCounterTotal,
-                    minimum: 2,
-                },
-            )],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::AttackWithoutDefenderWhen(
+            StepGuard::at_least(StatValue::ControlledCreatureCounterTotal, 2),
+        )],
+    }],
     ..CardRules::EMPTY
 };
 
@@ -31,18 +21,14 @@ const DRAW_THEN_DESTROY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::ControllingMulticoloredCreature, 1),
-            Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                exile: false,
+            Instruction::Draw(
+                PlayerSet::ControllingMulticoloredCreature,
+                AmountValue::Fixed(1),
+            ),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Destroy,
             },
         ],
     ),
@@ -147,18 +133,8 @@ fn multicolored_creature_controllers_draw_once_before_the_shared_destruction() {
 }
 
 const SOLO_EVASION: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,

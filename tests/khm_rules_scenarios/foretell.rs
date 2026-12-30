@@ -33,7 +33,7 @@ const GRANT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::YouForetell,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::Stat(StatValue::ControllerForetoldCards),
         )],
@@ -45,9 +45,9 @@ const VARIABLE: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfSpellWasForetold { skip: 2 },
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::ChosenX),
             Instruction::Skip(1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     extras: &CardExtras {
@@ -59,7 +59,7 @@ const VARIABLE: CardRules = CardRules {
 };
 const COPIER: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -461,19 +461,10 @@ fn foretelling_a_spell_front_grants_no_land_play_and_graveyard_targets_need_thei
     const RECOVER: CardRules = CardRules {
         effect: Effect::Spell(
             one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::in_your_graveyard(0),
                 predicate: &TargetPredicate::HasForetell,
             }),
-            &[Instruction::ReturnToHand],
+            &[Instruction::RETURN_TO_HAND],
         ),
         ..CardRules::EMPTY
     };

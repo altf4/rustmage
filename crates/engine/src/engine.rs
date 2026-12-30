@@ -266,10 +266,11 @@ use crate::cards::{
     DamageQualification, DamageSubject, Effect, EffectChoiceKind, EmblemInfo, EntryChoiceKind,
     EntryChoiceValue, EntryCounterAmount, EntryTapped, InitialCounters, Instruction, ManaCost,
     ManaProduction, MillAmount, MilledCount, MilledDestination, MilledFilter, MilledSelectionSpec,
-    NamedCounters, PaymentRows, PlayerSet, RecoveryFilter, ResolvedStatValue, ReturnKind, RoomDoor,
-    SacrificeFilter, SaddleRiderEffect, SearchSpec, SpellMode, StatExpr, StatValue, Stats,
-    StepGuard, StepValue, Subject, TargetGroupConstraint, TargetPlan, TargetPredicate, TargetRule,
-    TargetSpec, TargetZone, TriggerCondition, TriggerStep,
+    ModeSelection, NamedCounters, ObjectTarget, PaymentRows, PlayerSet, RecoveryFilter,
+    ResolvedStatValue, ReturnKind, RoomDoor, SacrificeFilter, SaddleRiderEffect, SearchSpec,
+    SpellMode, StatExpr, StatValue, Stats, StepGuard, Subject, TargetGroupConstraint, TargetPlan,
+    TargetPredicate, TargetRelation, TargetRule, TargetSpec, TargetZone, TriggerCondition,
+    TriggerStep,
 };
 use transaction::Rollback;
 #[doc(hidden)]
@@ -821,10 +822,8 @@ use self::{ability_timeline::CardLayers, ability_world::ManaInWorld};
 #[cfg(feature = "test-support")]
 pub use self::{ability_timeline::CardLayers, ability_world::ManaInWorld};
 use self::{
-    battlefield_departures::{CreatureDeath, DepartureMatch},
+    battlefield_departures::DepartureMatch,
     blitz::BlitzCard,
-    cast_origins::CastOrigins,
-    cast_permissions::FreeHandCast,
     cast_route_costs::GraveyardCastCosts,
     entry_batch_triggers::EntryProhibition,
     escape::EscapeCard,
@@ -832,7 +831,6 @@ use self::{
     mana_output::ManaAtStart,
     nonmana_x::{NonmanaActivation, NonmanaSpell},
     scalar_x::ScalarXFilter,
-    storm::StormGrant,
 };
 use crate::rng::Rng;
 use crate::{Card, Keywords, Mana, TokenInfo};
@@ -2057,38 +2055,8 @@ impl SpellView {
         if !self.has_typed_ability() {
             return false;
         }
-        let copies_source = |program: &[Instruction]| {
-            program.iter().any(|instruction| {
-                matches!(
-                    instruction,
-                    Instruction::CreateNonlegendaryCopyTokens {
-                        subject: Subject::Source,
-                        ..
-                    } | Instruction::CreateCopyToken {
-                        subject: Subject::Source,
-                        ..
-                    } | Instruction::CreateTappedCopyToken {
-                        subject: Subject::Source,
-                        ..
-                    } | Instruction::CreateCopyTokensScaled {
-                        subject: Subject::Source,
-                        ..
-                    } | Instruction::CreateCopyTokenForPlayer {
-                        subject: Subject::Source,
-                        ..
-                    } | Instruction::CreateCopyTokenWithExceptions {
-                        subject: Subject::Source,
-                        ..
-                    } | Instruction::CreateCopyTokenUntilNextEndStep {
-                        subject: Subject::Source,
-                        ..
-                    } | Instruction::CreateCounteredCopyToken {
-                        subject: Subject::Source,
-                        ..
-                    } | Instruction::CreateSourceCopyWithStartingLoyalty { .. }
-                )
-            })
-        };
+        let copies_source =
+            |program: &[Instruction]| program.iter().any(|op| op.copies_subject(Subject::Source));
         // A trigger can be waiting for its mode choice when its source leaves.
         self.program()
             .is_some_and(|(_, program)| copies_source(program))
@@ -2371,14 +2339,7 @@ impl SpellView {
                 .program
                 .first()
             {
-                Some(
-                    Instruction::Modal(modes)
-                    | Instruction::ModalRandom(modes)
-                    | Instruction::ModalOnce(modes)
-                    | Instruction::ModalOncePerTurn(modes)
-                    | Instruction::ModalUpToX { modes, .. }
-                    | Instruction::ModalUpToStat { modes, .. },
-                ) => Some(modes),
+                Some(Instruction::Modal { modes, .. }) => Some(modes),
                 _ => None,
             },
             StackKind::ActivatedAbility { ability } => {
@@ -2404,17 +2365,16 @@ impl SpellView {
         }
     }
     pub(crate) fn mode_count_and_limit(&self, mode: usize) -> Option<(u8, u32)> {
-        let StackKind::TriggeredAbility { ability } = self.kind else {
+        if !matches!(self.kind, StackKind::TriggeredAbility { .. }) {
+            return None;
+        }
+        let Instruction::Modal { selection, .. } = self.triggered_ability().program.first()? else {
             return None;
         };
-        match self.trigger_definition().triggers()[ability as usize]
-            .program
-            .first()
-        {
-            Some(Instruction::ModalUpToX { counts, .. }) => {
-                Some((counts[mode], self.x.unwrap_or(0)))
-            }
-            Some(Instruction::ModalUpToStat { counts, .. }) => Some((
+        match selection {
+            ModeSelection::MayDecline if mode == 0 => Some((0, 0)),
+            ModeSelection::UpToX(counts) => Some((counts[mode], self.x.unwrap_or(0))),
+            ModeSelection::UpToStat { counts, .. } => Some((
                 counts[mode],
                 self.modal_choice_limit
                     .map(u32::from)
@@ -2437,61 +2397,6 @@ impl SpellView {
             StackKind::TriggeredAbility { ability } => {
                 let a = &self.trigger_definition().triggers()[ability as usize];
                 let targets = match a.targets {
-                    TargetPlan::Single(mut spec)
-                        if spec.rule == TargetRule::DamagedPlayerNonlandPermanentCard =>
-                    {
-                        const fn graveyard_rule(relation: i8) -> TargetRule {
-                            TargetRule::Object {
-                                zone: TargetZone::Graveyard,
-                                kinds: 0,
-                                relation,
-                                other: false,
-                                nonland: true,
-                                tapped: false,
-                                min_mana: 0,
-                                max_mana: u32::MAX,
-                            }
-                        }
-                        const OWN: TargetRule = graveyard_rule(0);
-                        const OPPONENT: TargetRule = graveyard_rule(1);
-                        let player = self.damage_event?.player;
-                        spec.rule = TargetRule::Filtered {
-                            base: if player == self.controller {
-                                &OWN
-                            } else {
-                                &OPPONENT
-                            },
-                            predicate: &crate::cards::TargetPredicate::Permanent,
-                        };
-                        TargetPlan::Single(spec)
-                    }
-                    TargetPlan::Single(mut spec)
-                        if matches!(
-                            spec.rule,
-                            TargetRule::DamagedPlayerPermanent { .. }
-                                | TargetRule::DamagedPlayerObject { .. }
-                        ) =>
-                    {
-                        let (zone, kinds) = match spec.rule {
-                            TargetRule::DamagedPlayerPermanent { kinds } => {
-                                (TargetZone::Battlefield, kinds)
-                            }
-                            TargetRule::DamagedPlayerObject { zone, kinds } => (zone, kinds),
-                            _ => unreachable!(),
-                        };
-                        let player = self.damage_event?.player;
-                        spec.rule = TargetRule::Object {
-                            zone,
-                            kinds,
-                            relation: if player == self.controller { 0 } else { 1 },
-                            other: false,
-                            nonland: false,
-                            tapped: false,
-                            min_mana: 0,
-                            max_mana: u32::MAX,
-                        };
-                        TargetPlan::Single(spec)
-                    }
                     TargetPlan::Single(mut spec)
                         if matches!(
                             spec.rule,
@@ -2575,12 +2480,7 @@ impl SpellView {
                     (plan, program)
                 }),
             StackKind::CasualtyCopy => Some((TargetPlan::NONE, &[Instruction::CopyCasualtySpell])),
-            StackKind::ConspireCopy => Some((
-                TargetPlan::NONE,
-                &[Instruction::CopyCastSpell {
-                    prior_spells: false,
-                }],
-            )),
+            StackKind::ConspireCopy => Some((TargetPlan::NONE, &[Instruction::COPY_SPELL])),
             StackKind::ExileCounterTick { .. } => {
                 Some((TargetPlan::NONE, &[Instruction::ResolveExileCounterTick]))
             }
@@ -2595,7 +2495,7 @@ impl SpellView {
                     Instruction::ApplyExileLandfallCounter {
                         return_source: true,
                     },
-                    Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
+                    Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
                 ],
             )),
             StackKind::ExileCounterCast { .. } => {
@@ -3469,7 +3369,6 @@ struct State {
     /// Remaining spells under resolved effects. Static rules are evaluated live.
     spell_allowance_until_cleanup: [Option<u8>; 2],
     damage_prevention_prohibited: bool,
-    life_gain_prohibited: bool,
     #[allow(clippy::box_collection)]
     temporary_abilities: Option<Box<legality_work::Rows<TemporaryAbilityView>>>,
     adapt_counter_overrides: Option<Box<legality_work::Rows<ObjectRef>>>,
@@ -3916,7 +3815,6 @@ pub struct ZoneChange {
     /// Whether the departing object was represented by a physical card.
     pub(super) was_card: bool,
     pub(super) was_face_down: bool,
-    pub(super) granted_departure_mana_value: u64,
     /// Additional life gain from the exact chosen death replacement.
     pub(super) linked_exile_life: Option<(Player, u8)>,
     /// Physical result cards of one battlefield object, in chosen zone order.
@@ -4756,6 +4654,7 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub prohibited_opponent_cast_names: Vec<(Player, crate::CardName)>,
     pub damage_prevention_prohibited: bool,
+    /// Both players are barred from gaining life until cleanup.
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub life_gain_prohibited: bool,
     pub death_exile_replacements: Vec<ExileDeathReplacementView>,
@@ -5592,7 +5491,6 @@ impl Game {
                 noncreature_casting_prohibited: false,
                 spell_allowance_until_cleanup: [None; 2],
                 damage_prevention_prohibited: false,
-                life_gain_prohibited: false,
                 replacements: None,
                 objects: objects.into(),
                 named_counters: None,
@@ -7643,9 +7541,7 @@ impl Game {
                         EffectChoiceKind::Blight(_) | EffectChoiceKind::BlightCost(_) => {
                             Action::Blight { object }
                         }
-                        EffectChoiceKind::AmassGoblins(_) | EffectChoiceKind::AmassArmy { .. } => {
-                            Action::ChooseArmy { object }
-                        }
+                        EffectChoiceKind::AmassArmy { .. } => Action::ChooseArmy { object },
                         EffectChoiceKind::EmpowerJace(_) => Action::ChooseJace { object },
                         EffectChoiceKind::PowerDifferenceBoost => {
                             Action::ChoosePowerDifferenceCreature { object }
@@ -9727,12 +9623,10 @@ impl Game {
                 if emit(Action::RecoverMilled { object: None }) {
                     return true;
                 }
-                for &object in &s.active_resolution().milled {
-                    if self.can_recover_milled(player, filter, object)
-                        && emit(Action::RecoverMilled {
-                            object: Some(object),
-                        })
-                    {
+                for object in self.recovery_candidates(player, filter) {
+                    if emit(Action::RecoverMilled {
+                        object: Some(object),
+                    }) {
                         return true;
                     }
                 }
@@ -12179,33 +12073,16 @@ impl Game {
                 self.continue_announcement_choices(false);
             }
             Action::ChooseX { value } => {
-                self.state
-                    .announcing
-                    .as_mut()
-                    .ok_or(Error::InvalidState("active announcement"))?
-                    .declare_x(value);
                 let a = self
                     .state
                     .announcing
                     .as_mut()
                     .ok_or(Error::InvalidState("active announcement"))?;
-                if (a.item.kind == StackKind::Spell
-                    && a.item
-                        .source
-                        .ok_or(Error::InvalidState(
-                            "cast or activated ability has a source",
-                        ))?
-                        .card
-                        .life_x_cost())
-                    || matches!(a.item.kind, StackKind::ActivatedAbility { ability } if a.item.source.is_some_and(|source| source.card.activation(ability).life_x_cost()))
-                {
-                    a.add_cast_cost_clause(CastCostClause::Life(value));
+                a.declare_x(value);
+                if a.item.pays_x_life() {
+                    a.add_life_cost(value);
                 }
-                let a = self
-                    .state
-                    .announcing
-                    .as_ref()
-                    .ok_or(Error::InvalidState("active announcement"))?;
+                let a = self.state.active_announcement();
                 let plan = self.chosen_x_target_plan(a, value);
                 self.state
                     .announcing
@@ -12381,7 +12258,14 @@ impl Game {
                     .ok_or(Error::InvalidState("active resolution"))?
                     .item
                     .clone();
-                if !self.start_each_player_creature_sacrifice(&item, value) {
+                if !self.start_program_choice(
+                    &item,
+                    EffectChoiceKind::Sacrifice,
+                    PlayerSet::Each,
+                    SacrificeFilter::CREATURE,
+                    AmountValue::Fixed(value),
+                    None,
+                ) {
                     self.try_run_program().map_err(Error::InvalidState)?;
                 }
             }
@@ -12412,7 +12296,7 @@ impl Game {
                     .resolving
                     .as_ref()
                     .ok_or(Error::InvalidState("color choice resolution"))?;
-                let targets = self.keyword_subjects(&resolution.item, Subject::Targets);
+                let targets = self.permanent_subjects(&resolution.item, Subject::Targets);
                 self.set_color_effects(
                     &targets,
                     colors,
@@ -12940,6 +12824,17 @@ impl Game {
                 let Pending::EffectOptional { skip_to, .. } = self.state.pending else {
                     unreachable!()
                 };
+                if let Some(wheel) = self
+                    .state
+                    .resolving
+                    .as_mut()
+                    .and_then(|r| r.optional_wheel.as_mut())
+                    && wheel.choices[actor.index()].is_none()
+                {
+                    wheel.choices[actor.index()] = Some(accept);
+                    self.try_run_program().map_err(Error::InvalidState)?;
+                    return Ok(());
+                }
                 if self.finish_ward_random_discard(accept) {
                     return Ok(());
                 }
@@ -12950,7 +12845,7 @@ impl Game {
                         .ok_or(Error::InvalidState("active resolution"))?
                         .pc = skip_to;
                 } else {
-                    self.complete_optional_source_reflexive();
+                    self.complete_optional_source_tap();
                     self.complete_optional_source_counters(skip_to);
                     self.complete_optional_player_counters(skip_to);
                     self.complete_optional_discard_exile_play();
@@ -13300,13 +13195,14 @@ impl Game {
         &mut self,
         moves: &[(ObjectRef, Zone)],
     ) -> Option<Vec<(ObjectView, zone_replacements::Plan)>> {
-        if moves.iter().enumerate().any(|(i, &(reference, _))| {
+        let mut seen = linear::IdSet::default();
+        if moves.iter().any(|&(reference, destination)| {
             self.state
                 .objects
                 .get(reference.card as usize)
                 .is_none_or(|o| o.generation != reference.generation)
-                || moves[..i].iter().any(|&(other, _)| other == reference)
-                || (moves[i].1 == Zone::Exile
+                || (moves.len() > 1 && !seen.insert(reference.card))
+                || (destination == Zone::Exile
                     && ability_world::CharacteristicWorld::graveyard_exile_prohibited(
                         self,
                         reference.card,
@@ -13568,11 +13464,10 @@ impl Game {
         from_white_spell: bool,
     ) -> Option<Vec<ZoneChange>> {
         self.refresh_continuous_designations();
-        if sacrifices.iter().enumerate().any(|(i, &(actor, id))| {
+        if sacrifices.iter().any(|&(actor, id)| {
             let object = &self.state.objects[id as usize];
             object.zone != Zone::Battlefield
                 || object.controller != actor
-                || sacrifices[..i].iter().any(|&(_, prior)| prior == id)
                 || ability_world::CharacteristicWorld::sacrifice_prohibited(self, id)
         }) {
             return None;
@@ -13583,10 +13478,6 @@ impl Game {
             .map(|&(_, id)| (self.object_ref(id), Zone::Graveyard))
             .collect();
         let plans = self.plan_atomic_zone_cost(&moves)?;
-        let mana_values: Vec<_> = plans
-            .iter()
-            .map(|(before, _)| self.object_mana_value(before.id))
-            .collect();
         self.capture_event_object_facts(plans.iter().map(|(view, _)| view));
         self.capture_source_quantities(plans.iter().map(|(view, _)| view));
         let graveyard_observers = self.freeze_exile_batch_observers();
@@ -13610,11 +13501,9 @@ impl Game {
                 )
             })
             .collect();
-        for ((event, &(actor, _)), mana_value) in events.iter_mut().zip(sacrifices).zip(mana_values)
-        {
+        for (event, &(actor, _)) in events.iter_mut().zip(sacrifices) {
             if event.moved {
                 event.sacrificed_by = Some(actor);
-                event.granted_departure_mana_value = mana_value;
             }
         }
         self.refresh_controllers_after(Some(control_watch));
@@ -14511,7 +14400,6 @@ impl Game {
             return ZoneChange {
                 was_card,
                 was_face_down: false,
-                granted_departure_mana_value: 0,
                 linked_exile_life: None,
                 melded_after: None,
                 merged_after: None,
@@ -14575,7 +14463,6 @@ impl Game {
             return ZoneChange {
                 was_card,
                 was_face_down: false,
-                granted_departure_mana_value: 0,
                 linked_exile_life: None,
                 melded_after: None,
                 merged_after: None,
@@ -14614,7 +14501,6 @@ impl Game {
             return ZoneChange {
                 was_card,
                 was_face_down: false,
-                granted_departure_mana_value: 0,
                 linked_exile_life: None,
                 melded_after: None,
                 merged_after: None,
@@ -14645,16 +14531,9 @@ impl Game {
                 evidence_collected: false,
             };
         }
-        let granted_departure_mana_value =
-            if before.zone == Zone::Battlefield && destination != Zone::Battlefield {
-                self.capture_copiable_resolution_target(before.reference);
-                battlefield_departure_observers
-                    .as_ref()
-                    .and_then(|observers| observers.mana_value(before.reference))
-                    .unwrap_or_else(|| self.granted_departure_mana_value(&before))
-            } else {
-                0
-            };
+        if before.zone == Zone::Battlefield && destination != Zone::Battlefield {
+            self.capture_copiable_resolution_target(before.reference);
+        }
         if before.zone == Zone::Library
             && destination == Zone::Graveyard
             && !self.state.objects[id as usize].is_spell_copy()
@@ -14922,7 +14801,7 @@ impl Game {
                 for target in facts
                     .targets
                     .iter_mut()
-                    .filter(|fact| fact.object == before.reference)
+                    .filter(|fact| fact.object == Some(before.reference))
                 {
                     target.controller = before.controller;
                 }
@@ -15412,7 +15291,6 @@ impl Game {
         ZoneChange {
             was_card,
             was_face_down,
-            granted_departure_mana_value,
             linked_exile_life,
             melded_after,
             merged_after,
@@ -15954,7 +15832,6 @@ impl Game {
             outside.plays_remaining = [0; 2];
         }
         self.state.damage_prevention_prohibited = false;
-        self.state.life_gain_prohibited = false;
         self.expire_draw_exile_replacements();
         self.expire_source_prevention();
         if let Some(state) = &mut self.state.manifest {
@@ -16178,9 +16055,8 @@ impl Game {
                 };
                 self.state.objects[id as usize]
                     .card
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| group.fragments.iter().any(prohibits))
+                    .static_fragments()
+                    .any(prohibits)
                     && self.continuous_fragment_available(id, prohibits)
             })
     }
@@ -16412,9 +16288,11 @@ impl Game {
                     .facts
                     .as_ref()
                     .and_then(|facts| facts.damage.as_ref())
-                    .and_then(|receipt| receipt.permanent_subtype)
-                    .is_none_or(|subtype| {
-                        matches!(event.target, Target::Card(card) if self.has_subtype(card, subtype))
+                    .is_none_or(|receipt| match receipt.record {
+                        crate::cards::DamageRecord::PermanentSubtype(subtype) => {
+                            matches!(event.target, Target::Card(card) if self.has_subtype(card, subtype))
+                        }
+                        _ => true,
                     });
                 let resolution = self
                     .state
@@ -16441,7 +16319,8 @@ impl Game {
                         if matches_subtype
                             && let Some(permanents) = &mut receipt.permanents
                             && let Some(permanent) = permanent
-                            && (!receipt.creatures_only || permanent.was_creature)
+                            && (receipt.record != crate::cards::DamageRecord::Creatures
+                                || permanent.was_creature)
                             && self.state.objects[id as usize].zone == Zone::Battlefield
                         {
                             let seen = remembered_hits.get_or_insert_with(|| {
@@ -16544,7 +16423,6 @@ impl Game {
         permanent: Option<PermanentDamageResult>,
     ) {
         self.register_damage_death_exile(event);
-        self.qualify_damage_destruction(event);
         match (event.target, permanent) {
             (Target::Player(player), None) => {
                 let player = &mut self.state.players[player.index()];
@@ -16775,18 +16653,15 @@ impl Game {
             self.on_battlefield(source)
                 && self.state.objects[source as usize].controller == self.state.objects[id as usize].controller
                 && self.is_creature(id)
-                && self.state.objects[source as usize].card.static_ability_groups().iter()
-                    .any(|group| group.fragments.iter().any(|fragment| matches!(fragment,
-                        crate::cards::StaticAbilityFragment::ControlledCombatDamageByGreaterToughness)))
-                && self.continuous_fragment_available(source, |fragment| matches!(fragment,
-                    crate::cards::StaticAbilityFragment::ControlledCombatDamageByGreaterToughness))
+                && self.active_rule_fragment(source, |fragment| {
+                    matches!(fragment, crate::cards::StaticAbilityFragment::ControlledCombatDamageByGreaterToughness)
+                })
         })) && stats.toughness > stats.power
         {
             stats.toughness.max(0)
         } else if stats.power < 0
-            && self.state.objects[id as usize].card.static_ability_groups().iter().any(|group|
-                group.fragments.iter().any(|fragment| matches!(fragment,
-                    crate::cards::StaticAbilityFragment::SourceNegativePowerCombatDamage)))
+            && self.state.objects[id as usize].card.static_fragments().any(|fragment| matches!(fragment,
+                    crate::cards::StaticAbilityFragment::SourceNegativePowerCombatDamage))
             && self.continuous_fragment_available(id, |fragment| matches!(fragment,
                 crate::cards::StaticAbilityFragment::SourceNegativePowerCombatDamage))
         {
@@ -17291,7 +17166,7 @@ impl Game {
                     .then_some(roles.prohibit_opponent_nonhand_casts)
             }),
             damage_prevention_prohibited: self.damage_prevention_prohibited(None),
-            life_gain_prohibited: s.life_gain_prohibited,
+            life_gain_prohibited: s.players.iter().all(|p| p.cannot_gain_life_until_cleanup),
             replacement_choice: self.replacement_choice(viewer),
             mana_production_replacement: self.mana_production_replacement_view(),
             zone_replacement_choice: self.zone_choice_view(viewer),
@@ -18177,14 +18052,8 @@ impl Game {
                             .copied()
                             .filter(|&object| self.public_milled_object(object))
                             .collect(),
-                        candidates: self.choice_hint(|| {
-                            resolution
-                                .milled
-                                .iter()
-                                .copied()
-                                .filter(|&object| self.can_recover_milled(player, filter, object))
-                                .collect()
-                        }),
+                        candidates: self
+                            .choice_hint(|| self.recovery_candidates(player, filter).collect()),
                     })
                 }
                 _ => None,
@@ -19340,6 +19209,7 @@ impl Game {
                             .map_or(0, exiled_type_replacements::Replacements::bytes)
                         + resolution.facts.as_deref().map_or(0, |facts| {
                             std::mem::size_of_val(facts)
+                                + facts.excess.as_deref().map_or(0, std::mem::size_of_val)
                                 + std::mem::size_of_val(facts.targets.as_slice())
                                 + facts
                                     .creature_destruction_power
@@ -19631,9 +19501,7 @@ impl Game {
             .map(|&id| {
                 self.state.objects[id as usize]
                     .card
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|g| g.fragments)
+                    .static_fragments()
                     .filter_map(|f| match f {
                         crate::cards::StaticAbilityFragment::AdditionalLandPlays(n)
                             if self.continuous_fragment_available(id, |x| {

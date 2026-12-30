@@ -4,38 +4,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEntersOrBecomesTapped,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
             program: &[
-                Instruction::Tap,
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Stun,
-                    amount: 1,
-                },
+                Instruction::Tap(Subject::Targets),
+                Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfLeaves,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnLinkedExileToHand],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfLeaves,
+            &[Instruction::ReturnLinkedExileToHand],
+        ),
     ],
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::BeholdAndExile,
             filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
                 other: true,
-                tokens: None,
-                artifact_enchantment_or_token: false,
                 subtype: Some("Merfolk"),
+                ..SacrificeFilter::ANY
             },
         }),
         ..CardExtras::EMPTY

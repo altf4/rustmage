@@ -1,58 +1,26 @@
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
+        ActivatedAbility::tap(&[Instruction::mill(PlayerSet::Controller, 1)]),
         ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::Mill(
-                PlayerSet::Controller,
-                MillAmount::Fixed(1),
-            )],
-            ..ABILITY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [0, 1, 0, 0, 0, 0],
-                generic: 3,
-                mana_component: true,
-                exile_self: true,
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::ExileControlledOrGraveyard,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 2,
-                        nonland: false,
-                        other: true,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: Some("Island"),
-                    },
-                }),
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::ReturnCraftedSourceTransformed],
             sorcery: true,
-            ..ABILITY
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    additional: Some(AdditionalCost {
+                        kind: EffectChoiceKind::ExileControlledOrGraveyard,
+                        filter: SacrificeFilter {
+                            kinds: LAND_KIND,
+                            subtype: Some("Island"),
+                            ..SacrificeFilter::OTHER_CREATURE
+                        },
+                    }),
+                    exile_self: true,
+                    ..ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Blue]))
+                },
+                &[Instruction::ReturnCraftedSourceTransformed],
+            )
         },
     ],
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     ..CardRules::EMPTY
 };

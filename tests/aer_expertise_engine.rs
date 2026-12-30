@@ -9,21 +9,12 @@ use rustmage_core::{
 const EXPERTISE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 16,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::permanent(1 | 16, TargetRelation::Any),
             min: 0,
             max: 3,
         }),
         &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::CastHandFreeUpTo(AmountValue::Fixed(4)),
         ],
     ),
@@ -120,11 +111,7 @@ fn newly_created_tokens_are_present_at_the_smaller_expertise_offer() {
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::CreateTokens {
-                    token: Card(5487),
-                    amount: 3,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card(5487), 3),
                 Instruction::CastHandFreeUpTo(AmountValue::Fixed(3)),
             ],
         ),

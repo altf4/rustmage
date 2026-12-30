@@ -614,6 +614,9 @@ fn book_devourer_redraws_its_actual_discarded_hand() {
             .all(|&id| declined.object_view(id).zone == Zone::Hand)
     );
     act(&mut game, Action::ChooseOptional { accept: true });
+    for card in hand {
+        act(&mut game, Action::Discard { card });
+    }
     settle(&mut game);
     assert!(
         hand.iter()

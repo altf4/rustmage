@@ -2,66 +2,30 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::Always,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrowCreatures {
-            filter: CreatureFilter {
-                relation: 0,
-                other: true,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
-            power: 1,
-            toughness: 1,
-        }],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[Instruction::grow_group(
+        BattlefieldGroup::YOUR_OTHER_CREATURES,
+        1,
+        1,
+    )])],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Choice {
-                mask: 1 | 16,
-                amount: 1,
-            })],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            exhaust: false,
-            cycling: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 1, 0],
-                generic: 2,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AnimateSourceColored(
-                AnimationSpec {
-                    artifact: false,
+        ActivatedAbility::tap_for_colors::<{ colors::WHITE | colors::GREEN }>(),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(
+                2,
+                &[ChoiceColor::White, ChoiceColor::Green],
+            )),
+            &[Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::AddCreature,
+                spec: &AnimationSpec {
                     creature_types: AnimationCreatureTypes::Additional(&["Llama"]),
                     base: Some((3, 3)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
-                1 | 16,
-            )],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            exhaust: false,
-            cycling: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+                colors: Some(1 | 16),
+                base_size: None,
+            }],
+        ),
     ],
     ..CardRules::EMPTY
 };

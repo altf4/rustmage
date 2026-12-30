@@ -1,44 +1,27 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::MENACE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Expression {
-                value: StatValue::DescendedThisTurn,
-                minimum: Some(1),
-                maximum: None,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::at_least(StatValue::DescendedThisTurn, 1),
+            event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::Fixed(1),
         }],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 2,
-            mana_component: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::GrowScaled {
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Black]))
+            .with_self_sacrifice(),
+        one(TargetRule::CREATURE),
+        &[Instruction::Grow {
             subject: Subject::Targets,
-            amount: AmountValue::SourceLastKnownPower,
+            amount: AmountValue::SourcePower,
             power: -1,
             toughness: -1,
         }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -3,49 +3,25 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
-                Instruction::Discard(PlayerSet::Controller, 2),
-            ],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::draw(2), Instruction::discard(2)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 16 | 4 | 8,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::ReturnAllTargetsToHand],
+            targets: TargetPlan::up_to(
+                1,
+                TargetRule::in_your_graveyard(ARTIFACT_KIND | INSTANT_OR_SORCERY),
+            ),
+            program: &[Instruction::RETURN_TO_HAND],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 2,
-            }),
-            program: &[Instruction::ShuffleGraveyardTargetsIntoOwnersLibraries { cards_group: 0 }],
+            targets: TargetPlan::up_to(2, TargetRule::graveyard(0, TargetRelation::Any)),
+            program: &[Instruction::ShuffleGraveyardTargets {
+                library: ShuffleLibrary::Owners,
+                cards_group: 0,
+            }],
         },
     ],
     ..CardRules::EMPTY

@@ -6,14 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::PlayLandFromGraveyard],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LandEntersYou,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5402),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LANDFALL,
+        &[Instruction::create_tokens(Card(5402), 1)],
+    )],
     ..CardRules::EMPTY
 };

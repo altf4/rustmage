@@ -3,26 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::Always,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        targets: one(TargetRule::PLAYER),
         program: &[Instruction::ExileGraveyard(PlayerSet::Targeted)],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::Fixed([
-            0, 0, 1, 0, 0, 0,
-        ]))],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::TAP_BLACK],
     ..CardRules::EMPTY
 };

@@ -7,30 +7,28 @@ use rustmage_core::{cards::*, engine::*};
 
 const SERPENT: CardRules = CardRules {
     effect: Effect::Creature(6, 5),
-    extras: &CardExtras {
-        self_cast_timing: Some(SelfCastTiming::AsThoughFlashWithGraveyardSubtype {
-            subtype: "Lesson",
-            minimum: 3,
-        }),
-        cost_reductions: &[SpellReduction {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
             amount: SpellReductionAmount::Stat {
                 value: StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 0,
                     exclude: 1 | 2,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
+                    ..CountFilter::in_your_graveyard(0)
                 }),
                 factor: 1,
             },
             turn: CostTurn::Any,
             guard: StepGuard::Always,
-        }],
+        })],
+    }],
+    extras: &CardExtras {
+        self_cast_timing: Some(SelfCastTiming::AsThoughFlashWithGraveyardSubtype {
+            subtype: "Lesson",
+            minimum: 3,
+        }),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY
@@ -48,17 +46,16 @@ const BAT: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     colored: [0, 0, 1, 0, 0, 0],
                     generic: 0,
-                },
-                skip: 1,
-            },
-            Instruction::ReturnSourceToBattlefieldWithCounter {
-                tapped: false,
-                counter: CounterKind::Finality,
-            },
+                })],
+                1,
+            ),
+            Instruction::ReturnSource(
+                ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
+            ),
         ],
     }],
     ..CardRules::EMPTY

@@ -1,26 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Cycled {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Cycled {
                 first_each_turn: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayMana {
-                    cost: generic(2),
-                    skip: 1,
-                },
+            &[
+                Instruction::may_pay_generic::<2>(1),
                 Instruction::Reflexive { ability: 1 },
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: one(TargetRule::Creature),
-            program: &[
-                Instruction::Damage(2),
-                Instruction::GainLife(PlayerSet::Controller, 2),
-            ],
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::damage(2), Instruction::gain_life(2)],
         },
     ],
     ..CardRules::EMPTY

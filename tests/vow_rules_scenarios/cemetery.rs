@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const DISCOUNT: SpellReduction = SpellReduction {
@@ -27,13 +27,9 @@ const PROVIDER: CardRules = CardRules {
         StaticAbilityGroup {
             line: 3,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(0, DISCOUNT)],
+            fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
         },
     ],
-    extras: &CardExtras {
-        cost_reductions: &[DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
@@ -42,17 +38,8 @@ const PROVIDER: CardRules = CardRules {
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileCardFromAnyGraveyardRemember,
                     players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        kinds: 0,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                    amount: 1,
+                    filter: SacrificeFilter::ANY,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                 },
                 Instruction::LinkRememberedExiledCards,
@@ -61,7 +48,10 @@ const PROVIDER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SpellCastOrLandPlayedSharingLinkedType(CastRelation::Any),
             targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::EventPlayer, 2)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::EventPlayer,
+                AmountValue::Fixed(2),
+            )],
         },
     ],
     ..CardRules::EMPTY
@@ -158,16 +148,10 @@ const OTHER_GRAVE: CardRules = CardRules {
                     kind: EffectChoiceKind::ExileCardFromAnyGraveyardRemember,
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter {
-                        kinds: 0,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        nonland: false,
                         other: true,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
+                        ..SacrificeFilter::ANY
                     },
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                 },
                 Instruction::ReflexiveForChosenGraveyardExile { ability: 1 },
@@ -176,16 +160,16 @@ const OTHER_GRAVE: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Modal(&[
+            program: &[Instruction::modal(&[
                 SpellMode {
                     text: "Remove counters.",
-                    targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+                    targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
                     program: &[Instruction::RemoveTargetCountersEqualToReflexiveValue],
                 },
                 SpellMode {
                     text: "Give a creature -X/-X.",
-                    targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-                    program: &[Instruction::GrowScaled {
+                    targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+                    program: &[Instruction::Grow {
                         subject: Subject::Targets,
                         amount: AmountValue::ReflexiveTargetLimit,
                         power: -1,

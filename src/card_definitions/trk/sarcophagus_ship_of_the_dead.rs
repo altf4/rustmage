@@ -15,15 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 0,
             first_layer: AbilityLayer::Modify,
             fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-                filters: &[CreatureFilter {
-                    relation: 0,
-                    other: true,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                }],
+                filters: &[CreatureFilter::OTHER_YOURS],
                 stats: Stats {
                     power: 1,
                     toughness: 0,
@@ -42,60 +34,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subtypes: &[],
                     keywords: Keywords::FLYING,
                 },
-                StaticAbilityFragment::BaseStatSetter(0, BASE),
+                StaticAbilityFragment::BaseStatSetter(BASE),
             ],
         },
     ],
-    extras: &CardExtras {
-        base_stat_setter: Some(BASE),
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
-            event: &TriggerCondition::CreatureDies {
-                relation: CastRelation::Any,
-                other: false,
-                nontoken: false,
-                subtype: None,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            event: &TriggerCondition::BattlefieldDeparture(DepartureRule::CREATURE_DIES),
             guard: StepGuard::SourceNoncreature,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: 1,
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::TapPermanents(1),
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    other: true,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: AmountValue::TappedCostCreaturePower,
-        }],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Charge,
+            1,
+        )],
+    )],
+    activated: &[ActivatedAbility::STATION],
     ..CardRules::EMPTY
 };

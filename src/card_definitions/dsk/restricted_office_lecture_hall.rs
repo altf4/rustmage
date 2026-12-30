@@ -1,19 +1,16 @@
 // Directly authored from the paired Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyCreaturesWithPowerAtLeast(3)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
+        &[Instruction::DestroyCreaturesWithPowerAtLeast(3)],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
-            kinds: u16::MAX,
-            other: true,
-            keywords: Keywords::HEXPROOF,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::controlled(u16::MAX, true, Keywords::HEXPROOF),
+        )],
     }],
     extras: &CardExtras {
         room: Some(&RoomSpec {

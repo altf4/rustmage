@@ -5,26 +5,15 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-    opponent_only: true,
-}));
+const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT));
 const SPIRIT: Card = Card::from_catalogue_id(5342);
-const OBJECT_FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const OBJECT_FILTER: SacrificeFilter = SacrificeFilter::ANY;
 const TWO_PERMANENTS: CardRules = CardRules {
     effect: Effect::Spell(
         TARGET,
         &[
-            Instruction::MayPayCostsFor {
-                players: PlayerSet::Targeted,
+            Instruction::MayPayCosts {
+                payer: PlayerSet::Targeted,
                 costs: &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
                         cost: AdditionalCost {
@@ -42,7 +31,7 @@ const TWO_PERMANENTS: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::draw(2),
         ],
     ),
     ..CardRules::EMPTY
@@ -113,10 +102,7 @@ fn targeted_player_can_only_pay_with_two_distinct_nonland_nontokens() {
 }
 
 const DAMAGING_CREATURE_COST: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::FilteredCost {

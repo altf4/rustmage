@@ -3,35 +3,20 @@ use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
 use rustmage_core::{cards::*, engine::*};
 
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 1 | 16,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    })),
+    effect: Effect::Aura(one(TargetRule::permanent(1 | 16, TargetRelation::Any))),
     aura: Some(AuraSpec {
         kinds: 1 | 16,
-        relation: -1,
-        bonus: BONUS,
+        relation: CastRelation::Any,
     }),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutXCountersOnAttachedPermanent(
-            CounterKind::PlusOne,
-        )],
+        program: &[Instruction::PutCounters {
+            subject: Subject::Attached,
+            kind: CounterKind::PlusOne,
+            amount: AmountValue::ChosenX,
+        }],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 2,
@@ -44,15 +29,9 @@ const AURA: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
-const WARD: &[Instruction] = &[Instruction::CounterUnlessPay {
-    cost: ManaCost {
-        colored: [0; 6],
-        generic: 2,
-    },
-    subject: CounterSubject::Related,
-    exile: false,
-    unpaid_skip: 0,
-}];
+const WARD: &[Instruction] = &[Instruction::counter_unless_pay::<2>(
+    CounterSubject::Related,
+)];
 const EQUIPMENT: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[

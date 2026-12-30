@@ -7,24 +7,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 paid: true,
                 skip: 2,
             },
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Opponent,
-                power: -2,
-                toughness: -2,
-            },
+            Instruction::grow_group(BattlefieldGroup::OPPOSING_CREATURES, -2, -2),
             Instruction::Skip(1),
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Each,
-                power: -2,
-                toughness: -2,
-            },
+            Instruction::grow_group(BattlefieldGroup::CREATURES, -2, -2),
         ],
     ),
     extras: &CardExtras {
-        mayhem_cost: Some(ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 3,
-        }),
+        mayhem_cost: Some(ManaCost::with_symbols(3, &[ChoiceColor::Black])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

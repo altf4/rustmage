@@ -2,32 +2,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        program: &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+        targets: one(TargetRule::your_permanent(ARTIFACT_KIND)),
+        program: &[Instruction::copy_tokens(Subject::Targets, 1)],
     }],
     extras: &CardExtras {
-        sneak_costs: &[ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 1,
-        }],
+        sneak_costs: &[ManaCost::with_symbols(1, &[ChoiceColor::Blue])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

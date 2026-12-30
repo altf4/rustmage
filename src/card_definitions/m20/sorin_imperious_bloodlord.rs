@@ -1,30 +1,9 @@
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
-            one(TargetRule::creature_you_control()),
+            one(TargetRule::YOUR_CREATURE),
             &[
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
@@ -35,31 +14,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     subtype: "Vampire",
                     skip: 1,
                 },
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::NONE,
-            &[Instruction::MaySacrificeReflexive {
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: Some("Vampire"),
-                },
-                ability: 0,
-            }],
+            &[
+                Instruction::may_sacrifice(
+                    SacrificeFilter {
+                        subtype: Some("Vampire"),
+                        ..SacrificeFilter::ANY
+                    },
+                    1,
+                ),
+                Instruction::Reflexive { ability: 0 },
+            ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -3,
             TargetPlan::NONE,
             &[Instruction::PutHandFiltered {
@@ -74,10 +46,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: one(TargetRule::Any),
-        program: &[
-            Instruction::Damage(3),
-            Instruction::GainLife(PlayerSet::Controller, 3),
-        ],
+        program: &[Instruction::damage(3), Instruction::gain_life(3)],
     }],
     extras: &CardExtras {
         starting_loyalty: 4,

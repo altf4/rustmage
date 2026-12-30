@@ -1,18 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(1 | 16)),
+        one(TargetRule::ARTIFACT_OR_CREATURE),
         &[
             Instruction::GainControlUntilEndTurn,
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,
             },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(6972),
-                amount: 1,
-                tapped: true,
-            },
+            Instruction::create_tapped_tokens(Card::from_catalogue_id(6972), 1),
         ],
     ),
     ..CardRules::EMPTY

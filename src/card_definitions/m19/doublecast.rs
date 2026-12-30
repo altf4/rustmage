@@ -4,13 +4,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::CopyNextInstantSorcery { ability: 0 }],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::One,
-            retarget: true,
-        }],
-    }],
+    triggers: &[TriggeredAbility::DELAYED_SPELL_COPY],
     ..CardRules::EMPTY
 };

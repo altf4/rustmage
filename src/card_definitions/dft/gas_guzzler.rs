@@ -14,44 +14,26 @@ const GROUPS: &[StaticAbilityGroup] = &[
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    keywords: Keywords::NONE,
     static_groups: GROUPS,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::FilteredCost {
                     action: CostAction::Sacrifice,
-                    any: &[CostMatch::Kinds(1), CostMatch::Subtype("Vehicle")],
+                    any: &[
+                        CostMatch::Kinds(CREATURE_KIND),
+                        CostMatch::Subtype("Vehicle"),
+                    ],
                 },
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
                     other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    ..SacrificeFilter::ANY
                 },
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::BLACK)
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    triggers: &[],
+        &[Instruction::draw(1)],
+    )],
     entry: EntryTapped::Always,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

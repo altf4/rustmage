@@ -94950,36 +94950,8 @@
   },
   "helper_interface": [
     [
-      "static_modifiers",
-      "&'static [StaticModifier]"
-    ],
-    [
-      "equipment",
-      "Option<EquipmentSpec>"
-    ],
-    [
-      "aura",
-      "Option<AuraSpec>"
-    ],
-    [
-      "static_ability_groups",
-      "&'static [StaticAbilityGroup]"
-    ],
-    [
       "live_static_effects",
       "&'static [LiveStaticEffect]"
-    ],
-    [
-      "tiered_costs",
-      "Option<&'static [ManaCost]>"
-    ],
-    [
-      "base_stat_setter",
-      "Option<BaseStatSetter>"
-    ],
-    [
-      "combat_restriction",
-      "Option<CombatRestriction>"
     ],
     [
       "role",
@@ -95018,42 +94990,6 @@
       "Option<Stats>"
     ],
     [
-      "replacement_effects",
-      "&'static [ReplacementSpec]"
-    ],
-    [
-      "attached_subtype",
-      "Option<&'static str>"
-    ],
-    [
-      "attached_turn_keywords",
-      "Keywords"
-    ],
-    [
-      "dynamic_stats",
-      "Option<DynamicStats>"
-    ],
-    [
-      "scaling_modifiers",
-      "&'static [ScalingModifier]"
-    ],
-    [
-      "entry_trigger_suppression",
-      "u16"
-    ],
-    [
-      "controlled_entry_untapped",
-      "u16"
-    ],
-    [
-      "opponent_entry_tapped",
-      "u16"
-    ],
-    [
-      "keyword_grants",
-      "&'static [KeywordGrant]"
-    ],
-    [
       "additional_cost",
       "Option<AdditionalCost>"
     ],
@@ -95086,10 +95022,6 @@
       "u16"
     ],
     [
-      "counter_keyword_grants",
-      "&'static [(CounterKind, Keywords)]"
-    ],
-    [
       "offspring_cost",
       "Option<ManaCost>"
     ],
@@ -95100,18 +95032,6 @@
     [
       "flashback_cost",
       "Option<ManaCost>"
-    ],
-    [
-      "target_cost_reduction",
-      "Option<&'static TargetSpellReduction>"
-    ],
-    [
-      "cast_timing_grants",
-      "&'static [CastFilter]"
-    ],
-    [
-      "cost_reductions",
-      "&'static [SpellReduction]"
     ],
     [
       "cost_alternatives",
@@ -95134,16 +95054,8 @@
       "bool"
     ],
     [
-      "static_cast_restriction",
-      "u8"
-    ],
-    [
       "uncounterable",
       "bool"
-    ],
-    [
-      "enchanted_modifiers",
-      "&'static [EnchantedModifier]"
     ],
     [
       "flash_surcharge",

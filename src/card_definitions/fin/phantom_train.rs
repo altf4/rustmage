@@ -2,45 +2,26 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::TRAMPLE,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 17,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
+                kinds: CREATURE_KIND | ARTIFACT_KIND,
+                ..SacrificeFilter::OTHER_CREATURE
+            })),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
-            Instruction::AnimateSource(AnimationSpec {
-                artifact: true,
-                creature_types: AnimationCreatureTypes::Additional(&["Spirit"]),
-                base: None,
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
-            }),
+        &[
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+            Instruction::animate(
+                Subject::Source,
+                &AnimationSpec {
+                    artifact: true,
+                    creature_types: AnimationCreatureTypes::Additional(&["Spirit"]),
+                    ..AnimationSpec::UNTIL_END_OF_TURN
+                },
+            ),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 4,

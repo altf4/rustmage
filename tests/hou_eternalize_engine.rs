@@ -4,16 +4,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const P: Player = Player::P0;
-const CREATURE_CARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const CREATURE_CARD: TargetRule = TargetRule::in_your_graveyard(1);
 const GRAVEYARD_ACTIVATION: ActivatedAbility = ActivatedAbility {
     origin: ActivationOrigin::Graveyard,
     cost: ActivationCost {
@@ -64,8 +55,8 @@ const SEARCH: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::May { skip: 1 },
-                Instruction::Search(SearchSpec {
+                Instruction::may(1),
+                Instruction::search(SearchSpec {
                     filter: SearchFilter::EmbalmOrEternalizeCreature,
                     maximum: 1,
                     destination: SearchDestination::Graveyard,
@@ -77,7 +68,7 @@ const SEARCH: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::ActivatedEmbalmOrEternalize,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -225,13 +216,9 @@ fn distinct_zombie_recipes_arrive_together_and_observe_each_others_entry() {
     const OBSERVER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::OtherSubtypeEntersYou("Zombie"),
+            condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Zombie"])),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 1,
-            }],
+            program: &[Instruction::grow(Subject::Source, 1, 1)],
         }],
         ..CardRules::EMPTY
     };
@@ -342,27 +329,14 @@ const NO_GRAVEYARD_EXILE: CardRules = CardRules {
 const GIFT: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileGraveyardCreatureForZombieCopy,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    source_only: false,
-                    keywords: Keywords::NONE,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(1),
             },
             Instruction::CreateRememberedCopiesWithKeywords(Keywords::HASTE),
@@ -542,19 +516,7 @@ fn eternalize_pays_one_private_hand_card_and_keeps_both_costs_paid_if_countered(
     const PAID_COPY: CardRules = CardRules {
         activated: &[ActivatedAbility {
             cost: ActivationCost {
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::Discard,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                }),
+                additional: Some(AdditionalCost::DISCARD),
                 ..GRAVEYARD_ACTIVATION.cost
             },
             ..GRAVEYARD_ACTIVATION

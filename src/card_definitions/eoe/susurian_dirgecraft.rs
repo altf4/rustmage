@@ -22,62 +22,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtypes: &[],
                 keywords: Keywords::FLYING,
             },
-            StaticAbilityFragment::BaseStatSetter(0, BASE),
+            StaticAbilityFragment::BaseStatSetter(BASE),
         ],
     }],
-    extras: &CardExtras {
-        base_stat_setter: Some(BASE),
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::Sacrifice,
-            players: PlayerSet::Opponent,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: Some(false),
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 1,
-            optional_skip: None,
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::TapPermanents(1),
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
-            ..ActivationCost::ZERO
+    triggers: &[TriggeredAbility::enters(&[Instruction::sacrifice(
+        PlayerSet::Opponent,
+        SacrificeFilter {
+            tokens: Some(false),
+            ..SacrificeFilter::CREATURE
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: AmountValue::TappedCostCreaturePower,
-        }],
-        sorcery: true,
-        once_per_turn: false,
-    }],
+        1,
+    )])],
+    activated: &[ActivatedAbility::STATION],
     ..CardRules::EMPTY
 };

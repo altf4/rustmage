@@ -2,31 +2,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5246),
-                amount: 1,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::FoodsSacrificed,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::May { skip: 3 },
-                Instruction::SearchWithoutShuffle(SearchSpec {
-                    filter: SearchFilter::BasicLand,
-                    maximum: 1,
-                    destination: SearchDestination::Battlefield,
-                    tapped: true,
-                    reveal: false,
-                }),
-                Instruction::PutSourceOnLibraryBottom,
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card(5246), 1)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::FoodsSacrificed,
+            &[
+                Instruction::may(3),
+                Instruction::SearchWithoutShuffle(SearchSpec::to_battlefield(
+                    SearchFilter::BasicLand,
+                    1,
+                    true,
+                )),
+                Instruction::PutSourceInLibrary {
+                    origin: crate::engine::Zone::Battlefield,
+                    position: LibraryPosition::Bottom,
+                },
                 Instruction::ShuffleAfterSearches,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

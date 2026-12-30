@@ -2,9 +2,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 3,
                     count: LibrarySelectionCount::Fixed(3),
                     filter: LibrarySelectionFilter::Any,
                     optional: false,
@@ -16,9 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 public: false,
                 maximum_mana_value: None,
             }),
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::ShuffleYourLibrary,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

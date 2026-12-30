@@ -6,14 +6,10 @@ use rustmage_core::{cards::*, engine::*};
 const TRAVELER: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayIfSourceOnBattlefield { skip: 1 },
+            Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Battlefield), 1),
             Instruction::ExileSourceWithLandfallReturn(CounterKind::Voyage),
         ],
     }],
@@ -22,27 +18,23 @@ const TRAVELER: CardRules = CardRules {
 const LANDS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(6969),
-            amount: 2,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(6969), 2)],
     ),
     ..CardRules::EMPTY
 };
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::CreatureWithCounter(
+        condition: TriggerCondition::enters_you(EntryPredicate::CreatureWithCounter(
             CounterKind::PlusOne,
         )),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
 const COUNTER: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Ability), &[Instruction::Counter]),
+    effect: Effect::Spell(one(TargetRule::ABILITY), &[Instruction::Counter]),
     ..CardRules::EMPTY
 };
 
@@ -57,11 +49,15 @@ const VEHICLE_OBSERVER: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::DamagedPlayer,
                 amount: AmountValue::DamageEventAmount,
+                result: LibraryExile::Remember,
             },
-            Instruction::GrantExiledResultLandPlayWhileExiled,
+            Instruction::GrantExiled(ExileGrant {
+                access: ExileAccess::Lands,
+                ..ExileGrant::play(ExileWindow::WhileExiled)
+            }),
         ],
     }],
     ..CardRules::EMPTY
@@ -373,16 +369,7 @@ fn countering_one_land_trigger_and_reexiling_the_card_cannot_rebind_the_other() 
 }
 
 const SNOW_GRAVE: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 1 | 2 | 16 | 32 | 64 | 128,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    base: &TargetRule::in_your_graveyard(1 | 2 | 16 | 32 | 64 | 128),
     predicate: &TargetPredicate::Snow,
 };
 const STAFF: CardRules = CardRules {

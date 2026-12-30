@@ -4,13 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledSubtypeUnionKeywords {
-            subtypes: &["Warrior"],
-            creature_only: true,
-            legendary: false,
-            other: true,
-            keywords: Keywords::VIGILANCE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter {
+                subtype: Some("Warrior"),
+                required_kinds: CREATURE_KIND,
+                ..CreatureFilter::OTHER_YOURS
+            },
+            Keywords::VIGILANCE,
+        ))],
     }],
     ..CardRules::EMPTY
 };

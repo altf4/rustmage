@@ -2,37 +2,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec {
-                rule: TargetRule::Filtered {
-                    base: &TargetRule::creature_you_control(),
+            TargetSpec::up_to(
+                usize::MAX,
+                TargetRule::Filtered {
+                    base: &TargetRule::YOUR_CREATURE,
                     predicate: &TargetPredicate::Enchanted,
                 },
-                min: 0,
-                max: usize::MAX,
-            },
-            TargetSpec {
-                rule: TargetRule::Grouped {
-                    base: &TargetRule::creature_you_control(),
+            ),
+            TargetSpec::up_to(
+                1,
+                TargetRule::Grouped {
+                    base: &TargetRule::YOUR_CREATURE,
                     constraint: TargetGroupConstraint::OtherThanGroup(0),
                 },
-                min: 0,
-                max: 1,
-            },
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            ),
+            TargetSpec::one(TargetRule::OPPOSING_CREATURE),
         ]),
-        &[Instruction::GroupsPowerDamage {
-            sources: &[0, 1],
-            recipient: 2,
-        }],
+        &[Instruction::power_damage(&[0, 1], 2)],
     ),
     ..CardRules::EMPTY
 };

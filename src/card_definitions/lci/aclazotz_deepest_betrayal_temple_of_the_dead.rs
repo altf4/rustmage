@@ -3,45 +3,32 @@ const BAT: Card = Card::from_catalogue_id(5276);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::FLYING.union(Keywords::LIFELINK),
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::DiscardRememberCount {
-                    players: PlayerSet::Opponent,
-                    amount: 1,
-                },
-                Instruction::IfAmountAtLeast {
-                    value: AmountValue::MovedCount,
-                    minimum: 1,
-                    skip: 1,
-                },
-                Instruction::Skip(1),
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::DiscardedKinds {
-                relation: CastRelation::Opponent,
-                kinds: 2,
+        TriggeredAbility::attacks(&[
+            Instruction::Discard {
+                players: PlayerSet::Opponent,
+                amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+                remember: Some(DiscardResult::Count),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: BAT,
-                amount: 1,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnDepartedSourceTransformedTapped { counters: &[] }],
-        },
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::MovedCount,
+                minimum: 1,
+                skip: 1,
+            },
+            Instruction::Skip(1),
+            Instruction::draw(1),
+        ]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::DiscardedKinds {
+                relation: CastRelation::Opponent,
+                kinds: LAND_KIND,
+            },
+            &[Instruction::create_tokens(BAT, 1)],
+        ),
+        TriggeredAbility::dies(&[Instruction::ReturnDepartedSourceTransformedTapped {
+            counters: &[],
+        }]),
     ],
     ..CardRules::EMPTY
 };

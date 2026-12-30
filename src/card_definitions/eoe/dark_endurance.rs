@@ -1,76 +1,26 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Targets, 2, 0),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::INDESTRUCTIBLE,
             },
         ],
     ),
-    triggers: &[],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::TargetCostReduction(
-            0,
             TargetSpellReduction {
                 rule: TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::Blocking,
                 },
-                discount: ManaCost {
-                    colored: [0, 0, 0, 0, 0, 0],
-                    generic: 1,
-                },
+                discount: generic(1),
             },
         )],
     }],
-    extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::TargetCostReduction(
-                0,
-                TargetSpellReduction {
-                    rule: TargetRule::Filtered {
-                        base: &TargetRule::Creature,
-                        predicate: &TargetPredicate::Blocking,
-                    },
-                    discount: ManaCost {
-                        colored: [0, 0, 0, 0, 0, 0],
-                        generic: 1,
-                    },
-                },
-            )],
-        }],
-        target_cost_reduction: Some(&TargetSpellReduction {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Creature,
-                predicate: &TargetPredicate::Blocking,
-            },
-            discount: ManaCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 1,
-            },
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

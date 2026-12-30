@@ -2,29 +2,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::May { skip: 1 },
-                Instruction::Search(SearchSpec {
-                    filter: SearchFilter::Subtype("Merfolk"),
-                    maximum: 1,
-                    destination: SearchDestination::Top,
-                    tapped: false,
-                    reveal: true,
-                }),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::OtherSubtypeEntersYou("Merfolk"),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
-        },
+        TriggeredAbility::enters(&[
+            Instruction::may(1),
+            Instruction::search(SearchSpec {
+                filter: SearchFilter::Subtype("Merfolk"),
+                maximum: 1,
+                destination: SearchDestination::Top,
+                tapped: false,
+                reveal: true,
+            }),
+        ]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Merfolk"])),
+            &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -1,16 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
-        &[Instruction::DamageScaled(
+        one(TargetRule::CREATURE),
+        &[Instruction::damage_amount(
             AmountValue::GreatestPermanentPower {
                 filter: BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
                     subtype: Some("Dinosaur"),
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOUR_CREATURE
                 },
                 minimum: 2,
             },

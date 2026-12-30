@@ -1,28 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Creature),
-        program: &[
-            Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::CANT_BE_BLOCKED,
-            },
+    triggers: &[TriggeredAbility::enters(&[Instruction::draw(1)])],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::TAP.with_self_sacrifice(),
+        one(TargetRule::CREATURE),
+        &[
+            Instruction::cannot_be_blocked(Subject::Targets),
             Instruction::IfSubjectSubtype {
                 subject: Subject::Targets,
                 subtype: "Vampire",
@@ -33,6 +16,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::LIFELINK,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

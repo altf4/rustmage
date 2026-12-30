@@ -1,33 +1,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[
             Instruction::IfKicked { skip: 1 },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5318),
-                amount: 1,
-                tapped: false,
-            },
-            Instruction::CounterUnlessPayScaled {
-                amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                })),
+            Instruction::create_tokens(Card::from_catalogue_id(5318), 1),
+            Instruction::CounterUnlessPay {
+                subject: CounterSubject::Targets,
+                costs: &[ResolutionCost::generic(AmountValue::Stat(
+                    StatValue::Count(CountFilter::controlled(CREATURE_KIND)),
+                ))],
                 exile: false,
+                unpaid_skip: 0,
             },
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            ..ManaCost::ZERO
-        }),
+        kicker_cost: Some(ManaCost::WHITE),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

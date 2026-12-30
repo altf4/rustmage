@@ -6,8 +6,11 @@ const ATTACKER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksDefendingPlayer,
-        targets: one(TargetRule::DefendingPermanent(16 | 32)),
-        program: &[Instruction::Destroy],
+        targets: one(TargetRule::permanent(
+            16 | 32,
+            TargetRelation::DefendingPlayer,
+        )),
+        program: &[Instruction::DESTROY],
     }],
     ..CardRules::EMPTY
 };
@@ -44,9 +47,9 @@ fn defending_permanent_can_be_a_noncreature_and_must_still_have_the_defender_as_
 const REORIENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[Instruction::UntapOwnAndTapOtherTargets],
     ),
@@ -57,7 +60,7 @@ const TAP_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreaturesBecomeTapped,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

@@ -2,33 +2,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            TargetSpec {
-                rule: object(1 | 16),
-                min: 0,
-                max: 1,
-            },
+            TargetSpec::one(TargetRule::PLAYER),
+            TargetSpec::up_to(1, TargetRule::ARTIFACT_OR_CREATURE),
         ]),
         &[
             Instruction::SearchFor {
                 player: PlayerSet::Targeted,
                 required: false,
-                spec: SearchSpec {
-                    filter: SearchFilter::BasicLand,
-                    maximum: 1,
-                    destination: SearchDestination::Battlefield,
-                    tapped: true,
-                    reveal: false,
-                },
+                spec: SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true),
             },
             Instruction::SelectGroup(1),
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
         ],
     ),
     ..CardRules::EMPTY

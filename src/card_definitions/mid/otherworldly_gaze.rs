@@ -1,10 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::Surveil(3)]),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::surveil(3)]),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            generic: 1,
-            colored: [0, 1, 0, 0, 0, 0],
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::Blue])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

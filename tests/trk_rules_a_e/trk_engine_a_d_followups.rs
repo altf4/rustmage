@@ -14,15 +14,11 @@ const DESTROY_NONARTIFACT_CREATURES: CardRules = CardRules {
 };
 const FORMIDABLE_TARGET: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Targets, 1, 0),
             Instruction::IfAmountAtLeast {
-                value: AmountValue::ControlledTotalCreaturePower,
+                value: AmountValue::Stat(StatValue::ControlledTotalCreaturePower),
                 minimum: 8,
                 skip: 1,
             },
@@ -49,21 +45,12 @@ const TAP_ARTIFACT_CREATURES: CardRules = CardRules {
                     action: CostAction::TapPermanents(3),
                     any: &[CostMatch::AllKinds(1 | 16)],
                 },
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
             }),
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -72,10 +59,9 @@ const COUNTER_TRAMPLE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledCreatureCounterRule {
-            kind: None,
-            keywords: Keywords::TRAMPLE,
-        }],
+        fragments: &[StaticAbilityFragment::CounterKeywords(CounterGrant::any(
+            Keywords::TRAMPLE,
+        ))],
     }],
     ..CardRules::EMPTY
 };

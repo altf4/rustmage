@@ -1,24 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        one(TargetRule::PLAYER),
         &[Instruction::RevealHandDiscardAtMost {
-            excluded_kinds: 2,
+            excluded_kinds: LAND_KIND,
             maximum: 2,
         }],
     ),
     extras: &CardExtras {
         cleave: Some(&CleaveSpec {
-            mana: ManaCost {
-                generic: 2,
-                colored: [0, 0, 1, 0, 0, 0],
-            },
+            mana: ManaCost::with_symbols(2, &[ChoiceColor::Black]),
             x_symbols: 0,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })),
-            program: &[Instruction::RevealHandDiscard { excluded_kinds: 2 }],
+            targets: one(TargetRule::PLAYER),
+            program: &[Instruction::RevealHandDiscard {
+                excluded_kinds: LAND_KIND,
+            }],
         }),
         ..CardExtras::EMPTY
     },

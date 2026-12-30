@@ -1,49 +1,31 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DamageBattlefieldAndTargets {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::FLYING,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                players: None,
-                amount: 1,
-                target_amount: 0,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 2, 0, 0,
-            ]))],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::damage_group(
+                BattlefieldGroup::CREATURES_WITHOUT_FLYING,
+                AmountValue::Fixed(1),
+            )],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::AddMana(ManaProduction::colored(
+                ChoiceColor::Red,
+                2,
+            ))],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::SacrificeAndCount,
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
                         subtype: Some("Mountain"),
+                        ..SacrificeFilter::ANY
                     },
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                 },
                 Instruction::IfAmountAtLeast {
@@ -51,22 +33,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 1,
                     skip: 1,
                 },
-                Instruction::DamageBattlefieldAndTargets {
-                    filters: &[BattlefieldFilter {
-                        kinds: 1,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    players: None,
-                    amount: 3,
-                    target_amount: 0,
-                },
+                Instruction::damage_group(BattlefieldGroup::CREATURES, AmountValue::Fixed(3)),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

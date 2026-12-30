@@ -10,34 +10,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Noncreature,
                 ordinal: None,
             }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 1,
-            }],
-        },
+            &[Instruction::grow(Subject::Source, 1, 1)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Graveyard,
-                        kinds: 0,
-                        relation: -1,
-                        other: false,
+                    base: &TargetRule::Object(ObjectTarget {
                         nonland: true,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
-                    predicate: &TargetPredicate::WithoutKinds(1),
+                        ..ObjectTarget::GRAVEYARD
+                    }),
+                    predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
                 },
                 predicate: &TargetPredicate::ManaValueLessThanSourcePower,
             }),

@@ -1,51 +1,33 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 1, 0, 0, 1, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(
+            1,
+            &[ChoiceColor::Blue, ChoiceColor::Green],
+        )),
+        one(TargetRule::YOUR_CREATURE),
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
+    )],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::ControlledCreatureCounterPlaced(CounterKind::PlusOne),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCountersScaled {
+        TriggeredAbility::untargeted(
+            TriggerCondition::ControlledCreatureCounterPlaced(CounterKind::PlusOne),
+            &[Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::Growth,
                 amount: AmountValue::CounterPlacementAmount,
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::Expression {
-                    value: StatValue::SourceCounters(CounterKind::Growth),
-                    minimum: Some(20),
-                    maximum: None,
-                },
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::Upkeep,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::Growth), 20),
+                event: &TriggerCondition::YOUR_UPKEEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::WinGame],
-        },
+            &[Instruction::WinGame],
+        ),
     ],
     ..CardRules::EMPTY
 };

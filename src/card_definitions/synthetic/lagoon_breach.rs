@@ -1,20 +1,11 @@
 // Adventure spell of Horned Loch-Whale, with its own pinned Oracle face.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+        one(TargetRule::Filtered {
+            base: &TargetRule::OPPOSING_CREATURE,
             predicate: &TargetPredicate::Attacking,
-        })),
-        &[Instruction::OwnerLibrary],
+        }),
+        &[Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom)],
     ),
     extras: &CardExtras {
         adventure_parent: Some(Card(2073)),

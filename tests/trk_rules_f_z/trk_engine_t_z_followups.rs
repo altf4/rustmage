@@ -9,21 +9,12 @@ const CONQUEROR: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Controller, 3),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnGraveyardToHandMatching(SearchFilter::Land),
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::IfAmountAtLeast {
@@ -32,20 +23,14 @@ const CONQUEROR: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::CreateTokens {
-                token: Card(5302),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5302), 1),
         ],
     ),
     ..CardRules::EMPTY
 };
 const CARETAKER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[Instruction::ExileTargetLibraryUntilNonlandCastFree],
     ),
     ..CardRules::EMPTY
@@ -59,9 +44,9 @@ const NEEDS: CardRules = CardRules {
 };
 const WRATH: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
-            Instruction::Damage(1),
+            Instruction::damage(1),
             Instruction::ScheduleStepWithTargetThisTurn {
                 step: TriggerStep::BeginCombat,
                 relation: CastRelation::Any,
@@ -70,11 +55,7 @@ const WRATH: CardRules = CardRules {
         ],
     ),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::EACH_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[Instruction::TakeDelayedBattlefieldObjectsUntilEndTurn],
     }],
@@ -86,7 +67,6 @@ const RIKER: CardRules = CardRules {
         &[Instruction::SelectLibraryToSacrificeAtNextOwnEndStep(
             LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::All,
                     filter: LibrarySelectionFilter::Kinds(2),
                     optional: false,
@@ -105,9 +85,9 @@ const RIKER: CardRules = CardRules {
 const COFFEE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look: 5,
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(5),
+            LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::AnyOf(&[
                     LibrarySelectionFilter::Subtype("Plains"),
@@ -120,11 +100,7 @@ const COFFEE: CardRules = CardRules {
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
-            look: LibraryLook::Fixed(5),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        })],
+        ))],
     ),
     ..CardRules::EMPTY
 };
@@ -135,42 +111,40 @@ const FIRST_CHARGE: CardRules = CardRules {
             kind: CounterKind::Charge,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
 const PRIVATE_LOOK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
-        &[
-            Instruction::LookTargetHand,
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+        &[Instruction::LookTargetHand, Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };
-const DISTINCT_LANDS: StatValue = StatValue::DistinctNames(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 2,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-});
+const DISTINCT_LANDS: StatValue = StatValue::DistinctNames(CountFilter::controlled(2));
 const PRAXIS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::ModifyPlayerCreaturesScaled {
-            players: PlayerSet::Each,
-            value: DISTINCT_LANDS,
-            power_per_count: -1,
-            toughness_per_count: -1,
-            create_if_at_least: Some((6, Card(6010), 2)),
-        }],
+        &[
+            Instruction::RememberCount(AmountValue::Stat(DISTINCT_LANDS)),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Modify {
+                    power: -1,
+                    toughness: -1,
+                    amount: AmountValue::MovedCount,
+                    keywords: Keywords::NONE,
+                },
+            },
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::MovedCount,
+                minimum: 6,
+                skip: 1,
+            },
+            Instruction::create_tokens(Card(6010), 2),
+        ],
     ),
     ..CardRules::EMPTY
 };
@@ -178,7 +152,8 @@ const NEEDS_CREATURES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GrantControlledCreaturesThisTurn(
+            Instruction::grant_group(
+                BattlefieldGroup::YOUR_CREATURES,
                 Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
             ),
             Instruction::PlayerHexproofThisTurn,
@@ -194,17 +169,8 @@ const OPTIONAL_HAND_EXILE: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileFromHand,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(2),
             },
             Instruction::IfAmountAtLeast {
@@ -212,7 +178,7 @@ const OPTIONAL_HAND_EXILE: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

@@ -3,34 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::ReturnToHand],
+            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
+            program: &[Instruction::RETURN_TO_HAND],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Creatures {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
-                    qualification: DamageQualification::Any,
-                },
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: true,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_CREATURES_COMBAT_DAMAGE_TO_PLAYER_ONCE,
+            &[Instruction::draw(1)],
+        ),
     ],
     extras: &CardExtras {
         room: Some(&RoomSpec {

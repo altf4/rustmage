@@ -1,35 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 0,
-            other: false,
+        one(TargetRule::Object(ObjectTarget {
             nonland: true,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        &[Instruction::ReturnToHand],
+            ..ObjectTarget::YOURS
+        })),
+        &[Instruction::RETURN_TO_HAND],
     ),
     extras: &CardExtras {
         cleave: Some(&CleaveSpec {
-            mana: ManaCost {
-                generic: 1,
-                colored: [0, 1, 0, 0, 0, 0],
-            },
+            mana: ManaCost::with_symbols(1, &[ChoiceColor::Blue]),
             x_symbols: 0,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::ReturnToHand],
+            targets: one(TargetRule::NONLAND_PERMANENT),
+            program: &[Instruction::RETURN_TO_HAND],
         }),
         ..CardExtras::EMPTY
     },

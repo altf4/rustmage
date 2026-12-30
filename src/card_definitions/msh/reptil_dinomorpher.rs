@@ -2,66 +2,36 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 3,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ChangeSourceCreatureForm(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Named(&["Dinosaur", "Hero"]),
-                base: Some((3, 5)),
-                keywords: Keywords::REACH.union(Keywords::VIGILANCE),
-                duration: AnimationDuration::EndOfTurn,
-            })],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 6,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ChangeSourceCreatureForm(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Named(&["Dinosaur", "Hero"]),
-                base: Some((6, 6)),
-                keywords: Keywords::TRAMPLE,
-                duration: AnimationDuration::EndOfTurn,
-            })],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(3)),
+            &[Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::PreserveCardTypes,
+                spec: &AnimationSpec {
+                    creature_types: AnimationCreatureTypes::Named(&["Dinosaur", "Hero"]),
+                    base: Some((3, 5)),
+                    keywords: Keywords::REACH.union(Keywords::VIGILANCE),
+                    ..AnimationSpec::UNTIL_END_OF_TURN
+                },
+                colors: None,
+                base_size: None,
+            }],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(6)),
+            &[Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::PreserveCardTypes,
+                spec: &AnimationSpec {
+                    creature_types: AnimationCreatureTypes::Named(&["Dinosaur", "Hero"]),
+                    base: Some((6, 6)),
+                    keywords: Keywords::TRAMPLE,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
+                },
+                colors: None,
+                base_size: None,
+            }],
+        ),
     ],
     ..CardRules::EMPTY
 };

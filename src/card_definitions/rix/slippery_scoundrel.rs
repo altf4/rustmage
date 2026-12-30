@@ -1,20 +1,7 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const GRANT: KeywordGrant = KeywordGrant {
-    condition: Some(StatValue::HasCitysBlessing),
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
-    source_only: true,
-    own_turn: false,
-    keywords: Keywords::HEXPROOF.union(Keywords::CANT_BE_BLOCKED),
-};
+const GRANT: KeywordGrant =
+    KeywordGrant::source(Keywords::HEXPROOF.union(Keywords::CANT_BE_BLOCKED))
+        .when(StatValue::HasCitysBlessing);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: &[
@@ -26,12 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(0, GRANT)],
+            fragments: &[StaticAbilityFragment::KeywordGrant(GRANT)],
         },
     ],
-    extras: &CardExtras {
-        keyword_grants: &[GRANT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

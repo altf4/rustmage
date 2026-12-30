@@ -9,9 +9,10 @@ const STUDY_TOP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
             },
             Instruction::IfExiledLibraryCard {
                 land: true,
@@ -31,9 +32,10 @@ const RESEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::ChosenX,
+                result: LibraryExile::Remember,
             },
             Instruction::PutCountersOnRememberedExiles {
                 kind: MARK,
@@ -57,14 +59,8 @@ const COUNT: CardRules = CardRules {
             kind: CounterKind::PlusOne,
             counters: AmountValue::Stat(StatValue::DistinctManaValuesWithCounter {
                 filter: CountFilter {
-                    zone: CountZone::Exile,
-                    relation: 0,
-                    kind: 0,
                     exclude: 2,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
+                    ..CountFilter::exile(CastRelation::You, 0)
                 },
                 counter: MARK,
             }),

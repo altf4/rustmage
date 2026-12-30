@@ -4,35 +4,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::May { skip: 1 }, Instruction::Exile],
+            targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
+            program: &[Instruction::may(1), Instruction::EXILE],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::InZone {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InZone {
                 zone: TargetZone::Graveyard,
                 event: &TriggerCondition::InterveningIf {
                     guard: StepGuard::SourceInYourGraveyard,
                     event: &TriggerCondition::Surveilled,
                 },
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayControllerLifeScaled {
-                    amount: AmountValue::Fixed(3),
-                    skip: 1,
-                },
+            &[
+                Instruction::may_pay_life(3, 1),
                 Instruction::ReturnSourceToHand(TargetZone::Graveyard),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

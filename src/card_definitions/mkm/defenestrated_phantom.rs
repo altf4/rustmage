@@ -3,10 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     keywords: Keywords::FLYING,
     extras: &CardExtras {
-        disguise: Some(DisguiseSpec::fixed(ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 4,
-        })),
+        disguise: Some(DisguiseSpec::fixed(ManaCost::with_symbols(
+            4,
+            &[ChoiceColor::White],
+        ))),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

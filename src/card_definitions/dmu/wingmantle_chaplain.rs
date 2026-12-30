@@ -4,26 +4,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 3),
     keywords: Keywords::DEFENDER,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensScaled {
-                token: BIRD,
-                amount: AmountValue::ControlledCreatureKeywordCount(Keywords::DEFENDER),
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::OtherFilteredEntersYou(
-                EntryPredicate::CreatureWithKeyword(Keywords::DEFENDER),
-            ),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: BIRD,
-                amount: 1,
-                tapped: false,
-            }],
-        },
+        TriggeredAbility::enters(&[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
+            token: BIRD,
+            amount: AmountValue::Stat(StatValue::ControlledCreatureKeywordCount(
+                Keywords::DEFENDER,
+            )),
+            tapped: false,
+        }]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::other_enters_you(EntryPredicate::CreatureWithKeyword(
+                Keywords::DEFENDER,
+            )),
+            &[Instruction::create_tokens(BIRD, 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

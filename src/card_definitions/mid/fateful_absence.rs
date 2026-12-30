@@ -1,21 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 65,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::CREATURE_OR_PLANESWALKER),
         &[
-            Instruction::Destroy,
-            Instruction::CreateTokensFor {
+            Instruction::DESTROY,
+            Instruction::CreateTokens {
                 players: PlayerSet::TargetController,
                 token: Card(5296),
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 tapped: false,
             },
         ],

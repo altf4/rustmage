@@ -1,19 +1,5 @@
-const HASTE_GRANT: KeywordGrant = KeywordGrant {
-    condition: Some(StatValue::SourceClassLevelAtLeast(3)),
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::HASTE,
-};
+const HASTE_GRANT: KeywordGrant = KeywordGrant::matching(CreatureFilter::YOURS, Keywords::HASTE)
+    .when(StatValue::SourceClassLevelAtLeast(3));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -22,13 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::ClassLevelAtLeast(2),
             event: &TriggerCondition::YouRolledDice,
         },
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Targets, 2, 0),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::MENACE,
@@ -37,36 +19,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::ClassLevelExactly(1),
-            cost: ActivationCost {
-                generic: 1,
-                colored: [0, 0, 0, 1, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(2)],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
+                &[Instruction::GainClassLevel(2)],
+            )
         },
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
             guard: ActivationGuard::ClassLevelExactly(2),
-            cost: ActivationCost {
-                generic: 2,
-                colored: [0, 0, 0, 1, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(3)],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red])),
+                &[Instruction::GainClassLevel(3)],
+            )
         },
     ],
     static_groups: &[
@@ -78,13 +44,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(0, HASTE_GRANT)],
+            fragments: &[StaticAbilityFragment::KeywordGrant(HASTE_GRANT)],
         },
     ],
-    extras: &CardExtras {
-        keyword_grants: &[HASTE_GRANT],
-        ..CardExtras::EMPTY
-    },
 
     ..CardRules::EMPTY
 };

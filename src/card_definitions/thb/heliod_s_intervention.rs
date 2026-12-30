@@ -2,19 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Destroy X target artifacts and/or enchantments.",
-            targets: TargetPlan::Single(TargetSpec {
-                rule: object(16 | 32),
-                min: 0,
-                max: usize::MAX,
-            }),
-            program: &[Instruction::TargetsExactlyX, Instruction::DestroyAllTargets],
+            targets: TargetPlan::up_to(usize::MAX, TargetRule::ARTIFACT_OR_ENCHANTMENT),
+            program: &[Instruction::TargetsExactlyX, Instruction::DESTROY],
         },
         SpellMode {
             text: "Target player gains twice X life.",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            program: &[Instruction::GainLifeScaled(
+            targets: one(TargetRule::PLAYER),
+            program: &[Instruction::GainLife(
                 PlayerSet::Targeted,
                 AmountValue::Multiple {
                     value: &AmountValue::ChosenX,

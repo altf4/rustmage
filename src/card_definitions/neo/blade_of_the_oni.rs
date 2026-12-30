@@ -1,10 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     keywords: Keywords::MENACE,
-    activated: &ActivatedAbility::reconfigure(ManaCost {
-        generic: 2,
-        colored: [0, 0, 2, 0, 0, 0],
-    }),
+    activated: &ActivatedAbility::reconfigure(ManaCost::with_symbols(2, &[ChoiceColor::Black; 2])),
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Type,
@@ -19,15 +16,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::AttachmentKeywords(Keywords::MENACE),
         ],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::MENACE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

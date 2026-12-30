@@ -1,5 +1,3 @@
-use rustmage_core::engine::Zone;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     static_groups: &[StaticAbilityGroup {
@@ -7,42 +5,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Type,
         fragments: &[StaticAbilityFragment::OtherCreaturesFood(0)],
     }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            tap: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::FOOD],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterRelatedUnlessSacrificeSubtype("Food")],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                subtype: Some("Food"),
-                destinations: &[Zone::Graveyard],
-                ..DepartureRule::ANY
-            }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 2,
+        TriggeredAbility::untargeted(
+            TriggerCondition::Ward,
+            &[Instruction::CounterRelatedUnlessSacrifice {
+                filter: SacrificeFilter::FOOD,
+                amount: 1,
             }],
-        },
+        ),
+        TriggeredAbility::on_departure(
+            DepartureRule {
+                subtypes: &["Food"],
+                ..DepartureRule::DIES
+            },
+            &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                2,
+            )],
+        ),
     ],
     ..CardRules::EMPTY
 };

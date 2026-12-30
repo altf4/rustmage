@@ -15,7 +15,7 @@ const BALL: CardRules = CardRules {
                 subject: Subject::Source,
                 controller: PlayerSet::EventPlayer,
             },
-            Instruction::UntapSource,
+            Instruction::Untap(Subject::Source),
         ],
     }],
     activated: &[ActivatedAbility {
@@ -33,23 +33,15 @@ const BALL: CardRules = CardRules {
         sorcery: false,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Point,
-                amount: 1,
-            },
+            Instruction::draw(1),
+            Instruction::put_counters(Subject::Source, CounterKind::Point, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Point),
                 minimum: 5,
                 skip: 2,
             },
             Instruction::SacrificeSource,
-            Instruction::CreateTokens {
-                token: TREASURE,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(TREASURE, 1),
         ],
     }],
     ..CardRules::EMPTY

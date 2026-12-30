@@ -1,34 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Invitation,
-                amount: 1,
-            },
+    extras: &CardExtras::TRANSFORMING,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[
+            Instruction::put_counters(Subject::Source, CounterKind::Invitation, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::DistinctDeclaredAttackersThisTurn),
                 minimum: 2,
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::Skip(1),
-            Instruction::CreateTokens {
-                token: Card(5254),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5254), 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Invitation),
                 minimum: 3,
@@ -36,6 +20,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::TransformSource,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

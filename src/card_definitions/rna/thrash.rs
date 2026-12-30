@@ -1,34 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
+            TargetSpec::one(TargetRule::opposing_permanent(
+                CREATURE_KIND | PLANESWALKER_KIND,
+            )),
         ]),
-        &[Instruction::CreaturePowerDamageAny {
-            source: 0,
-            recipient: 1,
-        }],
+        &[Instruction::power_damage(&[0], 1)],
     ),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(11401)),
         cost_alternatives: &[
-            ManaCost {
-                generic: 0,
-                colored: [0, 0, 0, 1, 1, 0],
-            },
-            ManaCost {
-                generic: 0,
-                colored: [0, 0, 0, 0, 2, 0],
-            },
+            ManaCost::with_symbols(0, &[ChoiceColor::Red, ChoiceColor::Green]),
+            ManaCost::with_symbols(0, &[ChoiceColor::Green; 2]),
         ],
         ..CardExtras::EMPTY
     },

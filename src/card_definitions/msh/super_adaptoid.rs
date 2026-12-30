@@ -12,25 +12,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: -1,
-            other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::OTHER_CREATURE),
         program: &[Instruction::GainMissingTargetKeywordCounters],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(STATS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

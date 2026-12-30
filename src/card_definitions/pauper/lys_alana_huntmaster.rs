@@ -1,20 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Subtype("Elf"),
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::CreateTokens {
-                token: Card(5310),
-                amount: 1,
-                tapped: false,
-            },
+        &[
+            Instruction::may(1),
+            Instruction::create_tokens(Card(5310), 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::ExileRememberToughness,
             Instruction::If {
@@ -8,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY

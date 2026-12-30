@@ -1,22 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::IfKicked { skip: 2 },
             Instruction::SelectGroup(1),
-            Instruction::Damage(2),
+            Instruction::damage(2),
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            generic: 1,
-            colored: [0, 0, 0, 1, 0, 0],
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
         kicked_targets: Some(TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
             TargetSpec::one(TargetRule::Grouped {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 constraint: TargetGroupConstraint::OtherThanGroup(0),
             }),
         ])),

@@ -1,20 +1,11 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::Damage(4)]),
+    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::damage(4)]),
     extras: &CardExtras {
-        additional_cost: Some(AdditionalCost {
-            kind: EffectChoiceKind::Sacrifice,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1 | PLANESWALKER_KIND as u8,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-        }),
+        additional_cost: Some(AdditionalCost::sacrifice(SacrificeFilter {
+            kinds: CREATURE_KIND | PLANESWALKER_KIND,
+            ..SacrificeFilter::ANY
+        })),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

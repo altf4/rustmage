@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLASH.union(Keywords::FLYING),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Spell),
+        targets: one(TargetRule::SPELL),
         program: &[Instruction::ExileTargetSpellPlotted],
     }],
     static_groups: &[StaticAbilityGroup {

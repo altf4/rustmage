@@ -1,33 +1,18 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
-    triggers: &[],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 1,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: Some((None, 1)),
-            loyalty: None,
-        },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        program: &[Instruction::GrantKeywords {
-            subject: Subject::Targets,
-            keywords: Keywords::INDESTRUCTIBLE,
-        }],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                remove: Some((None, 1)),
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::White]))
+            },
+            one(TargetRule::CREATURE),
+            &[Instruction::GrantKeywords {
+                subject: Subject::Targets,
+                keywords: Keywords::INDESTRUCTIBLE,
+            }],
+        )
     }],
     enters: Counters {
         plus_one: 0,
@@ -36,7 +21,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty: 0,
         lore: 0,
     },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

@@ -7,36 +7,21 @@ use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::engine::*;
 
-const VEHICLE_AURA_SPEC: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 1,
-            toughness: 2,
-        },
-        keywords: Keywords::REACH,
-    },
-};
 const VEHICLE_AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
-        TargetRule::CreatureOrVehicle { relation: -1 },
+        TargetRule::CreatureOrVehicle(CastRelation::Any),
     ))),
-    aura: Some(VEHICLE_AURA_SPEC),
+    aura: Some(AuraSpec::CREATURE),
     keywords: Keywords::FLASH,
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 1,
-                toughness: 2,
-            }),
+            StaticAbilityFragment::attachment_stats(1, 2),
             StaticAbilityFragment::AttachmentKeywords(Keywords::REACH),
         ],
     }],
     extras: &CardExtras {
-        aura: Some(VEHICLE_AURA_SPEC),
         aura_kind_or_subtype: Some("Vehicle"),
         ..CardExtras::EMPTY
     },
@@ -191,15 +176,7 @@ fn projected_aura_entry_accepts_the_same_noncreature_vehicle_as_actual_entry() {
     assert!(actual.keywords(vehicle).contains(Keywords::REACH));
 }
 
-const OWN_CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
+const OWN_CREATURES: CreatureFilter = CreatureFilter::YOURS;
 const CAPTAIN: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     static_groups: &[StaticAbilityGroup {
@@ -278,7 +255,7 @@ const CHOSEN_VEHICLE: CardRules = CardRules {
 };
 const OOZE_BASE: LiveStaticEffect = LiveStaticEffect {
     recipients: LiveStatRecipients::Creatures {
-        relation: 0,
+        relation: CastRelation::You,
         other: false,
         enchanted_by_controller: false,
     },
@@ -329,14 +306,7 @@ const BLANK_AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::NONE),
     aura: Some(AuraSpec {
         kinds: 0,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
+        relation: CastRelation::Any,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 0,
@@ -384,16 +354,7 @@ fn retain(mut goal: FundingGoal, object: ObjectRef) -> FundingGoal {
         object,
         AdditionalCost {
             kind: EffectChoiceKind::Sacrifice,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::ANY,
         },
     ));
     goal
@@ -701,17 +662,8 @@ fn funding_worlds_retain_static_type_providers_and_query_projected_control_and_d
 fn chosen_type_entry_is_owned_across_raw_indexed_restore_and_parent_disposal() {
     const RETURN: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 16,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
-            &[Instruction::ReturnToBattlefieldUnderControl],
+            TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(16))),
+            &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],
         ),
         ..CardRules::EMPTY
     };

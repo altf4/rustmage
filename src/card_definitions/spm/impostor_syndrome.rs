@@ -1,16 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::PlayerDamaged {
             subject: DamageSubject::Creatures {
                 filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
                     tokens: Some(false),
-                    artifact: false,
+                    ..CreatureFilter::YOURS
                 },
                 qualification: DamageQualification::Any,
             },
@@ -18,11 +13,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
             one_or_more: false,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateNonlegendaryCopyTokens {
-            subject: Subject::Entering,
-            amount: 1,
-        }],
-    }],
+        &[Instruction::copy_tokens_with(
+            Subject::Entering,
+            1,
+            CopyExceptions {
+                remove_legendary: true,
+                ..CopyExceptions::NONE
+            },
+        )],
+    )],
     ..CardRules::EMPTY
 };

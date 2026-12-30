@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const TAP: ActivatedAbility = ActivatedAbility {
@@ -29,16 +29,13 @@ const TUNNEL: CardRules = CardRules {
         },
         targets: TargetPlan::Single(TargetSpec {
             rule: TargetRule::Grouped {
-                base: &TargetRule::creature_you_control(),
+                base: &TargetRule::YOUR_CREATURE,
                 constraint: TargetGroupConstraint::SharedCreatureType,
             },
             min: 2,
             max: 2,
         }),
-        program: &[Instruction::GrantKeywords {
-            subject: Subject::Targets,
-            keywords: Keywords::CANT_BE_BLOCKED,
-        }],
+        program: &[Instruction::cannot_be_blocked(Subject::Targets)],
         ..TAP
     }],
     ..CardRules::EMPTY
@@ -64,16 +61,11 @@ const REDUCTION: SpellReduction = SpellReduction {
 const FLYER_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+    fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
 }];
 const FLYER: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     static_groups: FLYER_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: FLYER_GROUPS,
-        cost_reductions: &[REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const BOOMERANG: CardRules = CardRules {
@@ -92,8 +84,11 @@ const BOOMERANG: CardRules = CardRules {
             mana_component: true,
             ..TAP.cost
         },
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::Tap, Instruction::ReturnAttachmentGrantorToHand],
+        targets: one(TargetRule::CREATURE),
+        program: &[
+            Instruction::Tap(Subject::Targets),
+            Instruction::ReturnAttachmentGrantorToHand,
+        ],
         ..TAP
     }],
     ..CardRules::EMPTY

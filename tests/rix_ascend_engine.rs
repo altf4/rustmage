@@ -43,32 +43,21 @@ const COUNTS_THEN_DRAWS: CardRules = CardRules {
                 guard: BLESSING,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY
 };
-const COUNT_GROWTH: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::HasCitysBlessing,
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-};
+const COUNT_GROWTH: ScalingModifier = ScalingModifier::source(StatValue::HasCitysBlessing, 2, 2);
 const GROWING_ASCENDER: CardRules = CardRules {
     static_groups: &[
         ASCEND,
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(0, COUNT_GROWTH)],
+            fragments: &[StaticAbilityFragment::ScalingModifier(COUNT_GROWTH)],
         },
     ],
-    extras: &CardExtras {
-        scaling_modifiers: &[COUNT_GROWTH],
-        ..CardExtras::EMPTY
-    },
     ..ASCENDING_CREATURE
 };
 const FRAGILE_ASCENDER: CardRules = CardRules {
@@ -79,7 +68,7 @@ const FRAGILE_ASCENDER: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..ASCENDING_CREATURE
 };
@@ -92,7 +81,7 @@ const GUARDED_LAND: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         ..ABILITY
     }],
     ..CardRules::EMPTY
@@ -459,7 +448,6 @@ const CHOSEN_BLESSING: CardRules = CardRules {
     static_groups: CHOSEN_GROUPS,
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::CreatureType),
-        static_ability_groups: CHOSEN_GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

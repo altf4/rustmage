@@ -1,20 +1,16 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::RememberCount(AmountValue::TargetDamagedThisTurn(0)),
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::IfAmountAtLeast {
-                value: AmountValue::RememberedCount,
+                value: AmountValue::MovedCount,
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: Card(5296),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5296), 1),
         ],
     ),
     ..CardRules::EMPTY

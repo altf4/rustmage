@@ -3,23 +3,16 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedCreatureDies,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subject: DepartureSubject::AttachedToSource,
+            ..DepartureRule::CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ReturnEventCardToBattlefieldUnderControl,
+            Instruction::ReturnEventCard(ReturnSpec::YOUR_CONTROL),
             Instruction::ReturnDepartedSourceTransformedUnderControl,
         ],
     }],
@@ -97,12 +90,8 @@ fn attached_death_returns_the_stolen_host_and_exact_departed_source_in_order() {
 const CLIMB: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[
             Instruction::PutCountersOnTargetGroup {
                 group: 0,

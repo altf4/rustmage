@@ -1,8 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Damage(3),
+            Instruction::damage(3),
             Instruction::ProhibitBlocksWithSubtypeThisTurn("Coward"),
         ],
     ),

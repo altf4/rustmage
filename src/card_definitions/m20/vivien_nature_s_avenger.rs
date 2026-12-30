@@ -1,75 +1,43 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    guard: ActivationGuard::Always,
-    exhaust: false,
-    cycling: false,
-    sorcery: true,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 3,
-            }],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-1),
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(1, TargetRule::CREATURE),
+            &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                3,
+            )],
+        ),
+        ActivatedAbility::loyalty(
+            -1,
+            TargetPlan::NONE,
+            &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Kinds(1),
+                    filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
                     optional: false,
                     reveal: true,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::UntilMatch(LibrarySelectionFilter::Kinds(1)),
+                look: LibraryLook::UntilMatch(LibrarySelectionFilter::Kinds(CREATURE_KIND)),
                 destination: LibraryPickDestination::Hand,
                 public: true,
                 maximum_mana_value: None,
             })],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-6),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Creature),
-            program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 10,
-                    toughness: 10,
-                },
+        ),
+        ActivatedAbility::loyalty(
+            -6,
+            one(TargetRule::CREATURE),
+            &[
+                Instruction::grow(Subject::Targets, 10, 10),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::TRAMPLE,
                 },
             ],
-            ..LOYALTY
-        },
+        ),
     ],
     extras: &CardExtras {
         starting_loyalty: 3,

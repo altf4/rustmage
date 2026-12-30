@@ -4,32 +4,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        program: &[Instruction::ReturnToHand],
+        targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
-        guard: ActivationGuard::Always,
         origin: ActivationOrigin::GraveyardBottomLibrary,
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(2)),
+            &[Instruction::gain_life(2)],
+        )
     }],
     ..CardRules::EMPTY
 };

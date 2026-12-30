@@ -16,7 +16,7 @@ const CHOICES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCastKicked,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
@@ -34,14 +34,8 @@ const fn observer(filter: CastFilter, program: &'static [Instruction]) -> Trigge
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        observer(
-            CastFilter::Kicked,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        ),
-        observer(
-            CastFilter::FirstKicked,
-            &[Instruction::GainLife(PlayerSet::Controller, 10)],
-        ),
+        observer(CastFilter::Kicked, &[Instruction::gain_life(1)]),
+        observer(CastFilter::FirstKicked, &[Instruction::gain_life(10)]),
     ],
     ..CardRules::EMPTY
 };
@@ -73,39 +67,26 @@ const MANA: CardRules = CardRules {
 const LOOK: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look: 3,
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(3),
+            LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::HasKicker,
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
-            look: LibraryLook::Fixed(3),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        })],
+        ))],
     ),
     ..CardRules::EMPTY
 };
 const RECOVER: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::in_your_graveyard(0),
             predicate: &TargetPredicate::HasKicker,
         }),
-        &[Instruction::ReturnToHand],
+        &[Instruction::RETURN_TO_HAND],
     ),
     ..CardRules::EMPTY
 };
@@ -302,16 +283,11 @@ const GECKO_PRICE: SpellReduction = SpellReduction {
 const GECKO_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, GECKO_PRICE)],
+    fragments: &[StaticAbilityFragment::CostReduction(GECKO_PRICE)],
 }];
 const GECKO: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GECKO_GROUPS,
-    extras: &CardExtras {
-        cost_reductions: &[GECKO_PRICE],
-        static_ability_groups: GECKO_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const GENERIC_KICKER: CardRules = CardRules {
@@ -402,13 +378,13 @@ fn first_kick_is_consumed_before_a_provider_enters_and_becomes_available_next_tu
 const fn targeted_mode(text: &'static str, program: &'static [Instruction]) -> SpellMode {
     SpellMode {
         text,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program,
     }
 }
-const FIRST: Instruction = Instruction::GainLife(PlayerSet::Controller, 1);
-const SECOND: Instruction = Instruction::GainLife(PlayerSet::Controller, 2);
-const THIRD: Instruction = Instruction::GainLife(PlayerSet::Controller, 4);
+const FIRST: Instruction = Instruction::gain_life(1);
+const SECOND: Instruction = Instruction::gain_life(2);
+const THIRD: Instruction = Instruction::gain_life(4);
 const INSCRIPTION: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
@@ -541,16 +517,7 @@ const VARIABLE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfKicked,
         targets: one(TargetRule::ManaValueAtMost {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::permanent(16, TargetRelation::Any),
             amount: AmountValue::ChosenX,
             maximum: None,
         }),

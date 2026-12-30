@@ -10,7 +10,7 @@ const GIFT_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::GiftGiven,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -20,11 +20,11 @@ const FIRST_TARGET: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FirstTargetedByController,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -220,14 +220,14 @@ fn offspring_reads_live_or_last_known_copiable_values_and_sets_the_base_to_one_o
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfOffspring,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateCopyTokenWithExceptions {
-                subject: Subject::Source,
-                amount: 1,
-                exceptions: CopyExceptions {
+            program: &[Instruction::copy_tokens_with(
+                Subject::Source,
+                1,
+                CopyExceptions {
                     base: Some((1, 1)),
                     ..CopyExceptions::NONE
                 },
-            }],
+            )],
         }],
         extras: &CardExtras {
             offspring_cost: Some(ManaCost {

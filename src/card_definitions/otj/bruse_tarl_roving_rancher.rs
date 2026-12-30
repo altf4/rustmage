@@ -3,34 +3,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledSubtypeKeywords {
-            subtype: "Ox",
-            keywords: Keywords::DOUBLE_STRIKE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter::YOURS.with_subtype("Ox"),
+            Keywords::DOUBLE_STRIKE,
+        ))],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ExileTopLibraryRemember {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrAttacks,
+        &[
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
             },
             Instruction::IfExiledLibraryCard {
                 land: true,
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5479),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5479), 1),
             Instruction::IfExiledLibraryCard {
                 land: false,
                 skip: 1,
             },
-            Instruction::GrantExiledResultCastUntilEndOfNextTurn,
+            Instruction::GrantExiled(ExileGrant::cast(ExileWindow::ThroughNextTurn)),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

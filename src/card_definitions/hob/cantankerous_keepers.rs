@@ -4,14 +4,8 @@ const REDUCTION: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Stat {
         value: StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 0,
-            exclude: 0,
             subtype: Some("Elf"),
-            basic: false,
-            other: false,
-            cards_only: false,
+            ..CountFilter::controlled(0)
         }),
         factor: 1,
     },
@@ -23,26 +17,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
-            Instruction::SelectMilled(MilledSelectionSpec {
-                filter: MilledFilter::KindsOrSubtype {
-                    kinds: 0,
-                    subtype: "Elf",
-                },
-                count: MilledCount::All,
-                destination: MilledDestination::Hand,
-            }),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::mill(PlayerSet::Controller, 4),
+        Instruction::SelectMilled(MilledSelectionSpec {
+            filter: MilledFilter::KindsOrSubtype {
+                kinds: 0,
+                subtype: "Elf",
+            },
+            count: MilledCount::All,
+            destination: MilledDestination::Hand,
+        }),
+    ])],
     ..CardRules::EMPTY
 };

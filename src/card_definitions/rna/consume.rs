@@ -1,11 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        one(TargetRule::PLAYER),
         &[
-            Instruction::SacrificeGreatestPowerFor(PlayerSet::Targeted),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::SacrificedPower),
+            Instruction::SacrificeGreatestPower(PlayerSet::Targeted),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::SacrificedPower),
         ],
     ),
     extras: &CardExtras {

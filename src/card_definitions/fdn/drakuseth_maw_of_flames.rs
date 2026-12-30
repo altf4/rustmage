@@ -6,14 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::Any),
-            TargetSpec {
-                rule: TargetRule::Grouped {
+            TargetSpec::up_to(
+                2,
+                TargetRule::Grouped {
                     base: &TargetRule::Any,
                     constraint: TargetGroupConstraint::OtherThanGroup(0),
                 },
-                min: 0,
-                max: 2,
-            },
+            ),
         ]),
         program: &[Instruction::DamageByGroup { first: 4, other: 3 }],
     }],

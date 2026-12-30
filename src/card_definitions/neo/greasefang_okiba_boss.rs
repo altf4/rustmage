@@ -2,27 +2,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+            condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+            targets: one(TargetRule::Filtered {
+                base: &TargetRule::in_your_graveyard(0),
                 predicate: &TargetPredicate::Subtype("Vehicle"),
-            })),
+            }),
             program: &[
                 Instruction::CaptureEntryResult,
-                Instruction::ReturnToBattlefieldUnderControl,
+                Instruction::return_targets(ReturnSpec::OWNER),
                 Instruction::GrantEntryResultKeywords {
                     keywords: Keywords::HASTE,
                     permanent: true,
@@ -34,11 +21,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnDelayedBattlefieldObjectsToHand],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::ReturnDelayedBattlefieldObjectsToHand],
+        ),
     ],
     ..CardRules::EMPTY
 };

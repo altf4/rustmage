@@ -1,23 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look: 5,
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(5),
+            LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::AnyOf(&[
                     LibrarySelectionFilter::Subtype("Dinosaur"),
-                    LibrarySelectionFilter::Kinds(2),
+                    LibrarySelectionFilter::Kinds(LAND_KIND),
                 ]),
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::BottomAny,
             },
-            look: LibraryLook::Fixed(5),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        })],
+        ))],
     ),
     ..CardRules::EMPTY
 };

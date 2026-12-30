@@ -1,44 +1,22 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        one(TargetRule::OPPONENT),
         &[
-            Instruction::RevealHandDiscard { excluded_kinds: 2 },
+            Instruction::RevealHandDiscard {
+                excluded_kinds: LAND_KIND,
+            },
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
+                guard: StepGuard::at_most(
+                    StatValue::Count(CountFilter {
                         subtype: Some("Faerie"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
+                        ..CountFilter::controlled(0)
                     }),
-                    minimum: None,
-                    maximum: Some(0),
-                },
+                    0,
+                ),
                 skip: 1,
             },
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::ExileFromHand,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
-                optional_skip: None,
-            },
+            Instruction::exile_from_hand(PlayerSet::Controller, 1),
         ],
     ),
     ..CardRules::EMPTY

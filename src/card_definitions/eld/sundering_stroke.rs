@@ -1,10 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Any,
-            min: 1,
-            max: 3,
-        }),
+        TargetPlan::between(1, 3, TargetRule::Any),
         &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::ManaSpentOfColor(ChoiceColor::Red),
@@ -13,7 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::DamageAllTargetsScaled(AmountValue::Fixed(7)),
             Instruction::Skip(1),
-            Instruction::DamageDivided { total: 7 },
+            Instruction::DamageDivided {
+                total: AmountValue::Fixed(7),
+                remember_creatures: false,
+            },
         ],
     ),
     ..CardRules::EMPTY

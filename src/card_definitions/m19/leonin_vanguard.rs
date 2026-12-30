@@ -1,28 +1,15 @@
 // Direct typed behavior; complete pinned Oracle and XMage source reviewed.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Threshold {
-                value: StepValue::Creatures,
-                minimum: Some(3),
-                maximum: None,
-            },
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::at_least(StatValue::CONTROLLER_CREATURES, 3),
+            event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 1,
-            },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+        &[
+            Instruction::grow(Subject::Source, 1, 1),
+            Instruction::gain_life(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

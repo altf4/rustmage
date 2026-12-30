@@ -15,16 +15,7 @@ const BLINK: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::Single(TargetSpec {
-        rule: TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 16,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+        rule: TargetRule::permanent(1 | 16, TargetRelation::Any),
         min: 0,
         max: 1,
     }),
@@ -54,19 +45,9 @@ const WALKER_RULES: CardRules = CardRules {
 const OBSERVE_BATCH: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDiesBatch {
-            filter: CreatureFilter {
-                relation: -1,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
-        },
+        condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule::CREATURE_DIES),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

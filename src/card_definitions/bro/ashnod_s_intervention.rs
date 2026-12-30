@@ -1,25 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Targets, 2, 0),
             Instruction::GrantTargetTriggerUntilEndOfTurn(0),
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::BattlefieldDeparture(
-            DepartureRule {
-                subject: DepartureSubject::SelfOnly,
-                destinations: &[crate::engine::Zone::Graveyard, crate::engine::Zone::Exile],
-                ..DepartureRule::ANY
-            },
-        )),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnEventCardToHand],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subject: DepartureSubject::SelfOnly,
+            destinations: &[crate::engine::Zone::Graveyard, crate::engine::Zone::Exile],
+            ..DepartureRule::ANY
+        })),
+        &[Instruction::ReturnEventCardToHand],
+    )],
     ..CardRules::EMPTY
 };

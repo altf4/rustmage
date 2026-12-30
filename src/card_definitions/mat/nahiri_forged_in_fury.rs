@@ -3,14 +3,8 @@ const EQUIPMENT_AFFINITY: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Stat {
         value: StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 0,
-            exclude: 0,
             subtype: Some("Equipment"),
-            basic: false,
-            other: false,
-            cards_only: false,
+            ..CountFilter::controlled(0)
         }),
         factor: 1,
     },
@@ -20,25 +14,21 @@ const EQUIPMENT_AFFINITY: SpellReduction = SpellReduction {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledEquippedCreatureAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ExileTopLibraryRemember {
-                players: PlayerSet::Controller,
-                amount: AmountValue::Fixed(1),
-            },
-            Instruction::GrantExiledResultPlayWithFreeSubtype("Equipment"),
-        ],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledEquippedCreatureAttacks,
+        &[Instruction::ExileTopLibrary {
+            players: PlayerSet::Controller,
+            amount: AmountValue::Fixed(1),
+            result: LibraryExile::Grant(ExileGrant {
+                payment: ExilePayment::FreeForSubtype("Equipment"),
+                ..ExileGrant::play(ExileWindow::ThisTurn)
+            }),
+        }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, EQUIPMENT_AFFINITY)],
+        fragments: &[StaticAbilityFragment::CostReduction(EQUIPMENT_AFFINITY)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[EQUIPMENT_AFFINITY],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

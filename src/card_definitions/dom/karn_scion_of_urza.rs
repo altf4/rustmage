@@ -5,56 +5,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::OpponentChoosesRevealedTopTwo(
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::OpponentChoosesRevealedTopTwo(
                 CounterKind::Silver,
             )],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnOwnedCounteredExileToHand(
+        ),
+        ActivatedAbility::loyalty(
+            -1,
+            TargetPlan::NONE,
+            &[Instruction::ReturnOwnedCounteredExileToHand(
                 CounterKind::Silver,
             )],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5345),
-                amount: 1,
-                tapped: false,
-            }],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: true,
-            once_per_turn: false,
-        },
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card(5345), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -5,27 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 0,
-                    other: true,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::ExileUntilSourceLeaves],
+            targets: TargetPlan::up_to(1, TargetRule::OTHER_CREATURE_YOU_CONTROL),
+            program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateLinkedExileAttackingCopies],
-        },
+        TriggeredAbility::attacks(&[Instruction::CreateLinkedExileAttackingCopies]),
     ],
     ..CardRules::EMPTY
 };

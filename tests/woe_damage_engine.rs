@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const CREATURE_SHIELD: CardRules = CardRules {
@@ -23,7 +23,7 @@ const PING: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-    program: &[Instruction::Damage(2)],
+    program: &[Instruction::damage(2)],
     sorcery: false,
     once_per_turn: false,
 };
@@ -34,7 +34,7 @@ const DEALER: CardRules = CardRules {
         ActivatedAbility {
             program: &[
                 Instruction::DamageCannotBePreventedThisTurn,
-                Instruction::Damage(2),
+                Instruction::damage(2),
             ],
             ..PING
         },
@@ -46,7 +46,7 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledSpellDamagesSoleCreatureTarget,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayersScaled(
+        program: &[Instruction::DamagePlayers(
             PlayerSet::Opponent,
             AmountValue::DamageEventAmount,
         )],
@@ -56,37 +56,29 @@ const OBSERVER: CardRules = CardRules {
 const DOUBLE_TARGETS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 2,
             max: 2,
         }),
-        &[Instruction::Damage(2)],
+        &[Instruction::damage(2)],
     ),
     ..CardRules::EMPTY
 };
 const REPEATED_TARGET: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::CREATURE),
         ]),
-        &[Instruction::Damage(2)],
+        &[Instruction::damage(2)],
     ),
     ..CardRules::EMPTY
 };
 const CREATURE_POWER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::PermanentsDealPowerDamage {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::YOUR_CREATURE],
             exclude_source: false,
         }],
     ),
@@ -102,10 +94,6 @@ const REDIRECT: CardRules = CardRules {
             ReplacementSpec::RedirectControlledDamageToSource,
         )],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::RedirectControlledDamageToSource],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

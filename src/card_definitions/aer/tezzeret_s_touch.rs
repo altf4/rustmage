@@ -1,27 +1,9 @@
 // Typed rules from the pinned Oracle and XMage sources.
-use crate::engine::Zone;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 16,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    })),
+    effect: Effect::Aura(one(TargetRule::ARTIFACT)),
     aura: Some(AuraSpec {
-        kinds: 16,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
+        kinds: ARTIFACT_KIND,
+        relation: CastRelation::Any,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 1,
@@ -36,15 +18,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 16,
-            subject: DepartureSubject::AttachedToSource,
-            destinations: &[Zone::Graveyard],
-            ..DepartureRule::ANY
-        }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnEventCardToHand],
-    }],
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::ENCHANTED_PERMANENT_DIES,
+        &[Instruction::ReturnEventCardToHand],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,10 +1,4 @@
-const PLAYERS: TargetPlan = TargetPlan::Single(TargetSpec {
-    rule: TargetRule::Player {
-        opponent_only: false,
-    },
-    min: 0,
-    max: usize::MAX,
-});
+const PLAYERS: TargetPlan = TargetPlan::up_to(usize::MAX, TargetRule::PLAYER);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -12,14 +6,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: PLAYERS,
-            program: &[Instruction::Discard(PlayerSet::Targeted, 1)],
+            program: &[Instruction::discard_from(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(1),
+            )],
         },
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::LegendaryCreature),
+            condition: TriggerCondition::enters_you(EntryPredicate::LegendaryCreature),
             targets: PLAYERS,
             program: &[
-                Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(1)),
-                Instruction::LoseLife(PlayerSet::Targeted, 1),
+                Instruction::mill(PlayerSet::Targeted, 1),
+                Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
             ],
         },
     ],

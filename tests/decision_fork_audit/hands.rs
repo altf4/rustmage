@@ -23,14 +23,14 @@ macro_rules! hand_cases {
                 const SOURCE: CardRules = CardRules {
                     activated: &[ActivatedAbility {
                         targets: TargetPlan::Single(TargetSpec::one(
-                            TargetRule::Player { opponent_only: true },
+                            TargetRule::OPPONENT,
                         )),
                         ..ability(&[$($instruction,)+])
                     }],
                     triggers: &[TriggeredAbility {
                         condition: TriggerCondition::Reflexive,
                         targets: TargetPlan::NONE,
-                        program: &[GainLife(PlayerSet::Controller, 1)],
+                        program: &[Instruction::gain_life(1)],
                     }],
                     ..opener(2, 2)
                 };
@@ -49,7 +49,6 @@ hand_cases! {
     LookDiscard() => [LookTargetHandDiscard],
     DiscardRevealedNonlandOrMoveExile() => [RevealTargetHandDiscardOrMoveExileToGraveyard],
     LookMayExileUntilSourceLeaves() => [LookTargetHandMayExileUntilSourceLeaves],
-    ExileOwn() => [TargetPlayerExilesHandCard],
     ExileOwnWithCountdown(kinds, counter, amount, generic_reduction) => [
         MayExileHandCardWithCountdown {
             kinds: 1,
@@ -78,7 +77,7 @@ hand_cases! {
         RevealTargetHandExileExceptKindsUntilSourceLeaves { excluded: 2 },
     ],
     ExileHandThenGraveyard(kinds, zone) => [
-        Mill(PlayerSet::Opponent, MillAmount::Fixed(1)),
+        Instruction::mill(PlayerSet::Opponent, 1),
         ExileFromRevealedHandAndGraveyard { kinds: 1 | 2 },
     ],
     ExileRevealedNonland() => [RevealTargetHandExileNonland],
@@ -124,8 +123,9 @@ fn single(audit: &mut Audit, rules: &'static CardRules, expected: &str) {
             expected
         );
         t.pick(|action| matches!(action, Action::ChooseHandCard { object: Some(_) }));
-        assert!(t.game().observe(P1).hand_choice.is_none());
-        respond(&mut t, "ExileOwn");
+        assert!(t.game().observe(P1).effect_choice.is_none());
+        assert_eq!(t.kind(), K::EffectChoice);
+        t.pick(|action| matches!(action, Action::SelectResolutionExile { .. }));
         return;
     }
     respond(&mut t, expected);
@@ -149,9 +149,7 @@ fn single(audit: &mut Audit, rules: &'static CardRules, expected: &str) {
 fn revealed_pair(audit: &mut Audit) {
     const SOURCE: CardRules = CardRules {
         activated: &[ActivatedAbility {
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             ..ability(&[RevealTargetHandDiscardMatching {
                 count: 2,
                 subtypes: &[],

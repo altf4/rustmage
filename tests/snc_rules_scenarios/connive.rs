@@ -8,7 +8,7 @@ const ATTACKER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ConniveScaled {
+        program: &[Instruction::Connive {
             subject: Subject::Source,
             amount: AmountValue::Stat(StatValue::AttackingCreatures),
         }],
@@ -18,7 +18,6 @@ const ATTACKER: CardRules = CardRules {
 
 #[test]
 fn connive_indexes_prior_replacement_sources_once() {
-    use rustmage_core::cards::authored::CardExtras;
     const PROVIDER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         static_groups: &[StaticAbilityGroup {
@@ -29,10 +28,6 @@ fn connive_indexes_prior_replacement_sources_once() {
                 ReplacementSpec::ConniveDraw,
             )],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[ReplacementSpec::ConniveDraw],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[

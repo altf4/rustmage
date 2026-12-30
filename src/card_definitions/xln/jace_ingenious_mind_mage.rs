@@ -1,15 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: true,
-    exhaust: false,
-    cycling: false,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -17,38 +5,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::UntapPlayerCreatures(PlayerSet::Controller)],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-9),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 3,
-            }),
-            program: &[Instruction::GainControl {
+        ActivatedAbility::loyalty(1, TargetPlan::NONE, &[Instruction::draw(1)]),
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::UNTAP,
+            )],
+        ),
+        ActivatedAbility::loyalty(
+            -9,
+            TargetPlan::up_to(3, TargetRule::CREATURE),
+            &[Instruction::GainControl {
                 subject: Subject::Targets,
                 controller: PlayerSet::Controller,
             }],
-            ..LOYALTY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

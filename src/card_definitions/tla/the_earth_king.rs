@@ -2,33 +2,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5708),
-                amount: 1,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::CreaturesAttackDeclared {
-                minimum: 1,
-                power_min: Some(4),
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SearchScaled {
-                spec: SearchSpec {
-                    filter: SearchFilter::BasicLand,
-                    maximum: 1,
-                    destination: SearchDestination::Battlefield,
-                    tapped: true,
-                    reveal: false,
-                },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card(5708), 1)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::attack_with(1, AttackerFilter::PowerAtLeast(4)),
+            &[Instruction::SearchScaled {
+                spec: SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true),
                 maximum: AmountValue::DeclaredAttackerCount,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

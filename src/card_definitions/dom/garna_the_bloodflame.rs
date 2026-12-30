@@ -5,16 +5,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
-            kinds: 1,
-            other: true,
-            keywords: Keywords::HASTE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter::OTHER_YOURS,
+            Keywords::HASTE,
+        ))],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnOwnGraveyardKindsEnteredThisTurnToHand(1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::ReturnOwnGraveyardKindsEnteredThisTurnToHand(CREATURE_KIND),
+    ])],
     ..CardRules::EMPTY
 };

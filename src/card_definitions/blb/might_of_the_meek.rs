@@ -1,36 +1,22 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
 const MICE: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Mouse"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 });
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        one(TargetRule::CREATURE),
         &[
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::TRAMPLE,
             },
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: MICE,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(MICE, 1),
                 skip: 1,
             },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 0,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::grow(Subject::Targets, 1, 0),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

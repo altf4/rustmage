@@ -3,80 +3,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::Always,
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 1,
-            ]))],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 3,
-                alternatives: &[],
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::ReturnToHand,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: true,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::SOURCE,
                 }),
-                mana_component: true,
-                tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
+                ..ActivationCost::mana_and_tap(generic(3))
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[
-                Instruction::Search(SearchSpec {
-                    filter: SearchFilter::Subtype("Gate"),
-                    maximum: 1,
-                    destination: SearchDestination::Battlefield,
-                    tapped: false,
-                    reveal: false,
-                }),
+            &[
+                Instruction::search(SearchSpec::to_battlefield(
+                    SearchFilter::Subtype("Gate"),
+                    1,
+                    false,
+                )),
                 Instruction::WinIfDistinctSubtypeNames {
                     subtype: "Gate",
                     minimum: 10,
                 },
             ],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -11,28 +11,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, TOUGHNESS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(TOUGHNESS)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(TOUGHNESS),
-        ..CardExtras::EMPTY
-    },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::OtherCreatureEntersYou,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
-                relation: CastRelation::You,
-                other: true,
-                nontoken: false,
-                subtype: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
+            &[Instruction::gain_life(1)],
+        ),
+        TriggeredAbility::on_departure(
+            DepartureRule::YOUR_OTHER_CREATURE_DIES,
+            &[Instruction::gain_life(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

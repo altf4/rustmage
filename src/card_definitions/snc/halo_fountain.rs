@@ -6,23 +6,14 @@ const fn untap_cost(
     ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost {
-            colored: [white, 0, 0, 0, 0, 0],
-            tap: true,
-            mana_component: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::UntapCreatures(number),
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana_and_tap(ManaCost {
+                generic: 0,
+                colored: [white, 0, 0, 0, 0, 0],
+            })
         },
         targets: TargetPlan::NONE,
         program,
@@ -40,17 +31,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         untap_cost(
             printed_nonzero!(1),
             1,
-            &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(7240),
-                amount: 1,
-                tapped: false,
-            }],
+            &[Instruction::create_tokens(Card::from_catalogue_id(7240), 1)],
         ),
-        untap_cost(
-            printed_nonzero!(2),
-            2,
-            &[Instruction::Draw(PlayerSet::Controller, 1)],
-        ),
+        untap_cost(printed_nonzero!(2), 2, &[Instruction::draw(1)]),
         untap_cost(printed_nonzero!(15), 5, &[Instruction::WinGame]),
     ],
     ..CardRules::EMPTY

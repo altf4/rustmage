@@ -7,12 +7,10 @@ const HIDDEN_HAND: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
             program: &[
                 Instruction::ExileTargetHandFaceDownLinked,
-                Instruction::DrawScaled(PlayerSet::Targeted, AmountValue::MovedCount),
+                Instruction::Draw(PlayerSet::Targeted, AmountValue::MovedCount),
             ],
         },
         TriggeredAbility {
@@ -123,7 +121,7 @@ fn source_departure_before_its_enter_trigger_cannot_return_the_later_pile() {
 
 const FREE_CAST: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::ExileTargetsFreeCastForOwnersWhileExiled],
     ),
     ..CardRules::EMPTY
@@ -179,7 +177,7 @@ const fn link_activation(targets: TargetPlan, program: &'static [Instruction]) -
         once_per_turn: false,
     }
 }
-const TARGET_CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const TARGET_CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const TWO_LINKS: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
@@ -192,7 +190,7 @@ const TWO_LINKS: CardRules = CardRules {
                     minimum: 2,
                     skip: 1,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
         ),
         link_activation(

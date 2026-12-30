@@ -40,29 +40,14 @@ const RETURN: ActivatedAbility = ActivatedAbility {
         additional: Some(AdditionalCost {
             kind: EffectChoiceKind::ExilePermanentsForTargetManaValue { minimum: None },
             filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
                 kinds: 16,
-                nonland: false,
-                other: true,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
+                ..SacrificeFilter::OTHER_CREATURE
             },
         }),
         ..ActivationCost::ZERO
     },
-    targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 16,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    })),
-    program: &[Instruction::ReturnToBattlefield],
+    targets: TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(16))),
+    program: &[Instruction::return_targets(ReturnSpec::OWNER)],
     sorcery: true,
     ..TAP_MANA
 };

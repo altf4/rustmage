@@ -13,12 +13,12 @@ const EMPTY: SpellMode = SpellMode {
 const ONE: SpellMode = SpellMode {
     text: "Gain one life",
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    program: &[Instruction::gain_life(1)],
 };
 const TWO: SpellMode = SpellMode {
     text: "Gain two life",
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+    program: &[Instruction::gain_life(2)],
 };
 const MODAL_SPELL: CardRules = CardRules {
     effect: Effect::Modal(&[EMPTY, ONE, TWO]),
@@ -31,16 +31,12 @@ const OBSERVER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::FaceDilemma(CastRelation::You),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_UPKEEP,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Modal(&[ONE, TWO])],
+            program: &[Instruction::modal(&[ONE, TWO])],
         },
     ],
     ..CardRules::EMPTY
@@ -54,7 +50,7 @@ const MODAL_ACTIVATION: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[ONE, TWO])],
+        program: &[Instruction::modal(&[ONE, TWO])],
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
         cycling: false,
@@ -66,7 +62,7 @@ const MODAL_ACTIVATION: CardRules = CardRules {
 };
 const COPY_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::YourSpell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -78,7 +74,7 @@ const COPY_SPELL: CardRules = CardRules {
 const COUNT_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GainLifeScaled(
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::Stat(StatValue::DilemmasFacedThisTurn),
         )],
@@ -90,7 +86,7 @@ const OPPONENT_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FaceDilemma(CastRelation::Opponent),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+        program: &[Instruction::gain_life(4)],
     }],
     ..CardRules::EMPTY
 };
@@ -220,6 +216,40 @@ fn copied_modal_spell_keeps_its_modes_without_another_choice() {
     settle(&mut g);
     assert_eq!(g.state.players[p.index()].life, 22);
     assert_eq!(g.state.players[p.index()].dilemmas_faced_this_turn, 1);
+}
+
+#[test]
+fn declining_a_modal_trigger_leaves_no_ability_or_dilemma() {
+    let _rules = rules();
+    let p = Player::P0;
+    for name in [
+        "Biblioplex Tomekeeper",
+        "Sawblade Slinger",
+        "Ertai Resurrected",
+    ] {
+        let mut g = scenario(p);
+        put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        let source = put(&mut g, p, name, Zone::Hand);
+        cast(&mut g, source, None);
+        act(&mut g, Action::Pass);
+        act(&mut g, Action::Pass);
+        let checkpoint = g.snapshot();
+        act(&mut g, Action::ChooseMode { mode: 0 });
+        assert_eq!(
+            g.state.players[p.index()].dilemmas_faced_this_turn,
+            0,
+            "{name}"
+        );
+        assert!(g.state.stack.is_empty());
+        assert!(g.state.pending_triggers.is_empty());
+        assert_eq!(g.state.pending, Pending::Priority);
+        g.restore(&checkpoint).unwrap();
+        assert_eq!(g.snapshot(), checkpoint);
+        if name == "Biblioplex Tomekeeper" {
+            act(&mut g, Action::ChooseMode { mode: 1 });
+            assert_eq!(g.state.players[p.index()].dilemmas_faced_this_turn, 1);
+        }
+    }
 }
 
 #[test]

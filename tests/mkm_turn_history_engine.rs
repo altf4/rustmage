@@ -3,10 +3,7 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::{
-    cards::{
-        authored::{CardExtras, CardRules},
-        *,
-    },
+    cards::{authored::CardRules, *},
     engine::{
         ability_world::CharacteristicWorld,
         funding::{FundingGoal, FundingState},
@@ -38,7 +35,7 @@ const OPPOSING_COLOR_ENTRY: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -47,10 +44,10 @@ const ANOTHER_ENTRY_KEYWORD: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::OtherSubtypeEnteredThisTurn("Knight"),
-            keywords: Keywords::FIRST_STRIKE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::FIRST_STRIKE)
+                .when(StatValue::OtherSubtypeEnteredThisTurn("Knight")),
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -143,19 +140,12 @@ fn opponent_cast_color_history_uses_only_the_chosen_completed_spell_face() {
     );
 }
 const REDUCED_SPELL: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, SACRIFICE_DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(SACRIFICE_DISCOUNT)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[SACRIFICE_DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -164,7 +154,7 @@ const ACTIVATION: ActivatedAbility = ActivatedAbility {
     cost: ActivationCost::ZERO,
     guard: ActivationGuard::Always,
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    program: &[Instruction::gain_life(1)],
     exhaust: false,
     cycling: false,
     sorcery: false,
@@ -186,32 +176,29 @@ const SACRIFICE_GUARD: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const MILL_BOTH: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(1))],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::mill(PlayerSet::Each, 1)]),
     ..CardRules::EMPTY
 };
 const EXILE_CREATURE_CARD: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        &[Instruction::Exile],
+        TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+            1,
+            TargetRelation::Any,
+        ))),
+        &[Instruction::EXILE],
     ),
     ..CardRules::EMPTY
 };
 const DEAL_DAMAGE: ActivatedAbility = ActivatedAbility {
-    program: &[Instruction::DamagePlayersAndTheirCreatures {
-        players: PlayerSet::Opponent,
-        amount: AmountValue::Fixed(1),
+    program: &[Instruction::AffectBattlefieldGroup {
+        group: BattlefieldGroup::OPPOSING_CREATURES,
+        predicates: &[],
+        effect: BattlefieldGroupEffect::Damage {
+            amount: AmountValue::Fixed(1),
+            players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
+            target_amount: 0,
+            exile_if_dies: None,
+        },
     }],
     ..ACTIVATION
 };
@@ -231,7 +218,7 @@ const DAMAGE_SOURCE: CardRules = CardRules {
 };
 const COPY_OWN_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::YourSpell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -257,13 +244,12 @@ fn pass_pair(game: &mut Game) {
 const COMBAT_UPKEEP: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::NoCombatDamageSinceLastOwnTurn,
+            event: &TriggerCondition::YOUR_UPKEEP,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };

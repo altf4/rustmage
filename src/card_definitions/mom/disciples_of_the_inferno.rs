@@ -10,22 +10,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, INCREASE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[INCREASE],
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
-            relation: CastRelation::You,
-            filter: CastFilter::Noncreature,
-            ordinal: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 1,
-            toughness: 1,
-        }],
-    }],
+    triggers: &[TriggeredAbility::PROWESS],
     ..CardRules::EMPTY
 };

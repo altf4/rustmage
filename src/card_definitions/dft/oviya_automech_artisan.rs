@@ -9,19 +9,9 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     static_groups: GROUPS,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(ManaCost::GREEN),
+        &[
             Instruction::CaptureEntryResult,
             Instruction::PutHandFiltered {
                 filter: SearchFilter::AnyOf(&[
@@ -31,17 +21,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 0,
             },
             Instruction::PutEntryResultCountersIfKinds {
-                kinds: 16,
+                kinds: ARTIFACT_KIND,
                 kind: CounterKind::PlusOne,
                 amount: 2,
             },
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
+    )],
     ..CardRules::EMPTY
 };

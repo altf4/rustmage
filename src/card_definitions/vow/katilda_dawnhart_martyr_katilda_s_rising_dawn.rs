@@ -1,24 +1,9 @@
 const POPULATION: StatValue = StatValue::CountUnion(&[
     CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
         subtype: Some("Spirit"),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::controlled(0)
     },
-    CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 32,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    },
+    CountFilter::controlled(ENCHANTMENT_KIND),
 ]);
 const EXPR: StatExpr = StatExpr {
     value: POPULATION,
@@ -41,17 +26,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Cda,
-            fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+            fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
         },
     ],
     extras: &CardExtras {
-        dynamic_stats: Some(STATS),
-        transforming_double_face: true,
-        disturb_cost: Some(ManaCost {
-            generic: 3,
-            colored: [2, 0, 0, 0, 0, 0],
-        }),
-        ..CardExtras::EMPTY
+        disturb_cost: Some(ManaCost::with_symbols(3, &[ChoiceColor::White; 2])),
+        ..CardExtras::TRANSFORMING
     },
     ..CardRules::EMPTY
 };

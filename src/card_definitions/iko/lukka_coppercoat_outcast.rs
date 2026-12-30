@@ -1,15 +1,4 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-    sorcery: true,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-};
-const CREATURE: LibrarySelectionFilter = LibrarySelectionFilter::Kinds(1);
+const CREATURE: LibrarySelectionFilter = LibrarySelectionFilter::Kinds(CREATURE_KIND);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -18,32 +7,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            program: &[
-                Instruction::ExileTopLibraryRemember {
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[
+                Instruction::ExileTopLibrary {
                     players: PlayerSet::Controller,
                     amount: AmountValue::Fixed(3),
+                    result: LibraryExile::Remember,
                 },
                 Instruction::GrantExiledCreatureCastWhileControlPlaneswalker("Lukka"),
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::creature_you_control()),
-            program: &[
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            one(TargetRule::YOUR_CREATURE),
+            &[
                 Instruction::RememberCount(AmountValue::TargetPermanentManaValue(0)),
-                Instruction::Exile,
-                Instruction::SelectLibraryTo(LibrarySelectionEffect {
+                Instruction::EXILE,
+                Instruction::SelectLibrary(LibrarySelectionEffect {
                     spec: LibrarySelectionSpec {
-                        look: 0,
                         count: LibrarySelectionCount::Fixed(1),
                         filter: CREATURE,
                         optional: false,
@@ -52,34 +35,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     },
                     look: LibraryLook::UntilMatchAboveManaValue {
                         filter: CREATURE,
-                        bound: AmountValue::RememberedCount,
+                        bound: AmountValue::MovedCount,
                     },
                     destination: LibraryPickDestination::Battlefield,
                     public: true,
                     maximum_mana_value: None,
                 }),
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-7),
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::PermanentsDealPowerDamageToPlayers {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
+        ),
+        ActivatedAbility::loyalty(
+            -7,
+            TargetPlan::NONE,
+            &[Instruction::PermanentsDealPowerDamageToPlayers {
+                filters: &[BattlefieldFilter::YOUR_CREATURE],
                 players: PlayerSet::Opponent,
             }],
-            ..LOYALTY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

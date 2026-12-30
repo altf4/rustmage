@@ -1,21 +1,14 @@
 // Complete Oracle behavior, checked against pinned XMage or official release notes.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 1,
-            max: 2,
-        }),
+        TargetPlan::between(1, 2, TargetRule::CREATURE),
         &[Instruction::DistributeCounters {
-            total: 2,
+            total: AmountValue::Fixed(2),
             kind: CounterKind::PlusOne,
         }],
     ),
     extras: &CardExtras {
-        beam_me_up_cost: Some(ManaCost {
-            generic: 2,
-            colored: [1, 0, 0, 0, 0, 0],
-        }),
+        beam_me_up_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::White])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -1,6 +1,4 @@
-const ANY_PLAYER: TargetRule = TargetRule::Player {
-    opponent_only: false,
-};
+const ANY_PLAYER: TargetRule = TargetRule::PLAYER;
 const PLAYERS: TargetPlan = TargetPlan::Groups(&[
     TargetSpec::one(ANY_PLAYER),
     TargetSpec::one(TargetRule::Grouped {
@@ -8,36 +6,27 @@ const PLAYERS: TargetPlan = TargetPlan::Groups(&[
         constraint: TargetGroupConstraint::OtherThanGroup(0),
     }),
 ]);
-const INKLING: Instruction = Instruction::CreateTokensFor {
+const INKLING: Instruction = Instruction::CreateTokens {
     players: PlayerSet::Targeted,
     token: Card::from_catalogue_id(8984),
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     tapped: false,
 };
-const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, 1);
-const LOSE: Instruction = Instruction::LoseLife(PlayerSet::Targeted, 1);
-const COUNTERS: Instruction = Instruction::PutPlayerCreatureCounters {
-    players: PlayerSet::Targeted,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-};
+const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1));
+const LOSE: Instruction = Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1));
+const COUNTERS: Instruction = Instruction::put_group_counters(
+    BattlefieldGroup::TARGET_PLAYERS_CREATURES,
+    CounterKind::PlusOne,
+    1,
+);
 const SECOND: Instruction = Instruction::SelectGroup(1);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 5),
     keywords: Keywords::FLYING.union(Keywords::DOUBLE_STRIKE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
-            SpellMode {
-                text: "Choose neither benefit",
-                targets: TargetPlan::NONE,
-                program: &[],
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        &[Instruction::optional_modes(&[
+            SpellMode::no_modes("Choose neither benefit"),
             SpellMode {
                 text: "Create an Inkling and draw",
                 targets: PLAYERS,
@@ -54,6 +43,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 program: &[DRAW, LOSE, SECOND, COUNTERS],
             },
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

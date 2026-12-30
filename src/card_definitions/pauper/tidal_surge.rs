@@ -1,14 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Creature,
+        TargetPlan::up_to(
+            3,
+            TargetRule::Filtered {
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::WithoutKeyword(Keywords::FLYING),
             },
-            min: 0,
-            max: 3,
-        }),
-        &[Instruction::Tap],
+        ),
+        &[Instruction::Tap(Subject::Targets)],
     ),
     ..CardRules::EMPTY
 };

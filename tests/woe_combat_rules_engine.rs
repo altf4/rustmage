@@ -7,13 +7,9 @@ use rustmage_core::{cards::*, engine::*};
 
 const SQUEAK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Targets, 1, 1),
             Instruction::RestrictBlockerPower {
                 group: 0,
                 minimum: 3,
@@ -24,7 +20,7 @@ const SQUEAK: CardRules = CardRules {
 };
 const STRIP: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
     ),
     ..CardRules::EMPTY
@@ -43,12 +39,7 @@ const CRESCENDO: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ModifyPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 2,
-                toughness: 0,
-                keywords: Keywords::NONE,
-            },
+            Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 2, 0),
             Instruction::ScheduleTurnTrigger {
                 event: TurnCallbackEvent::ControlledNontokenCreatureDeath,
                 ability: 0,
@@ -59,11 +50,7 @@ const CRESCENDO: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: RAT,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(RAT, 1)],
     }],
     ..CardRules::EMPTY
 };

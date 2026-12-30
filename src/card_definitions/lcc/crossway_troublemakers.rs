@@ -1,46 +1,26 @@
 // Direct typed behavior from complete Oracle and pinned XMage sources.
-const ATTACKING_VAMPIRES: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
+const ATTACKING_VAMPIRES: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Vampire"),
-        keyword: Keywords::NONE,
         attacking: true,
-        tokens: None,
-        artifact: false,
+        ..CreatureFilter::YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::DEATHTOUCH.union(Keywords::LIFELINK),
-};
+    Keywords::DEATHTOUCH.union(Keywords::LIFELINK),
+);
 const STATIC_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::KeywordGrant(0, ATTACKING_VAMPIRES)],
+    fragments: &[StaticAbilityFragment::KeywordGrant(ATTACKING_VAMPIRES)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDies {
-            relation: CastRelation::You,
-            other: false,
-            nontoken: false,
-            subtype: Some("Vampire"),
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
+            subtypes: &["Vampire"],
+            ..DepartureRule::YOUR_PERMANENT_DIES
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayPayControllerLife { amount: 2, skip: 2 },
-            Instruction::LoseLife(PlayerSet::Controller, 2),
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
-    }],
+        &[Instruction::may_pay_life(2, 1), Instruction::draw(1)],
+    )],
     static_groups: STATIC_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: STATIC_GROUPS,
-        keyword_grants: &[ATTACKING_VAMPIRES],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

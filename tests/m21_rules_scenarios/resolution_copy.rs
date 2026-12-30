@@ -4,23 +4,14 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::creature_you_control());
-const BOUNCE: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: true,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::YOUR_CREATURE);
+const BOUNCE: TargetSpec = TargetSpec::one(TargetRule::NONLAND_PERMANENT);
 const SPELL: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Return the permanent",
             targets: TargetPlan::Single(BOUNCE),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Copy the creature",
@@ -31,7 +22,7 @@ const SPELL: CardRules = CardRules {
             text: "Return a permanent and copy a creature",
             targets: TargetPlan::Groups(&[BOUNCE, CREATURE]),
             program: &[
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
                 Instruction::CreateCopyTokenFromTargetWithLki,
             ],

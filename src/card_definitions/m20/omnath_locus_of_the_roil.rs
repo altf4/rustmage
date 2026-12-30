@@ -4,58 +4,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: one(TargetRule::Any),
-            program: &[Instruction::DamageScaled(AmountValue::Stat(
+            program: &[Instruction::damage_amount(AmountValue::Stat(
                 StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
                     subtype: Some("Elemental"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 }),
             ))],
         },
         TriggeredAbility {
-            condition: TriggerCondition::LandEntersYou,
+            condition: TriggerCondition::LANDFALL,
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::your_permanent(0),
                 predicate: &TargetPredicate::Subtype("Elemental"),
             }),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::If {
-                    guard: StepGuard::Expression {
-                        value: StatValue::Count(CountFilter {
-                            zone: CountZone::Battlefield,
-                            relation: 0,
-                            kind: 2,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: false,
-                        }),
-                        minimum: Some(8),
-                        maximum: None,
-                    },
+                    guard: StepGuard::at_least(StatValue::CONTROLLER_LANDS, 8),
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
         },
     ],

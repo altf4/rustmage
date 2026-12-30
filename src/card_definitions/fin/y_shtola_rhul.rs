@@ -2,12 +2,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        condition: TriggerCondition::YOUR_END_STEP,
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[
             Instruction::BlinkImmediately {
                 counter: None,

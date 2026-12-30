@@ -1,50 +1,27 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-    keywords: Keywords::NONE,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::creature_you_control())),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: 0,
-        bonus: BONUS,
-    }),
+    effect: Effect::Aura(one(TargetRule::YOUR_CREATURE)),
+    aura: Some(AuraSpec::YOUR_CREATURE),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedDealtCombatDamageToPlayer,
-        targets: one(object(16)),
+        condition: TriggerCondition::ATTACHED_COMBAT_DAMAGE_TO_PLAYER,
+        targets: one(TargetRule::ARTIFACT),
         program: &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
-                        cost: AdditionalCost {
-                            kind: EffectChoiceKind::Sacrifice,
-                            filter: SacrificeFilter {
-                                keywords: Keywords::NONE,
-                                source_only: true,
-                                kinds: 0,
-                                nonland: false,
-                                other: false,
-                                tokens: None,
-                                artifact_enchantment_or_token: false,
-                                subtype: None,
-                            },
-                        },
+                        cost: AdditionalCost::sacrifice(SacrificeFilter::SOURCE),
                         count: 1,
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 1,
-            },
-            Instruction::Destroy,
+                1,
+            ),
+            Instruction::DESTROY,
         ],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStats(BONUS.stats)],
+        fragments: &[StaticAbilityFragment::attachment_stats(1, 1)],
     }],
 
     ..CardRules::EMPTY

@@ -2,16 +2,7 @@ const DISCOUNT: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Stat {
-        value: StatValue::Count(CountFilter {
-            zone: CountZone::Graveyard,
-            relation: 0,
-            kind: 12,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: true,
-        }),
+        value: StatValue::Count(CountFilter::in_your_graveyard(INSTANT_OR_SORCERY)),
         factor: 1,
     },
     turn: CostTurn::Any,
@@ -22,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

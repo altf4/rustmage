@@ -3,28 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Grouped {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+        targets: TargetPlan::up_to(
+            2,
+            TargetRule::Grouped {
+                base: &TargetRule::graveyard(0, TargetRelation::Any),
                 constraint: TargetGroupConstraint::SameGraveyard,
             },
-            min: 0,
-            max: 2,
-        }),
+        ),
         program: &[
-            Instruction::ExileGraveTargets,
-            Instruction::IfExiledCreature { skip: 2 },
-            Instruction::LoseLife(PlayerSet::Opponent, 2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::exile_counted(CREATURE_KIND),
+            Instruction::if_any_counted(1),
+            Instruction::lose_and_gain_life(2),
         ],
     }],
     ..CardRules::EMPTY

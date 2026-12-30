@@ -10,7 +10,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         has_convoke: true,
-        replacement_effects: &[TRIPLE],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -1,41 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
+        ActivatedAbility::TAP_BLACK,
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 1, 0, 0, 0,
-            ]))],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::StatAtLeast {
-                value: StatValue::AnyPlayerHandSizeAtMost(1),
-                minimum: 1,
-            },
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0, 0, 1, 0, 0, 0],
-                generic: 2,
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::TransformSource],
+            guard: ActivationGuard::at_least(StatValue::AnyPlayerHandSizeAtMost(1), 1),
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Black])),
+                &[Instruction::TransformSource],
+            )
         },
     ],
     ..CardRules::EMPTY

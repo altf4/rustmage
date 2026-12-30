@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const EQUIPMENT: CardRules = CardRules {
@@ -9,38 +9,21 @@ const EQUIPMENT: CardRules = CardRules {
         condition: TriggerCondition::AtStep {
             step: TriggerStep::EndCombat,
             relation: CastRelation::You,
-            guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
         program: &[
             Instruction::AttachSourceToControlledCreature,
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const BLINK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            16,
+            TargetRelation::Any,
+        ))),
         &[Instruction::BlinkImmediately {
             counter: None,
             tapped: false,

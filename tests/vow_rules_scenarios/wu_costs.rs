@@ -106,14 +106,8 @@ const STITCH: CardRules = CardRules {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::Sacrifice,
                 filter: SacrificeFilter {
-                    kinds: 1,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: true,
                     tokens: Some(false),
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    ..SacrificeFilter::OTHER_CREATURE
                 },
             }),
             ..ActivationCost::ZERO

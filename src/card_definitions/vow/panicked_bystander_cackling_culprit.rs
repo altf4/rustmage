@@ -1,28 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfOrControlledPermanentDies(1),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Expression {
-                    value: StatValue::LifeGainedThisTurn,
-                    minimum: Some(3),
-                    maximum: None,
-                },
+        TriggeredAbility::on_departure(
+            DepartureRule::SELF_OR_YOUR_CREATURE_DIES,
+            &[Instruction::gain_life(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                guard: StepGuard::at_least(StatValue::LifeGainedThisTurn, 3),
+                event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::TransformSource],
-        },
+            &[Instruction::TransformSource],
+        ),
     ],
     ..CardRules::EMPTY
 };

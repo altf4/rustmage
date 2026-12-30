@@ -6,65 +6,31 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::GrantKeywords {
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(1, TargetRule::CREATURE),
+            &[Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::DOUBLE_STRIKE,
             }],
-            cycling: false,
-            exhaust: false,
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Any,
-                min: 1,
-                max: 2,
-            }),
-            program: &[Instruction::DamageDivided { total: 2 }],
-            cycling: false,
-            exhaust: false,
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-7),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::Kinds(1 | 64),
-                maximum: 2,
-                destination: SearchDestination::Battlefield,
-                tapped: false,
-                reveal: false,
-            })],
-            cycling: false,
-            exhaust: false,
-            sorcery: true,
-            once_per_turn: false,
-        },
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            TargetPlan::between(1, 2, TargetRule::Any),
+            &[Instruction::DamageDivided {
+                total: AmountValue::Fixed(2),
+                remember_creatures: false,
+            }],
+        ),
+        ActivatedAbility::loyalty(
+            -7,
+            TargetPlan::NONE,
+            &[Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::Kinds(CREATURE_KIND | PLANESWALKER_KIND),
+                2,
+                false,
+            ))],
+        ),
     ],
     ..CardRules::EMPTY
 };

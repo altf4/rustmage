@@ -4,19 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::VIGILANCE).when(StatValue::Count(CountFilter {
                 subtype: Some("Dinosaur"),
-                basic: false,
                 other: true,
-                cards_only: false,
-            }),
-            keywords: Keywords::VIGILANCE,
-        }],
+                ..CountFilter::controlled(0)
+            })),
+        )],
     }],
     ..CardRules::EMPTY
 };

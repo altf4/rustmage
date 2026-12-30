@@ -1,18 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
-        &[Instruction::CounterUnlessPayScaled {
-            amount: AmountValue::Stat(StatValue::GraveyardCards),
+        one(TargetRule::SPELL),
+        &[Instruction::CounterUnlessPay {
+            subject: CounterSubject::Targets,
+            costs: &[ResolutionCost::generic(AmountValue::Stat(
+                StatValue::GRAVEYARD_CARDS,
+            ))],
             exile: false,
+            unpaid_skip: 0,
         }],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Madness,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::OfferMadnessCast(ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 0,
-        })],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Madness,
+        &[Instruction::OfferMadnessCast(ManaCost::BLUE)],
+    )],
     ..CardRules::EMPTY
 };

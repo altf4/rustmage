@@ -23,25 +23,20 @@ const INFECT: CardRules = CardRules {
 const CREATURE_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-        condition: CONDITION,
-        keywords: Keywords::DOUBLE_STRIKE,
-    }],
+    fragments: &[StaticAbilityFragment::KeywordGrant(
+        KeywordGrant::source(Keywords::DOUBLE_STRIKE).when(CONDITION),
+    )],
 }];
 const CREATURE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: CREATURE_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: CREATURE_GROUP,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: CORRUPTED,
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -58,28 +53,17 @@ const CREATURE: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         sorcery: false,
         once_per_turn: false,
     }],
     ..CardRules::EMPTY
 };
-const BONUS: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 1,
-            toughness: 1,
-        },
-        keywords: Keywords::NONE,
-    },
-};
 const AURA_GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStats(BONUS.bonus.stats)],
+        fragments: &[StaticAbilityFragment::attachment_stats(1, 1)],
     },
     StaticAbilityGroup {
         line: 1,
@@ -97,21 +81,13 @@ const AURA_GROUPS: &[StaticAbilityGroup] = &[
     },
 ];
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     static_groups: AURA_GROUPS,
-    aura: Some(BONUS),
-    extras: &CardExtras {
-        static_ability_groups: AURA_GROUPS,
-        aura: Some(BONUS),
-        ..CardExtras::EMPTY
-    },
+    aura: Some(AuraSpec::CREATURE),
     ..CardRules::EMPTY
 };
 const FLASHBACK: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     extras: &CardExtras {
         flashback_cost: Some(ManaCost {
             colored: [0, 1, 0, 0, 0, 0],
@@ -132,27 +108,22 @@ const REDUCTION: SpellReduction = SpellReduction {
 const DISCOUNT_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+    fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
 }];
 const DISCOUNT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::LoseLife(PlayerSet::OpponentPoisonAtLeast(3), 3),
+            Instruction::draw(1),
+            Instruction::LoseLife(PlayerSet::OpponentPoisonAtLeast(3), AmountValue::Fixed(3)),
         ],
     ),
     static_groups: DISCOUNT_GROUP,
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        static_ability_groups: DISCOUNT_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[
             Instruction::IfTargetControllerPoisonAtLeast {
                 minimum: 3,
@@ -165,13 +136,13 @@ const COUNTER: CardRules = CardRules {
 };
 const EXILE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::IfTargetControllerPoisonAtLeast {
                 minimum: 3,
                 skip: 1,
             },
-            Instruction::Exile,
+            Instruction::EXILE,
         ],
     ),
     ..CardRules::EMPTY

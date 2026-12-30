@@ -1,61 +1,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 64,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::CREATURE_OR_PLANESWALKER),
         &[
-            Instruction::DamageScaled(AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            }))),
-            Instruction::GainLifeScaled(
+            Instruction::damage_amount(AmountValue::Stat(StatValue::Count(
+                CountFilter::controlled(CREATURE_KIND),
+            ))),
+            Instruction::GainLife(
                 PlayerSet::Controller,
-                AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                })),
+                AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
             ),
         ],
     ),
     extras: &CardExtras {
         cleave: Some(&CleaveSpec {
-            mana: ManaCost {
-                generic: 0,
-                colored: [1, 0, 0, 1, 0, 0],
-            },
+            mana: ManaCost::with_symbols(0, &[ChoiceColor::White, ChoiceColor::Red]),
             x_symbols: 1,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
             program: &[
-                Instruction::DamageScaled(AmountValue::ChosenX),
-                Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+                Instruction::damage_amount(AmountValue::ChosenX),
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::ChosenX),
             ],
         }),
         ..CardExtras::EMPTY

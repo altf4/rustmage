@@ -3,11 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 20,
                     count: LibrarySelectionCount::Fixed(20),
-                    filter: LibrarySelectionFilter::Kinds(2),
+                    filter: LibrarySelectionFilter::Kinds(LAND_KIND),
                     optional: true,
                     reveal: false,
                     remainder: LibraryRemainder::Shuffle,
@@ -17,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 public: false,
                 maximum_mana_value: None,
             }),
-            Instruction::GainLife(PlayerSet::Controller, 8),
+            Instruction::gain_life(8),
         ],
     ),
     ..CardRules::EMPTY

@@ -15,16 +15,7 @@ const COPY_AURA: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 32,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::your_permanent(32),
             predicate: &TargetPredicate::NoOtherControlledSameName { tokens_only: false },
         })),
         program: &[
@@ -34,8 +25,8 @@ const COPY_AURA: CardRules = CardRules {
                 minimum: 1,
                 skip: 2,
             },
-            Instruction::UntapSource,
-            Instruction::Scry(2),
+            Instruction::Untap(Subject::Source),
+            Instruction::scry(2),
         ],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
@@ -49,7 +40,7 @@ const COPY_AURA: CardRules = CardRules {
 
 const FOLLY_COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::CreateReflectionCopy(Subject::Targets)],
     ),
     ..CardRules::EMPTY
@@ -57,11 +48,8 @@ const FOLLY_COPY: CardRules = CardRules {
 
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };

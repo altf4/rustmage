@@ -237,6 +237,9 @@ fn splicers_affect_other_golems_too() {
             assert_eq!(stats(&g, golem), (3, 3));
             assert!(g.keywords(golem).contains(grant));
         }
+        let core = put(&mut g, P, "Firdoch Core", Zone::Battlefield);
+        assert!(g.has_subtype(core, "Golem"));
+        assert!(!g.keywords(core).contains(grant), "{name}");
         assert!(g.keywords(ally).contains(grant));
         assert!(!g.keywords(foe).contains(grant));
         g.move_object(source, Zone::Hand);
@@ -446,7 +449,14 @@ fn optional_life_costs_can_be_declined() {
         pass_pair(&mut g);
         for accept in [false, true] {
             let mut copy = g.clone();
-            act(&mut copy, Action::ChooseOptional { accept });
+            act(
+                &mut copy,
+                if accept {
+                    Action::PayResolutionLife
+                } else {
+                    Action::DeclineResolutionLife
+                },
+            );
             resolve(&mut copy);
             assert_eq!(
                 copy.state.players[P.index()].life,

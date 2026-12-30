@@ -1,24 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 1 | 16 | 64,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    })),
+    effect: Effect::Aura(one(object(
+        CREATURE_KIND | ARTIFACT_KIND | PLANESWALKER_KIND,
+    ))),
     aura: Some(AuraSpec {
-        kinds: 1 | 16 | 64,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
+        kinds: CREATURE_KIND | ARTIFACT_KIND | PLANESWALKER_KIND,
+        relation: CastRelation::Any,
     }),
     keywords: Keywords::FLASH,
     static_groups: &[StaticAbilityGroup {
@@ -29,13 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::AttachedUntap(UntapRestriction::ControllerStep),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::TapAttached,
-            Instruction::UnattachEnchantedEquipment,
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::Tap(Subject::Attached),
+        Instruction::UnattachEnchantedEquipment,
+    ])],
     ..CardRules::EMPTY
 };

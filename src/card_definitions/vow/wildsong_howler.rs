@@ -1,23 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrTransforms,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look: 6,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrTransforms,
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(6),
+            LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
-                filter: LibrarySelectionFilter::Kinds(1),
+                filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
-            look: LibraryLook::Fixed(6),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        })],
-    }],
+        ))],
+    )],
     extras: &CardExtras {
         bound_face: Some(DayNight::Night),
         ..CardExtras::EMPTY

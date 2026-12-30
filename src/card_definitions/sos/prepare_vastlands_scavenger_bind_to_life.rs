@@ -3,9 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(7)),
+            Instruction::mill(PlayerSet::Controller, 7),
             Instruction::SelectMilled(MilledSelectionSpec {
-                filter: MilledFilter::Kinds(1),
+                filter: MilledFilter::Kinds(CREATURE_KIND),
                 count: MilledCount::Range {
                     minimum: 1,
                     maximum: 1,

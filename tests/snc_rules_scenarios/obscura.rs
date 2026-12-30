@@ -14,32 +14,21 @@ const CAST_TRIGGER: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Soul,
-                amount: 1,
-            },
-            Instruction::CreateTokens {
-                token: SPIRIT,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Soul, 1),
+            Instruction::create_tokens(SPIRIT, 1),
         ],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::SourceCounterBonus {
-            kind: CounterKind::Soul,
-            minimum: 5,
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
+        fragments: &[StaticAbilityFragment::CreatureGroupScaling {
+            filters: &[CreatureFilter {
                 subtype: Some("Spirit"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
+                ..CreatureFilter::YOURS
+            }],
+            value: StatValue::AtLeast {
+                value: &StatValue::SourceCounters(CounterKind::Soul),
+                minimum: 5,
             },
             stats: Stats {
                 power: 3,

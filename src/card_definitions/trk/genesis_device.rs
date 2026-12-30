@@ -1,57 +1,28 @@
-const BASIC_OR_PLANET: SearchSpec = SearchSpec {
-    filter: SearchFilter::AnyOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Planet")]),
-    maximum: 1,
-    destination: SearchDestination::Battlefield,
-    tapped: true,
-    reveal: false,
-};
-const ANY_LAND: SearchSpec = SearchSpec {
-    filter: SearchFilter::Land,
-    maximum: 1,
-    destination: SearchDestination::Battlefield,
-    tapped: true,
-    reveal: false,
-};
+const BASIC_OR_PLANET: SearchSpec = SearchSpec::to_battlefield(
+    SearchFilter::AnyOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Planet")]),
+    1,
+    true,
+);
+const ANY_LAND: SearchSpec = SearchSpec::to_battlefield(SearchFilter::Land, 1, true);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Search(BASIC_OR_PLANET)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::search(
+        BASIC_OR_PLANET,
+    )])],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 3,
-            colored: [0, 0, 0, 0, 2, 0],
-            tap: true,
-            sacrifice: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MaySacrificeAnyNumber(SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 2,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            }),
-            Instruction::SearchScaled {
-                spec: ANY_LAND,
-                maximum: AmountValue::MovedCount,
-            },
-        ],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(3, &[ChoiceColor::Green; 2]))
+                .with_self_sacrifice(),
+            &[
+                Instruction::MaySacrificeAnyNumber(SacrificeFilter::LAND),
+                Instruction::SearchScaled {
+                    spec: ANY_LAND,
+                    maximum: AmountValue::MovedCount,
+                },
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

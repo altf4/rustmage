@@ -7,33 +7,16 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        exhaust: false,
-        cycling: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            generic: 4,
-            tap: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(generic(4)),
+        &[
             Instruction::AddMana(ManaProduction::Fixed(COLORS)),
             Instruction::CopyNextSpell { ability: 0 },
         ],
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DelayedSpellCastAny,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileUntilLesserInstantSorceryCastFreeThisTurn],
-    }],
+    )],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DelayedSpellCastAny,
+        &[Instruction::ExileUntilLesserInstantSorceryCastFreeThisTurn],
+    )],
     ..CardRules::EMPTY
 };

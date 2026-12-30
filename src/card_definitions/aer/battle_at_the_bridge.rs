@@ -1,15 +1,15 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::ChosenX,
                 power: -1,
                 toughness: -1,
             },
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::ChosenX),
         ],
     ),
     extras: &CardExtras {

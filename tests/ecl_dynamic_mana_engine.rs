@@ -46,25 +46,12 @@ const WICKER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const DRAW: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     ..CardRules::EMPTY
 };
 const AURA: CardRules = CardRules {
     effect: Effect::Permanent,
-    aura: Some(AuraSpec {
-        kinds: 2,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::LAND),
     static_groups: &[
         StaticAbilityGroup {
             line: 0,
@@ -75,32 +62,17 @@ const AURA: CardRules = CardRules {
             line: 1,
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::AttachmentManaBonus(
-                ManaProduction::ChosenColor,
+                ManaProduction::ChosenColor(1),
             )],
         },
     ],
     ..CardRules::EMPTY
 };
 const OTHERS: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
     other: true,
-    cards_only: false,
+    ..CountFilter::controlled(1)
 });
-const FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: true,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const FILTER: SacrificeFilter = SacrificeFilter::OTHER_CREATURE;
 fn direct(card: CardId, payment: Mana, production: Mana) -> Action {
     Action::ActivateMana {
         card,
@@ -847,17 +819,7 @@ fn fixed_land_tap_bonus_requires_positive_output_in_actual_and_projected_worlds(
     };
     const AURA: CardRules = CardRules {
         effect: Effect::Permanent,
-        aura: Some(AuraSpec {
-            kinds: 2,
-            relation: -1,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            },
-        }),
+        aura: Some(AuraSpec::LAND),
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,
@@ -1032,7 +994,7 @@ fn separate_tap_paid_in_advance_can_consume_the_planned_activation_tap() {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
             ..BASE
         }],
         ..CardRules::EMPTY
@@ -1242,7 +1204,7 @@ fn acquired_separate_tap_mana_is_unique_and_consumes_the_chosen_tap_before_payme
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
             ..BASE
         }],
         ..CardRules::EMPTY

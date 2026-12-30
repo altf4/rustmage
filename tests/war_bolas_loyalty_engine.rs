@@ -69,7 +69,7 @@ const WALKER_RULES: CardRules = CardRules {
                 Instruction::SourceCounterCost {
                     kind: CounterKind::Loyalty,
                 },
-                Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::ChosenX),
             ],
             ..ACT
         },
@@ -87,12 +87,8 @@ const MANA_DONOR_RULES: CardRules = CardRules {
             },
             sorcery: true,
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Loyalty,
-                    amount: 1,
-                },
-                Instruction::GainLife(PlayerSet::Controller, 3),
+                Instruction::put_counters(Subject::Source, CounterKind::Loyalty, 1),
+                Instruction::gain_life(3),
             ],
             ..ACT
         },

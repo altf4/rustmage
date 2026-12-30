@@ -3,34 +3,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::OtherCreatureEntersYou,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 0,
-            }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
+            &[Instruction::grow(Subject::Source, 1, 0)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 1,
-                        relation: -1,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+            targets: TargetPlan::up_to(
+                1,
+                TargetRule::Filtered {
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::OwnedByController,
                 },
-                min: 0,
-                max: 1,
-            }),
+            ),
             program: &[Instruction::BlinkAttacking],
         },
     ],

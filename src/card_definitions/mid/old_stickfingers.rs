@@ -1,29 +1,11 @@
 const STATS: DynamicStats = DynamicStats {
     power: Some(StatExpr {
-        value: StatValue::Count(CountFilter {
-            zone: CountZone::Graveyard,
-            relation: 0,
-            kind: 1,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: true,
-        }),
+        value: StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
         multiplier: 1,
         offset: 0,
     }),
     toughness: Some(StatExpr {
-        value: StatValue::Count(CountFilter {
-            zone: CountZone::Graveyard,
-            relation: 0,
-            kind: 1,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: true,
-        }),
+        value: StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
         multiplier: 1,
         offset: 0,
     }),
@@ -33,31 +15,28 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCast,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfCast,
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 0,
                 count: LibrarySelectionCount::All,
-                filter: LibrarySelectionFilter::Kinds(1),
+                filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
                 optional: false,
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
             look: LibraryLook::UntilCount {
-                kinds: 1,
+                kinds: CREATURE_KIND,
                 amount: AmountValue::ChosenX,
             },
             destination: LibraryPickDestination::Graveyard,
             public: true,
             maximum_mana_value: None,
         })],
-    }],
+    )],
     extras: &CardExtras {
-        dynamic_stats: Some(STATS),
         x_symbols: 1,
         ..CardExtras::EMPTY
     },

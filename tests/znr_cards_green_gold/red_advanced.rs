@@ -101,6 +101,33 @@ fn fireblade_charger_uses_equipment_for_haste_and_departure_power_for_damage() {
 }
 
 #[test]
+fn death_damage_uses_the_power_of_the_departed_incarnation() {
+    let p = Player::P1;
+    for (name, base_power) in [
+        ("Fireblade Charger", 1),
+        ("Cacophony Scamp", 1),
+        ("Balduvian Berserker", 1),
+        ("Dreadhorde Butcher", 1),
+        ("Infernal Phantom", 2),
+    ] {
+        let mut game = scenario(p);
+        let creature = put(&mut game, p, name, Zone::Battlefield);
+        game.add_counter(creature, CounterKind::PlusOne, 3);
+        game.move_object(creature, Zone::Graveyard);
+        game.prepare_triggers();
+        act(&mut game, player_target(p.other()));
+        game.move_object(creature, Zone::Battlefield);
+        assert_eq!(stats(&game, creature).0, base_power);
+        settle(&mut game);
+        assert_eq!(
+            life(&game, p.other()),
+            STARTING_LIFE - base_power - 3,
+            "{name}"
+        );
+    }
+}
+
+#[test]
 fn goma_fada_vanguard_rechecks_the_live_warrior_count_before_prohibiting_a_block() {
     let p = Player::P0;
     let mut game = scenario(p);
@@ -434,6 +461,31 @@ fn roiling_vortex_damages_the_active_player_and_exact_zero_mana_caster() {
     act(&mut game, activate(vortex, 0));
     pay(&mut game);
     settle(&mut game);
+    let view = game.observe(p);
+    assert!(!view.life_gain_prohibited);
+    assert!(!view.players[p.index()].cannot_gain_life_until_cleanup);
+    assert!(view.players[p.other().index()].cannot_gain_life_until_cleanup);
+
+    // Independent restrictions on each side give the same public result
+    // as a single effect that prevents both players from gaining life.
+    let mut both = game.clone();
+    let other = put(&mut both, p.other(), "Roiling Vortex", Zone::Battlefield);
+    if both.actor() != Some(p.other()) {
+        act(&mut both, Action::Pass);
+    }
+    act(&mut both, activate(other, 0));
+    pay(&mut both);
+    settle(&mut both);
+    for viewer in [p, p.other()] {
+        let view = both.observe(viewer);
+        assert!(
+            view.players
+                .iter()
+                .all(|player| player.cannot_gain_life_until_cleanup)
+        );
+        assert!(view.life_gain_prohibited);
+    }
+
     game.gain_life(p, 2);
     game.gain_life(p.other(), 2);
     assert_eq!(life(&game, p), STARTING_LIFE - 3);

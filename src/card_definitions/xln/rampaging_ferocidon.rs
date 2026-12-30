@@ -6,13 +6,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CantGainLife],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEnters {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Enters {
             relation: CastRelation::Any,
             other: true,
+            predicate: EntryPredicate::kinds(CREATURE_KIND),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DamageEventObjectController(1)],
-    }],
+        &[Instruction::damage_players(
+            PlayerSet::EventObjectController,
+            1,
+        )],
+    )],
     ..CardRules::EMPTY
 };

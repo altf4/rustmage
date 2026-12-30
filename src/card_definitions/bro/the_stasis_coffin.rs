@@ -1,22 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            tap: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             exile_self: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana_and_tap(generic(2))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PlayerProtectionUntilNextTurn],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::PlayerProtectionUntilNextTurn],
+    )],
     ..CardRules::EMPTY
 };

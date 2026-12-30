@@ -3,19 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfLeaves,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            predicate: &TargetPredicate::Colors(1),
+            base: &TargetRule::CREATURE,
+            predicate: &TargetPredicate::Colors(colors::WHITE),
         }),
-        program: &[Instruction::DestroyWithoutRegeneration],
+        program: &[Instruction::DESTROY_WITHOUT_REGENERATION],
     }],
     ..CardRules::EMPTY
 };

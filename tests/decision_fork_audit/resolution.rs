@@ -17,23 +17,49 @@ pub(super) fn exercise(audit: &mut Audit) {
     t.first(K::TokenChoice);
 }
 
+#[test]
+fn paying_life_for_a_reflexive_trigger_precedes_target_selection() {
+    let mut audit = Audit::default();
+    let name = "Ambulatory Edifice";
+    for pay in [false, true] {
+        let mut t = Deal::new(&[name]).start(&mut audit);
+        t.resolve(name);
+        t.pass();
+        assert_eq!(t.kind(), K::ResolutionLife);
+        t.act(if pay {
+            Action::PayResolutionLife
+        } else {
+            Action::DeclineResolutionLife
+        });
+        assert_eq!(t.game().state.players[0].life, if pay { 18 } else { 20 });
+        if pay {
+            assert_eq!(t.kind(), K::Targets);
+            t.target_card(name);
+            t.pass();
+            assert_eq!(t.game().stats(t.id(name)).toughness, 1);
+        } else {
+            assert!(t.game().state.stack.is_empty());
+        }
+    }
+}
+
 fn costs(audit: &mut Audit) {
     const PAY: CardRules = spell(&[
-        May { skip: 1 },
-        GainLife(PlayerSet::Controller, 1),
+        Instruction::may(1),
+        Instruction::gain_life(1),
         MayPayGenericX {
             maximum: Some(AmountValue::Fixed(4)),
             skip: 1,
         },
-        GainLife(PlayerSet::Controller, 1),
-        MayPayCosts {
-            costs: &[ResolutionCost {
+        Instruction::gain_life(1),
+        Instruction::may_pay(
+            &[ResolutionCost {
                 life: Some(AmountValue::Fixed(2)),
                 ..ResolutionCost::FREE
             }],
-            skip: 1,
-        },
-        Draw(PlayerSet::Controller, 1),
+            1,
+        ),
+        Instruction::draw(1),
     ]);
     let mut t = Deal::new(&["Opt"]).rules("Opt", &PAY).start(audit);
     t.resolve("Opt");
@@ -46,16 +72,7 @@ fn costs(audit: &mut Audit) {
 fn additive_land_type(audit: &mut Audit) {
     const LAND: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 2,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(2))),
             &[AddTargetBasicLandTypeUntilCleanup],
         ),
         ..CardRules::EMPTY
@@ -95,16 +112,7 @@ fn types(audit: &mut Audit) {
     ]);
     const LAND: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 2,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(2))),
             &[SetTargetBasicLandTypeUntilCleanup],
         ),
         ..CardRules::EMPTY
@@ -138,7 +146,7 @@ fn connive(audit: &mut Audit) {
     const CHOOSE: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 2,
                 max: 2,
             }),
@@ -147,10 +155,7 @@ fn connive(audit: &mut Audit) {
                     subject: Subject::Targets,
                     choices: &[Keywords::FLYING, Keywords::TRAMPLE],
                 },
-                Connive {
-                    subject: Subject::Targets,
-                    amount: 1,
-                },
+                Instruction::connive(Subject::Targets, 1),
             ],
         ),
         ..CardRules::EMPTY
@@ -175,7 +180,7 @@ fn connive(audit: &mut Audit) {
 fn color_set(audit: &mut Audit) {
     const COLORS: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[ChooseTargetColorsUntilEndTurn],
         ),
         ..CardRules::EMPTY
@@ -195,15 +200,13 @@ fn color_set(audit: &mut Audit) {
 fn controlled_players_own_discard(audit: &mut Audit) {
     const CONTROL: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             &[ControlTargetPlayerNextTurn],
         ),
         ..CardRules::EMPTY
     };
     const PROTECTED_LOOTER: CardRules = CardRules {
-        activated: &[ability(&[Discard(PlayerSet::Controller, 1)])],
+        activated: &[ability(&[Instruction::discard(1)])],
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,

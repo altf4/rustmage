@@ -8,11 +8,15 @@ const ANGEL: CardRules = CardRules {
     }],
     ..opener(5, 5)
 };
-const SWEEP: CardRules = spell(&[Instruction::DamagePlayersAndPermanents {
-    players: PlayerSet::Opponent,
-    permanent_controllers: PlayerSet::Opponent,
-    kinds: 1,
-    amount: AmountValue::Fixed(20),
+const SWEEP: CardRules = spell(&[Instruction::AffectBattlefieldGroup {
+    group: BattlefieldGroup::OPPOSING_CREATURES,
+    predicates: &[],
+    effect: BattlefieldGroupEffect::Damage {
+        amount: AmountValue::Fixed(20),
+        players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
+        target_amount: 0,
+        exile_if_dies: None,
+    },
 }]);
 
 pub(super) fn exercise(audit: &mut Audit) {

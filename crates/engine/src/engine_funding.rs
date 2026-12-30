@@ -99,6 +99,18 @@ impl FundingGoal {
         self.generic != 0 || self.required.iter().any(|&amount| amount != 0)
     }
 
+    // A printed {0} still has a mana component. Callers proposing an
+    // activation also check increases that have yet to enter the total.
+    fn nonmana_activation(&self) -> bool {
+        !self.requires_mana()
+            && self
+                .source
+                .as_ref()
+                .is_some_and(|(_, index, _, definition, ..)| {
+                    !definition.activation(*index).cost.mana_component
+                })
+    }
+
     #[cfg(feature = "test-support")]
     fn mana_total(&self) -> u128 {
         u128::from(self.generic) + self.required.into_iter().map(u128::from).sum::<u128>()
@@ -1023,49 +1035,11 @@ impl<'g> FundingState<'g> {
                 (object.zone == Zone::Battlefield).then_some(object.card)
             })
             .flat_map(|card| {
-                card.static_ability_groups().iter().flat_map(move |group| {
-                    group.fragments.iter().map(move |fragment| (card, fragment))
-                })
+                card.static_fragments()
+                    .map(move |fragment| (card, fragment))
             })
             .filter_map(|(card, fragment)| match *fragment {
-                crate::cards::StaticAbilityFragment::LandMana { production, .. }
-                | crate::cards::StaticAbilityFragment::ControlledPermanentTapMana {
-                    production,
-                    ..
-                }
-                | crate::cards::StaticAbilityFragment::SourceConditionalTapMana {
-                    production,
-                    ..
-                }
-                | crate::cards::StaticAbilityFragment::ConditionalControlledPermanentTapMana {
-                    production,
-                    ..
-                }
-                | crate::cards::StaticAbilityFragment::ControlledTokenTapMana {
-                    production, ..
-                }
-                | crate::cards::StaticAbilityFragment::ControlledCounteredCreatureTapMana {
-                    production,
-                    ..
-                }
-                | crate::cards::StaticAbilityFragment::ControlledSubtypeTapMana {
-                    production,
-                    ..
-                }
-                | crate::cards::StaticAbilityFragment::ControlledKindOrSubtypeTapMana {
-                    production,
-                    ..
-                }
-                | crate::cards::StaticAbilityFragment::ControlledKindAndSubtypeTapMana {
-                    production,
-                    ..
-                }
-                | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(
-                    production,
-                )
-                | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(
-                    production,
-                ) => Some(production),
+                crate::cards::StaticAbilityFragment::TapMana { production, .. } => Some(production),
                 fragment => fragment
                     .controlled_subtype_mana_template(card, true)
                     .and_then(|(_, slot)| card.activation(slot).mana_production()),
@@ -1166,9 +1140,10 @@ impl<'g> FundingState<'g> {
             }
             ManaProduction::MonocoloredPermanentColors
             | ManaProduction::CraftMaterialColors
-            | ManaProduction::ColorsAmongControlledPermanents
-            | ManaProduction::ChosenColor => ManaProduction::Fixed([1, 1, 1, 1, 1, 0]),
-            ManaProduction::ChosenColorAmount(amount) => {
+            | ManaProduction::ColorsAmongControlledPermanents => {
+                ManaProduction::Fixed([1, 1, 1, 1, 1, 0])
+            }
+            ManaProduction::ChosenColor(amount) => {
                 ManaProduction::Fixed([amount, amount, amount, amount, amount, 0])
             }
             value => value,
@@ -1379,14 +1354,12 @@ impl<'g> FundingState<'g> {
             if !matches!(object.zone, Zone::Battlefield | Zone::Command) {
                 return false;
             }
-            object.card.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::ReplaceLifePaymentWithLibraryExile
-                            | StaticAbilityFragment::TransformOnLethalLifeLoss { .. }
-                    )
-                })
+            object.card.static_fragments().any(|fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::ReplaceLifePaymentWithLibraryExile
+                        | StaticAbilityFragment::TransformOnLethalLifeLoss { .. }
+                )
             })
         });
         let mut include = legality_work::table(false, game.state.objects.len());
@@ -1674,6 +1647,16 @@ impl<'g> FundingState<'g> {
                 }
             })
     }
+
+    // Both printed and acquired abilities must have a way to pay the full
+    // nonmana cost, including other creatures for crew and saddle.
+    fn nonmana_obligations_payable(&self, goal: &FundingGoal) -> bool {
+        goal.activation_life_payable(self)
+            && self.obligations(goal)
+            && self.reserved_costs_payable(goal)
+            && self.contributors.as_ref().is_none_or(|c| c.payable(self))
+    }
+
     fn obligations(&self, goal: &FundingGoal) -> bool {
         self.obligations_with_source_tap(goal, goal.source_tap_committed(self.game))
     }
@@ -1845,43 +1828,16 @@ impl<'g> FundingState<'g> {
                 self, target.id,
             ))
             .union(ability_world::CharacteristicWorld::counter_subtype_keywords(self, target.id))
-            .union(ability_world::CharacteristicWorld::source_conditional_keywords(self, target.id))
+            .union(
+                ability_world::CharacteristicWorld::additional_creature_keywords(self, target.id),
+            )
             .union(ability_world::CharacteristicWorld::placement_history_keywords(self, target.id));
-        if target.object.zone == Zone::Battlefield && self.kinds(target) & 1 != 0 {
-            let reference = ObjectRef {
-                card: target.id,
-                generation: target.object.generation,
-            };
-            for source in &self.resources {
-                if source.object.zone == Zone::Battlefield
-                    && self.kinds(source) & 1 == 0
-                    && source.object.attached_to == Some(reference)
-                    && let Some(spec) = source.object.card.attachment_bonus()
-                {
-                    keywords = keywords.union(spec.keywords);
-                    if source.object.controller == self.game.state.active {
-                        keywords = keywords.union(source.object.card.attached_turn_keywords());
-                    }
-                }
-            }
-        }
         if target.object.zone == Zone::Battlefield {
             for source in &self.resources {
                 if source.object.zone != Zone::Battlefield
                     && !(source.object.zone == Zone::Command && source.object.card.is_emblem())
                 {
                     continue;
-                }
-                if self.kinds(target) & 1 != 0
-                    && target.object.controller == source.object.controller
-                {
-                    for &(kind, grant) in source.object.card.counter_keyword_grants() {
-                        if ability_world::CharacteristicWorld::counter_count(self, target.id, kind)
-                            > 0
-                        {
-                            keywords = keywords.union(grant);
-                        }
-                    }
                 }
                 for group in ability_world::CharacteristicWorld::recipe(self, source.id)
                     .definition
@@ -1892,6 +1848,48 @@ impl<'g> FundingState<'g> {
                     }
                     for fragment in group.fragments {
                         match *fragment {
+                            StaticAbilityFragment::AttachmentKeywords(grant)
+                                if self.attached(self.reference(source.id), target.id) =>
+                            {
+                                keywords = keywords.union(grant);
+                            }
+                            StaticAbilityFragment::AttachmentConditionalBonus { condition, bonus }
+                                if bonus.keywords != Keywords::NONE
+                                    && self.attached(self.reference(source.id), target.id)
+                                    && self.stat_value(condition, source) != 0 =>
+                            {
+                                keywords = keywords.union(bonus.keywords);
+                            }
+                            StaticAbilityFragment::KeywordGrant(grant)
+                            | StaticAbilityFragment::StaticRuleGrant(grant) => {
+                                let same = target.id == source.id
+                                    && target.object.generation == source.object.generation;
+                                if (!grant.source_only() || same)
+                                    && grant.matches_characteristics_with(
+                                        target.object.card,
+                                        target.object.is_token(),
+                                        self.kinds(target),
+                                        || self.granted_subtypes(target.id),
+                                        target.object.controller == source.object.controller,
+                                        same,
+                                        || target.attacking,
+                                        source.object.controller == self.active,
+                                    )
+                                    && grant
+                                        .condition
+                                        .is_none_or(|value| self.stat_value(value, source) != 0)
+                                {
+                                    keywords = keywords.union(grant.keywords);
+                                }
+                            }
+                            StaticAbilityFragment::CounterKeywords(grant)
+                            | StaticAbilityFragment::CounterRule(grant) => {
+                                if let Some(value) = ability_evaluation::counter_keywords(
+                                    self, self.reference(source.id), target.id, grant,
+                                ) {
+                                    keywords = keywords.union(value);
+                                }
+                            }
                             StaticAbilityFragment::ControlledTransformedKeywordsAndWard {
                                 other,
                                 keywords: grant,
@@ -1901,56 +1899,7 @@ impl<'g> FundingState<'g> {
                             ) => {
                                 keywords = keywords.union(grant);
                             }
-                            crate::cards::StaticAbilityFragment::ControlledPermanentKeywords {
-                                kinds,
-                                other,
-                                keywords: grant,
-                            } if target.object.controller == source.object.controller
-                                && (!other || target.id != source.id)
-                                && self.kinds(target) & kinds != 0 =>
-                            {
-                                keywords = keywords.union(grant)
-                            }
-                            StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn {
-                                kinds,
-                                keywords: grant,
-                            } if source.object.controller == self.game.state.active
-                                && target.object.controller == source.object.controller
-                                && self.kinds(target) & kinds != 0 =>
-                            {
-                                keywords = keywords.union(grant)
-                            }
-                            StaticAbilityFragment::ControlledPermanentAllKindsKeywords {
-                                kinds,
-                                keywords: grant,
-                            } if target.object.controller == source.object.controller
-                                && self.kinds(target) & kinds == kinds =>
-                            {
-                                keywords = keywords.union(grant)
-                            }
-                            StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters {
-                                kinds,
-                                kind,
-                                minimum,
-                                keywords: grant,
-                            } if target.object.controller == source.object.controller
-                                && self.kinds(target) & kinds == kinds
-                                && ability_world::CharacteristicWorld::counter_count(self, source.id, kind) >= minimum =>
-                            {
-                                keywords = keywords.union(grant)
-                            }
-                            StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(grant)
-                                if target.object.controller == source.object.controller
-                                    && target.id != source.id
-                                    && self.kinds(target) & 1 != 0
-                                    && ability_world::CharacteristicWorld::counter_amounts(self, target.id).has_any() =>
-                            {
-                                keywords = keywords.union(grant)
-                            }
-                            StaticAbilityFragment::ControlledSubtypeKeywords { .. }
-                            | StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
-                            | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
-                            | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
+                            StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
                             | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
                             | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. } => {
                                 if let Some(grant) = ability_evaluation::controlled_subtype_keywords(
@@ -2043,43 +1992,8 @@ impl<'g> FundingState<'g> {
                             {
                                 keywords = keywords.union(Keywords::DEATHTOUCH)
                             }
-                            crate::cards::StaticAbilityFragment::CounterKeywordOwnTurn(
-                                kind,
-                                grant,
-                            ) if source.object.controller == self.active
-                                && target.object.controller == source.object.controller
-                                && self.kinds(target) & 1 != 0
-                                && ability_world::CharacteristicWorld::counter_count(
-                                    self, target.id, kind,
-                                ) > 0 =>
-                            {
-                                keywords = keywords.union(grant)
-                            }
                             _ => (),
                         }
-                    }
-                }
-                for grant in source.object.card.keyword_grants() {
-                    let same = target.id == source.id
-                        && target.object.generation == source.object.generation;
-                    if (!grant.source_only || same)
-                        && (!grant.requires_life_gain
-                            || self.life_gained[source.object.controller.index()] > 0)
-                        && grant.matches_characteristics_with(
-                            target.object.card,
-                            target.object.is_token(),
-                            self.kinds(target),
-                            || self.granted_subtypes(target.id),
-                            target.object.controller == source.object.controller,
-                            same,
-                            || target.attacking,
-                            source.object.controller == self.active,
-                        )
-                        && grant
-                            .condition
-                            .is_none_or(|value| self.stat_value(value, source) != 0)
-                    {
-                        keywords = keywords.union(grant.keywords);
                     }
                 }
             }
@@ -2116,9 +2030,6 @@ impl<'g> FundingState<'g> {
             ActivationGuard::ClassLevelExactly(level) => {
                 ability_world::CharacteristicWorld::object(self, source).class_level == level
             }
-            ActivationGuard::CastInstantSorceryThisTurn => {
-                self.game.state.players[actor.index()].instant_sorcery_cast_this_turn > 0
-            }
             ActivationGuard::Never => false,
             ActivationGuard::Always => true,
             ActivationGuard::ScriedOrSurveilledThisTurn => {
@@ -2152,12 +2063,6 @@ impl<'g> FundingState<'g> {
             ActivationGuard::SourceAttackedThisTurn | ActivationGuard::Boast => {
                 ability_evaluation::attacked(self.game, self.reference(source))
             }
-            ActivationGuard::ControlTotalCreaturePowerAtLeast(minimum) => {
-                activations::controlled_total_creature_power(self, actor) >= i128::from(minimum)
-            }
-            ActivationGuard::DiscardedThisTurn => {
-                self.game.state.players[actor.index()].cards_discarded_this_turn > 0
-            }
             ActivationGuard::ControlCreatureToughnessAtLeast(minimum) => {
                 activations::controls_tough_creature(self, actor, minimum)
             }
@@ -2166,34 +2071,14 @@ impl<'g> FundingState<'g> {
                     .stat_value_in_world(self, value, self.reference(source), actor)
                     >= i128::from(minimum)
             }
-            ActivationGuard::GraveyardCardsAtLeast { kind, minimum } => {
-                activations::graveyard_cards_at_least(self, actor, kind, minimum)
-            }
             ActivationGuard::SourceEnteredOrControlsBasicLand => {
                 ability_world::CharacteristicWorld::entered_this_turn(self, self.reference(source))
                     || ability_world::CharacteristicWorld::controls_basic_land(self, actor)
             }
-            guard @ (ActivationGuard::HandSizeAtLeast(_) | ActivationGuard::HandSizeEither(..)) => {
-                let count = self
-                    .game
-                    .state
-                    .objects
-                    .iter()
-                    .enumerate()
-                    .filter(|(id, _)| {
-                        let object =
-                            ability_world::CharacteristicWorld::object(self, *id as CardId);
-                        object.zone == Zone::Hand && object.owner == actor && object.is_card()
-                    })
-                    .count();
+            guard @ ActivationGuard::HandSizeEither(..) => {
+                let count =
+                    ability_world::CharacteristicWorld::hand_card_counts(self)[actor.index()];
                 guard.allows_hand_size(count)
-            }
-            ActivationGuard::LifeAboveStarting(extra) => {
-                (if actor == self.actor {
-                    self.life
-                } else {
-                    self.game.state.players[actor.index()].life
-                }) >= STARTING_LIFE + i128::from(extra)
             }
             ActivationGuard::OwnTurn => self.active == actor,
             ActivationGuard::OwnUpkeep => {
@@ -2231,25 +2116,9 @@ impl<'g> FundingState<'g> {
             ActivationGuard::GraveyardSubtype(subtype) => {
                 ability_world::graveyard_subtype(self, actor, subtype)
             }
-            ActivationGuard::ControlLandsAtLeast(minimum) => {
-                self.resources
-                    .iter()
-                    .filter(|r| {
-                        r.object.zone == Zone::Battlefield
-                            && r.object.controller == actor
-                            && self.kinds(r) & 2 != 0
-                    })
-                    .count()
-                    >= usize::from(minimum)
-            }
             ActivationGuard::SubtypeEnteredUnderYourControl(types) => {
                 self.game.subtype_entered_under_control(actor, types)
             }
-            ActivationGuard::ControlPermanentKinds(kinds) => self.resources.iter().any(|r| {
-                r.object.zone == Zone::Battlefield
-                    && r.object.controller == actor
-                    && self.kinds(r) & kinds != 0
-            }),
             ActivationGuard::ControlSubtypeAny(_) => self.resources.iter().any(|r| {
                 r.object.zone == Zone::Battlefield
                     && r.object.controller == actor
@@ -2269,7 +2138,6 @@ impl<'g> FundingState<'g> {
             .enumerate()
             .filter(move |(index, ability)| {
                 !object.card.self_granted_activation_template(*index as u16)
-                    && !object.card.legacy_subtype_mana_activation(*index as u16)
                     && ability.mana_production().is_some()
                     && ability.source_zone() == object.zone
                     && if object.card.grants_activation(*index as u16) {
@@ -2630,7 +2498,6 @@ impl<'g> FundingState<'g> {
             for (index, ability) in definition.activations().iter().enumerate() {
                 let index = index as u16;
                 if definition.self_granted_activation_template(index)
-                    || definition.legacy_subtype_mana_activation(index)
                     || !ordinary_mana::activation(definition, index, ability)
                     || ability.cost.tap && !tap_ready
                     || ability.cost.sacrifice && self.sacrifice_payment_prohibited(id)
@@ -3468,9 +3335,7 @@ impl<'g> FundingState<'g> {
             }
             for fragment in self
                 .definition(id)
-                .static_ability_groups()
-                .iter()
-                .flat_map(|g| g.fragments)
+                .static_fragments()
                 .chain(mana_tap_bonus::acquired_tap_mana_triggers(self, id))
                 .chain(copied_triggers::tap_mana_triggers(self, id))
             {
@@ -3564,18 +3429,13 @@ impl<'g> FundingState<'g> {
     // one applies to the next conversion.
     fn possible_activation_reducer(&self) -> bool {
         self.static_sources().iter().any(|&id| {
-            self.definition(id)
-                .static_ability_groups()
-                .iter()
-                .any(|group| {
-                    group.fragments.iter().any(|fragment| {
-                        matches!(
-                            fragment,
-                            StaticAbilityFragment::ControlledActivationReduction { .. }
-                                | StaticAbilityFragment::ArtifactTokenActivationReduction(_)
-                        )
-                    })
-                })
+            self.definition(id).static_fragments().any(|fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::ControlledActivationReduction { .. }
+                        | StaticAbilityFragment::ArtifactTokenActivationReduction(_)
+                )
+            })
         })
     }
 
@@ -3628,14 +3488,12 @@ impl<'g> FundingState<'g> {
                 tap_upper = u128::from(
                     object.card.mana_color().is_some()
                         || self.kinds(resource) & 2 != 0
-                        || object.card.static_ability_groups().iter().any(|group| {
-                            group.fragments.iter().any(|fragment| {
-                                matches!(
-                                    fragment,
-                                    StaticAbilityFragment::ChosenBasicLandType
-                                        | StaticAbilityFragment::ChosenBasicLandTypeInAddition
-                                )
-                            })
+                        || object.card.static_fragments().any(|fragment| {
+                            matches!(
+                                fragment,
+                                StaticAbilityFragment::ChosenBasicLandType
+                                    | StaticAbilityFragment::ChosenBasicLandTypeInAddition
+                            )
                         }),
                 );
                 // Other alternatives can only raise this source's maximum.
@@ -3661,17 +3519,14 @@ impl<'g> FundingState<'g> {
                                 generation: object.generation,
                             })
                     {
-                        for group in provider.card.static_ability_groups() {
-                            for fragment in group.fragments {
-                                if let Some(production) = fragment.attachment_mana() {
-                                    let mut maximum = 0;
-                                    self.production_upper(production).visit(|mana| {
-                                        maximum =
-                                            maximum.max(mana.into_iter().map(u128::from).sum());
-                                        false
-                                    });
-                                    total = total.saturating_add(scale_tap(maximum));
-                                }
+                        for fragment in provider.card.static_fragments() {
+                            if let Some(production) = fragment.attachment_mana() {
+                                let mut maximum = 0;
+                                self.production_upper(production).visit(|mana| {
+                                    maximum = maximum.max(mana.into_iter().map(u128::from).sum());
+                                    false
+                                });
+                                total = total.saturating_add(scale_tap(maximum));
                             }
                         }
                     }
@@ -3866,14 +3721,12 @@ impl<'g> FundingState<'g> {
                         tap_factor,
                     );
                 }
-                if object.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| {
-                        matches!(
-                            fragment,
-                            crate::cards::StaticAbilityFragment::ChosenBasicLandType
-                                | StaticAbilityFragment::ChosenBasicLandTypeInAddition
-                        )
-                    })
+                if object.card.static_fragments().any(|fragment| {
+                    matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::ChosenBasicLandType
+                            | StaticAbilityFragment::ChosenBasicLandTypeInAddition
+                    )
                 }) {
                     // Conservative upper bound: no legal branch can produce
                     // more than one, but its actual chosen type may be projected.
@@ -3906,11 +3759,9 @@ impl<'g> FundingState<'g> {
                     {
                         continue;
                     }
-                    for group in provider.card.static_ability_groups() {
-                        for fragment in group.fragments {
-                            if let Some(production) = fragment.attachment_mana() {
-                                add(production, tap_factor);
-                            }
+                    for fragment in provider.card.static_fragments() {
+                        if let Some(production) = fragment.attachment_mana() {
+                            add(production, tap_factor);
                         }
                     }
                 }
@@ -4173,8 +4024,7 @@ impl<'g> FundingState<'g> {
         use crate::cards::ReplacementSpec;
         let object = self.object(id);
         !(object.card.borrows_activations()
-            || object.card.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|fragment| {
+            || object.card.static_fragments().any(|fragment| {
                     match fragment {
                         // These groups cannot add mana routes. The
                         // admitted bounds do not depend on changing stats,
@@ -4186,9 +4036,8 @@ impl<'g> FundingState<'g> {
                         {
                             false
                         }
-                        StaticAbilityFragment::ControlledPermanentKeywords { keywords, .. }
-                        | StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn { keywords, .. }
-                            if *keywords == Keywords::HEXPROOF =>
+                        StaticAbilityFragment::KeywordGrant(grant)
+                            if grant.keywords == Keywords::HEXPROOF =>
                         {
                             false
                         }
@@ -4209,7 +4058,7 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::CannotBeBlockedByCreaturesOfColor(_)
                         | StaticAbilityFragment::OnlyBlockedByCreaturesOfSubtype(_)
                         | StaticAbilityFragment::ForbiddenBlocker(_)
-                        | StaticAbilityFragment::AttachedCreatureUnblockable
+                        | StaticAbilityFragment::AttachmentRule(_)
                         | StaticAbilityFragment::CanOnlyBlockOrBeBlockedBySubtype(_)
                         | StaticAbilityFragment::CanBlockOnlyFlying
                         | StaticAbilityFragment::ControlledSubtypeCannotBeBlockedByKeyword { .. }
@@ -4223,13 +4072,11 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::LookAtLibraryTop
                         | StaticAbilityFragment::CastFromLibraryTop(_)
                         | StaticAbilityFragment::GrantGraveyardJumpStartForColorCount(_)
-                        | StaticAbilityFragment::IntrinsicKeywords(_)
                         | StaticAbilityFragment::ChosenModifier(_)
                         | StaticAbilityFragment::DynamicStats(..)
                         | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
                         | StaticAbilityFragment::Changeling
                         | StaticAbilityFragment::AttachmentStats(_)
-                        | StaticAbilityFragment::AttachmentStatsBySourceStat { .. }
                         | StaticAbilityFragment::AttachmentKeywords(_)
                         | StaticAbilityFragment::NoMaximumHandSize
                         | StaticAbilityFragment::AttachmentTrigger(_)
@@ -4242,10 +4089,10 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::PlayLandFromGraveyard
                         | StaticAbilityFragment::StartYourEngines
                         | StaticAbilityFragment::SourceMaxSpeedActivation(_)
-                        | StaticAbilityFragment::StaticModifier(..)
+                        | StaticAbilityFragment::CreatureGroupBonus { .. }
                         | StaticAbilityFragment::ScalingModifier(..)
-                        | StaticAbilityFragment::ControlledCreatureScaling { .. }
-                        | StaticAbilityFragment::ControlledCreatureRecipientScaling { .. }
+                        | StaticAbilityFragment::CreatureGroupScaling { .. }
+                        | StaticAbilityFragment::CreatureGroupRecipientScaling { .. }
                         | StaticAbilityFragment::ControlledMulticoloredCreatureBonus { .. }
                         | StaticAbilityFragment::AttachedUntap(_)
                         | StaticAbilityFragment::CostReduction(..)
@@ -4256,25 +4103,14 @@ impl<'g> FundingState<'g> {
                         | StaticAbilityFragment::ChosenBasicLandType
                         | StaticAbilityFragment::ChosenBasicLandTypeInAddition => false,
                         StaticAbilityFragment::AttachmentManaBonus(_)
-                        | StaticAbilityFragment::AttachmentSacrificeMana(_) => {
+                        | StaticAbilityFragment::AttachmentMana{sacrifice:true,..} => {
                             !self.attached_to_opposing_permanent(id)
                         }
-                        StaticAbilityFragment::LandMana { .. }
-                        | StaticAbilityFragment::ControlledPermanentTapMana { .. }
-                        | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
-                        | StaticAbilityFragment::ControlledTokenTapMana { .. }
-                        | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
-                        | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
-                        | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
-                        | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
-                        | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
-                        | StaticAbilityFragment::AttachmentMana(_)
-                        | StaticAbilityFragment::AttachmentCreatureMana(_)
-                        | StaticAbilityFragment::AttachmentLandMana(_) => false,
+                        StaticAbilityFragment::TapMana{ condition: None, .. }
+                        | StaticAbilityFragment::AttachmentMana{..} => false,
                         _ => true,
                     }
-                })
-            }))
+                }))
     }
 
     fn fixed_taps_cannot_pay(
@@ -4470,8 +4306,7 @@ impl<'g> FundingState<'g> {
                     | ManaProduction::ControlledLandManaTypes { .. }
                     | ManaProduction::LandManaColors { .. }
                     | ManaProduction::BasicLandManaColors
-                    | ManaProduction::ChosenColor
-                    | ManaProduction::ChosenColorAmount(_)
+                    | ManaProduction::ChosenColor(_)
                     | ManaProduction::CommanderIdentity
                     | ManaProduction::TapLegendaryPermanentColor
                     | ManaProduction::TapLegendaryCreatureOrPlaneswalkerColor => {
@@ -4637,41 +4472,25 @@ impl<'g> FundingState<'g> {
                 .chain(self.attachment_sources())
                 .any(|&id| {
                     let card = self.object(id).card;
-                    (matches!(self.purpose, mana_lots::Purpose::Spell(_))
-                        && card.has_cast_origin_abilities())
-                        || card
-                            .static_ability_groups()
-                            .iter()
-                            .flat_map(|g| g.fragments)
-                            .any(|fragment| {
-                                matches!(
-                                    fragment,
-                                    StaticAbilityFragment::ChosenBasicLandType
-                                        | StaticAbilityFragment::ChosenBasicLandTypeInAddition
-                                        | StaticAbilityFragment::ControlledLandsAllBasicTypes
-                                        | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
-                                        | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
-                                        | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
-                                        | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
-                                        | StaticAbilityFragment::AttachmentMana(_)
-                                        | StaticAbilityFragment::AttachmentManaActivation(_)
-                                        | StaticAbilityFragment::AttachmentCreatureMana(_)
-                                        | StaticAbilityFragment::AttachmentLandMana(_)
-                                        | StaticAbilityFragment::AttachmentSacrificeMana(_)
-                                        | StaticAbilityFragment::LandMana { .. }
-                                        | StaticAbilityFragment::ControlledPermanentTapMana { .. }
-                                        | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
-                                        | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
-                                        | StaticAbilityFragment::SourceConditionalTapMana { .. }
-                                        | StaticAbilityFragment::ControlledTokenTapMana { .. }
-                                        | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
-                                        | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
-                                        | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
-                                        | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
-                                        | StaticAbilityFragment::SpendAnyColorForCreatureActivations
-                                        | StaticAbilityFragment::SpendManaAsAnyColor
-                                ) || fragment.controlled_subtype_mana_template(card, true).is_some()
-                            })
+                    card.static_fragments().any(|fragment| {
+                        (matches!(self.purpose, mana_lots::Purpose::Spell(_))
+                            && cast_origins::is_cast_origin_effect(fragment))
+                            || cast_origins::activation_mana_flexibility(fragment)
+                            || matches!(
+                                fragment,
+                                StaticAbilityFragment::ChosenBasicLandType
+                                    | StaticAbilityFragment::ChosenBasicLandTypeInAddition
+                                    | StaticAbilityFragment::ControlledLandsAllBasicTypes
+                                    | StaticAbilityFragment::ControlledNontokenArtifactsAreLands
+                                    | StaticAbilityFragment::ControlledNontokenCreaturesGainLandType(_)
+                                    | StaticAbilityFragment::ControlledNonlandPermanentsAreArtifacts
+                                    | StaticAbilityFragment::NonbasicLandTypeWhileCounter { .. }
+                                    | StaticAbilityFragment::AttachmentMana { .. }
+                                    | StaticAbilityFragment::AttachmentManaActivation(_)
+                                    | StaticAbilityFragment::TapMana { .. }
+                            )
+                            || fragment.controlled_subtype_mana_template(card, true).is_some()
+                    })
                 })
             || state.exile_links.iter().any(|link| {
                 let card = self.object(link.exiled.card).card;
@@ -4956,7 +4775,8 @@ impl<'g> FundingState<'g> {
                 || self.static_sources().iter().any(|&id| {
                     self.game.state.objects[id as usize]
                         .card
-                        .has_cast_origin_abilities()
+                        .static_fragments()
+                        .any(cast_origins::is_cast_origin_effect)
                 }))
         {
             return true;
@@ -4964,10 +4784,12 @@ impl<'g> FundingState<'g> {
         if goal.required[..5] != [0; 5]
             && (cast_origins::spends_mana_as_any_color(self, goal.actor)
                 || (matches!(self.purpose, mana_lots::Purpose::Activation(_))
-                    && self
-                        .static_sources()
-                        .iter()
-                        .any(|&id| self.object(id).card.has_activation_mana_flexibility())))
+                    && self.static_sources().iter().any(|&id| {
+                        self.object(id)
+                            .card
+                            .static_fragments()
+                            .any(cast_origins::activation_mana_flexibility)
+                    })))
         {
             return true;
         }
@@ -4980,15 +4802,18 @@ impl<'g> FundingState<'g> {
                 let source = self.object(id);
                 source.zone == Zone::Battlefield
                     && source.controller == goal.actor
-                    && source.card.static_ability_groups().iter().any(|group| {
-                        group.fragments.iter().any(|fragment| {
-                            matches!(
-                                fragment,
-                                StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
-                                    | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
-                                    | StaticAbilityFragment::SourceConditionalTapMana { .. }
-                            )
-                        })
+                    && source.card.static_fragments().any(|fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::TapMana {
+                                condition: Some(_),
+                                ..
+                            } | StaticAbilityFragment::TapMana {
+                                recipients:
+                                    crate::cards::ManaRecipients::ControlledCreaturesWithCounter(_),
+                                ..
+                            }
+                        )
                     })
             })
         {
@@ -5506,18 +5331,6 @@ impl Game {
         state.required_face_up = Some(object);
         state.reachable(&goal)
     }
-    fn pure_contributor_cost(goal: &FundingGoal, a: &Announcement) -> bool {
-        goal.required == [0; 6]
-            && goal.generic == 0
-            && a.activation_generic_increase == 0
-            && goal
-                .source
-                .as_ref()
-                .is_some_and(|(_, ability, _, definition, ..)| {
-                    !definition.activation(*ability).cost.mana_component
-                })
-    }
-
     /// For ordinary crew and saddle the funding world is identical for
     /// every candidate. Compute eligible power and the chosen total once.
     /// A cost with a separate mana component still checks the exact prefix.
@@ -5535,7 +5348,7 @@ impl Game {
         let Some(choice) = world.contributors.as_ref() else {
             return false;
         };
-        let ordinary = Self::pure_contributor_cost(&goal, a);
+        let ordinary = goal.nonmana_activation() && a.activation_generic_increase == 0;
         if ordinary
             && !(goal.activation_life_payable(&world)
                 && world.obligations(&goal)
@@ -5641,14 +5454,8 @@ impl Game {
             selection.loyalty = crew::LoyaltyCrewCost::Selected(walker);
         }
         world.set_purpose(self.purpose_for_item(&a.item));
-        if Self::pure_contributor_cost(&goal, a) {
-            return goal.activation_life_payable(&world)
-                && world.obligations(&goal)
-                && world.reserved_costs_payable(&goal)
-                && world
-                    .contributors
-                    .as_ref()
-                    .is_none_or(|c| c.payable(&world));
+        if goal.nonmana_activation() && a.activation_generic_increase == 0 {
+            return world.nonmana_obligations_payable(&goal);
         }
         world.reachable(&goal)
     }
@@ -5699,23 +5506,12 @@ impl Game {
         if self.contributor_requirement(&goal).is_some() {
             let mut world = FundingState::from_game(self, &goal);
             world.set_purpose(purpose);
-            if goal.required == [0; 6]
-                && goal.generic == 0
-                && goal
-                    .source
-                    .as_ref()
-                    .is_some_and(|(source, ability, _, definition, ..)| {
-                        !definition.activation(*ability).cost.mana_component
-                            && self.named_activation_generic_increase(source.card) == 0
-                    })
+            if goal.nonmana_activation()
+                && goal.source.as_ref().is_some_and(|(source, ..)| {
+                    self.named_activation_generic_increase(source.card) == 0
+                })
             {
-                return goal.activation_life_payable(&world)
-                    && world.obligations(&goal)
-                    && world.reserved_costs_payable(&goal)
-                    && world
-                        .contributors
-                        .as_ref()
-                        .is_none_or(|c| c.payable(&world));
+                return world.nonmana_obligations_payable(&goal);
             }
             return world.reachable(&goal);
         }
@@ -5833,13 +5629,7 @@ impl Game {
         {
             return true;
         }
-        if !goal.requires_mana()
-            && goal
-                .source
-                .as_ref()
-                .is_some_and(|(_, index, _, definition, ..)| {
-                    !definition.activation(*index).cost.mana_component
-                })
+        if goal.nonmana_activation()
             && (!goal.activation_life_payable(self)
                 || !goal.source_sacrifice_payable(self)
                 || !goal.reserved_object_payable(self))
@@ -6353,7 +6143,7 @@ impl Game {
         {
             let mut proposal = a.clone();
             proposal.cost = Some(cost);
-            proposal.add_cast_cost_clause(CastCostClause::Life(a.item.x.unwrap_or(0)));
+            proposal.add_life_cost(a.item.x.unwrap_or(0));
             proposal.initialize_cast_costs(false);
             return self.activation_packet_fundable(&proposal);
         }
@@ -6448,6 +6238,16 @@ impl Game {
             }
             return self.behold_announcement_fundable(&proposal, cost);
         }
+        // The contributor is chosen after X. Keep that choice available
+        // even when the spell has already declared an additional life cost.
+        if a.item.cast.is_some_and(|c| c.method.is_harmonize()) {
+            let mut selected = a.clone();
+            selected.cost = Some(cost);
+            if let Some(object) = selected.harmonizer {
+                return self.harmonize_choice_fundable(&selected, object);
+            }
+            return self.any_harmonizer_fundable(&selected);
+        }
         if a.has_ordered_life_cost()
             || a.has_ordered_origin_payment()
             || matches!(
@@ -6469,14 +6269,6 @@ impl Game {
             // These routes must preflight the actual alternative and its
             // additional costs instead of inferring them from the printed cost.
             return self.behold_announcement_fundable(a, cost);
-        }
-        if a.item.cast.is_some_and(|c| c.method.is_harmonize()) {
-            let mut selected = a.clone();
-            selected.cost = Some(cost);
-            if let Some(object) = selected.harmonizer {
-                return self.harmonize_choice_fundable(&selected, object);
-            }
-            return self.any_harmonizer_fundable(&selected);
         }
         if a.item.kind == StackKind::Spell && cost_source.card.behold_cast().is_some() {
             return self.behold_announcement_fundable(a, cost);
@@ -7030,13 +6822,7 @@ impl Game {
         } else {
             let mut state = FundingState::from_game(self, &goal);
             state.mark_mana_clause_paid();
-            if !goal.activation_life_payable(&state)
-                || !state.obligations(&goal)
-                || !state.reserved_costs_payable(&goal)
-                || !state
-                    .contributors
-                    .as_ref()
-                    .is_none_or(|c| c.payable(&state))
+            if !state.nonmana_obligations_payable(&goal)
                 || !state.cost_completion()
                 || !activation_counter_placement_payable(&state, &goal)
                 || !source_exile_payable(&state, &goal)
@@ -7135,22 +6921,10 @@ impl Game {
         let mut world = FundingState::from_game(self, &goal);
         world.set_purpose(self.purpose_for_item(&candidate.item));
         world.set_payment_context(candidate);
-        if goal.generic == 0
-            && goal.required == [0; 6]
-            && candidate.activation_generic_increase == 0
-            && goal
-                .source
-                .as_ref()
-                .is_some_and(|(_, index, _, definition, ..)| {
-                    !definition.activation(*index).cost.mana_component
-                })
-        {
+        if goal.nonmana_activation() && candidate.activation_generic_increase == 0 {
             // A full proposal still has no mana-ability window when its total
             // contains only nonmana costs. Complete those costs in this world.
-            return goal.activation_life_payable(&world)
-                && world.obligations(&goal)
-                && world.reserved_costs_payable(&goal)
-                && world.cost_completion();
+            return world.nonmana_obligations_payable(&goal) && world.cost_completion();
         }
         world.reachable_with_evidence(&goal, candidate.evidence.as_ref().map(|row| row.threshold))
     }
@@ -8014,14 +7788,14 @@ impl FundingState<'_> {
                 || object.zone == Zone::Battlefield
                     && (card.borrows_activations()
                         || card.controls_attached()
-                        || card.static_ability_groups().iter().any(|group| {
-                            group.fragments.iter().any(|fragment| {
-                                matches!(
-                                    fragment,
-                                    StaticAbilityFragment::AttachmentSacrificeMana(_)
-                                        | StaticAbilityFragment::AttachmentManaActivation(_)
-                                )
-                            })
+                        || card.static_fragments().any(|fragment| {
+                            matches!(
+                                fragment,
+                                StaticAbilityFragment::AttachmentMana {
+                                    sacrifice: true,
+                                    ..
+                                } | StaticAbilityFragment::AttachmentManaActivation(_)
+                            )
                         }))
             {
                 return false;

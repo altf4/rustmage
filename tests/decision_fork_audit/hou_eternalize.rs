@@ -1,22 +1,13 @@
 use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
-    const DISCARD: CardRules = spell(&[Instruction::Discard(PlayerSet::Controller, 2)]);
+    const DISCARD: CardRules = spell(&[const { Instruction::discard(2) }]);
     const MAKE: CardRules = spell(&[
         Instruction::ChooseObjects {
             kind: EffectChoiceKind::ExileGraveyardCreatureForZombieCopy,
             players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 1,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(1),
             optional_skip: Some(1),
         },
         Instruction::CreateRememberedCopiesWithKeywords(Keywords::HASTE),

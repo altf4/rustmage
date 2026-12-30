@@ -7,9 +7,7 @@ use rustmage_core::engine::*;
 
 const SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[
             Instruction::ChooseCardName { nonland: false },
             Instruction::ExileTargetNamedCards { maximum: 4 },

@@ -6,71 +6,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Groups(&[
-                TargetSpec {
-                    rule: TargetRule::Creature,
-                    min: 0,
-                    max: 2,
-                },
-                TargetSpec {
-                    rule: TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 2,
-                        relation: -1,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
-                    min: 0,
-                    max: 2,
-                },
+        ActivatedAbility::loyalty(
+            2,
+            TargetPlan::Groups(&[
+                TargetSpec::up_to(2, TargetRule::CREATURE),
+                TargetSpec::up_to(2, TargetRule::LAND),
             ]),
-            program: &[Instruction::UntapAllTargets],
-            cycling: false,
-            exhaust: false,
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 5,
-                toughness: 5,
-            }],
-            cycling: false,
-            exhaust: false,
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-10),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            &[Instruction::UntapAllTargets],
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            one(TargetRule::CREATURE),
+            &[Instruction::grow(Subject::Targets, 5, 5)],
+        ),
+        ActivatedAbility::loyalty(
+            -10,
+            TargetPlan::NONE,
+            &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 10,
                     count: LibrarySelectionCount::All,
-                    filter: LibrarySelectionFilter::Kinds(1 | 2),
+                    filter: LibrarySelectionFilter::Kinds(CREATURE_KIND | LAND_KIND),
                     optional: true,
                     reveal: false,
                     remainder: LibraryRemainder::BottomRandom,
@@ -80,11 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 public: false,
                 maximum_mana_value: None,
             })],
-            cycling: false,
-            exhaust: false,
-            sorcery: true,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

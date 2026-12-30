@@ -5,8 +5,8 @@ use rustmage_core::engine::*;
 
 const PRINTED_CASUALTY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::Damage(1)],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::damage(1)],
     ),
     extras: &CardExtras {
         casualty: Some(CasualtySpec::Fixed(2)),
@@ -227,20 +227,11 @@ const VARIABLE_CASUALTY: CardRules = CardRules {
 };
 const COPY_PERMANENT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 64,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            PLANESWALKER_KIND,
+            TargetRelation::Any,
+        ))),
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };

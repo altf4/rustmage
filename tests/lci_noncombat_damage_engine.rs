@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const RED: u8 = 1 << 3;
@@ -18,11 +18,6 @@ const FLOOR_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     static_groups: FLOOR_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: FLOOR_GROUPS,
-        replacement_effects: &[FLOOR],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const RED_DAMAGE: StatValue = StatValue::NoncombatDamageDealtByColorThisTurn(ChoiceColor::Red);
@@ -51,7 +46,7 @@ const HISTORY_GATE: CardRules = CardRules {
             loyalty: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         sorcery: true,
         once_per_turn: false,
     }],

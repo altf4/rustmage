@@ -19,56 +19,17 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
             subtypes: &[],
             keywords: Keywords::FLYING.union(Keywords::FIRST_STRIKE),
         },
-        StaticAbilityFragment::BaseStatSetter(0, BASE),
+        StaticAbilityFragment::BaseStatSetter(BASE),
     ],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    extras: &CardExtras {
-        base_stat_setter: Some(BASE),
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5309),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::TapPermanents(1),
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    other: true,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: AmountValue::TappedCostCreaturePower,
-        }],
-        sorcery: true,
-        once_per_turn: false,
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card(5309),
+        1,
+    )])],
+    activated: &[ActivatedAbility::STATION],
     ..CardRules::EMPTY
 };

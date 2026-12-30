@@ -1,45 +1,19 @@
 const CONTROLLED_BIRDS: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Bird"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 });
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        one(TargetRule::SPELL),
         &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: CONTROLLED_BIRDS,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(CONTROLLED_BIRDS, 1),
                 skip: 2,
             },
-            Instruction::CounterUnlessPay {
-                cost: ManaCost {
-                    colored: [0; 6],
-                    generic: 4,
-                },
-                subject: CounterSubject::Targets,
-                exile: false,
-                unpaid_skip: 0,
-            },
+            Instruction::counter_unless_pay::<4>(CounterSubject::Targets),
             Instruction::Skip(1),
-            Instruction::CounterUnlessPay {
-                cost: ManaCost {
-                    colored: [0; 6],
-                    generic: 2,
-                },
-                subject: CounterSubject::Targets,
-                exile: false,
-                unpaid_skip: 0,
-            },
+            Instruction::counter_unless_pay::<2>(CounterSubject::Targets),
         ],
     ),
     ..CardRules::EMPTY

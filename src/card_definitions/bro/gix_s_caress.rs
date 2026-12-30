@@ -1,15 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[
-            Instruction::RevealHandDiscard { excluded_kinds: 2 },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(6972),
-                amount: 1,
-                tapped: true,
+            Instruction::RevealHandDiscard {
+                excluded_kinds: LAND_KIND,
             },
+            Instruction::create_tapped_tokens(Card::from_catalogue_id(6972), 1),
         ],
     ),
     ..CardRules::EMPTY

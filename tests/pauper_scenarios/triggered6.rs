@@ -311,6 +311,7 @@ fn the_exact_departed_object_moves_only_once() {
     for (name, zone) in [
         ("Cyclopean Mummy", Zone::Exile),
         ("Mortus Strider", Zone::Hand),
+        ("Immortal Phoenix", Zone::Hand),
         ("Undying Beast", Zone::Library),
     ] {
         let mut g = scenario(P);

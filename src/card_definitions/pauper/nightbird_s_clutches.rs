@@ -1,17 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 2,
-        }),
-        &[Instruction::PreventTargetsBlockingThisTurn],
+        TargetPlan::up_to(2, TargetRule::CREATURE),
+        &[Instruction::prevent_blocking(Subject::Targets)],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            generic: 3,
-            colored: [0, 0, 0, 1, 0, 0],
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(3, &[ChoiceColor::Red])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

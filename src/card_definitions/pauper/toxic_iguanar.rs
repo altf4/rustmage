@@ -3,22 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::HasColor {
-                filter: CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                },
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::DEATHTOUCH).when(StatValue::HasColor {
+                filter: CountFilter::controlled(0),
                 color: ChoiceColor::Green,
-            },
-            keywords: Keywords::DEATHTOUCH,
-        }],
+            }),
+        )],
     }],
     ..CardRules::EMPTY
 };

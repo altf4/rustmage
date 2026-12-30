@@ -1,6 +1,6 @@
 const ARTIFACT_CREATURE_OR_VEHICLE: &[ControlledPermanentFilter] = &[
     ControlledPermanentFilter {
-        all_kinds: 1 | 16,
+        all_kinds: CREATURE_KIND | ARTIFACT_KIND,
         ..ControlledPermanentFilter::ANY
     },
     ControlledPermanentFilter {
@@ -13,58 +13,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::VIGILANCE,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::ChangeControlledPermanentGroupCounters {
-                filters: ARTIFACT_CREATURE_OR_VEHICLE,
-                effect: PermanentGroupCounters::Add {
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
-            }],
-            ..ACTIVATION
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
+        ActivatedAbility::tap(&[Instruction::put_group_counters(
+            BattlefieldGroup::ControlledPermanents(ARTIFACT_CREATURE_OR_VEHICLE),
+            CounterKind::PlusOne,
+            1,
+        )]),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::RemovePermanentCounters {
                         amount: printed_nonzero!(2),
                         kind: CounterKind::PlusOne,
-                        bearer_kinds: 16,
+                        bearer_kinds: ARTIFACT_KIND,
                     },
-                    filter: SacrificeFilter {
-                        kinds: 0,
-                        source_only: false,
-                        other: false,
-                        nonland: false,
-                        tokens: None,
-                        subtype: None,
-                        keywords: Keywords::NONE,
-                        artifact_enchantment_or_token: false,
-                    },
+                    filter: SacrificeFilter::ANY,
                 }),
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana(generic(2))
             },
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-            ..ACTIVATION
-        },
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
-};
-
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-    sorcery: false,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
 };

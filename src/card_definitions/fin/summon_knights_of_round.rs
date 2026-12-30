@@ -1,19 +1,6 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const OTHER_CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: true,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 
-const CREATE_KNIGHTS: &[Instruction] = &[Instruction::CreateTokens {
-    token: Card(5236),
-    amount: 3,
-    tapped: false,
-}];
+const CREATE_KNIGHTS: &[Instruction] = &[Instruction::create_tokens(Card(5236), 3)];
 
 const fn knights(number: u16) -> TriggeredAbility {
     TriggeredAbility {
@@ -31,22 +18,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         knights(2),
         knights(3),
         knights(4),
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 5 },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GrowCreatures {
-                    filter: OTHER_CREATURES,
-                    power: 2,
-                    toughness: 2,
-                },
-                Instruction::PutCreatureCounters {
-                    filter: OTHER_CREATURES,
-                    kind: CounterKind::Indestructible,
-                    amount: 1,
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 5 },
+            &[
+                Instruction::grow_group(BattlefieldGroup::YOUR_OTHER_CREATURES, 2, 2),
+                Instruction::put_group_counters(
+                    BattlefieldGroup::YOUR_OTHER_CREATURES,
+                    CounterKind::Indestructible,
+                    1,
+                ),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

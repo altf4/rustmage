@@ -9,21 +9,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             EntryCounterRule {
                 guard: StepGuard::Always,
                 amount: EntryCounterAmount::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
                     other: true,
-                    cards_only: false,
+                    ..CountFilter::controlled(CREATURE_KIND)
                 })),
             },
         ],
-        plot_cost: Some(ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 1,
-        }),
+        plot_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::White])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

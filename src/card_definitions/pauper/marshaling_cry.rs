@@ -1,37 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
+        &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            BattlefieldGroupEffect::Modify {
                 power: 1,
                 toughness: 1,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::VIGILANCE,
             },
-            Instruction::GrantControlledCreaturesThisTurn(Keywords::VIGILANCE),
-        ],
+        )],
     ),
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            discard: true,
-            generic: 2,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Hand,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        sorcery: false,
-        cycling: true,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::cycling(generic(2))],
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            generic: 3,
-            colored: [1, 0, 0, 0, 0, 0],
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(3, &[ChoiceColor::White])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

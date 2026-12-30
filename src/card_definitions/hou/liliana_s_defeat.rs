@@ -1,8 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &object(1 | PLANESWALKER_KIND as u8),
-            predicate: &TargetPredicate::Colors(4),
+            base: &TargetRule::CREATURE_OR_PLANESWALKER,
+            predicate: &TargetPredicate::Colors(colors::BLACK),
         }),
         &[
             Instruction::IfLiveTarget {
@@ -12,10 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 3,
             },
-            Instruction::Destroy,
-            Instruction::LoseLife(PlayerSet::TargetController, 3),
+            Instruction::DESTROY,
+            Instruction::LoseLife(PlayerSet::TargetController, AmountValue::Fixed(3)),
             Instruction::Skip(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
     ),
     ..CardRules::EMPTY

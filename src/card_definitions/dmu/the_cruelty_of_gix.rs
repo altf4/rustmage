@@ -7,41 +7,29 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            targets: one(TargetRule::OPPONENT),
             program: &[Instruction::RevealTargetHandChoose {
-                kinds: 1 | 64,
+                kinds: CREATURE_KIND | PLANESWALKER_KIND,
                 exile: false,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::SearchRequired(SearchSpec {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[
+                Instruction::search_required(SearchSpec {
                     filter: SearchFilter::Any,
                     maximum: 1,
                     destination: SearchDestination::Hand,
                     tapped: false,
                     reveal: false,
                 }),
-                Instruction::LoseLife(PlayerSet::Controller, 3),
+                Instruction::lose_life(3),
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
-            program: &[Instruction::ReturnToBattlefieldUnderControl],
+            targets: one(TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any)),
+            program: &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],
         },
     ],
     ..CardRules::EMPTY

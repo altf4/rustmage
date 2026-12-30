@@ -2,7 +2,7 @@ const BONUS: Stats = Stats {
     power: 2,
     toughness: 0,
 };
-const CONTROLLED_CREATURE: TargetPlan = one(TargetRule::creature_you_control());
+const CONTROLLED_CREATURE: TargetPlan = one(TargetRule::YOUR_CREATURE);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -17,26 +17,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::AttachSource],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: CONTROLLED_CREATURE,
-        program: &[Instruction::AttachSource],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::mana(generic(2)),
+            CONTROLLED_CREATURE,
+            &[Instruction::Equip(EquipMode::Standard)],
+        )
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

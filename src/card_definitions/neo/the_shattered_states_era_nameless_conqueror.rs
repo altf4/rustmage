@@ -3,37 +3,32 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
                 Instruction::GainControlUntilEndTurn,
-                Instruction::Untap,
+                Instruction::Untap(Subject::Targets),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::HASTE,
                 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 1,
-                toughness: 0,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileBattlefieldSourceReturn {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::grow_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                1,
+                0,
+            )],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::ExileBattlefieldSourceReturn {
                 transformed: true,
                 under_owner: false,
             }],
-        },
+        ),
     ],
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     ..CardRules::EMPTY
 };

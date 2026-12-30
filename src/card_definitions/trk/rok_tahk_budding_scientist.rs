@@ -4,19 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentTapMana {
-            kinds: 1,
-            production: ManaProduction::Fixed([0, 0, 0, 0, 2, 0]),
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::Controlled(CREATURE_KIND),
+            ManaProduction::colored(ChoiceColor::Green, 2),
+        )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(6016),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card(6016),
+        1,
+    )])],
     ..CardRules::EMPTY
 };

@@ -1,9 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        one(TargetRule::CREATURE),
         &[
             Instruction::GainControlUntilEndTurn,
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,
@@ -11,30 +11,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::CountUnion(&[
                     CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
                         subtype: Some("Wolf"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
+                        ..CountFilter::controlled(0)
                     },
                     CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
                         subtype: Some("Werewolf"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
+                        ..CountFilter::controlled(0)
                     },
                 ])),
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::Scry(2),
+            Instruction::scry(2),
         ],
     ),
     ..CardRules::EMPTY

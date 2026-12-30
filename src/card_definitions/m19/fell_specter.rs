@@ -5,19 +5,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
-            program: &[Instruction::Discard(PlayerSet::Targeted, 1)],
+            targets: one(TargetRule::OPPONENT),
+            program: &[Instruction::discard_from(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(1),
+            )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Discarded {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Discarded {
                 relation: CastRelation::Opponent,
                 one_or_more: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::Opponent, 2)],
-        },
+            &[Instruction::LoseLife(
+                PlayerSet::EventPlayer,
+                AmountValue::Fixed(2),
+            )],
+        ),
     ],
     ..CardRules::EMPTY
 };

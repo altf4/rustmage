@@ -2,10 +2,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
             base: &TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::AttackingOrBlocking,
             },
-            predicate: &TargetPredicate::Colors(1),
+            predicate: &TargetPredicate::Colors(colors::WHITE),
         }),
         &[
             Instruction::IfLiveTarget {
@@ -15,10 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 skip: 3,
             },
-            Instruction::Exile,
-            Instruction::GainLife(PlayerSet::Controller, 5),
+            Instruction::EXILE,
+            Instruction::gain_life(5),
             Instruction::Skip(1),
-            Instruction::Exile,
+            Instruction::EXILE,
         ],
     ),
     ..CardRules::EMPTY

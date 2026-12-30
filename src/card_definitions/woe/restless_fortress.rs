@@ -2,57 +2,32 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::Always,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacksDefendingPlayer,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::LoseLife(PlayerSet::EventPlayer, 2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfAttacksDefendingPlayer,
+        &[
+            Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(2)),
+            Instruction::gain_life(2),
         ],
-    }],
+    )],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Choice {
-                mask: 5,
-                amount: 1,
-            })],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            exhaust: false,
-            cycling: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [1, 0, 1, 0, 0, 0],
-                generic: 2,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AnimateSourceColored(
-                AnimationSpec {
-                    artifact: false,
+        ActivatedAbility::tap_for_colors::<{ colors::WHITE | colors::BLACK }>(),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(
+                2,
+                &[ChoiceColor::White, ChoiceColor::Black],
+            )),
+            &[Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::AddCreature,
+                spec: &AnimationSpec {
                     creature_types: AnimationCreatureTypes::Additional(&["Nightmare"]),
                     base: Some((1, 4)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
-                5,
-            )],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            exhaust: false,
-            cycling: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+                colors: Some(colors::WHITE | colors::BLACK),
+                base_size: None,
+            }],
+        ),
     ],
     ..CardRules::EMPTY
 };

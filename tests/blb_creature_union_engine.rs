@@ -5,15 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const OTHER_OWN: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: true,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
+const OTHER_OWN: CreatureFilter = CreatureFilter::OTHER_YOURS;
 
 const COUNTER_SOURCE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -21,8 +13,8 @@ const COUNTER_SOURCE: CardRules = CardRules {
         cost: ActivationCost::ZERO,
         guard: ActivationGuard::Always,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCreatureGroupCounters {
-            filters: &[
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::Creatures(&[
                 CreatureFilter {
                     tokens: Some(true),
                     ..OTHER_OWN
@@ -31,9 +23,13 @@ const COUNTER_SOURCE: CardRules = CardRules {
                     subtype: Some("Rabbit"),
                     ..OTHER_OWN
                 },
-            ],
-            kind: CounterKind::PlusOne,
-            amount: 1,
+            ]),
+            predicates: &[],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+                remember: false,
+            },
         }],
         origin: ActivationOrigin::Battlefield,
         sorcery: false,

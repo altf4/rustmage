@@ -1,27 +1,13 @@
 const SHRINES: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Shrine"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 }));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Main1,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddManaChosenScaled {
-            players: PlayerSet::Controller,
-            amount: SHRINES,
-        }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_FIRST_MAIN,
+        &[Instruction::add_mana(ManaUnit::AnyColor, SHRINES)],
+    )],
     ..CardRules::EMPTY
 };

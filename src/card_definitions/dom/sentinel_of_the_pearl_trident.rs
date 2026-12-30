@@ -6,20 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::your_permanent(0),
                 predicate: &TargetPredicate::Historic,
             }),
             program: &[
-                Instruction::May { skip: 2 },
+                Instruction::may(2),
                 Instruction::ExileTargetsRemember,
                 Instruction::ScheduleStepWithExiledResult {
                     step: TriggerStep::End,
@@ -28,11 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnDelayedExiledPermanentsToOwners],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::ReturnDelayedExiledPermanentsToOwners],
+        ),
     ],
     ..CardRules::EMPTY
 };

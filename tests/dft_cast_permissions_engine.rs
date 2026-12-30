@@ -1,19 +1,11 @@
 //! Independent hidden exile entitlements and explicit graveyard casting routes.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const ALL_CREATURES: CreatureFilter = CreatureFilter {
-    relation: -1,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
+const ALL_CREATURES: CreatureFilter = CreatureFilter::ANY;
 const GONTI: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
@@ -37,21 +29,12 @@ const GONTI: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const SCRY: CardRules = CardRules {
-    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::Scry(1)]),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::scry(1)]),
     ..CardRules::EMPTY
 };
 const COST: AdditionalCost = AdditionalCost {
     kind: EffectChoiceKind::Sacrifice,
-    filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 17,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
+    filter: SacrificeFilter::ARTIFACT_OR_CREATURE,
 };
 const ROUTE_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
@@ -66,30 +49,11 @@ const ROUTE_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const WICKER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: ROUTE_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: ROUTE_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const ARTIFACT_MANA: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::Fixed([
-            0, 0, 0, 0, 1, 0,
-        ]))],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::TAP_GREEN],
     ..CardRules::EMPTY
 };
 const PREVENT_SAC_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -100,10 +64,6 @@ const PREVENT_SAC_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const PREVENT_SAC: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: PREVENT_SAC_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: PREVENT_SAC_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 fn named(name: &str) -> Card {

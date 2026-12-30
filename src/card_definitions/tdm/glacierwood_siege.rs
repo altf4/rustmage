@@ -16,15 +16,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::InstantSorcery,
             ordinal: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
-        program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(4))],
+        targets: one(TargetRule::PLAYER),
+        program: &[Instruction::mill(PlayerSet::Targeted, 4)],
     }],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::NamedModes(&["Temur", "Sultai"])),
         entry_mode_triggers: &[(0, 0)],
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

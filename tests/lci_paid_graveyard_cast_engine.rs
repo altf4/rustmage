@@ -105,7 +105,7 @@ const JUMP_START: CardRules = CardRules {
 
 const BOUNCE_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::ReturnSpellToHand],
     ),
     ..CardRules::EMPTY
@@ -371,12 +371,12 @@ const WATCHER: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::SubtypeEntersYou("Vampire"),
+            condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Vampire"])),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
     ],
     ..CardRules::EMPTY
@@ -430,7 +430,7 @@ fn added_spell_subtype_guides_cavern_mana_and_projects_into_entry_replacements()
 
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -645,16 +645,7 @@ const LEGENDARY_GRAVEYARD_PLAY: CardRules = CardRules {
                     action: CostAction::ExileGraveyardCards(2),
                     any: &[CostMatch::Legendary],
                 },
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
             }),
             ..ActivationCost::ZERO
         },

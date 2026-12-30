@@ -1,67 +1,23 @@
 // Complete pinned Oracle and XMage behavior, with actual card-specific outcome proof.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::UntapCreatures(CreatureFilter {
-            relation: 0,
-            other: false,
-            subtype: None,
-            keyword: Keywords::NONE,
-            attacking: false,
-            tokens: None,
-            artifact: false,
-        })],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 1, 0],
-            generic: 2,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::GrowCreatures {
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
-            power: 1,
-            toughness: 1,
-        }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            BattlefieldGroupEffect::UNTAP,
+        )],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(
+            2,
+            &[ChoiceColor::White, ChoiceColor::Green],
+        )),
+        &[Instruction::grow_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            1,
+            1,
+        )],
+    )],
     ..CardRules::EMPTY
 };

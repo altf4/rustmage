@@ -1,17 +1,12 @@
 const WINGS: &[Instruction] = &[
-    Instruction::PutCreatureCountersAndRemember {
-        filter: CreatureFilter {
-            relation: 0,
-            other: true,
-            subtype: None,
-            keyword: Keywords::NONE,
-            attacking: false,
-            tokens: None,
-            artifact: false,
+    Instruction::affect_group(
+        BattlefieldGroup::YOUR_OTHER_CREATURES,
+        BattlefieldGroupEffect::AddCounters {
+            kind: CounterKind::PlusOne,
+            amount: AmountValue::Fixed(1),
+            remember: true,
         },
-        kind: CounterKind::PlusOne,
-        amount: 1,
-    },
+    ),
     Instruction::GrantRememberedCreatures(Keywords::FLYING),
 ];
 
@@ -19,21 +14,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: WINGS,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: WINGS,
-        },
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 1 }, WINGS),
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 2 }, WINGS),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: one(object(0)),
+            targets: one(TargetRule::PERMANENT),
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::ExileBattlefieldSourceReturn {
                     transformed: false,
                     under_owner: false,

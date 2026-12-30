@@ -2,26 +2,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[
-            Instruction::GrowTargetGroup {
-                group: 0,
-                power: 3,
-                toughness: 3,
-            },
-            Instruction::GrowTargetGroup {
-                group: 1,
-                power: 3,
-                toughness: 3,
-            },
-            Instruction::GrowTargetGroup {
-                group: 2,
-                power: 3,
-                toughness: 3,
-            },
+            Instruction::grow(Subject::Targets, 3, 3),
+            Instruction::SelectGroup(1),
+            Instruction::grow(Subject::Targets, 3, 3),
+            Instruction::SelectGroup(2),
+            Instruction::grow(Subject::Targets, 3, 3),
         ],
     ),
     ..CardRules::EMPTY

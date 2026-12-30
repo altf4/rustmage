@@ -5,27 +5,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::Single(TargetSpec {
                 min: 0,
-                ..TargetSpec::one(TargetRule::Creature)
+                ..TargetSpec::one(TargetRule::CREATURE)
             }),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::AddArtifactToTargets,
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DestroyCreaturesWithoutKinds(16)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileGraveyard(PlayerSet::Opponent)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::DestroyCreaturesWithoutKinds(ARTIFACT_KIND)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::ExileGraveyard(PlayerSet::Opponent)],
+        ),
     ],
     ..CardRules::EMPTY
 };

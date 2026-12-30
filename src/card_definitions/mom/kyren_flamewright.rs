@@ -2,47 +2,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     deck_limit: None,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 2,
-            mana_component: true,
-            tap: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Discard,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
-            ..ActivationCost::ZERO
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
+            additional: Some(AdditionalCost::DISCARD),
+            ..ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Red]))
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(6071),
-                amount: 2,
-                tapped: false,
-            },
-            Instruction::ModifyPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 1,
-                toughness: 0,
-                keywords: Keywords::HASTE,
-            },
+        &[
+            Instruction::create_tokens(Card::from_catalogue_id(6071), 2),
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::Modify {
+                    power: 1,
+                    toughness: 0,
+                    amount: AmountValue::Fixed(1),
+                    keywords: Keywords::HASTE,
+                },
+            ),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

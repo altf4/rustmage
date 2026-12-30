@@ -105,15 +105,18 @@ fn matching_cards_keep_their_typed_rules() {
         assert_eq!(rules.enters, original.enters, "{name}");
         assert_eq!(rules.entry, original.entry, "{name}");
         assert_eq!(card.aura(), model.aura(), "{name}");
-        assert_eq!(card.equipment(), model.equipment(), "{name}");
+        assert_eq!(
+            card.is_attachment_source(),
+            model.is_attachment_source(),
+            "{name}"
+        );
+        assert_eq!(
+            card.fixed_attachment_bonus(),
+            model.fixed_attachment_bonus(),
+            "{name}"
+        );
         let (a, b) = (rules.extras, original.extras);
-        assert_eq!(a.combat_restriction, b.combat_restriction, "{name}");
-        assert_eq!(a.static_modifiers, b.static_modifiers, "{name}");
-        assert_eq!(a.scaling_modifiers, b.scaling_modifiers, "{name}");
-        assert_eq!(a.keyword_grants, b.keyword_grants, "{name}");
-        assert_eq!(a.dynamic_stats, b.dynamic_stats, "{name}");
         assert_eq!(a.additional_cost, b.additional_cost, "{name}");
-        assert_eq!(a.cost_reductions, b.cost_reductions, "{name}");
         assert_eq!(a.has_convoke, b.has_convoke, "{name}");
         assert_eq!(a.flashback_cost, b.flashback_cost, "{name}");
         if !printed.1.contains('/') {

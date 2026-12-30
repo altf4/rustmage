@@ -1,38 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDies {
-            relation: CastRelation::You,
-            other: false,
-            nontoken: false,
-            subtype: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Scry(1),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Oil,
-                amount: 1,
-            },
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::YOUR_CREATURE_DIES,
+        &[
+            Instruction::scry(1),
+            Instruction::put_counters(Subject::Source, CounterKind::Oil, 1),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
-            tap: true,
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             remove: Some((Some(CounterKind::Oil), 2)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana_and_tap(generic(1))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

@@ -27,11 +27,7 @@ const BOOST_PARTICIPANT: CardRules = CardRules {
         condition: PARTICIPANT,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Grow {
-                subject: Subject::Entering,
-                power: 2,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Entering, 2, 0),
             Instruction::GrantKeywords {
                 subject: Subject::Entering,
                 keywords: Keywords::TRAMPLE,
@@ -53,20 +49,20 @@ const TOUGHNESS_PARTICIPANT: CardRules = CardRules {
             event: &TriggerCondition::OncePerTurn(&TriggerCondition::SelfBecomesTapped),
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapSource],
+        program: &[Instruction::Untap(Subject::Source)],
     }],
     ..CardRules::EMPTY
 };
 const ABILITY_COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY
 };
 const DIRECT_SADDLE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::MarkSaddled(Subject::Targets)],
     ),
     ..CardRules::EMPTY
@@ -87,11 +83,11 @@ const SELF_SADDLE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfSaddledFirst,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -99,33 +95,23 @@ const ENTRY_DESIGNATIONS: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::PermanentEntersYou {
-                kinds: 0,
-                nontoken: false,
-                subtype: Some("Mount"),
-                include_source: false,
-            },
+            condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Mount"])),
             targets: TargetPlan::NONE,
             program: &[Instruction::MarkSaddled(Subject::Entering)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::PermanentEntersYou {
-                kinds: 0,
-                nontoken: false,
-                subtype: Some("Vehicle"),
-                include_source: false,
-            },
+            condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Vehicle"])),
             targets: TargetPlan::NONE,
-            program: &[Instruction::AnimateSubject {
-                subject: Subject::Entering,
-                spec: AnimationSpec {
+            program: &[Instruction::animate(
+                Subject::Entering,
+                &AnimationSpec {
                     artifact: true,
                     creature_types: AnimationCreatureTypes::Unchanged,
                     base: None,
                     keywords: Keywords::NONE,
                     duration: AnimationDuration::EndOfTurn,
                 },
-            }],
+            )],
         },
     ],
     ..CardRules::EMPTY
@@ -591,19 +577,10 @@ fn participant_packets_capture_post_tap_continuous_characteristics() {
         static_groups: &[StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::TappedCount(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
-                keywords: Keywords::HEXPROOF,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::HEXPROOF)
+                    .when(StatValue::TappedCount(CountFilter::controlled(1))),
+            )],
         }],
         ..FLYING_PARTICIPANT
     };

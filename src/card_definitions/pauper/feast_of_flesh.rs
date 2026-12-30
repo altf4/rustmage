@@ -1,38 +1,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::DamageScaled(AmountValue::Sum(&[
+            Instruction::damage_amount(AmountValue::Sum(&[
                 AmountValue::Fixed(1),
                 AmountValue::Stat(StatValue::NamedCount {
-                    filter: CountFilter {
-                        zone: CountZone::Graveyard,
-                        relation: -1,
-                        kind: 0,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: true,
-                    },
+                    filter: CountFilter::graveyard(CastRelation::Any, 0),
                     name: "Feast of Flesh",
                 }),
             ])),
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Sum(&[
                     AmountValue::Fixed(1),
                     AmountValue::Stat(StatValue::NamedCount {
-                        filter: CountFilter {
-                            zone: CountZone::Graveyard,
-                            relation: -1,
-                            kind: 0,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: true,
-                        },
+                        filter: CountFilter::graveyard(CastRelation::Any, 0),
                         name: "Feast of Flesh",
                     }),
                 ]),

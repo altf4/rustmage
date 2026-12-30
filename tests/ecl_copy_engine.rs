@@ -11,15 +11,7 @@ const COPY: CardRules = CardRules {
     keywords: Keywords::CHANGELING,
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::CREATURE],
             optional: true,
         }),
         entry_copy_keywords: Keywords::CHANGELING,
@@ -30,16 +22,7 @@ const COPY: CardRules = CardRules {
 const MIRROR: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::permanent(0, TargetRelation::Any),
             predicate: &TargetPredicate::WithoutSubtype("Aura"),
         })),
         &[Instruction::CopyControlledNonlandsFromTarget],
@@ -145,7 +128,10 @@ fn triggered_only_stack_rule_includes_delayed_triggers_and_excludes_activated_ab
     let mut g = scenario(Player::P0);
     let source = put(&mut g, Player::P0, "Llanowar Elves", Zone::Battlefield);
     let mut packet = g.activation_item(Player::P0, source, 0);
-    let rule = TargetRule::TriggeredAbility { relation: 0 };
+    let rule = TargetRule::Ability {
+        controller: CastRelation::You,
+        triggered_only: true,
+    };
     assert!(!g.stack_target_rule_matches(&g, rule, &packet, Player::P0));
     packet.kind = StackKind::DelayedReturn;
     assert!(g.stack_target_rule_matches(&g, rule, &packet, Player::P0));
@@ -155,7 +141,7 @@ fn triggered_only_stack_rule_includes_delayed_triggers_and_excludes_activated_ab
 fn granted_persist_uses_predeath_counters_owner_and_exact_graveyard_incarnation() {
     const PERSIST: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::GrantUntilEndTurn { ability: 0 }],
         ),
         triggers: &[TriggeredAbility {
@@ -196,7 +182,7 @@ fn transformation_triggers_new_face_once_without_an_entry_event() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEntersOrTransforms,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         }],
         ..CardRules::EMPTY
     };
@@ -237,7 +223,7 @@ fn push_trigger(g: &mut Game) {
 fn unbounded_counter_removal_accepts_wide_named_raw_allocations_and_restores() {
     const REMOVE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::RemoveAnyTargetCounters],
         ),
         ..CardRules::EMPTY
@@ -291,14 +277,16 @@ fn unbounded_counter_removal_accepts_wide_named_raw_allocations_and_restores() {
     assert_eq!(g.snapshot(), branch.snapshot());
     assert_eq!(g.counter_count(target, CounterKind::Soul), u64::MAX);
 }
-const CHOSEN_LOOK: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionSpec {
-    look: 1,
-    count: LibrarySelectionCount::Fixed(1),
-    filter: LibrarySelectionFilter::SourceChosenCreatureType,
-    optional: true,
-    reveal: true,
-    remainder: LibraryRemainder::OptionalGraveyard,
-})];
+const CHOSEN_LOOK: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+    LibraryLook::Fixed(1),
+    LibrarySelectionSpec {
+        count: LibrarySelectionCount::Fixed(1),
+        filter: LibrarySelectionFilter::SourceChosenCreatureType,
+        optional: true,
+        reveal: true,
+        remainder: LibraryRemainder::OptionalGraveyard,
+    },
+))];
 const LOOK_SOURCE: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
@@ -370,9 +358,8 @@ const TWO_COLORS: AmountValue = AmountValue::Fixed(2);
 const VIVID_SELECT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 0,
                 count: LibrarySelectionCount::ControlledColors,
                 filter: LibrarySelectionFilter::Any,
                 optional: true,
@@ -540,11 +527,6 @@ const CROWN_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const CROWN: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: CROWN_GROUPS,
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::FirstTokensCopyAttached],
-        static_ability_groups: CROWN_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 fn equipped_crown(g: &mut Game, player: Player, recipient: CardId) -> CardId {
@@ -880,7 +862,7 @@ fn blight_copy_freezes_pre_cost_recipe_and_creates_intrinsic_sacrifice_without_h
 #[test]
 fn grouped_blink_returns_one_tapped_batch_and_damage_shield_lasts_to_next_actual_turn() {
     const GROUPS: &[TargetSpec] = &[TargetSpec {
-        rule: TargetRule::Creature,
+        rule: TargetRule::CREATURE,
         min: 0,
         max: 2,
     }];
@@ -1030,9 +1012,8 @@ fn reveal_until_permanent_count_stops_exactly_and_commits_selected_entries_as_on
     const AURORA: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::All,
                     filter: LibrarySelectionFilter::Kinds(1 | 2 | 16 | 32 | 64 | 256),
                     optional: true,
@@ -1093,9 +1074,7 @@ fn graveyard_cast_entries_qualify_in_both_paths_but_permanent_spell_copies_do_no
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CopyCastSpell {
-                prior_spells: false,
-            }],
+            program: &[Instruction::COPY_SPELL],
         }],
         ..CardRules::EMPTY
     };

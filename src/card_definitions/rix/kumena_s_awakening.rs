@@ -1,9 +1,5 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const BLESSED: StepGuard = StepGuard::Expression {
-    value: StatValue::HasCitysBlessing,
-    minimum: Some(1),
-    maximum: None,
-};
+const BLESSED: StepGuard = StepGuard::at_least(StatValue::HasCitysBlessing, 1);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -11,22 +7,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Ascend],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::If {
                 guard: BLESSED,
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::Skip(1),
-            Instruction::Draw(PlayerSet::Each, 1),
+            Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(1)),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

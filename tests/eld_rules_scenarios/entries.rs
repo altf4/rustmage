@@ -41,7 +41,7 @@ fn a_single_color_meets_the_threshold_once_only_in_the_actual_spend() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEntersSameColorManaSpent(3),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -90,7 +90,7 @@ fn other_lands_of_the_right_subtype_are_counted_before_the_entire_batch() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEntersUntapped,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -144,7 +144,7 @@ const PROVIDER: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };

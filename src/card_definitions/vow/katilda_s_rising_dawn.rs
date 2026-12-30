@@ -1,51 +1,23 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::FLYING.union(Keywords::LIFELINK),
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: BONUS,
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentKeywords(BONUS.keywords),
+            StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING.union(Keywords::LIFELINK)),
             StaticAbilityFragment::AttachmentProtectionFromSubtype("Vampire"),
-            StaticAbilityFragment::AttachmentStatsBySourceStat {
-                value: StatValue::CountUnion(&[
+            StaticAbilityFragment::ScalingModifier(ScalingModifier::attached_creature(
+                StatValue::CountUnion(&[
                     CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
                         subtype: Some("Spirit"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
+                        ..CountFilter::controlled(0)
                     },
-                    CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 32,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    },
+                    CountFilter::controlled(ENCHANTMENT_KIND),
                 ]),
-                factor: Stats {
-                    power: 1,
-                    toughness: 1,
-                },
-            },
+                1,
+                1,
+            )),
         ],
     }],
     extras: &CardExtras {

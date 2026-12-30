@@ -7,12 +7,10 @@ use rustmage_core::engine::*;
 
 const EXILE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[
             Instruction::ExileRevealedNonlandOrAnyGraveyardCard,
-            Instruction::LoseLife(PlayerSet::Controller, 1),
+            Instruction::lose_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -85,7 +83,7 @@ const MULTIPLE: CardRules = CardRules {
         SpellMode {
             text: "Gain X life.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLifeScaled(
+            program: &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::ChosenX,
             )],
@@ -93,16 +91,7 @@ const MULTIPLE: CardRules = CardRules {
         SpellMode {
             text: "Exile up to twice X target cards from graveyards.",
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::graveyard(0, TargetRelation::Any),
                 min: 0,
                 max: usize::MAX,
             }),
@@ -111,7 +100,7 @@ const MULTIPLE: CardRules = CardRules {
                     value: &AmountValue::ChosenX,
                     factor: 2,
                 }),
-                Instruction::ExileGraveTargets,
+                Instruction::EXILE,
             ],
         },
     ]),

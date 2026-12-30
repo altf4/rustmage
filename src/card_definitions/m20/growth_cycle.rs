@@ -1,25 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
+            Instruction::grow(Subject::Targets, 3, 3),
             Instruction::Grow {
                 subject: Subject::Targets,
-                power: 3,
-                toughness: 3,
-            },
-            Instruction::GrowScaled {
-                subject: Subject::Targets,
                 amount: AmountValue::Stat(StatValue::NamedCount {
-                    filter: CountFilter {
-                        zone: CountZone::Graveyard,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: true,
-                    },
+                    filter: CountFilter::in_your_graveyard(0),
                     name: "Growth Cycle",
                 }),
                 power: 2,

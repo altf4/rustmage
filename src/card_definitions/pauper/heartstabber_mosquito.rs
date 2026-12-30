@@ -3,14 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfKicked,
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::Destroy],
+        targets: one(TargetRule::CREATURE),
+        program: &[Instruction::DESTROY],
     }],
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            generic: 2,
-            colored: [0, 0, 1, 0, 0, 0],
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Black])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

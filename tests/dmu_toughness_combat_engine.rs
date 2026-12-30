@@ -17,7 +17,7 @@ const PROVIDER: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Keyword(Keywords::DEFENDER),
         })),
         program: &[
@@ -42,7 +42,7 @@ const DEFENDER: CardRules = CardRules {
 
 const BLANK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
     ),
     ..CardRules::EMPTY

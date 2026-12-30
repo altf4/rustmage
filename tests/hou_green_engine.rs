@@ -17,13 +17,7 @@ const EXACT_CREATURE_SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::SearchDifferentNamesCreaturesAtChosenX(
-            SearchSpec {
-                filter: SearchFilter::Creature,
-                maximum: 0,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            },
+            SearchSpec::reveal_to_hand(SearchFilter::Creature, 0),
         )],
     ),
     extras: &CardExtras {
@@ -37,17 +31,14 @@ const NAMED_MIXED_SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::SearchLibraryGraveyardDifferentNames(
-            SearchSpec {
-                filter: SearchFilter::AnyOf(&[
+            SearchSpec::reveal_to_hand(
+                SearchFilter::AnyOf(&[
                     SearchFilter::Name("Forest"),
                     SearchFilter::Name("Hill Giant"),
                     SearchFilter::Name("Llanowar Elves"),
                 ]),
-                maximum: 3,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            },
+                3,
+            ),
         )],
     ),
     ..CardRules::EMPTY
@@ -165,9 +156,7 @@ fn named_search_shares_roles_across_origins_and_requires_public_matches() {
     }
 }
 
-const PLAYER_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-}));
+const PLAYER_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER));
 const FREE_EXILED_NONLAND_THIS_TURN: CardRules = CardRules {
     effect: Effect::Spell(
         PLAYER_TARGET,
@@ -176,7 +165,10 @@ const FREE_EXILED_NONLAND_THIS_TURN: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const EXILE_TWO_HAND_CARDS: CardRules = CardRules {
-    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::OpponentExilesHandCards(2)]),
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::exile_from_hand(PlayerSet::Opponent, 2)],
+    ),
     ..CardRules::EMPTY
 };
 
@@ -265,24 +257,24 @@ fn opposing_hand_exile_chooses_privately_then_moves_both_cards_together() {
                 assert_eq!(game.state.pending, Pending::Priority);
                 continue;
             }
-            let view = game.observe(opponent).hand_choice.unwrap();
-            assert_eq!(view.required, count.min(2));
-            assert!(game.observe(player).hand_choice.is_none());
-            let selection = |card| Action::ChooseHandCard {
-                object: Some(game.object_ref(card)),
+            let view = game.observe(opponent).effect_choice.unwrap();
+            assert_eq!(view.required[opponent.index()] as usize, count.min(2));
+            assert!(game.observe(player).effect_choice.is_none());
+            let selection = |card| Action::SelectResolutionExile {
+                object: game.object_ref(card),
             };
             let first = selection(cards[0]);
             let second = cards.get(1).map(|&card| selection(card));
-            reject(&mut game, Action::ChooseHandCard { object: None });
+            reject(&mut game, Action::DeclineEffectPayment);
             act(&mut game, first.clone());
             if let Some(second) = second {
                 assert_eq!(game.object_view(cards[0]).zone, Zone::Hand);
                 assert_eq!(game.object_view(cards[1]).zone, Zone::Hand);
                 assert_eq!(
-                    game.observe(opponent).hand_choice.unwrap().selected.len(),
+                    game.observe(opponent).effect_choice.unwrap().selected[opponent.index()].len(),
                     1
                 );
-                assert!(game.observe(player).hand_choice.is_none());
+                assert!(game.observe(player).effect_choice.is_none());
                 reject(&mut game, first);
                 act(&mut game, second);
                 assert_eq!(game.object_view(cards[1]).zone, Zone::Exile);
@@ -299,7 +291,7 @@ const SCRY_THEN_REVEAL: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Scry(3), Instruction::RevealTopGainManaValue],
+        program: &[Instruction::scry(3), Instruction::RevealTopGainManaValue],
     }],
     ..CardRules::EMPTY
 };
@@ -365,7 +357,7 @@ fn scry_reveals_one_new_top_in_place_and_gains_its_combined_printed_mana_value()
 
 const STACK_VALUE_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::DamageTargetSpellControllerItsManaValue],
     ),
     ..CardRules::EMPTY
@@ -430,11 +422,7 @@ fn spell_damage_reads_the_exact_target_stack_face_x_and_controller_without_count
 const COLLECT_KEYWORDS: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::EACH_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[Instruction::GrantSourceKeywordsFromControlledCreatures(
             Keywords::FLYING
@@ -557,10 +545,10 @@ const COUNTER_WITNESS: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::AnyCreatureHasCounter(CounterKind::MinusOne),
-            keywords: HUNTER_KEYWORDS,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(HUNTER_KEYWORDS)
+                .when(StatValue::AnyCreatureHasCounter(CounterKind::MinusOne)),
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -757,23 +745,23 @@ fn a_resolving_spell_grants_keyword_and_combat_trigger_to_the_same_current_creat
     const COHORT: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::BoostControlledPermanentsAndGrantTrigger {
-                filter: ControlledPermanentFilter {
-                    all_kinds: 1,
-                    ..ControlledPermanentFilter::ANY
+            &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::GrantTrigger {
+                    stats: Stats {
+                        power: 0,
+                        toughness: 0,
+                    },
+                    keywords: Keywords::TRAMPLE,
+                    ability: 0,
                 },
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::TRAMPLE,
-                trigger: 0,
             }],
         ),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::SourceCombatDamageToPlayer),
+            condition: TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -812,21 +800,12 @@ const UNTAP_CREATURES_AND_LANDS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 0,
                 max: 2,
             },
             TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 2,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::permanent(2, TargetRelation::Any),
                 min: 0,
                 max: 2,
             },

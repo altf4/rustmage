@@ -14,17 +14,13 @@ const EVEN: StepGuard = StepGuard::Expression {
     maximum: None,
 };
 const PARITY_DRAW: &[Instruction] = &[
-    Instruction::PutCounters {
-        subject: Subject::Source,
-        kind: CounterKind::PlusOne,
-        amount: 1,
-    },
+    Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
     Instruction::IfAmountParity {
         value: AmountValue::SourceTotalCounters,
         odd: true,
         skip: 1,
     },
-    Instruction::Draw(PlayerSet::Controller, 2),
+    Instruction::draw(2),
 ];
 const PARITY_RESTRICTION: CombatRestriction = CombatRestriction {
     subject: Subject::Source,
@@ -34,38 +30,19 @@ const PARITY_RESTRICTION: CombatRestriction = CombatRestriction {
 };
 const COUNTER_PARITY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    extras: &CardExtras {
-        combat_restriction: Some(PARITY_RESTRICTION),
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CombatRestriction(
-            0,
-            PARITY_RESTRICTION,
-        )],
+        fragments: &[StaticAbilityFragment::CombatRestriction(PARITY_RESTRICTION)],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Main1,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_FIRST_MAIN,
         targets: TargetPlan::NONE,
         program: PARITY_DRAW,
     }],
     ..CardRules::EMPTY
 };
-const OWN_CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter {
-    kinds: 1,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-}];
+const OWN_CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter::YOUR_CREATURE];
 const SET_GROUP: Instruction = Instruction::SetPermanentGroupBaseStats {
     filters: OWN_CREATURES,
     exclude_source: true,
@@ -85,12 +62,12 @@ const SET_ABILITY: ActivatedAbility = ActivatedAbility {
     targets: TargetPlan::NONE,
     program: &[
         Instruction::ActivationX,
-        Instruction::PutCountersScaled {
+        Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::ChosenX,
         },
-        Instruction::May { skip: 1 },
+        Instruction::may(1),
         SET_GROUP,
     ],
     sorcery: false,
@@ -107,7 +84,7 @@ const SETTER: CardRules = CardRules {
 };
 const NEGATIVE_SETTER: CardRules = CardRules {
     activated: &[ActivatedAbility {
-        program: &[Instruction::May { skip: 1 }, SET_GROUP],
+        program: &[Instruction::may(1), SET_GROUP],
         ..SET_ABILITY
     }],
     ..SETTER
@@ -311,7 +288,7 @@ fn total_counter_departure_lki_is_latest_exact_and_owned_across_new_incarnation(
 
 #[test]
 fn total_counter_quantity_opts_in_through_conditional_headers_and_nested_modal_programs() {
-    let program = &[Instruction::Modal(&[SpellMode {
+    let program = &[Instruction::modal(&[SpellMode {
         text: "parity",
         targets: TargetPlan::NONE,
         program: &[Instruction::IfAmountParity {

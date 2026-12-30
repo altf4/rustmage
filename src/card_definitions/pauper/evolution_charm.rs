@@ -1,33 +1,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Search your library for a basic land card, reveal it, put it into your hand, then shuffle.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 1,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            })],
-        },
+        SpellMode::untargeted(
+            "Search your library for a basic land card, reveal it, put it into your hand, then shuffle.",
+            &[Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::BasicLand,
+                1,
+            ))],
+        ),
         SpellMode {
             text: "Return target creature card from your graveyard to your hand.",
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::ReturnToHand],
+            targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Target creature gains flying until end of turn.",
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::FLYING,

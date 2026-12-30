@@ -1,54 +1,25 @@
-const GRANT: KeywordGrant = KeywordGrant {
-    condition: Some(StatValue::AtLeast {
-        value: &StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 32,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: false,
-        }),
-        minimum: 7,
-    }),
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
-    own_turn: false,
-    source_only: false,
-    keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
-};
+const GRANT: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter::YOURS,
+    Keywords::FLYING.union(Keywords::VIGILANCE),
+)
+.when(StatValue::AtLeast {
+    value: &StatValue::Count(CountFilter::controlled(ENCHANTMENT_KIND)),
+    minimum: 7,
+});
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        keyword_grants: &[GRANT],
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, GRANT)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(GRANT)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Enchantment,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(7799),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+        &[Instruction::create_tokens(Card(7799), 1)],
+    )],
     ..CardRules::EMPTY
 };

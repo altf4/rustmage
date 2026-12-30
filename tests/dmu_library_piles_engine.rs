@@ -8,18 +8,13 @@ const SOURCE: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::OpponentPartitionsRevealedLibraryPiles(AmountValue::Stat(
                 StatValue::ControllerDomain,
             )),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     }],
     ..CardRules::EMPTY

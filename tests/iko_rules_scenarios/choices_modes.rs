@@ -5,8 +5,8 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const FIELD: TargetRule = object(TargetZone::Battlefield, 1, 0);
-const GRAVE: TargetRule = object(TargetZone::Graveyard, 1, 0);
+const FIELD: TargetRule = TargetRule::YOUR_CREATURE;
+const GRAVE: TargetRule = TargetRule::in_your_graveyard(1);
 const fn species(base: &'static TargetRule, human: bool) -> TargetSpec {
     TargetSpec::one(TargetRule::Filtered {
         base,
@@ -17,11 +17,7 @@ const fn species(base: &'static TargetRule, human: bool) -> TargetSpec {
         },
     })
 }
-const BOOST: Instruction = Instruction::Grow {
-    subject: Subject::Targets,
-    power: 1,
-    toughness: 1,
-};
+const BOOST: Instruction = Instruction::grow(Subject::Targets, 1, 1);
 const SHIELD: Instruction = Instruction::GrantKeywords {
     subject: Subject::Targets,
     keywords: Keywords::INDESTRUCTIBLE,
@@ -52,17 +48,17 @@ const RECOVER: CardRules = CardRules {
         SpellMode {
             text: "Human",
             targets: TargetPlan::Single(species(&GRAVE, true)),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Other creature",
             targets: TargetPlan::Single(species(&GRAVE, false)),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Both",
             targets: TargetPlan::Groups(&[species(&GRAVE, true), species(&GRAVE, false)]),
-            program: &[Instruction::ReturnAllTargetsToHand],
+            program: &[Instruction::all_targets(TargetMove::Hand)],
         },
     ]),
     mode_counts: Some(&[1, 1, 2]),
@@ -153,16 +149,14 @@ fn creature_type_modes_check_the_right_player_and_revalidate_each_incarnation() 
 const GROUPS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::one(TargetRule::PLAYER),
             TargetSpec::one(TargetRule::Any),
         ]),
         &[
-            Instruction::GainLife(PlayerSet::Targeted, 5),
+            Instruction::GainLife(PlayerSet::Targeted, AmountValue::Fixed(5)),
             Instruction::SelectGroup(1),
-            Instruction::Damage(5),
-            Instruction::Draw(PlayerSet::Controller, 5),
+            Instruction::damage(5),
+            Instruction::draw(5),
         ],
     ),
     ..CardRules::EMPTY

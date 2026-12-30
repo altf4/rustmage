@@ -1,51 +1,39 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5241),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::create_tokens(Card(5241), 1)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 3,
-            }],
+            targets: one(TargetRule::YOUR_CREATURE),
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                3,
+            )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::If {
-                    guard: StepGuard::Expression {
-                        value: StatValue::ControlledCreaturePowerAtLeast {
+                    guard: StepGuard::at_least(
+                        StatValue::ControlledCreaturePowerAtLeast {
                             minimum: 4,
                             other: false,
                         },
-                        minimum: Some(1),
-                        maximum: None,
-                    },
+                        1,
+                    ),
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Controller, 2),
+                Instruction::draw(2),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 4 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(10352),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 4 },
+            &[Instruction::create_tokens(Card(10352), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

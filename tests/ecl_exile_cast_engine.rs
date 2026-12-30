@@ -273,7 +273,7 @@ const QUALIFIED_LIBRARY_EXILES: CardRules = CardRules {
                 count: std::num::NonZeroU16::new(2).unwrap(),
                 maximum_mana_value: 4,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -413,15 +413,14 @@ fn each_first_nonland_exile_stops_at_empty_libraries_without_a_cast_offer() {
 
 const REMEMBER_TOP_EXILE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
             },
-            Instruction::LoseLifeScaled(PlayerSet::Targeted, AmountValue::RememberedExileManaValue),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::RememberedExileManaValue),
             Instruction::IfRememberedExileCardKind {
                 kinds: 4 | 8,
                 skip: 1,
@@ -889,9 +888,7 @@ const HAND: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[Instruction::RevealHandForControlledCast(
             AmountValue::Fixed(2),
         )],
@@ -983,16 +980,7 @@ const COUNTER_LINK: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const FILTER: SacrificeFilter = SacrificeFilter {
-    kinds: 1,
-    keywords: Keywords::NONE,
-    source_only: false,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const FILTER: SacrificeFilter = SacrificeFilter::CREATURE;
 const EXTRA: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     extras: &CardExtras {
@@ -1500,16 +1488,6 @@ const COST_COUNTER_DOUBLER: CardRules = CardRules {
             },
         )],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::Counters {
-            filter: ReplacementFilter::Permanent,
-            kind: None,
-            factor: 2,
-            add: 0,
-            effects_only: false,
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const NO_COUNTERS: CardRules = CardRules {
@@ -1753,12 +1731,7 @@ const ROLLBACK_COPY: CardRules = CardRules {
         entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter {
                 kinds: 17,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOURS
             }],
             optional: true,
         }),

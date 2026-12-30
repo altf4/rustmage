@@ -3,13 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::SearchDifferentNamesCreaturesAtChosenX(
-            SearchSpec {
-                filter: SearchFilter::Creature,
-                maximum: 0,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            },
+            SearchSpec::reveal_to_hand(SearchFilter::Creature, 0),
         )],
     ),
     extras: &CardExtras {

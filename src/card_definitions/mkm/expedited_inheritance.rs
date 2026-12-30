@@ -1,21 +1,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDamaged {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CreatureDamaged {
             relation: CastRelation::Any,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayForPlayer {
-                player: PlayerSet::EventObjectController,
-                skip: 1,
-            },
-            Instruction::ExileTopPlayForPlayer {
-                player: PlayerSet::EventObjectController,
+        &[
+            Instruction::may_for(PlayerSet::EventObjectController, 1),
+            Instruction::ExileTopLibrary {
+                players: PlayerSet::EventObjectController,
                 amount: AmountValue::DamageReceivedAmount,
-                next_turn: true,
+                result: LibraryExile::Grant(ExileGrant {
+                    recipient: ExileRecipient::Owner,
+                    ..ExileGrant::play(ExileWindow::ThroughNextTurn)
+                }),
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

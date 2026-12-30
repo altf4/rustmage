@@ -1,13 +1,4 @@
-const CONTROLLED_CREATURES: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-};
+const CONTROLLED_CREATURES: CountFilter = CountFilter::controlled(CREATURE_KIND);
 const PAIR: StatValue = StatValue::AtLeast {
     value: &StatValue::Sum(&[
         StatValue::AtLeast {
@@ -31,37 +22,20 @@ const PAIR: StatValue = StatValue::AtLeast {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 3,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::IfAmountAtLeast {
-                value: AmountValue::Stat(PAIR),
-                minimum: 1,
-                skip: 2,
-            },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
-            Instruction::Skip(1),
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 2,
-                toughness: 2,
-            },
-        ],
-        sorcery: false,
         once_per_turn: true,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(3)),
+            &[
+                Instruction::IfAmountAtLeast {
+                    value: AmountValue::Stat(PAIR),
+                    minimum: 1,
+                    skip: 2,
+                },
+                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
+                Instruction::Skip(1),
+                Instruction::grow(Subject::Source, 2, 2),
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

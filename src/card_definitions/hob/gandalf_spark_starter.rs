@@ -2,19 +2,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     keywords: Keywords::REACH,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::REACH)],
-    }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Any,
-            min: 1,
-            max: 3,
-        }),
-        program: &[Instruction::DamageDivided { total: 3 }],
+        targets: TargetPlan::between(1, 3, TargetRule::Any),
+        program: &[Instruction::DamageDivided {
+            total: AmountValue::Fixed(3),
+            remember_creatures: false,
+        }],
     }],
     ..CardRules::EMPTY
 };

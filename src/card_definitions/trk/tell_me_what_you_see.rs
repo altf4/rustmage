@@ -4,31 +4,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[
-                Instruction::MayPlayer {
-                    player: PlayerSet::Targeted,
-                    skip: 2,
-                },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::may_for(PlayerSet::Targeted, 2),
+                Instruction::draw(1),
                 Instruction::Skip(2),
-                Instruction::LoseLife(PlayerSet::Targeted, 4),
-                Instruction::Surveil(1),
+                Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(4)),
+                Instruction::surveil(1),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::FaceDilemma(CastRelation::You),
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPlayer {
-                    player: PlayerSet::Controller,
-                    skip: 1,
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::FaceDilemma(CastRelation::You),
+            &[
+                Instruction::may(1),
                 Instruction::ReturnSourceToHand(TargetZone::Battlefield),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

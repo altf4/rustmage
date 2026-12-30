@@ -1,23 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::LIFELINK,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutOtherNamedPermanentCountersScaled {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            name: "Charmed Stray",
-            kind: CounterKind::PlusOne,
-            amount: AmountValue::Fixed(1),
-        }],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[
+                TargetPredicate::OtherThanSource,
+                TargetPredicate::Name("Charmed Stray"),
+            ],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+                remember: false,
+            },
+        },
+    ])],
     ..CardRules::EMPTY
 };

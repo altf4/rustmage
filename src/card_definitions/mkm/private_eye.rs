@@ -4,15 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                relation: 0,
-                other: true,
-                subtype: Some("Detective"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Detective")],
             stats: Stats {
                 power: 1,
                 toughness: 1,
@@ -25,13 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: Some(2),
         },
         targets: one(TargetRule::Filtered {
-            base: &object(0),
+            base: &TargetRule::PERMANENT,
             predicate: &TargetPredicate::Subtype("Detective"),
         }),
-        program: &[Instruction::GrantKeywords {
-            subject: Subject::Targets,
-            keywords: Keywords::CANT_BE_BLOCKED,
-        }],
+        program: &[Instruction::cannot_be_blocked(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };

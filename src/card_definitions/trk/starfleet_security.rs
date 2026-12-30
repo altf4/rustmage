@@ -2,17 +2,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::HASTE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfDies,
             guard: StepGuard::YourTurn,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5296),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+        &[Instruction::create_tokens(Card(5296), 1)],
+    )],
     ..CardRules::EMPTY
 };

@@ -4,24 +4,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Deal 4 damage",
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::Damage(4)],
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::damage(4)],
         },
         SpellMode {
             text: "Destroy artifact",
-            targets: one(object(16)),
-            program: &[Instruction::Destroy],
+            targets: one(TargetRule::ARTIFACT),
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Deal 4 damage + Destroy artifact",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Creature),
-                TargetSpec::one(object(16)),
+                TargetSpec::one(TargetRule::CREATURE),
+                TargetSpec::one(TargetRule::ARTIFACT),
             ]),
             program: &[
-                Instruction::Damage(4),
+                Instruction::damage(4),
                 Instruction::SelectGroup(1),
-                Instruction::Destroy,
+                Instruction::DESTROY,
             ],
         },
     ]),

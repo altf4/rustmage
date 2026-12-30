@@ -2,7 +2,7 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::{
-    cards::authored::{CardExtras, CardRules},
+    cards::authored::CardRules,
     cards::*,
     engine::{
         ability_world::CharacteristicWorld,
@@ -24,10 +24,6 @@ const MOWU: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, INCREASE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[INCREASE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -45,26 +41,14 @@ const ENTER_WITH_COUNTERS: CardRules = CardRules {
 const ADD_TO_BOTH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 2,
             max: 2,
         }),
         &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 0,
-            },
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Charge,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 0),
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
+            Instruction::put_counters(Subject::Targets, CounterKind::Charge, 1),
         ],
     ),
     ..CardRules::EMPTY

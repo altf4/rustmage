@@ -5,27 +5,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kicker_cost: Some(generic(3)),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfKicked,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTappedCopyToken {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfKicked,
+        &[Instruction::CreateCopyToken {
+            players: PlayerSet::Controller,
             subject: Subject::Source,
-            amount: 2,
+            amount: AmountValue::Fixed(2),
+            tapped: true,
+            exceptions: CopyExceptions::NONE,
         }],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
+    activated: &[ActivatedAbility::TAP_ANY_COLOR],
     ..CardRules::EMPTY
 };

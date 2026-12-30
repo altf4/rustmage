@@ -7,33 +7,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1,
         )],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::TapPermanents(1),
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
                     subtype: Some("Zombie"),
+                    ..SacrificeFilter::CREATURE
                 },
             }),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
-        program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(1))],
-        sorcery: false,
-        cycling: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+        one(TargetRule::PLAYER),
+        &[Instruction::mill(PlayerSet::Targeted, 1)],
+    )],
     ..CardRules::EMPTY
 };

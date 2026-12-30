@@ -10,25 +10,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyManaValueExactly {
-            kinds: 1 | 16 | 32 | 64 | 256,
-            excluded: 2,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(2)).with_self_sacrifice(),
+        &[Instruction::DestroyManaValueExactly {
+            kinds: PERMANENT_KINDS & !LAND_KIND,
+            excluded: LAND_KIND,
             amount: AmountValue::SourceCounterQuantity(CounterKind::Charge),
         }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

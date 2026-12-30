@@ -11,41 +11,21 @@ const DISCOUNT: SpellReduction = SpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            TargetSpec {
-                min: 0,
-                max: 1,
-                rule: TargetRule::creature_you_control(),
-            },
+            TargetSpec::one(TargetRule::opposing_permanent(
+                CREATURE_KIND | PLANESWALKER_KIND,
+            )),
+            TargetSpec::up_to(1, TargetRule::YOUR_CREATURE),
         ]),
         &[
-            Instruction::SelectGroup(0),
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(1),
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
         ],
     ),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

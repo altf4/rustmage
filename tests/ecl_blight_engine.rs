@@ -3,16 +3,7 @@ use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
-const FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const FILTER: SacrificeFilter = SacrificeFilter::CREATURE;
 const BODY: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     activated: &[ActivatedAbility {
@@ -25,7 +16,7 @@ const BODY: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 7)],
+        program: &[Instruction::gain_life(7)],
         exhaust: false,
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
@@ -49,9 +40,15 @@ const PAID: CardRules = CardRules {
 const X: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamagePlayersAndTheirCreatures {
-            players: PlayerSet::Opponent,
-            amount: AmountValue::ChosenX,
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::OPPOSING_CREATURES,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::ChosenX,
+                players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
+                target_amount: 0,
+                exile_if_dies: None,
+            },
         }],
     ),
     extras: &CardExtras {
@@ -71,10 +68,10 @@ const OPTIONAL: CardRules = CardRules {
                 kind: EffectChoiceKind::BlightCost(2),
                 players: PlayerSet::Controller,
                 filter: FILTER,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(1),
             },
-            Instruction::GainLife(PlayerSet::Controller, 7),
+            Instruction::gain_life(7),
         ],
     ),
     ..CardRules::EMPTY
@@ -87,10 +84,10 @@ const FORCED: CardRules = CardRules {
                 kind: EffectChoiceKind::Blight(2),
                 players: PlayerSet::Opponent,
                 filter: FILTER,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
-            Instruction::GainLife(PlayerSet::Controller, 7),
+            Instruction::gain_life(7),
         ],
     ),
     ..CardRules::EMPTY
@@ -317,7 +314,7 @@ fn blight_x_full_u32_is_an_owned_scalar_and_not_a_mana_component() {
     const LIFE_X: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::GainLifeScaled(
+            &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::ChosenX,
             )],

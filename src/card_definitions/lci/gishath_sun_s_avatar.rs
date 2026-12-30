@@ -3,20 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::TRAMPLE
         .union(Keywords::VIGILANCE)
         .union(Keywords::HASTE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 0,
                 count: LibrarySelectionCount::All,
                 filter: LibrarySelectionFilter::AllOf(&[
-                    LibrarySelectionFilter::Kinds(1),
+                    LibrarySelectionFilter::Kinds(CREATURE_KIND),
                     LibrarySelectionFilter::Subtype("Dinosaur"),
                 ]),
                 optional: true,
@@ -28,6 +21,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             public: true,
             maximum_mana_value: None,
         })],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -1671,6 +1671,11 @@ fn smothering_tithe_assigns_each_draw_payment_to_the_actual_drawing_player() {
         act(&mut game, action);
     }
     pass_pair(&mut game);
+    let request = game.observe(opponent).resolution_payment.unwrap();
+    assert_eq!(request.payer, opponent);
+    assert_eq!(request.cost.generic, 2);
+    assert!(request.costs.is_empty());
+    assert_eq!(request.selected_cost, None);
     choose(&mut game, |action| {
         matches!(action, Action::PayResolutionMana { .. })
     });

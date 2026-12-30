@@ -1,12 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Player {
-        opponent_only: false,
-    })),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedPlayerDamaged,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseHalfLifeRoundedUp(PlayerSet::DamagedPlayer)],
-    }],
+    effect: Effect::Aura(one(TargetRule::PLAYER)),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::AttachedPlayerDamaged,
+        &[Instruction::LoseLifeFraction {
+            players: PlayerSet::DamagedPlayer,
+            fraction: LifeFraction::HalfRoundedUp,
+        }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,

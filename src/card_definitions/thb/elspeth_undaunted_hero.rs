@@ -1,72 +1,34 @@
-const fn loyalty(
-    change: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(change),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }
-}
-
-const TEAM: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             2,
-            TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 2,
-            }),
-            &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            TargetPlan::up_to(2, TargetRule::CREATURE),
+            &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                1,
+            )],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -2,
             TargetPlan::NONE,
             &[Instruction::SearchLibraryAndOrGraveyardToBattlefield(
                 SearchFilter::Name("Sunlit Hoplite"),
             )],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -8,
             TargetPlan::NONE,
-            &[
-                Instruction::GrantCreatures {
-                    filter: TEAM,
-                    keywords: Keywords::FLYING,
-                },
-                Instruction::GrowCreaturesScaled {
-                    filter: TEAM,
-                    excluding_subtype: None,
-                    amount: AmountValue::Devotion(ChoiceColor::White),
+            &[Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::Modify {
                     power: 1,
                     toughness: 1,
+                    amount: AmountValue::Stat(StatValue::Devotion(ChoiceColor::White)),
+                    keywords: Keywords::FLYING,
                 },
-            ],
+            )],
         ),
     ],
     extras: &CardExtras {

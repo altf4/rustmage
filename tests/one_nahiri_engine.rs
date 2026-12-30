@@ -1,28 +1,10 @@
 //! Weighted player-attack requirements and live/LKI graveyard-copy targeting.
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const GRAVEYARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-const CREATURE_CARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVEYARD: TargetRule = TargetRule::in_your_graveyard(0);
+const CREATURE_CARD: TargetRule = TargetRule::in_your_graveyard(1);
 const COPY_TARGET: TargetRule = TargetRule::Filtered {
     base: &TargetRule::Union(&[
         CREATURE_CARD,
@@ -45,7 +27,7 @@ const MUST_ATTACK: ActivatedAbility = ActivatedAbility {
     once_per_turn: false,
     sorcery: true,
     targets: TargetPlan::Single(TargetSpec {
-        rule: TargetRule::Creature,
+        rule: TargetRule::CREATURE,
         min: 0,
         max: 1,
     }),
@@ -87,10 +69,14 @@ const ATTACK_TAX: CardRules = CardRules {
 };
 const TOKEN_DOUBLER: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::DoubleTokens { effects_only: true }],
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(
+            0,
+            ReplacementSpec::DoubleTokens { effects_only: true },
+        )],
+    }],
     ..CardRules::EMPTY
 };
 

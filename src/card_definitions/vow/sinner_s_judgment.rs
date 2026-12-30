@@ -1,23 +1,16 @@
-const UPKEEP: TriggerCondition = TriggerCondition::AtStep {
-    step: TriggerStep::Upkeep,
-    relation: CastRelation::You,
-    guard: StepGuard::Always,
-};
+const UPKEEP: TriggerCondition = TriggerCondition::YOUR_UPKEEP;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Player {
-        opponent_only: false,
-    })),
+    effect: Effect::Aura(one(TargetRule::PLAYER)),
     extras: &CardExtras {
         enchant_player: true,
         zone_replacement: Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: UPKEEP,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::PutCountersScaled {
+    triggers: &[TriggeredAbility::untargeted(
+        UPKEEP,
+        &[
+            Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::Judgment,
                 amount: AmountValue::Fixed(1),
@@ -29,6 +22,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::LoseGame(PlayerSet::EnchantedPlayer),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

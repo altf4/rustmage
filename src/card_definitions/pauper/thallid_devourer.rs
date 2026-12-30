@@ -1,69 +1,33 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
 
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Spore,
-            amount: 1,
-        }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Spore,
+            1,
+        )],
+    )],
 
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 remove: Some((Some(CounterKind::Spore), 3)),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(6979),
-                amount: 1,
-                tapped: false,
-            }],
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter {
-                        kinds: 0,
-                        subtype: Some("Saproling"),
-                        nonland: false,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                    },
-                }),
+            &[Instruction::create_tokens(Card::from_catalogue_id(6979), 1)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
+                    subtype: Some("Saproling"),
+                    ..SacrificeFilter::ANY
+                })),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 2,
-            }],
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
+            &[Instruction::grow(Subject::Source, 1, 2)],
+        ),
     ],
     ..CardRules::EMPTY
 };

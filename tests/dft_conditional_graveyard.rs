@@ -20,35 +20,19 @@ const GROUPS: &[StaticAbilityGroup] = &[
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 1,
-                toughness: 1,
-            }),
+            StaticAbilityFragment::attachment_stats(1, 1),
             StaticAbilityFragment::AttachmentKeywords(Keywords::VIGILANCE),
         ],
     },
 ];
-const AURA_SPEC: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 1,
-            toughness: 1,
-        },
-        keywords: Keywords::VIGILANCE,
-    },
-};
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
-        TargetRule::CreatureOrVehicle { relation: -1 },
+        TargetRule::CreatureOrVehicle(CastRelation::Any),
     ))),
-    aura: Some(AURA_SPEC),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: GROUPS,
     extras: &CardExtras {
-        aura: Some(AURA_SPEC),
         aura_kind_or_subtype: Some("Vehicle"),
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

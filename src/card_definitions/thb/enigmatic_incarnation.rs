@@ -1,31 +1,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MaySacrificeForManaValue {
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 32,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[
+            Instruction::may_sacrifice_remembering(
+                SacrificeFilter {
+                    kinds: ENCHANTMENT_KIND,
+                    ..SacrificeFilter::OTHER_CREATURE
                 },
-                skip: 1,
-            },
+                SacrificeValue::ManaValue,
+                1,
+            ),
             Instruction::SearchSacrificedManaValue {
-                kinds: 1,
+                kinds: CREATURE_KIND,
                 increment: 1,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

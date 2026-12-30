@@ -1,34 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledSpellDealsDamage,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Flame,
-            amount: 1,
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            tap: false,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledSpellDealsDamage,
+        &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Flame,
+            1,
+        )],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             remove: Some((Some(CounterKind::Flame), 1)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(1))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlay {
-            amount: 1,
-            next_turn: false,
-        }],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-        guard: ActivationGuard::Always,
-    }],
+        &[Instruction::exile_and_play_this_turn(1)],
+    )],
     ..CardRules::EMPTY
 };

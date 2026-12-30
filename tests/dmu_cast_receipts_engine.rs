@@ -10,14 +10,14 @@ const IN_MAIN: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfCastDuringYourMainPhase { skip: 1 },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -62,14 +62,17 @@ const LOOT: ActivatedAbility = ActivatedAbility {
     },
     targets: TargetPlan::NONE,
     program: &[
-        Instruction::Draw(PlayerSet::Controller, 1),
-        Instruction::DiscardRememberKinds(PlayerSet::Controller, 1),
+        Instruction::draw(1),
+        Instruction::Discard {
+            players: PlayerSet::Controller,
+            amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+            remember: Some(DiscardResult::Kinds),
+        },
         Instruction::IfDiscardedKinds {
             kinds: 4 | 8,
-            skip: 2,
+            skip: 1,
         },
-        Instruction::LoseLife(PlayerSet::Opponent, 1),
-        Instruction::GainLife(PlayerSet::Controller, 1),
+        Instruction::lose_and_gain_life(1),
     ],
     cycling: false,
     exhaust: false,
@@ -85,16 +88,7 @@ const LOOT_AND_GRANT: CardRules = CardRules {
                 sacrifice: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 4 | 8,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(4 | 8))),
             program: &[Instruction::GrantTargetedGraveyardCastWithExileReplacement],
             sorcery: true,
             ..LOOT
@@ -173,11 +167,7 @@ const REPEATED: CardRules = CardRules {
                 minimum: 4,
                 skip: 1,
             },
-            Instruction::ScheduleStep {
-                step: TriggerStep::End,
-                relation: CastRelation::Any,
-                ability: 0,
-            },
+            Instruction::schedule_next(TriggerStep::End, 0),
         ],
         ..LOOT
     }],
@@ -230,7 +220,6 @@ const REVEAL_TABLET: CardRules = CardRules {
         &[
             Instruction::SelectLibraryToHandRememberCount(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 5,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Kinds(2),
                     optional: false,
@@ -247,7 +236,7 @@ const REVEAL_TABLET: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

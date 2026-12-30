@@ -3,13 +3,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::DEATHTOUCH,
     static_groups: &[
         StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                Keywords::DEATHTOUCH,
-            )],
-        },
-        StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::LookAtLibraryTop],
@@ -26,19 +19,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
     ],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Surveil(2)],
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::tap(&[Instruction::surveil(2)])],
     ..CardRules::EMPTY
 };

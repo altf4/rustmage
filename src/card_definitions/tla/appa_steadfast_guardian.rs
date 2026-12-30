@@ -5,35 +5,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 0,
-                    other: true,
-                    nonland: true,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: usize::MAX,
-            }),
+            targets: TargetPlan::up_to(usize::MAX, TargetRule::OTHER_NONLAND_PERMANENT_YOU_CONTROL),
             program: &[Instruction::AirbendTargets],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::CastFromExile(&TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::CastFromExile(&TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Any,
                 ordinal: None,
             }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5272),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+            &[Instruction::create_tokens(Card(5272), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

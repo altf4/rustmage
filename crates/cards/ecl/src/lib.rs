@@ -59,6 +59,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/ecl/ashling_rekindled_ashling_rimebound.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_0248 {
 use crate::cards::*;
@@ -234,6 +235,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/ecl/brigid_clachan_s_heart_brigid_doun_s_mind.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_0557 {
 use crate::cards::*;
@@ -542,6 +544,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/ecl/eirdu_carrier_of_dawn_isilu_carrier_of_twilight.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_1275 {
 use crate::cards::*;
@@ -822,6 +825,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/ecl/grub_storied_matriarch_grub_notorious_auntie.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_1914 {
 use crate::cards::*;
@@ -1186,6 +1190,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/ecl/oko_lorwyn_liege_oko_shadowmoor_scion.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_3017 {
 use crate::cards::*;
@@ -1634,6 +1639,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/ecl/sygg_wanderwine_wisdom_sygg_wanderbrine_shield.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_4328 {
 use crate::cards::*;
@@ -1732,6 +1738,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/ecl/trystan_callous_cultivator_trystan_penitent_culler.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_4714 {
 use crate::cards::*;

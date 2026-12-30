@@ -3,33 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 0,
-            max: 1,
-        }),
-        program: &[Instruction::PutCountersScaled {
+        targets: TargetPlan::up_to(1, TargetRule::OPPOSING_CREATURE),
+        program: &[Instruction::PutCounters {
             subject: Subject::Targets,
             kind: CounterKind::MinusOne,
-            amount: AmountValue::Stat(StatValue::GreatestManaValue(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: true,
-            })),
+            amount: AmountValue::Stat(StatValue::GreatestManaValue(
+                CountFilter::in_your_graveyard(0),
+            )),
         }],
     }],
     ..CardRules::EMPTY

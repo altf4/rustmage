@@ -5,8 +5,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             color: 1,
             minimum: 1,
         },
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::ReturnToHand],
+        targets: one(TargetRule::CREATURE),
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     ..CardRules::EMPTY
 };

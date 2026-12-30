@@ -15,7 +15,7 @@ fn branching_timeline_puts_all_revealed_permanents_onto_battlefield_tapped() {
     put(&mut game, Player::P0, "Plains", Zone::Battlefield);
 
     let below = put(&mut game, Player::P0, "Plains", Zone::Library);
-    let land = put(&mut game, Player::P0, "Island", Zone::Library);
+    let land = put(&mut game, Player::P0, "Treasure Vault", Zone::Library);
     let creature = put(&mut game, Player::P0, "Grizzly Bears", Zone::Library);
     let other_instant = put(&mut game, Player::P0, "Opt", Zone::Library);
     let instant = put(&mut game, Player::P0, "Shock", Zone::Library);

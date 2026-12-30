@@ -1,18 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledCreatureAttacksAlone,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledCreatureAttacksAlone,
+        &[
             Instruction::GrantKeywords {
                 subject: Subject::Entering,
                 keywords: Keywords::DEATHTOUCH.union(Keywords::LIFELINK),
             },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Dread,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Dread, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Dread),
                 minimum: 3,
@@ -20,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::TransformSource,
         ],
-    }],
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    )],
+    extras: &CardExtras::TRANSFORMING,
     ..CardRules::EMPTY
 };

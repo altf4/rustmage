@@ -2,17 +2,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     deck_limit: None,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutHandFiltered {
-            filter: SearchFilter::Kinds(1 | 2 | 16 | 32 | 64 | 256),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[Instruction::PutHandFiltered {
+            filter: SearchFilter::Kinds(PERMANENT_KINDS),
             skip: 0,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

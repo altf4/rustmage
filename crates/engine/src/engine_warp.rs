@@ -90,12 +90,7 @@ impl Game {
             if source.zone != Zone::Battlefield || source.controller != actor {
                 continue;
             }
-            for fragment in source
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
-            {
+            for fragment in source.card.static_fragments() {
                 let StaticAbilityFragment::GrantHandWarp { filter, cost } = *fragment else {
                     continue;
                 };

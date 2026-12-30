@@ -5,16 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const OTHER_CREATURE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: true,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const OTHER_CREATURE: SacrificeFilter = SacrificeFilter::OTHER_CREATURE;
 
 const ATTACK: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
@@ -289,22 +280,14 @@ fn other_creature_exclusion_is_qualified_by_the_attackers_exact_incarnation() {
 
 const OPTIONAL_SACRIFICE_CAST: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::IfKicked { skip: 2 },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -3,
-                toughness: -3,
-            },
+            Instruction::grow(Subject::Targets, -3, -3),
             Instruction::Skip(1),
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -1,
-                toughness: -1,
-            },
+            Instruction::grow(Subject::Targets, -1, -1),
             Instruction::IfSacrificedVehicle { skip: 1 },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     extras: &CardExtras {
@@ -324,7 +307,7 @@ const OPTIONAL_SACRIFICE_CAST: CardRules = CardRules {
 
 const COPY_KICKED_CAST: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::YourSpell),
+        one(TargetRule::YOUR_SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -513,12 +496,13 @@ fn sacrificed_mana_value_is_owned_by_damage_and_life_instructions_after_the_sour
                 }),
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             program: &[
-                Instruction::DamageScaled(MANA_VALUE),
-                Instruction::GainLifeScaled(PlayerSet::Controller, MANA_VALUE),
+                Instruction::Damage {
+                    amount: MANA_VALUE,
+                    mode: DamageMode::Normal,
+                },
+                Instruction::GainLife(PlayerSet::Controller, MANA_VALUE),
             ],
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,

@@ -5,18 +5,11 @@ use rustmage_core::{cards::*, engine::*};
 
 const DEBUFF: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::TargetStatsScaledUntilNextTurn {
-            amount: AmountValue::Stat(StatValue::DistinctManaValues(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: true,
-            })),
+            amount: AmountValue::Stat(StatValue::DistinctManaValues(
+                CountFilter::in_your_graveyard(0),
+            )),
             power: -1,
             toughness: 0,
         }],
@@ -29,10 +22,7 @@ const ATTACKER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::creature_you_control(),
-                predicate: &TargetPredicate::OtherThanSource,
-            },
+            rule: TargetRule::OTHER_CREATURE_YOU_CONTROL,
             min: 0,
             max: 1,
         }),

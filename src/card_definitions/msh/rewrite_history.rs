@@ -2,44 +2,28 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::ControlledCreaturesBecomeTapped,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::Discard(PlayerSet::Controller, 1),
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Plan,
-                    amount: 1,
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::ControlledCreaturesBecomeTapped,
+            &[
+                Instruction::draw(1),
+                Instruction::discard(1),
+                Instruction::put_counters(Subject::Source, CounterKind::Plan, 1),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::CounterThresholdCrossed {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::CounterThresholdCrossed {
                 kind: CounterKind::Plan,
                 threshold: 4,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeSourceReflexive { ability: 2 }],
-        },
+            &[
+                Instruction::SacrificeSourceOrSkip { skip: 1 },
+                Instruction::Reflexive { ability: 2 },
+            ],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 12,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 2,
-            }),
-            program: &[Instruction::ReturnToHand],
+            targets: TargetPlan::up_to(2, TargetRule::in_your_graveyard(INSTANT_OR_SORCERY)),
+            program: &[Instruction::RETURN_TO_HAND],
         },
     ],
     ..CardRules::EMPTY

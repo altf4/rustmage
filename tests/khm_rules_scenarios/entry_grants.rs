@@ -17,17 +17,8 @@ const PROTECTOR: CardRules = CardRules {
                 excluded_subtype: Some("Angel"),
             },
             players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 0,
+            filter: SacrificeFilter::CREATURE,
+            amount: AmountValue::Fixed(0),
             optional_skip: None,
         }],
     }],
@@ -46,14 +37,14 @@ const CHANGELING: CardRules = CardRules {
 
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GainControlUntilEndTurn],
     ),
     ..CardRules::EMPTY
 };
 const BLINK: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::BlinkImmediately {
             counter: None,
             tapped: false,
@@ -208,7 +199,10 @@ const TROLL: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::TRAMPLE,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCreatureDies,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subject: DepartureSubject::SelfOnly,
+            ..DepartureRule::CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::ReturnSourceAsLandAura(&LAND_AURA)],
     }],
@@ -227,11 +221,7 @@ const TROLL: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::DrakeToken,
-            amount: 1,
-            tapped: true,
-        }],
+        program: &[Instruction::create_tapped_tokens(Card::DrakeToken, 1)],
     }],
     extras: &CardExtras {
         self_granted_activation_templates: &[0],
@@ -246,30 +236,22 @@ const INACCESSIBLE_FOREST: CardRules = CardRules {
 };
 const REENTER_GRAVEYARD: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::in_your_graveyard(1)),
         &[
-            Instruction::ReturnToHand,
-            Instruction::DiscardHand(PlayerSet::Controller),
+            Instruction::RETURN_TO_HAND,
+            Instruction::Discard {
+                players: PlayerSet::Controller,
+                amount: DiscardAmount::Hand,
+                remember: None,
+            },
         ],
     ),
     ..CardRules::EMPTY
 };
 const TOKEN_COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        one(TargetRule::CREATURE),
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };
@@ -303,14 +285,7 @@ const BLANK_PERMANENT: CardRules = CardRules {
     effect: Effect::Aura(one(object(0))),
     aura: Some(AuraSpec {
         kinds: 0,
-        relation: -1,
-        bonus: EquipmentSpec {
-            keywords: Keywords::NONE,
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-        },
+        relation: CastRelation::Any,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 1,

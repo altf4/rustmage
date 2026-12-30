@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const DOUBLE: CardRules = CardRules {
@@ -12,14 +12,7 @@ const DOUBLE: CardRules = CardRules {
 const CLUE: Card = Card::from_catalogue_id(5296);
 const FOOD: Card = Card::from_catalogue_id(5264);
 const CREATE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: CLUE,
-            amount: 1,
-            tapped: false,
-        }],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::create_tokens(CLUE, 1)]),
     ..CardRules::EMPTY
 };
 const ADD: ReplacementSpec = ReplacementSpec::AddToken(FOOD);
@@ -31,11 +24,6 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const EXTRA: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        replacement_effects: &[ADD],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 fn count(g: &Game, p: Player, card: Card) -> usize {

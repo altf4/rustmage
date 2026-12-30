@@ -40,12 +40,16 @@ const WARD: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Ward,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CounterRelatedUnlessPayLife(2)],
+            program: &[Instruction::ward_costs(&[ResolutionCost::life(
+                AmountValue::Fixed(2),
+            )])],
         },
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::Ward),
             targets: TargetPlan::NONE,
-            program: &[Instruction::CounterRelatedUnlessPayLife(2)],
+            program: &[Instruction::ward_costs(&[ResolutionCost::life(
+                AmountValue::Fixed(2),
+            )])],
         },
     ],
     ..CardRules::EMPTY

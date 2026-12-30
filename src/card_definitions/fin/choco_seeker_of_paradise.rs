@@ -1,22 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::ControlledSubtypeAttackDeclaration("Bird"),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LookTopOneToHandThenLandsTapped(
+        TriggeredAbility::untargeted(
+            TriggerCondition::attack_with(1, AttackerFilter::Subtype("Bird")),
+            &[Instruction::LookTopOneToHandThenLandsTapped(
                 AmountValue::DeclaredAttackerCount,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::LandEntersYou,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 0,
-            }],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::LANDFALL,
+            &[Instruction::grow(Subject::Source, 1, 0)],
+        ),
     ],
     ..CardRules::EMPTY
 };

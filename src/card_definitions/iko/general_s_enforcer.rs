@@ -11,38 +11,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             keywords: Keywords::INDESTRUCTIBLE,
         }],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [1, 0, 1, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        program: &[
-            Instruction::ExileGraveTargets,
-            Instruction::IfExiledCreature { skip: 1 },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5241),
-                amount: 1,
-                tapped: false,
-            },
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(
+            2,
+            &[ChoiceColor::White, ChoiceColor::Black],
+        )),
+        one(TargetRule::graveyard(0, TargetRelation::Any)),
+        &[
+            Instruction::exile_checking_type(CREATURE_KIND),
+            Instruction::if_any_counted(1),
+            Instruction::create_tokens(Card::from_catalogue_id(5241), 1),
         ],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

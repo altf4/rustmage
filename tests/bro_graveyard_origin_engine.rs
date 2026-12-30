@@ -8,9 +8,13 @@ const ENTRANT: CardRules = CardRules {
         condition: TriggerCondition::SelfEntersFromYourGraveyard,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 2 },
-            Instruction::DiscardHand(PlayerSet::Controller),
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::may(2),
+            Instruction::Discard {
+                players: PlayerSet::Controller,
+                amount: DiscardAmount::Hand,
+                remember: None,
+            },
+            Instruction::draw(3),
         ],
     }],
     ..CardRules::EMPTY
@@ -20,10 +24,10 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
             guard: StepGuard::YourTurn,
-            event: &TriggerCondition::CardsLeaveGraveyardKinds(1 | 16),
+            event: &TriggerCondition::CardsLeaveGraveyard(1 | 16),
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

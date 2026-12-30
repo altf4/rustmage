@@ -1,10 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Damage(4)]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::damage(4)]),
     extras: &CardExtras {
-        mayhem_cost: Some(ManaCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 1,
-        }),
+        mayhem_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -1,8 +1,7 @@
-const RISING_FLAMES: TriggeredAbility = TriggeredAbility {
-    condition: TriggerCondition::Chapter { number: 1 },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 2)],
-};
+const RISING_FLAMES: TriggeredAbility = TriggeredAbility::untargeted(
+    TriggerCondition::Chapter { number: 1 },
+    &[Instruction::damage_players(PlayerSet::Opponent, 2)],
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
@@ -15,25 +14,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Grouped {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Graveyard,
-                        kinds: 1,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+            targets: TargetPlan::up_to(
+                usize::MAX,
+                TargetRule::Grouped {
+                    base: &TargetRule::in_your_graveyard(CREATURE_KIND),
                     constraint: TargetGroupConstraint::TotalManaValueAtMost(6),
                 },
-                min: 0,
-                max: usize::MAX,
-            }),
+            ),
             program: &[
-                Instruction::ReturnToBattlefield,
+                Instruction::return_targets(ReturnSpec::OWNER),
                 Instruction::ExileBattlefieldSourceReturn {
                     transformed: false,
                     under_owner: false,

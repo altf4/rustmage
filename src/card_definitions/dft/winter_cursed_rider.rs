@@ -4,16 +4,7 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     first_layer: AbilityLayer::Ability,
     fragments: &[StaticAbilityFragment::ConditionalWard {
         condition: StatValue::Fixed(1),
-        filter: CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 16,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: false,
-        },
+        filter: CountFilter::controlled(ARTIFACT_KIND),
         ability: 1,
     }],
 }];
@@ -21,63 +12,43 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     static_groups: GROUPS,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterRelatedUnlessPayLife(2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::Ward),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterRelatedUnlessPayLife(2)],
-        },
+        TriggeredAbility::ward_life::<2>(),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::Ward),
+            &[Instruction::ward_costs(&[ResolutionCost::life(
+                AmountValue::Fixed(2),
+            )])],
+        ),
     ],
     activated: &[ActivatedAbility {
         exhaust: true,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 1, 1, 0, 0, 0],
-            mana_component: true,
-            tap: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::ExileGraveyardRange { minimum: 0 },
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 16,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrowFilteredScaled {
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: -1,
-                kind: 1,
-                exclude: 16,
-                subtype: None,
-                basic: false,
-                other: true,
-                cards_only: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::ExileGraveyardRange { minimum: 0 },
+                    filter: SacrificeFilter::ARTIFACT,
+                }),
+                ..ActivationCost::mana_and_tap(ManaCost::with_symbols(
+                    2,
+                    &[ChoiceColor::Blue, ChoiceColor::Black],
+                ))
             },
-            amount: AmountValue::PaidAdditionalCostSelectionCount,
-            power: -1,
-            toughness: -1,
-        }],
-        sorcery: false,
-        once_per_turn: false,
+            &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::CREATURES,
+                predicates: &[
+                    TargetPredicate::OtherThanSource,
+                    TargetPredicate::WithoutKinds(ARTIFACT_KIND),
+                ],
+                effect: BattlefieldGroupEffect::Modify {
+                    power: -1,
+                    toughness: -1,
+                    amount: AmountValue::PaidAdditionalCostSelectionCount,
+                    keywords: Keywords::NONE,
+                },
+            }],
+        )
     }],
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         exhaust_mask: 1,
         ..CardExtras::EMPTY
     },

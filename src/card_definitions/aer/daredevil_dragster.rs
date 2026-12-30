@@ -7,38 +7,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::EndCombat,
-            relation: CastRelation::Any,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::SourceDeclaredAttackOrBlockThisCombat,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Velocity,
-                amount: 1,
+            event: &TriggerCondition::AtStep {
+                step: TriggerStep::EndCombat,
+                relation: CastRelation::Any,
             },
+        },
+        &[
+            Instruction::put_counters(Subject::Source, CounterKind::Velocity, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Velocity),
                 minimum: 2,
                 skip: 2,
             },
             Instruction::SacrificeSource,
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::draw(2),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 2 }],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
+    activated: &[ActivatedAbility::crew::<2>()],
     ..CardRules::EMPTY
 };

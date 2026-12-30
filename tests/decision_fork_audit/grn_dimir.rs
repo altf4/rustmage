@@ -9,7 +9,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         }],
         ..opener(2, 2)
     };
-    const LOOK: CardRules = spell(&[Instruction::Surveil(1)]);
+    const LOOK: CardRules = spell(&[Instruction::surveil(1)]);
 
     for accepts in [[false, false], [true, false], [true, true]] {
         let mut t = Deal::new(&["Opt", "Grizzly Bears", "Bear Cub"])
@@ -68,7 +68,7 @@ pub(super) fn exercise(audit: &mut Audit) {
 
 fn graveyard_cast_selection(audit: &mut Audit) {
     const LOOK: CardRules = spell(&[
-        Instruction::Surveil(1),
+        Instruction::surveil(1),
         Instruction::ChooseInstantSorceryGraveyardCastThisTurn,
     ]);
     let mut t = Deal::new(&["Opt"])
@@ -108,7 +108,7 @@ fn graveyard_cast_selection(audit: &mut Audit) {
 fn combat_library_selection(audit: &mut Audit) {
     const THIEF: CardRules = CardRules {
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::SourceCombatDamageToPlayer,
+            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
             targets: TargetPlan::NONE,
             program: &[Instruction::SelectPlayerLibraryFaceDownCast {
                 player: PlayerSet::DamagedPlayer,
@@ -157,7 +157,7 @@ fn combat_library_selection(audit: &mut Audit) {
 fn choose_x_for_a_virtual_spell(audit: &mut Audit) {
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
             &[Instruction::CopyTargetSpell {
                 group: 0,
                 retarget: false,
@@ -175,7 +175,7 @@ fn choose_x_for_a_virtual_spell(audit: &mut Audit) {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueExactly {
-                base: &TargetRule::YourSpellKinds { kinds: 4 | 8 },
+                base: &TargetRule::your_spell(4 | 8),
                 amount: AmountValue::ChosenX,
                 value: None,
             })),

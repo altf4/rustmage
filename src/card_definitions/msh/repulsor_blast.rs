@@ -1,9 +1,9 @@
 // Directly authored from the full pinned Oracle and XMage implementation.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Damage(5),
+            Instruction::damage(5),
             Instruction::IfTeamwork { skip: 1 },
             Instruction::DamageTargetController(2),
         ],

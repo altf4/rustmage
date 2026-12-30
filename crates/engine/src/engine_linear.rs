@@ -22,12 +22,7 @@ pub(super) fn printed(mut program: &[super::Instruction]) -> impl Iterator<Item 
             if let Some((first, tail)) = program.split_first() {
                 program = tail;
                 match first {
-                    Instruction::Modal(modes)
-                    | Instruction::ModalRandom(modes)
-                    | Instruction::ModalOnce(modes)
-                    | Instruction::ModalOncePerTurn(modes)
-                    | Instruction::ModalUpToX { modes, .. }
-                    | Instruction::ModalUpToStat { modes, .. } => {
+                    Instruction::Modal { modes, .. } => {
                         rest.push(Rest::Program(tail));
                         rest.extend(modes.iter().rev().map(Rest::Mode));
                         program = &[];
@@ -55,6 +50,14 @@ pub(super) fn instructions(
         Printed::Instruction(step) => Some(step),
         Printed::Targets(_) => None,
     })
+}
+
+/// Test the sampled quantities of a program, including its nested modes.
+pub(super) fn reads_amount(
+    program: &[super::Instruction],
+    predicate: impl Fn(super::AmountValue) -> bool + Copy,
+) -> bool {
+    instructions(program).any(|instruction| instruction.reads_amount(predicate))
 }
 
 // A printed formula is a tree of refinements and sums. Traverse its
@@ -114,13 +117,16 @@ pub(super) fn amount(value: super::AmountValue, read: impl Fn(super::AmountValue
     number(
         value,
         |v| match v {
-            Divided { value, .. } | Multiple { value, .. } => Formula::Unary(*value),
+            Divided { value, .. } | Reduced { value, .. } | Multiple { value, .. } => {
+                Formula::Unary(*value)
+            }
             Sum(terms) => Formula::Sum(terms),
             _ => Formula::Literal,
         },
         read,
         |op, n| match op {
             Divided { divisor, .. } => n / u128::from(divisor.get()),
+            Reduced { by, .. } => n.saturating_sub(u128::from(by)),
             Multiple { factor, .. } => n
                 .checked_mul(u128::from(factor))
                 .capacity("effect amount representation exhausted"),

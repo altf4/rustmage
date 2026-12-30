@@ -3,17 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
-                AmountValue::GreatestCreaturePower(CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                }),
+                AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
             ),
             Instruction::CastHandFreeUpTo(AmountValue::Fixed(5)),
         ],

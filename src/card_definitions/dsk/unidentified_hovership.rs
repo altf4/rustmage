@@ -4,33 +4,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+            targets: TargetPlan::up_to(
+                1,
+                TargetRule::Filtered {
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::ToughnessAtMost(5),
                 },
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::ExileTargetsLinkedToSource],
+            ),
+            program: &[Instruction::EXILE_LINKED],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfLeaves,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ManifestDreadForLinkedExileOwners],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfLeaves,
+            &[Instruction::ManifestDreadForLinkedExileOwners],
+        ),
     ],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 1 }],
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::crew::<1>()],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 2,

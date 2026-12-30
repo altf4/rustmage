@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const DOUBLE: ReplacementSpec = ReplacementSpec::DoubleControlledSubtypeDamage("Giant");
@@ -11,10 +11,6 @@ const BEARER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const DEAL: ActivatedAbility = ActivatedAbility {
@@ -22,7 +18,7 @@ const DEAL: ActivatedAbility = ActivatedAbility {
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,
     targets: one(TargetRule::Any),
-    program: &[Instruction::Damage(2)],
+    program: &[Instruction::damage(2)],
     sorcery: false,
     once_per_turn: false,
     cycling: false,
@@ -47,9 +43,10 @@ const TORALF: CardRules = CardRules {
             base: &TargetRule::Any,
             excluded: None,
         }),
-        program: &[Instruction::DamageScaled(
-            AmountValue::ExcessDamageEventAmount,
-        )],
+        program: &[Instruction::Damage {
+            amount: AmountValue::ExcessDamageEventAmount,
+            mode: DamageMode::Normal,
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -66,12 +63,12 @@ const AEGAR: CardRules = CardRules {
             ],
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
 const FIVE: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::Damage(5)]),
+    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::damage(5)]),
     ..CardRules::EMPTY
 };
 const INDESTRUCTIBLE_TWO: CardRules = CardRules {
@@ -79,21 +76,13 @@ const INDESTRUCTIBLE_TWO: CardRules = CardRules {
     keywords: Keywords::INDESTRUCTIBLE,
     ..CardRules::EMPTY
 };
-const ALL_CREATURES: BattlefieldFilter = BattlefieldFilter {
-    kinds: 1,
-    relation: -1,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const ALL_CREATURES: BattlefieldFilter = BattlefieldFilter::CREATURE;
 const GROUP: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::PermanentsDealPowerDamage {
             filters: &[BattlefieldFilter {
-                relation: 0,
+                relation: CastRelation::You,
                 ..ALL_CREATURES
             }],
             exclude_source: false,
@@ -104,13 +93,18 @@ const GROUP: CardRules = CardRules {
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageBattlefield {
-            filters: &[BattlefieldFilter {
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                 kinds: 1 | 64,
                 ..ALL_CREATURES
-            }],
-            players: None,
-            amount: 5,
+            }]),
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(5),
+                players: GroupDamagePlayers::None,
+                target_amount: 0,
+                exile_if_dies: None,
+            },
         }],
     ),
     ..CardRules::EMPTY
@@ -120,7 +114,7 @@ const MORTAL_AEGAR: CardRules = CardRules {
     ..AEGAR
 };
 const GIANT_SPELL: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::Damage(2)]),
+    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::damage(2)]),
     keywords: Keywords::CHANGELING,
     ..CardRules::EMPTY
 };

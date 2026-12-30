@@ -4,35 +4,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            TargetSpec {
-                rule: TargetRule::Grouped {
-                    base: &TargetRule::Creature,
+            TargetSpec::one(TargetRule::OPPOSING_CREATURE),
+            TargetSpec::up_to(
+                1,
+                TargetRule::Grouped {
+                    base: &TargetRule::CREATURE,
                     constraint: TargetGroupConstraint::OptionalOtherThanEarlierGroups,
                 },
-                min: 0,
-                max: 1,
-            },
-            TargetSpec {
-                rule: TargetRule::Grouped {
-                    base: &TargetRule::Creature,
+            ),
+            TargetSpec::up_to(
+                1,
+                TargetRule::Grouped {
+                    base: &TargetRule::CREATURE,
                     constraint: TargetGroupConstraint::OptionalOtherThanEarlierGroups,
                 },
-                min: 0,
-                max: 1,
-            },
+            ),
         ]),
         program: &[
-            Instruction::SelectGroup(0),
             Instruction::TargetStatsUntilNextTurn {
                 power: -3,
                 toughness: 0,

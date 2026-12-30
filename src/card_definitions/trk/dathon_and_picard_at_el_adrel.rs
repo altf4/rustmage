@@ -3,39 +3,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Temba, His Arms Wide",
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 3,
-                    toughness: 3,
-                },
+                Instruction::grow(Subject::Targets, 3, 3),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::TRAMPLE,
                 },
             ],
         },
-        SpellMode {
-            text: "Shaka, When the Walls Fell",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 16 | 32,
-                    nonland: false,
-                    other: false,
+        SpellMode::untargeted(
+            "Shaka, When the Walls Fell",
+            &[Instruction::sacrifice(
+                PlayerSet::Opponent,
+                SacrificeFilter {
+                    kinds: ARTIFACT_KIND | ENCHANTMENT_KIND,
                     tokens: Some(false),
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    ..SacrificeFilter::ANY
                 },
-                amount: 1,
-                optional_skip: None,
-            }],
-        },
+                1,
+            )],
+        ),
     ]),
     ..CardRules::EMPTY
 };

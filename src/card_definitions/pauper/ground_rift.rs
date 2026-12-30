@@ -1,18 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::WithoutKeyword(Keywords::FLYING),
         }),
-        &[Instruction::PreventTargetsBlockingThisTurn],
+        &[Instruction::prevent_blocking(Subject::Targets)],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCast,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::EarlierSpellsThisTurn,
-            retarget: true,
-        }],
-    }],
+    triggers: &[TriggeredAbility::STORM],
     ..CardRules::EMPTY
 };

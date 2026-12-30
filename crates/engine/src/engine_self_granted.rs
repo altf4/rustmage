@@ -196,9 +196,7 @@ impl Game {
     ) {
         assert!(
             usize::from(ability) < definition.activations().len()
-                && !definition.self_granted_activation_template(ability)
-                && !definition.grants_activation(ability)
-                && !definition.legacy_subtype_mana_activation(ability),
+                && !definition.activation_is_template(ability),
             "target activation grant requires an ordinary printed activation"
         );
         self.record_recipient_ability(

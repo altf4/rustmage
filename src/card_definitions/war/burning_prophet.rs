@@ -1,21 +1,16 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Noncreature,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 0,
-            },
-            Instruction::Scry(1),
+        &[
+            Instruction::grow(Subject::Source, 1, 0),
+            Instruction::scry(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

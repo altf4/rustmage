@@ -1,14 +1,10 @@
 // Adventure spell of Virtue of Persistence, with its own pinned Oracle face.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -3,
-                toughness: -3,
-            },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::grow(Subject::Targets, -3, -3),
+            Instruction::gain_life(2),
         ],
     ),
     extras: &CardExtras {

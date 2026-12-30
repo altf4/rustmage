@@ -26,7 +26,7 @@ const INSET: CardRules = CardRules {
 };
 const FORK_RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -38,11 +38,8 @@ const FORK_RULES: CardRules = CardRules {
 const MIMIC: Card = Card::from_catalogue_id(3027); // Opt.
 const MIMIC_RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };
@@ -228,12 +225,7 @@ fn prototype_copies_preserve_the_selected_size_color_and_mana_value() {
 const METAMORPH_ENTRY: EntryCopySpec = EntryCopySpec {
     filters: &[BattlefieldFilter {
         kinds: 17,
-        relation: 0,
-        nonland: false,
-        tapped: None,
-        without: Keywords::NONE,
-        subtype: None,
-        max_mana: u32::MAX,
+        ..BattlefieldFilter::YOURS
     }],
     optional: true,
 };

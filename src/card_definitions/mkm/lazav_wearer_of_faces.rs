@@ -3,42 +3,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
             program: &[
-                Instruction::ExileGraveTargetsLinked,
-                Instruction::CreateTokens {
-                    token: Card(5296),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::EXILE_LINKED,
+                Instruction::create_tokens(Card(5296), 1),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Sacrificed {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Sacrificed {
                 own_turn: false,
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
                     subtype: Some("Clue"),
+                    ..SacrificeFilter::ANY
                 },
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::MayCopyLinkedExiledCreatureUntilEndOfTurn],
-        },
+            &[Instruction::MayCopyLinkedExiledCreatureUntilEndOfTurn],
+        ),
     ],
     ..CardRules::EMPTY
 };

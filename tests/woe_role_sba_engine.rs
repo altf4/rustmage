@@ -8,7 +8,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const PROTECT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::PROTECTION_RED,

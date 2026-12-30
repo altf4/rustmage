@@ -1244,7 +1244,7 @@ fn unblockability_prevents_a_real_block() {
         [0, 1, 0, 0, 0, 2],
         (0, 0),
         Keywords::NONE,
-        Keywords::NONE,
+        Keywords::CANT_BE_BLOCKED,
         Case::Evade,
     );
     exercise(
@@ -1253,7 +1253,7 @@ fn unblockability_prevents_a_real_block() {
         [0, 1, 0, 0, 0, 0],
         (0, 0),
         Keywords::NONE,
-        Keywords::NONE,
+        Keywords::CANT_BE_BLOCKED,
         Case::Evade,
     );
     exercise(
@@ -1262,7 +1262,7 @@ fn unblockability_prevents_a_real_block() {
         [0, 1, 1, 0, 0, 0],
         (-2, 0),
         Keywords::NONE,
-        Keywords::NONE,
+        Keywords::CANT_BE_BLOCKED,
         Case::Evade,
     );
 }

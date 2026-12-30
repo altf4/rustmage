@@ -8,35 +8,26 @@ use rustmage_core::{cards::*, engine::*};
 const END_STEP_RETURN: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
                         cost: AdditionalCost {
                             kind: EffectChoiceKind::Sacrifice,
                             filter: SacrificeFilter {
-                                keywords: Keywords::NONE,
-                                source_only: false,
-                                kinds: 0,
                                 nonland: true,
                                 other: true,
-                                tokens: None,
-                                artifact_enchantment_or_token: false,
-                                subtype: None,
+                                ..SacrificeFilter::ANY
                             },
                         },
                         count: 3,
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 1,
-            },
+                1,
+            ),
             Instruction::ChooseGraveyardReturnWithCounter(CounterKind::Finality),
         ],
     }],

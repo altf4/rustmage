@@ -10,31 +10,28 @@ const DIES: CardRules = CardRules {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileDepartedSource,
-            Instruction::CreateTokens {
-                token: TREASURE,
-                amount: 10,
-                tapped: true,
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Source,
+                result: ArrivalExile::Only,
             },
+            Instruction::create_tapped_tokens(TREASURE, 10),
         ],
     }],
     ..CardRules::EMPTY
 };
 const REINCARNATE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+            1,
+            TargetRelation::Any,
+        ))),
         &[
-            Instruction::ReturnToHand,
-            Instruction::Discard(PlayerSet::Opponent, 1),
+            Instruction::RETURN_TO_HAND,
+            Instruction::Discard {
+                players: PlayerSet::Opponent,
+                amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+                remember: None,
+            },
         ],
     ),
     ..CardRules::EMPTY

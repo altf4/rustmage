@@ -1,55 +1,30 @@
 const CREATURE_OR_SPACECRAFT: TargetRule = TargetRule::Union(&[
-    TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 1,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
+    TargetRule::Object(ObjectTarget {
+        kinds: CREATURE_KIND,
         max_mana: 5,
-    },
+        ..ObjectTarget::YOUR_GRAVEYARD
+    }),
     TargetRule::Filtered {
-        base: &TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
+        base: &TargetRule::Object(ObjectTarget {
             max_mana: 5,
-        },
+            ..ObjectTarget::YOUR_GRAVEYARD
+        }),
         predicate: &TargetPredicate::Subtype("Spacecraft"),
     },
 ]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(CREATURE_OR_SPACECRAFT)),
+        one(CREATURE_OR_SPACECRAFT),
         &[
-            Instruction::ReturnToBattlefield,
-            Instruction::CreateTokens {
-                token: Card(5238),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::return_targets(ReturnSpec::OWNER),
+            Instruction::create_tokens(Card(5238), 1),
         ],
     ),
     extras: &CardExtras {
-        additional_cost: Some(AdditionalCost {
-            kind: EffectChoiceKind::Sacrifice,
-            filter: SacrificeFilter {
-                artifact_enchantment_or_token: false,
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 17,
-                nonland: false,
-                other: false,
-                tokens: None,
-                subtype: None,
-            },
-        }),
+        additional_cost: Some(AdditionalCost::sacrifice(
+            SacrificeFilter::ARTIFACT_OR_CREATURE,
+        )),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

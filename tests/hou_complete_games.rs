@@ -1,6 +1,6 @@
 //! Causal gameplay receipts from complete games using Hour of Devastation cards.
 use rustmage::*;
-use rustmage_core::cards::{Instruction, PlayerSet, TriggerCondition};
+use rustmage_core::cards::{AmountValue, Instruction, PlayerSet, TriggerCondition};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -59,7 +59,7 @@ fn afflict_amount(trigger: &rustmage_core::cards::TriggeredAbility) -> Option<i1
     match (trigger.condition, trigger.program) {
         (
             TriggerCondition::SelfBecomesBlocked,
-            [Instruction::LoseLife(PlayerSet::EventPlayer, amount)],
+            [Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(amount))],
         ) => Some(i128::from(*amount)),
         _ => None,
     }

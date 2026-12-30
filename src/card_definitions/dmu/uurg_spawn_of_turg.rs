@@ -1,27 +1,6 @@
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost::ZERO,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    targets: TargetPlan::NONE,
-    program: &[],
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
-
 const SIZE: DynamicStats = DynamicStats {
     power: Some(StatExpr {
-        value: StatValue::Count(CountFilter {
-            zone: CountZone::Graveyard,
-            relation: 0,
-            kind: 2,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: true,
-        }),
+        value: StatValue::Count(CountFilter::in_your_graveyard(LAND_KIND)),
         multiplier: 1,
         offset: 0,
     }),
@@ -33,42 +12,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, SIZE)],
+        fragments: &[StaticAbilityFragment::DynamicStats(SIZE)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(SIZE),
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[Instruction::surveil(1)],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter::LAND)),
+            ..ActivationCost::mana(ManaCost::with_symbols(
+                0,
+                &[ChoiceColor::Black, ChoiceColor::Green],
+            ))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Surveil(1)],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            colored: [0, 0, 1, 0, 1, 0],
-            mana_component: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 2,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
-            ..ActivationCost::ZERO
-        },
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
-        ..ABILITY
-    }],
+        &[Instruction::gain_life(2)],
+    )],
     ..CardRules::EMPTY
 };

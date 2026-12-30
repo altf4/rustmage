@@ -4,14 +4,8 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const NONLAND: SacrificeFilter = SacrificeFilter {
-    kinds: 0,
     nonland: true,
-    source_only: false,
-    other: false,
-    subtype: None,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    keywords: Keywords::NONE,
+    ..SacrificeFilter::ANY
 };
 
 const RESPONSE_SPELL: CardRules = CardRules {
@@ -19,7 +13,7 @@ const RESPONSE_SPELL: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::OpponentsSacrificeMatchingPaidCardTypes,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     extras: &CardExtras {

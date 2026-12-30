@@ -3,19 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledSubtypeKeywords {
-            subtype: "Thopter",
-            keywords: Keywords::HASTE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter::YOURS.with_subtype("Thopter"),
+            Keywords::HASTE,
+        ))],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CastFromExile(&TriggerCondition::SpellCastOrLandPlayed),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5266),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CastFromExile(&TriggerCondition::SpellCastOrLandPlayed),
+        &[Instruction::create_tokens(Card(5266), 1)],
+    )],
     ..CardRules::EMPTY
 };

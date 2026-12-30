@@ -4,9 +4,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{CardName, cards::*, engine::*};
 
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Player {
-        opponent_only: false,
-    })),
+    effect: Effect::Aura(one(TargetRule::PLAYER)),
     extras: &CardExtras {
         enchant_player: true,
         entry_choice: Some(EntryChoiceKind::CardName),
@@ -21,28 +19,22 @@ const AURA: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::EnchantedPlayerCastsChosenName,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::When {
                 guard: StepGuard::EnchantedPlayerTurn,
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::Upkeep,
-                    relation: CastRelation::Any,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::EACH_UPKEEP,
             },
             targets: TargetPlan::Single(TargetSpec {
                 min: 0,
                 max: usize::MAX,
                 rule: TargetRule::Filtered {
-                    base: &TargetRule::Player {
-                        opponent_only: false,
-                    },
+                    base: &TargetRule::PLAYER,
                     predicate: &TargetPredicate::OtherThanEventPlayer,
                 },
             }),
-            program: &[Instruction::DrawScaled(
+            program: &[Instruction::Draw(
                 PlayerSet::Targeted,
                 AmountValue::EventPlayerStat(StatValue::AttachedToPlayerWithSubtype("Curse")),
             )],

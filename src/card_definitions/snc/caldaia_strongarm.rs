@@ -3,27 +3,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            }],
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                2,
+            )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::SelfDies),
+            &[Instruction::draw(1)],
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::SourceBlitzed,
-                keywords: Keywords::HASTE,
-            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::HASTE).when(StatValue::SourceBlitzed),
+            ),
             StaticAbilityFragment::SourceConditionalDeathTrigger {
                 condition: StatValue::SourceBlitzed,
                 ability: 1,
@@ -31,10 +29,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     extras: &CardExtras {
-        blitz: Some(&BlitzSpec::fixed(ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 3,
-        })),
+        blitz: Some(&BlitzSpec::fixed(ManaCost::with_symbols(
+            3,
+            &[ChoiceColor::Green],
+        ))),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

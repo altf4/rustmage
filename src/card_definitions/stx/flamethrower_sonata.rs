@@ -3,25 +3,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::DiscardOneReflexiveManaValueMatching {
-                kinds: 4 | 8,
+                kinds: INSTANT_OR_SORCERY,
                 ability: 0,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 64,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        program: &[Instruction::DamageScaled(
+        targets: one(TargetRule::opposing_permanent(
+            CREATURE_KIND | PLANESWALKER_KIND,
+        )),
+        program: &[Instruction::damage_amount(
             AmountValue::DiscardedCardManaValue,
         )],
     }],

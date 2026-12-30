@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::CaptureEntryResult,
             Instruction::PutHandFiltered {
-                filter: SearchFilter::Kinds(1 | 16),
+                filter: SearchFilter::Kinds(CREATURE_KIND | ARTIFACT_KIND),
                 skip: 2,
             },
             Instruction::GrantEntryResultKeywords {
@@ -16,20 +16,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::SelfLeaves),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DamageEachCreatureByDepartureManaValue],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeSource],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::SelfLeaves),
+            &[Instruction::damage_group(
+                BattlefieldGroup::CREATURES,
+                AmountValue::DepartureManaValue,
+            )],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::YOUR_END_STEP),
+            &[Instruction::SacrificeSource],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -5,30 +5,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::PlusOnePlacedKeywords {
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            },
+            filter: CountFilter::controlled(CREATURE_KIND),
             keywords: Keywords::HEXPROOF,
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CardDrawn {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CardDrawn {
             relation: CastRelation::You,
             ordinal: Some(2),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
-    }],
+        &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
+    )],
     ..CardRules::EMPTY
 };

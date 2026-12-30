@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::engine::temporary_copy::CopyDeadline;
 use rustmage_core::{cards::*, engine::*};
 
@@ -9,23 +9,6 @@ const SPIRIT: CopyExceptions = CopyExceptions {
     ..CopyExceptions::NONE
 };
 const LEAVES: TriggerCondition = TriggerCondition::SelfLeaves;
-const BONUS: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: Some("Spirit"),
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
 const KEYWORDS: Keywords = Keywords::HASTE.union(Keywords::TRAMPLE);
 const SOURCE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -33,29 +16,35 @@ const SOURCE: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Spirit",
-                keywords: KEYWORDS,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Spirit"),
+                    ..CreatureFilter::YOURS
+                },
+                KEYWORDS,
+            ))],
         },
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::StaticModifier(0, BONUS)],
+            fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[CreatureFilter {
+                    subtype: Some("Spirit"),
+                    ..CreatureFilter::YOURS
+                }],
+                stats: Stats {
+                    power: 1,
+                    toughness: 1,
+                },
+            }],
         },
     ],
-    extras: &CardExtras {
-        static_modifiers: &[BONUS],
-        ..CardExtras::EMPTY
-    },
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
-                relation: CastRelation::You,
-                other: true,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 nontoken: true,
-                subtype: None,
-            },
+                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::ExileDeathAndCopyWithLinkedTrigger {
                 exceptions: &SPIRIT,
@@ -72,11 +61,8 @@ const SOURCE: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        one(TargetRule::CREATURE),
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };
@@ -97,10 +83,6 @@ const SUBSTITUTE: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REPLACE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REPLACE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 fn named(name: &str) -> Card {

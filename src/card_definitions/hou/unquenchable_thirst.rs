@@ -1,38 +1,16 @@
 const DESERT: StatValue = StatValue::Sum(&[
     StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
         subtype: Some("Desert"),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::controlled(0)
     }),
     StatValue::Count(CountFilter {
-        zone: CountZone::Graveyard,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
         subtype: Some("Desert"),
-        basic: false,
-        other: false,
-        cards_only: true,
+        ..CountFilter::in_your_graveyard(0)
     }),
 ]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Rule,
@@ -40,17 +18,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             UntapRestriction::ControllerStep,
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: DESERT,
-                minimum: Some(1),
-                maximum: None,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::at_least(DESERT, 1),
             event: &TriggerCondition::SelfEnters,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::TapAttached],
-    }],
+        &[Instruction::Tap(Subject::Attached)],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,19 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             event: &TriggerCondition::SelfEnters,
-            guard: StepGuard::Expression {
-                value: StatValue::GraveyardCards,
-                minimum: Some(7),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::GRAVEYARD_CARDS, 7),
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Draw(PlayerSet::Controller, 3),
-            Instruction::Discard(PlayerSet::Controller, 2),
-        ],
-    }],
+        &[Instruction::draw(3), Instruction::discard(2)],
+    )],
     ..CardRules::EMPTY
 };

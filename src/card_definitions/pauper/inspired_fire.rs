@@ -11,15 +11,10 @@ const DISCOUNT: SpellReduction = SpellReduction {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, DISCOUNT)],
+    fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Damage(4)]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::damage(4)]),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        cost_reductions: &[DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

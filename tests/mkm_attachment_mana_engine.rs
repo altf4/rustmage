@@ -15,27 +15,8 @@ const GREEN: Mana = [0, 0, 0, 0, 1, 0];
 const COLORLESS: Mana = [0, 0, 0, 0, 0, 1];
 
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 2,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    })),
-    aura: Some(AuraSpec {
-        kinds: 2,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(one(TargetRule::permanent(2, TargetRelation::Any))),
+    aura: Some(AuraSpec::LAND),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
@@ -47,10 +28,7 @@ const AURA: CardRules = CardRules {
 };
 
 const DRAW: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     ..CardRules::EMPTY
 };
 

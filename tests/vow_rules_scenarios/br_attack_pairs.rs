@@ -5,9 +5,13 @@ use rustmage_core::{cards::*, engine::*};
 const PAIR: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledAttackWithExactly(2),
+        condition: TriggerCondition::AttackWith {
+            filter: AttackerFilter::Any,
+            minimum: 2,
+            exact: true,
+        },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };

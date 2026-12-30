@@ -17,16 +17,7 @@ const THIRD: &str = "Ajani, Strength of the Pride";
 const RESPONSE: Action = Action::ChooseTarget {
     target: Target::Player(Q),
 };
-const WALKER_TARGET: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    relation: -1,
-    kinds: PLANESWALKER_KIND as u8,
-    nonland: false,
-    other: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const WALKER_TARGET: TargetRule = TargetRule::permanent(PLANESWALKER_KIND, TargetRelation::Any);
 
 const fn loyalty(amount: i32) -> ActivatedAbility {
     ActivatedAbility {
@@ -39,7 +30,7 @@ const fn loyalty(amount: i32) -> ActivatedAbility {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[const { Instruction::gain_life(1) }],
         sorcery: true,
         once_per_turn: false,
     }
@@ -58,13 +49,11 @@ const WALKER: CardRules = CardRules {
 const RETALIATOR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfLoyaltyCountersRemoved,
-        targets: one(TargetRule::Union(&[
-            TargetRule::Player {
-                opponent_only: true,
-            },
-            WALKER_TARGET,
-        ])),
-        program: &[Instruction::DamageScaled(AmountValue::CounterRemovalAmount)],
+        targets: one(TargetRule::Union(&[TargetRule::OPPONENT, WALKER_TARGET])),
+        program: &[Instruction::Damage {
+            amount: AmountValue::CounterRemovalAmount,
+            mode: DamageMode::Normal,
+        }],
     }],
     ..WALKER
 };
@@ -74,7 +63,7 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::LoyaltyPlacedOnControlledPlaneswalkers,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::CounterPlacementAmount,
@@ -93,20 +82,11 @@ const OBSERVER: CardRules = CardRules {
 const COENTER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                relation: 0,
-                other: false,
-                kinds: 1 | PLANESWALKER_KIND as u8,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::in_your_graveyard(1 | PLANESWALKER_KIND),
             min: 3,
             max: 3,
         }),
-        &[Instruction::ReturnToBattlefield],
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };
@@ -114,11 +94,11 @@ const COENTER: CardRules = CardRules {
 const GROW: CardRules = CardRules {
     effect: Effect::Spell(
         one(WALKER_TARGET),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Loyalty,
-            amount: 2,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Loyalty,
+            2,
+        )],
     ),
     ..CardRules::EMPTY
 };
@@ -131,7 +111,7 @@ const CLEAR: CardRules = CardRules {
 const TWO_HITS: CardRules = CardRules {
     effect: Effect::Spell(
         one(WALKER_TARGET),
-        &[Instruction::Damage(2), Instruction::Damage(2)],
+        &[Instruction::damage(2), Instruction::damage(2)],
     ),
     ..CardRules::EMPTY
 };

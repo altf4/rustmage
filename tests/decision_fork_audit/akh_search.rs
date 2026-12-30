@@ -15,7 +15,7 @@ const SEARCH_BLOCKER: CardRules = CardRules {
 };
 
 pub(super) fn exercise(audit: &mut Audit) {
-    const SEARCH: CardRules = spell(&[Instruction::SearchRequired(SearchSpec {
+    const SEARCH: CardRules = spell(&[Instruction::search_required(SearchSpec {
         filter: SearchFilter::Any,
         maximum: 6,
         destination: SearchDestination::Hand,

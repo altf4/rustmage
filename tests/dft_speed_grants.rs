@@ -57,7 +57,7 @@ const GY_ABILITY: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    program: &[Instruction::draw(1)],
     sorcery: false,
     once_per_turn: false,
 };
@@ -80,7 +80,7 @@ const MAX_HAND: CardRules = CardRules {
 };
 const ABILITY_COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY
@@ -97,7 +97,7 @@ const BORROWER: CardRules = CardRules {
 const EXILE_BORROWER: CardRules = CardRules {
     activated: &[ActivatedAbility {
         cost: ActivationCost::ZERO,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[Instruction::ExileAndBorrowActivatedAbilities],
         ..MAX_MANA_ABILITY
     }],
@@ -544,18 +544,8 @@ const PLANESWALKER_GRANT: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const ATTACHED_TAP_GRANT: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,

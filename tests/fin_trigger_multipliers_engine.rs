@@ -5,13 +5,9 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const END_TRIGGER: TriggeredAbility = TriggeredAbility {
-    condition: TriggerCondition::AtStep {
-        step: TriggerStep::End,
-        relation: CastRelation::Any,
-        guard: StepGuard::Always,
-    },
+    condition: TriggerCondition::EACH_END_STEP,
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    program: &[Instruction::gain_life(1)],
 };
 const CLOUD: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
@@ -117,12 +113,7 @@ const WATCHER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::PermanentEntersYou {
-                kinds: 1 | 2,
-                nontoken: true,
-                subtype: None,
-                include_source: false,
-            },
+            condition: TriggerCondition::other_enters_you(EntryPredicate::nontoken(1 | 2)),
             ..END_TRIGGER
         },
         TriggeredAbility {
@@ -222,9 +213,10 @@ const ENTRY_MULTIPLIER_AND_PROHIBITION: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const ANY_CREATURE_ENTERS: TriggerCondition = TriggerCondition::CreatureEnters {
+const ANY_CREATURE_ENTERS: TriggerCondition = TriggerCondition::Enters {
     relation: CastRelation::Any,
     other: false,
+    predicate: EntryPredicate::kinds(1),
 };
 const ENTRY_OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -375,7 +367,7 @@ fn entry_trigger_rules_use_observer_controller_and_zone() {
 const ENTRY_BLINK: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 3,
             max: 3,
         }),
@@ -391,7 +383,7 @@ const SIMULTANEOUS_ENTRY_OBSERVER: CardRules = CardRules {
         ENTRY_OBSERVER.triggers[0],
         TriggeredAbility {
             condition: TriggerCondition::FilteredEntersBatchYou {
-                predicate: EntryPredicate::Kinds(1),
+                predicate: EntryPredicate::kinds(1),
                 other: false,
             },
             ..END_TRIGGER

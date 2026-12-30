@@ -1,15 +1,3 @@
-const AURA: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
-};
-
 const LOCK: CombatRestriction = CombatRestriction {
     subject: Subject::Attached,
     attack: true,
@@ -17,20 +5,16 @@ const LOCK: CombatRestriction = CombatRestriction {
     unless: None,
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AURA),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     keywords: Keywords::FLASH,
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::CombatRestriction(0, LOCK),
+            StaticAbilityFragment::CombatRestriction(LOCK),
             StaticAbilityFragment::AttachedActivationsProhibited,
         ],
     }],
-    extras: &CardExtras {
-        combat_restriction: Some(LOCK),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

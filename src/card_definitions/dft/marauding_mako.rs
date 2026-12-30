@@ -1,46 +1,17 @@
 // Complete printed behavior reviewed against full pinned Oracle and XMage bodies.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Discarded {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Discarded {
             relation: CastRelation::You,
             one_or_more: true,
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::PutDiscardCounters(CounterKind::PlusOne)],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: true,
-        origin: ActivationOrigin::Hand,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 2,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: true,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
+        &[Instruction::PutCounters {
+            subject: Subject::Source,
+            kind: CounterKind::PlusOne,
+            amount: AmountValue::DiscardEventAmount,
+        }],
+    )],
+    activated: &[ActivatedAbility::cycling(generic(2))],
     ..CardRules::EMPTY
 };

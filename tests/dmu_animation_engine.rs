@@ -1,22 +1,13 @@
 //! Exact type-preserving animation with live layer-7b base values.
 
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
 const ANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 32,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(32))),
         &[Instruction::AnimateTargetsWithManaValueBase],
     ),
     ..CardRules::EMPTY
@@ -53,57 +44,41 @@ fn animation_retains_types_and_uses_live_mana_value_after_copy_and_cleanup() {
 const FLYING_LANDS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::ControlledPermanentAllKindsKeywords {
-        kinds: 1 | 2,
-        keywords: Keywords::FLYING,
-    }],
+    fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+        CreatureFilter {
+            required_kinds: 2,
+            ..CreatureFilter::YOURS
+        },
+        Keywords::FLYING,
+    ))],
 }];
 const LANDFALL: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: FLYING_LANDS,
-    extras: &CardExtras {
-        static_ability_groups: FLYING_LANDS,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            event: &TriggerCondition::LandEntersYou,
+            event: &TriggerCondition::LANDFALL,
             guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 2,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
+                value: StatValue::CONTROLLER_LANDS,
                 minimum: Some(7),
                 maximum: None,
             },
         },
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 2,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::your_permanent(2),
             min: 0,
             max: 1,
         }),
-        program: &[Instruction::AnimateTargets(AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
-            base: Some((3, 3)),
-            keywords: Keywords::HASTE,
-            duration: AnimationDuration::Permanent,
-        })],
+        program: &[Instruction::animate(
+            Subject::Targets,
+            &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
+                base: Some((3, 3)),
+                keywords: Keywords::HASTE,
+                duration: AnimationDuration::Permanent,
+            },
+        )],
     }],
     ..CardRules::EMPTY
 };

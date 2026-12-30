@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::{cards::*, engine::*};
 
@@ -17,22 +17,12 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const SOURCE: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::Ward),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CounterUnlessPay {
-            cost: ManaCost {
-                colored: [0; 6],
-                generic: 2,
-            },
-            subject: CounterSubject::Related,
-            exile: false,
-            unpaid_skip: 0,
-        }],
+        program: &[Instruction::counter_unless_pay::<2>(
+            CounterSubject::Related,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -198,26 +188,16 @@ const FILTERED_GROUPS: &[StaticAbilityGroup] = &[
 const FILTERED_PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     static_groups: FILTERED_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: FILTERED_GROUPS,
-        ..CardExtras::EMPTY
-    },
     triggers: SOURCE.triggers,
     ..CardRules::EMPTY
 };
 const BOUNCE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        &[Instruction::ReturnToHand],
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            0,
+            TargetRelation::Any,
+        ))),
+        &[Instruction::RETURN_TO_HAND],
     ),
     ..CardRules::EMPTY
 };
@@ -265,14 +245,8 @@ fn filtered_ward_qualifies_legendary_lands_and_other_kindred_permanents() {
     }
 }
 
-const TRANSFORMED_SCALING: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::ControlledTransformedPermanents,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const TRANSFORMED_SCALING: ScalingModifier =
+    ScalingModifier::source(StatValue::ControlledTransformedPermanents, 1, 0);
 const TRANSFORMED_GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
@@ -288,20 +262,12 @@ const TRANSFORMED_GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(
-            0,
-            TRANSFORMED_SCALING,
-        )],
+        fragments: &[StaticAbilityFragment::ScalingModifier(TRANSFORMED_SCALING)],
     },
 ];
 const TRANSFORMED_PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     static_groups: TRANSFORMED_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: TRANSFORMED_GROUPS,
-        scaling_modifiers: &[TRANSFORMED_SCALING],
-        ..CardExtras::EMPTY
-    },
     triggers: SOURCE.triggers,
     ..CardRules::EMPTY
 };
@@ -335,9 +301,9 @@ const TRANSFORM_DRAW_OBSERVER: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfOptionalAbilityUnused { skip: 3 },
-            Instruction::MayDraw { skip: 2 },
+            Instruction::may(2),
             Instruction::RecordOncePerTurn,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY

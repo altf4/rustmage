@@ -9,17 +9,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: StatValue::Fixed(1),
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LifeGained {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LifeGained {
             first_only: false,
             own_turn: false,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
-    }],
+        &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
+    )],
     ..CardRules::EMPTY
 };

@@ -5,40 +5,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(6078),
-                amount: 1,
-                tapped: false,
-            }],
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Creature),
-            program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 2,
-                },
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card::from_catalogue_id(6078), 1)],
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            one(TargetRule::CREATURE),
+            &[
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
                 Instruction::AddCreatureTypes {
                     subject: Subject::Targets,
                     types: &["Angel"],
@@ -48,23 +24,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::FLYING,
                 },
             ],
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                loyalty: Some(-6),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnOwnedGraveyardNonlandPermanentsAtMost(3)],
-            sorcery: true,
-            once_per_turn: false,
-        },
+        ),
+        ActivatedAbility::loyalty(
+            -6,
+            TargetPlan::NONE,
+            &[Instruction::ReturnOwnedGraveyardNonlandPermanentsAtMost(3)],
+        ),
     ],
     ..CardRules::EMPTY
 };

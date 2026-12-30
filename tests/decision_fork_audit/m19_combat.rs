@@ -9,22 +9,15 @@ fn private_entry_queues_public_reflexive(audit: &mut Audit) {
     const ENTRY: CardRules = CardRules {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
-            program: &[Instruction::EventObjectPowerDamage],
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPOSING_CREATURE)),
+            program: &[Instruction::DamageByObject {
+                actor: DamageActor::EventPower,
+                players: None,
+            }],
         }],
         ..spell(&[Instruction::SelectLibraryThenReflexiveEntry {
             effect: LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 7,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Kinds(1),
                     optional: true,

@@ -17,13 +17,13 @@ const SPELL: CardRules = CardRules {
                 paid: true,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
             Instruction::IfPrintedManaAlternative {
                 cost: TWO_BLUE,
                 paid: false,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     static_groups: &[StaticAbilityGroup {
@@ -213,13 +213,7 @@ const GROUP_ALTERNATIVE: CardRules = CardRules {
             count: 4,
             filter: SacrificeFilter {
                 keywords: Keywords::FLYING,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
+                ..SacrificeFilter::CREATURE
             },
         }],
     }],
@@ -374,10 +368,7 @@ fn a_printed_mana_and_tap_alternative_reserves_only_its_eligible_group() {
 #[test]
 fn alternative_materials_still_require_the_guard_and_cost_modifiers() {
     const MATERIAL: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::Draw(PlayerSet::Controller, 1)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,
@@ -386,16 +377,7 @@ fn alternative_materials_still_require_the_guard_and_cost_modifiers() {
                 guard: &StepGuard::ControlsPermanentSubtypeAny(&["Swamp"]),
                 payment: &AdditionalCost {
                     kind: EffectChoiceKind::PayLife(4),
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::ANY,
                 },
             }],
         }],

@@ -10,20 +10,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Learn,
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DelayedTargetEvent,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::PutCounters {
-                subject: Subject::Entering,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DelayedTargetEvent,
+        &[
+            Instruction::put_counters(Subject::Entering, CounterKind::PlusOne, 1),
             Instruction::GrantKeywords {
                 subject: Subject::Entering,
                 keywords: Keywords::HASTE,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,21 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green]))
+            .with_self_sacrifice(),
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 4,
                 count: LibrarySelectionCount::Fixed(1),
-                filter: LibrarySelectionFilter::Kinds(1 | 2 | 16 | 32 | 64),
+                filter: LibrarySelectionFilter::Kinds(PERMANENT_KINDS & !BATTLE_KIND),
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::Graveyard,
@@ -25,10 +16,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             public: true,
             maximum_mana_value: None,
         })],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,19 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(16 | 32)),
+        one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
         &[
             Instruction::IfTargetManaValueAtMost {
-                maximum: 2,
+                maximum: AmountValue::Fixed(2),
                 skip: 3,
             },
-            Instruction::Destroy,
-            Instruction::CreateTokens {
-                token: Card(5238),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::DESTROY,
+            Instruction::create_tokens(Card(5238), 1),
             Instruction::Skip(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
     ),
     ..CardRules::EMPTY

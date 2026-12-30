@@ -5,37 +5,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             power: 2,
             toughness: 10,
         }),
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
+        ..CardExtras::TRANSFORMING
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleEndCombatWithTargets {
-                ability: 1,
-                include_source: true,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileBattlefieldSourceReturn {
+        TriggeredAbility::attacks(&[Instruction::ScheduleEndCombatWithTargets {
+            ability: 1,
+            include_source: true,
+        }]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::ExileBattlefieldSourceReturn {
                 transformed: true,
                 under_owner: false,
             }],
-        },
+        ),
     ],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 4 }],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::crew::<4>()],
     ..CardRules::EMPTY
 };

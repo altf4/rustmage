@@ -10,9 +10,9 @@ const HUMAN: Card = Card(5254);
 const FOOD: Card = Card(5246);
 const RAT: Card = Card(5323);
 const WICKED_ROLE: Card = Card(5248);
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 
-const CONTROLLED_CREATURE: TargetRule = TargetRule::creature_you_control();
+const CONTROLLED_CREATURE: TargetRule = TargetRule::YOUR_CREATURE;
 
 const fn filtered(predicate: &'static TargetPredicate) -> TargetPlan {
     TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
@@ -24,7 +24,7 @@ const fn filtered(predicate: &'static TargetPredicate) -> TargetPlan {
 const UNIQUE: CardRules = CardRules {
     effect: Effect::Spell(
         filtered(&TargetPredicate::NoOtherControlledSameName { tokens_only: false }),
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
+        &[Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -38,33 +38,27 @@ const NO_TOKEN_NAMESAKE: CardRules = CardRules {
             },
             predicate: &TargetPredicate::NoOtherControlledSameName { tokens_only: true },
         })),
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
+        &[Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };
 
 const COPY: CardRules = CardRules {
-    effect: Effect::Spell(
-        CREATURE,
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
-    ),
+    effect: Effect::Spell(CREATURE, &[Instruction::copy_tokens(Subject::Targets, 1)]),
     ..CardRules::EMPTY
 };
 
 const NEED_AURA: CardRules = CardRules {
     effect: Effect::Spell(
         filtered(&TargetPredicate::Enchanted),
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
+        &[Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };
 
 const DESTROY_AND_DRAW: &[Instruction] = &[
     Instruction::DestroyThenRememberControlledOrToken,
-    Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
+    Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
 ];
 const DESTROY: CardRules = CardRules {
     effect: Effect::Spell(CREATURE, DESTROY_AND_DRAW),
@@ -72,16 +66,10 @@ const DESTROY: CardRules = CardRules {
 };
 const DESTROY_ENCHANTMENT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 32,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            32,
+            TargetRelation::Any,
+        ))),
         DESTROY_AND_DRAW,
     ),
     ..CardRules::EMPTY

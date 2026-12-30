@@ -1,40 +1,23 @@
-const TAP: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::PutCounters {
-        subject: Subject::Source,
-        kind: CounterKind::Oil,
-        amount: 1,
-    }],
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
+const TAP: ActivatedAbility = ActivatedAbility::tap(&[Instruction::put_counters(
+    Subject::Source,
+    CounterKind::Oil,
+    1,
+)]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         TAP,
-        ActivatedAbility {
-            cost: ActivationCost {
-                sacrifice: true,
-                ..TAP.cost
-            },
-            program: &[Instruction::DestroyManaValueExactly {
+        ActivatedAbility::untargeted(
+            ActivationCost::TAP.with_self_sacrifice(),
+            &[Instruction::DestroyManaValueExactly {
                 kinds: u16::MAX,
-                excluded: 2,
+                excluded: LAND_KIND,
                 amount: AmountValue::SourceCounterQuantity(CounterKind::Oil),
             }],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 sacrifice: true,
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::RemovePermanentCounters {
@@ -42,23 +25,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                         kind: CounterKind::Oil,
                         bearer_kinds: 0,
                     },
-                    filter: SacrificeFilter {
-                        kinds: 0,
-                        source_only: false,
-                        other: false,
-                        nonland: false,
-                        tokens: None,
-                        subtype: None,
-                        keywords: Keywords::NONE,
-                        artifact_enchantment_or_token: false,
-                    },
+                    filter: SacrificeFilter::ANY,
                 }),
-                ..TAP.cost
+                ..ActivationCost::TAP
             },
-            targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(10)],
-            ..TAP
-        },
+            one(TargetRule::Any),
+            &[Instruction::damage(10)],
+        ),
     ],
     ..CardRules::EMPTY
 };

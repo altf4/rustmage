@@ -1,23 +1,9 @@
-const GRAVEYARD_TARGET: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 4 | 8,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVEYARD_TARGET: TargetRule = TargetRule::in_your_graveyard(INSTANT_OR_SORCERY);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: one(GRAVEYARD_TARGET),
         program: &[
             Instruction::If {
@@ -29,16 +15,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::GrantGraveyardCast(GraveyardCastKind::Flashback),
         ],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::BecomeSaddled { minimum: 3 }],
-        sorcery: true,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::saddle::<3>()],
     ..CardRules::EMPTY
 };

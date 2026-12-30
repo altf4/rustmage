@@ -1,7 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
-        &[Instruction::CounterAndMillForController { amount: 3 }],
+        one(TargetRule::SPELL),
+        &[
+            Instruction::Counter,
+            Instruction::mill(PlayerSet::TargetController, 3),
+        ],
     ),
     ..CardRules::EMPTY
 };

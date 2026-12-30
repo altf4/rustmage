@@ -2,10 +2,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     extras: &CardExtras {
-        disguise: Some(DisguiseSpec::fixed(ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 5,
-        })),
+        disguise: Some(DisguiseSpec::fixed(ManaCost::with_symbols(
+            5,
+            &[ChoiceColor::Blue],
+        ))),
         as_turned_face_up_counters: &[(CounterKind::PlusOne, TurnUpCounterAmount::Fixed(4))],
         ..CardExtras::EMPTY
     },

@@ -3,13 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: one(TargetRule::creature_you_control()),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 1,
-                    toughness: 1,
-                },
+                Instruction::grow(Subject::Targets, 1, 1),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::FLYING,
@@ -18,31 +14,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: one(TargetRule::creature_you_control()),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 1,
-                    toughness: 1,
-                },
+                Instruction::grow(Subject::Targets, 1, 1),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::FLYING,
                 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileBattlefieldSourceReturn {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::ExileBattlefieldSourceReturn {
                 transformed: true,
                 under_owner: false,
             }],
-        },
+        ),
     ],
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     ..CardRules::EMPTY
 };

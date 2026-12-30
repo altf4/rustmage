@@ -4,10 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBecomesBlocked,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::BlockingSource,
         }),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
     }],
 
     ..CardRules::EMPTY

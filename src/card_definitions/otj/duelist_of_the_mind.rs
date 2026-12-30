@@ -9,25 +9,20 @@ const STATS: DynamicStats = DynamicStats {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Cda,
-    fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+    fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 3),
     keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayDraw { skip: 2 },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::Discard(PlayerSet::Controller, 1),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
+        &[
+            Instruction::may(2),
+            Instruction::draw(1),
+            Instruction::discard(1),
         ],
-    }],
-    extras: &CardExtras {
-        dynamic_stats: Some(STATS),
-        ..CardExtras::EMPTY
-    },
+    )],
     ..CardRules::EMPTY
 };

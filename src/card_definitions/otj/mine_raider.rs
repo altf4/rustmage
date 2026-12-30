@@ -2,7 +2,7 @@
 const fn other_outlaw(subtype: &'static str) -> CountFilter {
     CountFilter {
         zone: CountZone::Battlefield,
-        relation: 0,
+        relation: CastRelation::You,
         kind: 0,
         exclude: 0,
         subtype: Some(subtype),
@@ -15,27 +15,21 @@ const fn other_outlaw(subtype: &'static str) -> CountFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::TRAMPLE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::CountUnion(&[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::at_least(
+                StatValue::CountUnion(&[
                     other_outlaw("Assassin"),
                     other_outlaw("Mercenary"),
                     other_outlaw("Pirate"),
                     other_outlaw("Rogue"),
                     other_outlaw("Warlock"),
                 ]),
-                minimum: Some(1),
-                maximum: None,
-            },
+                1,
+            ),
             event: &TriggerCondition::SelfEnters,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5302),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+        &[Instruction::create_tokens(Card(5302), 1)],
+    )],
     ..CardRules::EMPTY
 };

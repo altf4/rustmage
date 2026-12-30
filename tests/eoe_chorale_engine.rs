@@ -6,39 +6,14 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const AURA_TARGETS: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
-const GRAVE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const AURA_TARGETS: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE));
+const GRAVE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+    1,
+    TargetRelation::Opponent,
+)));
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(AURA_TARGETS),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: 0,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::YOUR_CREATURE),
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::AttachedAttacks,
@@ -46,11 +21,7 @@ const AURA: CardRules = CardRules {
             program: &[Instruction::ReturnTargetTappedAttacking],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_END_STEP,
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::If {
@@ -70,12 +41,12 @@ const REANIMATED: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 7)],
+            program: &[Instruction::gain_life(7)],
         },
     ],
     ..CardRules::EMPTY

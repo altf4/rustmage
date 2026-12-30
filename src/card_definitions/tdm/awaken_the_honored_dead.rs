@@ -4,62 +4,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
-            program: &[Instruction::Destroy],
+            targets: one(TargetRule::NONLAND_PERMANENT),
+            program: &[Instruction::DESTROY],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Mill(
-                PlayerSet::Controller,
-                MillAmount::Fixed(3),
-            )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Discard,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                    amount: 1,
-                    optional_skip: Some(1),
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::mill(PlayerSet::Controller, 3)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
+                Instruction::may_discard(1, 1),
                 Instruction::Reflexive { ability: 3 },
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1 | 2,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
-            program: &[Instruction::ReturnToHand],
+            targets: one(TargetRule::in_your_graveyard(CREATURE_KIND | LAND_KIND)),
+            program: &[Instruction::RETURN_TO_HAND],
         },
     ],
     ..CardRules::EMPTY

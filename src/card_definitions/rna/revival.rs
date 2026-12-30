@@ -1,28 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
+        one(TargetRule::Object(ObjectTarget {
+            kinds: CREATURE_KIND,
             max_mana: 3,
-        }),
-        &[Instruction::ReturnToBattlefield],
+            ..ObjectTarget::YOUR_GRAVEYARD
+        })),
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(11376)),
         cost_alternatives: &[
-            ManaCost {
-                colored: [1, 0, 1, 0, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 0, 2, 0, 0, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(0, &[ChoiceColor::White, ChoiceColor::Black]),
+            ManaCost::with_symbols(0, &[ChoiceColor::Black; 2]),
         ],
         ..CardExtras::EMPTY
     },

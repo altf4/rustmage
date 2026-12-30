@@ -3,36 +3,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(4)],
+        program: &[Instruction::damage(4)],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificePermanentsAndDiscardNamed {
                     count: 2,
                     name: "Skoa, Embermage",
                 },
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 2,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
                     subtype: Some("Mountain"),
+                    ..SacrificeFilter::LAND
                 },
             }),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(4)],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+        one(TargetRule::Any),
+        &[Instruction::damage(4)],
+    )],
     ..CardRules::EMPTY
 };

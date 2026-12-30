@@ -7,34 +7,16 @@ const MODAL_X: CardRules = CardRules {
         SpellMode {
             text: "Recover a card within the chosen limit",
             targets: one(TargetRule::ManaValueAtMost {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::in_your_graveyard(1),
                 amount: AmountValue::ChosenX,
                 maximum: None,
             }),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Destroy an opposing creature",
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::Destroy],
+            targets: one(TargetRule::OPPOSING_CREATURE),
+            program: &[Instruction::DESTROY],
         },
     ]),
     extras: &CardExtras {
@@ -74,7 +56,7 @@ const RESTRICTED_MANA: CardRules = CardRules {
 fn temporary_base_stats_let_crew_expire_without_removing_the_crew_ability() {
     const EFFECT: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[Instruction::SetTargetCreatureBaseUntilNextTurn {
                 power: 0,
                 toughness: 2,
@@ -147,7 +129,7 @@ fn an_unannounced_x_spell_can_be_funded_only_by_its_alternative_color_split() {
     const HYBRID: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::DrawScaled(
+            &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::ChosenX,
             )],
@@ -352,35 +334,26 @@ const HAND: CardRules = CardRules {
         &[
             Instruction::RememberCount(AmountValue::OpponentHandSizeExcess),
             Instruction::IfAmountAtLeast {
-                value: AmountValue::RememberedCount,
+                value: AmountValue::MovedCount,
                 minimum: 1,
                 skip: 4,
             },
             Instruction::IfAmountAtLeast {
-                value: AmountValue::RememberedCount,
+                value: AmountValue::MovedCount,
                 minimum: 4,
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::draw(3),
             Instruction::Skip(1),
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::draw(2),
         ],
     ),
     ..CardRules::EMPTY
 };
 const LOYALTY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 64,
-            relation: 1,
-            other: false,
-            tapped: false,
-            nonland: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        &[Instruction::RemoveCountersOfKindScaled {
+        one(TargetRule::opposing_permanent(PLANESWALKER_KIND)),
+        &[Instruction::RemoveCountersOfKind {
             subject: Subject::Targets,
             kind: CounterKind::Loyalty,
             amount: AmountValue::Multiple {
@@ -398,10 +371,14 @@ const LOYALTY: CardRules = CardRules {
 const COUNTERED: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::PutControlledCreatureCountersWith {
-            required: CounterKind::PlusOne,
-            kind: CounterKind::PlusOne,
-            amount: 1,
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::HasCounter(CounterKind::PlusOne)],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+                remember: false,
+            },
         }],
     ),
     ..CardRules::EMPTY
@@ -418,7 +395,7 @@ const SEARCH: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::CaptureSearchResult,
-            Instruction::SearchRequired(SearchSpec {
+            Instruction::search_required(SearchSpec {
                 filter: SearchFilter::Any,
                 maximum: 1,
                 destination: SearchDestination::Graveyard,
@@ -426,11 +403,7 @@ const SEARCH: CardRules = CardRules {
                 tapped: false,
             }),
             Instruction::IfSearchedCardHasKinds { kinds: 12, skip: 1 },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
         cycling: false,
         exhaust: false,

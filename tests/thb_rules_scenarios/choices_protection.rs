@@ -24,7 +24,7 @@ const PROTECTED: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const VARIABLE: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Damage(1)]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::damage(1)]),
     extras: &CardExtras {
         x_symbols: 1,
         ..CardExtras::EMPTY
@@ -122,7 +122,7 @@ fn every_other_value_prevents_damage_targeting_attachment_and_blocks() {
             assert_eq!(g.can_block_pair(source, id), value == number);
             assert_eq!(
                 g.activation_target_matches(
-                    TargetRule::Creature,
+                    TargetRule::CREATURE,
                     p.other(),
                     g.object_ref(source),
                     Target::Card(id)
@@ -232,12 +232,12 @@ fn mode_selection_requires_a_fundable_x_with_a_legal_target() {
             SpellMode {
                 text: "Gain 1 life.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                program: &[Instruction::gain_life(1)],
             },
             SpellMode {
                 text: "Deal 1 damage to target creature.",
-                targets: one(TargetRule::Creature),
-                program: &[Instruction::Damage(1)],
+                targets: one(TargetRule::CREATURE),
+                program: &[Instruction::damage(1)],
             },
         ]),
         ..VARIABLE

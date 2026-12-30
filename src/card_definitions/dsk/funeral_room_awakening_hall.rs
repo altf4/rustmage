@@ -1,27 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
-                relation: CastRelation::You,
-                other: false,
-                nontoken: false,
-                subtype: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::LoseLife(PlayerSet::Opponent, 1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnGraveyardCreatures {
+        TriggeredAbility::on_departure(
+            DepartureRule::YOUR_CREATURE_DIES,
+            &[Instruction::lose_and_gain_life(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
+            &[Instruction::ReturnGraveyardCreatures {
                 players: PlayerSet::Controller,
                 maximum_mana_value: u64::MAX,
             }],
-        },
+        ),
     ],
     extras: &CardExtras {
         room: Some(&RoomSpec {

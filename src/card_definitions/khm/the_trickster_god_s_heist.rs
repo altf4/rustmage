@@ -3,45 +3,32 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 2,
-                max: 2,
-            }),
-            program: &[
-                Instruction::May { skip: 1 },
-                Instruction::ExchangeControlTargets,
-            ],
+            targets: TargetPlan::exactly(2, TargetRule::CREATURE),
+            program: &[Instruction::may(1), Instruction::ExchangeControlTargets],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Grouped {
+            targets: TargetPlan::exactly(
+                2,
+                TargetRule::Grouped {
                     base: &TargetRule::Filtered {
                         base: &TargetRule::Filtered {
-                            base: &object(0),
-                            predicate: &TargetPredicate::WithoutKinds(1),
+                            base: &TargetRule::PERMANENT,
+                            predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
                         },
                         predicate: &TargetPredicate::Nonbasic,
                     },
                     constraint: TargetGroupConstraint::SharedCardType,
                 },
-                min: 2,
-                max: 2,
-            }),
-            program: &[
-                Instruction::May { skip: 1 },
-                Instruction::ExchangeControlTargets,
-            ],
+            ),
+            program: &[Instruction::may(1), Instruction::ExchangeControlTargets],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[
-                Instruction::LoseLife(PlayerSet::Targeted, 3),
-                Instruction::GainLife(PlayerSet::Controller, 3),
+                Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(3)),
+                Instruction::gain_life(3),
             ],
         },
     ],

@@ -5,13 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::EntryTriggerSuppression(0, 1),
+            StaticAbilityFragment::EntryTriggerSuppression(1),
             StaticAbilityFragment::CreatureDeathTriggerSuppression,
         ],
     }],
-    extras: &CardExtras {
-        entry_trigger_suppression: 1,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

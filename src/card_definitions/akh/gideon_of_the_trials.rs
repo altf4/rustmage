@@ -1,14 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: true,
-    exhaust: false,
-    cycling: false,
-    once_per_turn: false,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -16,43 +5,32 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Filtered {
-                base: &object(0),
-                predicate: &TargetPredicate::Permanent,
-            }),
-            program: &[Instruction::PreventDamageFromTargetsUntilNextTurn],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(0),
-                ..ActivationCost::ZERO
-            },
-            program: &[
-                Instruction::AnimateSource(AnimationSpec {
-                    artifact: false,
-                    creature_types: AnimationCreatureTypes::Named(&["Human", "Soldier"]),
-                    base: Some((4, 4)),
-                    keywords: Keywords::INDESTRUCTIBLE,
-                    duration: AnimationDuration::EndOfTurn,
-                }),
+        ActivatedAbility::loyalty(
+            1,
+            one(object(PERMANENT_KINDS)),
+            &[Instruction::PreventDamageFromTargetsUntilNextTurn],
+        ),
+        ActivatedAbility::loyalty(
+            0,
+            TargetPlan::NONE,
+            &[
+                Instruction::animate(
+                    Subject::Source,
+                    &AnimationSpec {
+                        creature_types: AnimationCreatureTypes::Named(&["Human", "Soldier"]),
+                        base: Some((4, 4)),
+                        keywords: Keywords::INDESTRUCTIBLE,
+                        ..AnimationSpec::UNTIL_END_OF_TURN
+                    },
+                ),
                 Instruction::PreventDamageToSourceThisTurn,
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(0),
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::CreateEmblem(Card(17527))],
-            ..LOYALTY
-        },
+        ),
+        ActivatedAbility::loyalty(
+            0,
+            TargetPlan::NONE,
+            &[Instruction::CreateEmblem(Card(17527))],
+        ),
     ],
     ..CardRules::EMPTY
 };

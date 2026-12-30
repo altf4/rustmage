@@ -1,37 +1,21 @@
-const SEARCH: Instruction = Instruction::Search(SearchSpec {
-    filter: SearchFilter::Kinds(16),
-    maximum: 1,
-    destination: SearchDestination::Hand,
-    tapped: false,
-    reveal: true,
-});
-const RETURN: TargetPlan = one(TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 16,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const SEARCH: Instruction = Instruction::search(SearchSpec::reveal_to_hand(
+    SearchFilter::Kinds(ARTIFACT_KIND),
+    1,
+));
+const RETURN: TargetPlan = one(TargetRule::in_your_graveyard(ARTIFACT_KIND));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Search your library for an artifact card.",
-            targets: TargetPlan::NONE,
-            program: &[SEARCH],
-        },
+        SpellMode::untargeted("Search your library for an artifact card.", &[SEARCH]),
         SpellMode {
             text: "Return target artifact card from your graveyard to your hand.",
             targets: RETURN,
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Choose both",
             targets: RETURN,
-            program: &[SEARCH, Instruction::ReturnToHand],
+            program: &[SEARCH, Instruction::RETURN_TO_HAND],
         },
     ]),
     mode_counts: Some(&[1, 1, 2]),

@@ -4,16 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEntersOrAttacks,
             targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(4)],
+            program: &[Instruction::damage(4)],
         },
         ImpendingSpec::END_STEP,
     ],
     extras: &CardExtras {
         impending: Some(ImpendingSpec {
-            cost: ManaCost {
-                colored: [0, 0, 0, 2, 0, 0],
-                generic: 2,
-            },
+            cost: ManaCost::with_symbols(2, &[ChoiceColor::Red; 2]),
             time_counters: 4,
         }),
         ..CardExtras::EMPTY

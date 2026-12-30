@@ -5,10 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
-const CREATURE_KIND: u16 = 1;
-const ARTIFACT_KIND: u16 = 16;
-const ENCHANTMENT_KIND: u16 = 32;
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const WHITE: u8 = 1;
 const BLUE: u8 = 2;
 const BLACK: u8 = 4;
@@ -18,11 +15,7 @@ const BOOST: CardRules = CardRules {
     effect: Effect::Spell(
         CREATURE,
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Targets, 2, 2),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::FLYING,
@@ -43,17 +36,7 @@ const BOOST: CardRules = CardRules {
 
 const SILENCER: CardRules = CardRules {
     effect: Effect::Aura(CREATURE),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Type,
@@ -76,7 +59,7 @@ const EERIE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Eerie,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -89,28 +72,12 @@ const DEMON_CHANGE: CardRules = CardRules {
         cost: ActivationCost {
             generic: 3,
             mana_component: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Discard,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
+            additional: Some(AdditionalCost::DISCARD),
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 3,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 3),
             Instruction::AddCharacteristics {
                 subject: Subject::Source,
                 addition: CharacteristicAddition {
@@ -288,19 +255,11 @@ fn permanent_additive_color_follows_setter_timestamps_and_survives_ability_loss(
 
 #[test]
 fn attached_hexproof_lasts_only_for_the_exact_auras_entry_turn() {
-    use rustmage_core::cards::authored::CardExtras;
     const BONUS: Stats = Stats {
         power: 1,
         toughness: 1,
     };
-    const AURA: AuraSpec = AuraSpec {
-        kinds: 1,
-        relation: 0,
-        bonus: EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        },
-    };
+    const AURA: AuraSpec = AuraSpec::YOUR_CREATURE;
     const GROUPS: &[StaticAbilityGroup] = &[
         StaticAbilityGroup {
             line: 1,
@@ -320,11 +279,6 @@ fn attached_hexproof_lasts_only_for_the_exact_auras_entry_turn() {
         keywords: Keywords::FLASH,
         aura: Some(AURA),
         static_groups: GROUPS,
-        extras: &CardExtras {
-            aura: Some(AURA),
-            static_ability_groups: GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[(Card::from_name("Pacifism").unwrap(), &RESCUE)]);

@@ -1,38 +1,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Artifact,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Charge,
-                amount: 1,
-            },
+        &[
+            Instruction::may(1),
+            Instruction::put_counters(Subject::Source, CounterKind::Charge, 1),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             remove: Some((Some(CounterKind::Charge), 3)),
             ..ActivationCost::ZERO
         },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5273),
-            amount: 1,
-            tapped: false,
-        }],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::create_tokens(Card(5273), 1)],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,14 +1,3 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    once_per_turn: false,
-    cycling: false,
-    exhaust: false,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -17,63 +6,34 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 0,
-            }],
-            sorcery: true,
-            ..ACTIVATION
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Any),
-            program: &[
-                Instruction::Damage(4),
-                Instruction::GainLife(PlayerSet::Controller, 4),
-            ],
-            sorcery: true,
-            ..ACTIVATION
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-8),
-                ..ActivationCost::ZERO
-            },
-            program: &[
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(1, TargetRule::CREATURE),
+            &[Instruction::grow(Subject::Targets, 2, 0)],
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            one(TargetRule::Any),
+            &[Instruction::damage(4), Instruction::gain_life(4)],
+        ),
+        ActivatedAbility::loyalty(
+            -8,
+            TargetPlan::NONE,
+            &[
                 Instruction::GrantControlledSubtypeActivationUntilEndOfTurn {
                     subtype: "Vampire",
                     ability: 3,
                 },
             ],
-            sorcery: true,
-            ..ACTIVATION
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::GainControl {
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost::TAP,
+            one(TargetRule::CREATURE),
+            &[Instruction::GainControl {
                 subject: Subject::Targets,
                 controller: PlayerSet::Controller,
             }],
-            ..ACTIVATION
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -177,3 +177,39 @@ fn parcelbeast_gives_an_existing_creature_a_private_land_or_hand_activation() {
         }
     }
 }
+
+#[test]
+fn dross_scorpion_recognizes_itself_under_a_nonartifact_mutation() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let source = put(&mut g, p, "Dross Scorpion", Zone::Battlefield);
+    let part = put(&mut g, p, "Parcelbeast", Zone::Hand);
+    let bow = put(&mut g, p, "Short Bow", Zone::Battlefield);
+    g.state.objects[bow as usize].tapped = true;
+    mutate(&mut g, part, source, 0, BLUE_GREEN, true);
+    settle(&mut g);
+    assert_eq!(g.object_view(source).kinds & 16, 0);
+
+    let other = put(&mut g, p.other(), "Grizzly Bears", Zone::Battlefield);
+    g.move_object(other, Zone::Graveyard);
+    g.prepare_triggers();
+    assert_eq!(g.state.pending, Pending::Priority);
+    assert!(g.state.stack.is_empty());
+
+    let murder = put(&mut g, p, "Murder", Zone::Hand);
+    cast(&mut g, murder, Some(Target::Card(source)));
+    resolve(&mut g);
+    let order = g.observe(p).merge_ordering_choice.unwrap();
+    let first = *order.components.iter().find(|o| o.card == part).unwrap();
+    branch(&mut g, Action::ChooseMergeOrder { first });
+    assert!(
+        g.legal_actions().contains(&target(bow)),
+        "the source itself died"
+    );
+    aim(&mut g, Target::Card(bow));
+    assert_eq!(g.state.stack.len(), 1);
+    resolve(&mut g);
+    branch(&mut g, Action::ChooseOptional { accept: true });
+    settle(&mut g);
+    assert!(!g.object_view(bow).tapped);
+}

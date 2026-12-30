@@ -2,30 +2,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Target creature gets -5/-5 until end of turn.",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: -5,
-                toughness: -5,
-            }],
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::grow(Subject::Targets, -5, -5)],
         },
-        SpellMode {
-            text: "Creature tokens get -2/-2 until end of turn.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrowCreatures {
-                filter: CreatureFilter {
-                    relation: -1,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
+        SpellMode::untargeted(
+            "Creature tokens get -2/-2 until end of turn.",
+            &[Instruction::grow_group(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
                     tokens: Some(true),
-                    artifact: false,
-                },
-                power: -2,
-                toughness: -2,
-            }],
-        },
+                    ..CreatureFilter::ANY
+                }]),
+                -2,
+                -2,
+            )],
+        ),
     ]),
     ..CardRules::EMPTY
 };

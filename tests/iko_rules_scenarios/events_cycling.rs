@@ -15,7 +15,7 @@ const CYCLE: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    program: &[Instruction::draw(1)],
     sorcery: false,
     once_per_turn: false,
     exhaust: false,
@@ -43,7 +43,7 @@ const WATCH: CardRules = CardRules {
             first_each_turn: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -61,7 +61,7 @@ const FIRST_DISCARD: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FirstDiscardEachTurn,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DrawScaled(
+        program: &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::DiscardEventAmount,
         )],
@@ -71,7 +71,11 @@ const FIRST_DISCARD: CardRules = CardRules {
 const DISCARD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DiscardHand(PlayerSet::Controller)],
+        &[Instruction::Discard {
+            players: PlayerSet::Controller,
+            amount: DiscardAmount::Hand,
+            remember: None,
+        }],
     ),
     ..CardRules::EMPTY
 };
@@ -80,8 +84,11 @@ const COUNT: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         &[
             Instruction::RememberCount(AmountValue::ControllerCyclingCardsInGraveyard),
-            Instruction::DamageScaled(AmountValue::RememberedCount),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::Damage {
+                amount: AmountValue::MovedCount,
+                mode: DamageMode::Normal,
+            },
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY
@@ -89,19 +96,10 @@ const COUNT: CardRules = CardRules {
 const RECOVER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::in_your_graveyard(0),
             predicate: &TargetPredicate::HasCycling,
         })),
-        &[Instruction::ReturnToHand],
+        &[Instruction::RETURN_TO_HAND],
     ),
     ..CardRules::EMPTY
 };

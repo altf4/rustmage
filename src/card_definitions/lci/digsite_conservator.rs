@@ -1,45 +1,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Grouped {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                constraint: TargetGroupConstraint::SameGraveyard,
-            },
-            min: 0,
-            max: 4,
-        }),
-        program: &[Instruction::Exile],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::ZERO.with_self_sacrifice(),
+            TargetPlan::up_to(
+                4,
+                TargetRule::Grouped {
+                    base: &TargetRule::graveyard(0, TargetRelation::Any),
+                    constraint: TargetGroupConstraint::SameGraveyard,
+                },
+            ),
+            &[Instruction::EXILE],
+        )
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayPayMana {
-                cost: generic(4),
-                skip: 1,
-            },
-            Instruction::Discover(4),
-        ],
-    }],
+    triggers: &[TriggeredAbility::dies(&[
+        Instruction::may_pay_generic::<4>(1),
+        Instruction::Discover(AmountValue::Fixed(4)),
+    ])],
     ..CardRules::EMPTY
 };

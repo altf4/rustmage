@@ -1,18 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     keywords: Keywords::FLYING.union(Keywords::LIFELINK),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Expression {
-                value: StatValue::LifeGainedThisTurn,
-                minimum: Some(3),
-                maximum: None,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::at_least(StatValue::LifeGainedThisTurn, 3),
+            event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::Opponent, 3)],
-    }],
+        &[Instruction::LoseLife(
+            PlayerSet::Opponent,
+            AmountValue::Fixed(3),
+        )],
+    )],
     ..CardRules::EMPTY
 };

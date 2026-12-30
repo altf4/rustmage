@@ -8,24 +8,10 @@ use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::{cards::*, engine::*};
 
 const ARTIFICERS: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Artificer"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 };
-const CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
+const CREATURES: CreatureFilter = CreatureFilter::YOURS;
 const ARTIFICER_BONUS: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     static_groups: &[StaticAbilityGroup {
@@ -34,7 +20,7 @@ const ARTIFICER_BONUS: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CreatureGroupScaling {
             filters: &[
                 CreatureFilter {
-                    artifact: true,
+                    required_kinds: 16,
                     ..CREATURES
                 },
                 CreatureFilter {
@@ -62,29 +48,27 @@ const ARTIFICER_BONUS: CardRules = CardRules {
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Land,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrControlledPermanentDies(1 | 16),
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            kinds: 1 | 16,
+            relation: CastRelation::You,
+            subject: DepartureSubject::SelfOrOtherMatching,
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
 
-const ALL_PERMANENTS: BattlefieldFilter = BattlefieldFilter {
-    kinds: 0,
-    relation: -1,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const ALL_PERMANENTS: BattlefieldFilter = BattlefieldFilter::ANY;
 
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::MoveBattlefield {
-            filters: &[ALL_PERMANENTS],
-            exile: false,
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::Matching(&[ALL_PERMANENTS]),
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Destroy,
         }],
     ),
     ..CardRules::EMPTY
@@ -95,14 +79,18 @@ const COUNTER_LEGENDS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutLegendaryPermanentCountersScaled {
-            filters: &[BattlefieldFilter {
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                 kinds: 1,
-                relation: 0,
+                relation: CastRelation::You,
                 ..ALL_PERMANENTS
-            }],
-            kind: CounterKind::PlusOne,
-            amount: AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
+            }]),
+            predicates: &[TargetPredicate::Legendary],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
+                remember: false,
+            },
         }],
     }],
     ..CardRules::EMPTY

@@ -7,12 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         .union(Keywords::VIGILANCE)
         .union(Keywords::DEATHTOUCH)
         .union(Keywords::LIFELINK),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+    triggers: &[TriggeredAbility::enters(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 10,
                 count: LibrarySelectionCount::DistinctCardTypes(CARD_TYPES),
                 filter: LibrarySelectionFilter::Any,
                 optional: true,
@@ -23,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             destination: LibraryPickDestination::Hand,
             public: true,
             maximum_mana_value: None,
-        })],
-    }],
+        },
+    )])],
     ..CardRules::EMPTY
 };

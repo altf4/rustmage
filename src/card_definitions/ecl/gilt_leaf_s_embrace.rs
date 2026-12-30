@@ -1,78 +1,15 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::GrantKeywords {
-            subject: Subject::Attached,
-            keywords: Keywords::TRAMPLE.union(Keywords::INDESTRUCTIBLE),
-        }],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    triggers: &[TriggeredAbility::enters(&[Instruction::GrantKeywords {
+        subject: Subject::Attached,
+        keywords: Keywords::TRAMPLE.union(Keywords::INDESTRUCTIBLE),
+    }])],
     keywords: Keywords::FLASH,
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 2,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLASH)],
-        },
-        StaticAbilityGroup {
-            line: 3,
-            first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::AttachmentStats(Stats {
-                power: 2,
-                toughness: 0,
-            })],
-        },
-    ],
-    extras: &CardExtras {
-        aura: Some(AuraSpec {
-            kinds: 1,
-            relation: -1,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 2,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            },
-        }),
-        static_ability_groups: &[
-            StaticAbilityGroup {
-                line: 0,
-                first_layer: AbilityLayer::Ability,
-                fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLASH)],
-            },
-            StaticAbilityGroup {
-                line: 3,
-                first_layer: AbilityLayer::Modify,
-                fragments: &[StaticAbilityFragment::AttachmentStats(Stats {
-                    power: 2,
-                    toughness: 0,
-                })],
-            },
-        ],
-        ..CardExtras::EMPTY
-    },
+    aura: Some(AuraSpec::CREATURE),
+    static_groups: &[StaticAbilityGroup {
+        line: 3,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::attachment_stats(2, 0)],
+    }],
     ..CardRules::EMPTY
 };

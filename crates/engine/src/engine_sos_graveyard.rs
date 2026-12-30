@@ -83,9 +83,7 @@ impl Game {
                     && self.queue_trigger(source, index)
                 {
                     let packet = self.state.pending_trigger_mut();
-                    for event in &qualifying {
-                        packet.refer_zone_event(event);
-                    }
+                    packet.refer_zone_events(qualifying.iter().copied());
                     packet.exiled_trigger_cards = Some(Box::new(cards.clone()));
                 }
             }
@@ -117,14 +115,12 @@ impl Game {
                     && self.queue_trigger(source, index)
                 {
                     let packet = self.state.pending_trigger_mut();
-                    for event in events.iter().filter(|event| {
+                    packet.refer_zone_events(events.iter().filter(|event| {
                         event.moved
                             && event.was_card
                             && event.destination == Zone::Exile
                             && matches!(event.before.zone, Zone::Battlefield | Zone::Graveyard)
-                    }) {
-                        packet.refer_zone_event(event);
-                    }
+                    }));
                 }
             }
         }
@@ -157,8 +153,7 @@ impl Game {
                     && self.has_trigger(*id as CardId, |a| {
                         matches!(
                             a.condition.event(),
-                            TriggerCondition::CardsLeaveGraveyard
-                                | TriggerCondition::CardsLeaveGraveyardKinds(_)
+                            TriggerCondition::CardsLeaveGraveyard(_)
                                 | TriggerCondition::CardsExiledFromBattlefieldOrGraveyard
                                 | TriggerCondition::CreatureCardLeavesYourGraveyard
                                 | TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled
@@ -199,25 +194,19 @@ impl Game {
             });
             for (index, ability) in source.trigger_templates() {
                 match ability.condition.event() {
-                    TriggerCondition::CardsLeaveGraveyardKinds(_)
-                    | TriggerCondition::CardsLeaveGraveyard => {
-                        let kinds = match ability.condition.event() {
-                            TriggerCondition::CardsLeaveGraveyardKinds(kinds) => kinds,
-                            _ => u16::MAX,
-                        };
-                        let matching: Vec<_> = own
+                    TriggerCondition::CardsLeaveGraveyard(kinds) => {
+                        let mut matching = own
                             .clone()
-                            .filter(|event| event.before.kinds & kinds != 0)
-                            .collect();
-                        if !matching.is_empty() && self.queue_trigger(source, index) {
+                            .filter(|event| kinds == 0 || event.before.kinds & kinds != 0)
+                            .peekable();
+                        if matching.peek().is_some() && self.queue_trigger(source, index) {
                             let packet = self.state.pending_trigger_mut();
                             let mut entrants = Vec::new();
-                            for event in matching {
-                                packet.refer_zone_event(event);
+                            packet.refer_zone_events(matching.inspect(|event| {
                                 if event.destination == Zone::Battlefield {
                                     entrants.push(event.after);
                                 }
-                            }
+                            }));
                             if !entrants.is_empty() {
                                 self.observe_graveyard_entry(source, &entrants, entry_sources);
                             }
@@ -399,28 +388,6 @@ impl Game {
                     && self.state.objects[object.card as usize].zone == Zone::Graveyard
                     && (kinds == u16::MAX || self.current_kinds(object.card) & kinds != 0)
             })
-    }
-
-    pub(super) fn exile_graveyard_arrival_with_counter(
-        &mut self,
-        item: &SpellView,
-        kind: CounterKind,
-    ) {
-        let Some(receipt) = item.event_object.as_ref().map(|event| event.object) else {
-            return;
-        };
-        if self.object_ref(receipt.card) != receipt
-            || self.state.objects[receipt.card as usize].zone != Zone::Graveyard
-        {
-            return;
-        }
-        let events = self.move_objects_raw(&[receipt.card], Zone::Exile);
-        for event in &events {
-            if event.moved && event.destination == Zone::Exile && event.was_card {
-                self.add_counter(event.after.card, kind, 1);
-            }
-        }
-        self.finish_zone_events(&events, &[]);
     }
 
     pub(super) fn return_graveyard_arrival_batch(&mut self, item: &SpellView, tapped: bool) {

@@ -13,10 +13,18 @@ const FIRESTORM: CardRules = CardRules {
                 kinds: CREATURES_AND_WALKERS,
                 maximum: AmountValue::KickerCount,
             },
-            Instruction::DamagePlayerPermanents {
-                players: PlayerSet::Each,
-                kinds: CREATURES_AND_WALKERS,
-                amount: AmountValue::Fixed(5),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::Matching(&[BattlefieldFilter {
+                    kinds: CREATURES_AND_WALKERS,
+                    ..BattlefieldFilter::ANY
+                }]),
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(5),
+                    players: GroupDamagePlayers::None,
+                    target_amount: 0,
+                    exile_if_dies: None,
+                },
             },
         ],
     ),
@@ -36,16 +44,11 @@ const FIRESTORM: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const NONLAND: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
+const NONLAND: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object(ObjectTarget {
     other: true,
     nonland: true,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+    ..ObjectTarget::ANY
+})));
 
 const SAGA: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -63,7 +66,7 @@ const SAGA: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     extras: &CardExtras {
@@ -77,9 +80,7 @@ const SAGA_NAME: &str = "Amok Time";
 
 const PHASE_HOLD_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[Instruction::PhaseOutTargetPlayerCreaturesUntilNextTurnEnd],
     ),
     ..CardRules::EMPTY

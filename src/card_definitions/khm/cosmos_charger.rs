@@ -2,10 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLASH.union(Keywords::FLYING),
     extras: &CardExtras {
-        foretell_cost: Some(ManaCost {
-            generic: 2,
-            colored: [0, 1, 0, 0, 0, 0],
-        }),
+        foretell_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Blue])),
         ..CardExtras::EMPTY
     },
     static_groups: &[StaticAbilityGroup {

@@ -15,23 +15,26 @@ const MODAL: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalOnce(&[
-            SpellMode {
-                text: "Deal damage",
-                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-                program: &[Instruction::Damage(1)],
-            },
-            SpellMode {
-                text: "Tap",
-                targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-                program: &[Instruction::Tap],
-            },
-            SpellMode {
-                text: "Gain life",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
-            },
-        ])],
+        program: &[Instruction::Modal {
+            modes: &[
+                SpellMode {
+                    text: "Deal damage",
+                    targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+                    program: &[Instruction::damage(1)],
+                },
+                SpellMode {
+                    text: "Tap",
+                    targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+                    program: &[Instruction::Tap(Subject::Targets)],
+                },
+                SpellMode {
+                    text: "Gain life",
+                    targets: TargetPlan::NONE,
+                    program: &[Instruction::gain_life(3)],
+                },
+            ],
+            selection: ModeSelection::Once,
+        }],
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
         cycling: false,
@@ -44,16 +47,10 @@ const MODAL: CardRules = CardRules {
 
 const BLINK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            16,
+            TargetRelation::Any,
+        ))),
         &[Instruction::BlinkImmediately {
             counter: None,
             tapped: false,

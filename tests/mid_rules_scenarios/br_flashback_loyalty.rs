@@ -6,7 +6,10 @@ use rustmage_core::{cards::*, engine::*};
 const FIRE: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Any),
-        &[Instruction::DamageScaled(AmountValue::ChosenX)],
+        &[Instruction::Damage {
+            amount: AmountValue::ChosenX,
+            mode: DamageMode::Normal,
+        }],
     ),
     extras: &CardExtras {
         x_symbols: 1,
@@ -22,13 +25,7 @@ const FIRE: CardRules = CardRules {
             },
             filter: SacrificeFilter {
                 kinds: 64,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
+                ..SacrificeFilter::ANY
             },
         }),
         ..CardExtras::EMPTY
@@ -203,10 +200,7 @@ fn wide_flashback_loyalty_with_and_without_target_tax_uses_the_exact_selected_be
 }
 
 const TWO_LOYALTY: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::RemovePermanentCounters {
@@ -214,16 +208,7 @@ const TWO_LOYALTY: CardRules = CardRules {
                 kind: CounterKind::Loyalty,
                 bearer_kinds: 0,
             },
-            filter: SacrificeFilter {
-                kinds: 0,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::ANY,
         }),
         ..CardExtras::EMPTY
     },

@@ -2,65 +2,31 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::Threshold {
-                    value: StepValue::GreatestCreaturePower,
-                    minimum: Some(4),
-                    maximum: None,
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                guard: StepGuard::at_least(
+                    StatValue::ControlledCreaturePowerAtLeast {
+                        minimum: 4,
+                        other: false,
+                    },
+                    1,
+                ),
                 event: &TriggerCondition::SelfEnters,
             },
-            targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::CreaturePowerAtLeast(4)),
-            targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        },
+            &[Instruction::draw(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::enters_you(EntryPredicate::CreaturePowerAtLeast(4)),
+            &[Instruction::draw(1)],
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(
-            0,
-            KeywordGrant {
-                condition: None,
-                requires_life_gain: false,
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                source_only: false,
-                own_turn: false,
-                keywords: Keywords::TRAMPLE,
-            },
-        )],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter::YOURS,
+            Keywords::TRAMPLE,
+        ))],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[KeywordGrant {
-            condition: None,
-            requires_life_gain: false,
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
-            source_only: false,
-            own_turn: false,
-            keywords: Keywords::TRAMPLE,
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

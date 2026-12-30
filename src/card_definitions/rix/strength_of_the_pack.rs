@@ -2,20 +2,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::PutFilteredCounters {
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            },
-            kind: CounterKind::PlusOne,
-            amount: 2,
-        }],
+        &[Instruction::put_group_counters(
+            BattlefieldGroup::YOUR_CREATURES,
+            CounterKind::PlusOne,
+            2,
+        )],
     ),
     ..CardRules::EMPTY
 };

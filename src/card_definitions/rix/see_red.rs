@@ -1,27 +1,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 2,
-                toughness: 1,
-            },
-            keywords: Keywords::FIRST_STRIKE,
-        },
-    }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::DidNotAttackThisTurn,
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SacrificeSource],
+        &[Instruction::SacrificeSource],
+    )],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::attachment_stats(2, 1),
+            StaticAbilityFragment::AttachmentKeywords(Keywords::FIRST_STRIKE),
+        ],
     }],
     ..CardRules::EMPTY
 };

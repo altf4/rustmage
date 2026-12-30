@@ -3,24 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::MUTATE,
     extras: &CardExtras {
         mutate: Some(&MutateSpec {
-            costs: &[ManaCost {
-                generic: 5,
-                colored: [0, 1, 0, 0, 0, 0],
-            }],
+            costs: &[ManaCost::with_symbols(5, &[ChoiceColor::Blue])],
             from_graveyard: false,
         }),
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfMutates,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: usize::MAX,
-        }),
+        targets: TargetPlan::up_to(usize::MAX, TargetRule::CREATURE),
         program: &[
             Instruction::UpToTargets(AmountValue::SourceMutations),
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::PreventNextControllerUntap(Subject::Targets),
         ],
     }],

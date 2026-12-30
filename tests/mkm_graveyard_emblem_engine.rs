@@ -26,13 +26,8 @@ fn command_emblems_stack_real_ward_and_keep_the_stat_bonus_through_ability_remov
             fragments: &[
                 StaticAbilityFragment::CreatureGroupBonus {
                     filters: &[CreatureFilter {
-                        relation: 0,
-                        other: false,
                         subtype: Some("Knight"),
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
+                        ..CreatureFilter::YOURS
                     }],
                     stats: Stats {
                         power: 1,
@@ -52,33 +47,18 @@ fn command_emblems_stack_real_ward_and_keep_the_stat_bonus_through_ability_remov
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::Ward),
             targets: TargetPlan::NONE,
-            program: &[Instruction::CounterUnlessPay {
-                cost: ManaCost {
-                    colored: [0; 6],
-                    generic: 1,
-                },
-                subject: CounterSubject::Related,
-                exile: false,
-                unpaid_skip: 0,
-            }],
+            program: &[Instruction::counter_unless_pay::<1>(
+                CounterSubject::Related,
+            )],
         }],
         ..CardRules::EMPTY
     };
-    const PERMANENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 0,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }));
+    const PERMANENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+        0,
+        TargetRelation::Any,
+    )));
     const PROBE: CardRules = CardRules {
-        effect: Effect::Spell(
-            PERMANENT,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        ),
+        effect: Effect::Spell(PERMANENT, &[Instruction::gain_life(1)]),
         ..CardRules::EMPTY
     };
     const REMOVE: CardRules = CardRules {
@@ -352,13 +332,9 @@ fn command_emblem_filters_the_selected_face_and_preserves_flash_timing() {
 const OPPONENT_EMBLEM: CardRules = CardRules {
     effect: Effect::Emblem,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::Controller, 1)],
+        program: &[Instruction::damage_players(PlayerSet::Controller, 1)],
     }],
     ..CardRules::EMPTY
 };

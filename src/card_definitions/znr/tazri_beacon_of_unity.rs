@@ -18,21 +18,13 @@ const fn payment(blue: u32, black: u32, red: u32, green: u32) -> ManaCost {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 6),
-    extras: &CardExtras {
-        cost_reductions: &[PARTY_DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, PARTY_DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(PARTY_DISCOUNT)],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 8,
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             alternatives: &[
                 payment(1, 0, 0, 0),
                 payment(0, 1, 0, 0),
@@ -50,12 +42,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 payment(0, 1, 1, 1),
                 payment(1, 1, 1, 1),
             ],
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(8))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look: 6,
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(6),
+            LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(2),
                 filter: LibrarySelectionFilter::AnyOf(&[
                     LibrarySelectionFilter::Subtype("Cleric"),
@@ -68,15 +59,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
-            look: LibraryLook::Fixed(6),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        })],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        ))],
+    )],
     ..CardRules::EMPTY
 };

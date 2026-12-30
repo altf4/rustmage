@@ -10,39 +10,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Remove an opposing artifact or enchantment and incubate",
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 16 | 32,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::opposing_permanent(ARTIFACT_KIND | ENCHANTMENT_KIND),
                 predicate: &TargetPredicate::Nontoken,
             }),
-            program: &[Instruction::Destroy, INCUBATE_TWO],
+            program: &[Instruction::DESTROY, INCUBATE_TWO],
         },
-        SpellMode {
-            text: "Incubate and turn a controlled Incubator creature-side up",
-            targets: TargetPlan::NONE,
-            program: &[
+        SpellMode::untargeted(
+            "Incubate and turn a controlled Incubator creature-side up",
+            &[
                 INCUBATE_TWO,
                 Instruction::ChoosePermanentToAttemptTransform(TransformationFilter {
                     permanents: BattlefieldFilter {
-                        kinds: 0,
-                        relation: 0,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
                         subtype: Some("Incubator"),
-                        max_mana: u32::MAX,
+                        ..BattlefieldFilter::YOURS
                     },
                     tokens_only: true,
                 }),
             ],
-        },
+        ),
     ]),
     ..CardRules::EMPTY
 };

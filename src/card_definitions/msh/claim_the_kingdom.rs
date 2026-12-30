@@ -3,37 +3,31 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::LandEntersYou,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+            condition: TriggerCondition::LANDFALL,
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Plan,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
+                Instruction::put_counters(Subject::Source, CounterKind::Plan, 1),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::CounterThresholdCrossed {
+        TriggeredAbility::untargeted(
+            TriggerCondition::CounterThresholdCrossed {
                 kind: CounterKind::Plan,
                 threshold: 4,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeSourceReflexive { ability: 2 }],
-        },
+            &[
+                Instruction::SacrificeSourceOrSkip { skip: 1 },
+                Instruction::Reflexive { ability: 2 },
+            ],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Indestructible,
-                amount: 1,
-            }],
+            targets: one(TargetRule::YOUR_CREATURE),
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::Indestructible,
+                1,
+            )],
         },
     ],
     ..CardRules::EMPTY

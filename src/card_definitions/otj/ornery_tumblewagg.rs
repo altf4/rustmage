@@ -3,37 +3,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacksWhileSaddled,
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::DoubleCounterKind {
                 subject: Subject::Targets,
                 kind: CounterKind::PlusOne,
             }],
         },
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::BecomeSaddled { minimum: 2 }],
-        sorcery: true,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::saddle::<2>()],
     ..CardRules::EMPTY
 };

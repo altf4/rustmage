@@ -3,34 +3,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1 | 64,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::Destroy],
+            targets: TargetPlan::up_to(
+                1,
+                TargetRule::opposing_permanent(CREATURE_KIND | PLANESWALKER_KIND),
+            ),
+            program: &[Instruction::DESTROY],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Discard(PlayerSet::Opponent, 3),
-                Instruction::Mill(PlayerSet::Opponent, MillAmount::Fixed(3)),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[
+                Instruction::discard_from(PlayerSet::Opponent, AmountValue::Fixed(3)),
+                Instruction::mill(PlayerSet::Opponent, 3),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::ReturnGraveyardCreatures {
                     players: PlayerSet::Each,
                     maximum_mana_value: u64::MAX,
@@ -40,7 +28,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     under_owner: false,
                 },
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

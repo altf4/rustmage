@@ -38,12 +38,11 @@ fn replay(game: &mut Game, action: Action) {
 const PROTECT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[
-            Instruction::GrantControlledCreaturesWithoutSubtypeUntilNextTurn {
-                subtype: "Angel",
-                keywords: Keywords::INDESTRUCTIBLE,
-            },
-        ],
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::WithoutSubtype("Angel")],
+            effect: BattlefieldGroupEffect::GrantUntilNextTurn(Keywords::INDESTRUCTIBLE),
+        }],
     ),
     ..CardRules::EMPTY
 };
@@ -88,14 +87,9 @@ const CONDITIONAL_DRAW: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::SourceConditionalDeathTrigger {
             condition: StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Wizard"),
-                basic: false,
                 other: true,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             }),
             ability: 0,
         }],
@@ -103,7 +97,7 @@ const CONDITIONAL_DRAW: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -141,13 +135,9 @@ const VORTEX: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::Any,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::EACH_UPKEEP,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::Active, 1)],
+            program: &[Instruction::damage_players(PlayerSet::Active, 1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {
@@ -156,7 +146,7 @@ const VORTEX: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::CastingPlayer, 5)],
+            program: &[Instruction::damage_players(PlayerSet::CastingPlayer, 5)],
         },
     ],
     activated: &[ActivatedAbility {
@@ -177,10 +167,7 @@ const VORTEX: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const GAIN: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 3)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(3)]),
     ..CardRules::EMPTY
 };
 
@@ -269,7 +256,7 @@ const CONVOKE: CardRules = CardRules {
 };
 const COPY_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -351,22 +338,26 @@ const LANDFALL_ORDINAL: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::LandEntersYou,
+            condition: TriggerCondition::LANDFALL,
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::IfThisAbilityResolutionNumber { number: 1, skip: 1 },
-                Instruction::GainLife(PlayerSet::Controller, 4),
+                Instruction::gain_life(4),
                 Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
                 Instruction::AddMana(ManaProduction::Fixed([1, 1, 0, 1, 1, 0])),
                 Instruction::IfThisAbilityResolutionNumber { number: 3, skip: 1 },
-                Instruction::DamagePlayersAndPermanents {
-                    players: PlayerSet::Opponent,
-                    permanent_controllers: PlayerSet::Opponent,
-                    kinds: 64,
-                    amount: AmountValue::Fixed(4),
+                Instruction::AffectBattlefieldGroup {
+                    group: BattlefieldGroup::OPPOSING_PLANESWALKERS,
+                    predicates: &[],
+                    effect: BattlefieldGroupEffect::Damage {
+                        amount: AmountValue::Fixed(4),
+                        players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
+                        target_amount: 0,
+                        exile_if_dies: None,
+                    },
                 },
             ],
         },
@@ -396,13 +387,13 @@ const EXTRA_LANDS: CardRules = CardRules {
 };
 const COPY_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Ability),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        one(TargetRule::ABILITY),
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };
 const COUNTER_ABILITY: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Ability), &[Instruction::Counter]),
+    effect: Effect::Spell(one(TargetRule::ABILITY), &[Instruction::Counter]),
     ..CardRules::EMPTY
 };
 fn play_land(game: &mut Game, player: Player) {
@@ -539,14 +530,8 @@ const STORMCALLER: CardRules = CardRules {
                 Instruction::CopyNextInstantSorcery { ability: 1 },
             ],
         },
-        delayed_copy(&[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::One,
-            retarget: true,
-        }]),
-        delayed_copy(&[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::Fixed(2),
-            retarget: true,
-        }]),
+        delayed_copy(&[Instruction::COPY_SPELL]),
+        delayed_copy(&[Instruction::copy_spell(SpellCopyCount::Fixed(2))]),
     ],
     ..CardRules::EMPTY
 };
@@ -665,10 +650,7 @@ const PAID_COPY: CardRules = CardRules {
                 amount: 2,
                 skip: 1,
             },
-            Instruction::CopyCapturedSpell {
-                count: SpellCopyCount::One,
-                retarget: true,
-            },
+            Instruction::COPY_SPELL,
         ],
     }],
     ..CardRules::EMPTY
@@ -685,7 +667,7 @@ const TAX: CardRules = CardRules {
 const KICKED_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Any),
-        &[Instruction::IfKicked { skip: 1 }, Instruction::Damage(3)],
+        &[Instruction::IfKicked { skip: 1 }, Instruction::damage(3)],
     ),
     extras: &CardExtras {
         kicker_cost: Some(KICKER),

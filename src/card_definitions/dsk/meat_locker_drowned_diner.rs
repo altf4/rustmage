@@ -3,28 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
             program: &[
-                Instruction::Tap,
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Stun,
-                    amount: 2,
-                },
+                Instruction::Tap(Subject::Targets),
+                Instruction::put_counters(Subject::Targets, CounterKind::Stun, 2),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 3),
-                Instruction::Discard(PlayerSet::Controller, 1),
-            ],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
+            &[Instruction::draw(3), Instruction::discard(1)],
+        ),
     ],
     extras: &CardExtras {
         room: Some(&RoomSpec {

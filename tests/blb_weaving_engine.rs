@@ -10,17 +10,8 @@ const SELECT: Instruction = Instruction::ChooseObjects {
         require_battlefield_source: false,
     },
     players: PlayerSet::Controller,
-    filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 1 | 16,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
-    amount: 1,
+    filter: SacrificeFilter::ARTIFACT_OR_CREATURE,
+    amount: AmountValue::Fixed(1),
     optional_skip: None,
 };
 const COPY_TWICE: CardRules = CardRules {

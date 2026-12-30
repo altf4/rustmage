@@ -9,21 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ReplacementSpec::ConniveDraw,
         )],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::ConniveDraw],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-        program: &[Instruction::Connive {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        targets: one(TargetRule::YOUR_CREATURE),
+        program: &[Instruction::connive(Subject::Targets, 1)],
     }],
     ..CardRules::EMPTY
 };

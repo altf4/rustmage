@@ -7,25 +7,16 @@ const POWERS: Keywords = Keywords::FLYING
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: POWERS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrantOtherPermanentGroupKeywords {
-            filters: &[BattlefieldFilter {
-                kinds: 0,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                 subtype: Some("Spider"),
-                max_mana: u32::MAX,
-            }],
-            keywords: POWERS,
+                ..BattlefieldFilter::YOURS
+            }]),
+            predicates: &[TargetPredicate::OtherThanSource],
+            effect: BattlefieldGroupEffect::Grant(POWERS),
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

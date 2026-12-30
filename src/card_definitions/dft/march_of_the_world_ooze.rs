@@ -1,7 +1,7 @@
 // Layer-four subtype addition preserves other types; the live base effect uses layer seven.
 const BASE: LiveStaticEffect = LiveStaticEffect {
     recipients: LiveStatRecipients::Creatures {
-        relation: 0,
+        relation: CastRelation::You,
         other: false,
         enchanted_by_controller: false,
     },
@@ -27,23 +27,17 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::Opponent,
             filter: CastFilter::CasterOffTurn {
                 filter: &CastFilter::Any,
             },
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5301),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+        &[Instruction::create_tokens(Card(5301), 1)],
+    )],
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         live_static_effects: &[BASE],
         ..CardExtras::EMPTY
     },

@@ -8,26 +8,8 @@ use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::engine::*;
 
-const GRAVE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-const PERMANENT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE: TargetRule = TargetRule::in_your_graveyard(0);
+const PERMANENT: TargetRule = TargetRule::permanent(0, TargetRelation::Any);
 const GLOBE: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -101,7 +83,7 @@ const ENTRY_PLUS_OBSERVER: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 7)],
+        program: &[Instruction::gain_life(7)],
     }],
     ..CardRules::EMPTY
 };
@@ -116,22 +98,22 @@ const FIRST_OTHER_PLUS: CardRules = CardRules {
             kind: CounterKind::PlusOne,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
 const SINGLE_PLUS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(PERMANENT)),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };
@@ -150,7 +132,7 @@ const ENTRY_HEX_OBSERVER: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 7)],
+        program: &[Instruction::gain_life(7)],
     }],
     ..ENTRY_PLUS_OBSERVER
 };
@@ -159,11 +141,11 @@ const SUCCESSOR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreatureCountersPlaced { first_only: true },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Entering,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Entering,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -174,7 +156,7 @@ const SIEGE: CardRules = CardRules {
             &TriggerCondition::ControlledCreatureCountersPlaced { first_only: false },
         ),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::NamedModes(&["Sultai", "Abzan"])),
@@ -196,11 +178,11 @@ const MIXED: CardRules = CardRules {
 const ONE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(PERMANENT)),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Charge,
-            amount: 1,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Charge,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };
@@ -228,10 +210,6 @@ const DOUBLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const BARRIER: CardRules = CardRules {
@@ -247,15 +225,10 @@ const SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(PERMANENT)),
         &[
-            Instruction::Destroy,
-            Instruction::SearchTargetControllerWithEntryCounters {
-                spec: SearchSpec {
-                    filter: SearchFilter::BasicLand,
-                    maximum: 1,
-                    destination: SearchDestination::Battlefield,
-                    tapped: true,
-                    reveal: false,
-                },
+            Instruction::DESTROY,
+            Instruction::SearchWithEntryCounters {
+                player: PlayerSet::TargetController,
+                spec: SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true),
                 amounts: &[(CounterKind::Stun, 1)],
             },
         ],
@@ -266,14 +239,7 @@ const FAILED_AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(PERMANENT))),
     aura: Some(AuraSpec {
         kinds: 64,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
+        relation: CastRelation::Any,
     }),
     ..CardRules::EMPTY
 };

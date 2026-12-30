@@ -19,16 +19,7 @@ const RETURNER: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(1))),
         program: &[Instruction::ReturnToBattlefieldAsSkeletonWithoutAbilities],
         sorcery: true,
         once_per_turn: false,
@@ -47,20 +38,12 @@ const ENTRANT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+        program: &[Instruction::gain_life(5)],
     }],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::CreatureTypes(&["Giant"])),
         entry_copy: Some(EntryCopySpec {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::CREATURE],
             optional: true,
         }),
         devour: Some(DevourSpec {
@@ -84,9 +67,9 @@ const OBSERVER: CardRules = CardRules {
         }],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SubtypeEntersYou("Skeleton"),
+        condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Skeleton"])),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -208,16 +191,7 @@ const ADDITIONAL_SUBTYPE: &[&str] = &["Phyrexian"];
 const RETURN_TWO_WITH_TYPE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::in_your_graveyard(1),
             min: 2,
             max: 2,
         }),
@@ -230,9 +204,9 @@ const RETURN_TWO_WITH_TYPE: CardRules = CardRules {
 const OBSERVE_PEER_RETURN: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherSubtypeEntersYou("Phyrexian"),
+        condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Phyrexian"])),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -249,11 +223,11 @@ const OBSERVE_TYPED_ENTRY_BATCH: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersBatchYou {
-            predicate: EntryPredicate::SubtypeAny(ADDITIONAL_SUBTYPE),
+            predicate: EntryPredicate::subtypes(ADDITIONAL_SUBTYPE),
             other: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };

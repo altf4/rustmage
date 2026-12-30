@@ -18,12 +18,8 @@ const BASE_ABILITY: ActivatedAbility = ActivatedAbility {
     },
     targets: TargetPlan::NONE,
     program: &[
-        Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        },
-        Instruction::Draw(PlayerSet::Controller, 1),
+        Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+        Instruction::draw(1),
     ],
     sorcery: false,
     once_per_turn: false,
@@ -32,8 +28,8 @@ const CREATURE: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     activated: &[
         ActivatedAbility {
-            guard: ActivationGuard::OncePerIncarnation(&ActivationGuard::GraveyardCardsAtLeast {
-                kind: 0,
+            guard: ActivationGuard::OncePerIncarnation(&ActivationGuard::StatAtLeast {
+                value: StatValue::GRAVEYARD_CARDS,
                 minimum: 7,
             }),
             ..BASE_ABILITY
@@ -47,7 +43,7 @@ const CREATURE: CardRules = CardRules {
 };
 const BLINK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::BlinkImmediately {
             counter: None,
             tapped: false,

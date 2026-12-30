@@ -5,46 +5,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                relation: 0,
-                other: true,
-                subtype: Some("Goblin"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Goblin")],
             stats: Stats {
                 power: 1,
                 toughness: 1,
             },
         }],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: Some("Goblin"),
-                },
-            }),
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
+                subtype: Some("Goblin"),
+                ..SacrificeFilter::ANY
+            })),
             ..ActivationCost::ZERO
         },
-        targets: one(object(16)),
-        program: &[Instruction::Destroy],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        one(TargetRule::ARTIFACT),
+        &[Instruction::DESTROY],
+    )],
     ..CardRules::EMPTY
 };

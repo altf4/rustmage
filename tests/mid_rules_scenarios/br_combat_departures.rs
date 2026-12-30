@@ -16,24 +16,17 @@ const WOLF: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::CreatureBlockingSourceDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::EventPlayer, 1)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::EventPlayer,
+                AmountValue::Fixed(1),
+            )],
         },
     ],
     ..CardRules::EMPTY
 };
 const CURSE: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
@@ -41,32 +34,28 @@ const CURSE: CardRules = CardRules {
     }],
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::CreatureDies {
-                relation: CastRelation::Any,
-                other: true,
-                nontoken: false,
-                subtype: None,
-            }),
+            condition: TriggerCondition::Granted(&TriggerCondition::BattlefieldDeparture(
+                DepartureRule::OTHER_CREATURE_DIES,
+            )),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AttachedCreatureDies,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subject: DepartureSubject::AttachedToSource,
+                ..DepartureRule::CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 0,
+            program: &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Amount(AmountValue::DeathEventPower),
+                LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Any,
                     optional: false,
                     reveal: false,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::Amount(AmountValue::DeathEventPower),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            })],
+            ))],
         },
     ],
     ..CardRules::EMPTY

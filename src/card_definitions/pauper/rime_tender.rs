@@ -4,31 +4,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         snow: true,
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::TAP,
+        one(TargetRule::Filtered {
+            base: &TargetRule::Object(ObjectTarget {
                 other: true,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+                ..ObjectTarget::ANY
+            }),
             predicate: &TargetPredicate::Snow,
         }),
-        program: &[Instruction::Untap],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[Instruction::Untap(Subject::Targets)],
+    )],
     ..CardRules::EMPTY
 };

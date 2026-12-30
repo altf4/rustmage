@@ -32,17 +32,12 @@ const SURVEIL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::SurveilScaled(AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 16,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            }))),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::ArrangeLibrary {
+                player: PlayerSet::Controller,
+                operation: LibraryArrangement::Surveil,
+                amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(16))),
+            },
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -161,16 +156,15 @@ const LAND_OR_SPELL: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SpellCastOrLandPlayed,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_END_STEP,
             targets: TargetPlan::NONE,
-            program: &[Instruction::SetControllerLifeToHalfStarting],
+            program: &[Instruction::SetPlayersLife {
+                players: PlayerSet::Controller,
+                value: ResolvedStatValue::StartingLifeFraction(LifeFraction::HalfRoundedUp),
+            }],
         },
     ],
     ..CardRules::EMPTY
@@ -178,17 +172,8 @@ const LAND_OR_SPELL: CardRules = CardRules {
 
 const RETURN_LAND: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        &[Instruction::ReturnToBattlefield],
+        TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(2))),
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };
@@ -237,7 +222,10 @@ const FREE_FIRST: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCast,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ShuffleHandAndGraveyardThenDraw(7)],
+        program: &[Instruction::ShuffleHandAndGraveyardThenDraw {
+            players: PlayerSet::Controller,
+            amount: 7,
+        }],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,
@@ -347,19 +335,10 @@ fn filtered_returns_match_current_creature_colors_and_count_each_creature_once()
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::GainLifeScaled(
+                Instruction::GainLife(
                     PlayerSet::Controller,
                     AmountValue::Stat(StatValue::CountWithColors {
-                        filter: CountFilter {
-                            zone: CountZone::Battlefield,
-                            relation: 0,
-                            kind: 1,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: false,
-                        },
+                        filter: CountFilter::controlled(1),
                         mask: 8 | 16,
                     }),
                 ),
@@ -372,17 +351,8 @@ fn filtered_returns_match_current_creature_colors_and_count_each_creature_once()
                         ],
                     },
                     players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                    amount: 1,
+                    filter: SacrificeFilter::CREATURE,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                 },
             ],

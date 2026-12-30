@@ -1,15 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::SpellKinds {
+        one(TargetRule::Spell {
+            controller: CastRelation::Any,
             kinds: 0,
-            excluded: 1,
+            excluded: CREATURE_KIND,
         }),
-        &[Instruction::CounterUnlessPayScaled {
-            amount: AmountValue::Sum(&[
+        &[Instruction::CounterUnlessPay {
+            subject: CounterSubject::Targets,
+            costs: &[ResolutionCost::generic(AmountValue::Sum(&[
                 AmountValue::Fixed(1),
                 AmountValue::Stat(StatValue::PartySize),
-            ]),
+            ]))],
             exile: false,
+            unpaid_skip: 0,
         }],
     ),
     ..CardRules::EMPTY

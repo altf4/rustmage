@@ -14,33 +14,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::AttachmentTurnChoiceKeywords {
-                own_turn: Keywords::DEATHTOUCH,
-                other_turn: Keywords::REACH,
-            }],
+            fragments: &[
+                StaticAbilityFragment::AttachmentConditionalBonus {
+                    condition: StatValue::ControllerTurn,
+                    bonus: EquipmentSpec {
+                        stats: Stats {
+                            power: 0,
+                            toughness: 0,
+                        },
+                        keywords: Keywords::DEATHTOUCH,
+                    },
+                },
+                StaticAbilityFragment::AttachmentConditionalBonus {
+                    condition: StatValue::Not(&StatValue::ControllerTurn),
+                    bonus: EquipmentSpec {
+                        stats: Stats {
+                            power: 0,
+                            toughness: 0,
+                        },
+                        keywords: Keywords::REACH,
+                    },
+                },
+            ],
         },
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::AttachSource],
-        sorcery: true,
-        once_per_turn: false,
-    }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
+    activated: &[ActivatedAbility::equip(generic(2))],
     ..CardRules::EMPTY
 };

@@ -10,9 +10,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, PREVENT_AND_MILL)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[PREVENT_AND_MILL],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

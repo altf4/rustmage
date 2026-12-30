@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -14,10 +14,6 @@ const PREVENTING_CREATURE: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, PREVENT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[PREVENT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -32,30 +28,18 @@ const UNPREVENTABLE: CardRules = CardRules {
 };
 
 const REDIRECT: ReplacementSpec = ReplacementSpec::RedirectControllerDamageToEnchantedCreature;
-const AURA: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: 0,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
-};
 const REDIRECTING_AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
-        TargetRule::creature_you_control(),
+        TargetRule::YOUR_CREATURE,
     ))),
-    aura: Some(AURA),
+    aura: Some(AuraSpec::YOUR_CREATURE),
     static_groups: &[
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::AttachmentStatsPerAttachment(Stats {
-                power: 2,
-                toughness: 2,
-            })],
+            fragments: &[StaticAbilityFragment::ScalingModifier(
+                ScalingModifier::from_recipient(StatValue::SourceAuraOrEquipmentCount, 2, 2),
+            )],
         },
         StaticAbilityGroup {
             line: 2,
@@ -63,11 +47,6 @@ const REDIRECTING_AURA: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
         },
     ],
-    extras: &CardExtras {
-        aura: Some(AURA),
-        replacement_effects: &[REDIRECT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -110,19 +89,16 @@ const REFLECTOR: CardRules = CardRules {
             base: &TargetRule::Any,
             predicate: &TargetPredicate::OtherThanSource,
         }),
-        program: &[Instruction::DamageScaled(
-            AmountValue::PreventedDamageAmount,
-        )],
+        program: &[Instruction::Damage {
+            amount: AmountValue::PreventedDamageAmount,
+            mode: DamageMode::Normal,
+        }],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REFLECT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REFLECT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const DOUBLE_DAMAGE: ReplacementSpec = ReplacementSpec::DoubleOpponentDamage;
@@ -133,10 +109,6 @@ const DOUBLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE_DAMAGE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE_DAMAGE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -264,16 +236,11 @@ fn unpreventable_damage_never_creates_the_prevention_reflexive() {
 
 const DAMAGE_GROUP: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::PermanentsDealPowerDamage {
             filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
                 subtype: Some("Bear"),
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOUR_CREATURE
             }],
             exclude_source: false,
         }],
@@ -387,22 +354,12 @@ fn redirection_uses_exact_aura_recipients_and_dynamic_stats_count_attachments_on
     assert_eq!(indexed.object_view(second).damage, 2);
 }
 
-const ANIMATABLE: u8 = 2 | 64;
+const ANIMATABLE: u16 = LAND_KIND | PLANESWALKER_KIND;
 const ANIMATING_AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: ANIMATABLE,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }))),
+    effect: Effect::Aura(one(TargetRule::permanent(ANIMATABLE, TargetRelation::Any))),
     aura: Some(AuraSpec {
         kinds: ANIMATABLE,
-        relation: -1,
-        ..AURA
+        relation: CastRelation::Any,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 0,
@@ -422,19 +379,13 @@ const ANIMATING_AURA: CardRules = CardRules {
 
 const DESTROY_THEN_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 32,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            32,
+            TargetRelation::Any,
+        ))),
         &[
-            Instruction::Destroy,
-            Instruction::DamagePlayers(PlayerSet::Opponent, 2),
+            Instruction::DESTROY,
+            Instruction::damage_players(PlayerSet::Opponent, 2),
         ],
     ),
     ..CardRules::EMPTY
@@ -484,37 +435,21 @@ fn redirection_uses_the_attached_planeswalker_until_attachment_state_based_actio
     }
 }
 
-const ENEMY: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const ENEMY: TargetRule = TargetRule::OPPOSING_CREATURE;
 
 const TEAM_UP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec {
-                rule: TargetRule::creature_you_control(),
+                rule: TargetRule::YOUR_CREATURE,
                 min: 1,
                 max: 2,
             },
             TargetSpec::one(ENEMY),
         ]),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 0,
-            },
-            Instruction::GroupPowerDamage {
-                source: 0,
-                recipient: 1,
-            },
+            Instruction::grow(Subject::Targets, 1, 0),
+            Instruction::power_damage(&[0], 1),
         ],
     ),
     ..CardRules::EMPTY
@@ -564,7 +499,7 @@ fn both_group_members_deal_updated_power_damage_and_stale_members_are_ignored() 
 const FIGHT_EXCESS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
             TargetSpec::one(ENEMY),
         ]),
         &[
@@ -572,26 +507,26 @@ const FIGHT_EXCESS: CardRules = CardRules {
                 source: 0,
                 recipient: 1,
             },
-            Instruction::ReflexiveForExcessDamage { ability: 0 },
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::ExcessDamage,
+                minimum: 1,
+                skip: 1,
+            },
+            Instruction::Reflexive { ability: 0 },
         ],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
+            rule: TargetRule::Object(ObjectTarget {
                 kinds: 16,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
                 max_mana: 3,
-            },
+                ..ObjectTarget::ANY
+            }),
             min: 0,
             max: 1,
         }),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     ..CardRules::EMPTY
 };
@@ -665,9 +600,11 @@ const DAMAGE_SUBTYPE: CardRules = CardRules {
         once_per_turn: false,
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SourceDealtDamageToCreatureSubtype("Bird"),
+        condition: TriggerCondition::SourceDealtDamageToCreature {
+            any_subtype: &["Bird"],
+        },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyEventPermanent],
+        program: &[Instruction::destroy_permanent(Subject::Event)],
     }],
     ..CardRules::EMPTY
 };

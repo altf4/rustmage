@@ -1,31 +1,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileTopPlay {
-                amount: 1,
-                next_turn: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[Instruction::exile_and_play_this_turn(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::NoCardPlayedFromExileThisTurn,
+                event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(6972),
-                amount: 1,
-                tapped: true,
-            }],
-        },
+            &[Instruction::create_tapped_tokens(
+                Card::from_catalogue_id(6972),
+                1,
+            )],
+        ),
     ],
     ..CardRules::EMPTY
 };

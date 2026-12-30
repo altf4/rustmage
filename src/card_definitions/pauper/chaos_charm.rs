@@ -3,19 +3,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target Wall.",
             targets: one(TargetRule::Filtered {
-                base: &object(0),
+                base: &TargetRule::PERMANENT,
                 predicate: &TargetPredicate::Subtype("Wall"),
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Chaos Charm deals 1 damage to target creature.",
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::Damage(1)],
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::damage(1)],
         },
         SpellMode {
             text: "Target creature gains haste until end of turn.",
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,

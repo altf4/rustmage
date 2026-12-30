@@ -28,19 +28,16 @@ const CREATE_INCUBATORS: authored::CardRules = authored::CardRules {
 const COPY_INCUBATOR_TEST: authored::CardRules = authored::CardRules {
     effect: Effect::Spell(
         authored::one(authored::object(16)),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..authored::CardRules::EMPTY
 };
 const OBSERVE_INCUBATOR_CREATURE_ENTRY: authored::CardRules = authored::CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherCreatureEntersYou,
+        condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..authored::CardRules::EMPTY
 };
@@ -1752,22 +1749,11 @@ fn ecl_transform_grub_self_blight_freezes_simultaneous_lethal_and_legend_choices
     }
 }
 
-const ALL_NONLAND_PERMANENTS: BattlefieldFilter = BattlefieldFilter {
-    kinds: 0,
-    relation: -1,
-    nonland: true,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const ALL_NONLAND_PERMANENTS: BattlefieldFilter = BattlefieldFilter::NONLAND;
 const TRANSFORM_ONE: authored::CardRules = authored::CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[
-            Instruction::TransformTarget,
-            Instruction::GainLife(PlayerSet::Controller, 1),
-        ],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::TransformTarget, Instruction::gain_life(1)],
     ),
     ..authored::CardRules::EMPTY
 };
@@ -1777,12 +1763,12 @@ const TRANSFORM_CHOICE: authored::CardRules = authored::CardRules {
         &[
             Instruction::ChoosePermanentToTransform(TransformationFilter {
                 permanents: BattlefieldFilter {
-                    relation: 0,
+                    relation: CastRelation::You,
                     ..ALL_NONLAND_PERMANENTS
                 },
                 tokens_only: false,
             }),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..authored::CardRules::EMPTY
@@ -1801,15 +1787,15 @@ const DETECT_GROUP: authored::CardRules = authored::CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
-            guard: StepGuard::Threshold {
-                value: StepValue::Creatures,
+            guard: StepGuard::Expression {
+                value: StatValue::CONTROLLER_CREATURES,
                 minimum: Some(2),
                 maximum: None,
             },
             event: &TriggerCondition::SelfTransforms,
         },
         targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..authored::CardRules::EMPTY
 };
@@ -1961,16 +1947,17 @@ const OBSERVE_GOLEM_TRANSFORMS: authored::CardRules = authored::CardRules {
             subtype: Some("Golem"),
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersOnEventPermanent {
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Event,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..authored::CardRules::EMPTY
 };
 const ADD_GOLEM_TYPE: authored::CardRules = authored::CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::AddCreatureTypes {
             subject: Subject::Targets,
             types: &["Golem"],
@@ -1985,9 +1972,9 @@ const OBSERVE_TRANSFORMS_DRAW: authored::CardRules = authored::CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfOptionalAbilityUnused { skip: 3 },
-            Instruction::MayDraw { skip: 2 },
+            Instruction::may(2),
             Instruction::RecordOncePerTurn,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     ..authored::CardRules::EMPTY
@@ -2117,13 +2104,13 @@ const TRANSFORM_ATTEMPT: authored::CardRules = authored::CardRules {
         &[
             Instruction::ChoosePermanentToAttemptTransform(TransformationFilter {
                 permanents: BattlefieldFilter {
-                    relation: 0,
+                    relation: CastRelation::You,
                     subtype: Some("Incubator"),
                     ..ALL_NONLAND_PERMANENTS
                 },
                 tokens_only: true,
             }),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..authored::CardRules::EMPTY

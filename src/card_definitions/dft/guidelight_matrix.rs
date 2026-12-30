@@ -1,71 +1,32 @@
 // Direct typed behavior from complete Oracle and pinned XMage sources.
-const CONTROLLED: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-const COST: ActivationCost = ActivationCost {
-    generic: 2,
-    mana_component: true,
-    tap: true,
-    ..ActivationCost::ZERO
-};
+const CONTROLLED: TargetRule = TargetRule::your_permanent(0);
+const COST: ActivationCost = ActivationCost::mana_and_tap(generic(2));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::draw(1)])],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: COST,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &CONTROLLED,
-                predicate: &TargetPredicate::Subtype("Mount"),
-            })),
-            program: &[Instruction::MarkSaddled(Subject::Targets)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                COST,
+                one(TargetRule::Filtered {
+                    base: &CONTROLLED,
+                    predicate: &TargetPredicate::Subtype("Mount"),
+                }),
+                &[Instruction::MarkSaddled(Subject::Targets)],
+            )
         },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: COST,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+        ActivatedAbility::battlefield(
+            COST,
+            one(TargetRule::Filtered {
                 base: &CONTROLLED,
                 predicate: &TargetPredicate::Subtype("Vehicle"),
-            })),
-            program: &[Instruction::AnimateTargets(AnimationSpec {
-                artifact: true,
-                creature_types: AnimationCreatureTypes::Unchanged,
-                base: None,
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
-            })],
-            sorcery: false,
-            once_per_turn: false,
-        },
+            }),
+            &[Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec::artifact(AnimationDuration::EndOfTurn),
+            )],
+        ),
     ],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

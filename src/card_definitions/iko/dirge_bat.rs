@@ -5,27 +5,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         .union(Keywords::FLYING),
     extras: &CardExtras {
         mutate: Some(&MutateSpec {
-            costs: &[ManaCost {
-                generic: 4,
-                colored: [0, 0, 2, 0, 0, 0],
-            }],
+            costs: &[ManaCost::with_symbols(4, &[ChoiceColor::Black; 2])],
             from_graveyard: false,
         }),
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfMutates,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 64,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        program: &[Instruction::Destroy],
+        targets: one(TargetRule::opposing_permanent(
+            CREATURE_KIND | PLANESWALKER_KIND,
+        )),
+        program: &[Instruction::DESTROY],
     }],
     ..CardRules::EMPTY
 };

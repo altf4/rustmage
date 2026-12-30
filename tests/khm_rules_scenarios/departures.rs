@@ -9,8 +9,8 @@ const FRONT: CardRules = CardRules {
         condition: TriggerCondition::NontokenSacrificedOrPermanentDiscarded(CastRelation::Opponent),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayIfEventCardCanReturnFromGraveyard { skip: 1 },
-            Instruction::ReturnEventCardToBattlefieldUnderControl,
+            Instruction::may_if(OptionalCondition::EventCardCanReturnFromGraveyard, 1),
+            Instruction::ReturnEventCard(ReturnSpec::YOUR_CONTROL),
         ],
     }],
     ..CardRules::EMPTY
@@ -23,7 +23,7 @@ const PAY: ActivatedAbility = ActivatedAbility {
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+    program: &[Instruction::gain_life(2)],
     sorcery: false,
     once_per_turn: false,
     cycling: false,
@@ -42,10 +42,13 @@ const BACK: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            program: &[Instruction::TargetSacrificeDiscardOrLoseLife(3)],
+            targets: one(TargetRule::PLAYER),
+            program: &[Instruction::SacrificeDiscardOrLoseLife {
+                player: PlayerSet::Targeted,
+                repetitions: AmountValue::Fixed(1),
+                life: 3,
+                exclude_target: false,
+            }],
             ..PAY
         },
         ActivatedAbility {
@@ -55,7 +58,7 @@ const BACK: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::UntapSource],
+            program: &[Instruction::Untap(Subject::Source)],
             ..PAY
         },
     ],
@@ -64,7 +67,11 @@ const BACK: CardRules = CardRules {
 const DISCARD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Discard(PlayerSet::Opponent, 2)],
+        &[Instruction::Discard {
+            players: PlayerSet::Opponent,
+            amount: DiscardAmount::Cards(AmountValue::Fixed(2)),
+            remember: None,
+        }],
     ),
     ..CardRules::EMPTY
 };
@@ -72,11 +79,7 @@ const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5472),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5472), 1),
             Instruction::SacrificeOtherCreaturesRememberGraveyard,
         ],
     ),
@@ -93,7 +96,10 @@ const THROW: ActivatedAbility = ActivatedAbility {
     },
     targets: one(TargetRule::Any),
     program: &[
-        Instruction::EventObjectDamageTargets(3),
+        Instruction::DamageByObject {
+            actor: DamageActor::Event(AmountValue::Fixed(3)),
+            players: None,
+        },
         Instruction::ReturnAttachmentGrantorToHand,
     ],
     ..PAY
@@ -125,13 +131,6 @@ const HAMMER: CardRules = CardRules {
         },
     ],
     extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
         attachment_activation_unattach_costs: &[0],
         ..CardExtras::EMPTY
     },

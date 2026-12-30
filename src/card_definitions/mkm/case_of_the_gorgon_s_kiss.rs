@@ -10,32 +10,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+            targets: TargetPlan::up_to(
+                1,
+                TargetRule::Filtered {
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::Damaged,
                 },
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::Destroy],
+            ),
+            program: &[Instruction::DESTROY],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::SourceUnsolved(&StepGuard::Expression {
-                    value: StatValue::CreatureCardsPutIntoGraveyardsThisTurn,
-                    minimum: Some(3),
-                    maximum: None,
-                }),
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                guard: StepGuard::SourceUnsolved(&StepGuard::at_least(
+                    StatValue::CreatureCardsPutIntoGraveyardsThisTurn,
+                    3,
+                )),
+                event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SolveSource],
-        },
+            &[Instruction::SolveSource],
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 2,
@@ -45,11 +38,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtypes: &["Gorgon"],
                 keywords: Keywords::DEATHTOUCH.union(Keywords::LIFELINK),
             },
-            StaticAbilityFragment::BaseStatSetter(0, GORGON_BASE),
+            StaticAbilityFragment::BaseStatSetter(GORGON_BASE),
         ],
     }],
     extras: &CardExtras {
-        base_stat_setter: Some(GORGON_BASE),
         solved_static_groups: &[2],
         ..CardExtras::EMPTY
     },

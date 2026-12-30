@@ -74,6 +74,7 @@ struct Layers {
     block_pairs: Option<linear::IdSet>,
     blockers_by_attacker: Option<Rc<linear::IdMap<Vec<ObjectRef>>>>,
     entries: Option<Vec<usize>>,
+    turn_entries: Option<linear::IdIndex>,
     recipes: Option<Vec<usize>>,
     named_counters: Option<Vec<usize>>,
     attachments: Option<Rc<linear::IdMap<Vec<CardId>>>>,
@@ -81,9 +82,9 @@ struct Layers {
     animations_by_recipient: Option<ExactRecipientRows>,
     characteristic_attachments: Option<ExactRecipientRows>,
     source_linked_characteristics: Option<ExactRecipientRows>,
-    stack_target_creatures: linear::IdMap<bool>,
+    stack_target_types: linear::IdMap<(u16, u16)>,
     creature_type_rows: Option<ExactRecipientRows>,
-    loyalty_creature_timestamps: Option<Rc<[u64]>>,
+    type_providers: Option<Rc<characteristic_layers::TypeProviders>>,
     face_down: Option<linear::IdIndex>,
     provider_times: Option<linear::IdIndex>,
     temporary_copies: Option<linear::IdIndex>,
@@ -180,6 +181,7 @@ pub(super) fn during_visit<T>(
             block_pairs: None,
             blockers_by_attacker: None,
             entries: None,
+            turn_entries: None,
             recipes: None,
             named_counters: None,
             attachments: None,
@@ -187,9 +189,9 @@ pub(super) fn during_visit<T>(
             animations_by_recipient: None,
             characteristic_attachments: None,
             source_linked_characteristics: None,
-            stack_target_creatures: linear::IdMap::default(),
+            stack_target_types: linear::IdMap::default(),
             creature_type_rows: None,
-            loyalty_creature_timestamps: None,
+            type_providers: None,
             face_down: None,
             provider_times: None,
             temporary_copies: None,
@@ -270,10 +272,7 @@ pub(super) fn flying_attack_restrictions(game: &Game) -> FlyingAttackRestriction
         }
         let seat = 1 << object.controller.index();
         let has_printed_fragment = |matches: fn(&StaticAbilityFragment) -> bool| {
-            game.definition(id)
-                .static_ability_groups()
-                .iter()
-                .any(|group| group.fragments.iter().any(matches))
+            game.definition(id).static_fragments().any(matches)
                 && query.continuous_fragment_available(id, matches)
         };
         if rules.planeswalkers & seat == 0 && has_printed_fragment(player_or_planeswalker) {
@@ -559,47 +558,58 @@ pub(super) fn protection_grants<W: CharacteristicWorld + ?Sized>(
     })
 }
 
-/// The layer-four providers are global; only their application to an exact
-/// recipient depends on that recipient's counters and other type changes.
-pub(super) fn loyalty_creature_timestamps<W: CharacteristicWorld + ?Sized>(
+/// The projection owns its own index. Collect outside the borrow since
+/// the type providers also use the cached ability timestamp rows.
+pub(super) fn type_providers<W: CharacteristicWorld + ?Sized>(
     world: &W,
-    collect: impl FnOnce() -> Vec<u64>,
-) -> Rc<[u64]> {
+    collect: impl FnOnce() -> characteristic_layers::TypeProviders,
+) -> Rc<characteristic_layers::TypeProviders> {
     let owner = world.characteristic_row_owner();
-    if let Some(timestamps) = owner
-        .and_then(|owner| current_owner(owner, |layers| layers.loyalty_creature_timestamps.clone()))
+    if let Some(index) = owner
+        .and_then(|owner| current_owner(owner, |layers| layers.type_providers.clone()))
         .flatten()
     {
-        return timestamps;
+        return index;
     }
-    let timestamps: Rc<[u64]> = collect().into();
+    let index = Rc::new(collect());
     if let Some(owner) = owner {
         current_owner(owner, |layers| {
-            layers.loyalty_creature_timestamps = Some(Rc::clone(&timestamps))
+            layers.type_providers = Some(Rc::clone(&index))
         });
     }
-    timestamps
+    index
 }
 
-/// Cache the final creature bit only in the exact immutable world. An
-/// overlay can alter whether an animation applies despite sharing its rows.
-pub(super) fn stack_target_creature<W: CharacteristicWorld + ?Sized>(
+/// Many spells can target one permanent. Within an immutable visit read
+/// each object's type history at most twice. Creature-only tests need no
+/// artifact or land layers. A later full evaluation subsumes that result.
+pub(super) fn stack_target_matches<W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
+    kinds: u16,
 ) -> bool {
-    let key = linear::identity(Some(world.reference(id)));
-    if let Some(creature) = current(world, |layers| {
-        layers.stack_target_creatures.get(key).copied()
-    })
-    .flatten()
-    {
-        return creature;
+    if kinds == 0 {
+        return true;
     }
-    let creature = characteristic_layers::creature_kind(world, id);
+    let key = linear::identity(Some(world.reference(id)));
+    if let Some((known, types)) =
+        current(world, |layers| layers.stack_target_types.get(key).copied()).flatten()
+        && kinds & !known == 0
+    {
+        return types & kinds != 0;
+    }
+    let (known, types) = if kinds == 1 {
+        (
+            1,
+            u16::from(characteristic_layers::creature_kind(world, id)),
+        )
+    } else {
+        (u16::MAX, world.kinds(id))
+    };
     current(world, |layers| {
-        *layers.stack_target_creatures.entry(key) = creature;
+        *layers.stack_target_types.entry(key) = (known, types);
     });
-    creature
+    types & kinds != 0
 }
 
 pub(super) fn characteristic_attachments<W: CharacteristicWorld + ?Sized>(
@@ -1105,11 +1115,7 @@ pub(super) fn planeswalker_loyalty_blocked<W: CharacteristicWorld + ?Sized>(worl
         std::cell::LazyCell::new(|| characteristic_query::CharacteristicQuery::in_world(world));
     let blocked = world.static_sources().iter().any(|&id| {
         world.object(id).zone == Zone::Battlefield
-            && world
-                .definition(id)
-                .static_ability_groups()
-                .iter()
-                .any(|group| group.fragments.iter().any(restriction))
+            && world.definition(id).static_fragments().any(restriction)
             && query.continuous_fragment_available(id, restriction)
     });
     current(world, |layers| {
@@ -1141,11 +1147,7 @@ pub(super) fn enchanted_nonmana_nonloyalty_prohibited<W: CharacteristicWorld + ?
                 if provider.zone == Zone::Battlefield
                     && let Some(player) = provider.attached_to_player
                     && seats & (1 << player.index()) == 0
-                    && world
-                        .definition(id)
-                        .static_ability_groups()
-                        .iter()
-                        .any(|group| group.fragments.iter().any(restriction))
+                    && world.definition(id).static_fragments().any(restriction)
                     && query.continuous_fragment_available(id, restriction)
                 {
                     seats |= 1 << player.index();
@@ -1177,11 +1179,7 @@ pub(super) fn graveyard_activations_blocked<W: CharacteristicWorld + ?Sized>(wor
         std::cell::LazyCell::new(|| characteristic_query::CharacteristicQuery::in_world(world));
     let blocked = world.static_sources().iter().any(|&id| {
         world.object(id).zone == Zone::Battlefield
-            && world
-                .definition(id)
-                .static_ability_groups()
-                .iter()
-                .any(|group| group.fragments.iter().any(restriction))
+            && world.definition(id).static_fragments().any(restriction)
             && query.continuous_fragment_available(id, restriction)
     });
     current(world, |layers| {
@@ -1250,13 +1248,11 @@ pub(super) fn stable_mox_amber_colors<W: CharacteristicWorld + ?Sized>(
     let object = world.object(source.card);
     if !object.tapped
         && (animates_on_tap
-            || object.card.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::SourceTappedCreatureTypes(_)
-                    )
-                })
+            || object.card.static_fragments().any(|fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::SourceTappedCreatureTypes(_)
+                )
             }))
     {
         return None;
@@ -1703,6 +1699,22 @@ pub(super) fn declared_blockers(
     })
 }
 
+/// Unlike a current battlefield choice, the history can contain multiple
+/// incarnations of one card. Share an exact-object index for this visit only.
+pub(super) fn entry_controller(game: &Game, object: ObjectRef) -> Option<Player> {
+    let history = game.state.entered_this_turn.as_ref()?;
+    exact_reference_row(
+        game,
+        || history.iter(),
+        |i| &history[i],
+        object,
+        |layers| &mut layers.turn_entries,
+        |entry| entry.object,
+        legality_work::entry_history_rows,
+    )
+    .map(|entry| entry.controller)
+}
+
 pub(super) fn entry<W: CharacteristicWorld + ?Sized>(
     world: &W,
     object: ObjectRef,
@@ -2008,59 +2020,37 @@ pub(super) fn controlled_subtype_keywords<W: CharacteristicWorld + ?Sized>(
     source: ObjectRef,
     id: CardId,
 ) -> Option<Keywords> {
-    let (kind, subtype, keywords) = match fragment {
+    match fragment {
         StaticAbilityFragment::ControlledAttackersWithoutSubtype {
             subtype, keywords, ..
-        } => {
-            return world
-                .controlled_attacker_without_subtype(source, id, subtype)
-                .then_some(keywords);
-        }
+        } => world
+            .controlled_attacker_without_subtype(source, id, subtype)
+            .then_some(keywords),
         StaticAbilityFragment::ControlledSubtypeUnionKeywords {
             subtypes,
             creature_only,
             legendary,
             other,
             keywords,
-        } => {
-            return (world.object(id).controller == world.object(source.card).controller
-                && (!other || world.reference(id) != source)
-                && (!creature_only || world.kinds(id) & 1 != 0)
-                && (!legendary || world.legendary(id))
-                && {
-                    let added = world.subtypes(id);
-                    let card = world.definition(id);
-                    subtypes.iter().any(|&typ| added.has(card, typ))
-                })
-            .then_some(keywords);
-        }
-        StaticAbilityFragment::ControlledSubtypeKeywords { subtype, keywords } => {
-            (0, subtype, keywords)
-        }
-        StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { subtype, keywords } => {
-            if world.game().state.active != world.object(source.card).controller {
-                return None;
-            }
-            (0, subtype, keywords)
-        }
-        StaticAbilityFragment::ControlledKindAndSubtypeKeywords {
-            kind,
-            subtype,
-            keywords,
-        } => (kind, subtype, keywords),
+        } => (world.object(id).controller == world.object(source.card).controller
+            && (!other || world.reference(id) != source)
+            && (!creature_only || world.kinds(id) & 1 != 0)
+            && (!legendary || world.legendary(id))
+            && {
+                let added = world.subtypes(id);
+                let card = world.definition(id);
+                subtypes.iter().any(|&typ| added.has(card, typ))
+            })
+        .then_some(keywords),
         StaticAbilityFragment::ControlledEquippedSubtypeKeywords { subtype, keywords } => {
-            (1, subtype, keywords)
+            (world.object(id).controller == world.object(source.card).controller
+                && world.kinds(id) & 1 != 0
+                && world.subtypes(id).has(world.definition(id), subtype)
+                && world.equipped(id))
+            .then_some(keywords)
         }
-        _ => return None,
-    };
-    (world.object(id).controller == world.object(source.card).controller
-        && (kind == 0 || world.kinds(id) & kind == kind)
-        && world.subtypes(id).has(world.definition(id), subtype)
-        && (!matches!(
-            fragment,
-            StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
-        ) || world.equipped(id)))
-    .then_some(keywords)
+        _ => None,
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2231,6 +2221,128 @@ fn acquired_static_effect<W: CharacteristicWorld + ?Sized>(
     ))
 }
 
+/// The same classification drives timestamp registration and the actual
+/// layer-six pass. An attachment can only grant to its current bearer.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum LayerSixRecipients {
+    Source,
+    Attached,
+    General,
+}
+
+pub(super) fn grant_recipients(fragment: &StaticAbilityFragment) -> Option<LayerSixRecipients> {
+    use StaticAbilityFragment::*;
+    Some(match fragment {
+        KeywordGrant(grant) if grant.source_only() => LayerSixRecipients::Source,
+        SourcePlusOnePlacedKeywords(..)
+        | SourceCounterSubtype { .. }
+        | SourceCounterCreature { .. }
+        | SourceAdditionalCreature { .. }
+        | SourceCelebrationCreatureForm { .. }
+        | SourceMaxSpeedActivation(..)
+        | SourceConditionalActivation { .. }
+        | SourceEntryModeActivation { .. }
+        | HarnessedTrigger(..)
+        | SourceConditionalAttackTrigger { .. }
+        | SourceConditionalDeathTrigger { .. }
+        | SourceConditionalWard { .. }
+        | LinkedExileKeywords(_)
+        | TapMana {
+            recipients: crate::cards::ManaRecipients::Source,
+            ..
+        } => LayerSixRecipients::Source,
+        AttachmentKeywords(..)
+        | AttachmentConditionalBonus { .. }
+        | EnchantedEquipmentGrantsBonus(_)
+        | EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
+        | AttachmentEntryTurnKeywords(..)
+        | AttachmentAttackingKeywords(..)
+        | AdditionalTriggers {
+            scope: crate::cards::AdditionalTriggerScope::EquippedCreatureAndOwnedEmblemDeath,
+            ..
+        }
+        | AttachedLinkedExileKeywords(_)
+        | AttachmentTrigger(..)
+        | AttachmentConditionalTrigger { .. }
+        | AttachmentLookAtLibraryTop
+        | AttachmentActivation { .. }
+        | AttachmentConditionalActivation { .. }
+        | AttachmentManaActivation(_)
+        | AttachmentMana { .. }
+        | AttachmentToxic(_)
+        | AttachmentProtectionFromSubtype(_) => LayerSixRecipients::Attached,
+        PlusOnePlacedKeywords { .. }
+        | ConditionalWard { .. }
+        | CounterBearingPermanentWard { .. }
+        | ControlledPermanentWard { .. }
+        | OwnTurnSourceAndKindCreatureWard { .. }
+        | ControlledTransformedKeywordsAndWard { .. }
+        | ControlledCreatureTrigger { .. }
+        | OwnedCommanderCreatureTrigger { .. }
+        | ControlledArtifactCreatureTrigger { .. }
+        | OtherEnchantmentStepTrigger(_)
+        | OtherControlledColoredCreatureTapTrigger { .. }
+        | ControlledSubtypeCastTrigger { .. }
+        | GrantLinkedExileCreatureActivationsWithCounter(_)
+        | TapMana { .. }
+        | OtherControlledSubtypeTapManaActivation { .. }
+        | CounterKeywords(..)
+        | DeathBaronLord
+        | KeywordGrant(..)
+        | ChosenTypeKeywords(..)
+        | ChosenTypeKeywordsWithCitysBlessing(..)
+        | EntryChosenPermanentKeywords(_)
+        | ProtectionFromChosenManaValueParity
+        | ControlledEquippedCreatureKeywords(_)
+        | ConditionalEquippedCreatureKeywords { .. }
+        | ControlledTappedKeywords { .. }
+        | ControlledUntappedCreatureKeywords { .. }
+        | ControlledOtherTappedLegendaryCreatureKeywords { .. }
+        | OtherControlledLegendaryCreatureKeywords(_)
+        | ControlledMulticoloredCreatureKeywords(_)
+        | OpponentPlayerAttackerKeywords(..)
+        | EnchantedPlayerAttackerKeywords(..)
+        | ChosenPlaneswalkerHexproof
+        | ControlledPlaneswalkerActivation(..)
+        | ControlledArtifactFood(_)
+        | OtherCreaturesFood(_)
+        | ControlledArtifactActivation(_)
+        | ControlledLandActivation(_)
+        | GraveyardArtifactActivation(_)
+        | HandCreatureActivation(_)
+        | ControlledCreatureActivation(_)
+        | ControlledCreatureKeywordActivation { .. }
+        | ControlledCreatureKeywordGrant { .. }
+        | OtherControlledCreatureKeywordGrant { .. }
+        | ControlledSubtypeActivation { .. }
+        | SubtypeActivation { .. }
+        | ControlledNontokenCreatureActivation(_)
+        | ControlledFaceDownCreatureActivation(_)
+        | ControlledPermanentTargetTax { .. }
+        | ControlledPlaneswalkerAttackLimit
+        | ControlledSubtypeUnionKeywords { .. }
+        | ControlledAttackersWithoutSubtype { .. }
+        | ControlledEquippedSubtypeKeywords { .. }
+        | OtherControlledSubtypeToxic { .. }
+        | OtherControlledSubtypeProtection { .. }
+        | ControlledToxicCreatureKeywords { .. }
+        | GrantRiotToOtherControlledSubtype(_)
+        | ControlledUntappedSubtypeKeywords { .. }
+        | LiveKeywords(..) => LayerSixRecipients::General,
+        _ => return None,
+    })
+}
+
+fn attachment_recipient(attached_to: Option<ObjectRef>) -> std::ops::Range<usize> {
+    match attached_to {
+        Some(object) => {
+            let id = object.card as usize;
+            id..id + 1
+        }
+        None => 0..0,
+    }
+}
+
 // A condition reads the provider in this world, independent of the recipient.
 // Keep the result local to this pass, including for a projected payment.
 fn grant_enabled<W: CharacteristicWorld + ?Sized>(
@@ -2239,15 +2351,36 @@ fn grant_enabled<W: CharacteristicWorld + ?Sized>(
     fragment: &StaticAbilityFragment,
 ) -> bool {
     match *fragment {
-        StaticAbilityFragment::KeywordGrant(_, grant)
-        | StaticAbilityFragment::StaticRuleGrant(_, grant) => {
-            (!grant.requires_life_gain || world.gained_life(world.object(source.card).controller))
-                && grant
-                    .condition
-                    .is_none_or(|value| world.value(value, source.card) != 0)
+        StaticAbilityFragment::KeywordGrant(grant)
+        | StaticAbilityFragment::StaticRuleGrant(grant) => {
+            if grant.source_only() && grant.condition.is_some() {
+                legality_work::source_conditional_keyword_row();
+            }
+            grant
+                .condition
+                .is_none_or(|value| world.value(value, source.card) != 0)
         }
         _ => true,
     }
+}
+
+/// Shared by layer six, direct rules and speculative payment worlds.
+pub(super) fn counter_keywords<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+    id: CardId,
+    grant: crate::cards::CounterGrant,
+) -> Option<Keywords> {
+    let controller = world.object(source.card).controller;
+    (world.object(id).controller == controller
+        && (!grant.other || world.reference(id) != source)
+        && (!grant.own_turn || world.game().state.active == controller)
+        && world.kinds(id) & 1 != 0
+        && grant.kind.map_or_else(
+            || world.counter_amounts(id).has_any(),
+            |kind| world.counter_count(id, kind) > 0,
+        ))
+    .then_some(grant.keywords)
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -2461,35 +2594,23 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
             value
         }
-        StaticAbilityFragment::AttachedTurnKeywords(value) => {
-            if provider.controller != world.game().state.active || !world.attached(source, id) {
-                return None;
-            }
-            value
-        }
-        StaticAbilityFragment::AttachmentTurnChoiceKeywords {
-            own_turn,
-            other_turn,
-        } => {
-            if !world.attached(source, id) {
-                return None;
-            }
-            if provider.controller == world.game().state.active {
-                own_turn
-            } else {
-                other_turn
-            }
-        }
-        StaticAbilityFragment::AttachmentMana(production)
-        | StaticAbilityFragment::AttachmentCreatureMana(production)
-        | StaticAbilityFragment::AttachmentLandMana(production)
-        | StaticAbilityFragment::AttachmentSacrificeMana(production) => {
-            if !world.attachment_link(source, world.reference(id))
-                || !fragment.attachment_mana_matches_kinds(world.kinds(id))
-                || world.kinds(source.card) & 1 != 0
-            {
-                return None;
-            }
+        StaticAbilityFragment::AttachmentMana { .. } | StaticAbilityFragment::TapMana { .. } => {
+            let (production, sacrifice) = match *fragment {
+                StaticAbilityFragment::AttachmentMana {
+                    kinds,
+                    production,
+                    sacrifice,
+                } => {
+                    if !world.attachment_link(source, world.reference(id))
+                        || kinds != 0 && world.kinds(id) & kinds == 0
+                        || world.kinds(source.card) & 1 != 0
+                    {
+                        return None;
+                    }
+                    (production, sacrifice)
+                }
+                _ => (world.static_tap_mana(source, id, *fragment)?, false),
+            };
             return Some(LayerSixGrant {
                 recipient: id,
                 toxic: 0,
@@ -2499,37 +2620,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
                 mana: vec![GrantedManaAbility {
                     source,
                     production,
-                    subtype_derived: false,
-                    origin: Some(mana_origin),
-                    sacrifice: matches!(
-                        fragment,
-                        StaticAbilityFragment::AttachmentSacrificeMana(_)
-                    ),
-                }],
-            });
-        }
-        StaticAbilityFragment::LandMana { .. }
-        | StaticAbilityFragment::ControlledPermanentTapMana { .. }
-        | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
-        | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
-        | StaticAbilityFragment::SourceConditionalTapMana { .. }
-        | StaticAbilityFragment::ControlledTokenTapMana { .. }
-        | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
-        | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. }
-        | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
-        | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
-        | StaticAbilityFragment::OtherControlledPermanentTapMana(_) => {
-            let production = world.static_tap_mana(source, id, *fragment)?;
-            return Some(LayerSixGrant {
-                recipient: id,
-                toxic: 0,
-                condition: GrantCondition::Always,
-                keywords: Keywords::NONE,
-                abilities: Vec::new(),
-                mana: vec![GrantedManaAbility {
-                    source,
-                    production,
-                    sacrifice: false,
+                    sacrifice,
                     subtype_derived: false,
                     origin: Some(mana_origin),
                 }],
@@ -2921,55 +3012,6 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
             keywords
         }
-        StaticAbilityFragment::ControlledPermanentKeywords {
-            kinds,
-            other,
-            keywords,
-        } => {
-            if !own || (other && id == source.card) || world.kinds(id) & kinds == 0 {
-                return None;
-            }
-            keywords
-        }
-        StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn { kinds, keywords } => {
-            if !own
-                || provider.controller != world.game().state.active
-                || world.kinds(id) & kinds == 0
-            {
-                return None;
-            }
-            keywords
-        }
-        StaticAbilityFragment::ControlledPermanentAllKindsKeywords { kinds, keywords } => {
-            if !own || world.kinds(id) & kinds != kinds {
-                return None;
-            }
-            keywords
-        }
-        StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters {
-            kinds,
-            kind,
-            minimum,
-            keywords,
-        } => {
-            if !own
-                || world.kinds(id) & kinds != kinds
-                || world.counter_count(source.card, kind) < minimum
-            {
-                return None;
-            }
-            keywords
-        }
-        StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(keywords) => {
-            if !own
-                || id == source.card
-                || world.kinds(id) & 1 == 0
-                || !world.counter_amounts(id).has_any()
-            {
-                return None;
-            }
-            keywords
-        }
         StaticAbilityFragment::ConditionalEquippedCreatureKeywords {
             condition,
             keywords,
@@ -3025,10 +3067,7 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
             keywords
         }
-        StaticAbilityFragment::ControlledSubtypeKeywords { .. }
-        | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
-        | StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn { .. }
-        | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
+        StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
         | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
         | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. } => {
             controlled_subtype_keywords(world, *fragment, source, id)?
@@ -3057,28 +3096,13 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
             keywords
         }
-        StaticAbilityFragment::SourceConditionalKeywords {
-            condition,
-            keywords,
-        } => {
-            legality_work::source_conditional_keyword_row();
-            if world.reference(id) != source || world.value(condition, source.card) == 0 {
-                return None;
-            }
-            keywords
-        }
         StaticAbilityFragment::SourcePlusOnePlacedKeywords(keywords) => {
             if id != source.card || !world.plus_one_placed_this_turn(source, provider.controller) {
                 return None;
             }
             keywords
         }
-        StaticAbilityFragment::SourceCounterKeywords {
-            kind,
-            minimum,
-            keywords,
-        }
-        | StaticAbilityFragment::SourceCounterSubtype {
+        StaticAbilityFragment::SourceCounterSubtype {
             kind,
             minimum,
             keywords,
@@ -3107,50 +3131,14 @@ fn grant_fragment<W: CharacteristicWorld + ?Sized>(
             }
             keywords
         }
-        StaticAbilityFragment::CounterKeywordOwnTurn(kind, value) => {
-            if provider.controller != world.game().state.active
-                || !own
-                || world.kinds(id) & 1 == 0
-                || world.counter_count(id, kind) == 0
-            {
-                return None;
-            }
-            value
-        }
-        StaticAbilityFragment::CounterKeywordOther(kind, value) => {
-            if !own
-                || world.reference(id) == source
-                || world.kinds(id) & 1 == 0
-                || world.counter_count(id, kind) == 0
-            {
-                return None;
-            }
-            value
-        }
-        StaticAbilityFragment::CounterKeyword(_, kind, value) => {
-            if !own || world.kinds(id) & 1 == 0 || world.counter_count(id, kind) == 0 {
-                return None;
-            }
-            value
-        }
-        StaticAbilityFragment::ControlledCreatureCounterRule { kind, keywords } => {
-            if !own
-                || world.kinds(id) & 1 == 0
-                || !kind.map_or_else(
-                    || world.counter_amounts(id).has_any(),
-                    |kind| world.counter_count(id, kind) > 0,
-                )
-            {
-                return None;
-            }
-            keywords
-        }
-        StaticAbilityFragment::KeywordGrant(_, grant)
-        | StaticAbilityFragment::StaticRuleGrant(_, grant) => {
+        StaticAbilityFragment::CounterKeywords(grant)
+        | StaticAbilityFragment::CounterRule(grant) => counter_keywords(world, source, id, grant)?,
+        StaticAbilityFragment::KeywordGrant(grant)
+        | StaticAbilityFragment::StaticRuleGrant(grant) => {
             let same = world.reference(id) == source;
-            if (grant.source_only && !same)
+            if (grant.source_only() && !same)
                 || !grant.matches_characteristics_with(
-                    target.card,
+                    world.definition(id),
                     target.is_token(),
                     world.kinds(id),
                     subtypes,
@@ -3256,11 +3244,9 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                 let id = link.source.card;
                 world.reference(id) == link.source
                     && world.object(id).zone == Zone::Battlefield
-                    && world.definition(id).static_ability_groups().iter().any(|group| {
-                        group.fragments.iter().any(|fragment| {
+                    && world.definition(id).static_fragments().any(|fragment| {
                             matches!(fragment, StaticAbilityFragment::LinkedExileKeywords(_) | StaticAbilityFragment::AttachedLinkedExileKeywords(_))
                         })
-                    })
             })
         })
         || world.game().state.self_granted_abilities.as_ref().is_some_and(|rows| {
@@ -3281,24 +3267,21 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
             let source = world.object(id);
             (source.zone == Zone::Battlefield
                 || source.zone == Zone::Command && source.card.is_emblem())
-                && source.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| {
+                && source.card.static_fragments().any(|fragment| {
                         (matches!(fragment, StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(_))
                             && world.has_citys_blessing(source.controller)) || matches!(fragment, StaticAbilityFragment::ChosenTypeKeywords(_) | StaticAbilityFragment::EntryChosenPermanentKeywords(_) | StaticAbilityFragment::ProtectionFromChosenManaValueParity | StaticAbilityFragment::OtherControlledSubtypeToxic { .. } | StaticAbilityFragment::AttachmentToxic(_) | StaticAbilityFragment::AttachmentProtectionFromSubtype(_) | StaticAbilityFragment::OtherControlledSubtypeProtection { .. } | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. })
                     })
-                })
         })
         || world.static_sources().iter().any(|&id| {
             let source = world.object(id);
             (source.zone == Zone::Battlefield
                 || source.zone == Zone::Command && source.card.is_emblem())
-                && source.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| matches!(
+                && source.card.static_fragments().any(|fragment| matches!(
                         fragment,
                         StaticAbilityFragment::SourceEntryModeActivation { .. }
                             | StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
                         | StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
-                            | StaticAbilityFragment::ControlledCreatureCounterRule { .. }
+                            | StaticAbilityFragment::CounterRule(..)
                             | StaticAbilityFragment::SourceMaxSpeedActivation(_)
                             | StaticAbilityFragment::SourceConditionalActivation {..}
                             | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
@@ -3329,17 +3312,14 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                             && borrowed_activations::has_shared_links(world))
                         || (matches!(fragment, StaticAbilityFragment::SourceCelebrationCreatureForm { .. })
                             && world.celebrating(source.controller)))
-                })
         })
         || world.static_sources().iter().any(|&id| {
             let source = world.object(id);
             source.zone == Zone::Battlefield
                 && source.attached_to.is_some_and(|recipient| world.attacking(recipient.card))
-                && source.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| {
+                && source.card.static_fragments().any(|fragment| {
                         matches!(fragment, StaticAbilityFragment::AttachmentAttackingKeywords(_))
                     })
-                })
         })
         // External attachment rules must participate even without ability removal.
         // They are deliberately absent from EquipmentSpec's granted abilities.
@@ -3347,8 +3327,7 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
             let source = world.object(id);
             source.zone == Zone::Battlefield
                 && source.attached_to.is_some()
-                && source.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| match fragment {
+                && source.card.static_fragments().any(|fragment| match fragment {
                         StaticAbilityFragment::AttachmentRule(_)
                         | StaticAbilityFragment::AttachmentConditionalActivation { .. }
                         | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
@@ -3360,37 +3339,34 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                         }
                         _ => false,
                     })
-                })
+        }) || world.roles().is_some_and(|r| {
+        r.harnessed.iter().any(|reference| {
+            world.reference(reference.card) == *reference
+                && world.object(reference.card).zone == Zone::Battlefield
+                && world
+                    .object(reference.card)
+                    .card
+                    .static_fragments()
+                    .any(|fragment| matches!(fragment, StaticAbilityFragment::HarnessedTrigger(_)))
+        }) || r.source_linked_effects.iter().any(|row| {
+            matches!(
+                row.kind,
+                SourceLinkedEffectKind::GrantHexproof
+                    | SourceLinkedEffectKind::GrantKeywordsWhileSourceControlled(_)
+            ) && source_linked_effects::active(world, row)
+        }) || r.keyword_effects.iter().any(|row| {
+            (matches!(
+                world.object(row.recipient.card).zone,
+                Zone::Battlefield | Zone::Stack
+            ) || matches!(row.origin, KeywordEffectOrigin::Counter { .. }))
+                && keyword_counters::applies(world, row)
+                && world.reference(row.recipient.card) == row.recipient
+        }) || r.animations.iter().any(|row| {
+            row.keywords != Keywords::NONE
+                && world.object(row.object.card).zone == Zone::Battlefield
+                && world.reference(row.object.card) == row.object
         })
-        || world.roles().is_some_and(|r| {
-            r.harnessed.iter().any(|reference| {
-                world.reference(reference.card) == *reference
-                    && world.object(reference.card).zone == Zone::Battlefield
-                    && world
-                        .object(reference.card)
-                        .card
-                        .static_ability_groups()
-                        .iter()
-                        .any(|group| {
-                            group.fragments.iter().any(|fragment| {
-                                matches!(fragment, StaticAbilityFragment::HarnessedTrigger(_))
-                            })
-                        })
-            }) || r.source_linked_effects.iter().any(|row| {
-                matches!(row.kind, SourceLinkedEffectKind::GrantHexproof | SourceLinkedEffectKind::GrantKeywordsWhileSourceControlled(_)) && source_linked_effects::active(world, row)
-            }) || r.keyword_effects.iter().any(|row| {
-                (matches!(
-                    world.object(row.recipient.card).zone,
-                    Zone::Battlefield | Zone::Stack
-                ) || matches!(row.origin, KeywordEffectOrigin::Counter { .. }))
-                    && keyword_counters::applies(world, row)
-                    && world.reference(row.recipient.card) == row.recipient
-            }) || r.animations.iter().any(|row| {
-                row.keywords != Keywords::NONE
-                    && world.object(row.object.card).zone == Zone::Battlefield
-                    && world.reference(row.object.card) == row.object
-            })
-        })
+    })
 }
 
 // Tests count full evaluations to guard the cost of whole-board scans.
@@ -3633,125 +3609,18 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                         } if world.value(condition, id) != 0 => removed.union(keywords),
                         _ => removed,
                     });
-            let provides = origin.fragments.iter().any(|f| {
-                matches!(
-                    f,
-                    StaticAbilityFragment::SourcePlusOnePlacedKeywords(..)
-                        | StaticAbilityFragment::PlusOnePlacedKeywords { .. }
-                        | StaticAbilityFragment::SourceConditionalKeywords { .. }
-                        | StaticAbilityFragment::SourceCounterKeywords { .. }
-                        | StaticAbilityFragment::SourceCounterSubtype { .. }
-                        | StaticAbilityFragment::SourceCounterCreature { .. }
-                        | StaticAbilityFragment::SourceAdditionalCreature { .. }
-                        | StaticAbilityFragment::SourceCelebrationCreatureForm { .. }
-                        | StaticAbilityFragment::AttachmentKeywords(..)
-                        | StaticAbilityFragment::AttachmentConditionalBonus { .. }
-                        | StaticAbilityFragment::EnchantedEquipmentGrantsBonus(_)
-                        | StaticAbilityFragment::EquippedCreatureGrantsSelfKeywordsWhileUntapped(_)
-                        | StaticAbilityFragment::AttachmentEntryTurnKeywords(..)
-                        | StaticAbilityFragment::AttachmentAttackingKeywords(..)
-                        | StaticAbilityFragment::AdditionalTriggers {
-                            scope: crate::cards::AdditionalTriggerScope::EquippedCreatureAndOwnedEmblemDeath,
-                            ..
-                        }
-                        | StaticAbilityFragment::AttachedTurnKeywords(..)
-                        | StaticAbilityFragment::AttachmentTurnChoiceKeywords { .. }
-                        | StaticAbilityFragment::SourceMaxSpeedActivation(..)
-                        | StaticAbilityFragment::SourceConditionalActivation {..}
-                        | StaticAbilityFragment::SourceEntryModeActivation { .. }
-                        | StaticAbilityFragment::HarnessedTrigger(..)
-                        | StaticAbilityFragment::SourceConditionalAttackTrigger { .. }
-                        | StaticAbilityFragment::SourceConditionalDeathTrigger { .. }
-                        | StaticAbilityFragment::SourceConditionalWard { .. }
-                        | StaticAbilityFragment::ConditionalWard { .. }
-                        | StaticAbilityFragment::CounterBearingPermanentWard { .. }
-                        | StaticAbilityFragment::ControlledPermanentWard { .. }
-                        | StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
-                        | StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
-                        | StaticAbilityFragment::ControlledCreatureTrigger { .. }
-                        | StaticAbilityFragment::OwnedCommanderCreatureTrigger { .. }
-                        | StaticAbilityFragment::ControlledArtifactCreatureTrigger { .. }
-                        | StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
-                        | StaticAbilityFragment::OtherControlledColoredCreatureTapTrigger { .. }
-                        | StaticAbilityFragment::ControlledSubtypeCastTrigger { .. }
-                        | StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(_)
-                        | StaticAbilityFragment::LinkedExileKeywords(_)
-                        | StaticAbilityFragment::AttachedLinkedExileKeywords(_)
-                        | StaticAbilityFragment::AttachmentTrigger(..)
-                        | StaticAbilityFragment::AttachmentConditionalTrigger { .. }
-                        | StaticAbilityFragment::AttachmentLookAtLibraryTop
-                        | StaticAbilityFragment::AttachmentActivation { .. }
-                        | StaticAbilityFragment::AttachmentConditionalActivation { .. }
-                        | StaticAbilityFragment::AttachmentManaActivation(_)
-                        | StaticAbilityFragment::AttachmentMana(..)
-                        | StaticAbilityFragment::AttachmentCreatureMana(..)
-                        | StaticAbilityFragment::AttachmentLandMana(..)
-                        | StaticAbilityFragment::AttachmentSacrificeMana(..)
-                        | StaticAbilityFragment::LandMana { .. }
-                        | StaticAbilityFragment::ControlledPermanentTapMana { .. }
-                        | StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
-                        | StaticAbilityFragment::ConditionalControlledPermanentTapMana { .. }
-                        | StaticAbilityFragment::SourceConditionalTapMana { .. }
-                        | StaticAbilityFragment::ControlledTokenTapMana { .. }
-                        | StaticAbilityFragment::ControlledSubtypeTapMana { .. }
-                        | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
-                        | StaticAbilityFragment::OtherControlledSubtypeTapManaActivation { .. }
-                        | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
-                        | StaticAbilityFragment::OtherControlledPermanentTapMana(_)
-                        | StaticAbilityFragment::CounterKeyword(..)
-                        | StaticAbilityFragment::CounterKeywordOther(..)
-                        | StaticAbilityFragment::CounterKeywordOwnTurn(..)
-                        | StaticAbilityFragment::DeathBaronLord
-                        | StaticAbilityFragment::KeywordGrant(..)
-                        | StaticAbilityFragment::ChosenTypeKeywords(..)
-                        | StaticAbilityFragment::ChosenTypeKeywordsWithCitysBlessing(..)
-                        | StaticAbilityFragment::EntryChosenPermanentKeywords(_)
-                        | StaticAbilityFragment::ProtectionFromChosenManaValueParity
-                        | StaticAbilityFragment::ControlledPermanentKeywords { .. }
-                        | StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn { .. }
-                        | StaticAbilityFragment::ControlledPermanentAllKindsKeywords { .. }
-                        | StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters { .. }
-                        | StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(..)
-                        | StaticAbilityFragment::ControlledEquippedCreatureKeywords(_)
-                        | StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
-                        | StaticAbilityFragment::ControlledTappedKeywords { .. } | StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
-                        | StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
-                        | StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
-                        | StaticAbilityFragment::ControlledMulticoloredCreatureKeywords(_)
-                        | StaticAbilityFragment::OpponentPlayerAttackerKeywords(..) | StaticAbilityFragment::EnchantedPlayerAttackerKeywords(..)
-                        | StaticAbilityFragment::ChosenPlaneswalkerHexproof
-                        | StaticAbilityFragment::ControlledPlaneswalkerActivation(..)
-                        | StaticAbilityFragment::ControlledArtifactFood(_)
-                        | StaticAbilityFragment::OtherCreaturesFood(_)
-                        | StaticAbilityFragment::ControlledArtifactActivation(_)
-                        | StaticAbilityFragment::ControlledLandActivation(_)
-                        | StaticAbilityFragment::GraveyardArtifactActivation(_)
-                        | StaticAbilityFragment::HandCreatureActivation(_)
-                        | StaticAbilityFragment::ControlledCreatureActivation(_)
-                        | StaticAbilityFragment::ControlledCreatureKeywordActivation { .. }
-                        | StaticAbilityFragment::ControlledCreatureKeywordGrant { .. }
-                        | StaticAbilityFragment::OtherControlledCreatureKeywordGrant { .. }
-                        | StaticAbilityFragment::ControlledSubtypeActivation { .. }
-                        | StaticAbilityFragment::SubtypeActivation { .. }
-                        | StaticAbilityFragment::ControlledNontokenCreatureActivation(_)
-                        | StaticAbilityFragment::ControlledFaceDownCreatureActivation(_)
-                        | StaticAbilityFragment::ControlledPermanentTargetTax { .. }
-                        | StaticAbilityFragment::ControlledPlaneswalkerAttackLimit
-                        | StaticAbilityFragment::ControlledSubtypeKeywords { .. }
-                        | StaticAbilityFragment::ControlledKindAndSubtypeKeywords { .. }
-                        | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
-                        | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
-                        | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
-                        | StaticAbilityFragment::OtherControlledSubtypeToxic { .. }
-                        | StaticAbilityFragment::AttachmentToxic(_)
-                        | StaticAbilityFragment::AttachmentProtectionFromSubtype(_)
-                        | StaticAbilityFragment::OtherControlledSubtypeProtection { .. }
-                        | StaticAbilityFragment::ControlledToxicCreatureKeywords { .. }
-                        | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
-                        | StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }
-                        | StaticAbilityFragment::LiveKeywords(..)
-                )
-            });
+            let grants = origin
+                .fragments
+                .iter()
+                .filter_map(grant_recipients)
+                .reduce(|a, b| {
+                    if a == b {
+                        a
+                    } else {
+                        LayerSixRecipients::General
+                    }
+                });
+            let provides = grants.is_some();
             let removes_keywords = removed_keywords != Keywords::NONE;
             let inheritance = (include_inheritance && enabled)
                 .then(|| {
@@ -3853,15 +3722,14 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                             fragment,
                             StaticAbilityFragment::EntryMode(_)
                                 | StaticAbilityFragment::BlankOpposingNamedLands
-                                | StaticAbilityFragment::LandMana {
-                                    recipients:
-                                        crate::cards::LandManaRecipients::OpposingSourceChosenName,
+                                | StaticAbilityFragment::TapMana {
+                                    recipients: crate::cards::ManaRecipients::OpposingNamedLands,
                                     ..
                                 }
                         )
                     });
                 let mut rows = Vec::new();
-                if provides {
+                if let Some(grants) = grants {
                     // Keep the original fragment numbers and recipient order.
                     // Most groups have no disabled grants and need no table.
                     let mut disabled = None;
@@ -3872,26 +3740,19 @@ fn evaluate<W: CharacteristicWorld + ?Sized>(
                             })[index] = true;
                         }
                     }
-                    // A group consisting entirely of self grants cannot emit
-                    // rows for any other object. Mixed groups keep the full pass.
-                    let self_only = origin.fragments.iter().all(|fragment| match fragment {
-                        StaticAbilityFragment::KeywordGrant(_, grant) => grant.source_only,
-                        StaticAbilityFragment::SourceConditionalKeywords { .. } => true,
-                        _ => false,
-                    });
-                    let first = if self_only { i } else { 0 };
-                    let end = if named_only {
-                        first
-                    } else if self_only {
-                        i + 1
-                    } else {
-                        game.state.objects.len()
+                    // Use the one possible recipient for local grants. The
+                    // fragment still checks the exact attachment generation.
+                    let range = match grants {
+                        _ if named_only => 0..0,
+                        LayerSixRecipients::Source => i..i + 1,
+                        LayerSixRecipients::Attached => attachment_recipient(object.attached_to),
+                        LayerSixRecipients::General => 0..game.state.objects.len(),
                     };
                     let named: &[CardId] = if named_only { &recipients } else { &[] };
                     let targets = named
                         .iter()
                         .copied()
-                        .chain((first..end).map(|target| target as CardId));
+                        .chain(range.map(|target| target as CardId));
                     for id in targets {
                         legality_work::charge(1);
                         if removes_named_lands {
@@ -4338,7 +4199,7 @@ pub(super) fn apply_rule_effects<W: CharacteristicWorld + ?Sized>(
                     fragment,
                     StaticAbilityFragment::AttachmentRule(..)
                         | StaticAbilityFragment::StaticRuleGrant(..)
-                        | StaticAbilityFragment::ControlledCreatureCounterRule { .. }
+                        | StaticAbilityFragment::CounterRule(..)
                 ) {
                     continue;
                 }
@@ -4346,8 +4207,11 @@ pub(super) fn apply_rule_effects<W: CharacteristicWorld + ?Sized>(
                     continue;
                 }
                 let recipients = match fragment {
-                    StaticAbilityFragment::StaticRuleGrant(_, grant) if grant.source_only => {
+                    StaticAbilityFragment::StaticRuleGrant(grant) if grant.source_only() => {
                         i..i + 1
+                    }
+                    StaticAbilityFragment::AttachmentRule(_) => {
+                        attachment_recipient(object.attached_to)
                     }
                     _ => 0..game.state.objects.len(),
                 };

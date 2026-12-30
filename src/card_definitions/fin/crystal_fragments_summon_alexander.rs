@@ -12,47 +12,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 5,
-                colored: [2, 0, 0, 0, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileBattlefieldSourceReturn {
-                transformed: true,
-                under_owner: true,
-            }],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::White; 2])),
+                &[Instruction::ExileBattlefieldSourceReturn {
+                    transformed: true,
+                    under_owner: true,
+                }],
+            )
         },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::AttachSource],
-            sorcery: true,
-            once_per_turn: false,
-        },
+        ActivatedAbility::equip(generic(1)),
     ],
-    extras: &CardExtras {
-        transforming_double_face: true,
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     ..CardRules::EMPTY
 };

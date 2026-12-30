@@ -3,26 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     deck_limit: None,
     effect: Effect::Creature(8, 8),
     keywords: Keywords::REACH.union(Keywords::TRAMPLE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDamaged,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfDamaged,
+        &[
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::SourceAttacking,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::SourceAttacking, 1),
                 skip: 2,
             },
-            Instruction::UntapSource,
+            Instruction::Untap(Subject::Source),
             Instruction::AdditionalCombat,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

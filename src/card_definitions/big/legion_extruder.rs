@@ -1,59 +1,19 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::Damage(2)],
+        targets: one(TargetRule::Any),
+        program: &[Instruction::damage(2)],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 2,
-            alternatives: &[],
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    artifact_enchantment_or_token: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 16,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    subtype: None,
-                },
-            }),
-            mana_component: true,
-            tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
+                kinds: ARTIFACT_KIND,
+                ..SacrificeFilter::OTHER_CREATURE
+            })),
+            ..ActivationCost::mana_and_tap(generic(2))
         },
-        targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::CreateTokens {
-            token: Card(5273),
-            amount: 1,
-            tapped: false,
-        }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
+        &[Instruction::create_tokens(Card(5273), 1)],
+    )],
     ..CardRules::EMPTY
 };

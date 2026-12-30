@@ -233,9 +233,24 @@ fn x_life_and_mana_value_alternatives_allow_only_zero_while_restricted() {
         assert_eq!(branch.state.players[player.index()].life, 20);
     }
 
-    let instant = put(&mut game, player, "Opt", Zone::Library);
-    let zero = put(&mut game, player, "Mox Jasper", Zone::Library);
-    game.exile_top_play_life(player, player, 2);
+    let owner = player.other();
+    let instant = put(&mut game, owner, "Opt", Zone::Library);
+    let zero = put(&mut game, owner, "Mox Jasper", Zone::Library);
+    let steal = put(&mut game, player, "Inside Information", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: steal });
+    act(&mut game, Action::ChooseX { value: 2 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(owner),
+        },
+    );
+    finish_costs(&mut game);
+    settle(&mut game);
+    for card in [instant, zero] {
+        assert_eq!(game.object_view(card).zone, Zone::Exile);
+        assert!(game.has_exile_life_permission(player, card));
+    }
     let exile_cast = |card| Action::AnnounceExileLife {
         card,
         face: CastFace::Normal,
@@ -290,4 +305,141 @@ fn life_payments_on_entry_and_during_resolution_still_work() {
     settle(&mut game);
     assert_eq!(game.object_view(victim).zone, Zone::Exile);
     assert_eq!(game.state.players[player.index()].life, 16);
+}
+
+#[test]
+fn life_x_cannot_close_the_mana_window_before_funding_the_printed_cost() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let initiate = put(&mut game, player, "Krumar Initiate", Zone::Battlefield);
+    let swamp = put(&mut game, player, "Swamp", Zone::Battlefield);
+    put(&mut game, player, "Mountain", Zone::Battlefield);
+    game.state.players[player.index()].life = 1;
+    game.state.players[player.index()].mana = [0; 6];
+    act(&mut game, activate(initiate, 0));
+    let actions = game.legal_actions();
+    assert!(actions.contains(&Action::ChooseX { value: 1 }));
+    let index = rustmage::policy::smoke_index(&game, &actions);
+    assert_eq!(actions[index], Action::ChooseX { value: 0 });
+    game.apply_index(player, game.revision(), index).unwrap();
+    reject(&mut game, Action::BeginOrderedCosts);
+    act(&mut game, Action::TapMana { card: swamp });
+    finish_costs(&mut game);
+    assert!(game.object_view(initiate).tapped);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+    assert_eq!(game.state.players[player.index()].life, 1);
+}
+
+#[test]
+fn life_x_paid_first_still_requires_mana_and_any_source_tap() {
+    let player = Player::P0;
+    for (name, zone, mana) in [
+        ("Krumar Initiate", Zone::Battlefield, [0, 0, 1, 0, 0, 0]),
+        ("Vicious Rivalry", Zone::Hand, [0, 0, 1, 0, 1, 2]),
+        ("Fix What's Broken", Zone::Hand, [1, 0, 1, 0, 0, 2]),
+    ] {
+        for value in [0, 2] {
+            let mut game = scenario(player);
+            let card = put(&mut game, player, name, zone);
+            let mut payment = mana;
+            let announce = if zone == Zone::Battlefield {
+                payment[5] += value;
+                activate(card, 0)
+            } else {
+                Action::AnnounceCast { card }
+            };
+            game.state.players[player.index()].mana = payment;
+            act(&mut game, announce);
+            act(&mut game, Action::ChooseX { value });
+            let mut direct = game.clone();
+            pay(&mut direct);
+            choose_clause(&mut direct, CastCostClause::Life(value));
+
+            act(&mut game, Action::BeginOrderedCosts);
+            choose_clause(&mut game, CastCostClause::Life(value));
+            assert_eq!(
+                game.state.pending,
+                Pending::CastCosts { player },
+                "{name}, X = {value}"
+            );
+            assert_eq!(game.state.players[player.index()].mana, payment);
+            assert_eq!(
+                game.state.players[player.index()].life,
+                20 - i128::from(value)
+            );
+            choose_clause(&mut game, CastCostClause::Mana);
+            reject(&mut game, Action::PayCosts { payment: [0; 6] });
+            act(&mut game, Action::PayCosts { payment });
+            assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+            assert_eq!(
+                game.state.players[player.index()].life,
+                20 - i128::from(value)
+            );
+            assert_eq!(game.object_view(card).tapped, zone == Zone::Battlefield);
+            assert_eq!(game.snapshot(), direct.snapshot(), "{name}, X = {value}");
+        }
+    }
+}
+
+fn festival_life_spell(name: &str) -> Game {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let card = put(&mut game, player, name, Zone::Graveyard);
+    put(&mut game, player, "Festival of Embers", Zone::Battlefield);
+    game.state.players[player.index()].life = 3;
+    let cast = Action::AnnounceGraveyardWithLife {
+        object: game.object_ref(card),
+        face: CastFace::Normal,
+        method: CastMethod::Normal,
+        flash_surcharge: false,
+        life: 1,
+        entry_counter: None,
+    };
+    act(&mut game, cast);
+    game
+}
+
+#[test]
+fn life_x_reserves_the_graveyard_cast_payment_when_offering_x() {
+    for name in ["Vicious Rivalry", "Fix What's Broken"] {
+        let mut game = festival_life_spell(name);
+        assert_eq!(
+            game.x_choice().unwrap().intervals,
+            vec![XInterval {
+                minimum: 0,
+                maximum: 2
+            }],
+            "{name}"
+        );
+        reject(&mut game, Action::ChooseX { value: 3 });
+        act(&mut game, Action::ChooseX { value: 2 });
+        pay(&mut game);
+        choose_clause(&mut game, CastCostClause::Life(2));
+        choose_clause(&mut game, CastCostClause::Life(1));
+        assert_eq!(game.state.players[0].life, 0);
+        assert_eq!(game.outcome(), Some(Outcome::Winner(Player::P1)));
+    }
+}
+
+#[test]
+fn life_x_and_equal_graveyard_cast_fee_are_distinct_payments() {
+    for name in ["Vicious Rivalry", "Fix What's Broken"] {
+        let mut game = festival_life_spell(name);
+        let actions = game.legal_actions();
+        let index = rustmage::policy::smoke_index(&game, &actions);
+        assert_eq!(actions[index], Action::ChooseX { value: 1 });
+        game.apply_index(Player::P0, game.revision(), index)
+            .unwrap();
+        pay(&mut game);
+        choose_clause(&mut game, CastCostClause::Life(1));
+        assert_eq!(game.state.players[0].life, 2);
+        assert_eq!(
+            game.state.pending,
+            Pending::CastCosts { player: Player::P0 },
+            "{name}"
+        );
+        choose_clause(&mut game, CastCostClause::Life(1));
+        assert_eq!(game.state.players[0].life, 1);
+        assert_eq!(game.state.pending, Pending::Priority);
+    }
 }

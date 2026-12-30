@@ -1,19 +1,5 @@
-const INDESTRUCTIBLE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
-    source_only: true,
-    own_turn: true,
-    keywords: Keywords::INDESTRUCTIBLE,
-};
+const INDESTRUCTIBLE: KeywordGrant =
+    KeywordGrant::source(Keywords::INDESTRUCTIBLE).during_your_turn();
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
@@ -31,12 +17,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 3,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(0, INDESTRUCTIBLE)],
+            fragments: &[StaticAbilityFragment::KeywordGrant(INDESTRUCTIBLE)],
         },
     ],
     extras: &CardExtras {
         uncounterable: true,
-        keyword_grants: &[INDESTRUCTIBLE],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

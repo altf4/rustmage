@@ -1737,6 +1737,69 @@ fn omen(g: &mut Game, id: CardId, x: Option<u32>, target: Option<Target>) {
 }
 
 #[test]
+fn songcrafter_allows_x_life_before_choosing_the_required_harmonizer() {
+    let p = Player::P0;
+    for (name, mana, start, end) in [
+        (
+            "Vicious Rivalry",
+            [0, 0, 1, 0, 1, 0],
+            Zone::Battlefield,
+            Zone::Graveyard,
+        ),
+        (
+            "Fix What's Broken",
+            [1, 0, 1, 0, 0, 0],
+            Zone::Graveyard,
+            Zone::Battlefield,
+        ),
+    ] {
+        let mut g = scenario(p);
+        let spell = put(&mut g, p, name, Zone::Graveyard);
+        let bear = put(&mut g, p, "Bear Cub", start);
+        let mage = put(&mut g, p, "Songcrafter Mage", Zone::Hand);
+        cast(&mut g, mage, None);
+        trigger_target(&mut g, Target::Card(spell));
+        settle(&mut g);
+        g.state.players[p.index()].life = 3;
+        g.state.players[p.index()].mana = mana;
+        act(
+            &mut g,
+            Action::AnnounceGrantedHarmonize {
+                card: spell,
+                face: CastFace::Normal,
+            },
+        );
+        assert_eq!(
+            g.x_choice().unwrap().intervals,
+            vec![XInterval {
+                minimum: 0,
+                maximum: 3
+            }],
+            "{name}"
+        );
+        reject(&mut g, Action::ChooseX { value: 4 });
+        act(&mut g, Action::ChooseX { value: 2 });
+        reject(&mut g, Action::ChooseHarmonizer { object: None });
+        let helper = g.object_ref(mage);
+        act(
+            &mut g,
+            Action::ChooseHarmonizer {
+                object: Some(helper),
+            },
+        );
+        pay(&mut g);
+        cost_clause(&mut g, CastCostClause::Life(2));
+        cost_clause(&mut g, CastCostClause::Harmonize(helper));
+        assert!(g.object_view(mage).tapped);
+        assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+        assert_eq!(g.state.players[p.index()].life, 1);
+        settle(&mut g);
+        assert_eq!(g.object_view(spell).zone, Zone::Exile);
+        assert_eq!(g.object_view(bear).zone, end);
+    }
+}
+
+#[test]
 fn cast_faces_songcrafter_has_flash_exact_graveyard_targets_and_taps_itself_for_printed_harmonize()
 {
     for p in [Player::P0, Player::P1] {

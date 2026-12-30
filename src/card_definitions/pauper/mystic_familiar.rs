@@ -1,14 +1,11 @@
-const BONUSES: &[ScalingModifier] = &[ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::AtLeast {
-        value: &StatValue::GraveyardCards,
+const BONUSES: &[ScalingModifier] = &[ScalingModifier::source(
+    StatValue::AtLeast {
+        value: &StatValue::GRAVEYARD_CARDS,
         minimum: 7,
     },
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-}];
+    1,
+    1,
+)];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     keywords: Keywords::FLYING,
@@ -16,19 +13,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ScalingModifier(0, BONUSES[0]),
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::AtLeast {
-                    value: &StatValue::GraveyardCards,
+            StaticAbilityFragment::ScalingModifier(BONUSES[0]),
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::PROTECTION_BLACK).when(StatValue::AtLeast {
+                    value: &StatValue::GRAVEYARD_CARDS,
                     minimum: 7,
-                },
-                keywords: Keywords::PROTECTION_BLACK,
-            },
+                }),
+            ),
         ],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: BONUSES,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

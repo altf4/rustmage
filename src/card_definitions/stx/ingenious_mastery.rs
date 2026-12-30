@@ -1,7 +1,4 @@
-const ALTERNATIVE: ManaCost = ManaCost {
-    generic: 2,
-    colored: [0, 1, 0, 0, 0, 0],
-};
+const ALTERNATIVE: ManaCost = ManaCost::with_symbols(2, &[ChoiceColor::Blue]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -11,19 +8,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 paid: true,
                 skip: 4,
             },
-            Instruction::Draw(PlayerSet::Controller, 3),
-            Instruction::CreateTokensFor {
+            Instruction::draw(3),
+            Instruction::CreateTokens {
                 players: PlayerSet::Opponent,
                 token: Card::from_catalogue_id(5302),
-                amount: 2,
+                amount: AmountValue::Fixed(2),
                 tapped: false,
             },
-            Instruction::ScryForPlayer {
+            Instruction::ArrangeLibrary {
                 player: PlayerSet::Opponent,
-                amount: 2,
+                operation: LibraryArrangement::Scry,
+                amount: AmountValue::Fixed(2),
             },
             Instruction::Skip(1),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::ChosenX),
         ],
     ),
     static_groups: &[StaticAbilityGroup {

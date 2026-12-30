@@ -21,17 +21,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::CreatureType),
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::SourceChosenCreatureType,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

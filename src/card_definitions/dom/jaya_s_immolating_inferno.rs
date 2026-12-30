@@ -1,19 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Any,
-            min: 0,
-            max: 3,
-        }),
+        TargetPlan::up_to(3, TargetRule::Any),
         &[Instruction::DamageAllTargetsScaled(AmountValue::ChosenX)],
     ),
     extras: &CardExtras {
         x_symbols: 1,
-        self_cast_guard: StepGuard::Expression {
-            value: StatValue::LegendaryCreaturesOrPlaneswalkersYouControl,
-            minimum: Some(1),
-            maximum: None,
-        },
+        self_cast_guard: StepGuard::at_least(
+            StatValue::LegendaryCreaturesOrPlaneswalkersYouControl,
+            1,
+        ),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

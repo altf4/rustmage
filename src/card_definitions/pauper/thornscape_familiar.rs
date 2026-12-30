@@ -2,7 +2,7 @@ const DISCOUNT: SpellReduction = SpellReduction {
     source_only: false,
     filter: CastFilter::Colors {
         filter: &CastFilter::Any,
-        mask: 9,
+        mask: colors::WHITE | colors::RED,
     },
     amount: SpellReductionAmount::Fixed(1),
     turn: CostTurn::Any,
@@ -13,11 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

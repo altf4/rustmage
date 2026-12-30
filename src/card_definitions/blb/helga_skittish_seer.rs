@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::ManaValueMinimum {
                 filter: &CastFilter::Creature,
@@ -9,37 +9,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+        &[
+            Instruction::draw(1),
+            Instruction::gain_life(1),
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
+    )],
+    activated: &[ActivatedAbility::tap(&[Instruction::AddMana(
+        ManaProduction::Tagged {
+            production: &ManaProduction::TapSourcePowerChoice { mask: colors::ALL },
+            quality: &ManaQuality::restricted(ManaRestriction::CreatureSpellManaValueAtLeastOrX(4)),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::Tagged {
-            production: &ManaProduction::TapSourcePowerChoice { mask: 31 },
-            quality: &ManaQuality {
-                restriction: ManaRestriction::CreatureSpellManaValueAtLeastOrX(4),
-                spell_bonus: ManaSpellBonus::None,
-                retention: ManaRetention::Step,
-            },
-        })],
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )])],
     ..CardRules::EMPTY
 };

@@ -3,19 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 16,
-            relation: -1,
+        targets: one(TargetRule::Object(ObjectTarget {
+            kinds: CREATURE_KIND | ARTIFACT_KIND,
             other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+            ..ObjectTarget::ANY
+        })),
         program: &[
-            Instruction::ExileUntilSourceLeavesRememberResult,
-            Instruction::GrantExiledResultAnyTypeCastWhileExiled,
+            Instruction::ExileUntilSourceLeaves(ExileFollowUp::RememberResult),
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::AnyType,
+                ..ExileGrant::cast(ExileWindow::WhileExiled)
+            }),
         ],
     }],
     ..CardRules::EMPTY

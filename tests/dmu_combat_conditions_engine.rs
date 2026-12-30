@@ -10,30 +10,17 @@ const RECRUIT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::ControlsCreatureWithPowerAboveBase,
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: SOLDIER,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(SOLDIER, 1)],
     }],
     ..CardRules::EMPTY
 };
 
 const OTHERS_ATTACKING: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: true,
-    subtype: None,
-    keyword: Keywords::NONE,
     attacking: true,
-    tokens: None,
-    artifact: false,
+    ..CreatureFilter::OTHER_YOURS
 };
 const RALLY: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
@@ -42,19 +29,16 @@ const RALLY: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GrowCreatures {
-                filter: OTHERS_ATTACKING,
-                power: 1,
-                toughness: 1,
+            Instruction::grow_group(BattlefieldGroup::Creatures(&[OTHERS_ATTACKING]), 1, 1),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::Creatures(&[OTHERS_ATTACKING]),
+                predicates: &[TargetPredicate::Colors(1 << ChoiceColor::Red.index())],
+                effect: BattlefieldGroupEffect::Grant(Keywords::TRAMPLE),
             },
-            Instruction::GrantColoredCreatures {
-                filter: OTHERS_ATTACKING,
-                color: ChoiceColor::Red,
-                keywords: Keywords::TRAMPLE,
-            },
-            Instruction::UntapColoredCreatures {
-                filter: OTHERS_ATTACKING,
-                color: ChoiceColor::White,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::Creatures(&[OTHERS_ATTACKING]),
+                predicates: &[TargetPredicate::Colors(1 << ChoiceColor::White.index())],
+                effect: BattlefieldGroupEffect::UNTAP,
             },
         ],
     }],
@@ -237,19 +221,27 @@ fn attack_trigger_uses_live_attackers_and_colors_then_keeps_its_exact_grants() {
 fn each_tap_group_uses_effective_color_and_the_targeted_players_current_lands() {
     const TAP: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
             &[
-                Instruction::TapPlayerLands(PlayerSet::Targeted),
-                Instruction::TapCreaturesWithoutColor {
-                    filter: CreatureFilter {
-                        relation: -1,
+                Instruction::AffectBattlefieldGroup {
+                    group: BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Targeted,
+                        kinds: 2,
+                    },
+                    predicates: &[],
+                    effect: BattlefieldGroupEffect::Tap,
+                },
+                Instruction::AffectBattlefieldGroup {
+                    group: BattlefieldGroup::Creatures(&[CreatureFilter {
+                        relation: CastRelation::Any,
                         other: false,
                         attacking: false,
                         ..OTHERS_ATTACKING
-                    },
-                    color: ChoiceColor::White,
+                    }]),
+                    predicates: &[TargetPredicate::WithoutColors(
+                        1 << ChoiceColor::White.index(),
+                    )],
+                    effect: BattlefieldGroupEffect::Tap,
                 },
             ],
         ),

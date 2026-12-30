@@ -10,18 +10,16 @@ const BLACK_RED: u8 = 0b01100;
 
 const LOSE_ONE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
-        &[Instruction::LoseLife(PlayerSet::Targeted, 1)],
+        TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
+        &[Instruction::LoseLife(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(1),
+        )],
     ),
     ..CardRules::EMPTY
 };
 const GAIN_ONE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     ..CardRules::EMPTY
 };
 const VANILLA: CardRules = CardRules {

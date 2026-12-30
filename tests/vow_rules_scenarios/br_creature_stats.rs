@@ -1,26 +1,12 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const AURA: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: -2,
-            toughness: -2,
-        },
-        keywords: Keywords::NONE,
-    },
-};
 const AURA_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Modify,
     fragments: &[
-        StaticAbilityFragment::AttachmentStats(Stats {
-            power: -2,
-            toughness: -2,
-        }),
+        StaticAbilityFragment::attachment_stats(-2, -2),
         StaticAbilityFragment::AttachmentConditionalBonus {
             condition: StatValue::AttachedPermanentHasSubtype("Vampire"),
             bonus: EquipmentSpec {
@@ -34,36 +20,28 @@ const AURA_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     ],
 }];
 const GIFT: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AURA),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: AURA_GROUPS,
-    extras: &CardExtras {
-        aura: Some(AURA),
-        static_ability_groups: AURA_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
-const FILTER: BattlefieldFilter = BattlefieldFilter {
-    kinds: 1,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
 const GROW: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GrowKeywordPermanentGroup {
-            filters: &[FILTER],
-            keywords: Keywords::FLYING
-                .union(Keywords::DEATHTOUCH)
-                .union(Keywords::LIFELINK),
-            power: 1,
-            toughness: 0,
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::AnyKeyword(
+                Keywords::FLYING
+                    .union(Keywords::DEATHTOUCH)
+                    .union(Keywords::LIFELINK),
+            )],
+            effect: BattlefieldGroupEffect::Modify {
+                power: 1,
+                toughness: 0,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::NONE,
+            },
         }],
     ),
     ..CardRules::EMPTY
@@ -71,17 +49,9 @@ const GROW: CardRules = CardRules {
 const SCALES: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::CreatureCounterScaling {
-        filter: CreatureFilter {
-            relation: 1,
-            other: false,
-            subtype: None,
-            keyword: Keywords::NONE,
-            attacking: false,
-            tokens: None,
-            artifact: false,
-        },
-        kind: CounterKind::Oil,
+    fragments: &[StaticAbilityFragment::CreatureGroupRecipientScaling {
+        filters: &[CreatureFilter::OPPONENTS],
+        value: StatValue::SourceCounters(CounterKind::Oil),
         stats: Stats {
             power: -1,
             toughness: -1,
@@ -91,10 +61,6 @@ const SCALES: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const PROVIDER: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: SCALES,
-    extras: &CardExtras {
-        static_ability_groups: SCALES,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

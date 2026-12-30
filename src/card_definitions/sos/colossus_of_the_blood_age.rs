@@ -2,23 +2,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::DamagePlayers(PlayerSet::Opponent, 3),
-                Instruction::GainLife(PlayerSet::Controller, 3),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DiscardAnyDraw {
-                players: PlayerSet::Controller,
-                bonus: 1,
-                required_all: false,
-            }],
-        },
+        TriggeredAbility::enters(&[
+            Instruction::damage_players(PlayerSet::Opponent, 3),
+            Instruction::gain_life(3),
+        ]),
+        TriggeredAbility::dies(&[Instruction::DiscardThenDraw {
+            players: PlayerSet::Controller,
+            count: DiscardCount::Any,
+            bonus: 1,
+        }]),
     ],
     ..CardRules::EMPTY
 };

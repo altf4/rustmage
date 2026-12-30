@@ -8,22 +8,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1 << ChoiceColor::White.index(),
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrowCreatures {
-            filter: CreatureFilter {
-                relation: 1,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
-            power: -1,
-            toughness: -1,
-        }],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::grow_group(
+        BattlefieldGroup::OPPOSING_CREATURES,
+        -1,
+        -1,
+    )])],
     ..CardRules::EMPTY
 };

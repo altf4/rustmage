@@ -1,15 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::CastNoncreatureSpellThisTurn,
+            event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 5,
                 count: LibrarySelectionCount::DistinctNoncreatureSpellTypesThisTurn,
                 filter: LibrarySelectionFilter::Any,
                 optional: true,
@@ -21,6 +18,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             public: true,
             maximum_mana_value: None,
         })],
-    }],
+    )],
     ..CardRules::EMPTY
 };

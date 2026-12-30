@@ -2,42 +2,36 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensFor {
-                players: PlayerSet::Each,
-                token: Card(5246),
-                amount: 1,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+        TriggeredAbility::enters(&[Instruction::CreateTokens {
+            players: PlayerSet::Each,
+            token: Card(5246),
+            amount: AmountValue::Fixed(1),
+            tapped: false,
+        }]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(2),
-                event: &TriggerCondition::PermanentToGraveyard {
-                    kinds: 16,
+                event: &TriggerCondition::BattlefieldDeparture(DepartureRule {
+                    kinds: ARTIFACT_KIND,
                     relation: CastRelation::Opponent,
-                    exclude_source_kinds: 0,
-                },
+                    ..DepartureRule::DIES
+                }),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        },
+            &[Instruction::draw(1)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(3),
                 event: &TriggerCondition::OpponentAttacked,
             },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+            targets: TargetPlan::up_to(
+                1,
+                TargetRule::Filtered {
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::Attacking,
                 },
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::GrowScaled {
+            ),
+            program: &[Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::Stat(StatValue::ControllerHandSize),
                 power: 1,
@@ -47,52 +41,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     activated: &[
         ActivatedAbility {
-            exhaust: false,
             guard: ActivationGuard::ClassLevelExactly(1),
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                generic: 1,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(2)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green])),
+                &[Instruction::GainClassLevel(2)],
+            )
         },
         ActivatedAbility {
-            exhaust: false,
             guard: ActivationGuard::ClassLevelExactly(2),
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                generic: 4,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(3)],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::Green])),
+                &[Instruction::GainClassLevel(3)],
+            )
         },
     ],
     extras: &CardExtras {

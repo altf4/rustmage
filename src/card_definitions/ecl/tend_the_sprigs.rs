@@ -3,47 +3,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            }),
+            Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true)),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::CountUnion(&[
+                guard: StepGuard::at_least(
+                    StatValue::CountUnion(&[
+                        CountFilter::controlled(LAND_KIND),
                         CountFilter {
-                            zone: CountZone::Battlefield,
-                            relation: 0,
-                            kind: 2,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: false,
-                        },
-                        CountFilter {
-                            zone: CountZone::Battlefield,
-                            relation: 0,
-                            kind: 0,
-                            exclude: 0,
                             subtype: Some("Treefolk"),
-                            basic: false,
-                            other: false,
-                            cards_only: false,
+                            ..CountFilter::controlled(0)
                         },
                     ]),
-                    minimum: Some(7),
-                    maximum: None,
-                },
+                    7,
+                ),
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: Card(5420),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5420), 1),
         ],
     ),
     ..CardRules::EMPTY

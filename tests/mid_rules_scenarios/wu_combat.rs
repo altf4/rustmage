@@ -7,7 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 fn token_creation_on_target_death_uses_original_incarnation_and_spell_controller() {
     const SPELL: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[Instruction::CreateTokenWhenTargetDiesThisTurn(
                 Card::DrakeToken,
             )],
@@ -134,15 +134,11 @@ fn private_top_reveal_transforms_only_if_a_qualifying_card_is_actually_revealed(
             ..CardExtras::EMPTY
         },
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_UPKEEP,
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::LookAtLibraryTops(PlayerSet::Controller),
-                Instruction::MayIfLibraryNotEmpty { skip: 1 },
+                Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),
                 Instruction::RevealTopTransformSourceIf(LibrarySelectionFilter::Kinds(4 | 8)),
             ],
         }],

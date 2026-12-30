@@ -2,37 +2,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+        targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
         program: &[
             Instruction::If {
                 guard: StepGuard::SourceSneakedThisTurn,
                 skip: 2,
             },
-            Instruction::ReturnToBattlefield,
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::Skip(1),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
         ],
     }],
     extras: &CardExtras {
-        sneak_costs: &[ManaCost {
-            colored: [1, 0, 1, 0, 0, 0],
-            generic: 2,
-        }],
+        sneak_costs: &[ManaCost::with_symbols(
+            2,
+            &[ChoiceColor::White, ChoiceColor::Black],
+        )],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

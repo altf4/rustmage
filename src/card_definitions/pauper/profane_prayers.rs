@@ -2,27 +2,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Any),
         &[
-            Instruction::DamageScaled(AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: -1,
-                kind: 0,
-                exclude: 0,
+            Instruction::damage_amount(AmountValue::Stat(StatValue::Count(CountFilter {
                 subtype: Some("Cleric"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::battlefield(CastRelation::Any, 0)
             }))),
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: -1,
-                    kind: 0,
-                    exclude: 0,
                     subtype: Some("Cleric"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::battlefield(CastRelation::Any, 0)
                 })),
             ),
         ],

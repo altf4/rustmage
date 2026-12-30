@@ -1,20 +1,14 @@
 const KNIGHTS: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Knight"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 }));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GainLifeScaled(PlayerSet::Controller, KNIGHTS),
-            Instruction::LoseLifeScaled(PlayerSet::Opponent, KNIGHTS),
+            Instruction::GainLife(PlayerSet::Controller, KNIGHTS),
+            Instruction::LoseLife(PlayerSet::Opponent, KNIGHTS),
         ],
     ),
     extras: &CardExtras {

@@ -1,22 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2 | 16 | 32,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(object(LAND_KIND | ARTIFACT_KIND | ENCHANTMENT_KIND)),
         &[Instruction::DestroyThenControllerMaySearchExtraBasicForLand],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            generic: 3,
-            colored: [0, 0, 0, 1, 1, 0],
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(
+            3,
+            &[ChoiceColor::Red, ChoiceColor::Green],
+        )),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

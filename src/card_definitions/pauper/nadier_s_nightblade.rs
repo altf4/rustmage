@@ -1,16 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            subject: DepartureSubject::Token,
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             relation: CastRelation::You,
+            subject: DepartureSubject::Token,
             ..DepartureRule::ANY
-        }),
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::LoseLife(PlayerSet::Opponent, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
-        ],
-    }],
+        },
+        &[Instruction::lose_and_gain_life(1)],
+    )],
     ..CardRules::EMPTY
 };

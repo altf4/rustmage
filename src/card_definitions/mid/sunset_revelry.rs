@@ -7,21 +7,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::gain_life(4),
             Instruction::If {
                 guard: StepGuard::OpponentControlsMoreCreatures,
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: Card(5254),
-                amount: 2,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5254), 2),
             Instruction::If {
                 guard: StepGuard::OpponentHasMoreCardsInHand,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

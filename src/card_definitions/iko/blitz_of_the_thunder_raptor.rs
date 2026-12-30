@@ -1,17 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(1 | 64)),
+        one(TargetRule::CREATURE_OR_PLANESWALKER),
         &[
-            Instruction::DamageScaled(AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 4 | 8,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: true,
-            }))),
+            Instruction::damage_amount(AmountValue::Stat(StatValue::Count(
+                CountFilter::in_your_graveyard(INSTANT_OR_SORCERY),
+            ))),
             Instruction::ExileIfDiesThisTurn,
         ],
     ),

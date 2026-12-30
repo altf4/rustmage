@@ -20,10 +20,7 @@ fn a_live_nonpositive_life_rule_only_prevents_the_life_based_loss() {
         ..CardRules::EMPTY
     };
     const LIFE_LOSS: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::LoseLife(PlayerSet::Controller, 2)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::lose_life(2)]),
         ..CardRules::EMPTY
     };
     const GAME_LOSS: CardRules = CardRules {
@@ -90,7 +87,10 @@ const REFLECT_DAMAGE: CardRules = CardRules {
             predicate: &TargetPredicate::OtherThanSource,
         })),
         program: &[
-            Instruction::DamageRememberPlayersScaled(AmountValue::DamageReceivedAmount),
+            Instruction::Damage {
+                amount: AmountValue::DamageReceivedAmount,
+                mode: DamageMode::Record(DamageRecord::Players),
+            },
             Instruction::DamagedPlayersCannotGainLifeForGame,
         ],
     }],
@@ -101,8 +101,8 @@ const GAIN_AND_DRAW: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GainLife(PlayerSet::Each, 3),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::GainLife(PlayerSet::Each, AmountValue::Fixed(3)),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -254,28 +254,14 @@ fn prevention_and_redirection_do_not_lock_the_original_player_target() {
         ReplacementSpec::RedirectControllerDamageToEnchantedCreature;
     const REDIRECTING_AURA: CardRules = CardRules {
         effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
-            TargetRule::creature_you_control(),
+            TargetRule::YOUR_CREATURE,
         ))),
-        aura: Some(AuraSpec {
-            kinds: 1,
-            relation: 0,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            },
-        }),
+        aura: Some(AuraSpec::YOUR_CREATURE),
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, REDIRECTION)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[REDIRECTION],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[
@@ -344,16 +330,7 @@ fn projected_cost_departures_respect_the_same_life_gain_prohibition() {
                 victim,
                 AdditionalCost {
                     kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::CREATURE,
                 },
             )),
             source: None,
@@ -374,9 +351,7 @@ fn projected_cost_departures_respect_the_same_life_gain_prohibition() {
 }
 
 const PLAYER_AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-        opponent_only: false,
-    }))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER))),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
@@ -385,7 +360,10 @@ const PLAYER_AURA: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedPlayerDamaged,
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseHalfLifeRoundedUp(PlayerSet::DamagedPlayer)],
+        program: &[Instruction::LoseLifeFraction {
+            players: PlayerSet::DamagedPlayer,
+            fraction: LifeFraction::HalfRoundedUp,
+        }],
     }],
     extras: &CardExtras {
         enchant_player: true,
@@ -471,17 +449,11 @@ fn player_aura_follows_actual_damage_batches_and_ends_its_live_restriction_on_de
 fn noncast_player_aura_chooses_through_hexproof_and_keeps_exact_owned_attachments() {
     const RETURN: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: 0,
-                other: false,
+            TargetPlan::Single(TargetSpec::one(TargetRule::Object(ObjectTarget {
                 nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
-            &[Instruction::ReturnToBattlefield],
+                ..ObjectTarget::YOUR_GRAVEYARD
+            }))),
+            &[Instruction::return_targets(ReturnSpec::OWNER)],
         ),
         ..CardRules::EMPTY
     };
@@ -558,14 +530,8 @@ fn noncast_player_aura_chooses_through_hexproof_and_keeps_exact_owned_attachment
                 AdditionalCost {
                     kind: EffectChoiceKind::Sacrifice,
                     filter: SacrificeFilter {
-                        kinds: 0,
                         nonland: true,
-                        source_only: false,
-                        other: false,
-                        tokens: None,
-                        subtype: None,
-                        artifact_enchantment_or_token: false,
-                        keywords: Keywords::NONE,
+                        ..SacrificeFilter::ANY
                     },
                 },
             )),

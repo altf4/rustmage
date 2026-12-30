@@ -1,13 +1,4 @@
-const GRAVEYARD_CARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVEYARD_CARD: TargetRule = TargetRule::graveyard(0, TargetRelation::Any);
 
 const INHERITED_KEYWORDS: Keywords = Keywords::FLYING
     .union(Keywords::FIRST_STRIKE)
@@ -26,14 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::Single(TargetSpec::one(GRAVEYARD_CARD)),
+        targets: one(GRAVEYARD_CARD),
         program: &[
-            Instruction::ExileTargetsLinkedToSource,
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::EXILE_LINKED,
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],
     static_groups: &[StaticAbilityGroup {

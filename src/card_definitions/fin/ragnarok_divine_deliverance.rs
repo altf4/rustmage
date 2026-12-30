@@ -9,38 +9,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            TargetSpec::one(TargetRule::PERMANENT),
             TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Graveyard,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
-                    predicate: &TargetPredicate::Permanent,
-                },
+                base: &TargetRule::in_your_graveyard(PERMANENT_KINDS),
                 predicate: &TargetPredicate::Nonlegendary,
             }),
         ]),
         program: &[
-            Instruction::SelectGroup(0),
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(1),
-            Instruction::ReturnToBattlefield,
+            Instruction::return_targets(ReturnSpec::OWNER),
         ],
     }],
     extras: &CardExtras {

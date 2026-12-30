@@ -10,30 +10,24 @@ const FRONT: CardRules = CardRules {
         cost: ActivationCost::ZERO,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileFromHandLinkedFaceDownLook,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
                     tokens: Some(false),
-                    other: false,
-                    subtype: None,
-                    nonland: false,
-                    source_only: false,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     generic: 4,
                     colored: [0, 2, 0, 0, 0, 0],
-                },
-                skip: 1,
-            },
+                })],
+                1,
+            ),
             Instruction::TransformSource,
         ],
         sorcery: false,
@@ -56,11 +50,7 @@ const BACK: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::PlayLinkedExileFreeOnceOnOwnTurn],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::ExileControllerLibraryTopLinkedFaceDownLook(1)],
     }],

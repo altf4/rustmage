@@ -68,8 +68,8 @@ impl CastCostClause {
                 AdditionalCost {
                     kind: EffectChoiceKind::ExileGraveyard,
                     filter: crate::cards::SacrificeFilter {
-                        kinds,
-                        ..ORIGIN_CREATURE_SACRIFICE.filter
+                        kinds: u16::from(kinds),
+                        ..SacrificeFilter::ANY
                     },
                 },
                 selected,
@@ -97,16 +97,7 @@ impl CastCostClause {
 
 pub(super) const ORIGIN_CREATURE_SACRIFICE: AdditionalCost = AdditionalCost {
     kind: EffectChoiceKind::Sacrifice,
-    filter: crate::cards::SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 1,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
+    filter: crate::cards::SacrificeFilter::CREATURE,
 };
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -238,10 +229,24 @@ impl Announcement {
             });
         }
     }
+    // Each life payment is distinct, even when the amounts coincide. Starting
+    // ordered payments closes the mana window, so keep the mana clause even
+    // when the declared life payment is zero.
+    pub(super) fn add_life_cost(&mut self, life: u32) {
+        self.add_cast_cost_clause(CastCostClause::Mana);
+        self.cast_costs
+            .as_mut()
+            .or_rollback("declared costs")
+            .clauses
+            .push(CastCostRow {
+                clause: CastCostClause::Life(life),
+                paid: false,
+            });
+    }
+
     pub(super) fn add_origin_life_cost(&mut self, life: u32) {
         if life != 0 {
-            self.add_cast_cost_clause(CastCostClause::Mana);
-            self.add_cast_cost_clause(CastCostClause::Life(life));
+            self.add_life_cost(life);
         }
     }
     pub(super) fn lock_target_evidence(&mut self, threshold: u64) {
@@ -253,16 +258,7 @@ impl Announcement {
     }
     pub(super) fn add_target_life_costs(&mut self, fees: impl Iterator<Item = u32>) {
         for amount in fees {
-            self.add_cast_cost_clause(CastCostClause::Mana);
-            // Each provider contributes a distinct cost even if the amounts coincide.
-            self.cast_costs
-                .as_mut()
-                .or_rollback("declared costs")
-                .clauses
-                .push(CastCostRow {
-                    clause: CastCostClause::Life(amount),
-                    paid: false,
-                });
+            self.add_life_cost(amount);
         }
     }
     pub(super) fn has_ordered_life_cost(&self) -> bool {

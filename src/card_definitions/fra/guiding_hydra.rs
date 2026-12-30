@@ -1,14 +1,9 @@
 // Direct Oracle behavior; removal and simultaneous counter placement are distinct.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 0),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        &[
             Instruction::MayRemoveSourceCounter {
                 kind: CounterKind::PlusOne,
                 skip: 2,
@@ -17,12 +12,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: CounterKind::PlusOne,
                 skip: 1,
             },
-            Instruction::PutOtherControlledCreaturesExceptSource {
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_group_counters(
+                BattlefieldGroup::YOUR_OTHER_CREATURES,
+                CounterKind::PlusOne,
+                1,
+            ),
         ],
-    }],
+    )],
     extras: &CardExtras {
         x_symbols: 1,
         x_entry_counters: true,

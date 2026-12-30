@@ -6,21 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Ascend],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::HasCitysBlessing,
-                minimum: Some(1),
-                maximum: None,
-            },
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::at_least(StatValue::HasCitysBlessing, 1),
+            event: &TriggerCondition::YOUR_UPKEEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::RevealTopToHandDrainManaValue],
-    }],
+        &[Instruction::RevealTopToHandDrainManaValue],
+    )],
     ..CardRules::EMPTY
 };

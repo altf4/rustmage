@@ -1,10 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(16)),
+        one(TargetRule::ARTIFACT),
         &[
             Instruction::RememberCount(AmountValue::TargetPermanentManaValue(0)),
-            Instruction::Destroy,
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::DESTROY,
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY

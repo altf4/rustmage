@@ -11,39 +11,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
-                tap: true,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 remove: Some((Some(CounterKind::Suspect), 1)),
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana_and_tap(generic(2))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            sorcery: false,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
-                sacrifice: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        },
+            &[Instruction::draw(1)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(2)).with_self_sacrifice(),
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

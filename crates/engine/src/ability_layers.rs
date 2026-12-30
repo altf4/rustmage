@@ -407,10 +407,6 @@ pub enum StaticAbilityFragment {
     InheritChosenPermanentNonloyaltyActivationsWithAnyColor,
     /// Controlled creatures with this counter gain activated abilities from linked exiled creatures.
     GrantLinkedExileCreatureActivationsWithCounter(CounterKind),
-    /// This creature can attack despite defender after its controller scries or surveils.
-    AttackWithoutDefenderIfScried,
-    /// This exact source can attack despite defender while the live condition holds.
-    AttackWithoutDefenderIf(StatValue),
     /// Check a live battlefield guard for this permanent's defender permission.
     AttackWithoutDefenderWhen(StepGuard),
     /// Controlled creatures may attack despite defender.
@@ -554,8 +550,6 @@ pub enum StaticAbilityFragment {
     AttackExertOncePerTurn {
         trigger: Option<u16>,
     },
-    /// This creature may be declared blocking two distinct attackers.
-    CanBlockTwoAttackers,
     /// An unlimited permission has no numerical bonus.
     BlockAdditionalAttackers(Option<u16>),
     AdditionalTriggers {
@@ -812,47 +806,10 @@ pub enum StaticAbilityFragment {
     ChosenTypeKeywords(Keywords),
     /// Grant keywords to the chosen creature type while the source controller is blessed.
     ChosenTypeKeywordsWithCitysBlessing(Keywords),
-    /// Sample an earlier-layer quantity for each controlled creature's modifier.
-    ControlledCreatureScaling {
-        subtype: Option<&'static str>,
-        value: StatValue,
-        stats: Stats,
-    },
-    /// Evaluate the scaling quantity on each controlled creature receiving the bonus.
-    ControlledCreatureRecipientScaling {
-        value: StatValue,
-        stats: Stats,
-    },
     /// Any creature attacking an opponent player of this source controller.
     OpponentPlayerAttackerKeywords(Keywords),
     /// Creatures attacking the player enchanted by this Aura.
     EnchantedPlayerAttackerKeywords(Keywords),
-    /// Grant keywords to controlled battlefield permanents matching a live kind mask.
-    ControlledPermanentKeywords {
-        kinds: u16,
-        other: bool,
-        keywords: Keywords,
-    },
-    /// Grant keywords on the provider controller's turn to their permanents with any listed type.
-    ControlledPermanentKeywordsOnYourTurn {
-        kinds: u16,
-        keywords: Keywords,
-    },
-    /// Grant keywords to controlled battlefield permanents that have every listed card type.
-    ControlledPermanentAllKindsKeywords {
-        kinds: u16,
-        keywords: Keywords,
-    },
-    /// Grant keywords to controlled permanents with all listed types only while
-    /// this exact battlefield source has enough of the specified counter.
-    ControlledPermanentAllKindsKeywordsAtSourceCounters {
-        kinds: u16,
-        kind: CounterKind,
-        minimum: u64,
-        keywords: Keywords,
-    },
-    /// Other controlled creatures with any counter have these keywords.
-    ControlledOtherCounteredCreatureKeywords(Keywords),
     /// Replace destruction of another controlled creature with a +1/+1 counter.
     SaveOtherPlusOneCreatureFromDestruction,
     /// Replace destruction of the attached permanent with sacrificing this Aura and granting indestructible.
@@ -905,26 +862,11 @@ pub enum StaticAbilityFragment {
     SourceLoyaltyAtInstantSpeed,
     /// Effective on this exact permanent from its most recent entry until the end of that turn.
     SourceEntryTurnLoyaltyAtInstantSpeed,
-    ControlledSubtypeKeywords {
-        subtype: &'static str,
-        keywords: Keywords,
-    },
     /// One continuous effect starts in layer six and modifies the same attackers in layer seven.
     ControlledAttackersWithoutSubtype {
         subtype: &'static str,
         keywords: Keywords,
         stats: Stats,
-    },
-    /// Grant to the controller's subtype permanents only during that player's turn.
-    ControlledSubtypeKeywordsOnYourTurn {
-        subtype: &'static str,
-        keywords: Keywords,
-    },
-    /// Grant keywords to controlled permanents with both this card kind and subtype.
-    ControlledKindAndSubtypeKeywords {
-        kind: u16,
-        subtype: &'static str,
-        keywords: Keywords,
     },
     /// Grant to controlled creatures of this subtype with live Equipment attached.
     ControlledEquippedSubtypeKeywords {
@@ -1084,7 +1026,6 @@ pub enum StaticAbilityFragment {
         condition: StatValue,
         amount: u16,
     },
-    IntrinsicKeywords(Keywords),
     Changeling,
     /// A characteristic-defining ability that adds these creature subtypes in every zone.
     IntrinsicCreatureSubtypes(&'static [&'static str]),
@@ -1133,19 +1074,9 @@ pub enum StaticAbilityFragment {
     DrawDuringOtherDrawSteps,
     /// Uses exact-object +1/+1 placement history for the source's current controller.
     SourcePlusOnePlacedKeywords(Keywords),
-    /// Source-only ability grant whose earlier-layer condition remains live.
-    SourceConditionalKeywords {
-        condition: StatValue,
-        keywords: Keywords,
-    },
     /// Current matching recipients with exact +1/+1 placement history by this controller.
     PlusOnePlacedKeywords {
         filter: CountFilter,
-        keywords: Keywords,
-    },
-    SourceCounterKeywords {
-        kind: CounterKind,
-        minimum: u64,
         keywords: Keywords,
     },
     SourceCounterSubtype {
@@ -1194,28 +1125,10 @@ pub enum StaticAbilityFragment {
     /// Replace creature subtypes while tapped, at this ability's existing timestamp.
     SourceTappedCreatureTypes(&'static [&'static str]),
     SourceControllerTurnCreatureTypes(&'static [&'static str]),
-    SourceGraveyardBonus {
-        kind: u16,
-        minimum: u16,
-        stats: Stats,
-    },
     AttachedSubtype(&'static str),
     AttachedLegendary,
     AttachedSnow,
     AttachmentStats(Stats),
-    /// For each Aura or Equipment attached to the same recipient.
-    AttachmentStatsPerAttachment(Stats),
-    /// Sample the stat using the exact attachment recipient and its controller.
-    AttachmentStatsByRecipientStat {
-        value: StatValue,
-        factor: Stats,
-    },
-    /// Apply to an attached creature, using the attachment and its own controller.
-    AttachmentStatsBySourceStat {
-        value: StatValue,
-        factor: Stats,
-    },
-    AttachmentTurnStats(Stats),
     AttachmentKeywords(Keywords),
     /// Evaluate the earlier-layer condition for the attachment and its controller.
     AttachmentConditionalBonus {
@@ -1229,21 +1142,14 @@ pub enum StaticAbilityFragment {
     AttachmentEntryTurnKeywords(Keywords),
     AttachmentAttackingKeywords(Keywords),
     AttachedAttackerMustBeBlocked,
-    /// A restriction on blocking the bearer supplied by the attachment itself.
-    AttachedCreatureUnblockable,
     /// The attached creature cannot be blocked while it is the only attacker.
     AttachedCreatureUnblockableWhileAttackingAlone,
     /// No creature can block the equipped attacker while its current power is at most this amount.
     AttachedCreatureUnblockableWithPowerAtMost(i128),
     /// The bearer can't be blocked by creatures matching all these characteristics.
     AttachedForbiddenBlocker(&'static [TargetPredicate]),
+    /// A rule imposed by the attachment, retained if the bearer loses abilities.
     AttachmentRule(Keywords),
-    /// Choose the grant by the attachment controller's turn.
-    AttachmentTurnChoiceKeywords {
-        own_turn: Keywords,
-        other_turn: Keywords,
-    },
-    AttachedTurnKeywords(Keywords),
     /// Stable index into the granting definition's immutable trigger array.
     AttachmentTrigger(u16),
     /// Grant the indexed trigger to the attached permanent while this condition holds.
@@ -1331,63 +1237,16 @@ pub enum StaticAbilityFragment {
     OtherEnchantmentStepTrigger(u16),
     /// Grant the exact attached permanent an indexed tap mana ability with its printed costs.
     AttachmentManaActivation(u16),
-    /// Grants an independent tap mana ability to the attached permanent.
-    AttachmentMana(ManaProduction),
-    /// The attached permanent has this tap ability only while it is a creature.
-    AttachmentCreatureMana(ManaProduction),
-    /// Grant the tap ability only while the exact recipient is a land.
-    AttachmentLandMana(ManaProduction),
-    AttachmentSacrificeMana(ManaProduction),
-    LandMana {
-        recipients: LandManaRecipients,
-        production: ManaProduction,
-    },
-    /// Grant a tap mana ability to each other permanent its controller controls.
-    OtherControlledPermanentTapMana(ManaProduction),
-    OtherControlledLegendaryCreatureTapMana(ManaProduction),
-    /// Grant a tap mana ability to controlled permanents of the indicated card types.
-    ControlledPermanentTapMana {
+    /// A tap ability on the exact attached object. Zero accepts any kind.
+    AttachmentMana {
         kinds: u16,
+        sacrifice: bool,
         production: ManaProduction,
     },
-    /// Grant controlled permanents of these types a tap mana ability while the
-    /// granting permanent's statistic is nonzero.
-    ConditionalControlledPermanentTapMana {
-        kinds: u16,
-        condition: StatValue,
-        production: ManaProduction,
-    },
-    /// Grant this permanent a tap mana ability while the live statistic is nonzero.
-    SourceConditionalTapMana {
-        condition: StatValue,
-        production: ManaProduction,
-    },
-    /// Grant one tap mana ability to the controller's creatures bearing the
-    /// specified counter, or any counter when the printed rule names no kind.
-    ControlledCounteredCreatureTapMana {
-        counter: Option<CounterKind>,
-        production: ManaProduction,
-    },
-    /// Grant a tap mana ability to controlled tokens of the indicated live card types.
-    ControlledTokenTapMana {
-        kinds: u16,
-        production: ManaProduction,
-    },
-    /// Grant a tap mana ability to controlled permanents with this effective subtype.
-    ControlledSubtypeTapMana {
-        subtype: &'static str,
-        production: ManaProduction,
-    },
-    /// Grant one tap mana ability to controlled permanents of either qualification.
-    ControlledKindOrSubtypeTapMana {
-        kinds: u16,
-        subtype: &'static str,
-        production: ManaProduction,
-    },
-    /// A single tap mana ability for controlled permanents matching both effective kind and subtype.
-    ControlledKindAndSubtypeTapMana {
-        kinds: u16,
-        subtype: &'static str,
+    /// A separate tap ability on each matching permanent while the source condition holds.
+    TapMana {
+        recipients: ManaRecipients,
+        condition: Option<StatValue>,
         production: ManaProduction,
     },
     /// Other controlled permanents of this subtype gain the indexed mana ability.
@@ -1451,13 +1310,12 @@ pub enum StaticAbilityFragment {
     ControlledNontokenCreatureActivation(u16),
     /// Grant the provider's activation template to its controller's face-down creatures.
     ControlledFaceDownCreatureActivation(u16),
-    KeywordGrant(u16, KeywordGrant),
-    StaticRuleGrant(u16, KeywordGrant),
-    ControlledCreatureCounterRule {
-        kind: Option<CounterKind>,
-        keywords: Keywords,
-    },
-    StaticModifier(u16, StaticModifier),
+    KeywordGrant(KeywordGrant),
+    StaticRuleGrant(KeywordGrant),
+    /// A removable ability such as trample.
+    CounterKeywords(CounterGrant),
+    /// A direct restriction such as a limit on the number of blockers.
+    CounterRule(CounterGrant),
     /// Choose the live layer-seven modifier using the recipient's current tap status.
     CreatureGroupTapStateBonus {
         filters: &'static [CreatureFilter],
@@ -1478,7 +1336,13 @@ pub enum StaticAbilityFragment {
         kind: CounterKind,
         stats: Stats,
     },
-    /// Scale one live layer-7c effect across the union of its creature groups.
+    /// Evaluate the same quantity separately for each matching creature.
+    CreatureGroupRecipientScaling {
+        filters: &'static [CreatureFilter],
+        value: StatValue,
+        stats: Stats,
+    },
+    /// Evaluate the quantity on the provider once for the union of its groups.
     CreatureGroupScaling {
         filters: &'static [CreatureFilter],
         value: StatValue,
@@ -1506,48 +1370,20 @@ pub enum StaticAbilityFragment {
         value: StatValue,
         stats: Stats,
     },
-    /// A layer-7c bonus to controlled creatures with every listed card type.
-    /// With `other`, the provider is excluded even when it has all required types.
-    ControlledCreatureKindBonus {
-        kinds: u16,
-        other: bool,
-        stats: Stats,
-    },
-    /// Live earlier-layer predicate gates an ordinary creature-group bonus.
-    ConditionalCreatureModifier {
-        condition: StatValue,
-        modifier: StaticModifier,
-    },
-    /// Each recipient scales independently with its current quantity of this counter.
-    CreatureCounterScaling {
-        kind: CounterKind,
-        filter: CreatureFilter,
-        stats: Stats,
-    },
-    /// Live layer-7c bonus while the exact granting source meets its counter threshold.
-    SourceCounterBonus {
-        kind: CounterKind,
-        minimum: u64,
-        filter: CreatureFilter,
-        stats: Stats,
-    },
-    ScalingModifier(u16, ScalingModifier),
-    EnchantedModifier(u16, EnchantedModifier),
-    CounterKeyword(u16, CounterKind, Keywords),
-    /// Other controlled creatures with this counter have the keyword.
-    CounterKeywordOther(CounterKind, Keywords),
+    ScalingModifier(ScalingModifier),
     /// One union effect: Skeletons and other Zombies, never twice for changeling.
     DeathBaronLord,
-    CounterKeywordOwnTurn(CounterKind, Keywords),
-    DynamicStats(u16, DynamicStats),
-    BaseStatSetter(u16, BaseStatSetter),
+    DynamicStats(DynamicStats),
+    BaseStatSetter(BaseStatSetter),
     LiveBase(u16, LiveStaticEffect),
     LiveBonus(u16, LiveStaticEffect),
     LiveKeywords(u16, LiveStaticEffect),
     LiveBlockRestriction(u16, LiveStaticEffect),
+    /// The ordinal is the printed ability identity stored in replacement
+    /// choices. It must match traversal order, including identical effects.
     Replacement(u16, ReplacementSpec),
-    CastTiming(u16, CastFilter),
-    CostReduction(u16, SpellReduction),
+    CastTiming(CastFilter),
+    CostReduction(SpellReduction),
     /// Generic reduction for plotting a card from hand.
     PlotCostReduction(u32),
     /// The controller can foretell during any turn and pays less for the special action.
@@ -1574,10 +1410,8 @@ pub enum StaticAbilityFragment {
     FirstEquipZeroCost {
         condition: StatValue,
     },
-    TargetCostReduction(u16, TargetSpellReduction),
-    CombatRestriction(u16, CombatRestriction),
-    /// The source cannot be the sole declared attacker or blocker.
-    CantAttackOrBlockAlone,
+    TargetCostReduction(TargetSpellReduction),
+    CombatRestriction(CombatRestriction),
     /// The source cannot be the sole declared attacker; blocking is unrestricted.
     CantAttackAlone,
     /// The source cannot be the sole declared blocking creature.
@@ -1655,23 +1489,58 @@ pub enum StaticAbilityFragment {
         attacker_maximum: i128,
         blocker_minimum: i128,
     },
-    EntryTriggerSuppression(u16, u16),
+    EntryTriggerSuppression(u16),
     /// A creature dying cannot cause abilities to trigger (CR 603.10a).
     CreatureDeathTriggerSuppression,
     /// Permanents entering cannot cause opposing permanents' abilities to trigger.
     OpponentPermanentEntryTriggersProhibited,
-    OpponentEntryTapped(u16, u16),
+    OpponentEntryTapped(u16),
     /// Creatures enter tapped for either player unless they have this subtype.
     CreaturesEnterTappedExceptSubtype(&'static str),
     /// Effective creatures entering under the enchanted player’s control enter tapped.
     EnchantedPlayerCreaturesEnterTapped,
-    ControlledEntryUntapped,
+    ControlledEntryUntapped(u16),
     /// Controlled creatures enter tapped and attacking while you control an attacker.
     ControlledCreatureEntryTappedAttacking,
-    StaticCastRestriction(u16, u8),
+    StaticCastRestriction(u8),
 }
 
 impl StaticAbilityFragment {
+    #[doc(hidden)]
+    pub fn inherits_activations(&self) -> bool {
+        matches!(
+            self,
+            Self::InheritControlledCreatureActivations
+                | Self::InheritLibraryTopActivations(_)
+                | Self::InheritOtherPlaneswalkerLoyaltyAbilities
+                | Self::InheritOpposingCreatureActivationsWithAnyColor
+                | Self::InheritChosenPermanentNonloyaltyActivationsWithAnyColor
+        )
+    }
+
+    pub const ATTACHED_CANT_ATTACK_OR_BLOCK: Self = Self::CombatRestriction(CombatRestriction {
+        subject: Subject::Attached,
+        attack: true,
+        block: true,
+        unless: None,
+    });
+    pub const ATTACHED_CANT_ATTACK: Self = Self::CombatRestriction(CombatRestriction {
+        subject: Subject::Attached,
+        attack: true,
+        block: false,
+        unless: None,
+    });
+    pub const ATTACHED_CANT_BLOCK: Self = Self::CombatRestriction(CombatRestriction {
+        subject: Subject::Attached,
+        attack: false,
+        block: true,
+        unless: None,
+    });
+
+    pub const fn attachment_stats(power: i128, toughness: i128) -> Self {
+        Self::AttachmentStats(Stats { power, toughness })
+    }
+
     #[doc(hidden)]
     pub fn controlled_subtype_mana_template(
         self,
@@ -1711,21 +1580,26 @@ impl StaticAbilityFragment {
         }
     }
 
-    #[doc(hidden)]
-    pub fn attachment_mana_matches_kinds(self, kinds: u16) -> bool {
-        match self {
-            Self::AttachmentCreatureMana(_) => kinds & 1 != 0,
-            Self::AttachmentLandMana(_) => kinds & 2 != 0,
-            _ => true,
+    pub const fn tap_mana(recipients: ManaRecipients, production: ManaProduction) -> Self {
+        Self::TapMana {
+            recipients,
+            condition: None,
+            production,
         }
     }
+
+    pub const fn attached_mana(kinds: u16, production: ManaProduction) -> Self {
+        Self::AttachmentMana {
+            kinds,
+            sacrifice: false,
+            production,
+        }
+    }
+
     #[doc(hidden)]
     pub fn attachment_mana(self) -> Option<ManaProduction> {
         match self {
-            Self::AttachmentMana(production)
-            | Self::AttachmentCreatureMana(production)
-            | Self::AttachmentLandMana(production)
-            | Self::AttachmentSacrificeMana(production) => Some(production),
+            Self::AttachmentMana { production, .. } => Some(production),
             _ => None,
         }
     }
@@ -1800,11 +1674,33 @@ pub struct AttachedCharacteristics {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum LandManaRecipients {
-    YouControl,
-    SourceChosenName,
-    OpposingSourceChosenName,
+pub enum ManaRecipients {
+    Source,
+    Controlled(u16),
+    OtherControlled,
+    OtherControlledLegendaryCreatures,
+    ControlledTokens(u16),
+    ControlledCreaturesWithCounter(Option<CounterKind>),
+    ControlledSubtype(&'static str),
+    ControlledKindOrSubtype { kinds: u16, subtype: &'static str },
+    ControlledKindAndSubtype { kinds: u16, subtype: &'static str },
+    NamedLands,
+    OpposingNamedLands,
 }
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AnimationTypeMode {
+    AddCreature,
+    AddCreatureWithoutEquipment,
+    AddCreatureWithManaValueBase,
+    /// Always change types. Test the exception in layer 7b when setting base stats.
+    AddCreatureWithBaseExceptSubtype(&'static str),
+    AddCreatureAndLand,
+    PreserveCardTypes,
+    ReplaceWithCreature,
+    AddLegendary,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum AnimationDuration {
@@ -1837,4 +1733,28 @@ pub struct AnimationSpec {
     pub base: Option<(i128, i128)>,
     pub keywords: Keywords,
     pub duration: AnimationDuration,
+}
+
+impl AnimationSpec {
+    /// Leave subtypes and base stats alone unless the effect specifies them.
+    pub const UNTIL_END_OF_TURN: Self = Self {
+        artifact: false,
+        creature_types: AnimationCreatureTypes::Unchanged,
+        base: None,
+        keywords: Keywords::NONE,
+        duration: AnimationDuration::EndOfTurn,
+    };
+    pub const PERMANENT: Self = Self {
+        duration: AnimationDuration::Permanent,
+        ..Self::UNTIL_END_OF_TURN
+    };
+
+    /// “Becomes an artifact creature” uses the Vehicle's own power and toughness.
+    pub const fn artifact(duration: AnimationDuration) -> Self {
+        Self {
+            artifact: true,
+            duration,
+            ..Self::UNTIL_END_OF_TURN
+        }
+    }
 }

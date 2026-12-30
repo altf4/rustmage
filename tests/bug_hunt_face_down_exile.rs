@@ -1,7 +1,7 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::{
-    cards::{CountFilter, CountZone, StatValue},
+    cards::{CastRelation, CountFilter, StatValue},
     engine::*,
 };
 
@@ -50,16 +50,7 @@ fn huskburster_swarm_ignores_creature_types_of_face_down_exiled_cards() {
     assert_eq!(hidden.kinds, 0);
     assert!(!hidden.has_subtype("Bear"));
     assert_eq!(g.object_mana_value(bear), 0);
-    let filter = CountFilter {
-        zone: CountZone::Exile,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: true,
-    };
+    let filter = CountFilter::exile(CastRelation::You, 0);
     let count = StatValue::Count(filter);
     assert_eq!(g.stat_value(count, g.object_ref(swarm), p), 1);
     assert!(Game::count_object_matches(

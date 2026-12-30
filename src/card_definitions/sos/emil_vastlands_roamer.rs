@@ -4,53 +4,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::CounterKeyword(
-            0,
-            CounterKind::PlusOne,
-            Keywords::TRAMPLE,
+        fragments: &[StaticAbilityFragment::CounterKeywords(
+            CounterGrant::plus_one(Keywords::TRAMPLE),
         )],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 4,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensWithCounters {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(4, &[ChoiceColor::Green])),
+        &[Instruction::CreateTokensWithCounters {
             token: Card::SosFractalToken,
             amount: 1,
             kind: CounterKind::PlusOne,
-            counters: AmountValue::Stat(StatValue::DistinctNames(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 2,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            })),
+            counters: AmountValue::Stat(StatValue::DistinctNames(CountFilter::controlled(
+                LAND_KIND,
+            ))),
         }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    extras: &CardExtras {
-        counter_keyword_grants: &[(CounterKind::PlusOne, Keywords::TRAMPLE)],
-        ..CardExtras::EMPTY
-    },
+    )],
     ..CardRules::EMPTY
 };

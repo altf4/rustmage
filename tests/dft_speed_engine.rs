@@ -1,7 +1,7 @@
 //! Independent outcomes for shared DFT quantities, speed rules and mana quality.
 use crate::support::*;
 use rustmage::Card;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -15,38 +15,18 @@ const SPEED_RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: MAX_SPEED,
-                keywords: Keywords::HASTE,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::HASTE).when(MAX_SPEED),
+            )],
         },
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
             fragments: &[StaticAbilityFragment::ScalingModifier(
-                0,
-                ScalingModifier {
-                    subject: Subject::Source,
-                    value: MAX_SPEED,
-                    stats: Stats {
-                        power: 1,
-                        toughness: 2,
-                    },
-                },
+                ScalingModifier::source(MAX_SPEED, 1, 2),
             )],
         },
     ],
-    extras: &CardExtras {
-        scaling_modifiers: &[ScalingModifier {
-            subject: Subject::Source,
-            value: MAX_SPEED,
-            stats: Stats {
-                power: 1,
-                toughness: 2,
-            },
-        }],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
             guard: StepGuard::Expression {
@@ -57,7 +37,7 @@ const SPEED_RULES: CardRules = CardRules {
             event: &TriggerCondition::SelfAttacks,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -167,13 +147,6 @@ const DAMAGE_RULES: CardRules = CardRules {
             },
         )],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::ConditionalControlledDamageToOpponentPlus {
-            condition: MAX_SPEED,
-            amount: 1,
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -241,7 +214,8 @@ const DISCARD_RULES: CardRules = CardRules {
             one_or_more: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+        program: &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card::DrakeToken,
             amount: AmountValue::DiscardEventAmount,
             tapped: false,
@@ -361,10 +335,10 @@ fn own_spell_target_accepts_battle_spells_and_rejects_opponents_and_abilities() 
     let siege = Card::from_name("@fixture/siege-front").unwrap();
     packet.source.as_mut().unwrap().card = siege;
     assert_eq!(siege.kind_mask(), 256);
-    assert!(g.stack_target_rule_matches(&g, TargetRule::YourSpell, &packet, Player::P0));
-    assert!(!g.stack_target_rule_matches(&g, TargetRule::YourSpell, &packet, Player::P1));
+    assert!(g.stack_target_rule_matches(&g, TargetRule::YOUR_SPELL, &packet, Player::P0));
+    assert!(!g.stack_target_rule_matches(&g, TargetRule::YOUR_SPELL, &packet, Player::P1));
     packet.kind = StackKind::ActivatedAbility { ability: 0 };
-    assert!(!g.stack_target_rule_matches(&g, TargetRule::YourSpell, &packet, Player::P0));
+    assert!(!g.stack_target_rule_matches(&g, TargetRule::YOUR_SPELL, &packet, Player::P0));
 }
 
 #[test]
@@ -398,7 +372,7 @@ fn more_lands_condition_is_strict_and_uses_each_players_current_lands() {
 const SPEED_DAMAGE_RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamagePlayers(PlayerSet::SpeedBelow(4), 2)],
+        &[Instruction::damage_players(PlayerSet::SpeedBelow(4), 2)],
     ),
     ..CardRules::EMPTY
 };
@@ -429,9 +403,9 @@ fn speed_filtered_damage_checks_each_player_independently_before_the_batch() {
 
 const BOUNCE_SPEED_RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::DecreaseLeadingSpeed {
                 players: PlayerSet::TargetController,
                 minimum: 1,

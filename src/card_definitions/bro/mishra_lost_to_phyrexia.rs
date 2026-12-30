@@ -1,22 +1,15 @@
-const OPPONENT: TargetRule = TargetRule::Player {
-    opponent_only: true,
-};
-const ARTIFACT_OR_WALKER: TargetRule = object(16 | 64);
-const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, 2);
-const DAMAGE: Instruction = Instruction::Damage(3);
-const DESTROY: Instruction = Instruction::Destroy;
-const MENACE_TRAMPLE: Instruction =
-    Instruction::GrantControlledCreaturesThisTurn(Keywords::MENACE.union(Keywords::TRAMPLE));
-const WEAKEN: Instruction = Instruction::GrowPlayerCreatures {
-    players: PlayerSet::Opponent,
-    power: -1,
-    toughness: -1,
-};
-const POWERSTONES: Instruction = Instruction::CreateTokens {
-    token: Card::from_catalogue_id(6972),
-    amount: 2,
-    tapped: true,
-};
+const OPPONENT: TargetRule = TargetRule::OPPONENT;
+const ARTIFACT_OR_WALKER: TargetRule = object(ARTIFACT_KIND | PLANESWALKER_KIND);
+const DISCARD: Instruction = Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(2));
+const DAMAGE: Instruction = Instruction::damage(3);
+const DESTROY: Instruction = Instruction::DESTROY;
+const MENACE_TRAMPLE: Instruction = Instruction::grant_group(
+    BattlefieldGroup::YOUR_CREATURES,
+    Keywords::MENACE.union(Keywords::TRAMPLE),
+);
+const WEAKEN: Instruction = Instruction::grow_group(BattlefieldGroup::OPPOSING_CREATURES, -1, -1);
+const POWERSTONES: Instruction =
+    Instruction::create_tapped_tokens(Card::from_catalogue_id(6972), 2);
 const MODES: &[SpellMode] = &[
     SpellMode {
         text: "Discard two; Deal 3 damage; Destroy an artifact or planeswalker",
@@ -196,19 +189,17 @@ const MODES: &[SpellMode] = &[
         targets: one(ARTIFACT_OR_WALKER),
         program: &[DESTROY, WEAKEN, POWERSTONES],
     },
-    SpellMode {
-        text: "Grant menace and trample; Weaken opposing creatures; Create two Powerstones",
-        targets: TargetPlan::NONE,
-        program: &[MENACE_TRAMPLE, WEAKEN, POWERSTONES],
-    },
+    SpellMode::untargeted(
+        "Grant menace and trample; Weaken opposing creatures; Create two Powerstones",
+        &[MENACE_TRAMPLE, WEAKEN, POWERSTONES],
+    ),
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(9, 9),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(MODES)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrAttacks,
+        &[Instruction::modal(MODES)],
+    )],
     deck_limit: None,
     extras: &CardExtras {
         meld_face: true,

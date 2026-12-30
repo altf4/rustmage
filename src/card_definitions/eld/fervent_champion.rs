@@ -6,37 +6,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: one(TargetRule::Filtered {
             base: &TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 0,
-                    other: true,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::OTHER_CREATURE_YOU_CONTROL,
                 predicate: &TargetPredicate::Attacking,
             },
             predicate: &TargetPredicate::Subtype("Knight"),
         }),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 1,
-            toughness: 0,
-        }],
+        program: &[Instruction::grow(Subject::Targets, 1, 0)],
     }],
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(PRINTED)],
-        },
-        StaticAbilityGroup {
-            line: 2,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::EquipTargetReduction(3)],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 2,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::EquipTargetReduction(3)],
+    }],
     ..CardRules::EMPTY
 };

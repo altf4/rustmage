@@ -8,15 +8,13 @@ use rustmage_core::{cards::*, engine::*};
 const POWER_DAMAGE: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     keywords: Keywords::LIFELINK,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::LIFELINK)],
-    }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherCreatureEntersYou,
+        condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::DamageByEnteringPower],
+        program: &[Instruction::Damage {
+            amount: AmountValue::EnteringPower,
+            mode: DamageMode::Normal,
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -75,7 +73,7 @@ const COMBAT_DRAW: CardRules = CardRules {
             one_or_more: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };

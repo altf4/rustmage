@@ -16,14 +16,8 @@ const ACTIVATE: ActivatedAbility = ActivatedAbility {
     exhaust: false,
 };
 const LINKED_HAND: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
     tokens: Some(false),
-    artifact_enchantment_or_token: false,
-    subtype: None,
+    ..SacrificeFilter::ANY
 };
 const GATEWAY: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -35,20 +29,20 @@ const GATEWAY: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileFromHandLinked,
                 players: PlayerSet::Controller,
                 filter: LINKED_HAND,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::IfLinkedExileDistinctManaValues {
                 minimum: 5,
                 skip: 3,
             },
-            Instruction::GainLife(PlayerSet::Controller, 5),
-            Instruction::UntapSource,
+            Instruction::gain_life(5),
+            Instruction::Untap(Subject::Source),
             Instruction::TransformSource,
         ],
         ..ACTIVATE
@@ -220,10 +214,7 @@ const DEATH_RETURN: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::creature_you_control(),
-            predicate: &TargetPredicate::OtherThanSource,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OTHER_CREATURE_YOU_CONTROL)),
         program: &[
             Instruction::FightSource,
             Instruction::DelaySourceDiesThisTurn { ability: 0 },
@@ -429,19 +420,13 @@ const HATCHLING: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::SelfEnters),
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
-                predicate: &TargetPredicate::OtherThanSource,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OTHER_CREATURE)),
             program: &[
                 Instruction::If {
                     guard: StepGuard::SourceCreature,
                     skip: 2,
                 },
-                Instruction::MayIfTargetGroupsPresent {
-                    groups: &[0],
-                    skip: 1,
-                },
+                Instruction::may_if(OptionalCondition::TargetGroupsPresent(&[0]), 1),
                 Instruction::FightSource,
             ],
         },

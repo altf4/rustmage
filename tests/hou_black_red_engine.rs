@@ -20,12 +20,11 @@ const MATCHING_CAST: CardRules = CardRules {
         condition: DOOM_CONDITION,
         targets: one(TargetRule::Any),
         program: &[
-            Instruction::DamageScaled(AmountValue::CastSpellManaValue),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: DOOM_KIND,
-                amount: 1,
+            Instruction::Damage {
+                amount: AmountValue::CastSpellManaValue,
+                mode: DamageMode::Normal,
             },
+            Instruction::put_counters(Subject::Source, DOOM_KIND, 1),
         ],
     }],
     extras: &CardExtras {
@@ -51,15 +50,12 @@ const LIVE_UNTAP_LOCK: CardRules = CardRules {
 
 const TORMENT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::MinusOne,
-                amount: 3,
-            },
-            Instruction::SacrificeDiscardOrLoseLifeFor {
+            Instruction::put_counters(Subject::Targets, CounterKind::MinusOne, 3),
+            Instruction::SacrificeDiscardOrLoseLife {
                 player: PlayerSet::TargetController,
+                repetitions: AmountValue::Fixed(1),
                 life: 3,
                 exclude_target: true,
             },
@@ -70,7 +66,7 @@ const TORMENT: CardRules = CardRules {
 
 const GOD_EXILE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::ExileTargetRevealHandAndExileNameIfSubtype(
             "God",
         )],
@@ -276,9 +272,10 @@ const HOUR: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::RemovePlayerCreatureKeywords {
-                players: PlayerSet::Each,
-                keywords: Keywords::INDESTRUCTIBLE,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::RemoveKeywords(Keywords::INDESTRUCTIBLE),
             },
             Instruction::DamageCreaturesAndPlaneswalkersWithoutSubtype {
                 subtype: "Bolas",
@@ -294,7 +291,7 @@ const SPELL_DAMAGE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledSpellDealsDamage,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -304,7 +301,16 @@ const MAW: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamageOtherCreatures(3)],
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::CREATURES,
+            predicates: &[TargetPredicate::OtherThanSource],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(3),
+                players: GroupDamagePlayers::None,
+                target_amount: 0,
+                exile_if_dies: None,
+            },
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -322,7 +328,7 @@ const RED_SPELL_COUNTER: CardRules = CardRules {
                 subtype: "Adventure",
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
             Instruction::Counter,
         ],
     ),
@@ -477,16 +483,10 @@ fn exact_stack_color_checks_do_not_rescan_the_stack_for_each_legal_spell() {
 
 const DEFEAT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: PLANESWALKER_KIND as u8,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::permanent(
+            PLANESWALKER_KIND,
+            TargetRelation::Any,
+        )),
         &[
             Instruction::IfLiveTarget {
                 predicate: LiveTargetPredicate::KindsWithSubtype {
@@ -495,10 +495,10 @@ const DEFEAT: CardRules = CardRules {
                 },
                 skip: 3,
             },
-            Instruction::Destroy,
-            Instruction::LoseLife(PlayerSet::TargetController, 3),
+            Instruction::DESTROY,
+            Instruction::LoseLife(PlayerSet::TargetController, AmountValue::Fixed(3)),
             Instruction::Skip(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
     ),
     ..CardRules::EMPTY

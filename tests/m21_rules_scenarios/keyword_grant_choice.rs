@@ -5,13 +5,9 @@ use rustmage_core::{cards::*, engine::*};
 const KEYWORDS: &[Keywords] = &[Keywords::DEATHTOUCH, Keywords::LIFELINK];
 const GIFT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Targets, 1, 1),
             Instruction::ChooseGrantKeywords {
                 subject: Subject::Targets,
                 choices: KEYWORDS,

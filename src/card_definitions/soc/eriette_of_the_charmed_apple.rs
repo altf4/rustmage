@@ -6,27 +6,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::AuraEnchantedCantAttackController],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[
             Instruction::RememberCount(AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Aura"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             }))),
-            Instruction::LoseLifeScaled(PlayerSet::Opponent, AmountValue::MovedCount),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::MovedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

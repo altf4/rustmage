@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::PowerAtMost(2),
         }),
         &[Instruction::GainControl {
@@ -12,18 +12,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         split_parent: Some(Card(11508)),
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 2, 0, 0, 0, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [0, 1, 1, 0, 0, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [0, 0, 2, 0, 0, 0],
-                generic: 2,
-            },
+            ManaCost::with_symbols(2, &[ChoiceColor::Blue; 2]),
+            ManaCost::with_symbols(2, &[ChoiceColor::Blue, ChoiceColor::Black]),
+            ManaCost::with_symbols(2, &[ChoiceColor::Black; 2]),
         ],
         ..CardExtras::EMPTY
     },

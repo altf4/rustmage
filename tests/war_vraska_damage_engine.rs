@@ -15,10 +15,11 @@ const VRASKA_RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledDeathtouchCreatureDamagesPlayerOrPlaneswalker,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersOnEventPermanent {
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::DamageDealer,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -27,7 +28,7 @@ const LEGACY_RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledDeathtouchCreatureDamagesPlaneswalker,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyEventPermanent],
+        program: &[Instruction::destroy_permanent(Subject::DamageRecipient)],
     }],
     ..CardRules::EMPTY
 };
@@ -37,7 +38,7 @@ const ASSASSIN_RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SourceDealtDamageToPlaneswalker,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyEventPermanent],
+        program: &[Instruction::destroy_permanent(Subject::DamageRecipient)],
     }],
     ..CardRules::EMPTY
 };

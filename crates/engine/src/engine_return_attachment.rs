@@ -128,7 +128,7 @@ impl Game {
             item,
             EffectChoiceKind::ReturnAttachmentRecipient { attachment },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             None,
         )
@@ -733,7 +733,7 @@ impl Game {
             item,
             EffectChoiceKind::RememberedEquipmentRecipient,
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             Some(0),
         )

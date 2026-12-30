@@ -1,18 +1,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamagePlayersAndTheirCreatures {
-            players: PlayerSet::Each,
-            amount: AmountValue::Fixed(1),
-        }],
+        &[Instruction::affect_group(
+            BattlefieldGroup::CREATURES,
+            BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(1),
+                players: GroupDamagePlayers::BeforePermanents(PlayerSet::Each),
+                target_amount: 0,
+                exile_if_dies: None,
+            },
+        )],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Madness,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::OfferMadnessCast(ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 1,
-        })],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Madness,
+        &[Instruction::OfferMadnessCast(ManaCost::with_symbols(
+            1,
+            &[ChoiceColor::Black],
+        ))],
+    )],
     ..CardRules::EMPTY
 };

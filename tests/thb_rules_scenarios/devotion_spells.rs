@@ -24,24 +24,26 @@ const STORM: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::CostReduction(0, DISCOUNT),
+            StaticAbilityFragment::CostReduction(DISCOUNT),
             StaticAbilityFragment::SpellsCastByControllerUncounterableAtLeast(5),
         ],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const STORM_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageCreaturesWithKeyword {
-            keyword: Keywords::FLYING,
-            amount: AmountValue::Multiple {
-                value: &AmountValue::ChosenX,
-                factor: 2,
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::CREATURES,
+            predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Multiple {
+                    value: &AmountValue::ChosenX,
+                    factor: 2,
+                },
+                players: GroupDamagePlayers::None,
+                target_amount: 0,
+                exile_if_dies: None,
             },
         }],
     ),
@@ -118,29 +120,21 @@ const SPINNER: CardRules = CardRules {
 };
 const ANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        &[Instruction::AnimateTargetsScaledKeepingColors {
-            creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
-            size: AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 32,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            })),
-            keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
+        TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(2))),
+        &[Instruction::ChangeForm {
+            subject: Subject::Targets,
+            mode: AnimationTypeMode::AddCreature,
+            spec: &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
+                base: None,
+                keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
+                duration: AnimationDuration::EndOfTurn,
+            },
+            colors: None,
+            base_size: Some(AmountValue::Stat(StatValue::Count(
+                CountFilter::controlled(32),
+            ))),
         }],
     ),
     ..CardRules::EMPTY

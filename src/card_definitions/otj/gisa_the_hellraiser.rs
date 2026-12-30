@@ -1,52 +1,37 @@
 const ZOMBIE_ROGUE: Card = Card::from_catalogue_id(5305);
 
-const fn tribe(subtype: &'static str) -> CreatureFilter {
-    CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: Some(subtype),
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterRelatedUnlessPayManaLife {
-                cost: generic(2),
-                life: 2,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: ZOMBIE_ROGUE,
-                amount: 2,
-                tapped: true,
-            }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Ward,
+            &[Instruction::ward_costs(&[ResolutionCost {
+                mana: generic(2),
+                ..ResolutionCost::life(AmountValue::Fixed(2))
+            }])],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
+            &[Instruction::create_tapped_tokens(ZOMBIE_ROGUE, 2)],
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Skeleton",
-                keywords: Keywords::MENACE,
-            },
-            StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Zombie",
-                keywords: Keywords::MENACE,
-            },
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter::YOURS.with_subtype("Skeleton"),
+                Keywords::MENACE,
+            )),
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter::YOURS.with_subtype("Zombie"),
+                Keywords::MENACE,
+            )),
             StaticAbilityFragment::CreatureGroupBonus {
-                filters: &[tribe("Skeleton"), tribe("Zombie")],
+                filters: &[
+                    CreatureFilter::YOURS.with_subtype("Skeleton"),
+                    CreatureFilter::YOURS.with_subtype("Zombie"),
+                ],
                 stats: Stats {
                     power: 1,
                     toughness: 1,

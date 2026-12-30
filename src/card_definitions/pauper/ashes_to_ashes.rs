@@ -1,16 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Creature,
-                predicate: &TargetPredicate::WithoutKinds(16),
+        TargetPlan::exactly(
+            2,
+            TargetRule::Filtered {
+                base: &TargetRule::CREATURE,
+                predicate: &TargetPredicate::WithoutKinds(ARTIFACT_KIND),
             },
-            min: 2,
-            max: 2,
-        }),
+        ),
         &[
-            Instruction::Exile,
-            Instruction::DamagePlayers(PlayerSet::Controller, 5),
+            Instruction::EXILE,
+            Instruction::damage_players(PlayerSet::Controller, 5),
         ],
     ),
     ..CardRules::EMPTY

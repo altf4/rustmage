@@ -1,16 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Nonattacking,
         }),
         &[
-            Instruction::Untap,
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 3,
-            },
+            Instruction::Untap(Subject::Targets),
+            Instruction::grow(Subject::Targets, 1, 3),
         ],
     ),
     ..CardRules::EMPTY

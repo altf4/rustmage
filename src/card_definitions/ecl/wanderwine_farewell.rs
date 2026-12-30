@@ -1,40 +1,21 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 1,
-            max: 2,
-        }),
+        TargetPlan::between(1, 2, TargetRule::NONLAND_PERMANENT),
         &[
             Instruction::ReturnToHandCounted,
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
+                guard: StepGuard::at_least(
+                    StatValue::Count(CountFilter {
                         subtype: Some("Merfolk"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
+                        ..CountFilter::controlled(0)
                     }),
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                    1,
+                ),
                 skip: 1,
             },
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card(5247),
                 amount: AmountValue::MovedCount,
                 tapped: false,

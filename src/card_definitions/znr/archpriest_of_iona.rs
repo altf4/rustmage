@@ -9,32 +9,19 @@ const POWER: DynamicStats = DynamicStats {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 2),
-    extras: &CardExtras {
-        dynamic_stats: Some(POWER),
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, POWER)],
+        fragments: &[StaticAbilityFragment::DynamicStats(POWER)],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Expression {
-                value: StatValue::PartySize,
-                minimum: Some(4),
-                maximum: None,
-            },
+        condition: TriggerCondition::InterveningIf {
+            guard: StepGuard::at_least(StatValue::PartySize, 4),
+            event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         },
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Targets, 1, 1),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::FLYING,

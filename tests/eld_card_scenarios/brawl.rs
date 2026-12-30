@@ -247,12 +247,12 @@ fn commander_grants_follow_ownership_but_the_recipient_controls_each_trigger() {
             TriggeredAbility {
                 condition: TriggerCondition::Granted(&TriggerCondition::SelfEnters),
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+                program: &[Instruction::draw(1)],
             },
             TriggeredAbility {
                 condition: TriggerCondition::Granted(&TriggerCondition::SelfLeaves),
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+                program: &[Instruction::draw(1)],
             },
             TriggeredAbility {
                 condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),

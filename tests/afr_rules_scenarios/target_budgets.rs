@@ -3,16 +3,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const OWN_GRAVE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_GRAVE: TargetRule = TargetRule::in_your_graveyard(0);
 const fn grave_targets(constraint: TargetGroupConstraint) -> TargetPlan {
     TargetPlan::Single(TargetSpec {
         rule: TargetRule::Grouped {
@@ -38,7 +29,10 @@ const REST: CardRules = CardRules {
                 minimum: 2,
                 skip: 1,
             },
-            Instruction::SetControllerLifeToStarting,
+            Instruction::SetPlayersLife {
+                players: PlayerSet::Controller,
+                value: ResolvedStatValue::StartingLife,
+            },
         ],
     ),
     extras: &X,
@@ -49,7 +43,7 @@ const BOUNDED: CardRules = CardRules {
         grave_targets(TargetGroupConstraint::TotalManaValueAtMostX),
         &[
             Instruction::UpToTargets(AmountValue::ChosenX),
-            Instruction::ReturnAllTargetsToHand,
+            Instruction::all_targets(TargetMove::Hand),
         ],
     ),
     extras: &X,
@@ -61,18 +55,18 @@ const MODAL_ENTRY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Gain one life",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                program: &[Instruction::gain_life(1)],
             },
             SpellMode {
                 text: "Return up to X cards with total mana value at most X",
                 targets: grave_targets(TargetGroupConstraint::TotalManaValueAtMostX),
                 program: &[
                     Instruction::UpToTargets(AmountValue::ChosenX),
-                    Instruction::ReturnAllTargetsToHand,
+                    Instruction::all_targets(TargetMove::Hand),
                 ],
             },
             SpellMode {
@@ -82,7 +76,7 @@ const MODAL_ENTRY: CardRules = CardRules {
                     amount: AmountValue::ChosenX,
                     maximum: None,
                 })),
-                program: &[Instruction::ReturnAllTargetsToHand],
+                program: &[Instruction::all_targets(TargetMove::Hand)],
             },
         ])],
     }],
@@ -109,16 +103,16 @@ const BUDGETED_ENTRY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Gain life",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                program: &[Instruction::gain_life(1)],
             },
             SpellMode {
                 text: "Return one card within the total",
                 targets: TargetPlan::Single(TargetSpec::one(GROUP_TOTAL_X)),
-                program: &[Instruction::ReturnAllTargetsToHand],
+                program: &[Instruction::all_targets(TargetMove::Hand)],
             },
             SpellMode {
                 text: "Return two cards within the total",
@@ -127,14 +121,14 @@ const BUDGETED_ENTRY: CardRules = CardRules {
                     min: 2,
                     max: 2,
                 }),
-                program: &[Instruction::ReturnAllTargetsToHand],
+                program: &[Instruction::all_targets(TargetMove::Hand)],
             },
             SpellMode {
                 text: "Return exactly X cards within the total",
                 targets: grave_targets(TargetGroupConstraint::TotalManaValueAtMostX),
                 program: &[
                     Instruction::TargetsExactlyX,
-                    Instruction::ReturnAllTargetsToHand,
+                    Instruction::all_targets(TargetMove::Hand),
                 ],
             },
         ])],
@@ -222,7 +216,7 @@ const PAID_EXACT_MODE: CardRules = CardRules {
             min: 0,
             max: 1,
         }),
-        program: &[Instruction::ReturnAllTargetsToHand],
+        program: &[Instruction::all_targets(TargetMove::Hand)],
     }]),
     extras: &X,
     ..CardRules::EMPTY
@@ -335,7 +329,7 @@ fn modal_entry_binds_both_cast_x_budgets_before_the_first_target() {
 
 const COPY_CREATURE_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::YourSpell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -515,22 +509,16 @@ fn the_x_target_count_and_total_value_are_both_enforced_after_binding() {
 const DIVIDE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::permanent(1 | PLANESWALKER_KIND, TargetRelation::Any),
             min: 0,
             max: usize::MAX,
         }),
         &[
             Instruction::TargetsExactlyX,
-            Instruction::DamageDivided { total: 8 },
+            Instruction::DamageDivided {
+                total: AmountValue::Fixed(8),
+                remember_creatures: false,
+            },
         ],
     ),
     extras: &X,

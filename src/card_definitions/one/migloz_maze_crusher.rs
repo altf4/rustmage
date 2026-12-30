@@ -9,10 +9,8 @@ const fn spend(
         origin: ActivationOrigin::Battlefield,
         cycling: false,
         cost: ActivationCost {
-            generic: amount,
-            mana_component: true,
             remove: Some((Some(CounterKind::Oil), amount)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(generic(amount))
         },
         targets,
         program,
@@ -35,13 +33,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         spend(
             2,
             TargetPlan::NONE,
-            &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 2,
-                toughness: 2,
-            }],
+            &[Instruction::grow(Subject::Source, 2, 2)],
         ),
-        spend(3, one(object(16 | 32)), &[Instruction::Destroy]),
+        spend(
+            3,
+            one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
+            &[Instruction::DESTROY],
+        ),
     ],
     extras: &CardExtras {
         entry_counter_rules: &[EntryCounterRule {

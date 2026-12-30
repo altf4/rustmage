@@ -39,14 +39,14 @@ const SOFT_RED_PAYMENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     colored: RED,
                     generic: 0,
-                },
-                skip: 1,
-            },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+                })],
+                1,
+            ),
+            Instruction::gain_life(3),
         ],
     ),
     ..CardRules::EMPTY
@@ -414,7 +414,7 @@ fn ordinary_resolving_add_mana_keeps_every_color_and_continues_the_spell() {
                     mask: 31,
                     amount: 1,
                 }),
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
         ),
         ..CardRules::EMPTY
@@ -601,16 +601,7 @@ fn abort_only_reverses_taps_made_inside_the_attack_payment() {
                 tap: true,
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::ExileGraveyard,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 2,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::LAND,
                 }),
                 ..ActivationCost::ZERO
             },

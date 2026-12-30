@@ -1,23 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            predicate: &TargetPredicate::Colors(1 | 4 | 8),
+            base: &TargetRule::in_your_graveyard(CREATURE_KIND),
+            predicate: &TargetPredicate::Colors(colors::WHITE | colors::BLACK | colors::RED),
         }),
         program: &[
             Instruction::ExileAndCopyGraveyardCardRememberEntrants(&CopyExceptions {

@@ -689,7 +689,7 @@ fn first_contact_recovers_one_exact_milled_permanent_and_checks_cast_history() {
         let spell = owned(&mut game, player, "First Contact", Zone::Hand);
         cast(&mut game, spell, None);
         for _ in 0..8 {
-            if matches!(game.state.pending, Pending::MilledSelection { .. }) {
+            if matches!(game.state.pending, Pending::RecoverMilled { .. }) {
                 break;
             }
             choose(&mut game, |a| {
@@ -697,28 +697,26 @@ fn first_contact_recovers_one_exact_milled_permanent_and_checks_cast_history() {
             });
         }
         assert_eq!(game.object_view(permanent).zone, Zone::Graveyard);
-        assert!(game.observe(player).milled_choice.is_some());
-        assert!(game.observe(player.other()).milled_choice.is_none());
+        // Only the exact, public cards from this mill are visible to either player.
+        let own = game.observe(player).recovery_choice.unwrap();
+        let other = game.observe(player.other()).recovery_choice.unwrap();
+        assert_eq!(own.milled, other.milled);
+        assert_eq!(own.candidates, other.candidates);
+        assert_eq!(own.milled.len(), 4);
         let instant_ref = game.object_ref(instant);
         reject(
             &mut game,
-            Action::SelectMilled {
-                object: instant_ref,
+            Action::RecoverMilled {
+                object: Some(instant_ref),
             },
         );
         let permanent_ref = game.object_ref(permanent);
         act(
             &mut game,
-            Action::SelectMilled {
-                object: permanent_ref,
+            Action::RecoverMilled {
+                object: Some(permanent_ref),
             },
         );
-        if game
-            .legal_actions()
-            .contains(&Action::FinishMilledSelection)
-        {
-            act(&mut game, Action::FinishMilledSelection);
-        }
         drain(&mut game);
         assert_eq!(game.object_view(permanent).zone, Zone::Hand);
         assert_eq!(game.object_view(instant).zone, Zone::Graveyard);

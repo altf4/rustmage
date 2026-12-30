@@ -4,14 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         mutate: Some(&MutateSpec {
             costs: &[
-                ManaCost {
-                    generic: 2,
-                    colored: [2, 0, 1, 0, 0, 0],
-                },
-                ManaCost {
-                    generic: 2,
-                    colored: [2, 0, 0, 1, 0, 0],
-                },
+                ManaCost::with_symbols(
+                    2,
+                    &[ChoiceColor::White, ChoiceColor::White, ChoiceColor::Black],
+                ),
+                ManaCost::with_symbols(
+                    2,
+                    &[ChoiceColor::White, ChoiceColor::White, ChoiceColor::Red],
+                ),
             ],
             from_graveyard: false,
         }),
@@ -19,20 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfMutates,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 64,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        program: &[
-            Instruction::Damage(4),
-            Instruction::GainLife(PlayerSet::Controller, 4),
-        ],
+        targets: one(TargetRule::opposing_permanent(
+            CREATURE_KIND | PLANESWALKER_KIND,
+        )),
+        program: &[Instruction::damage(4), Instruction::gain_life(4)],
     }],
     ..CardRules::EMPTY
 };

@@ -9,14 +9,18 @@ pub(super) fn exercise(audit: &mut Audit) {
 }
 
 fn historic_library_choice(audit: &mut Audit) {
-    const LOOK: CardRules = spell(&[Instruction::SelectLibrary(LibrarySelectionSpec {
-        look: 3,
-        count: LibrarySelectionCount::Fixed(1),
-        filter: LibrarySelectionFilter::Historic,
-        optional: true,
-        reveal: true,
-        remainder: LibraryRemainder::BottomRandom,
-    })]);
+    const LOOK: CardRules = spell(
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(3),
+            LibrarySelectionSpec {
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::Historic,
+                optional: true,
+                reveal: true,
+                remainder: LibraryRemainder::BottomRandom,
+            },
+        ))],
+    );
     let mut t = Deal::new(&["Opt"])
         .rules("Opt", &LOOK)
         .top(&["The Irencrag", "Hill Giant", "Boseiju, Who Endures"])
@@ -41,21 +45,12 @@ fn historic_library_choice(audit: &mut Audit) {
 
 fn historic_graveyard_cost(audit: &mut Audit) {
     const PAY: CardRules = spell(&[
-        Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+        Instruction::mill(PlayerSet::Controller, 2),
         Instruction::ChooseObjects {
             kind: EffectChoiceKind::ExileGraveyardAsCostMatching(SearchFilter::Historic),
             players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 1,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(1),
             optional_skip: Some(0),
         },
     ]);
@@ -128,11 +123,10 @@ fn countered_exile_replacement(audit: &mut Audit) {
 }
 
 fn retained_split_choice(audit: &mut Audit) {
-    const SPLIT: CardRules = spell(&[Instruction::AddTurnRetainedManaSplitScaled {
-        first: ChoiceColor::Red,
-        second: ChoiceColor::Green,
-        amount: AmountValue::Fixed(5),
-    }]);
+    const SPLIT: CardRules = spell(&[Instruction::add_turn_mana(
+        ManaUnit::Split(ChoiceColor::Red, ChoiceColor::Green),
+        AmountValue::Fixed(5),
+    )]);
     let mut t = Deal::new(&["Opt"]).rules("Opt", &SPLIT).start(audit);
     t.resolve("Opt");
     assert_eq!(t.kind(), K::EffectMana);
@@ -148,21 +142,12 @@ fn retained_split_choice(audit: &mut Audit) {
 
 fn shared_graveyard_lands_enter_after_both_seats_choose(audit: &mut Audit) {
     const RETURN: CardRules = spell(&[
-        Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(3)),
+        Instruction::mill(PlayerSet::Each, 3),
         Instruction::ChooseObjects {
             kind: EffectChoiceKind::ReturnOwnGraveyardLands,
             players: PlayerSet::Each,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 2,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(2),
             optional_skip: None,
         },
     ]);

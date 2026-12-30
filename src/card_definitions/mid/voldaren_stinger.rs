@@ -3,30 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::SourceAttacking,
-            keywords: Keywords::FIRST_STRIKE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::FIRST_STRIKE).when(StatValue::SourceAttacking),
+        )],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        targets: TargetPlan::NONE,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 0, 1, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        sorcery: false,
-        exhaust: false,
-        once_per_turn: false,
-        cycling: false,
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 2,
-            toughness: 0,
-        }],
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red])),
+        &[Instruction::grow(Subject::Source, 2, 0)],
+    )],
     ..CardRules::EMPTY
 };

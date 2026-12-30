@@ -1,18 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrDies,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 1,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            }),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrDies,
+        &[
+            Instruction::may(1),
+            Instruction::search(SearchSpec::reveal_to_hand(SearchFilter::BasicLand, 1)),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

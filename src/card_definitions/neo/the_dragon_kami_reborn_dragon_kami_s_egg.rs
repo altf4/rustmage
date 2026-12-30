@@ -1,14 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GainLife(PlayerSet::Controller, 2),
-                Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[
+                Instruction::gain_life(2),
+                Instruction::SelectLibrary(LibrarySelectionEffect {
                     spec: LibrarySelectionSpec {
-                        look: 3,
                         count: LibrarySelectionCount::Fixed(1),
                         filter: LibrarySelectionFilter::Any,
                         optional: false,
@@ -23,15 +21,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     maximum_mana_value: None,
                 }),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GainLife(PlayerSet::Controller, 2),
-                Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[
+                Instruction::gain_life(2),
+                Instruction::SelectLibrary(LibrarySelectionEffect {
                     spec: LibrarySelectionSpec {
-                        look: 3,
                         count: LibrarySelectionCount::Fixed(1),
                         filter: LibrarySelectionFilter::Any,
                         optional: false,
@@ -46,19 +42,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     maximum_mana_value: None,
                 }),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileBattlefieldSourceReturn {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::ExileBattlefieldSourceReturn {
                 transformed: true,
                 under_owner: false,
             }],
-        },
+        ),
     ],
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     ..CardRules::EMPTY
 };

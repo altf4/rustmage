@@ -2,23 +2,14 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const UNTAPPED_CREATURES: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::creature_you_control(),
+    base: &TargetRule::YOUR_CREATURE,
     predicate: &TargetPredicate::Untapped,
 };
-const OPPOSING_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OPPOSING_CREATURE: TargetRule = TargetRule::OPPOSING_CREATURE;
 const TAP_AND_HIT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
@@ -31,44 +22,29 @@ const TAP_AND_HIT: CardRules = CardRules {
         ]),
         &[
             Instruction::SelectGroup(0),
-            Instruction::Tap,
-            Instruction::GroupPowerDamage {
-                source: 0,
-                recipient: 1,
-            },
+            Instruction::Tap(Subject::Targets),
+            Instruction::power_damage(&[0], 1),
         ],
     ),
     ..CardRules::EMPTY
 };
 const TAP_ONE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::Tap],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::Tap(Subject::Targets)],
     ),
     ..CardRules::EMPTY
 };
 
-const HAND_SCALING: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::ControllerHandSize,
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+const HAND_SCALING: ScalingModifier = ScalingModifier::source(StatValue::ControllerHandSize, 1, 1);
 const HAND_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::ScalingModifier(0, HAND_SCALING)],
+    fragments: &[StaticAbilityFragment::ScalingModifier(HAND_SCALING)],
 }];
 const HAND_SIZED_CREATURE: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     static_groups: HAND_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: HAND_GROUPS,
-        scaling_modifiers: &[HAND_SCALING],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -77,8 +53,8 @@ const PROJECTED_REDUCTION: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Fixed(2),
     turn: CostTurn::Any,
-    guard: StepGuard::Threshold {
-        value: StepValue::ControlledCreaturePowerAtMost {
+    guard: StepGuard::Expression {
+        value: StatValue::ControlledCreaturePowerAtMost {
             maximum: 5,
             other: false,
         },
@@ -89,29 +65,21 @@ const PROJECTED_REDUCTION: SpellReduction = SpellReduction {
 const REDUCTION_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, PROJECTED_REDUCTION)],
+    fragments: &[StaticAbilityFragment::CostReduction(PROJECTED_REDUCTION)],
 }];
 const EXILE_SMALL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::ToughnessAtMost(5),
         })),
-        &[Instruction::Exile],
+        &[Instruction::EXILE],
     ),
     static_groups: REDUCTION_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: REDUCTION_GROUPS,
-        cost_reductions: &[PROJECTED_REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const DRAW_TWO: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 2)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(2)]),
     ..CardRules::EMPTY
 };
 
@@ -121,15 +89,17 @@ const POWER_OBSERVER: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::RememberCount(AmountValue::ControlledCreaturePowerAtMost {
-                maximum: 2,
-                other: false,
-            }),
-            Instruction::DamagePlayersScaled(PlayerSet::Opponent, AmountValue::RememberedCount),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::RememberCount(AmountValue::Stat(
+                StatValue::ControlledCreaturePowerAtMost {
+                    maximum: 2,
+                    other: false,
+                },
+            )),
+            Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::MovedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
             Instruction::If {
-                guard: StepGuard::Threshold {
-                    value: StepValue::ControlledCreaturePowerAtMost {
+                guard: StepGuard::Expression {
+                    value: StatValue::ControlledCreaturePowerAtMost {
                         maximum: -1,
                         other: true,
                     },
@@ -138,19 +108,15 @@ const POWER_OBSERVER: CardRules = CardRules {
                 },
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY
 };
 const WEAKEN: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: -3,
-            toughness: 0,
-        }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::grow(Subject::Targets, -3, 0)],
     ),
     ..CardRules::EMPTY
 };

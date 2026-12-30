@@ -1,4 +1,4 @@
-const OWN_CREATURE: TargetPlan = one(TargetRule::creature_you_control());
+const OWN_CREATURE: TargetPlan = one(TargetRule::YOUR_CREATURE);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -8,41 +8,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: OWN_CREATURE,
             program: &[Instruction::AttachSource],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::LandEntersYou,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Attached,
-                power: 2,
-                toughness: 2,
-            }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::LANDFALL,
+            &[Instruction::grow(Subject::Attached, 2, 2)],
+        ),
     ],
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: OWN_CREATURE,
-        program: &[Instruction::AttachSource],
         sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Green])),
+            OWN_CREATURE,
+            &[Instruction::Equip(EquipMode::Standard)],
+        )
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

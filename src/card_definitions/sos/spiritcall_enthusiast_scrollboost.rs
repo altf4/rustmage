@@ -5,10 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         prepared_spell: Some(Card(5382)),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::TokensEnterYou,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PrepareSource],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::TokensEnterYou,
+        &[Instruction::PrepareSource],
+    )],
     ..CardRules::EMPTY
 };

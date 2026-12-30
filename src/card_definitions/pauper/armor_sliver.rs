@@ -11,24 +11,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ability: 0,
         }],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 0,
-            toughness: 1,
-        }],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(2)),
+        &[Instruction::grow(Subject::Source, 0, 1)],
+    )],
     ..CardRules::EMPTY
 };

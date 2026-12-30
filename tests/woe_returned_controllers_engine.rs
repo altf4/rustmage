@@ -10,16 +10,9 @@ const SWEEPER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ReturnBattlefieldCountOpposingControllers(&[BattlefieldFilter {
-                kinds: 1,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }]),
-            Instruction::CreateTokensScaled {
+            Instruction::ReturnBattlefieldCountOpposingControllers(&[BattlefieldFilter::CREATURE]),
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: TOKEN,
                 amount: AmountValue::Multiple {
                     value: &AmountValue::MovedCount,
@@ -33,25 +26,15 @@ const SWEEPER: CardRules = CardRules {
 };
 const RETURN_PERMANENT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            predicate: &TargetPredicate::Permanent,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(
+            PERMANENT_KINDS,
+        ))),
         &[
             Instruction::ReturnGraveyardTargetsToHandOrBattlefield {
                 maximum_mana_value: 3,
                 bargain_only: false,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
     ),
     ..CardRules::EMPTY

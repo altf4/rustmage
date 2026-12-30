@@ -27,17 +27,14 @@ const ATTACK_TAX: CardRules = CardRules {
 };
 const BLOCK_LOCK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::GrantKeywords {
-            subject: Subject::Targets,
-            keywords: Keywords::CANT_BLOCK,
-        }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::prevent_blocking(Subject::Targets)],
     ),
     ..CardRules::EMPTY
 };
 const BLINK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::BlinkImmediately {
             counter: None,
             tapped: false,

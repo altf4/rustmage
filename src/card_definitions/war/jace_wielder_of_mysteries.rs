@@ -1,15 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: true,
-    exhaust: false,
-    cycling: false,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -22,31 +10,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::WinInsteadOfEmptyLibraryDraw],
     }],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            program: &[
-                Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(2)),
-                Instruction::Draw(PlayerSet::Controller, 1),
+        ActivatedAbility::loyalty(
+            1,
+            one(TargetRule::PLAYER),
+            &[
+                Instruction::mill(PlayerSet::Targeted, 2),
+                Instruction::draw(1),
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-8),
-                ..ActivationCost::ZERO
-            },
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 7),
-                Instruction::WinIfLibraryEmpty,
-            ],
-            ..LOYALTY
-        },
+        ),
+        ActivatedAbility::loyalty(
+            -8,
+            TargetPlan::NONE,
+            &[Instruction::draw(7), Instruction::WinIfLibraryEmpty],
+        ),
     ],
     ..CardRules::EMPTY
 };

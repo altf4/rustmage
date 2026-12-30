@@ -6,23 +6,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         mutate: Some(&MutateSpec {
             costs: &[
-                ManaCost {
-                    generic: 3,
-                    colored: [0, 2, 0, 1, 0, 0],
-                },
-                ManaCost {
-                    generic: 3,
-                    colored: [0, 2, 0, 0, 1, 0],
-                },
+                ManaCost::with_symbols(
+                    3,
+                    &[ChoiceColor::Blue, ChoiceColor::Blue, ChoiceColor::Red],
+                ),
+                ManaCost::with_symbols(
+                    3,
+                    &[ChoiceColor::Blue, ChoiceColor::Blue, ChoiceColor::Green],
+                ),
             ],
             from_graveyard: false,
         }),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfMutates,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfMutates,
+        &[
             Instruction::ExileUntilPermanents {
                 amount: AmountValue::Fixed(1),
                 nonland: true,
@@ -31,11 +30,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 filter: LibrarySelectionFilter::NonlandPermanent,
                 skip: 4,
             },
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::ReturnExiledResultToHands,
             Instruction::Skip(1),
             Instruction::PutRememberedExiledPermanentsOntoBattlefield,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

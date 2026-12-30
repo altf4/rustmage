@@ -1,27 +1,14 @@
 // Flash Aura: the -5/-0 modifier and loss share one continuous effect.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(1))),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     keywords: Keywords::FLASH,
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: -5,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::RemoveAttachedAbilities,
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: -5,
-                toughness: 0,
-            }),
+            StaticAbilityFragment::attachment_stats(-5, 0),
         ],
     }],
     ..CardRules::EMPTY

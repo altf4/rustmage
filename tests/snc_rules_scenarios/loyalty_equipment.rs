@@ -5,16 +5,7 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const fn equip_targets(kinds: u8) -> TargetPlan {
-    TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }))
+    TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(kinds as u16)))
 }
 
 const EQUIP: ActivatedAbility = ActivatedAbility {
@@ -28,7 +19,7 @@ const EQUIP: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: equip_targets(1),
-    program: &[Instruction::AttachSource],
+    program: &[Instruction::Equip(EquipMode::Standard)],
     sorcery: true,
     once_per_turn: false,
 };
@@ -52,13 +43,9 @@ const EQUIPMENT: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::AttachmentStatsByRecipientStat {
-                value: StatValue::SourceTotalCounters,
-                factor: Stats {
-                    power: 1,
-                    toughness: 1,
-                },
-            }],
+            fragments: &[StaticAbilityFragment::ScalingModifier(
+                ScalingModifier::from_recipient(StatValue::SourceTotalCounters, 1, 1),
+            )],
         },
     ],
     activated: &[
@@ -68,7 +55,7 @@ const EQUIPMENT: CardRules = CardRules {
                 ..EQUIP.cost
             },
             targets: equip_targets(64),
-            program: &[Instruction::EquipPlaneswalker],
+            program: &[Instruction::Equip(EquipMode::Planeswalker)],
             ..EQUIP
         },
         EQUIP,

@@ -1,33 +1,24 @@
-const NONLAND: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: true,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const NONLAND: TargetRule = TargetRule::NONLAND_PERMANENT;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Library",
             targets: one(NONLAND),
-            program: &[Instruction::OwnerLibrary],
+            program: &[Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom)],
         },
         SpellMode {
             text: "Hand",
             targets: one(NONLAND),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Library and hand",
             targets: TargetPlan::Groups(&[TargetSpec::one(NONLAND), TargetSpec::one(NONLAND)]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::OwnerLibrary,
+                Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom),
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
             ],
         },
     ]),

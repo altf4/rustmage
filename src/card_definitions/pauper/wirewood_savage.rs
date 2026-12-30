@@ -1,12 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersAny(EntryPredicate::SubtypeAny(&["Beast"])),
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Enters {
+            relation: CastRelation::Any,
+            other: false,
+            predicate: EntryPredicate::subtypes(&["Beast"]),
+        },
+        &[Instruction::may(1), Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

@@ -3,21 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Any),
         &[
-            Instruction::Damage(3),
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 5,
+            Instruction::damage(3),
+            Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(5),
+                LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Color(ChoiceColor::Red),
                     optional: true,
                     reveal: true,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::Fixed(5),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            }),
+            )),
         ],
     ),
     ..CardRules::EMPTY

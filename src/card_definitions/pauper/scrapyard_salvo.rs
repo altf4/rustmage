@@ -1,22 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Union(&[
-            TargetRule::Player {
-                opponent_only: false,
-            },
-            object(64),
+            TargetRule::PLAYER,
+            TargetRule::PLANESWALKER,
         ])),
-        &[Instruction::DamageScaled(AmountValue::Stat(
-            StatValue::Count(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 16,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: true,
-            }),
+        &[Instruction::damage_amount(AmountValue::Stat(
+            StatValue::Count(CountFilter::in_your_graveyard(ARTIFACT_KIND)),
         ))],
     ),
     ..CardRules::EMPTY

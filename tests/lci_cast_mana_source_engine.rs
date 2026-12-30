@@ -37,7 +37,7 @@ const SOURCE: CardRules = CardRules {
             CastFilter::Creature,
         ])),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::CastSpellManaValue,
         )],
@@ -65,7 +65,7 @@ const CREATURE_RECEIPT: TriggeredAbility = TriggeredAbility {
         },
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    program: &[Instruction::draw(1)],
 };
 const RALLY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -73,15 +73,11 @@ const RALLY: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ControlledPermanentKeywords {
-                kinds: 1,
-                other: false,
-                keywords: Keywords::VIGILANCE,
-            },
-            StaticAbilityFragment::ControlledPermanentTapMana {
-                kinds: 1,
-                production: CREATURE_TAP,
-            },
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter::YOURS,
+                Keywords::VIGILANCE,
+            )),
+            StaticAbilityFragment::tap_mana(ManaRecipients::Controlled(1), CREATURE_TAP),
         ],
     }],
     triggers: &[CREATURE_RECEIPT],
@@ -462,7 +458,7 @@ const CAVE_ENTRY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::CaveManaSpent,
         )],
@@ -503,16 +499,10 @@ const COPY_SOURCE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SpellCastUsingSourceMana(CastFilter::Permanent),
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: 0,
+            rule: TargetRule::Object(ObjectTarget {
                 other: true,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+                ..ObjectTarget::YOURS
+            }),
             min: 0,
             max: 1,
         }),
@@ -591,7 +581,7 @@ const PAID_ABILITY: CardRules = CardRules {
             generic: 1,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         ..producer(false, false)
     }],
     ..CardRules::EMPTY
@@ -923,16 +913,11 @@ fn a_pending_public_copy_can_preserve_its_producers_mana_for_the_copied_ability(
                         },
                         players: PlayerSet::Controller,
                         filter: SacrificeFilter {
-                            keywords: Keywords::NONE,
-                            source_only: false,
-                            kinds: 0,
                             nonland: true,
                             other: true,
-                            tokens: None,
-                            artifact_enchantment_or_token: false,
-                            subtype: None,
+                            ..SacrificeFilter::ANY
                         },
-                        amount: 1,
+                        amount: AmountValue::Fixed(1),
                         optional_skip: Some(1),
                     },
                     Instruction::CopySourceFromRememberedPermanent,

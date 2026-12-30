@@ -1,35 +1,18 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-    sorcery: true,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(0),
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::Proliferate(AmountValue::Fixed(1))],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-12),
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::ExtraTurn {
+        ActivatedAbility::loyalty(
+            0,
+            TargetPlan::NONE,
+            &[Instruction::Proliferate(AmountValue::Fixed(1))],
+        ),
+        ActivatedAbility::loyalty(
+            -12,
+            TargetPlan::NONE,
+            &[Instruction::ExtraTurn {
                 power_up_prohibited: false,
             }],
-            ..LOYALTY
-        },
+        ),
     ],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SpellCast {
@@ -37,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Noncreature,
             ordinal: None,
         },
-        targets: one(object(0)),
+        targets: one(TargetRule::PERMANENT),
         program: &[Instruction::ChooseTargetExistingCounterKindToPut],
     }],
     static_groups: &[StaticAbilityGroup {

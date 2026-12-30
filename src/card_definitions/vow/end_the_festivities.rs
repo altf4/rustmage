@@ -1,12 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamagePlayersAndPermanents {
-            players: PlayerSet::Opponent,
-            permanent_controllers: PlayerSet::Opponent,
-            kinds: 65,
-            amount: AmountValue::Fixed(1),
-        }],
+        &[Instruction::affect_group(
+            BattlefieldGroup::OPPOSING_CREATURES_OR_PLANESWALKERS,
+            BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(1),
+                players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
+                target_amount: 0,
+                exile_if_dies: None,
+            },
+        )],
     ),
     ..CardRules::EMPTY
 };

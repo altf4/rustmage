@@ -42,7 +42,7 @@ impl Game {
         toughness: i128,
     ) {
         let recipients = self
-            .keyword_subjects(item, Subject::Targets)
+            .permanent_subjects(item, Subject::Targets)
             .into_iter()
             .filter(|&id| self.on_battlefield(id))
             .map(|id| self.object_ref(id))
@@ -130,7 +130,7 @@ impl Game {
         }
     }
     pub(super) fn bind_stat_subject(&mut self, object: ObjectRef, program: &[Instruction]) {
-        let reads_power = program.iter().any(|instruction| {
+        let reads_power = linear::instructions(program).any(|instruction| {
             matches!(
                 instruction,
                 Instruction::SetResolvedBaseStats {
@@ -145,20 +145,14 @@ impl Game {
                 } | Instruction::SetPermanentGroupBaseStats {
                     toughness: Some(ResolvedStatValue::EnteringPower),
                     ..
-                } | Instruction::GrowResolved {
-                    value: ResolvedStatValue::EnteringPower,
-                    ..
                 } | Instruction::IfResolvedStatAtLeast {
                     value: ResolvedStatValue::EnteringPower,
                     ..
-                } | Instruction::SetControllerLife(ResolvedStatValue::EnteringPower)
-                    | Instruction::SetPlayersLife {
-                        value: ResolvedStatValue::EnteringPower,
-                        ..
-                    }
-                    | Instruction::IfEnteringPowerGreaterThanSource { .. }
-                    | Instruction::DamageByEnteringPower
-            )
+                } | Instruction::SetPlayersLife {
+                    value: ResolvedStatValue::EnteringPower,
+                    ..
+                } | Instruction::IfEnteringPowerGreaterThanSource { .. }
+            ) || instruction.reads_amount(|value| value == AmountValue::EnteringPower)
         });
         if !reads_power {
             return;
@@ -195,25 +189,9 @@ impl Game {
         value: ResolvedStatValue,
     ) -> Option<i128> {
         match value {
+            ResolvedStatValue::StartingLife => Some(STARTING_LIFE),
+            ResolvedStatValue::StartingLifeFraction(fraction) => Some(fraction.of(STARTING_LIFE)),
             ResolvedStatValue::Fixed(value) => Some(value),
-            ResolvedStatValue::TotalControlledCreatureToughness => {
-                let query = self.characteristic_query();
-                Some(
-                    self.state
-                        .objects
-                        .iter()
-                        .enumerate()
-                        .filter_map(|(id, object)| {
-                            let id = id as CardId;
-                            (object.zone == Zone::Battlefield
-                                && object.controller == item.controller
-                                && query.kinds(id) & 1 != 0)
-                                .then(|| query.stats(id).toughness)
-                        })
-                        .try_fold(0i128, i128::checked_add)
-                        .capacity("total creature toughness exhausted"),
-                )
-            }
             ResolvedStatValue::ChosenX => item.x.map(i128::from),
             ResolvedStatValue::Stat(value) => {
                 Some(self.stat_value(value, item.source?.object, item.controller))
@@ -408,39 +386,10 @@ impl Game {
         toughness: Option<i128>,
         permanent: bool,
     ) {
-        let Some(source) = item.source else {
+        if item.source.is_none() {
             return;
-        };
-        let recipients: Vec<_> = match subject {
-            Subject::Source => (self.on_battlefield(source.id)
-                && self.object_ref(source.id) == source.object)
-                .then_some(source.object)
-                .into_iter()
-                .collect(),
-            Subject::Attached => self
-                .attached_subject(item)
-                .map(|id| self.object_ref(id))
-                .into_iter()
-                .collect(),
-            Subject::Entering => self
-                .entering_subject(item)
-                .map(|id| self.object_ref(id))
-                .into_iter()
-                .collect(),
-            Subject::Targets => item
-                .targets
-                .iter()
-                .filter_map(|bound| {
-                    if self.same_target_object(*bound)
-                        && let Target::Card(id) = bound.target
-                    {
-                        Some(self.object_ref(id))
-                    } else {
-                        None
-                    }
-                })
-                .collect(),
-        };
+        }
+        let recipients = self.characteristic_subjects(item, subject);
         self.set_base_stats_recipients(item, recipients, power, toughness, None, permanent);
     }
 
@@ -480,7 +429,7 @@ impl Game {
         toughness: i128,
     ) {
         let creatures = self
-            .keyword_subjects(item, Subject::Targets)
+            .permanent_subjects(item, Subject::Targets)
             .into_iter()
             .filter(|&id| self.on_battlefield(id) && self.is_creature(id))
             .map(|id| self.object_ref(id))

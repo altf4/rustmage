@@ -163,30 +163,10 @@ impl Game {
         {
             return false;
         }
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
-            uncast_to_hand: false,
+        self.offer_resolution_casts(ResolutionFreeCasts {
             siege_transformed: true,
-            spell_kinds: 0,
-            paid: None,
-            casts_remaining: Some(1),
-            pending_cast: None,
-            remaining_mana_value: None,
-            alternative_cost: None,
-            maximum_mana_value: None,
-            origin: Zone::Exile,
-            exile_on_graveyard: false,
-            allow_lands: false,
-            player: item.controller,
-            remaining: vec![event.after],
-        }));
-        self.state.pending = Pending::ResolutionCasts {
-            player: item.controller,
-        };
+            ..ResolutionFreeCasts::new(item.controller, Zone::Exile, vec![event.after], Some(1))
+        });
         true
     }
 }

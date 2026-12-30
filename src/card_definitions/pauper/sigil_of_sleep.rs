@@ -1,17 +1,6 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: BONUS,
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::PlayerDamaged {
             subject: DamageSubject::Attached,
@@ -19,8 +8,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
             one_or_more: false,
         },
-        targets: one(TargetRule::DamagedPlayerPermanent { kinds: 1 }),
-        program: &[Instruction::ReturnToHand],
+        targets: one(TargetRule::permanent(
+            CREATURE_KIND,
+            TargetRelation::DamagedPlayer,
+        )),
+        program: &[Instruction::RETURN_TO_HAND],
     }],
 
     ..CardRules::EMPTY

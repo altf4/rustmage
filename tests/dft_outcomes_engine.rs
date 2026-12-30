@@ -21,12 +21,8 @@ const RUMMAGE: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DiscardUpToDraw { maximum: 2 },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::discard_up_to_draw(2),
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
         sorcery: false,
         once_per_turn: false,
@@ -55,7 +51,7 @@ const REWARD: CardRules = CardRules {
         cycling: false,
         cost: ActivationCost::ZERO,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 1,
             max: 2,
         }),
@@ -68,23 +64,14 @@ const REWARD: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const GRAVE_COUNT: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
-    zone: CountZone::Graveyard,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-}));
+const GRAVE_COUNT: AmountValue = AmountValue::Stat(StatValue::GRAVEYARD_CARDS);
 const FEAST: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::CreatureOrVehicle {
-            relation: -1,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CreatureOrVehicle(
+            CastRelation::Any,
+        ))),
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+            Instruction::mill(PlayerSet::Controller, 2),
             Instruction::DestroyTargetsAtMostManaValue(GRAVE_COUNT),
         ],
     ),

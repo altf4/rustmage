@@ -21,20 +21,14 @@ const PIT: CardRules = CardRules {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificeAndDiscardCard,
                 filter: SacrificeFilter {
-                    kinds: 0,
                     subtype: Some("Vampire"),
-                    keywords: Keywords::NONE,
-                    other: false,
-                    nonland: false,
-                    tokens: None,
-                    source_only: false,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
             }),
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 2)],
+        program: &[Instruction::draw(2)],
     }],
     ..CardRules::EMPTY
 };

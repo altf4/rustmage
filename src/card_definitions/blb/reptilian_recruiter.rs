@@ -1,20 +1,15 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
 const OTHER_LIZARDS: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Lizard"),
-    basic: false,
     other: true,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 });
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 2),
     keywords: Keywords::TRAMPLE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: one(TargetRule::CREATURE),
         program: &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::TargetCreaturePower,
@@ -22,15 +17,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: OTHER_LIZARDS,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(OTHER_LIZARDS, 1),
                 skip: 3,
             },
             Instruction::GainControlUntilEndTurn,
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,

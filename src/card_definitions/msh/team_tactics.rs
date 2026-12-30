@@ -1,7 +1,7 @@
 // Teamwork declaration is frozen before targets; only the additional cost taps creatures.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::GrantKeywords {
                 subject: Subject::Targets,

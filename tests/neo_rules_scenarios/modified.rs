@@ -22,7 +22,6 @@ const PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         live_static_effects: &[GRANT],
         ..CardExtras::EMPTY
     },

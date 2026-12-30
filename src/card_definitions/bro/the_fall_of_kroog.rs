@@ -1,17 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            TargetSpec::one(TargetRule::OPPONENT),
             TargetSpec::one(TargetRule::Grouped {
-                base: &object(2),
+                base: &TargetRule::LAND,
                 constraint: TargetGroupConstraint::ControllerOfPlayerGroup(0),
             }),
         ]),
         &[
             Instruction::SelectGroup(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(0),
             // An illegal player target supplies no controlled creatures.
             Instruction::IfAmountAtLeast {
@@ -19,22 +17,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 1,
                 skip: 2,
             },
-            Instruction::DamageBattlefieldAndTargets {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                players: None,
-                amount: 1,
-                target_amount: 3,
-            },
+            Instruction::affect_group(
+                BattlefieldGroup::OPPOSING_CREATURES,
+                BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(1),
+                    players: GroupDamagePlayers::None,
+                    target_amount: 3,
+                    exile_if_dies: None,
+                },
+            ),
             Instruction::Skip(1),
-            Instruction::Damage(3),
+            Instruction::damage(3),
         ],
     ),
     ..CardRules::EMPTY

@@ -1,22 +1,13 @@
 const FACE_DOWN_CREATURE: TargetPlan = one(TargetRule::Filtered {
-    base: &TargetRule::Creature,
+    base: &TargetRule::CREATURE,
     predicate: &TargetPredicate::FaceDown,
 });
 const TURN_UP: Instruction = Instruction::TurnTargetFaceUp;
 const SELECT_PILE: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::ExileFaceUpDisguiseCreatures,
     players: PlayerSet::Controller,
-    filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 1,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
-    amount: 0,
+    filter: SacrificeFilter::CREATURE,
+    amount: AmountValue::Fixed(0),
     optional_skip: None,
 };
 const CLOAK: Instruction = Instruction::CloakShuffledRememberedExile;
@@ -28,11 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: FACE_DOWN_CREATURE,
             program: &[TURN_UP],
         },
-        SpellMode {
-            text: "Shuffle and cloak any number of your face-up creatures with disguise.",
-            targets: TargetPlan::NONE,
-            program: &[SELECT_PILE, CLOAK],
-        },
+        SpellMode::untargeted(
+            "Shuffle and cloak any number of your face-up creatures with disguise.",
+            &[SELECT_PILE, CLOAK],
+        ),
         SpellMode {
             text: "Turn the target face up, then shuffle and cloak eligible creatures.",
             targets: FACE_DOWN_CREATURE,

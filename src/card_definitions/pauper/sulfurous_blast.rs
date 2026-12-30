@@ -3,33 +3,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfCastDuringYourMainPhase { skip: 2 },
-            Instruction::DamageBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                players: Some(PlayerSet::Each),
-                amount: 3,
-            },
+            Instruction::affect_group(
+                BattlefieldGroup::CREATURES,
+                BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(3),
+                    players: GroupDamagePlayers::AfterPermanents(PlayerSet::Each),
+                    target_amount: 0,
+                    exile_if_dies: None,
+                },
+            ),
             Instruction::Skip(1),
-            Instruction::DamageBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                players: Some(PlayerSet::Each),
-                amount: 2,
-            },
+            Instruction::affect_group(
+                BattlefieldGroup::CREATURES,
+                BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(2),
+                    players: GroupDamagePlayers::AfterPermanents(PlayerSet::Each),
+                    target_amount: 0,
+                    exile_if_dies: None,
+                },
+            ),
         ],
     ),
     ..CardRules::EMPTY

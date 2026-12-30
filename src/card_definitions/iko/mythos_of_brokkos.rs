@@ -12,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::SearchRequired(SearchSpec {
+            Instruction::search_required(SearchSpec {
                 filter: SearchFilter::Any,
                 maximum: 1,
                 destination: SearchDestination::Graveyard,
@@ -21,20 +21,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnUpToGraveyardToHand {
-                    kinds: 1 | 2 | 16 | 32 | 64 | 256,
+                    kinds: PERMANENT_KINDS,
                 },
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 2,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(2),
                 optional_skip: None,
             },
         ],

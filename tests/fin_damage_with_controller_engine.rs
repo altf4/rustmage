@@ -1,22 +1,16 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const CONTROLLED_EQUIPMENT: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Equipment"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 };
 const BOLT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::DamageWithControllerScaled {
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::DamageWithController {
             damage: 5,
             controller_damage: AmountValue::Stat(StatValue::Count(CONTROLLED_EQUIPMENT)),
         }],
@@ -25,8 +19,8 @@ const BOLT: CardRules = CardRules {
 };
 const KNIGHT_BOLT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::DamageWithControllerScaled {
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::DamageWithController {
             damage: 5,
             controller_damage: AmountValue::Stat(StatValue::Count(CountFilter {
                 subtype: Some("Knight"),
@@ -38,7 +32,7 @@ const KNIGHT_BOLT: CardRules = CardRules {
 };
 const BORROW: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::GainControlUntilEndTurn],
     ),
     ..CardRules::EMPTY
@@ -65,10 +59,6 @@ const SHIELDED_KNIGHT: CardRules = CardRules {
             )],
         },
     ],
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::HealPreviousDamageToSelf],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -198,10 +188,6 @@ fn one_resolution_damage_doubles_only_controlled_noncombat_damage_to_opponents()
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, DOUBLER)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[DOUBLER],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[(Card::from_name("Short Bow").unwrap(), &PROVIDER)]);

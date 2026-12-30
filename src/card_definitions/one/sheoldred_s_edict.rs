@@ -1,39 +1,29 @@
-const fn sacrifice(kinds: u8, tokens: Option<bool>) -> Instruction {
-    Instruction::ChooseObjects {
-        kind: EffectChoiceKind::Sacrifice,
-        players: PlayerSet::Opponent,
-        filter: SacrificeFilter {
+const fn sacrifice(kinds: u16, tokens: Option<bool>) -> Instruction {
+    Instruction::sacrifice(
+        PlayerSet::Opponent,
+        SacrificeFilter {
             kinds,
-            nonland: false,
-            other: false,
-            keywords: Keywords::NONE,
-            source_only: false,
             tokens,
-            artifact_enchantment_or_token: false,
-            subtype: None,
+            ..SacrificeFilter::ANY
         },
-        amount: 1,
-        optional_skip: None,
-    }
+        1,
+    )
 }
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Each opponent sacrifices a nontoken creature of their choice.",
-            targets: TargetPlan::NONE,
-            program: &[sacrifice(1, Some(false))],
-        },
-        SpellMode {
-            text: "Each opponent sacrifices a creature token of their choice.",
-            targets: TargetPlan::NONE,
-            program: &[sacrifice(1, Some(true))],
-        },
-        SpellMode {
-            text: "Each opponent sacrifices a planeswalker of their choice.",
-            targets: TargetPlan::NONE,
-            program: &[sacrifice(64, None)],
-        },
+        SpellMode::untargeted(
+            "Each opponent sacrifices a nontoken creature of their choice.",
+            &[sacrifice(CREATURE_KIND, Some(false))],
+        ),
+        SpellMode::untargeted(
+            "Each opponent sacrifices a creature token of their choice.",
+            &[sacrifice(CREATURE_KIND, Some(true))],
+        ),
+        SpellMode::untargeted(
+            "Each opponent sacrifices a planeswalker of their choice.",
+            &[sacrifice(PLANESWALKER_KIND, None)],
+        ),
     ]),
     ..CardRules::EMPTY
 };

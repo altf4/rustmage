@@ -1,20 +1,9 @@
-const COPY_TARGET: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1 | 16,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
-const SPELL_TARGET: TargetSpec = TargetSpec::one(TargetRule::Spell);
-const COPY: Instruction = Instruction::CreateCopyToken {
-    subject: Subject::Targets,
-    amount: 1,
-};
-const DRAW: Instruction = Instruction::Draw(PlayerSet::Controller, 2);
-const DISCARD: Instruction = Instruction::Discard(PlayerSet::Controller, 1);
+const COPY_TARGET: TargetSpec =
+    TargetSpec::one(TargetRule::your_permanent(CREATURE_KIND | ARTIFACT_KIND));
+const SPELL_TARGET: TargetSpec = TargetSpec::one(TargetRule::SPELL);
+const COPY: Instruction = Instruction::copy_tokens(Subject::Targets, 1);
+const DRAW: Instruction = Instruction::draw(2);
+const DISCARD: Instruction = Instruction::discard(1);
 const fn mode(
     text: &'static str,
     targets: TargetPlan,

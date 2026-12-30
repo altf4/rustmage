@@ -1,24 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 6)],
-    ),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Hand,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 2,
-            mana_component: true,
-            discard: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        sorcery: false,
-        cycling: true,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(6)]),
+    activated: &[ActivatedAbility::cycling(generic(2))],
     ..CardRules::EMPTY
 };

@@ -3,20 +3,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter {
-                kinds: 1 | PLANESWALKER_KIND,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+                kinds: CREATURE_KIND | PLANESWALKER_KIND,
+                ..BattlefieldFilter::YOURS
             }],
             optional: true,
         }),
         entry_copy_options: Some(&EntryCopyOptions {
             source: EntryCopySource::BattlefieldWithTypeCounters(&[
                 TypeEntryCounter {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     kind: CounterKind::PlusOne,
                     amount: 1,
                 },

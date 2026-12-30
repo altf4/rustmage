@@ -2,15 +2,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec {
-                rule: TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::up_to(
+                1,
+                TargetRule::Filtered {
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::Token,
                 },
-                min: 0,
-                max: 1,
-            },
+            ),
         ]),
         &[Instruction::DamageByGroup { first: 6, other: 2 }],
     ),

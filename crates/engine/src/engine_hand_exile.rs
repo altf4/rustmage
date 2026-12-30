@@ -1,6 +1,5 @@
-//! Exact hand/discard incarnations and independent ordinary paid exile permissions.
+//! Exact hand/discard incarnations.
 use super::*;
-use crate::cards::ExileCastColor;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
@@ -25,93 +24,6 @@ impl Game {
             .collect();
         self.finish_zone_events(&events, &[]);
         self.draw_many(player, amount);
-    }
-
-    pub(super) fn grant_exiled_result_any_color_play(
-        &mut self,
-        player: Player,
-        cast_only: bool,
-        expiry: ExilePlayExpiry,
-    ) {
-        let cards = std::mem::take(&mut self.state.active_resolution_mut().milled);
-        for card in cards {
-            if let Some(permission) =
-                self.grant_exile_play_permission_with_expiry(player, card, None, expiry)
-            {
-                permission.spend_any_color = true;
-                permission.cast_only = cast_only;
-            }
-        }
-    }
-
-    pub(super) fn grant_exiled_result_play(
-        &mut self,
-        player: Player,
-        next_turn: bool,
-        free_cast_subtype: Option<&'static str>,
-    ) {
-        let expiry = if next_turn {
-            ExilePlayExpiry::EndOfNextTurn
-        } else {
-            ExilePlayExpiry::Turn(self.state.turn)
-        };
-        self.grant_remembered_exile_permission(player, expiry, false, false, free_cast_subtype);
-    }
-
-    pub(super) fn grant_remembered_exile_permission(
-        &mut self,
-        player: Player,
-        expiry: ExilePlayExpiry,
-        cast_only: bool,
-        spend_any_mana: bool,
-        free_cast_subtype: Option<&'static str>,
-    ) {
-        let objects = std::mem::take(&mut self.state.active_resolution_mut().milled);
-        for object in objects {
-            let beneficiary = if expiry == ExilePlayExpiry::WhileExiledAfterCastingSpell {
-                self.state.objects[object.card as usize].owner
-            } else {
-                player
-            };
-            if let Some(permission) =
-                self.grant_exile_play_permission_with_expiry(beneficiary, object, None, expiry)
-            {
-                permission.cast_only = cast_only;
-                permission.spend_any_mana = spend_any_mana;
-                permission.free_cast_subtype = free_cast_subtype;
-            }
-        }
-    }
-
-    pub(super) fn grant_remembered_exile_cast_color(
-        &mut self,
-        player: Player,
-        condition: ExileCastColor,
-    ) {
-        let objects = std::mem::take(&mut self.state.active_resolution_mut().milled);
-        let expiry = ExilePlayExpiry::Turn(self.state.turn);
-        for object in objects {
-            if let ExileCastColor::ExiledCard(color) = condition
-                && (self.object_ref(object.card) != object
-                    || ability_world::CharacteristicWorld::colors(self, object.card)
-                        & (1 << color.index())
-                        == 0)
-            {
-                continue;
-            }
-            if let Some(permission) =
-                self.grant_exile_play_permission_with_expiry(player, object, None, expiry)
-            {
-                permission.cast_only = true;
-                match condition {
-                    ExileCastColor::ExiledCard(_) => {}
-                    ExileCastColor::Spell(color) => permission.spell_color = Some(color),
-                    ExileCastColor::SpellColorCount(count) => {
-                        permission.spell_color_count = Some(count)
-                    }
-                }
-            }
-        }
     }
 
     pub(super) fn discarded_play_object(&self, item: &SpellView) -> Option<ObjectRef> {

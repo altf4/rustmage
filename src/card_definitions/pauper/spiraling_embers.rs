@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Any),
-        &[Instruction::DamageScaled(AmountValue::Stat(
+        &[Instruction::damage_amount(AmountValue::Stat(
             StatValue::ControllerHandSize,
         ))],
     ),

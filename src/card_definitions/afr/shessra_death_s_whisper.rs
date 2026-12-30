@@ -3,28 +3,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::RequireSubjectCombat {
                 subject: Subject::Targets,
                 requirement: CombatRequirement::Block,
                 duration: CombatRequirementDuration::ThisTurn,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::CreatureDied,
+                event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayControllerLifeScaled {
-                    amount: AmountValue::Fixed(2),
-                    skip: 1,
-                },
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
-        },
+            &[Instruction::may_pay_life(2, 1), Instruction::draw(1)],
+        ),
     ],
 
     ..CardRules::EMPTY

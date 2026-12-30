@@ -1,15 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::SpellKinds {
+        one(TargetRule::Spell {
+            controller: CastRelation::Any,
             kinds: 0,
-            excluded: 16,
+            excluded: ARTIFACT_KIND,
         }),
-        &[Instruction::CounterUnlessPay {
-            cost: generic(2),
-            subject: CounterSubject::Targets,
-            exile: false,
-            unpaid_skip: 0,
-        }],
+        &[Instruction::counter_unless_pay::<2>(
+            CounterSubject::Targets,
+        )],
     ),
     ..CardRules::EMPTY
 };

@@ -5,20 +5,17 @@ use rustmage_core::{cards::*, engine::*};
 const REPLICATE: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenArtifact),
+        condition: TriggerCondition::enters_you(EntryPredicate::nontoken(16)),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     generic: 1,
                     colored: [0, 1, 0, 0, 0, 0],
-                },
-                skip: 1,
-            },
-            Instruction::CreateCopyToken {
-                subject: Subject::Entering,
-                amount: 1,
-            },
+                })],
+                1,
+            ),
+            Instruction::copy_tokens(Subject::Entering, 1),
         ],
     }],
     ..CardRules::EMPTY

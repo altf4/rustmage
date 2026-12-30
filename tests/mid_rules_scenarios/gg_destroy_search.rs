@@ -3,16 +3,7 @@ use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 const RAMPAGE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2 | 16 | 32,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::permanent(2 | 16 | 32, TargetRelation::Any)),
         &[Instruction::DestroyThenControllerMaySearchExtraBasicForLand],
     ),
     ..CardRules::EMPTY

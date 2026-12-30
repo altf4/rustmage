@@ -3,26 +3,16 @@ const X: CardExtras = CardExtras {
     ..CardExtras::EMPTY
 };
 
-const OWN_GRAVE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_GRAVE: TargetRule = TargetRule::in_your_graveyard(0);
 
 const fn grave_targets(constraint: TargetGroupConstraint) -> TargetPlan {
-    TargetPlan::Single(TargetSpec {
-        rule: TargetRule::Grouped {
+    TargetPlan::up_to(
+        usize::MAX,
+        TargetRule::Grouped {
             base: &OWN_GRAVE,
             constraint,
         },
-        min: 0,
-        max: usize::MAX,
-    })
+    )
 }
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -36,7 +26,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 8,
                 skip: 1,
             },
-            Instruction::SetControllerLifeToStarting,
+            Instruction::SetPlayersLife {
+                players: PlayerSet::Controller,
+                value: ResolvedStatValue::StartingLife,
+            },
             Instruction::ExileResolvingSpell,
         ],
     ),

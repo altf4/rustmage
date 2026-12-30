@@ -225,7 +225,7 @@ const DESK: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
             sorcery: false,
             exhaust: false,
             guard: ActivationGuard::Always,

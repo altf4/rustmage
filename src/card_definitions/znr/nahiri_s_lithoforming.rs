@@ -2,21 +2,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::SacrificeAndCount {
-                filter: SacrificeFilter {
-                    kinds: 2,
-                    keywords: Keywords::NONE,
-                    other: false,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::SacrificeAndCount,
+                players: PlayerSet::Controller,
+                filter: SacrificeFilter::LAND,
                 amount: AmountValue::ChosenX,
+                optional_skip: None,
             },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
-            Instruction::AdditionalLandPlaysScaled(AmountValue::ChosenX),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::AdditionalLandPlays(AmountValue::ChosenX),
             Instruction::ControlledLandsEnterTappedUntilCleanup,
         ],
     ),

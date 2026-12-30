@@ -15,21 +15,16 @@ pub(super) fn life_costs_simple<W: ability_world::CharacteristicWorld + ?Sized>(
     !world.static_sources().iter().any(|&id| {
         let source = world.object(id);
         source.zone == Zone::Battlefield
-            && world
-                .definition(id)
-                .static_ability_groups()
-                .iter()
-                .flat_map(|g| g.fragments)
-                .any(|f| match f {
-                    StaticAbilityFragment::OpponentLifeLossDoubleOnOwnTurn => {
-                        source.controller != actor && source.controller == world.game().state.active
-                    }
-                    StaticAbilityFragment::ReplaceLifePaymentWithLibraryExile
-                    | StaticAbilityFragment::TransformOnLethalLifeLoss { .. } => {
-                        source.controller == actor
-                    }
-                    _ => false,
-                })
+            && world.definition(id).static_fragments().any(|f| match f {
+                StaticAbilityFragment::OpponentLifeLossDoubleOnOwnTurn => {
+                    source.controller != actor && source.controller == world.game().state.active
+                }
+                StaticAbilityFragment::ReplaceLifePaymentWithLibraryExile
+                | StaticAbilityFragment::TransformOnLethalLifeLoss { .. } => {
+                    source.controller == actor
+                }
+                _ => false,
+            })
     })
 }
 
@@ -38,8 +33,7 @@ pub(super) fn recipe(recipe: ManaProduction) -> bool {
         recipe.base(),
         ManaProduction::Fixed(_)
             | ManaProduction::Choice { .. }
-            | ManaProduction::ChosenColor
-            | ManaProduction::ChosenColorAmount(_)
+            | ManaProduction::ChosenColor(_)
             | ManaProduction::CommanderIdentity
             | ManaProduction::CountSubtype { .. }
             | ManaProduction::ColorsAmongControlledPermanents

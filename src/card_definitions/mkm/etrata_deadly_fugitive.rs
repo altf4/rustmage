@@ -8,34 +8,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             0,
         )],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 1, 1, 0, 0, 0],
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(
+            2,
+            &[ChoiceColor::Blue, ChoiceColor::Black],
+        )),
+        &[
             Instruction::TurnSourceFaceUpOrExile,
             Instruction::CastRememberedExileFree,
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
+    )],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::PlayerDamaged {
             subject: DamageSubject::ControlledSubtypes(&["Assassin"]),
             combat_only: true,
             opponent_only: true,
             one_or_more: false,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CloakLibraryTop(PlayerSet::DamagedPlayer)],
-    }],
+        &[Instruction::CloakLibraryTop(PlayerSet::DamagedPlayer)],
+    )],
     ..CardRules::EMPTY
 };

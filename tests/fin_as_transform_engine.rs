@@ -7,18 +7,11 @@ const FRONT: &str = "Brigid, Clachan's Heart";
 const BACK: &str = "Brigid, Doun's Mind";
 const EMBLEM: Card = Card::from_catalogue_id(5338);
 const DRAIN: TriggeredAbility = TriggeredAbility {
-    condition: TriggerCondition::CreatureDies {
-        relation: CastRelation::Any,
-        other: true,
-        nontoken: false,
-        subtype: None,
-    },
-    targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-        opponent_only: true,
-    })),
+    condition: TriggerCondition::BattlefieldDeparture(DepartureRule::OTHER_CREATURE_DIES),
+    targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
     program: &[
-        Instruction::LoseLife(PlayerSet::Targeted, 1),
-        Instruction::GainLife(PlayerSet::Controller, 1),
+        Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
+        Instruction::gain_life(1),
         Instruction::IfThisAbilityResolutionNumber { number: 4, skip: 1 },
         Instruction::TransformSource,
     ],
@@ -55,7 +48,7 @@ const BACK_RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfTransforms,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     extras: &CardExtras {
         as_transform: Some(AsTransformEffect::CreateEmblem(EMBLEM)),
@@ -66,15 +59,10 @@ const BACK_RULES: CardRules = CardRules {
 const EMBLEM_RULES: CardRules = CardRules {
     effect: Effect::Emblem,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDies {
-            relation: CastRelation::Any,
-            other: false,
-            nontoken: false,
-            subtype: None,
-        },
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule::CREATURE_DIES),
         program: &[
-            Instruction::LoseLife(PlayerSet::Targeted, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
+            Instruction::gain_life(1),
         ],
         ..DRAIN
     }],
@@ -82,15 +70,15 @@ const EMBLEM_RULES: CardRules = CardRules {
 };
 const COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY
 };
 const FORK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };

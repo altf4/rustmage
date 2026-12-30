@@ -199,18 +199,16 @@ impl StaticBlockRules {
             if !*present && game.active_rule_fragment(source, counter_evasion) {
                 *present = true;
             }
-            if object.card.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|fragment| {
-                    matches!(
-                        fragment,
-                        SubtypeCannotBeBlockedBySubtype { .. }
-                            | ControlledCreaturesCannotBeBlockedIfPowerOrToughnessAtMost(_)
-                            | ControlledCreaturesCannotBeBlockedByPower { .. }
-                            | ControlledSubtypeCannotBeBlockedByKeyword { .. }
-                            | ControlledSubtypesBlockedOnlyByGroup(_)
-                            | ControlledSubtypeCannotBeBlockedBySubtype { .. }
-                    )
-                })
+            if object.card.static_fragments().any(|fragment| {
+                matches!(
+                    fragment,
+                    SubtypeCannotBeBlockedBySubtype { .. }
+                        | ControlledCreaturesCannotBeBlockedIfPowerOrToughnessAtMost(_)
+                        | ControlledCreaturesCannotBeBlockedByPower { .. }
+                        | ControlledSubtypeCannotBeBlockedByKeyword { .. }
+                        | ControlledSubtypesBlockedOnlyByGroup(_)
+                        | ControlledSubtypeCannotBeBlockedBySubtype { .. }
+                )
             }) {
                 rules.pair_sources.push(source);
             }
@@ -233,9 +231,7 @@ impl Game {
         }
         self.state.objects[attacker as usize]
             .card
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
+            .static_fragments()
             .any(|fragment| {
                 let active = || {
                     self.continuous_fragment_available(attacker, |candidate| {
@@ -345,7 +341,6 @@ impl Game {
             StaticAbilityFragment::AttachedForbiddenBlocker(predicates) => {
                 self.forbidden_blocker_matches(attacker, blocker, predicates)
             }
-            StaticAbilityFragment::AttachedCreatureUnblockable => true,
             StaticAbilityFragment::AttachedCreatureUnblockableWhileAttackingAlone => alone,
             StaticAbilityFragment::AttachedCreatureUnblockableWithPowerAtMost(maximum) => {
                 *power.get_or_init(|| self.stats(attacker).power) <= maximum
@@ -362,7 +357,7 @@ impl Game {
         subject: Subject,
         additional: Option<u16>,
     ) {
-        for id in self.keyword_subjects(item, subject) {
+        for id in self.permanent_subjects(item, subject) {
             if !self.on_battlefield(id) {
                 continue;
             }
@@ -395,24 +390,18 @@ impl Game {
             };
             slots = slots.saturating_add(usize::try_from(add).unwrap_or(limit));
         }
-        for group in ability_world::CharacteristicWorld::recipe(self, blocker)
+        for fragment in ability_world::CharacteristicWorld::recipe(self, blocker)
             .definition
-            .static_ability_groups()
+            .static_fragments()
         {
-            for fragment in group.fragments {
-                let extra = match fragment {
-                    StaticAbilityFragment::CanBlockTwoAttackers => Some(1),
-                    StaticAbilityFragment::BlockAdditionalAttackers(n) => *n,
-                    _ => continue,
-                };
-                if self
+            if let StaticAbilityFragment::BlockAdditionalAttackers(extra) = *fragment
+                && self
                     .continuous_fragment_available(blocker, |active| std::ptr::eq(active, fragment))
-                {
-                    let Some(extra) = extra else {
-                        return limit;
-                    };
-                    slots = slots.saturating_add(usize::from(extra));
-                }
+            {
+                let Some(extra) = extra else {
+                    return limit;
+                };
+                slots = slots.saturating_add(usize::from(extra));
             }
         }
         slots
@@ -449,15 +438,6 @@ impl Game {
                     .is_none_or(|ceiling| {
                         self.stats(id).power > i128::try_from(ceiling).unwrap_or(i128::MAX)
                     })
-                && {
-                    let keywords = self.keywords(id);
-                    !keywords.intersects(Keywords::CANT_BLOCK.union(Keywords::DECAYED))
-                        && !rules
-                            .and_then(|rules| rules.blocker_keywords_prohibited_this_turn)
-                            .is_some_and(|prohibited| keywords.intersects(prohibited))
-                        && (!rules.is_some_and(|rules| rules.nonflying_cannot_block_this_turn)
-                            || keywords.contains(Keywords::FLYING))
-                }
                 && !self.combat_restricted(id, false)
         })
     }
@@ -482,9 +462,7 @@ impl Game {
         let keywords = self.keywords(attacker);
         if self.state.objects[attacker as usize]
             .card
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
+            .static_fragments()
             .any(|fragment| {
                 matches!(
                     fragment,
@@ -559,10 +537,7 @@ impl Game {
             let flying_only = |fragment: &StaticAbilityFragment| {
                 matches!(fragment, StaticAbilityFragment::CanBlockOnlyFlying)
             };
-            if b.card
-                .static_ability_groups()
-                .iter()
-                .any(|group| group.fragments.iter().any(flying_only))
+            if b.card.static_fragments().any(flying_only)
                 && self.continuous_fragment_available(blocker, flying_only)
             {
                 return false;
@@ -625,11 +600,10 @@ impl Game {
                     .and_then(Option::as_ref)
                     .is_some_and(|row| {
                         row.attacker == self.object_ref(attacker)
-                            && (row.unblockable
-                                || row
-                                    .required_subtypes
-                                    .iter()
-                                    .any(|subtype| !self.has_subtype(blocker, subtype)))
+                            && row
+                                .required_subtypes
+                                .iter()
+                                .any(|subtype| !self.has_subtype(blocker, subtype))
                     })
         })
     }

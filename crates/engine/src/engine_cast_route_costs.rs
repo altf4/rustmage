@@ -25,20 +25,17 @@ impl GraveyardCastCosts for Card {
     }
 
     fn self_graveyard_cast_cost(self) -> Option<(u32, AdditionalCost)> {
-        self.static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
-            .find_map(|fragment| {
-                if let StaticAbilityFragment::SelfGraveyardCastWithAdditionalCosts {
-                    life,
-                    additional,
-                } = *fragment
-                {
-                    Some((life, additional))
-                } else {
-                    None
-                }
-            })
+        self.static_fragments().find_map(|fragment| {
+            if let StaticAbilityFragment::SelfGraveyardCastWithAdditionalCosts {
+                life,
+                additional,
+            } = *fragment
+            {
+                Some((life, additional))
+            } else {
+                None
+            }
+        })
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -91,12 +88,7 @@ impl Game {
             if provider.zone != Zone::Battlefield || provider.controller != actor {
                 continue;
             }
-            for fragment in provider
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|g| g.fragments)
-            {
+            for fragment in provider.card.static_fragments() {
                 let rule = match *fragment {
                     StaticAbilityFragment::CastFromGraveyardWithLife {
                         filter,
@@ -261,9 +253,7 @@ impl Game {
         }
         object
             .card
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
+            .static_fragments()
             .find_map(|fragment| match *fragment {
                 StaticAbilityFragment::SelfGraveyardCastIfWithCounter { condition, counter }
                     if self.stat_value(condition, reference, actor) != 0 =>

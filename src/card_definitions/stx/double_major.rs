@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::YourSpellKinds { kinds: 1 }),
+        one(TargetRule::your_spell(CREATURE_KIND)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,

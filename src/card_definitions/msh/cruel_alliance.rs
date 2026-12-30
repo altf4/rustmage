@@ -1,26 +1,21 @@
 // Teamwork expands the target restriction when the cost is declared.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
+        one(TargetRule::Object(ObjectTarget {
+            kinds: CREATURE_KIND,
             max_mana: 3,
-        }),
+            ..ObjectTarget::ANY
+        })),
         &[
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::IfTeamwork { skip: 1 },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
     ),
     extras: &CardExtras {
         teamwork: Some(TeamworkSpec {
             minimum: 2,
-            paid_targets: Some(one(TargetRule::Creature)),
+            paid_targets: Some(one(TargetRule::CREATURE)),
             normal_modes: 0,
             paid_modes: 0,
         }),

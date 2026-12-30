@@ -1,21 +1,12 @@
-const CONTROLLED_CREATURES: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-};
+const CONTROLLED_CREATURES: CountFilter = CountFilter::controlled(CREATURE_KIND);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::AttackingOrBlocking,
         }),
-        &[Instruction::DamageScaled(AmountValue::Stat(
+        &[Instruction::damage_amount(AmountValue::Stat(
             StatValue::Sum(&[
                 StatValue::Fixed(2),
                 StatValue::CountUnion(&[

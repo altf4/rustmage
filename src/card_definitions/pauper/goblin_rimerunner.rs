@@ -6,37 +6,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::PreventTargetsBlockingThisTurn],
-            once_per_turn: false,
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantKeywords {
+        ActivatedAbility::battlefield(
+            ActivationCost::TAP,
+            one(TargetRule::CREATURE),
+            &[Instruction::prevent_blocking(Subject::Targets)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::ZERO),
+            &[Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::HASTE,
             }],
-            once_per_turn: false,
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

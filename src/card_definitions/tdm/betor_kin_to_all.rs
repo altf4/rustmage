@@ -1,51 +1,30 @@
-const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
-    line: 0,
-    first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLYING)],
-}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 7),
     keywords: Keywords::FLYING,
-    static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Threshold {
-                value: StepValue::TotalCreatureToughness,
-                minimum: Some(10),
-                maximum: None,
-            },
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::at_least(StatValue::ControlledTotalCreatureToughness, 10),
+            event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+        &[
+            Instruction::draw(1),
             Instruction::If {
-                guard: StepGuard::Threshold {
-                    value: StepValue::TotalCreatureToughness,
-                    minimum: Some(20),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::ControlledTotalCreatureToughness, 20),
                 skip: 1,
             },
-            Instruction::UntapPlayerCreatures(PlayerSet::Controller),
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::UNTAP,
+            ),
             Instruction::If {
-                guard: StepGuard::Threshold {
-                    value: StepValue::TotalCreatureToughness,
-                    minimum: Some(40),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::ControlledTotalCreatureToughness, 40),
                 skip: 1,
             },
-            Instruction::LoseHalfLifeRoundedUp(PlayerSet::Opponent),
+            Instruction::LoseLifeFraction {
+                players: PlayerSet::Opponent,
+                fraction: LifeFraction::HalfRoundedUp,
+            },
         ],
-    }],
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
+    )],
     ..CardRules::EMPTY
 };

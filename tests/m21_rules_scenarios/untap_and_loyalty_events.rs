@@ -7,13 +7,16 @@ const UNTAP_WATCHER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBecomesUntapped,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
 
 const UNTAP_SPELL: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Untap]),
+    effect: Effect::Spell(
+        one(TargetRule::CREATURE),
+        &[Instruction::Untap(Subject::Targets)],
+    ),
     ..CardRules::EMPTY
 };
 
@@ -22,7 +25,7 @@ const LOYALTY_WATCHER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::LoyaltyAbilityActivatedOfPlaneswalkerSubtype("Chandra"),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -41,7 +44,7 @@ const WALKER: CardRules = CardRules {
         cycling: false,
         exhaust: false,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };

@@ -1,12 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Proliferated(CastRelation::You),
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::LoseLife(PlayerSet::Opponent, 2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
-        ],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Proliferated(CastRelation::You),
+        &[Instruction::lose_and_gain_life(2)],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,12 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::PowerAtMost(2),
         }),
         &[
-            Instruction::Exile,
-            Instruction::GainLife(PlayerSet::TargetController, 4),
+            Instruction::EXILE,
+            Instruction::GainLife(PlayerSet::TargetController, AmountValue::Fixed(4)),
         ],
     ),
     ..CardRules::EMPTY

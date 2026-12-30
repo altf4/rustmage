@@ -1,19 +1,11 @@
 //! A copied token's acquired death ability is independent of its delayed sacrifice.
 
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 0,
-    other: true,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const TARGET: TargetPlan =
+    TargetPlan::Single(TargetSpec::one(TargetRule::OTHER_CREATURE_YOU_CONTROL));
 const CREATOR: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     activated: &[ActivatedAbility {
@@ -41,18 +33,12 @@ const CREATOR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
 const ORDINARY_COPY: CardRules = CardRules {
-    effect: Effect::Spell(
-        TARGET,
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
-    ),
+    effect: Effect::Spell(TARGET, &[Instruction::copy_tokens(Subject::Targets, 1)]),
     ..CardRules::EMPTY
 };
 const DOUBLE: ReplacementSpec = ReplacementSpec::DoubleTokens { effects_only: true };
@@ -63,10 +49,6 @@ const DOUBLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const DOG: Card = Card::from_catalogue_id(5256);
@@ -77,10 +59,6 @@ const SUBSTITUTER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REPLACE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REPLACE],
-        ..CardExtras::EMPTY
-    },
     ..DOUBLER
 };
 

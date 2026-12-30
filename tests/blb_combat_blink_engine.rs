@@ -6,7 +6,7 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const OPTIONAL_BLINK: &[Instruction] = &[
-    Instruction::MayIfCombatDamageDealerOnBattlefield { skip: 1 },
+    Instruction::may_if(OptionalCondition::CombatDamageDealerOnBattlefield, 1),
     Instruction::BlinkCombatDamageDealer,
 ];
 
@@ -15,21 +15,9 @@ const DELAYED_PROVIDER: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
             program: &[
-                Instruction::GrantKeywords {
-                    subject: Subject::Targets,
-                    keywords: Keywords::CANT_BE_BLOCKED,
-                },
+                Instruction::cannot_be_blocked(Subject::Targets),
                 Instruction::DelayTargetEvent {
                     event: DelayedTargetEvent::CombatDamage,
                     ability: 1,
@@ -45,23 +33,7 @@ const DELAYED_PROVIDER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const PLAYER_DAMAGE: TriggerCondition = TriggerCondition::PlayerDamaged {
-    subject: DamageSubject::Creatures {
-        filter: CreatureFilter {
-            relation: 0,
-            other: false,
-            subtype: None,
-            keyword: Keywords::NONE,
-            attacking: false,
-            tokens: None,
-            artifact: false,
-        },
-        qualification: DamageQualification::Any,
-    },
-    combat_only: true,
-    opponent_only: false,
-    one_or_more: false,
-};
+const PLAYER_DAMAGE: TriggerCondition = TriggerCondition::YOUR_CREATURE_COMBAT_DAMAGE_TO_PLAYER;
 
 const PLAYER_DAMAGE_PROVIDER: CardRules = CardRules {
     effect: Effect::Permanent,

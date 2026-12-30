@@ -109,33 +109,46 @@ fn flying_deathtouch_trample_lifelink_and_menace_change_legal_blocks_and_dealt_c
 }
 
 #[test]
-fn ward_gives_the_opposing_caster_a_three_life_payment_and_does_not_tax_the_controller() {
-    let p = Player::P1;
-    let mut g = scenario(p);
-    let ward = put(&mut g, p, "Owlin Shieldmage", Zone::Battlefield);
-    assert!(g.keywords(ward).contains(Keywords::FLYING));
-    let mut own = g.clone();
-    let grow = put(&mut own, p, "Giant Growth", Zone::Hand);
-    begin_cast(&mut own, grow, None, None, &[Target::Card(ward)]);
-    finish(&mut own);
-    assert_eq!(stats(&own, ward), (6, 6));
-    assert_eq!(own.state.players[p.index()].life, 20);
-    let kill = put(&mut g, p.other(), "Murder", Zone::Hand);
-    priority(&mut g, p.other());
-    begin_cast(&mut g, kill, None, None, &[Target::Card(ward)]);
-    reach(&mut g, |g| {
-        g.legal_actions().contains(&Action::DeclineResolutionLife)
-    });
-    assert_eq!(g.actor(), Some(p.other()));
-    let mut decline = g.clone();
-    checked(&mut decline, Action::DeclineResolutionLife);
-    finish(&mut decline);
-    assert_eq!(decline.object_view(ward).zone, Zone::Battlefield);
-    assert_eq!(decline.state.players[p.other().index()].life, 20);
-    checked(&mut g, Action::PayResolutionLife);
-    finish(&mut g);
-    assert_eq!(g.object_view(ward).zone, Zone::Graveyard);
-    assert_eq!(g.state.players[p.other().index()].life, 17);
+fn ward_uses_the_printed_life_cost_and_does_not_tax_the_controller() {
+    for (name, price, keyword) in [
+        ("Owlin Shieldmage", 3, Keywords::FLYING),
+        ("Sire of Seven Deaths", 7, Keywords::REACH),
+        ("Purging Stormbrood", 2, Keywords::FLYING),
+    ] {
+        let p = Player::P1;
+        let mut g = scenario(p);
+        let ward = put(&mut g, p, name, Zone::Battlefield);
+        assert!(g.keywords(ward).contains(keyword));
+        let (power, toughness) = stats(&g, ward);
+        let mut own = g.clone();
+        let grow = put(&mut own, p, "Giant Growth", Zone::Hand);
+        begin_cast(&mut own, grow, None, None, &[Target::Card(ward)]);
+        finish(&mut own);
+        assert_eq!(stats(&own, ward), (power + 3, toughness + 3));
+        assert_eq!(own.state.players[p.index()].life, 20);
+        let kill = put(&mut g, p.other(), "Murder", Zone::Hand);
+        priority(&mut g, p.other());
+        begin_cast(&mut g, kill, None, None, &[Target::Card(ward)]);
+        reach(&mut g, |g| {
+            g.legal_actions().contains(&Action::DeclineResolutionLife)
+        });
+        assert_eq!(g.actor(), Some(p.other()));
+        let mut short = g.clone();
+        short.state.players[p.other().index()].life = price - 1;
+        reject(&mut short, Action::PayResolutionLife);
+        checked(&mut short, Action::DeclineResolutionLife);
+        finish(&mut short);
+        assert!(short.on_battlefield(ward));
+        let mut decline = g.clone();
+        checked(&mut decline, Action::DeclineResolutionLife);
+        finish(&mut decline);
+        assert_eq!(decline.object_view(ward).zone, Zone::Battlefield);
+        assert_eq!(decline.state.players[p.other().index()].life, 20);
+        checked(&mut g, Action::PayResolutionLife);
+        finish(&mut g);
+        assert_eq!(g.object_view(ward).zone, Zone::Graveyard);
+        assert_eq!(g.state.players[p.other().index()].life, 20 - price);
+    }
 }
 
 #[test]

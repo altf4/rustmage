@@ -2,8 +2,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ScryScaled(AmountValue::SnowManaSpent),
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::ArrangeLibrary {
+                player: PlayerSet::Controller,
+                operation: LibraryArrangement::Scry,
+                amount: AmountValue::SnowManaSpent,
+            },
+            Instruction::draw(3),
         ],
     ),
     extras: &CardExtras {

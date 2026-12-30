@@ -13,32 +13,36 @@ const HOST: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDiesWithCounters {
-            relation: CastRelation::You,
-        },
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            counters: DepartureCounters::Any,
+            ..DepartureRule::YOUR_CREATURE_DIES
+        }),
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::creature_you_control(),
+            rule: TargetRule::YOUR_CREATURE,
             min: 0,
             max: 1,
         }),
-        program: &[Instruction::PutEventCountersOnTargets],
+        program: &[Instruction::PutSavedCounters {
+            from: TriggerObject::Event,
+            subject: Subject::Targets,
+        }],
     }],
     ..CardRules::EMPTY
 };
 const KILL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 1,
             max: 3,
         }),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     ..CardRules::EMPTY
 };
 const MIXED: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::PutCountersMixed {
             subject: Subject::Targets,
             amounts: &[
@@ -52,13 +56,9 @@ const MIXED: CardRules = CardRules {
 };
 const DESPERATE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: -1,
-            },
+            Instruction::grow(Subject::Targets, 1, -1),
             Instruction::DelayTargetEvent {
                 event: DelayedTargetEvent::GraveyardUnderControllerOnce,
                 ability: 0,
@@ -68,7 +68,7 @@ const DESPERATE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 2)],
+        program: &[Instruction::draw(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -77,22 +77,17 @@ const FOREBEAR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
-            event: &TriggerCondition::CreatureDies {
-                relation: CastRelation::You,
-                other: false,
-                nontoken: false,
-                subtype: None,
-            },
+            event: &TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     colored: [1, 0, 0, 0, 0, 0],
                     generic: 1,
-                },
-                skip: 1,
-            },
+                })],
+                1,
+            ),
             Instruction::ReturnSourceToHand(TargetZone::Graveyard),
         ],
     }],
@@ -104,12 +99,8 @@ const CEREMONY: CardRules = CardRules {
         condition: TriggerCondition::CreatureEntersYouIfCast,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DestroyEntering,
-            Instruction::CreateTokens {
-                token: ZOMBIE,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::destroy_permanent(Subject::Entering),
+            Instruction::create_tokens(ZOMBIE, 1),
         ],
     }],
     ..CardRules::EMPTY
@@ -123,7 +114,7 @@ const COUNTER_EVENTS: CardRules = CardRules {
                 controller_only: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfCountersAdded {
@@ -131,7 +122,7 @@ const COUNTER_EVENTS: CardRules = CardRules {
                 controller_only: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+            program: &[Instruction::gain_life(4)],
         },
     ],
     ..CardRules::EMPTY
@@ -147,7 +138,7 @@ const IMMORTAL: CardRules = CardRules {
 };
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::GainControl {
             subject: Subject::Targets,
             controller: PlayerSet::Controller,
@@ -157,7 +148,7 @@ const STEAL: CardRules = CardRules {
 };
 const COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY
@@ -704,10 +695,6 @@ fn copied_death_counters_use_normal_replacements_and_prohibition() {
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[DOUBLE],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const BARRIER: CardRules = CardRules {
@@ -870,9 +857,7 @@ const PRIEST: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             program: &[Instruction::RevealTargetHandMayExileLinked],
         },
         TriggeredAbility {
@@ -887,12 +872,7 @@ const KOTIS: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::INDESTRUCTIBLE,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[Instruction::ExileDamageEventLibraryCastFree],
     }],
@@ -900,10 +880,14 @@ const KOTIS: CardRules = CardRules {
 };
 const DOUBLE: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::DoubleTokens { effects_only: true }],
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Replacement(
+            0,
+            ReplacementSpec::DoubleTokens { effects_only: true },
+        )],
+    }],
     ..CardRules::EMPTY
 };
 fn spirits(g: &Game, p: Player) -> Vec<CardId> {
@@ -1196,14 +1180,13 @@ fn zero_mana_value_link_still_creates_a_zero_spirit_and_token_replacements_use_o
     const ENTRY: CardRules = CardRules {
         effect: Effect::Permanent,
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::PermanentEntersYou {
+            condition: TriggerCondition::other_enters_you(EntryPredicate::Permanent {
                 kinds: 1,
-                nontoken: false,
-                subtype: Some("Spirit"),
-                include_source: false,
-            },
+                subtypes: &["Spirit"],
+                tokens: None,
+            }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -1450,16 +1433,7 @@ fn free_cast_x_is_zero_and_mandatory_additional_costs_remain_required() {
         extras: &CardExtras {
             additional_cost: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificeRange { minimum: 1 },
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
             }),
             ..CardExtras::EMPTY
         },

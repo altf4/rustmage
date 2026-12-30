@@ -3,30 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     keywords: Keywords::DEATHTOUCH,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacksPlayerWithMostLife,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5575),
-                amount: 1,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
-                guard: StepGuard::Expression {
-                    value: StatValue::ControllerHasMostLife,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfAttacksPlayerWithMostLife,
+            &[Instruction::create_tokens(Card::from_catalogue_id(5575), 1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
+                guard: StepGuard::at_least(StatValue::ControllerHasMostLife, 1),
                 event: &TriggerCondition::SelfAttacks,
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::LoseLife(PlayerSet::Controller, 1),
-            ],
-        },
+            &[Instruction::draw(1), Instruction::lose_life(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

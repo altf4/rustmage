@@ -360,15 +360,19 @@ fn valgavoth_links_only_cards_it_exiles_and_plays_the_land_and_life_routes() {
 
 #[test]
 fn valgavoth_ward_cost_is_exactly_three_nonland_permanents_chosen_by_the_caster() {
+    three_sacrifices_for_ward("Valgavoth, Terror Eater", true, Zone::Exile);
+}
+
+#[test]
+fn emrakul_ward_allows_lands_as_part_of_the_same_atomic_payment() {
+    three_sacrifices_for_ward("Emrakul, the Exigent Doom", false, Zone::Graveyard);
+}
+
+fn three_sacrifices_for_ward(name: &str, nonland: bool, destination: Zone) {
     let caster = Player::P0;
     let owner = caster.other();
     let mut game = scenario(caster);
-    let source = put(
-        &mut game,
-        owner,
-        "Valgavoth, Terror Eater",
-        Zone::Battlefield,
-    );
+    let source = put(&mut game, owner, name, Zone::Battlefield);
     let own = ["Bear Cub", "Candy Trail", "Pacifism"].map(|name| {
         let zone = if name == "Pacifism" {
             Zone::Hand
@@ -377,37 +381,75 @@ fn valgavoth_ward_cost_is_exactly_three_nonland_permanents_chosen_by_the_caster(
         };
         put(&mut game, caster, name, zone)
     });
+    let murder = |game: &mut Game| {
+        let spell = put(game, caster, "Murder", Zone::Hand);
+        cast(game, spell, Some(Target::Card(source)));
+        pass_pair(game);
+        spell
+    };
+    // A land cannot make up the shortfall for Valgavoth. Neither ward
+    // accepts a partial payment or moves the two available permanents.
+    let mut short = game.clone();
+    if nonland {
+        put(&mut short, caster, "Forest", Zone::Battlefield);
+    }
+    let failed = murder(&mut short);
+    assert_eq!(short.object_view(failed).zone, destination);
+    for &card in &own[..2] {
+        assert_eq!(short.object_view(card).zone, Zone::Battlefield);
+    }
+
     let other = put(&mut game, owner, "Hill Giant", Zone::Battlefield);
     cast(&mut game, own[2], Some(Target::Card(other)));
     settle(&mut game);
     let land = put(&mut game, caster, "Forest", Zone::Battlefield);
-    let spell = put(&mut game, caster, "Murder", Zone::Hand);
-    cast(&mut game, spell, Some(Target::Card(source)));
-    pass_pair(&mut game);
+    let spell = murder(&mut game);
     assert_eq!(game.actor(), Some(caster));
-    let mut declined = game.clone();
-    act(&mut declined, Action::DeclineResolutionMana);
-    assert_eq!(declined.object_view(source).zone, Zone::Battlefield);
-    assert_eq!(declined.object_view(spell).zone, Zone::Exile);
-    let choose = |g: &Game, card| Action::ChooseAdditionalCost {
+    let choose = |g: &Game, card| Action::Sacrifice {
         object: g.object_ref(card),
     };
-    for card in [land, other] {
-        let action = choose(&game, card);
-        reject(&mut game, action);
+    let foreign = choose(&game, other);
+    reject(&mut game, foreign);
+    let pay_land = choose(&game, land);
+    if nonland {
+        reject(&mut game, pay_land);
     }
+    let first = choose(&game, own[0]);
+    act(&mut game, first.clone());
+    reject(&mut game, first);
+    let second = choose(&game, own[1]);
+    act(&mut game, second);
+
+    // Selections do not move anything before the entire ward cost is paid.
+    let mut declined = game.clone();
+    act(&mut declined, Action::DeclineEffectPayment);
+    assert_eq!(declined.object_view(source).zone, Zone::Battlefield);
+    assert_eq!(declined.object_view(spell).zone, destination);
     for card in own {
-        let action = choose(&game, card);
-        act(&mut game, action);
+        assert_eq!(declined.object_view(card).zone, Zone::Battlefield);
     }
-    for card in own {
-        assert_eq!(game.object_view(card).zone, Zone::Battlefield);
-    }
-    act(&mut game, Action::PayResolutionMana { payment: [0; 6] });
-    for card in own {
-        assert_eq!(game.object_view(card).zone, Zone::Exile);
+
+    let (third, untouched) = if nonland {
+        (own[2], land)
+    } else {
+        (land, own[2])
+    };
+    let last = choose(&game, third);
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == last)
+        .unwrap();
+    declined.restore(&game.snapshot()).unwrap();
+    declined
+        .apply_index(caster, declined.revision(), index)
+        .unwrap();
+    act(&mut game, last);
+    assert_eq!(game.snapshot(), declined.snapshot());
+    for card in [own[0], own[1], third] {
+        assert_eq!(game.object_view(card).zone, destination);
     }
     settle(&mut game);
     assert_eq!(game.object_view(source).zone, Zone::Graveyard);
-    assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(untouched).zone, Zone::Battlefield);
 }

@@ -5,7 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const GRAVE: TargetRule = object(TargetZone::Graveyard, 1, 0);
+const GRAVE: TargetRule = TargetRule::in_your_graveyard(1);
 const fn recovery(min: u16, max: usize) -> TargetPlan {
     TargetPlan::Single(TargetSpec {
         rule: TargetRule::Grouped {
@@ -21,14 +21,18 @@ const RECOVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: recovery(0, usize::MAX),
-        program: &[Instruction::ReturnAllTargetsToBattlefield],
+        program: &[Instruction::all_targets(TargetMove::Battlefield(
+            ReturnSpec::OWNER,
+        ))],
     }],
     ..CardRules::EMPTY
 };
 const PAIR: CardRules = CardRules {
     effect: Effect::Spell(
         recovery(2, 2),
-        &[Instruction::ReturnAllTargetsToBattlefield],
+        &[Instruction::all_targets(TargetMove::Battlefield(
+            ReturnSpec::OWNER,
+        ))],
     ),
     ..CardRules::EMPTY
 };

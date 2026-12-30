@@ -7,7 +7,7 @@ const DARKNESS: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::SourceDealtDamage,
     targets: TargetPlan::NONE,
     program: &[
-        Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::DamageEventAmount),
+        Instruction::LoseLife(PlayerSet::Controller, AmountValue::DamageEventAmount),
         Instruction::If {
             guard: StepGuard::Expression {
                 value: StatValue::ControllerLifeAtMostHalfStarting,
@@ -16,7 +16,7 @@ const DARKNESS: TriggeredAbility = TriggeredAbility {
             },
             skip: 2,
         },
-        Instruction::UntapSource,
+        Instruction::Untap(Subject::Source),
         Instruction::TransformSource,
     ],
 };
@@ -45,15 +45,7 @@ const MULTI: CardRules = CardRules {
             max: 3,
         }),
         &[Instruction::PermanentsDealPowerDamage {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::YOUR_CREATURE],
             exclude_source: false,
         }],
     ),

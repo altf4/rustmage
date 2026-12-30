@@ -11,37 +11,22 @@ const LIVE: LiveStaticEffect = LiveStaticEffect {
     keywords: Keywords::NONE,
     cannot_block_subtype: None,
 };
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(2))),
-    aura: Some(AuraSpec {
-        kinds: 2,
-        relation: -1,
-        bonus: BONUS,
-    }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfLeaves,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AffectBattlefieldGroup {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            predicate: &TargetPredicate::Subtype("Goblin"),
-            effect: BattlefieldGroupEffect::Damage(1),
+    effect: Effect::Aura(one(TargetRule::LAND)),
+    aura: Some(AuraSpec::LAND),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfLeaves,
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::CREATURES,
+            predicates: &[TargetPredicate::Subtype("Goblin")],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(1),
+                players: GroupDamagePlayers::None,
+                target_amount: 0,
+                exile_if_dies: None,
+            },
         }],
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,

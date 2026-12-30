@@ -7,11 +7,13 @@ use rustmage_core::engine::*;
 
 const REDUCTION: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::Counter],
     ),
-    extras: &CardExtras {
-        cost_reductions: &[SpellReduction {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
             amount: SpellReductionAmount::ColoredStat {
@@ -24,9 +26,8 @@ const REDUCTION: CardRules = CardRules {
             },
             turn: CostTurn::Any,
             guard: StepGuard::Always,
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };
 
@@ -72,20 +73,11 @@ const DIVISION: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::YOUR_CREATURE,
             min: 0,
             max: usize::MAX,
         }),
-        program: &[Instruction::DistributeCountersScaled {
+        program: &[Instruction::DistributeCounters {
             total: AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
             kind: CounterKind::PlusOne,
         }],
@@ -129,20 +121,11 @@ fn departure_counter_distribution_keeps_announcement_shares_when_targets_leave()
 
 const REANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(1))),
         &[
             Instruction::RememberCount(AmountValue::TargetCardManaValue(0)),
-            Instruction::ReturnToBattlefield,
-            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::return_targets(ReturnSpec::OWNER),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY
@@ -151,15 +134,7 @@ const ENTER_AS_COPY: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::YOUR_CREATURE],
             optional: false,
         }),
         ..CardExtras::EMPTY
@@ -212,7 +187,7 @@ const TYPE_BRANCH: CardRules = CardRules {
                     subtype: "Phyrexian",
                     skip: 1,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
             ..CHANGE_TYPE
         },
@@ -259,9 +234,10 @@ const MATCH_EXILE: CardRules = CardRules {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
             },
             Instruction::IfRememberedExileMatches {
                 filter: LibrarySelectionFilter::AllOf(&[
@@ -270,7 +246,7 @@ const MATCH_EXILE: CardRules = CardRules {
                 ]),
                 skip: 1,
             },
-            Instruction::GrantExiledResultCastUntilEndOfNextTurn,
+            Instruction::GrantExiled(ExileGrant::cast(ExileWindow::ThroughNextTurn)),
         ],
     }],
     ..CardRules::EMPTY

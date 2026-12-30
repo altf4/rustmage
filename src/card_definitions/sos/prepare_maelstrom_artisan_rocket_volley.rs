@@ -2,19 +2,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 2,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::LAND,
             predicate: &TargetPredicate::Nonbasic,
         }),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     extras: &CardExtras {
         prepared_identity: Some("@prepare/maelstrom_artisan_rocket_volley"),

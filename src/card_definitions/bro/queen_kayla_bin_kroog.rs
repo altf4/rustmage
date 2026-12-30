@@ -1,29 +1,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 4,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::DiscardHandRememberCards(PlayerSet::Controller),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
-            Instruction::ReturnDiscardedByManaValue {
-                kinds: 1 | 16,
-                minimum: 1,
-                maximum: 3,
-            },
-        ],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(generic(4)),
+            &[
+                Instruction::Discard {
+                    players: PlayerSet::Controller,
+                    amount: DiscardAmount::Hand,
+                    remember: Some(DiscardResult::Cards),
+                },
+                Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
+                Instruction::ReturnDiscardedByManaValue {
+                    kinds: CREATURE_KIND | ARTIFACT_KIND,
+                    minimum: 1,
+                    maximum: 3,
+                },
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

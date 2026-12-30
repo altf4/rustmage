@@ -1,34 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::in_your_graveyard(CREATURE_KIND)),
         &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnToBattlefield,
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::IfEntryResultSubtype {
                 subtypes: &["Elf"],
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5310),
-                amount: 2,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5310), 2),
         ],
     ),
     extras: &CardExtras {
-        foretell_cost: Some(ManaCost {
-            generic: 3,
-            colored: [0, 0, 1, 0, 0, 0],
-        }),
+        foretell_cost: Some(ManaCost::with_symbols(3, &[ChoiceColor::Black])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

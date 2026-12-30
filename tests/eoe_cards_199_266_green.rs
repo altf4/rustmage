@@ -263,16 +263,16 @@ fn alpharael_draws_first_and_allows_only_an_artifact_to_pay_the_alternative() {
     passes(&mut game);
     assert_eq!(game.object_view(ordinary).zone, Zone::Hand);
     assert_eq!(game.object_view(artifact).zone, Zone::Hand);
-    let normal = game.object_ref(ordinary);
-    let paid = game.object_ref(artifact);
-    reject(&mut game, Action::ChooseAdditionalCost { object: normal });
+    assert!(game.observe(player.other()).effect_choice.is_none());
+    reject(&mut game, Action::Discard { card: ordinary });
     let mut declined = game.clone();
-    act(&mut declined, Action::DeclineResolutionMana);
+    act(&mut declined, Action::DeclineEffectPayment);
     act(&mut declined, Action::Discard { card: ordinary });
+    assert_eq!(declined.object_view(ordinary).zone, Zone::Hand);
     act(&mut declined, Action::Discard { card: artifact });
     assert_eq!(declined.object_view(ordinary).zone, Zone::Graveyard);
-    act(&mut game, Action::ChooseAdditionalCost { object: paid });
-    act(&mut game, Action::PayResolutionMana { payment: [0; 6] });
+    assert_eq!(declined.object_view(artifact).zone, Zone::Graveyard);
+    act(&mut game, Action::Discard { card: artifact });
     assert_eq!(game.object_view(artifact).zone, Zone::Graveyard);
     assert_eq!(game.object_view(ordinary).zone, Zone::Hand);
     assert!(

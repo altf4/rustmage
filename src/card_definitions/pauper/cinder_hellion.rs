@@ -4,12 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Union(&[
-            TargetRule::Player {
-                opponent_only: true,
-            },
-            object(64),
+            TargetRule::OPPONENT,
+            TargetRule::PLANESWALKER,
         ])),
-        program: &[Instruction::Damage(2)],
+        program: &[Instruction::damage(2)],
     }],
     ..CardRules::EMPTY
 };

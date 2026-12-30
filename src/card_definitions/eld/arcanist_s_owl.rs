@@ -3,36 +3,48 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [1, 3, 0, 0, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [2, 2, 0, 0, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [3, 1, 0, 0, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [4, 0, 0, 0, 0, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::White,
+                    ChoiceColor::Blue,
+                    ChoiceColor::Blue,
+                    ChoiceColor::Blue,
+                ],
+            ),
+            ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::White,
+                    ChoiceColor::White,
+                    ChoiceColor::Blue,
+                    ChoiceColor::Blue,
+                ],
+            ),
+            ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::White,
+                    ChoiceColor::White,
+                    ChoiceColor::White,
+                    ChoiceColor::Blue,
+                ],
+            ),
+            ManaCost::with_symbols(0, &[ChoiceColor::White; 4]),
         ],
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibrary(LibrarySelectionSpec {
-            look: 4,
-            count: LibrarySelectionCount::Fixed(1),
-            filter: LibrarySelectionFilter::Kinds(16 | 32),
-            optional: true,
-            reveal: true,
-            remainder: LibraryRemainder::BottomRandom,
-        })],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(4),
+            LibrarySelectionSpec {
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::Kinds(ARTIFACT_KIND | ENCHANTMENT_KIND),
+                optional: true,
+                reveal: true,
+                remainder: LibraryRemainder::BottomRandom,
+            },
+        ),
+    )])],
     ..CardRules::EMPTY
 };

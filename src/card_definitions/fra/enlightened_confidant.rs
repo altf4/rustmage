@@ -2,22 +2,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::LIFELINK,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::LIFELINK)],
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            event: &TriggerCondition::YOUR_END_STEP,
             guard: StepGuard::GainedLife,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SurveilOneReturnByLifeGained],
-    }],
+        &[Instruction::ArrangeLibrary {
+            player: PlayerSet::Controller,
+            operation: LibraryArrangement::ReturnSurveilledByLifeGained,
+            amount: AmountValue::Fixed(1),
+        }],
+    )],
     ..CardRules::EMPTY
 };

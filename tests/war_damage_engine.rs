@@ -23,7 +23,6 @@ const fn provider(extras: &'static CardExtras, groups: &'static [StaticAbilityGr
     }
 }
 const JAYA_EXTRAS: CardExtras = CardExtras {
-    replacement_effects: &[JAYA],
     ..CardExtras::EMPTY
 };
 const JAYA_RULES: CardRules = provider(
@@ -35,7 +34,6 @@ const JAYA_RULES: CardRules = provider(
     }],
 );
 const WANDERER_EXTRAS: CardExtras = CardExtras {
-    replacement_effects: &[WANDERER],
     ..CardExtras::EMPTY
 };
 const WANDERER_RULES: CardRules = provider(
@@ -47,7 +45,6 @@ const WANDERER_RULES: CardRules = provider(
     }],
 );
 const GIDEON_EXTRAS: CardExtras = CardExtras {
-    replacement_effects: &[GIDEON],
     ..CardExtras::EMPTY
 };
 const GIDEON_RULES: CardRules = provider(
@@ -156,16 +153,7 @@ fn self_prevention_only_applies_during_its_current_controllers_turn() {
 
 const DOVIN: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::opposing_permanent(0))),
         &[Instruction::PreventDamageFromAndToTargetsUntilNextTurn],
     ),
     ..CardRules::EMPTY
@@ -266,16 +254,10 @@ const SACRIFICE: CardRules = CardRules {
                 },
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter {
-                    source_only: false,
-                    kinds: 1 | PLANESWALKER_KIND as u8,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                    keywords: Keywords::NONE,
+                    kinds: 1 | PLANESWALKER_KIND,
+                    ..SacrificeFilter::ANY
                 },
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::RedirectPlayerAndControlledPermanentDamageToRememberedThisTurn,

@@ -10,39 +10,28 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: HAS_HEXPROOF,
-                keywords: Keywords::HEXPROOF,
-            },
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::Not(&HAS_HEXPROOF),
-                keywords: Keywords::TRAMPLE,
-            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::HEXPROOF).when(HAS_HEXPROOF),
+            ),
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::TRAMPLE).when(StatValue::Not(&HAS_HEXPROOF)),
+            ),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
             Instruction::RemoveSourceCounterIfAny {
                 kind: CounterKind::Oil,
                 skip: 0,
             },
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: OIL,
-                    minimum: None,
-                    maximum: Some(0),
-                },
+                guard: StepGuard::at_most(OIL, 0),
                 skip: 1,
             },
             Instruction::SacrificeSource,
         ],
-    }],
+    )],
     extras: &CardExtras {
         entry_counter_rules: &[EntryCounterRule {
             guard: StepGuard::Always,

@@ -1,24 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::DEATHTOUCH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfAttacks,
-            guard: StepGuard::Expression {
-                value: StatValue::ControlledCreaturePowerAtLeast {
+            guard: StepGuard::at_least(
+                StatValue::ControlledCreaturePowerAtLeast {
                     minimum: 4,
                     other: false,
                 },
-                minimum: Some(1),
-                maximum: None,
-            },
+                1,
+            ),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 2,
-            toughness: 2,
-        }],
-    }],
+        &[Instruction::grow(Subject::Source, 2, 2)],
+    )],
     ..CardRules::EMPTY
 };

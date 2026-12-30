@@ -9,10 +9,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::HasCitysBlessing,
-                keywords: Keywords::DOUBLE_STRIKE,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::DOUBLE_STRIKE).when(StatValue::HasCitysBlessing),
+            )],
         },
     ],
     ..CardRules::EMPTY

@@ -4,34 +4,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, TargetRule::PERMANENT),
             program: &[Instruction::RemoveAllCounters],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::NoCombatDamageSinceLastOwnTurn,
+                event: &TriggerCondition::YOUR_UPKEEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::LoseLife(PlayerSet::Controller, 1),
-            ],
-        },
+            &[Instruction::draw(1), Instruction::lose_life(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

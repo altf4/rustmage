@@ -30,8 +30,8 @@ fn each_attack_on_a_player_or_planeswalker_pays_attention_to_the_attackers_contr
             condition: TriggerCondition::CreatureAttacksYouOrPlaneswalker,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::LoseLife(PlayerSet::EventObjectController, 1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::LoseLife(PlayerSet::EventObjectController, AmountValue::Fixed(1)),
+                Instruction::gain_life(1),
             ],
         }],
         ..CardRules::EMPTY
@@ -97,7 +97,7 @@ fn a_spell_targeting_a_permanent_retains_the_current_or_last_spell_controller() 
                 spells_only: true,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(
+            program: &[Instruction::damage_players(
                 PlayerSet::RelatedStackController,
                 2,
             )],
@@ -133,17 +133,14 @@ fn a_spell_targeting_a_permanent_retains_the_current_or_last_spell_controller() 
 
 #[test]
 fn graveyard_arrivals_trigger_per_creature_card_and_exclude_battlefield_departures() {
-    const HIT: &[Instruction] = &[Instruction::DamagePlayers(PlayerSet::Opponent, 1)];
+    const HIT: &[Instruction] = &[const { Instruction::damage_players(PlayerSet::Opponent, 1) }];
     const WATCH: CardRules = CardRules {
         effect: Effect::Creature(3, 3),
         triggers: &[
             TriggeredAbility {
-                condition: TriggerCondition::CreatureDies {
-                    relation: CastRelation::Any,
-                    other: true,
-                    nontoken: false,
-                    subtype: None,
-                },
+                condition: TriggerCondition::BattlefieldDeparture(
+                    DepartureRule::OTHER_CREATURE_DIES,
+                ),
                 targets: TargetPlan::NONE,
                 program: HIT,
             },
@@ -205,11 +202,15 @@ fn attack_based_cast_permission_survives_the_source_and_reopens_after_a_later_ma
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::ExileTopLibraryRemember {
+                Instruction::ExileTopLibrary {
                     players: PlayerSet::Opponent,
                     amount: AmountValue::Fixed(1),
+                    result: LibraryExile::Remember,
                 },
-                Instruction::GrantExiledResultCastAfterSubtypeAttack("Rogue"),
+                Instruction::GrantExiled(ExileGrant {
+                    payment: ExilePayment::AnyColor,
+                    ..ExileGrant::cast(ExileWindow::AfterAttackingWith("Rogue"))
+                }),
             ],
         }],
         ..CardRules::EMPTY

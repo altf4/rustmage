@@ -2,16 +2,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 2),
     extras: &CardExtras {
-        spectacle_cost: Some(ManaCost {
-            colored: [0, 0, 1, 1, 0, 0],
-            generic: 3,
-        }),
+        spectacle_cost: Some(ManaCost::with_symbols(
+            3,
+            &[ChoiceColor::Black, ChoiceColor::Red],
+        )),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfSpectacleEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Discard(PlayerSet::Opponent, 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfSpectacleEnters,
+        &[Instruction::discard_from(
+            PlayerSet::Opponent,
+            AmountValue::Fixed(1),
+        )],
+    )],
     ..CardRules::EMPTY
 };

@@ -2,26 +2,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::MENACE,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+        &[
             Instruction::Mill(
                 PlayerSet::Controller,
                 MillAmount::Amount(AmountValue::DamageEventAmount),
             ),
             Instruction::SelectMilled(MilledSelectionSpec {
-                filter: MilledFilter::KindsOrLegendary(32),
+                filter: MilledFilter::KindsOrLegendary(ENCHANTMENT_KIND),
                 count: MilledCount::AnyNumber,
                 destination: MilledDestination::HandAndCount,
             }),
@@ -31,12 +20,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,8 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
-    activated: &[ActivatedAbility::unearth(ManaCost {
-        generic: 1,
-        colored: [0, 1, 1, 0, 0, 0],
-    })],
+    activated: &[ActivatedAbility::unearth(ManaCost::with_symbols(
+        1,
+        &[ChoiceColor::Blue, ChoiceColor::Black],
+    ))],
     ..CardRules::EMPTY
 };

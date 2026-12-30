@@ -27,14 +27,7 @@ const MANA_COPY: CardRules = CardRules {
         sorcery: false,
         once_per_turn: false,
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::One,
-            retarget: true,
-        }],
-    }],
+    triggers: &[TriggeredAbility::DELAYED_SPELL_COPY],
     ..CardRules::EMPTY
 };
 
@@ -279,10 +272,7 @@ const MANA_COPY_TWICE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::Fixed(2),
-            retarget: true,
-        }],
+        program: &[Instruction::copy_spell(SpellCopyCount::Fixed(2))],
     }],
     ..MANA_COPY
 };

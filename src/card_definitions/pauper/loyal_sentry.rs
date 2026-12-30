@@ -1,9 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfBlocksCreature,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyEntering, Instruction::DestroySource],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfBlocksCreature,
+        &[
+            Instruction::destroy_permanent(Subject::Entering),
+            Instruction::destroy_permanent(Subject::Source),
+        ],
+    )],
     ..CardRules::EMPTY
 };

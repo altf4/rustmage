@@ -1,17 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(48)),
+        one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::IfKicked { skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::draw(2),
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            generic: 2,
-            colored: [0, 1, 0, 0, 0, 0],
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Blue])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

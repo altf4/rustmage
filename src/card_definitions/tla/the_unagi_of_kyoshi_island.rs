@@ -3,19 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::FLASH,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterRelatedUnlessWaterbend(4)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::CardDrawn {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Ward,
+            &[Instruction::CounterRelatedUnlessWaterbend(4)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::CardDrawn {
                 relation: CastRelation::Opponent,
                 ordinal: Some(2),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 2)],
-        },
+            &[Instruction::draw(2)],
+        ),
     ],
     ..CardRules::EMPTY
 };

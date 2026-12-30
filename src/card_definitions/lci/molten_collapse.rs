@@ -1,26 +1,12 @@
 // The combined mode keeps both target occurrences and resolves them in printed order.
-const CREATURE_OR_PLANESWALKER: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1 | 64,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const CREATURE_OR_PLANESWALKER: TargetSpec = TargetSpec::one(TargetRule::CREATURE_OR_PLANESWALKER);
 const SMALL_NONCREATURE: TargetSpec = TargetSpec::one(TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 0,
-        relation: -1,
-        other: false,
+    base: &TargetRule::Object(ObjectTarget {
         nonland: true,
-        tapped: false,
-        min_mana: 0,
         max_mana: 1,
-    },
-    predicate: &TargetPredicate::WithoutKinds(1),
+        ..ObjectTarget::ANY
+    }),
+    predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
 });
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -28,20 +14,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target creature or planeswalker",
             targets: TargetPlan::Single(CREATURE_OR_PLANESWALKER),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Destroy target noncreature, nonland permanent with mana value 1 or less",
             targets: TargetPlan::Single(SMALL_NONCREATURE),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Choose both",
             targets: TargetPlan::Groups(&[CREATURE_OR_PLANESWALKER, SMALL_NONCREATURE]),
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(1),
-                Instruction::Destroy,
+                Instruction::DESTROY,
             ],
         },
     ]),

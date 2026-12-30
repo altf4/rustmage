@@ -78,7 +78,7 @@ const WRATH: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::DestroyCreaturesRememberControllers,
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::RememberedControllerCount,
             ),
@@ -245,7 +245,7 @@ fn a_damage_life_floor_can_be_ordered_with_an_opposing_life_loss_doubler() {
     const DAMAGE: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::DamagePlayers(PlayerSet::Controller, 8)],
+            &[Instruction::damage_players(PlayerSet::Controller, 8)],
         ),
         ..CardRules::EMPTY
     };
@@ -314,22 +314,15 @@ fn the_main_phase_keyword_grant_places_counters_only_on_its_exact_creatures() {
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::GrantCreaturesRemembering {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
-                    keywords: Keywords::INDESTRUCTIBLE,
+                Instruction::AffectBattlefieldGroup {
+                    group: BattlefieldGroup::YOUR_CREATURES,
+                    predicates: &[],
+                    effect: BattlefieldGroupEffect::GrantAndRemember(Keywords::INDESTRUCTIBLE),
                 },
                 Instruction::IfCastDuringYourMainPhase { skip: 2 },
                 Instruction::PutRememberedPermanentCounters {
                     kind: CounterKind::PlusOne,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                 },
                 Instruction::GrantRememberedCreatures(Keywords::VIGILANCE),
             ],
@@ -370,8 +363,11 @@ fn the_main_phase_keyword_grant_places_counters_only_on_its_exact_creatures() {
 fn counter_then_mill_uses_the_stack_controller_even_if_the_spell_is_uncounterable() {
     const COLLAPSE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
-            &[Instruction::CounterAndMillForController { amount: 3 }],
+            TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
+            &[
+                Instruction::Counter,
+                Instruction::mill(PlayerSet::TargetController, 3),
+            ],
         ),
         ..CardRules::EMPTY
     };
@@ -414,7 +410,7 @@ fn opposing_creature_tap_triggers_exclude_only_the_attack_declaration_tap() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::OpponentCreatureTappedOutsideDeclaration,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -462,11 +458,11 @@ fn each_controlled_combat_hit_on_a_player_awards_loyalty_to_the_exact_source() {
             TriggeredAbility {
                 condition: TriggerCondition::Reflexive,
                 targets: TargetPlan::NONE,
-                program: &[Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Loyalty,
-                    amount: 1,
-                }],
+                program: &[Instruction::put_counters(
+                    Subject::Source,
+                    CounterKind::Loyalty,
+                    1,
+                )],
             },
         ],
         ..CardRules::EMPTY
@@ -530,7 +526,11 @@ fn each_players_actual_discard_count_creates_its_own_token_cohort() {
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::DiscardHandRememberControllers(PlayerSet::Each),
+                Instruction::Discard {
+                    players: PlayerSet::Each,
+                    amount: DiscardAmount::Hand,
+                    remember: Some(DiscardResult::PerPlayer),
+                },
                 Instruction::CreateTokensForRememberedControllers(ZOMBIE),
             ],
         ),
@@ -559,6 +559,15 @@ fn each_players_actual_discard_count_creates_its_own_token_cohort() {
         ];
         let spell = spawn(&mut game, player, awaken, Zone::Hand);
         cast(&mut game, spell, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Discard { card: own });
+        if !protected {
+            for card in theirs {
+                assert_eq!(game.object_view(own).zone, Zone::Hand);
+                act(&mut game, Action::Discard { card });
+            }
+        }
         settle(&mut game);
 
         assert_eq!(game.object_view(own).zone, Zone::Exile);
@@ -590,11 +599,7 @@ fn graveyard_sweep_exiles_only_current_creature_cards_from_battlefield_arrivals(
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::GrowPlayerCreatures {
-                    players: PlayerSet::Each,
-                    power: -2,
-                    toughness: -2,
-                },
+                Instruction::grow_group(BattlefieldGroup::CREATURES, -2, -2),
                 Instruction::ExileCreatureCardsFromBattlefieldThisTurn,
                 Instruction::ExileAllCreatureDeathsThisTurn,
             ],
@@ -634,9 +639,9 @@ fn graveyard_sweep_exiles_only_current_creature_cards_from_battlefield_arrivals(
 fn the_followup_damage_selects_other_creatures_of_the_exact_target_controller() {
     const FLAMES: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
-                Instruction::Damage(4),
+                Instruction::damage(4),
                 Instruction::If {
                     guard: StepGuard::Expression {
                         value: StatValue::ControlledCreaturePowerAtLeast {
@@ -694,16 +699,10 @@ fn the_followup_damage_selects_other_creatures_of_the_exact_target_controller() 
 fn temporary_stats_and_haste_apply_to_only_the_actual_reanimated_incarnation() {
     const REANIMATE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+                1,
+                TargetRelation::Opponent,
+            ))),
             &[
                 Instruction::ReturnGraveyardTargetsWithTemporaryStatsHasteAndDelayedSacrifice(
                     Stats {
@@ -743,13 +742,18 @@ fn temporary_stats_and_haste_apply_to_only_the_actual_reanimated_incarnation() {
 fn a_keyword_damage_cohort_includes_only_the_selected_players_current_creatures() {
     const VOLLEY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
-                Instruction::Destroy,
-                Instruction::DamagePlayerCreaturesWithKeyword {
-                    players: PlayerSet::Opponent,
-                    keyword: Keywords::FLYING,
-                    amount: AmountValue::Fixed(1),
+                Instruction::DESTROY,
+                Instruction::AffectBattlefieldGroup {
+                    group: BattlefieldGroup::OPPOSING_CREATURES,
+                    predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
+                    effect: BattlefieldGroupEffect::Damage {
+                        amount: AmountValue::Fixed(1),
+                        players: GroupDamagePlayers::None,
+                        target_amount: 0,
+                        exile_if_dies: None,
+                    },
                 },
             ],
         ),

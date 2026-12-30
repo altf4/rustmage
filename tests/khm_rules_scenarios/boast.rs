@@ -7,7 +7,7 @@ const BOAST: ActivatedAbility = ActivatedAbility {
     guard: ActivationGuard::Boast,
     origin: ActivationOrigin::Battlefield,
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+    program: &[Instruction::gain_life(3)],
     sorcery: false,
     cycling: false,
     exhaust: false,
@@ -48,7 +48,10 @@ const RAIDER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BoastActivatedBy(CastRelation::You),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::EventPlayer, 1)],
+        program: &[Instruction::GainLife(
+            PlayerSet::EventPlayer,
+            AmountValue::Fixed(1),
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -87,18 +90,18 @@ const GIVE: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Ability),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        one(TargetRule::ABILITY),
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };
 const COUNTER: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Ability), &[Instruction::Counter]),
+    effect: Effect::Spell(one(TargetRule::ABILITY), &[Instruction::Counter]),
     ..CardRules::EMPTY
 };
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GainControlUntilEndTurn],
     ),
     ..CardRules::EMPTY
@@ -434,14 +437,15 @@ fn entering_attacking_or_returning_after_a_blink_does_not_supply_a_boast_declara
             targets: TargetPlan::NONE,
             program: &[Instruction::CreateTokensAttacking {
                 token: TOKEN,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
+                tapped: true,
             }],
         }],
         ..FIGHTER
     };
     const BLINK: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[Instruction::BlinkImmediately {
                 counter: None,
                 tapped: false,

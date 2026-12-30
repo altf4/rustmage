@@ -3,9 +3,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const OPPONENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-    opponent_only: true,
-}));
+const OPPONENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT));
 const XANATHAR: CardRules = CardRules {
     effect: Effect::Spell(
         OPPONENT,
@@ -37,11 +35,15 @@ const MONK: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
             },
-            Instruction::GrantExiledResultCastAfterCastingSpell,
+            Instruction::GrantExiled(ExileGrant {
+                recipient: ExileRecipient::Owner,
+                ..ExileGrant::cast(ExileWindow::AfterCastingSpell)
+            }),
         ],
     ),
     ..CardRules::EMPTY
@@ -79,23 +81,7 @@ const ROGUE: CardRules = CardRules {
         )],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Creatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                qualification: DamageQualification::Any,
-            },
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::YOUR_CREATURE_COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[Instruction::ExileLibraryTopLinkedFaceDownLook {
             player: PlayerSet::DamagedPlayer,
@@ -310,7 +296,7 @@ fn select_pool(index: u16) -> Action {
 fn each_resolved_outside_grant_pays_for_one_ordinary_play_with_hidden_cancel_and_restore() {
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
             &[Instruction::CopyTargetSpell {
                 group: 0,
                 retarget: false,
@@ -1018,7 +1004,7 @@ fn optional_return_uses_one_blocked_attacker_event_and_follows_only_that_incarna
             condition: TriggerCondition::ControlledCreatureBecomesBlocked,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayIfEventPermanentOnBattlefield { skip: 1 },
+                Instruction::may_if(OptionalCondition::EventPermanentOnBattlefield, 1),
                 Instruction::ReturnEventPermanentToHand,
             ],
         }],

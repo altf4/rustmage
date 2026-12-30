@@ -4,74 +4,37 @@ use crate::cards::StaticAbilityFragment;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn mill_count(&self, player: Player, amount: MillAmount, item: &SpellView) -> usize {
+        match amount {
+            MillAmount::RecipientGraveyard => self
+                .state
+                .objects
+                .iter()
+                .filter(|object| {
+                    object.zone == Zone::Graveyard && object.owner == player && object.is_card()
+                })
+                .count(),
+            MillAmount::HalfLibraryRoundedUp => self.library_card_count(player).div_ceil(2),
+            MillAmount::HalfLibraryRoundedDown => self.library_card_count(player) / 2,
+            MillAmount::Amount(value) => {
+                usize::try_from(self.item_amount(value, item)).unwrap_or(usize::MAX)
+            }
+        }
+    }
+
     pub(super) fn mill_batch(
         &mut self,
         players: &[Player],
         amount: MillAmount,
-        controller: Player,
+        item: &SpellView,
     ) -> usize {
-        // Freeze all players' top cards before moving anything. Mandatory milling
-        // does as much as possible and never attempts a draw from an empty library.
-        if matches!(
-            amount,
-            MillAmount::RecipientGraveyard
-                | MillAmount::HalfLibraryRoundedUp
-                | MillAmount::HalfLibraryRoundedDown
-        ) {
-            return self
-                .mill_batch_with_counts(players, |game, player| match amount {
-                    MillAmount::RecipientGraveyard => game
-                        .state
-                        .objects
-                        .iter()
-                        .filter(|object| {
-                            object.zone == Zone::Graveyard
-                                && object.owner == player
-                                && object.is_card()
-                        })
-                        .count(),
-                    MillAmount::HalfLibraryRoundedUp => game.library_card_count(player).div_ceil(2),
-                    MillAmount::HalfLibraryRoundedDown => game.library_card_count(player) / 2,
-                    _ => unreachable!(),
-                })
-                .iter()
-                .filter(|event| event.moved)
-                .count();
-        }
-        let maximum = match amount {
-            MillAmount::RecipientGraveyard
-            | MillAmount::HalfLibraryRoundedUp
-            | MillAmount::HalfLibraryRoundedDown => {
-                unreachable!("per-player counts handled above")
-            }
-            MillAmount::LifeEvent => usize::try_from(
-                self.state
-                    .active_resolution()
-                    .item
-                    .life_event
-                    .or_rollback("saved life event")
-                    .amount
-                    .max(0),
-            )
-            .unwrap_or(usize::MAX),
-            MillAmount::Fixed(n) => usize::from(n),
-            MillAmount::ChosenX => {
-                usize::try_from(self.state.active_resolution().item.x.unwrap_or(0))
-                    .unwrap_or(usize::MAX)
-            }
-            MillAmount::Amount(value) => {
-                usize::try_from(self.item_amount(value, &self.state.active_resolution().item))
-                    .unwrap_or(usize::MAX)
-            }
-            MillAmount::ControllerLife => {
-                usize::try_from(self.state.players[controller.index()].life.max(0))
-                    .unwrap_or(usize::MAX)
-            }
-        };
-        self.mill_batch_up_to(players, maximum)
-            .iter()
-            .filter(|event| event.moved)
-            .count()
+        // All counts and top cards are fixed before any player moves cards.
+        self.mill_batch_with_counts(players, |game, player| {
+            game.mill_count(player, amount, item)
+        })
+        .iter()
+        .filter(|event| event.moved)
+        .count()
     }
 
     pub(super) fn milled_cards_share_type(&self) -> bool {
@@ -184,9 +147,7 @@ impl Game {
             }
             source
                 .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
+                .static_fragments()
                 .fold(count, |count, fragment| match fragment {
                     StaticAbilityFragment::OpponentMillAdditional(additional)
                         if self.active_rule_fragment(id, |candidate| {
@@ -239,45 +200,6 @@ impl Game {
         })
     }
 
-    pub(super) fn can_recover_milled(
-        &self,
-        player: Player,
-        filter: RecoveryFilter,
-        object: ObjectRef,
-    ) -> bool {
-        self.state
-            .resolving
-            .as_ref()
-            .is_some_and(|resolution| legality_work::rows(&resolution.milled).contains(&object))
-            && self.public_milled_object(object)
-            && self
-                .state
-                .objects
-                .get(object.card as usize)
-                .is_some_and(|card| card.owner == player)
-            && self.matches_recovery_filter(filter, object.card)
-    }
-
-    pub(super) fn matches_recovery_filter(&self, filter: RecoveryFilter, card: CardId) -> bool {
-        match filter {
-            RecoveryFilter::Permanent => {
-                self.current_kinds(card) & crate::cards::PERMANENT_KINDS != 0
-            }
-            RecoveryFilter::Land => self.current_kinds(card) & 2 != 0,
-            RecoveryFilter::Kinds(mask) => self.current_kinds(card) & mask != 0,
-            RecoveryFilter::ExcludingKinds(mask) => self.current_kinds(card) & mask == 0,
-            RecoveryFilter::SubtypeOrKindsAtMost {
-                subtype,
-                kinds,
-                maximum,
-            } => {
-                self.has_subtype(card, subtype)
-                    || self.current_kinds(card) & kinds != 0
-                        && self.object_mana_value(card) <= maximum
-            }
-        }
-    }
-
     pub(super) fn recover_milled(&mut self, object: Option<ObjectRef>) {
         // The legal-action visitor already checked membership, generation, zone,
         // ownership and quality. Declining consumes this choice, without targeting.
@@ -285,9 +207,7 @@ impl Game {
             let player = self.state.active_resolution().item.controller;
             self.move_milled_selection(player, &[object], MilledDestination::Hand);
             let resolution = self.state.active_resolution_mut();
-            if let Instruction::RecoverMilledOrSkip { skip, .. } =
-                resolution.program[resolution.pc - 1]
-            {
+            if let Instruction::RecoverMilled { skip, .. } = resolution.program[resolution.pc - 1] {
                 resolution.pc += skip;
             }
         }

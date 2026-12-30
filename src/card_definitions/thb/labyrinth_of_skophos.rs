@@ -1,41 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 1,
-            ]))],
-            sorcery: false,
-            exhaust: false,
-            once_per_turn: false,
-            cycling: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                tap: true,
-                generic: 4,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(generic(4)),
+            one(TargetRule::Filtered {
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::AttackingOrBlocking,
             }),
-            program: &[Instruction::RemoveFromCombat(Subject::Targets)],
-            sorcery: false,
-            exhaust: false,
-            once_per_turn: false,
-            cycling: false,
-        },
+            &[Instruction::RemoveFromCombat(Subject::Targets)],
+        ),
     ],
     ..CardRules::EMPTY
 };

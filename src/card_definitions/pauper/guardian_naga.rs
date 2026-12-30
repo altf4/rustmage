@@ -12,7 +12,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         adventure_identity: Some("Guardian Naga // Banishing Coils"),
         adventure_spell: Some(Card(16546)),
-        replacement_effects: &[ReplacementSpec::PreventAllDamageToSelfDuringOwnTurn],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

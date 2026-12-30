@@ -31,13 +31,13 @@ const ARCHFIEND: CardRules = CardRules {
                 colored: [0, 0, 3, 0, 0, 0],
                 ..ABILITY.cost
             },
-            program: &[Instruction::Draw(PlayerSet::Controller, 7)],
+            program: &[Instruction::draw(7)],
             ..ABILITY
         },
         ActivatedAbility {
             program: &[
                 Instruction::ReturnLinkedExileToHandRememberCount,
-                Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
+                Instruction::LoseLife(PlayerSet::Controller, AmountValue::MovedCount),
             ],
             ..ABILITY
         },
@@ -47,11 +47,7 @@ const ARCHFIEND: CardRules = CardRules {
 const SPHERE: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ExileSourceAndMatchingBattlefieldAndGraveyards {

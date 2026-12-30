@@ -6,8 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::Attacked,
             event: &TriggerCondition::SelfEnters,
         },
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::May { skip: 1 }, Instruction::ReturnToHand],
+        targets: one(TargetRule::CREATURE),
+        program: &[Instruction::may(1), Instruction::RETURN_TO_HAND],
     }],
     ..CardRules::EMPTY
 };

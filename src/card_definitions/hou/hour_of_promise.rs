@@ -3,32 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::Land,
-                maximum: 2,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            }),
+            Instruction::search(SearchSpec::to_battlefield(SearchFilter::Land, 2, true)),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 2,
-                    exclude: 0,
                     subtype: Some("Desert"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(LAND_KIND)
                 })),
                 minimum: 3,
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: Card(5258),
-                amount: 2,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5258), 2),
         ],
     ),
     ..CardRules::EMPTY

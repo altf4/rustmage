@@ -9,7 +9,7 @@ const FIRST_OWN_DRAW_STEP_DRAW: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FirstCardDrawnInOwnDrawStep,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -18,7 +18,7 @@ const DRAW_AND_LOOK: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::draw(2),
             Instruction::LookAtLibraryTops(PlayerSet::Each),
         ],
     ),

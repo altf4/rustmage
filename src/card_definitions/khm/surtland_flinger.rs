@@ -1,38 +1,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 6),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        kinds: 1,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        nonland: false,
-                        other: true,
-                        tokens: None,
-                        subtype: None,
-                        artifact_enchantment_or_token: false,
-                    },
-                    amount: 1,
-                    optional_skip: Some(1),
+        TriggeredAbility::attacks(&[
+            Instruction::may_sacrifice_remembering(
+                SacrificeFilter::OTHER_CREATURE,
+                SacrificeValue::Power {
+                    double_for: Some("Giant"),
                 },
-                Instruction::ReflexiveSacrificedPowerWithSubtypeBonus {
-                    ability: 1,
-                    subtype: "Giant",
-                },
-            ],
-        },
+                1,
+            ),
+            Instruction::Reflexive { ability: 1 },
+        ]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Any),
-            program: &[Instruction::DamageScaled(
-                AmountValue::ReflexiveSacrificedPower,
-            )],
+            program: &[Instruction::damage_amount(AmountValue::SacrificeCostPower)],
         },
     ],
     ..CardRules::EMPTY

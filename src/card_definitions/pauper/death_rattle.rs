@@ -1,10 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
-            predicate: &TargetPredicate::WithoutColors(16),
+            base: &TargetRule::CREATURE,
+            predicate: &TargetPredicate::WithoutColors(colors::GREEN),
         }),
-        &[Instruction::DestroyWithoutRegeneration],
+        &[Instruction::DESTROY_WITHOUT_REGENERATION],
     ),
     extras: &CardExtras {
         has_delve: true,

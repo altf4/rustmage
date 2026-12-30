@@ -1,28 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::HASTE,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 1 }],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-    }],
+    activated: &[ActivatedAbility::crew::<1>()],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksOrBlocks,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Creature,
+        targets: TargetPlan::up_to(
+            1,
+            TargetRule::Filtered {
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::CrewedSourceThisTurn,
             },
-            min: 0,
-            max: 1,
-        }),
-        program: &[Instruction::ReturnToHand],
+        ),
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

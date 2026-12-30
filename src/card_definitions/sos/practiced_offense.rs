@@ -2,20 +2,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::PLAYER),
+            TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[
-            Instruction::SelectGroup(0),
-            Instruction::PutPlayerCreatureCounters {
-                players: PlayerSet::Targeted,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_group_counters(
+                BattlefieldGroup::TARGET_PLAYERS_CREATURES,
+                CounterKind::PlusOne,
+                1,
+            ),
             Instruction::SelectGroup(1),
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::DOUBLE_STRIKE,
@@ -28,10 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 1,
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::White])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

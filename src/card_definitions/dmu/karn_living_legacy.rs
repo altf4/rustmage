@@ -1,39 +1,37 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
-            &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(6972),
-                amount: 1,
-                tapped: true,
-            }],
+            TargetPlan::NONE,
+            &[Instruction::create_tapped_tokens(
+                Card::from_catalogue_id(6972),
+                1,
+            )],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -1,
+            TargetPlan::NONE,
             &[
                 Instruction::MayPayGenericX {
                     maximum: None,
                     skip: 1,
                 },
-                Instruction::SelectLibraryTo(LibrarySelectionEffect {
-                    spec: LibrarySelectionSpec {
-                        look: 0,
+                Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                    LibraryLook::Amount(AmountValue::ResolutionManaPaid),
+                    LibrarySelectionSpec {
                         count: LibrarySelectionCount::Fixed(1),
                         filter: LibrarySelectionFilter::Any,
                         optional: false,
                         reveal: false,
                         remainder: LibraryRemainder::BottomRandom,
                     },
-                    look: LibraryLook::Amount(AmountValue::ResolutionManaPaid),
-                    destination: LibraryPickDestination::Hand,
-                    public: false,
-                    maximum_mana_value: None,
-                }),
+                )),
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -7,
+            TargetPlan::NONE,
             &[Instruction::CreateEmblem(Card::from_catalogue_id(6983))],
         ),
     ],
@@ -43,20 +41,3 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
-
-const fn loyalty(change: i32, program: &'static [Instruction]) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            loyalty: Some(change),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program,
-        guard: ActivationGuard::Always,
-        exhaust: false,
-        cycling: false,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}

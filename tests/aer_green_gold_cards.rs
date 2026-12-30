@@ -412,22 +412,28 @@ fn bandar_moves_chosen_counters_at_upkeep_and_can_move_them_all() {
 
 #[test]
 fn tusker_grants_counters_to_other_creatures_controlled_at_resolution() {
-    let mut game = scenario(P);
-    let own = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
-    let foe = put(&mut game, P.other(), "Hill Giant", Zone::Battlefield);
-    let stone = put(&mut game, P, "Mind Stone", Zone::Battlefield);
-    let tusker = cast_permanent(&mut game, "Ridgescale Tusker");
-    assert_eq!(game.counter_count(own, CounterKind::PlusOne), 1);
-    for unaffected in [tusker, foe, stone] {
-        assert_eq!(game.counter_count(unaffected, CounterKind::PlusOne), 0);
+    for (name, printed_stats) in [
+        ("Ridgescale Tusker", (5, 5)),
+        ("Web-Warriors", (4, 3)),
+        ("Supply Runners", (2, 2)),
+    ] {
+        let mut game = scenario(P);
+        let own = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+        let foe = put(&mut game, P.other(), "Hill Giant", Zone::Battlefield);
+        let stone = put(&mut game, P, "Mind Stone", Zone::Battlefield);
+        let source = cast_permanent(&mut game, name);
+        assert_eq!(game.counter_count(own, CounterKind::PlusOne), 1);
+        for unaffected in [source, foe, stone] {
+            assert_eq!(game.counter_count(unaffected, CounterKind::PlusOne), 0);
+        }
+        assert_eq!(
+            (
+                game.object_view(source).power,
+                game.object_view(source).toughness
+            ),
+            printed_stats
+        );
     }
-    assert_eq!(
-        (
-            game.object_view(tusker).power,
-            game.object_view(tusker).toughness
-        ),
-        (5, 5)
-    );
 }
 
 fn target(card: CardId) -> Action {
@@ -536,7 +542,7 @@ fn unyielding_reveals_only_gets_permanents_exiles_and_grants_its_counter_batch()
     let yours = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
     let enemy = put(&mut game, P.other(), "Hill Giant", Zone::Battlefield);
     let instant = put(&mut game, P, "Shock", Zone::Library);
-    let land = put(&mut game, P, "Forest", Zone::Library);
+    let land = put(&mut game, P, "Treasure Vault", Zone::Library);
     let permanent = put(&mut game, P, "Mind Stone", Zone::Library);
     assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 4);
     let mut reveal = game.clone();

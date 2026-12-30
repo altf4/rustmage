@@ -3,22 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::AtLeast {
-                value: &StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 16,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::FLYING).when(StatValue::AtLeast {
+                value: &StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
                 minimum: 3,
-            },
-            keywords: Keywords::FLYING,
-        }],
+            }),
+        )],
     }],
     ..CardRules::EMPTY
 };

@@ -11,38 +11,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::Opponent,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Discard,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                    amount: 1,
-                    optional_skip: Some(1),
-                },
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::Reflexive),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::OfferMiracleCast(generic(2))],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::OPPONENT_UPKEEP,
+            &Instruction::may_discard_to_draw(1, 1),
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::Reflexive),
+            &[Instruction::OfferMiracleCast(generic(2))],
+        ),
     ],
     ..CardRules::EMPTY
 };

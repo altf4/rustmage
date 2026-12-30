@@ -3,62 +3,74 @@ use rustmage_core::{cards::*, engine::*};
 
 #[test]
 fn offering_equipment_on_attack_creates_a_targeted_ability_from_the_attacker() {
-    let gear = Card::from_name("Spare Dagger").unwrap();
-    for player in [Player::P0, Player::P1] {
-        let mut g = scenario(player);
-        let attacker = put(&mut g, player, "Healer's Hawk", Zone::Battlefield);
-        let original = g.object_ref(attacker);
-        let a = spawn(&mut g, player, gear, Zone::Battlefield);
-        let b = spawn(&mut g, player, gear, Zone::Battlefield);
-        for id in [a, b] {
-            assert!(g.attach_equipment(g.object_ref(id), original));
-        }
-        g.state.step = Step::Attackers;
-        g.state.pending = Pending::Attackers;
-        act(&mut g, Action::Attack { card: attacker });
-        act(&mut g, Action::FinishAttackers);
-        while matches!(g.state.pending, Pending::OrderTriggers { .. }) {
-            choose(&mut g, |action| matches!(action, Action::PutTrigger { .. }));
-        }
-        assert_eq!(g.state.stack.len(), 2);
-        let offered = g
-            .state
-            .stack
-            .last()
-            .unwrap()
-            .attachment_trigger
-            .as_ref()
-            .unwrap()
-            .grantor;
-        let other = if offered.card == a { b } else { a };
-        g.move_object(attacker, Zone::Graveyard);
-        act(&mut g, Action::Pass);
-        act(&mut g, Action::Pass);
-        let unoffered = g.object_ref(other);
-        reject(&mut g, Action::Sacrifice { object: unoffered });
-        act(&mut g, Action::Sacrifice { object: offered });
-        assert_eq!(g.state.players[player.other().index()].life, 20);
-        assert_eq!(g.object_view(offered.card).zone, Zone::Graveyard);
-        act(
-            &mut g,
-            Action::ChooseTarget {
-                target: Target::Player(player.other()),
-            },
-        );
-        let reflexive = g.state.stack.last().unwrap();
-        assert_eq!(reflexive.source.unwrap().object, original);
-        assert_eq!(reflexive.targets.len(), 1);
-        for _ in 0..2 {
+    for (name, damage) in [("Spare Dagger", 1), ("Sunfire Torch", 2)] {
+        let gear = Card::from_name(name).unwrap();
+        for player in [Player::P0, Player::P1] {
+            let mut g = scenario(player);
+            let attacker = put(&mut g, player, "Healer's Hawk", Zone::Battlefield);
+            let original = g.object_ref(attacker);
+            let a = spawn(&mut g, player, gear, Zone::Battlefield);
+            let b = spawn(&mut g, player, gear, Zone::Battlefield);
+            for id in [a, b] {
+                assert!(g.attach_equipment(g.object_ref(id), original));
+            }
+            g.state.step = Step::Attackers;
+            g.state.pending = Pending::Attackers;
+            act(&mut g, Action::Attack { card: attacker });
+            act(&mut g, Action::FinishAttackers);
+            while matches!(g.state.pending, Pending::OrderTriggers { .. }) {
+                choose(&mut g, |action| matches!(action, Action::PutTrigger { .. }));
+            }
+            assert_eq!(g.state.stack.len(), 2);
+            let offered = g
+                .state
+                .stack
+                .last()
+                .unwrap()
+                .attachment_trigger
+                .as_ref()
+                .unwrap()
+                .grantor;
+            let other = if offered.card == a { b } else { a };
+            g.move_object(attacker, Zone::Graveyard);
             act(&mut g, Action::Pass);
-        }
-        assert_eq!(g.state.players[player.other().index()].life, 19);
-        assert_eq!(g.state.players[player.index()].life, 21);
-        for _ in 0..2 {
             act(&mut g, Action::Pass);
+            let unoffered = g.object_ref(other);
+            reject(&mut g, Action::Sacrifice { object: unoffered });
+            act(&mut g, Action::Sacrifice { object: offered });
+            assert_eq!(g.state.players[player.other().index()].life, 20);
+            assert_eq!(g.object_view(offered.card).zone, Zone::Graveyard);
+            act(
+                &mut g,
+                Action::ChooseTarget {
+                    target: Target::Player(player.other()),
+                },
+            );
+            let reflexive = g.state.stack.last().unwrap();
+            assert_eq!(reflexive.source.unwrap().object, original);
+            assert_eq!(reflexive.targets.len(), 1);
+            let sacrifice = reflexive
+                .reflexive_subject
+                .as_ref()
+                .expect("sacrificed equipment");
+            assert_eq!(sacrifice.object, offered, "{name}");
+            assert_eq!(
+                sacrifice.additional_objects,
+                [g.object_ref(offered.card)],
+                "{name}"
+            );
+            for _ in 0..2 {
+                act(&mut g, Action::Pass);
+            }
+            assert_eq!(g.state.players[player.other().index()].life, 20 - damage);
+            assert_eq!(g.state.players[player.index()].life, 20 + damage);
+            for _ in 0..2 {
+                act(&mut g, Action::Pass);
+            }
+            act(&mut g, Action::DeclineEffectPayment);
+            assert!(g.on_battlefield(other));
+            assert!(g.state.stack.is_empty());
         }
-        act(&mut g, Action::DeclineEffectPayment);
-        assert!(g.on_battlefield(other));
-        assert!(g.state.stack.is_empty());
     }
 }
 

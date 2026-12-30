@@ -3,58 +3,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStatsBySourceStat {
-            value: StatValue::CONTROLLER_LANDS,
-            factor: Stats {
-                power: 1,
-                toughness: 1,
-            },
-        }],
+        fragments: &[StaticAbilityFragment::ScalingModifier(
+            ScalingModifier::attached_creature(StatValue::CONTROLLER_LANDS, 1, 1),
+        )],
     }],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::creature_you_control(),
+        ActivatedAbility::equip_to(
+            generic(3),
+            TargetRule::Filtered {
+                base: &TargetRule::YOUR_CREATURE,
                 predicate: &TargetPredicate::Legendary,
-            }),
-            program: &[Instruction::AttachSource],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 7,
-                mana_component: true,
-                ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::AttachSource],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: true,
-            once_per_turn: false,
-        },
+        ),
+        ActivatedAbility::equip(generic(7)),
     ],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -23,7 +23,7 @@ const STEAL: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::PowerLessThanSourcePower,
         })),
         program: &[Instruction::GainControlTargetsWhileSourceControlled],
@@ -36,10 +36,10 @@ const FIREBRAND: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksDefendingPlayer,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::DefendingCreature,
+            base: &TargetRule::DEFENDING_CREATURE,
             predicate: &TargetPredicate::PowerLessThanSourcePower,
         })),
-        program: &[Instruction::PreventTargetsBlockingThisTurn],
+        program: &[Instruction::prevent_blocking(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };

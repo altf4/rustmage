@@ -4,53 +4,29 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::OPPOSING_CREATURE),
             program: &[Instruction::PermanentsDealFixedDamage {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
+                filters: &[BattlefieldFilter::YOUR_CREATURE],
                 exclude_source: false,
                 amount: 1,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
-                guard: StepGuard::SourceUnsolved(&StepGuard::Expression {
-                    value: StatValue::DistinctDeclaredAttackersThisTurn,
-                    minimum: Some(3),
-                    maximum: None,
-                }),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                event: &TriggerCondition::YOUR_END_STEP,
+                guard: StepGuard::SourceUnsolved(&StepGuard::at_least(
+                    StatValue::DistinctDeclaredAttackersThisTurn,
+                    3,
+                )),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SolveSource],
-        },
+            &[Instruction::SolveSource],
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ControlledCreatureKindBonus {
-            other: false,
-            kinds: 1,
+        fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+            filters: &[CreatureFilter::YOURS],
             stats: Stats {
                 power: 1,
                 toughness: 0,

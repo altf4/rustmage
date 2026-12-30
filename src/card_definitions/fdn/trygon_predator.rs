@@ -3,18 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::DamagedPlayerPermanent { kinds: 16 | 32 },
-            min: 1,
-            max: 1,
-        }),
-        program: &[Instruction::May { skip: 1 }, Instruction::Destroy],
+        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+        targets: one(TargetRule::permanent(
+            ARTIFACT_KIND | ENCHANTMENT_KIND,
+            TargetRelation::DamagedPlayer,
+        )),
+        program: &[Instruction::may(1), Instruction::DESTROY],
     }],
     ..CardRules::EMPTY
 };

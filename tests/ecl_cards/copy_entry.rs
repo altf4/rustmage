@@ -126,6 +126,23 @@ fn ecl_copy_entry_mirrorform_land_copies_detach_former_equipment_and_aura_keep_t
             assert!(g.state.objects[id as usize].attached_to.is_none());
             assert!(!g.state.objects[id as usize].tapped, "copying is not entry");
             assert_eq!(g.current_kinds(id), 2);
+            for (color, tap) in [
+                (1, Action::TapMana { card: id }),
+                (
+                    3,
+                    Action::TapGrantedMana {
+                        card: id,
+                        grantor: g.object_ref(id),
+                        production: [0, 0, 0, 1, 0, 0],
+                    },
+                ),
+            ] {
+                let mut branch = g.clone();
+                let mut expected = branch.state.players[p.index()].mana;
+                expected[color] += 1;
+                checked(&mut branch, tap);
+                assert_eq!(branch.state.players[p.index()].mana, expected);
+            }
         }
         assert!(!g.state.objects[bear as usize].is_token());
         assert!(g.state.objects[token as usize].is_token());

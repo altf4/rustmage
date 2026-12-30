@@ -6,11 +6,10 @@ use rustmage_core::cards::{
 pub(super) const AFTERMATH_THREAT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(11424),
-            amount: 1,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(
+            Card::from_catalogue_id(11424),
+            1,
+        )],
     ),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(11401)),

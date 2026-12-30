@@ -2,19 +2,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::BasicLand,
-            maximum: 1,
-            destination: SearchDestination::Battlefield,
-            tapped: true,
-            reveal: false,
-        })],
+        &[Instruction::search(SearchSpec::to_battlefield(
+            SearchFilter::BasicLand,
+            1,
+            true,
+        ))],
     ),
     extras: &CardExtras {
-        harmonize_cost: Some(ManaCost {
-            generic: 4,
-            colored: [0, 0, 0, 0, 1, 0],
-        }),
+        harmonize_cost: Some(ManaCost::with_symbols(4, &[ChoiceColor::Green])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -1,12 +1,12 @@
 // Direct typed behavior from the pinned Oracle and complete XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::IfBlighted { skip: 2 },
-            Instruction::Damage(4),
+            Instruction::damage(4),
             Instruction::Skip(1),
-            Instruction::Damage(2),
+            Instruction::damage(2),
         ],
     ),
     extras: &CardExtras {

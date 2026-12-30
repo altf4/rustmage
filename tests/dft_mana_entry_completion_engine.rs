@@ -22,12 +22,7 @@ const COPY: CardRules = CardRules {
         entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter {
                 kinds: 17,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOURS
             }],
             optional: true,
         }),
@@ -73,11 +68,11 @@ const THREE_PARENT: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
         ..BASE
     }],
     ..CardRules::EMPTY

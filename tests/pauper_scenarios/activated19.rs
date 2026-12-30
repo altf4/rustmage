@@ -18,39 +18,52 @@ fn activate(card: CardId, ability: u16, target: Option<CardId>, payment: Mana) -
 
 #[test]
 fn fixed_land_types_replace_intrinsic_mana_until_cleanup() {
-    for (name, kind, color) in [
-        ("Kavu Recluse", "Forest", 4),
-        ("Slimy Kavu", "Swamp", 2),
-        ("Tidal Warrior", "Island", 1),
-    ] {
-        let mut g = scenario(P);
-        let card = put(&mut g, P, name, Zone::Battlefield);
-        let land = put(&mut g, P, "Mountain", Zone::Battlefield);
-        let other = put(&mut g, Q, "Mountain", Zone::Battlefield);
-        let ability = |id| activate(card, 0, Some(id), [0; 6]);
-        reject(&mut g, ability(card));
-        let mut foreign = g.clone();
-        apply_raw_and_index(&mut foreign, ability(other));
-        settle(&mut foreign);
-        assert!(foreign.has_subtype(other, kind));
-        apply_raw_and_index(&mut g, ability(land));
-        settle(&mut g);
-        assert!(g.object_view(card).tapped);
-        assert!(g.has_subtype(land, kind) && !g.has_subtype(land, "Mountain"));
-        assert!(!g.has_subtype(other, kind));
-        g.state.players[0].mana = [0; 6];
-        let mut production = [0; 6];
-        production[color] = 1;
-        let mana = Action::TapGrantedMana {
-            card: land,
-            grantor: g.object_ref(land),
-            production,
-        };
-        apply_raw_and_index(&mut g, mana);
-        assert_eq!(g.state.players[0].mana, production);
-        g.begin_step(Step::Cleanup);
-        g.finish_cleanup();
-        assert!(g.has_subtype(land, "Mountain") && !g.has_subtype(land, kind));
+    for land_name in ["Mountain", "Sacred Foundry", "Elegant Parlor"] {
+        for (name, kind, color) in [
+            ("Kavu Recluse", "Forest", 4),
+            ("Slimy Kavu", "Swamp", 2),
+            ("Tidal Warrior", "Island", 1),
+        ] {
+            let mut g = scenario(P);
+            let card = put(&mut g, P, name, Zone::Battlefield);
+            let land = put(&mut g, P, land_name, Zone::Battlefield);
+            let other = put(&mut g, Q, "Mountain", Zone::Battlefield);
+            let ability = |id| activate(card, 0, Some(id), [0; 6]);
+            reject(&mut g, ability(card));
+            let mut foreign = g.clone();
+            apply_raw_and_index(&mut foreign, ability(other));
+            settle(&mut foreign);
+            assert!(foreign.has_subtype(other, kind));
+            apply_raw_and_index(&mut g, ability(land));
+            settle(&mut g);
+            assert!(g.object_view(card).tapped);
+            assert!(g.has_subtype(land, kind) && !g.has_subtype(land, "Mountain"));
+            assert!(!g.has_subtype(other, kind));
+            assert!(!g.has_subtype(land, "Plains"));
+            let grantor = g.object_ref(land);
+            reject(
+                &mut g,
+                Action::TapGrantedMana {
+                    card: land,
+                    grantor,
+                    production: [0, 0, 0, 1, 0, 0],
+                },
+            );
+            g.state.players[0].mana = [0; 6];
+            let mut production = [0; 6];
+            production[color] = 1;
+            let mana = Action::TapGrantedMana {
+                card: land,
+                grantor: g.object_ref(land),
+                production,
+            };
+            apply_raw_and_index(&mut g, mana);
+            assert_eq!(g.state.players[0].mana, production);
+            g.begin_step(Step::Cleanup);
+            g.finish_cleanup();
+            assert!(g.has_subtype(land, "Mountain") && !g.has_subtype(land, kind));
+            assert_eq!(g.has_subtype(land, "Plains"), land_name != "Mountain");
+        }
     }
 }
 

@@ -2,66 +2,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLYING,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLYING)],
-    }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::Any,
-                    guard: StepGuard::Always,
-                },
-                guard: StepGuard::Expression {
-                    value: StatValue::CardsDrawnThisTurn,
-                    minimum: Some(3),
-                    maximum: None,
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                event: &TriggerCondition::EACH_END_STEP,
+                guard: StepGuard::at_least(StatValue::CardsDrawnThisTurn, 3),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5457),
-                amount: 1,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 2)],
-        },
+            &[Instruction::create_tokens(Card(5457), 1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
+            &[Instruction::draw(2)],
+        ),
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 2, 0, 0, 0, 0],
-            generic: 3,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrantSourceTriggerUntilEndOfTurn(1)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Blue; 2])),
+        &[Instruction::GrantSourceTriggerUntilEndOfTurn(1)],
+    )],
     ..CardRules::EMPTY
 };

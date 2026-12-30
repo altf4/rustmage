@@ -3,34 +3,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     keywords: Keywords::REACH,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SourceDealtCombatDamageToCreature,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCountersOnEventPermanent {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SourceDealtCombatDamageToCreature,
+            &[Instruction::put_counters(
+                Subject::Event,
+                CounterKind::MinusOne,
+                1,
+            )],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::CounterPlacedByYou {
                 kind: CounterKind::MinusOne,
-                amount: 1,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::CounterPlacedByYou {
-                kind: CounterKind::MinusOne,
-                filter: CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: -1,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                },
+                filter: CountFilter::battlefield(CastRelation::Any, CREATURE_KIND),
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::LoseLife(PlayerSet::Opponent, 1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
-            ],
-        },
+            &[Instruction::lose_and_gain_life(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

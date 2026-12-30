@@ -4,35 +4,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledSubtypeKeywords {
-            subtype: "Vehicle",
-            keywords: Keywords::FLYING,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter::YOURS.with_subtype("Vehicle"),
+            Keywords::FLYING,
+        ))],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5470),
-                amount: 1,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card(5470), 1)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::PlayerDamaged {
                 subject: DamageSubject::Creatures {
                     filter: CreatureFilter {
                         keyword: Keywords::FLYING,
-                        ..CreatureFilter {
-                            relation: 0,
-                            other: false,
-                            subtype: None,
-                            keyword: Keywords::NONE,
-                            attacking: false,
-                            tokens: None,
-                            artifact: false,
-                        }
+                        ..CreatureFilter::YOURS
                     },
                     qualification: DamageQualification::Any,
                 },
@@ -40,9 +24,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 opponent_only: false,
                 one_or_more: true,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        },
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

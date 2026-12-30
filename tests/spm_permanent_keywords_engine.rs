@@ -13,23 +13,15 @@ const SOURCE_NAME: &str = "Spider-Byte, Web Warden";
 const SOURCE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantOtherPermanentGroupKeywords {
-            filters: &[BattlefieldFilter {
-                kinds: 0,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                 subtype: Some("Spider"),
-                max_mana: u32::MAX,
-            }],
-            keywords: GRANT,
+                ..BattlefieldFilter::YOURS
+            }]),
+            predicates: &[TargetPredicate::OtherThanSource],
+            effect: BattlefieldGroupEffect::Grant(GRANT),
         }],
     }],
     ..CardRules::EMPTY

@@ -1,19 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
+            &[Instruction::ManifestDread],
+        ),
         TriggeredAbility {
-            condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ManifestDread],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AttackDeclared {
-                minimum: 1,
-                power_min: None,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YouAttack,
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Attacking,
             }),
             program: &[Instruction::GrantKeywords {

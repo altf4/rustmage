@@ -1,44 +1,30 @@
-const GRAVE_CARDS: SacrificeFilter = SacrificeFilter {
-    kinds: 0,
-    keywords: Keywords::NONE,
-    source_only: false,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
 const CAST_CHAPTER: &[Instruction] = &[
     Instruction::RememberSourceLinkedExiles,
-    Instruction::GrantExiledResultAnyColorCastTo(PlayerSet::Controller),
+    Instruction::GrantExiled(ExileGrant {
+        payment: ExilePayment::AnyColor,
+        ..ExileGrant::cast(ExileWindow::ThisTurn)
+    }),
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(4)),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[
+                Instruction::mill(PlayerSet::Each, 4),
                 Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::ExileOnePerGraveyardLinked { kinds: 1 | 64 },
+                    kind: EffectChoiceKind::ExileOnePerGraveyardLinked {
+                        kinds: CREATURE_KIND | PLANESWALKER_KIND,
+                    },
                     players: PlayerSet::Controller,
-                    filter: GRAVE_CARDS,
-                    amount: 0,
+                    filter: SacrificeFilter::ANY,
+                    amount: AmountValue::Fixed(0),
                     optional_skip: None,
                 },
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: CAST_CHAPTER,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: CAST_CHAPTER,
-        },
+        ),
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 2 }, CAST_CHAPTER),
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 3 }, CAST_CHAPTER),
     ],
     ..CardRules::EMPTY
 };

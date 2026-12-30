@@ -1,28 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        one(TargetRule::OPPONENT),
         &[
-            Instruction::Discard(PlayerSet::Targeted, 2),
+            Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(2)),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
+                guard: StepGuard::at_least(
+                    StatValue::Count(CountFilter {
                         subtype: Some("Rat"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
+                        ..CountFilter::controlled(0)
                     }),
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                    1,
+                ),
                 skip: 1,
             },
-            Instruction::Surveil(2),
+            Instruction::surveil(2),
         ],
     ),
     ..CardRules::EMPTY

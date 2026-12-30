@@ -10,15 +10,16 @@ const COUNTER_OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersOrTurnsFaceUpYou {
-            entry: EntryPredicate::SubtypeAny(DETECTIVES),
+            entry: EntryPredicate::subtypes(DETECTIVES),
             other_on_entry: false,
             face_up_subtype: "Detective",
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersOnEventPermanent {
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Event,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -30,12 +31,12 @@ const OTHER_ENTRY_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersOrTurnsFaceUpYou {
-            entry: EntryPredicate::SubtypeAny(DETECTIVES),
+            entry: EntryPredicate::subtypes(DETECTIVES),
             other_on_entry: true,
             face_up_subtype: "Detective",
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -43,12 +44,12 @@ const SELF_OR_OTHER_ENTRY_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersOrTurnsFaceUpYou {
-            entry: EntryPredicate::SourceOrSubtypeAny(DETECTIVES),
+            entry: EntryPredicate::SourceOr(&EntryPredicate::subtypes(DETECTIVES)),
             other_on_entry: false,
             face_up_subtype: "Detective",
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -143,7 +144,7 @@ fn either_players_permanent_can_trigger_the_turn_up_observer() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::AnyPermanentTurnedFaceUp,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -192,7 +193,7 @@ fn entering_and_gaining_life_share_one_limit_per_turn() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::OncePerTurn(&TriggerCondition::SelfEntersOrYouGainLife),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CardRules::EMPTY
     };

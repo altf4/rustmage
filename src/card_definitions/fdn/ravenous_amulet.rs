@@ -3,75 +3,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            targets: TargetPlan::NONE,
-            once_per_turn: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                alternatives: &[],
-                exile_self: false,
-                discard: false,
-                life: 0,
-                loyalty: None,
-                generic: 1,
-                mana_component: true,
-                tap: true,
-                sacrifice: false,
-                remove: None,
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                }),
-            },
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Soul,
-                    amount: 1,
-                },
-            ],
             sorcery: true,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
+                    ..ActivationCost::mana_and_tap(generic(1))
+                },
+                &[
+                    Instruction::draw(1),
+                    Instruction::put_counters(Subject::Source, CounterKind::Soul, 1),
+                ],
+            )
         },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            targets: TargetPlan::NONE,
-            once_per_turn: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                alternatives: &[],
-                exile_self: false,
-                discard: false,
-                life: 0,
-                loyalty: None,
-                generic: 4,
-                additional: None,
-                mana_component: true,
-                tap: true,
-                sacrifice: true,
-                remove: None,
-            },
-            program: &[Instruction::LoseLifeScaled(
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(generic(4)).with_self_sacrifice(),
+            &[Instruction::LoseLife(
                 PlayerSet::Opponent,
                 AmountValue::SourceCounterQuantity(CounterKind::Soul),
             )],
-            sorcery: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

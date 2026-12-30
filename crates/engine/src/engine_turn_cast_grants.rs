@@ -713,11 +713,10 @@ impl Game {
                     if provider.zone != Zone::Battlefield
                         || provider.controller != player
                         || !self.printed_abilities_available(id)
-                        || !provider.card.static_ability_groups().iter().any(|group| {
-                            group.fragments.iter().any(|f| {
-                                matches!(f, StaticAbilityFragment::GraveyardPermanentTypes)
-                            })
-                        })
+                        || !provider
+                            .card
+                            .static_fragments()
+                            .any(|f| matches!(f, StaticAbilityFragment::GraveyardPermanentTypes))
                     {
                         continue;
                     }

@@ -1,13 +1,4 @@
-const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const TARGET: TargetPlan = one(TargetRule::in_your_graveyard(CREATURE_KIND));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
@@ -15,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::GiveGift,
             Instruction::CaptureEntryResult,
-            Instruction::ReturnToBattlefieldUnderControl,
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::IfGift {
                 promised: true,
                 skip: 1,

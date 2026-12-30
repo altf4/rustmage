@@ -4,36 +4,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::REACH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+        targets: TargetPlan::up_to(
+            1,
+            TargetRule::Filtered {
+                base: &TargetRule::OPPOSING_CREATURE,
                 predicate: &TargetPredicate::Keyword(Keywords::FLYING),
             },
-            min: 0,
-            max: 1,
-        }),
+        ),
         program: &[
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Source,
-                amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                })),
+                amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                    CREATURE_KIND,
+                ))),
                 power: 1,
                 toughness: 0,
             },
@@ -41,10 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: StepGuard::SourceCreature,
                 skip: 2,
             },
-            Instruction::MayIfTargetGroupsPresent {
-                groups: &[0],
-                skip: 1,
-            },
+            Instruction::may_if(OptionalCondition::TargetGroupsPresent(&[0]), 1),
             Instruction::FightSource,
         ],
     }],

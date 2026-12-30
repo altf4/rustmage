@@ -1,53 +1,32 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::PermanentToGraveyard {
-                kinds: 65,
-                relation: CastRelation::You,
-                exclude_source_kinds: 0,
+        TriggeredAbility::on_departure(
+            DepartureRule {
+                kinds: CREATURE_KIND | PLANESWALKER_KIND,
+                ..DepartureRule::YOUR_PERMANENT_DIES
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::IfSubjectControlledBy {
-                    subject: Subject::Source,
-                    controller: PlayerSet::Controller,
-                    skip: 3,
-                },
-                Instruction::MayIfSourceOnBattlefield { skip: 2 },
-                Instruction::SacrificeSourceOrSkip { skip: 1 },
-                Instruction::CreateTokens {
-                    token: Card::from_catalogue_id(11892),
-                    amount: 1,
-                    tapped: false,
-                },
+            &[
+                Instruction::may_sacrifice(SacrificeFilter::SOURCE, 1),
+                Instruction::create_tokens(Card::from_catalogue_id(11892), 1),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 2,
-                        exclude: 0,
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                guard: StepGuard::at_least(
+                    StatValue::Count(CountFilter {
                         subtype: Some("Plains"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
+                        ..CountFilter::controlled(LAND_KIND)
                     }),
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                    1,
+                ),
                 event: &TriggerCondition::SelfDiscardedByOpponentEffect,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(11892),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+            &[Instruction::create_tokens(
+                Card::from_catalogue_id(11892),
+                1,
+            )],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -1,13 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 1),
     extras: &CardExtras {
-        escape_cost: Some((
-            ManaCost {
-                generic: 4,
-                colored: [0, 0, 0, 0, 1, 0],
-            },
-            3,
-        )),
+        escape_cost: Some((ManaCost::with_symbols(4, &[ChoiceColor::Green]), 3)),
         entry_counter_rules: &[EntryCounterRule {
             guard: StepGuard::Always,
             amount: EntryCounterAmount::IfEscaped {

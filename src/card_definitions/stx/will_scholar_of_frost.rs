@@ -9,64 +9,29 @@ const REDUCTION: SpellReduction = SpellReduction {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+    fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
 }];
-
-const fn loyalty(
-    delta: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(delta),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        sorcery: true,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }
-}
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
         starting_loyalty: 4,
-        static_ability_groups: GROUPS,
-        cost_reductions: &[REDUCTION],
         ..CardExtras::EMPTY
     },
     static_groups: GROUPS,
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
-            TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
+            TargetPlan::up_to(1, TargetRule::CREATURE),
             &[Instruction::SetTargetCreatureBaseUntilNextTurn {
                 power: 0,
                 toughness: 2,
             }],
         ),
-        loyalty(
-            -3,
-            TargetPlan::NONE,
-            &[Instruction::Draw(PlayerSet::Controller, 2)],
-        ),
-        loyalty(
+        ActivatedAbility::loyalty(-3, TargetPlan::NONE, &[Instruction::draw(2)]),
+        ActivatedAbility::loyalty(
             -7,
-            TargetPlan::Single(TargetSpec {
-                rule: object(0),
-                min: 0,
-                max: 5,
-            }),
+            TargetPlan::up_to(5, TargetRule::PERMANENT),
             &[
                 Instruction::ExileTargetsRememberControllers,
                 Instruction::CreateTokensForRememberedControllers(Card::from_catalogue_id(8983)),

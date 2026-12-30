@@ -21,7 +21,7 @@ const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
         ImpendingSpec::END_STEP,
     ],
@@ -53,27 +53,21 @@ const EDIT_PERMANENT: ActivatedAbility = ActivatedAbility {
     sorcery: false,
     once_per_turn: false,
     cost: ActivationCost::ZERO,
-    targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 0,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    })),
+    targets: TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+        0,
+        TargetRelation::Any,
+    ))),
     program: &[],
 };
 const HELPER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     activated: &[
         ActivatedAbility {
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Time,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::Time,
+                1,
+            )],
             ..EDIT_PERMANENT
         },
         ActivatedAbility {
@@ -91,21 +85,20 @@ const HELPER: CardRules = CardRules {
             ..EDIT_PERMANENT
         },
         ActivatedAbility {
-            program: &[Instruction::CreateCopyTokenWithExceptions {
-                subject: Subject::Targets,
-                amount: 1,
-                exceptions: CopyExceptions::NONE,
-            }],
+            program: &[Instruction::copy_tokens(Subject::Targets, 1)],
             ..EDIT_PERMANENT
         },
         ActivatedAbility {
-            program: &[Instruction::AnimateTargets(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Additional(&["Golem"]),
-                base: Some((4, 4)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
-            })],
+            program: &[Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Additional(&["Golem"]),
+                    base: Some((4, 4)),
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+            )],
             ..EDIT_PERMANENT
         },
     ],
@@ -284,8 +277,9 @@ fn a_spell_copy_retains_the_paid_choice_and_a_battlefield_copy_does_not() {
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::CopyCapturedSpell {
-                count: SpellCopyCount::One,
+                count: SpellCopyCount::Fixed(1),
                 retarget: false,
+                modification: CapturedSpellModification::None,
             }],
         }],
         ..CardRules::EMPTY
@@ -369,19 +363,7 @@ fn impending_keeps_mandatory_additional_costs_and_cannot_combine_with_free_casts
     const DISCARD: CardRules = CardRules {
         extras: &CardExtras {
             impending: Some(IMPENDING),
-            additional_cost: Some(AdditionalCost {
-                kind: EffectChoiceKind::Discard,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
+            additional_cost: Some(AdditionalCost::DISCARD),
             ..CardExtras::EMPTY
         },
         ..RULES

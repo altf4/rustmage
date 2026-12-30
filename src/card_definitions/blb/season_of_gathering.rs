@@ -4,24 +4,15 @@ const CHOOSE: Instruction = Instruction::ChooseObjects {
         require_battlefield_source: false,
     },
     players: PlayerSet::Controller,
-    filter: SacrificeFilter {
-        kinds: 1,
-        keywords: Keywords::NONE,
-        source_only: false,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
-    amount: 1,
+    filter: SacrificeFilter::CREATURE,
+    amount: AmountValue::Fixed(1),
     optional_skip: None,
 };
 const BOOST: [Instruction; 3] = [
     CHOOSE,
     Instruction::PutRememberedPermanentCounters {
         kind: CounterKind::PlusOne,
-        amount: 1,
+        amount: AmountValue::Fixed(1),
     },
     Instruction::GrantRememberedCreatures(Keywords::VIGILANCE.union(Keywords::TRAMPLE)),
 ];
@@ -29,17 +20,9 @@ const DESTROY: Instruction = Instruction::DestroyAllOfChosenPermanentType(&[
     rustmage_core::PermanentType::Artifact,
     rustmage_core::PermanentType::Enchantment,
 ]);
-const DRAW: Instruction = Instruction::DrawScaled(
+const DRAW: Instruction = Instruction::Draw(
     PlayerSet::Controller,
-    AmountValue::GreatestCreaturePower(CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    }),
+    AmountValue::GreatestCreaturePower(CreatureFilter::YOURS),
 );
 
 const fn program<const N: usize>(

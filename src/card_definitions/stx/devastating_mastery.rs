@@ -1,7 +1,4 @@
-const ALTERNATIVE: ManaCost = ManaCost {
-    generic: 2,
-    colored: [2, 0, 0, 0, 0, 0],
-};
+const ALTERNATIVE: ManaCost = ManaCost::with_symbols(2, &[ChoiceColor::White; 2]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -11,28 +8,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 paid: true,
                 skip: 5,
             },
-            Instruction::MayForPlayer {
-                player: PlayerSet::Opponent,
-                skip: 4,
-            },
-            Instruction::MayForPlayer {
-                player: PlayerSet::Opponent,
-                skip: 2,
-            },
+            Instruction::may_for(PlayerSet::Opponent, 4),
+            Instruction::may_for(PlayerSet::Opponent, 2),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnToHand,
                 players: PlayerSet::Opponent,
                 filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    source_only: false,
                     nonland: true,
-                    other: false,
-                    tokens: None,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
-                amount: 2,
+                amount: AmountValue::Fixed(2),
                 optional_skip: None,
             },
             Instruction::Skip(1),
@@ -40,30 +25,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::ReturnToHand,
                 players: PlayerSet::Opponent,
                 filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    source_only: false,
                     nonland: true,
-                    other: false,
-                    tokens: None,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
-            Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: -1,
-                    nonland: true,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                exile: false,
-            },
+            Instruction::affect_group(
+                BattlefieldGroup::NONLAND_PERMANENTS,
+                BattlefieldGroupEffect::Destroy,
+            ),
         ],
     ),
     static_groups: &[StaticAbilityGroup {

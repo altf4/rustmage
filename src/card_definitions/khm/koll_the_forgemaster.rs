@@ -19,17 +19,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         live_static_effects: &[ANTHEM],
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
-            relation: CastRelation::You,
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
             subject: DepartureSubject::EnchantedOrEquipped { other: true },
             nontoken: true,
-            destinations: &[crate::engine::Zone::Graveyard],
-            ..DepartureRule::ANY
-        }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnEventCardToHand],
-    }],
+            ..DepartureRule::YOUR_CREATURE_DIES
+        },
+        &[Instruction::ReturnEventCardToHand],
+    )],
     ..CardRules::EMPTY
 };

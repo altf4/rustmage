@@ -1,30 +1,23 @@
 // The Dinosaur check belongs to the declaration event.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             event: &TriggerCondition::SelfAttacks,
-            guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
+            guard: StepGuard::at_most(
+                StatValue::Count(CountFilter {
                     subtype: Some("Dinosaur"),
-                    basic: false,
                     other: true,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 }),
-                minimum: None,
-                maximum: Some(0),
-            },
+                0,
+            ),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Stun,
-            amount: 1,
-        }],
-    }],
+        &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Stun,
+            1,
+        )],
+    )],
     ..CardRules::EMPTY
 };

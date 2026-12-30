@@ -18,13 +18,14 @@ const LOYALTY: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(10),
+                result: LibraryExile::Remember,
             },
-            Instruction::PutFilteredRememberedExiledPermanentsOntoBattlefield(
-                RecoveryFilter::Kinds(16),
-            ),
+            Instruction::PutFilteredRememberedExiledPermanentsOntoBattlefield(MilledFilter::Kinds(
+                16,
+            )),
         ],
         sorcery: true,
         once_per_turn: false,

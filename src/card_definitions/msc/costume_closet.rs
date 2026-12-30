@@ -5,35 +5,28 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardRules::EMPTY.enters
     },
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::MoveCountersFromSource {
-            kind: CounterKind::PlusOne,
-            amount: AmountValue::Fixed(1),
-        }],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::TAP,
+            one(TargetRule::YOUR_CREATURE),
+            &[Instruction::MoveCountersFromSource {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+            }],
+        )
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
+            kinds: CREATURE_KIND,
             relation: CastRelation::You,
             modified: true,
             ..DepartureRule::ANY
-        }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
-    }],
+        },
+        &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
+    )],
     ..CardRules::EMPTY
 };

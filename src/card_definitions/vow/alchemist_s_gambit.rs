@@ -10,10 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ),
     extras: &CardExtras {
         cleave: Some(&CleaveSpec {
-            mana: ManaCost {
-                generic: 4,
-                colored: [0, 2, 0, 1, 0, 0],
-            },
+            mana: ManaCost::with_symbols(
+                4,
+                &[ChoiceColor::Blue, ChoiceColor::Blue, ChoiceColor::Red],
+            ),
             x_symbols: 0,
             targets: TargetPlan::NONE,
             program: &[
@@ -23,10 +23,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseGame(PlayerSet::Controller)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::LoseGame(PlayerSet::Controller)],
+    )],
     ..CardRules::EMPTY
 };

@@ -3,29 +3,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(8, 8),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: 1,
-                other: false,
+        targets: TargetPlan::up_to(
+            1,
+            TargetRule::Object(ObjectTarget {
                 nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 0,
-            max: 1,
-        }),
+                ..ObjectTarget::OPPONENTS
+            }),
+        ),
         program: &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::RememberCount(AmountValue::NonbasicLandsYouControl),
-            Instruction::PutCountersScaled {
+            Instruction::PutCounters {
                 subject: Subject::Targets,
                 kind: CounterKind::Stun,
-                amount: AmountValue::RememberedCount,
+                amount: AmountValue::MovedCount,
             },
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     }],
     ..CardRules::EMPTY

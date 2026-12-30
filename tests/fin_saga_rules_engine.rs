@@ -11,23 +11,14 @@ const DRAW_IF_GREATEST: CardRules = CardRules {
                 guard: StepGuard::ControlsGreatestCreaturePower,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY
 };
 
 const CONTROLLED_SAGA: TargetSpec = TargetSpec::one(TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 0,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    base: &TargetRule::your_permanent(0),
     predicate: &TargetPredicate::Subtype("Saga"),
 });
 
@@ -35,16 +26,13 @@ const REPEAT_CHAPTER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[CONTROLLED_SAGA, CONTROLLED_SAGA]),
         &[
-            Instruction::RemoveCounter {
+            Instruction::RemoveCountersOfKind {
                 subject: Subject::Targets,
                 kind: CounterKind::Lore,
+                amount: AmountValue::Fixed(1),
             },
             Instruction::SelectGroup(1),
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Lore,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::Lore, 1),
         ],
     ),
     ..CardRules::EMPTY
@@ -56,7 +44,7 @@ const SAGA: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 4 },

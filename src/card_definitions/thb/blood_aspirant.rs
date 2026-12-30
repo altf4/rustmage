@@ -1,54 +1,29 @@
-const PERMANENT: SacrificeFilter = SacrificeFilter {
-    kinds: 0,
-    keywords: Keywords::NONE,
-    other: false,
-    nonland: false,
-    source_only: false,
-    subtype: None,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Sacrificed {
-            filter: PERMANENT,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Sacrificed {
+            filter: SacrificeFilter::ANY,
             own_turn: false,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 1, 0, 0],
-            mana_component: true,
-            tap: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    kinds: 1 | 32,
-                    ..PERMANENT
-                },
-            }),
-            ..ActivationCost::ZERO
+        &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
+                kinds: CREATURE_KIND | ENCHANTMENT_KIND,
+                ..SacrificeFilter::ANY
+            })),
+            ..ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
         },
-        targets: one(TargetRule::Creature),
-        program: &[
-            Instruction::Damage(1),
-            Instruction::PreventTargetsBlockingThisTurn,
+        one(TargetRule::CREATURE),
+        &[
+            Instruction::damage(1),
+            Instruction::prevent_blocking(Subject::Targets),
         ],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -2,29 +2,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 2,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            }),
+            Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 2, true)),
             Instruction::IfKicked { skip: 1 },
-            Instruction::PutControlledPermanentCounterBatch(&[(
-                ControlledPermanentFilter {
-                    all_kinds: 1,
-                    ..ControlledPermanentFilter::ANY
-                },
+            Instruction::put_group_counters(
+                BattlefieldGroup::YOUR_CREATURES,
                 CounterKind::PlusOne,
                 2,
-            )]),
+            ),
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            generic: 4,
-            ..ManaCost::ZERO
-        }),
+        kicker_cost: Some(generic(4)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

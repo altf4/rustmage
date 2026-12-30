@@ -1,17 +1,17 @@
 // Source-audited direct typed definition; see paired provenance.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+        one(TargetRule::Filtered {
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::AttackingOrBlocking,
-        })),
+        }),
         &[
-            Instruction::Damage(5),
+            Instruction::damage(5),
             Instruction::IfBeheld {
                 beheld: true,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
     ),
     extras: &CardExtras {

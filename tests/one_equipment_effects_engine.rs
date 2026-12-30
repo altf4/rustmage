@@ -13,27 +13,15 @@ const BONUS: LiveStaticEffect = LiveStaticEffect {
     cannot_block_subtype: None,
 };
 const EQUIPMENT: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 16,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    base: &TargetRule::your_permanent(16),
     predicate: &TargetPredicate::Subtype("Equipment"),
 };
 const ATTACH_ON_ENTRY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 0,
-            nontoken: false,
-            subtype: Some("Cat"),
-            include_source: true,
-        },
+        condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
+            &EntryPredicate::subtypes(&["Cat"]),
+        )),
         targets: TargetPlan::Single(TargetSpec {
             rule: EQUIPMENT,
             min: 0,
@@ -54,7 +42,7 @@ const ATTACH_ON_ENTRY: CardRules = CardRules {
 };
 const PROTECT_EQUIPPED: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GrantControlledEquippedCreatures(
             Keywords::INDESTRUCTIBLE,
         )],
@@ -63,9 +51,9 @@ const PROTECT_EQUIPPED: CardRules = CardRules {
 };
 const DESTROY_EQUIPPED: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::MayIfTargetIsEquipped { group: 0, skip: 1 },
+            Instruction::may_if(OptionalCondition::TargetIsEquipped(0), 1),
             Instruction::DestroyAllEquipmentAttachedToTarget { group: 0 },
         ],
     ),
@@ -213,13 +201,9 @@ fn other_enchantments_get_upkeep_triggers_for_their_own_controllers() {
             fragments: &[StaticAbilityFragment::OtherEnchantmentStepTrigger(0)],
         }],
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            }),
+            condition: TriggerCondition::Granted(&TriggerCondition::YOUR_UPKEEP),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };

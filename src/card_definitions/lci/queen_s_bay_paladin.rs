@@ -3,25 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+        targets: TargetPlan::up_to(
+            1,
+            TargetRule::Filtered {
+                base: &TargetRule::in_your_graveyard(0),
                 predicate: &TargetPredicate::Subtype("Vampire"),
             },
-            min: 0,
-            max: 1,
-        }),
+        ),
         program: &[
-            Instruction::ReturnToBattlefieldWithCounter(CounterKind::Finality),
+            Instruction::return_targets(
+                ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
+            ),
             Instruction::LoseLifeTargetCardManaValue(PlayerSet::Controller),
         ],
     }],

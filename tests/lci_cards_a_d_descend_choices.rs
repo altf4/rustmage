@@ -140,11 +140,11 @@ fn corpses_of_the_lost_grants_a_live_skeleton_anthem_and_offers_the_paid_return(
     end(&mut game);
     pass_pair(&mut game);
     let saved = game.snapshot();
-    act(&mut game, Action::ChooseOptional { accept: false });
+    act(&mut game, Action::DeclineResolutionLife);
     assert_eq!(game.object_view(source).zone, Zone::Battlefield);
     assert_eq!(game.state.players[player.index()].life, 20);
     game.restore(&saved).unwrap();
-    act(&mut game, Action::ChooseOptional { accept: true });
+    act(&mut game, Action::PayResolutionLife);
     assert_eq!(game.object_view(source).zone, Zone::Hand);
     assert_eq!(game.state.players[player.index()].life, 19);
     assert_eq!(stats(&game, skeleton.id), (2, 2));

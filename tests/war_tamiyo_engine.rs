@@ -18,8 +18,12 @@ const SIMULTANEOUS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Discard(PlayerSet::Each, 1),
-            Instruction::EachPlayerSacrificesCreatures(1),
+            Instruction::Discard {
+                players: PlayerSet::Each,
+                amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+                remember: None,
+            },
+            Instruction::sacrifice(PlayerSet::Each, SacrificeFilter::CREATURE, 1),
         ],
     ),
     ..CardRules::EMPTY
@@ -35,16 +39,7 @@ const ALTERNATIVES: CardRules = CardRules {
             },
             Instruction::MaySacrificeOrLoseLife {
                 players: PlayerSet::Opponent,
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
                 life: 3,
             },
         ],

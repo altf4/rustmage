@@ -4,7 +4,7 @@ const SPIDER_OR_LEGENDARY_CREATURE: &[ControlledPermanentFilter] = &[
         ..ControlledPermanentFilter::ANY
     },
     ControlledPermanentFilter {
-        all_kinds: 1,
+        all_kinds: CREATURE_KIND,
         legendary: true,
         ..ControlledPermanentFilter::ANY
     },
@@ -13,25 +13,10 @@ const SPIDER_OR_LEGENDARY_CREATURE: &[ControlledPermanentFilter] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     keywords: Keywords::FIRST_STRIKE.union(Keywords::HASTE),
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(2)),
+        &[
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::HEXPROOF,
@@ -42,18 +27,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 duration: AnimationDuration::EndOfTurn,
             },
         ],
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttackDeclared {
-            minimum: 1,
-            power_min: None,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ChangeControlledPermanentGroupCounters {
-            filters: SPIDER_OR_LEGENDARY_CREATURE,
-            effect: PermanentGroupCounters::DoubleEachKind,
-        }],
-    }],
+    )],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YouAttack,
+        &[Instruction::affect_group(
+            BattlefieldGroup::ControlledPermanents(SPIDER_OR_LEGENDARY_CREATURE),
+            BattlefieldGroupEffect::DoubleEachCounter,
+        )],
+    )],
     ..CardRules::EMPTY
 };

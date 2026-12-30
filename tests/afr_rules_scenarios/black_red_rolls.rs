@@ -1,7 +1,7 @@
 //! D20 tables coupled to paid plays, simultaneous sacrifice, damage, and attachment.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::rng::Rng;
 use rustmage_core::{cards::*, engine::*};
 
@@ -13,12 +13,6 @@ const fn band(minimum: i64, maximum: i64) -> Instruction {
         skip: 1,
     }
 }
-const fn impulse(amount: u16) -> Instruction {
-    Instruction::ExileTopPlay {
-        amount,
-        next_turn: false,
-    }
-}
 const CHANNELER: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     triggers: &[TriggeredAbility {
@@ -27,33 +21,18 @@ const CHANNELER: CardRules = CardRules {
         program: &[
             ROLL,
             band(1, 9),
-            impulse(1),
+            Instruction::exile_and_play_this_turn(1),
             band(10, 19),
-            impulse(2),
+            Instruction::exile_and_play_this_turn(2),
             band(20, 20),
-            impulse(3),
+            Instruction::exile_and_play_this_turn(3),
         ],
     }],
     ..CardRules::EMPTY
 };
-const ANY_PERMANENT: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    other: false,
-    nonland: false,
-    source_only: false,
-    kinds: 0,
-    tokens: None,
-    subtype: None,
-    artifact_enchantment_or_token: false,
-};
+const ANY_PERMANENT: SacrificeFilter = SacrificeFilter::ANY;
 const fn sacrifice(players: PlayerSet, amount: u16) -> Instruction {
-    Instruction::ChooseObjects {
-        kind: EffectChoiceKind::Sacrifice,
-        players,
-        filter: ANY_PERMANENT,
-        amount,
-        optional_skip: None,
-    }
+    Instruction::sacrifice(players, ANY_PERMANENT, amount)
 }
 const ELEMENTAL: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
@@ -74,23 +53,17 @@ const ELEMENTAL: CardRules = CardRules {
 };
 const FIREBALL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 64,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::permanent(
+            1 | PLANESWALKER_KIND,
+            TargetRelation::Any,
+        )),
         &[
-            Instruction::Damage(5),
+            Instruction::damage(5),
             ROLL,
             band(1, 9),
-            Instruction::DamagePlayers(PlayerSet::Each, 2),
+            Instruction::damage_players(PlayerSet::Each, 2),
             band(10, 20),
-            Instruction::DamagePlayers(PlayerSet::Opponent, 2),
+            Instruction::damage_players(PlayerSet::Opponent, 2),
         ],
     ),
     ..CardRules::EMPTY
@@ -111,11 +84,7 @@ const MORNINGSTAR: CardRules = CardRules {
         program: &[
             ROLL,
             band(1, 9),
-            Instruction::CreateTokens {
-                token: GOBLIN,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(GOBLIN, 1),
             band(10, 20),
             Instruction::JobSelect { token: GOBLIN },
         ],
@@ -357,10 +326,6 @@ const XORN: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, EXTRA)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[EXTRA],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const MIXED: CardRules = CardRules {
@@ -401,20 +366,8 @@ const NO_TREASURE: CardRules = CardRules {
 };
 const COPY_ARTIFACT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        one(TargetRule::permanent(16, TargetRelation::Any)),
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };

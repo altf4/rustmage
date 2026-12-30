@@ -1,18 +1,10 @@
-const OWN_CREATURES: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_CREATURES: TargetRule = TargetRule::in_your_graveyard(CREATURE_KIND);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::ManaValueAtMost {
+        TargetPlan::up_to(
+            usize::MAX,
+            TargetRule::ManaValueAtMost {
                 base: &TargetRule::Grouped {
                     base: &OWN_CREATURES,
                     constraint: TargetGroupConstraint::DistinctManaValues,
@@ -20,10 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::ChosenX,
                 maximum: None,
             },
-            min: 0,
-            max: usize::MAX,
-        }),
-        &[Instruction::ReturnToBattlefield],
+        ),
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     extras: &CardExtras {
         x_symbols: 1,

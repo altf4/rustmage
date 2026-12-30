@@ -20,21 +20,17 @@ const GROUPS: &[StaticAbilityGroup] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterRelatedUnlessPayLife(2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::Ward),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterRelatedUnlessPayLife(2)],
-        },
+        TriggeredAbility::ward_life::<2>(),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::Ward),
+            &[Instruction::ward_costs(&[ResolutionCost::life(
+                AmountValue::Fixed(2),
+            )])],
+        ),
     ],
     static_groups: GROUPS,
     extras: &CardExtras {
         uncounterable: true,
-        static_ability_groups: GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

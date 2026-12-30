@@ -2,35 +2,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::LIFELINK,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::LifeGained {
+        TriggeredAbility::untargeted(
+            TriggerCondition::LifeGained {
                 first_only: false,
                 own_turn: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutLegendaryPermanentCountersScaled {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
+            &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
+        ),
+        TriggeredAbility::dies(&[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::Legendary],
+            effect: BattlefieldGroupEffect::AddCounters {
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
-            }],
-        },
+                remember: false,
+            },
+        }]),
     ],
     ..CardRules::EMPTY
 };

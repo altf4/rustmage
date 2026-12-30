@@ -1,44 +1,7 @@
-const CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
-
 const FORESTS: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Forest"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 });
-
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -51,7 +14,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::NONE,
             &[Instruction::CreateSizedToken {
@@ -59,23 +22,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 size: AmountValue::SourceCounterQuantity(CounterKind::Loyalty),
             }],
         ),
-        loyalty(-1, one(object(16 | 32)), &[Instruction::Destroy]),
-        loyalty(
+        ActivatedAbility::loyalty(
+            -1,
+            one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
+            &[Instruction::DESTROY],
+        ),
+        ActivatedAbility::loyalty(
             -7,
             TargetPlan::NONE,
-            &[
-                Instruction::GrowCreaturesScaled {
-                    filter: CREATURES,
-                    excluding_subtype: None,
-                    amount: AmountValue::Stat(FORESTS),
+            &[Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::Modify {
                     power: 1,
                     toughness: 1,
-                },
-                Instruction::GrantCreatures {
-                    filter: CREATURES,
+                    amount: AmountValue::Stat(FORESTS),
                     keywords: Keywords::TRAMPLE,
                 },
-            ],
+            )],
         ),
     ],
     extras: &CardExtras {
@@ -84,7 +47,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             PhyrexianSymbol::Mono(ChoiceColor::Green),
             PhyrexianSymbol::Mono(ChoiceColor::Green),
         ],
-        replacement_effects: &[ReplacementSpec::Compleated],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

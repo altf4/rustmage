@@ -1,9 +1,9 @@
 // Whole-card typed Oracle behavior; complete XMage source pinned beside this file.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::If {
                 guard: StepGuard::GainedLife,
                 skip: 1,

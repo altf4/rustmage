@@ -1,13 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
-            Instruction::Untap,
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
+            Instruction::Untap(Subject::Targets),
         ],
     ),
     ..CardRules::EMPTY

@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Filtered {
-            base: &object(0),
+            base: &TargetRule::PERMANENT,
             predicate: &TargetPredicate::Subtype("Knight"),
         }),
         program: &[Instruction::GrantKeywords {

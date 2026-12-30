@@ -4,22 +4,14 @@ use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const NONLAND: SacrificeFilter = SacrificeFilter {
-    artifact_enchantment_or_token: false,
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
     nonland: true,
-    other: false,
-    tokens: None,
-    subtype: None,
+    ..SacrificeFilter::ANY
 };
 const USURPER: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileControlledLinked,
@@ -30,14 +22,14 @@ const USURPER: CardRules = CardRules {
                     tokens: Some(false),
                     ..NONLAND
                 },
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileGraveyardLinked,
                 players: PlayerSet::Targeted,
                 filter: NONLAND,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
         ],

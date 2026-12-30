@@ -9,13 +9,16 @@ use rustmage_core::engine::*;
 const BATCH_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::PermanentDiesBatch {
-            kinds: 1 | 16,
-            relation: CastRelation::You,
-            other: true,
-        }),
+        condition: TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDepartureBatch(
+            DepartureRule {
+                kinds: 1 | 16,
+                relation: CastRelation::You,
+                subject: DepartureSubject::Other,
+                ..DepartureRule::DIES
+            },
+        )),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -24,10 +27,14 @@ const MUTANT_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
             guard: StepGuard::YourTurn,
-            event: &TriggerCondition::ControlledPermanentWithSubtypeDies("Mutant"),
+            event: &TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subtypes: &["Mutant"],
+                relation: CastRelation::You,
+                ..DepartureRule::DIES
+            }),
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DrawScaled(
+        program: &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::DeathEventPower,
         )],
@@ -37,20 +44,22 @@ const MUTANT_OBSERVER: CardRules = CardRules {
 const SELF_OR_GOBLIN: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies("Goblin"),
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subtypes: &["Goblin"],
+            relation: CastRelation::You,
+            subject: DepartureSubject::SelfOrOtherMatching,
+            nontoken: true,
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
 const EXCLUSION_SWEEP: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::DestroyOtherPermanentsExcept {
             kinds: 2 | 16,
@@ -62,30 +71,25 @@ const EXCLUSION_SWEEP: CardRules = CardRules {
 const EXCLUSION_OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentDiesBatch {
+        condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
             kinds: 1 | 32,
-            relation: CastRelation::Any,
-            other: false,
-        },
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::MoveBattlefield {
-            filters: &[BattlefieldFilter {
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::ControlledBy {
+                players: PlayerSet::Each,
                 kinds: 1 | 16,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            exile: false,
+            },
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Destroy,
         }],
     ),
     ..CardRules::EMPTY
@@ -491,13 +495,13 @@ fn graveyard_cast_observers_pay_for_each_exact_incarnation() {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
+                Instruction::may_pay(
+                    &[ResolutionCost::mana(ManaCost {
                         colored: [0, 0, 1, 0, 0, 0],
                         generic: 0,
-                    },
-                    skip: 1,
-                },
+                    })],
+                    1,
+                ),
                 Instruction::ReturnSourceToHand(TargetZone::Graveyard),
             ],
         }],
@@ -508,16 +512,7 @@ fn graveyard_cast_observers_pay_for_each_exact_incarnation() {
         extras: &CardExtras {
             additional_cost: Some(AdditionalCost {
                 kind: EffectChoiceKind::ExileGraveyard,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
             }),
             ..CardExtras::EMPTY
         },
@@ -612,14 +607,12 @@ fn scaled_death_counters_read_each_opposing_creatures_actual_pre_departure_power
     const OBSERVER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 relation: CastRelation::Opponent,
-                other: false,
-                nontoken: false,
-                subtype: None,
-            },
+                ..DepartureRule::CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCountersScaled {
+            program: &[Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::DeathEventPower,

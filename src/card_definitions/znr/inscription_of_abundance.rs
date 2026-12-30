@@ -1,36 +1,21 @@
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
-const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-});
-const FIGHTER: TargetSpec = TargetSpec::one(TargetRule::creature_you_control());
-const OPPONENT_CREATURE: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
+const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
+const FIGHTER: TargetSpec = TargetSpec::one(TargetRule::YOUR_CREATURE);
+const OPPONENT_CREATURE: TargetSpec = TargetSpec::one(TargetRule::OPPOSING_CREATURE);
 
 const COUNTERS: Instruction = Instruction::PutCountersOnTargetGroup {
     group: 0,
     kind: CounterKind::PlusOne,
     amount: 2,
 };
-const LIFE: Instruction = Instruction::GainLifeScaled(
+const LIFE: Instruction = Instruction::GainLife(
     PlayerSet::Targeted,
     AmountValue::TargetPlayerGreatestCreaturePower,
 );
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "No modes",
-            targets: TargetPlan::NONE,
-            program: &[],
-        },
+        SpellMode::no_modes("No modes"),
         SpellMode {
             text: "Two counters",
             targets: TargetPlan::Single(CREATURE),
@@ -92,10 +77,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ]),
     mode_counts: Some(&[0, 1, 1, 2, 1, 2, 2, 3]),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            generic: 2,
-            colored: [0, 0, 0, 0, 1, 0],
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Green])),
         unkicked_mode_count: Some(1),
         ..CardExtras::EMPTY
     },

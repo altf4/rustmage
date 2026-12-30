@@ -7,8 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::InstantSorcery,
             ordinal: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::Damage(2)],
+        targets: one(TargetRule::Any),
+        program: &[Instruction::damage(2)],
     }],
     ..CardRules::EMPTY
 };

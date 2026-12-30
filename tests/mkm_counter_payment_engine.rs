@@ -16,34 +16,21 @@ const LOCK: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::IfSubjectCanReceiveCounters {
                 subject: Subject::Targets,
                 skip: 3,
             },
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::PaySubjectCounterPlacement {
                 subject: Subject::Targets,
                 player: PlayerSet::Controller,
                 kind: CounterKind::Stun,
                 amount: 1,
             },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Stun,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Stun, 1),
         ],
         sorcery: false,
         once_per_turn: false,
@@ -95,31 +82,22 @@ fn repeated_target_counter_choices_resolve_separately_on_the_surviving_targets()
             amount: 1,
         },
         players: PlayerSet::Controller,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 0,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
-        amount: 1,
+        filter: SacrificeFilter::ANY,
+        amount: AmountValue::Fixed(1),
         optional_skip: None,
     };
     const SPELL: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 0,
                 max: 2,
             }),
             &[
-                Instruction::Tap,
+                Instruction::Tap(Subject::Targets),
                 PLACE_ONE,
                 PLACE_ONE,
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
         ),
         ..CardRules::EMPTY

@@ -11,22 +11,15 @@ const BARGAIN: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfBargained { skip: 1 },
-            Instruction::Tap,
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::Tap(Subject::Targets),
+            Instruction::gain_life(2),
         ],
     ),
     extras: &CardExtras {
         bargain_reduction: Some(2),
-        bargain_targets: Some(TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }))),
+        bargain_targets: Some(TargetPlan::Single(TargetSpec::one(
+            TargetRule::your_permanent(2),
+        ))),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY
@@ -44,10 +37,7 @@ const COPY_OBSERVER: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::One,
-            retarget: true,
-        }],
+        program: &[Instruction::COPY_SPELL],
     }],
     ..CardRules::EMPTY
 };

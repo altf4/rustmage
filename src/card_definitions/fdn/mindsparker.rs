@@ -2,17 +2,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::FIRST_STRIKE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::Opponent,
             filter: CastFilter::Colors {
                 filter: &CastFilter::InstantSorcery,
-                mask: 3,
+                mask: colors::WHITE | colors::BLUE,
             },
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::CastingPlayer, 2)],
-    }],
+        &[Instruction::damage_players(PlayerSet::CastingPlayer, 2)],
+    )],
     ..CardRules::EMPTY
 };

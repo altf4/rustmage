@@ -4,23 +4,11 @@ const fn form(generic: u32, evidence: u64, program: &'static [Instruction]) -> A
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::CollectEvidence(evidence),
-                filter: SacrificeFilter {
-                    artifact_enchantment_or_token: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
             }),
-            mana_component: true,
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(generic, &[ChoiceColor::White]))
         },
         targets: TargetPlan::NONE,
         program,
@@ -37,13 +25,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         form(
             1,
             2,
-            &[Instruction::ChangeSourceCreatureForm(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Named(&["Human", "Detective"]),
-                base: Some((4, 4)),
-                keywords: Keywords::VIGILANCE,
-                duration: AnimationDuration::Permanent,
-            })],
+            &[Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::PreserveCardTypes,
+                spec: &AnimationSpec {
+                    creature_types: AnimationCreatureTypes::Named(&["Human", "Detective"]),
+                    base: Some((4, 4)),
+                    keywords: Keywords::VIGILANCE,
+                    ..AnimationSpec::PERMANENT
+                },
+                colors: None,
+                base_size: None,
+            }],
         ),
         form(
             2,

@@ -22,71 +22,29 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtypes: &[],
                 keywords: Keywords::FLYING,
             },
-            StaticAbilityFragment::BaseStatSetter(0, BASE),
+            StaticAbilityFragment::BaseStatSetter(BASE),
         ],
     }],
-    extras: &CardExtras {
-        base_stat_setter: Some(BASE),
-        ..CardExtras::EMPTY
-    },
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+            targets: TargetPlan::up_to(
+                2,
+                TargetRule::Filtered {
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::WithoutSubtype("Spacecraft"),
                 },
-                min: 0,
-                max: 2,
-            }),
-            program: &[Instruction::ReturnToHand],
+            ),
+            program: &[Instruction::RETURN_TO_HAND],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
-                guard: StepGuard::Expression {
-                    value: StatValue::SourceCounters(CounterKind::Charge),
-                    minimum: Some(9),
-                    maximum: None,
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
+                guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::Charge), 9),
                 event: &TriggerCondition::SelfAttacksDefendingPlayer,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Mill(
-                PlayerSet::EventPlayer,
-                MillAmount::Fixed(4),
-            )],
-        },
+            &[Instruction::mill(PlayerSet::EventPlayer, 4)],
+        ),
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::TapPermanents(1),
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: AmountValue::TappedCostCreaturePower,
-        }],
-        sorcery: true,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::STATION],
     ..CardRules::EMPTY
 };

@@ -10,46 +10,39 @@ const PROVIDER: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
-            kinds: 16,
-            other: false,
-            keywords: Keywords::INDESTRUCTIBLE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::controlled(16, false, Keywords::INDESTRUCTIBLE),
+        )],
     }],
     ..CardRules::EMPTY
 };
-const ARTIFACT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
+const ARTIFACT: TargetRule = TargetRule::Object(ObjectTarget {
     kinds: 16,
-    relation: -1,
-    other: false,
     nonland: true,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+    ..ObjectTarget::ANY
+});
 const MODAL: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Destroy a creature",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::Destroy],
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Destroy an artifact",
             targets: TargetPlan::Single(TargetSpec::one(ARTIFACT)),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Both",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::CREATURE),
                 TargetSpec::one(ARTIFACT),
             ]),
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(1),
-                Instruction::Destroy,
+                Instruction::DESTROY,
             ],
         },
     ]),
@@ -58,13 +51,13 @@ const MODAL: CardRules = CardRules {
 const REPEATED: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
     ),
     ..CardRules::EMPTY
@@ -78,6 +71,7 @@ const TWILIGHT: CardRules = CardRules {
             max: usize::MAX,
         }),
         &[
+            Instruction::UpToTargets(AmountValue::ChosenX),
             Instruction::DestroyTargetsRememberCopies { minimum_x: 5 },
             Instruction::CreateRememberedCopiesThenCleanup {
                 keywords: Keywords::HASTE,
@@ -92,7 +86,6 @@ const TWILIGHT: CardRules = CardRules {
     }],
     extras: &CardExtras {
         x_symbols: 1,
-        targets_up_to_x: true,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY
@@ -107,10 +100,6 @@ const ADD_TO_TOKEN_BATCH: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, ADD_SPIRIT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ADD_SPIRIT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const RETURNING_CREATURE: CardRules = CardRules {

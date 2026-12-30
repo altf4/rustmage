@@ -348,6 +348,18 @@ fn prodigious_growth_and_talons_grant_trample_and_talons_can_return() {
     settle(&mut game);
     assert_eq!(stats(&game, creature), (10, 10));
 
+    // A later loss of abilities removes trample, but the Auras still add
+    // +8/+8 to the new base power and toughness.
+    let saved = game.snapshot();
+    let protection = put(&mut game, player, "Witness Protection", Zone::Hand);
+    cast(&mut game, protection, Some(Target::Card(creature)));
+    settle(&mut game);
+    assert_eq!(stats(&game, creature), (9, 9));
+    assert!(!game.keywords(creature).contains(Keywords::TRAMPLE));
+    game.restore(&saved).unwrap();
+    assert_eq!(stats(&game, creature), (10, 10));
+    assert!(game.keywords(creature).contains(Keywords::TRAMPLE));
+
     game.move_object(growth, Zone::Graveyard);
     assert_eq!(stats(&game, creature), (3, 3));
     assert!(game.keywords(creature).contains(Keywords::TRAMPLE));

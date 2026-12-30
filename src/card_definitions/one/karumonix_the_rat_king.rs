@@ -8,24 +8,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             amount: 1,
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look: 5,
+    triggers: &[TriggeredAbility::enters(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(5),
+            LibrarySelectionSpec {
                 count: LibrarySelectionCount::All,
                 filter: LibrarySelectionFilter::Subtype("Rat"),
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
-            look: LibraryLook::Fixed(5),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        })],
-    }],
+        ),
+    )])],
     extras: &CardExtras {
         toxic: 1,
         ..CardExtras::EMPTY

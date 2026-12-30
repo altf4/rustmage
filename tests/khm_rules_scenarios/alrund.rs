@@ -4,28 +4,21 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const SCALE: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::Sum(&[
+const SCALE: ScalingModifier = ScalingModifier::source(
+    StatValue::Sum(&[
         StatValue::ControllerHandSize,
         StatValue::ControllerForetoldCards,
     ]),
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+    1,
+    1,
+);
 const BODY: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, SCALE)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(SCALE)],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[SCALE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const FORETELL: CardRules = CardRules {
@@ -38,7 +31,7 @@ const FORETELL: CardRules = CardRules {
 };
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GainControlUntilEndTurn],
     ),
     ..CardRules::EMPTY
@@ -46,17 +39,12 @@ const STEAL: CardRules = CardRules {
 const CHOOSE: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ChooseCardType,
             Instruction::SelectLibraryToHandRememberCount(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 2,
                     count: LibrarySelectionCount::All,
                     filter: LibrarySelectionFilter::ResolutionChosenCardType,
                     optional: false,

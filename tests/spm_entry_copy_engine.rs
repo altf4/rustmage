@@ -11,15 +11,7 @@ const BATTLEFIELD_COPY: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::YOUR_CREATURE],
             optional: true,
         }),
         entry_copy_options: Some(&EntryCopyOptions {
@@ -51,7 +43,10 @@ const GRAVEYARD_COPY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileEventGraveyardCard],
+        program: &[Instruction::ExileGraveyardArrival {
+            from: TriggerObject::Event,
+            result: ArrivalExile::Only,
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -65,7 +60,7 @@ const COPIED_ETB: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCast,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
@@ -105,12 +100,8 @@ const STAT_DEFINING_DONOR: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, DONOR_STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(DONOR_STATS)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(DONOR_STATS),
-        ..CardExtras::EMPTY
-    },
     ..COPIED_ETB
 };
 

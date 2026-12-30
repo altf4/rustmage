@@ -3,59 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::DuringFirstThreeTurns,
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 1,
-            ]))],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 life: 1,
-                remove: None,
-                loyalty: None,
+                ..ActivationCost::TAP
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Choice {
-                mask: 31,
-                amount: 1,
-            })],
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::AddMana(ManaProduction::any_color(1))],
+        ),
     ],
     ..CardRules::EMPTY
 };

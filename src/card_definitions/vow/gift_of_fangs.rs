@@ -1,22 +1,8 @@
-const AURA: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: -2,
-            toughness: -2,
-        },
-        keywords: Keywords::NONE,
-    },
-};
 const AURA_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Modify,
     fragments: &[
-        StaticAbilityFragment::AttachmentStats(Stats {
-            power: -2,
-            toughness: -2,
-        }),
+        StaticAbilityFragment::attachment_stats(-2, -2),
         StaticAbilityFragment::AttachmentConditionalBonus {
             condition: StatValue::AttachedPermanentHasSubtype("Vampire"),
             bonus: EquipmentSpec {
@@ -31,14 +17,9 @@ const AURA_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AURA),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: AURA_GROUPS,
-    extras: &CardExtras {
-        aura: Some(AURA),
-        static_ability_groups: AURA_GROUPS,
-        ..CardExtras::EMPTY
-    },
 
     ..CardRules::EMPTY
 };

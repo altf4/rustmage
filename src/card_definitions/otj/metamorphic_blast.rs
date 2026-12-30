@@ -1,27 +1,24 @@
 // Complete typed behavior from the pinned Oracle and XMage implementation.
-const PLAYER: TargetRule = TargetRule::Player {
-    opponent_only: false,
-};
-const RABBIT: Instruction = Instruction::ChangeTargetCreatureForm(AnimationSpec {
-    artifact: false,
-    creature_types: AnimationCreatureTypes::Named(&["Rabbit"]),
-    base: Some((0, 1)),
-    keywords: Keywords::NONE,
-    duration: AnimationDuration::EndOfTurn,
-});
-const WHITE: Instruction = Instruction::SetColors {
+const PLAYER: TargetRule = TargetRule::PLAYER;
+const RABBIT: Instruction = Instruction::ChangeForm {
     subject: Subject::Targets,
-    colors: ColorValue::Fixed(1),
-    duration: AnimationDuration::EndOfTurn,
+    mode: AnimationTypeMode::PreserveCardTypes,
+    spec: &AnimationSpec {
+        creature_types: AnimationCreatureTypes::Named(&["Rabbit"]),
+        base: Some((0, 1)),
+        ..AnimationSpec::UNTIL_END_OF_TURN
+    },
+    colors: Some(colors::WHITE),
+    base_size: None,
 };
-const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, 2);
+const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Turn target creature into a white 0/1 Rabbit",
-            targets: one(TargetRule::Creature),
-            program: &[RABBIT, WHITE],
+            targets: one(TargetRule::CREATURE),
+            program: &[RABBIT],
         },
         SpellMode {
             text: "Target player draws two cards",
@@ -31,10 +28,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Turn target creature into a white 0/1 Rabbit and draw two cards",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::CREATURE),
                 TargetSpec::one(PLAYER),
             ]),
-            program: &[RABBIT, WHITE, Instruction::SelectGroup(1), DRAW],
+            program: &[RABBIT, Instruction::SelectGroup(1), DRAW],
         },
     ]),
     mode_costs: Some(&[generic(1), generic(3), generic(4)]),

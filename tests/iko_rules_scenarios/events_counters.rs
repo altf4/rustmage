@@ -21,15 +21,7 @@ const MODES: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
-const FILTER: BattlefieldFilter = BattlefieldFilter {
-    kinds: 1,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const FILTER: BattlefieldFilter = BattlefieldFilter::YOUR_CREATURE;
 const COPY: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     extras: &CardExtras {
@@ -57,11 +49,7 @@ const RANDOM: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[Instruction::PutRandomMissingCounter(RANDOM_KINDS)],
     }],
@@ -69,26 +57,15 @@ const RANDOM: CardRules = CardRules {
 };
 const TARGET_PLACES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::CounterDistribution {
                 kind: CounterKind::Deathtouch,
                 filter: FILTER,
             },
             players: PlayerSet::Targeted,
-            filter: SacrificeFilter {
-                kinds: 0,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 1,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }],
     ),
@@ -103,10 +80,6 @@ const DOUBLE_BY_PLACER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const CANNOT: CardRules = CardRules {
@@ -129,21 +102,18 @@ const REMEMBER: CardRules = CardRules {
                 ..DepartureRule::ANY
             }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutEventCounters {
+            program: &[Instruction::PutSavedCounters {
+                from: TriggerObject::Event,
                 subject: Subject::Source,
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::SourceHasCounters,
+                event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
-            targets: one(TargetRule::Creature),
-            program: &[
-                Instruction::May { skip: 1 },
-                Instruction::MoveAllCountersFromSource,
-            ],
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::may(1), Instruction::MoveAllCountersFromSource],
         },
     ],
     ..CardRules::EMPTY
@@ -152,36 +122,25 @@ const BOUNTY: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::OpponentControlsNoCounter(CounterKind::Bounty),
+                event: &TriggerCondition::YOUR_UPKEEP,
             },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Bounty,
-                amount: 1,
-            }],
+            targets: one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::Bounty,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 relation: CastRelation::Opponent,
                 counters: DepartureCounters::Kind(CounterKind::Bounty),
-                destinations: &[Zone::Graveyard],
-                ..DepartureRule::ANY
+                ..DepartureRule::DIES
             }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         },
     ],
     ..CardRules::EMPTY
@@ -198,11 +157,11 @@ const ATTACK: CardRules = CardRules {
                 event: &TriggerCondition::SelfAttacks,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::FirstStrike,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::FirstStrike,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {

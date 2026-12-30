@@ -1,36 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DiscardAnyDraw {
-                players: PlayerSet::Controller,
-                bonus: 1,
-                required_all: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Expression {
-                    value: StatValue::DescendedThisTurn,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+        TriggeredAbility::enters(&[Instruction::DiscardThenDraw {
+            players: PlayerSet::Controller,
+            count: DiscardCount::Any,
+            bonus: 1,
+        }]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                guard: StepGuard::at_least(StatValue::DescendedThisTurn, 1),
+                event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Bore,
-                    amount: 1,
-                },
+            &[
+                Instruction::put_counters(Subject::Source, CounterKind::Bore, 1),
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::SourceCounterQuantity(CounterKind::Bore),
                     minimum: 3,
@@ -39,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::RemoveAllSourceCounters(CounterKind::Bore),
                 Instruction::TransformSource,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

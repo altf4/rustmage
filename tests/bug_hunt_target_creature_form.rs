@@ -121,3 +121,55 @@ fn an_additive_source_subtype_cannot_make_a_land_a_creature() {
     assert!(land.keywords.contains(Keywords::FLYING));
     assert_eq!(land.counters.plus_one, 1);
 }
+
+#[test]
+fn end_step_sacrifices_the_exact_source_even_if_it_becomes_a_land() {
+    for player in [Player::P0, Player::P1] {
+        for name in ["Ball Lightning", "Frostbite Pyromental"] {
+            let mut game = scenario(player);
+            let source = put(&mut game, player, name, Zone::Battlefield);
+            let other = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+            put(
+                &mut game,
+                player.other(),
+                "High Fae Trickster",
+                Zone::Battlefield,
+            );
+            let moon = put(
+                &mut game,
+                player.other(),
+                "Imprisoned in the Moon",
+                Zone::Hand,
+            );
+            game.begin_step(Step::End);
+            game.prepare_triggers();
+            assert_eq!(game.state.stack.len(), 1);
+            let checkpoint = game.snapshot();
+
+            act(&mut game, Action::Pass);
+            cast(&mut game, moon, Some(Target::Card(source)));
+            act(&mut game, Action::Pass);
+            act(&mut game, Action::Pass);
+            assert_eq!(game.object_view(source).kinds, 2);
+            settle(&mut game);
+            assert_eq!(game.object_view(source).zone, Zone::Graveyard, "{name}");
+            assert!(game.on_battlefield(other));
+
+            game.restore(&checkpoint).unwrap();
+            game.move_object(source, Zone::Exile);
+            game.move_object(source, Zone::Battlefield);
+            settle(&mut game);
+            assert!(game.on_battlefield(source));
+            assert!(game.on_battlefield(other));
+
+            game.restore(&checkpoint).unwrap();
+            game.change_controller(game.object_ref(source), player.other());
+            settle(&mut game);
+            assert!(game.on_battlefield(source));
+
+            game.restore(&checkpoint).unwrap();
+            settle(&mut game);
+            assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+        }
+    }
+}

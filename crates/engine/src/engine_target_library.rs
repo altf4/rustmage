@@ -1,20 +1,30 @@
 //! Exact target-owner destinations suspended inside the owned resolution.
 use super::*;
+use crate::cards::TriggerObject;
+use crate::cards::{LibraryPosition, OwnerLibraryChoice};
+
+fn destination_at(position: LibraryPosition) -> LibraryDestination {
+    match position {
+        LibraryPosition::TOP => LibraryDestination::Top,
+        LibraryPosition::FromTop(0) => unreachable!("library positions are one-based"),
+        LibraryPosition::FromTop(n) => LibraryDestination::NthFromTop(n),
+        LibraryPosition::Bottom => LibraryDestination::Bottom,
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct TargetLibraryChoice {
     pub source: ObjectRef,
     pub controller: Player,
-    pub second_from_top: bool,
-    /// Damage on an actual top placement; None is the ordinary owner choice.
-    pub top_damage: Option<u16>,
+    pub choice: OwnerLibraryChoice,
     pub targets: legality_work::Rows<BoundTarget>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl TargetLibraryChoice {
     pub fn destinations(&self) -> [LibraryDestination; 2] {
         [
-            if self.second_from_top {
+            if self.choice == OwnerLibraryChoice::SecondOrBottom {
                 LibraryDestination::SecondFromTop
             } else {
                 LibraryDestination::Top
@@ -47,17 +57,30 @@ pub struct TargetLibraryMovement {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn put_departed_source_on_library_bottom(&mut self, item: &SpellView) -> bool {
-        let Some(movement) = item.source_move.as_ref() else {
-            return false;
+    pub(super) fn put_death_on_library_bottom(
+        &mut self,
+        item: &SpellView,
+        from: TriggerObject,
+    ) -> bool {
+        let (before, merged) = match from {
+            TriggerObject::Source => {
+                let Some(movement) = item.source_move.as_ref() else {
+                    return false;
+                };
+                (movement.before, movement.merged_after.is_some())
+            }
+            TriggerObject::Event => {
+                let Some(event) = item.event_object.as_ref() else {
+                    return false;
+                };
+                let EventObjectFacts::DepartureQuantities(facts) = &event.facts else {
+                    return false;
+                };
+                (event.object, !facts.merged_arrivals.is_empty())
+            }
         };
-        let cards = self.departed_source_in_graveyard(item).collect();
-        self.put_departed_components_in_library(
-            movement.before,
-            movement.merged_after.is_some(),
-            cards,
-            LibraryDestination::Bottom,
-        )
+        let cards = self.surviving_graveyard_arrivals(item, from).collect();
+        self.put_departed_components_in_library(before, merged, cards, LibraryDestination::Bottom)
     }
 
     pub(super) fn departed_source_public_cards<'a>(
@@ -93,31 +116,6 @@ impl Game {
                 LibraryDestination::NthFromTop(position),
             );
         }
-    }
-
-    pub(super) fn put_death_event_on_library_bottom(&mut self, item: &SpellView) {
-        let Some(event) = item.event_object.as_ref() else {
-            return;
-        };
-        let EventObjectFacts::DepartureQuantities(facts) = &event.facts else {
-            return;
-        };
-        let cards = event
-            .graveyard_objects()
-            .filter_map(|reference| {
-                let object = &self.state.objects[reference.card as usize];
-                (object.zone == Zone::Graveyard
-                    && object.is_card()
-                    && object.generation == reference.generation)
-                    .then_some(reference.card)
-            })
-            .collect();
-        self.put_departed_components_in_library(
-            event.object,
-            !facts.merged_arrivals.is_empty(),
-            cards,
-            LibraryDestination::Bottom,
-        );
     }
 
     fn put_departed_components_in_library(
@@ -318,66 +316,45 @@ impl Game {
         }
     }
 
-    pub(super) fn put_source_on_library_bottom(&mut self, item: &SpellView) {
+    pub(super) fn put_targets_in_library(&mut self, item: &SpellView, position: LibraryPosition) {
         let Some(source) = item.source else { return };
-        if self.object_ref(source.id) != source.object {
-            return;
-        }
-        let object = &self.state.objects[source.id as usize];
-        let physical_spell = item.kind == StackKind::Spell
-            && !item.is_copy
-            && object.zone == Zone::Stack
-            && object.copy_kind == CopyKind::None;
-        if self.on_battlefield(source.id) || physical_spell {
-            self.move_object_to_library_position(source.object, LibraryDestination::Bottom);
-        }
-    }
-
-    pub(super) fn put_targets_nth_from_top(&mut self, item: &SpellView, n: u16) {
-        assert!(n > 0, "library positions are one-based");
-        let Some(source) = item.source else { return };
-        let targets: Vec<_> = item
-            .targets
-            .iter()
-            .copied()
-            .filter(|b| self.valid_library_target(item, *b))
-            .collect();
-        for target in targets {
-            if let Some(object) = target.object {
-                self.move_target_to_library(
-                    source.object,
-                    object,
-                    LibraryDestination::NthFromTop(n),
-                );
+        let destination = destination_at(position);
+        for &bound in &item.targets {
+            if self.valid_library_target(item, bound)
+                && let Some(object) = bound.object
+            {
+                self.move_target_to_library(source.object, object, destination);
             }
         }
     }
+
     /// A source move has no target and never publishes a target-movement payload.
     pub(super) fn put_source_at_library_position(
         &mut self,
         item: &SpellView,
         origin: Zone,
-        destination: LibraryDestination,
+        position: LibraryPosition,
     ) {
-        if let Some(source) = item.source
-            && self.object_ref(source.id) == source.object
-            && self.state.objects[source.id as usize].zone == origin
-            && (origin != Zone::Battlefield || self.on_battlefield(source.id))
-        {
-            self.move_object_to_library_position(source.object, destination);
+        let Some(source) = item.source else { return };
+        if self.object_ref(source.id) != source.object {
+            return;
         }
+        let object = &self.state.objects[source.id as usize];
+        if object.zone != origin || (origin == Zone::Battlefield && !self.on_battlefield(source.id))
+        {
+            return;
+        }
+        if origin == Zone::Stack
+            && (item.kind != StackKind::Spell || item.is_copy || object.copy_kind != CopyKind::None)
+        {
+            return;
+        }
+        self.move_object_to_library_position(source.object, destination_at(position));
     }
-    pub(super) fn start_target_library(&mut self, item: &SpellView, second_from_top: bool) -> bool {
-        self.start_target_library_inner(item, second_from_top, None)
-    }
-    pub(super) fn start_target_library_damage(&mut self, item: &SpellView, damage: u16) -> bool {
-        self.start_target_library_inner(item, false, Some(damage))
-    }
-    fn start_target_library_inner(
+    pub(super) fn start_target_library(
         &mut self,
         item: &SpellView,
-        second_from_top: bool,
-        top_damage: Option<u16>,
+        choice: OwnerLibraryChoice,
     ) -> bool {
         let targets = item
             .targets
@@ -391,8 +368,7 @@ impl Game {
         self.state.active_resolution_mut().target_library = Some(Box::new(TargetLibraryChoice {
             source: item.target_source(),
             controller: item.controller,
-            second_from_top,
-            top_damage,
+            choice,
             targets: targets.into(),
         }));
         self.advance_target_library()
@@ -427,27 +403,18 @@ impl Game {
         destination: LibraryDestination,
     ) {
         let r = self.state.active_resolution();
-        let bound = r
-            .target_library
-            .as_ref()
-            .or_rollback("target library")
-            .targets[0];
+        let selection = r.target_library.as_ref().or_rollback("target library");
+        let bound = selection.targets[0];
         assert_eq!(bound.object, Some(object));
         if self.valid_library_target(&r.item, bound) {
-            let source = r
-                .target_library
-                .as_ref()
-                .or_rollback("target library")
-                .source;
-            let top_damage = r
-                .target_library
-                .as_ref()
-                .or_rollback("target library")
-                .top_damage;
+            let source = selection.source;
+            let choice = selection.choice;
             let item = r.item.clone();
             let owner = self.state.objects[object.card as usize].owner;
             let placed = self.move_target_to_library(source, object, destination);
-            if let Some(amount) = top_damage.filter(|_| destination == LibraryDestination::Top) {
+            if let OwnerLibraryChoice::TopOrBottomWithDamage(amount) = choice
+                && destination == LibraryDestination::Top
+            {
                 if placed {
                     let damage = DamageEvent {
                         source: self.program_damage_source(&item),

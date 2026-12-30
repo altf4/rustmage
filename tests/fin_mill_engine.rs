@@ -14,10 +14,7 @@ const ADDITIONAL_MILL: CardRules = CardRules {
 };
 
 const MILL_EACH: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(1))],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::mill(PlayerSet::Each, 1)]),
     ..CardRules::EMPTY
 };
 
@@ -43,7 +40,7 @@ const MILL_THEN_REWARD: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };

@@ -4,13 +4,8 @@ use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
 const CONTROLLED_CREATURES_OR_WALKERS: BattlefieldFilter = BattlefieldFilter {
-    kinds: 1 | 64,
-    relation: 0,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
+    kinds: 1 | PLANESWALKER_KIND,
+    ..BattlefieldFilter::YOURS
 };
 const COPY: EntryCopySpec = EntryCopySpec {
     filters: &[CONTROLLED_CREATURES_OR_WALKERS],
@@ -61,7 +56,6 @@ const TURN_WALKER: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
         starting_loyalty: 4,
-        base_stat_setter: Some(OWN_TURN_BASE),
         ..CardExtras::EMPTY
     },
     static_groups: &[StaticAbilityGroup {
@@ -76,7 +70,7 @@ const TURN_WALKER: CardRules = CardRules {
                 subtypes: &["Human", "Soldier"],
                 keywords: Keywords::INDESTRUCTIBLE,
             },
-            StaticAbilityFragment::BaseStatSetter(0, OWN_TURN_BASE),
+            StaticAbilityFragment::BaseStatSetter(OWN_TURN_BASE),
         ],
     }],
     ..CardRules::EMPTY
@@ -92,13 +86,16 @@ const TEMPORARY_WALKER: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost::ZERO,
         targets: TargetPlan::NONE,
-        program: &[Instruction::AnimateSource(AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Named(&["Human"]),
-            base: Some((4, 4)),
-            keywords: Keywords::NONE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        program: &[Instruction::animate(
+            Subject::Source,
+            &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Named(&["Human"]),
+                base: Some((4, 4)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
         sorcery: false,
         exhaust: false,
         cycling: false,
@@ -119,9 +116,9 @@ const RETURN_FOR_COUNTER: CardRules = CardRules {
 const ENTRY_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherCreatureEntersYou,
+        condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };

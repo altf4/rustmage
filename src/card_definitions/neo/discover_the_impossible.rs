@@ -2,9 +2,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 5,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Any,
                     optional: false,
@@ -17,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum_mana_value: None,
             }),
             Instruction::CastRememberedExileOrHand {
-                spell_kinds: 8,
+                spell_kinds: INSTANT_KIND,
                 maximum_mana_value: 2,
             },
         ],

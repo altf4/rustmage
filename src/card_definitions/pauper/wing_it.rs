@@ -1,18 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            },
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Flying,
-                amount: 1,
-            },
-            Instruction::Scry(1),
+            Instruction::grow(Subject::Targets, 2, 2),
+            Instruction::put_counters(Subject::Targets, CounterKind::Flying, 1),
+            Instruction::scry(1),
         ],
     ),
     ..CardRules::EMPTY

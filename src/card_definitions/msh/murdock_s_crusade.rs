@@ -4,47 +4,37 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Exile target creature with toughness 4 or greater.",
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::ToughnessAtLeast(4),
             }),
-            program: &[Instruction::Exile],
+            program: &[Instruction::EXILE],
         },
         SpellMode {
             text: "Exile target enchantment with mana value 4 or greater.",
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 32,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
+            targets: one(TargetRule::Object(ObjectTarget {
+                kinds: ENCHANTMENT_KIND,
                 min_mana: 4,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::Exile],
+                ..ObjectTarget::ANY
+            })),
+            program: &[Instruction::EXILE],
         },
         SpellMode {
             text: "Both, in printed order.",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::ToughnessAtLeast(4),
                 }),
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 32,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
+                TargetSpec::one(TargetRule::Object(ObjectTarget {
+                    kinds: ENCHANTMENT_KIND,
                     min_mana: 4,
-                    max_mana: u32::MAX,
-                }),
+                    ..ObjectTarget::ANY
+                })),
             ]),
             program: &[
-                Instruction::Exile,
+                Instruction::EXILE,
                 Instruction::SelectGroup(1),
-                Instruction::Exile,
+                Instruction::EXILE,
             ],
         },
     ]),

@@ -22,12 +22,8 @@ const OBSERVER: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, POWER)],
+        fragments: &[StaticAbilityFragment::DynamicStats(POWER)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(POWER),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -46,12 +42,8 @@ const DISCOUNTED_SPELL: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const DISCOUNTED_ACTIVATION: CardRules = CardRules {
@@ -68,7 +60,7 @@ const DISCOUNTED_ACTIVATION: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -87,9 +79,7 @@ const DISCOUNTED_ACTIVATION: CardRules = CardRules {
 
 const REVEAL_SUBSET: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[Instruction::RevealTargetHandSubsetDiscard(
             AmountValue::Stat(StatValue::PartySize),
         )],
@@ -108,7 +98,7 @@ const FULL_PARTY_REWARD: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+        program: &[Instruction::gain_life(4)],
     }],
     ..CardRules::EMPTY
 };

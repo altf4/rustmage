@@ -4,72 +4,31 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     entry: EntryTapped::Always,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, TargetRule::graveyard(0, TargetRelation::Any)),
         program: &[
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5246),
-                amount: 1,
-                tapped: false,
-            },
-            Instruction::Exile,
+            Instruction::create_tokens(Card::from_catalogue_id(5246), 1),
+            Instruction::EXILE,
         ],
     }],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Choice {
-                mask: 20,
-                amount: 1,
-            })],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            exhaust: false,
-            cycling: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [0, 0, 1, 0, 1, 0],
-                generic: 2,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AnimateSourceColored(
-                AnimationSpec {
-                    artifact: false,
+        ActivatedAbility::tap_for_colors::<{ colors::BLACK | colors::GREEN }>(),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(
+                2,
+                &[ChoiceColor::Black, ChoiceColor::Green],
+            )),
+            &[Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::AddCreature,
+                spec: &AnimationSpec {
                     creature_types: AnimationCreatureTypes::Additional(&["Horror"]),
                     base: Some((4, 4)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
-                20,
-            )],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            exhaust: false,
-            cycling: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+                colors: Some(colors::BLACK | colors::GREEN),
+                base_size: None,
+            }],
+        ),
     ],
     ..CardRules::EMPTY
 };

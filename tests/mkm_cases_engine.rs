@@ -16,16 +16,12 @@ const CASE_RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::SourceUnsolved(&StepGuard::Threshold {
-                    value: StepValue::Creatures,
+                guard: StepGuard::SourceUnsolved(&StepGuard::Expression {
+                    value: StatValue::CONTROLLER_CREATURES,
                     minimum: Some(2),
                     maximum: None,
                 }),
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::YOUR_END_STEP,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::SolveSource],
@@ -40,7 +36,7 @@ const CASE_RULES: CardRules = CardRules {
                 },
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
     ],
     activated: &[ActivatedAbility {
@@ -54,10 +50,7 @@ const CASE_RULES: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateCopyToken {
-            subject: Subject::Source,
-            amount: 1,
-        }],
+        program: &[Instruction::copy_tokens(Subject::Source, 1)],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -65,11 +58,10 @@ const CASE_RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
-                kinds: 1,
-                other: false,
-                keywords: Keywords::FLYING,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter::YOURS,
+                Keywords::FLYING,
+            ))],
         },
         StaticAbilityGroup {
             line: 3,
@@ -79,7 +71,6 @@ const CASE_RULES: CardRules = CardRules {
     ],
     extras: &CardExtras {
         solved_static_groups: &[2, 3],
-        replacement_effects: &[EXTRA_CLUE],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY
@@ -97,20 +88,16 @@ const GORGON_RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::SourceUnsolved(&StepGuard::Threshold {
-                    value: StepValue::Creatures,
+                guard: StepGuard::SourceUnsolved(&StepGuard::Expression {
+                    value: StatValue::CONTROLLER_CREATURES,
                     minimum: Some(1),
                     maximum: None,
                 }),
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::YOUR_END_STEP,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::SolveSource],
@@ -124,11 +111,10 @@ const GORGON_RULES: CardRules = CardRules {
                 subtypes: &["Gorgon"],
                 keywords: GORGON_KEYWORDS,
             },
-            StaticAbilityFragment::BaseStatSetter(0, GORGON_BASE),
+            StaticAbilityFragment::BaseStatSetter(GORGON_BASE),
         ],
     }],
     extras: &CardExtras {
-        base_stat_setter: Some(GORGON_BASE),
         solved_static_groups: &[2],
         ..CardExtras::EMPTY
     },
@@ -138,16 +124,12 @@ const HOTHOUSE_RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::SourceUnsolved(&StepGuard::Threshold {
-                value: StepValue::Lands,
+            guard: StepGuard::SourceUnsolved(&StepGuard::Expression {
+                value: StatValue::CONTROLLER_LANDS,
                 minimum: Some(7),
                 maximum: None,
             }),
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::SolveSource],
@@ -184,7 +166,7 @@ const AUDITOR_RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CaseSolved(CastRelation::You),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
@@ -201,10 +183,7 @@ const BLINK_RULES: CardRules = CardRules {
 const COPY_TARGET_RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(object(0)),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };

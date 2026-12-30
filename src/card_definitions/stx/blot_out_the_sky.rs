@@ -2,7 +2,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card::from_catalogue_id(8984),
                 amount: AmountValue::ChosenX,
                 tapped: true,
@@ -14,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             // Every Plains is already excluded by the land exemption.
             Instruction::DestroyOtherPermanentsExcept {
-                kinds: 1 | 2,
+                kinds: CREATURE_KIND | LAND_KIND,
                 subtype: "Plains",
             },
         ],

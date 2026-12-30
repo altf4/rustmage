@@ -1,9 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Destroy,
-            Instruction::Search(SearchSpec {
+            Instruction::DESTROY,
+            Instruction::search(SearchSpec {
                 filter: SearchFilter::BasicLand,
                 maximum: 1,
                 destination: SearchDestination::Battlefield,

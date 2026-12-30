@@ -6,24 +6,16 @@ use rustmage_core::{cards::*, engine::*};
 
 const CHOICE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
-        &[Instruction::DamageScaled(
-            AmountValue::ChosenCostCreaturePower,
-        )],
+        one(TargetRule::CREATURE),
+        &[Instruction::Damage {
+            amount: AmountValue::ChosenCostCreaturePower,
+            mode: DamageMode::Normal,
+        }],
     ),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::ChooseControlledOrWarpedCreature,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::ANY,
         }),
         ..CardExtras::EMPTY
     },
@@ -50,16 +42,7 @@ const FUNDER: CardRules = CardRules {
 };
 const EXILE_POWER: DynamicStats = DynamicStats {
     power: Some(StatExpr {
-        value: StatValue::Count(CountFilter {
-            zone: CountZone::Exile,
-            relation: 0,
-            kind: 0,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: true,
-        }),
+        value: StatValue::Count(CountFilter::exile(CastRelation::You, 0)),
         multiplier: 1,
         offset: 0,
     }),
@@ -70,10 +53,9 @@ const WARPED: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, EXILE_POWER)],
+        fragments: &[StaticAbilityFragment::DynamicStats(EXILE_POWER)],
     }],
     extras: &CardExtras {
-        dynamic_stats: Some(EXILE_POWER),
         warp: Some(&WarpSpec::fixed(ManaCost {
             colored: [0, 1, 0, 0, 0, 0],
             generic: 0,

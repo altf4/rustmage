@@ -2,31 +2,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Union(&[
             TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Subtype("Wolf"),
             },
             TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Subtype("Werewolf"),
             },
         ])),
-        &[
-            Instruction::ReturnToHand,
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::RETURN_TO_HAND, Instruction::draw(1)],
     ),
     extras: &CardExtras {
         cleave: Some(&CleaveSpec {
-            mana: ManaCost {
-                generic: 3,
-                colored: [0, 1, 0, 0, 0, 0],
-            },
+            mana: ManaCost::with_symbols(3, &[ChoiceColor::Blue]),
             x_symbols: 0,
-            targets: one(TargetRule::Creature),
-            program: &[
-                Instruction::ReturnToHand,
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::RETURN_TO_HAND, Instruction::draw(1)],
         }),
         ..CardExtras::EMPTY
     },

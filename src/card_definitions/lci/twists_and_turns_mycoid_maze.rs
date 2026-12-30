@@ -7,38 +7,20 @@ const SCRY_BEFORE_EXPLORE: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: SCRY_BEFORE_EXPLORE,
-    extras: &CardExtras {
-        static_ability_groups: SCRY_BEFORE_EXPLORE,
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::creature_you_control()),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::Explore(Subject::Targets)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
-                event: &TriggerCondition::LandEntersYou,
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 2,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    }),
-                    minimum: Some(7),
-                    maximum: None,
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                event: &TriggerCondition::LANDFALL,
+                guard: StepGuard::at_least(StatValue::CONTROLLER_LANDS, 7),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::TransformSource],
-        },
+            &[Instruction::TransformSource],
+        ),
     ],
     ..CardRules::EMPTY
 };

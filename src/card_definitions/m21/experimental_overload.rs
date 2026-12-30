@@ -4,31 +4,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::CreateSizedToken {
                 token: Card(9840),
-                size: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 4 | 8,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                })),
+                size: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                    INSTANT_OR_SORCERY,
+                ))),
             },
             Instruction::ChooseObjects {
-                kind: EffectChoiceKind::ReturnUpToGraveyardToHand { kinds: 4 | 8 },
+                kind: EffectChoiceKind::ReturnUpToGraveyardToHand {
+                    kinds: INSTANT_OR_SORCERY,
+                },
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 4 | 8,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    kinds: INSTANT_OR_SORCERY,
+                    ..SacrificeFilter::ANY
                 },
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(0),
             },
             Instruction::ExileResolvingSpell,

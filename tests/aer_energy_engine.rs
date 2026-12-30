@@ -33,7 +33,7 @@ const TAP_PAYMENT: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ActivationPlayerCounterCost(TWO),
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
         cycling: false,
         exhaust: false,
@@ -132,7 +132,7 @@ const OPTIONAL_PAYMENT: CardRules = CardRules {
                 amount: AmountValue::Fixed(2),
             },
             Instruction::MayPayPlayerCounters { cost: TWO, skip: 1 },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
     ),
     ..CardRules::EMPTY

@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::GraveyardSmallCreaturesWithFinality],
     }],
     extras: &CardExtras {
-        sneak_costs: &[ManaCost {
-            colored: [2, 0, 0, 0, 0, 0],
-            generic: 2,
-        }],
+        sneak_costs: &[ManaCost::with_symbols(2, &[ChoiceColor::White; 2])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

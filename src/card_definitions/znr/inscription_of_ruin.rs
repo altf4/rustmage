@@ -1,40 +1,24 @@
-const OPPONENT: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: true,
-});
-const REANIMATION: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
+const OPPONENT: TargetSpec = TargetSpec::one(TargetRule::OPPONENT);
+const REANIMATION: TargetSpec = TargetSpec::one(TargetRule::Object(ObjectTarget {
+    kinds: CREATURE_KIND,
     max_mana: 2,
-});
-const REMOVAL: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
+    ..ObjectTarget::YOUR_GRAVEYARD
+}));
+const REMOVAL: TargetSpec = TargetSpec::one(TargetRule::Object(ObjectTarget {
+    kinds: CREATURE_KIND,
     max_mana: 3,
-});
+    ..ObjectTarget::ANY
+}));
 
-const DISCARD: Instruction = Instruction::Discard(PlayerSet::Targeted, 2);
-const RETURN: Instruction = Instruction::ReturnToBattlefield;
-const DESTROY: Instruction = Instruction::Destroy;
+const DISCARD: Instruction = Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(2));
+const RETURN: Instruction = Instruction::return_targets(ReturnSpec::OWNER);
+const DESTROY: Instruction = Instruction::DESTROY;
 const SECOND: Instruction = Instruction::SelectGroup(1);
 const THIRD: Instruction = Instruction::SelectGroup(2);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "No modes",
-            targets: TargetPlan::NONE,
-            program: &[],
-        },
+        SpellMode::no_modes("No modes"),
         SpellMode {
             text: "Discard",
             targets: TargetPlan::Single(OPPONENT),
@@ -73,10 +57,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ]),
     mode_counts: Some(&[0, 1, 1, 2, 1, 2, 2, 3]),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 0, 2, 0, 0, 0],
-            generic: 2,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Black; 2])),
         unkicked_mode_count: Some(1),
         ..CardExtras::EMPTY
     },

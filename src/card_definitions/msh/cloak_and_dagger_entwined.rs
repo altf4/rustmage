@@ -5,17 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            }),
-            TargetSpec {
-                rule: TargetRule::Grouped {
-                    base: &TargetRule::Creature,
+            TargetSpec::one(TargetRule::OPPONENT),
+            TargetSpec::up_to(
+                1,
+                TargetRule::Grouped {
+                    base: &TargetRule::CREATURE,
                     constraint: TargetGroupConstraint::ControllerOfPlayerGroup(0),
                 },
-                min: 0,
-                max: 1,
-            },
+            ),
         ]),
         program: &[Instruction::RevealTargetHandExileUntilSourceLeaves],
     }],

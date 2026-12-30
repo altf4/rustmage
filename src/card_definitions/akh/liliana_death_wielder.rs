@@ -6,59 +6,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::MinusOne,
-                amount: 1,
-            }],
-            sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
-        ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+        ActivatedAbility::loyalty(
+            2,
+            TargetPlan::up_to(1, TargetRule::CREATURE),
+            &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::MinusOne,
+                1,
+            )],
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            one(TargetRule::Filtered {
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::HasCounter(CounterKind::MinusOne),
             }),
-            program: &[Instruction::Destroy],
-            sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
-        ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                loyalty: Some(-10),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnOwnedGraveyardPermanentsOfKinds(1)],
-            sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+            &[Instruction::DESTROY],
+        ),
+        ActivatedAbility::loyalty(
+            -10,
+            TargetPlan::NONE,
+            &[Instruction::ReturnOwnedGraveyardPermanentsOfKinds(
+                CREATURE_KIND,
+            )],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -6,20 +6,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::VoidActive,
             event: &TriggerCondition::SelfEnters,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 4 | 8,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
+        targets: TargetPlan::up_to(
+            1,
+            TargetRule::Object(ObjectTarget {
+                kinds: INSTANT_OR_SORCERY,
                 max_mana: 2,
-            },
-            min: 0,
-            max: 1,
-        }),
+                ..ObjectTarget::YOUR_GRAVEYARD
+            }),
+        ),
         program: &[Instruction::ExileTargetsCopyFreeWithBudget {
             mana_value: u64::MAX,
         }],

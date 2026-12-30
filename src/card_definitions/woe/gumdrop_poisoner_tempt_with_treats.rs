@@ -4,12 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::LIFELINK,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 1,
-        }),
-        program: &[Instruction::GrowScaled {
+        targets: TargetPlan::up_to(1, TargetRule::CREATURE),
+        program: &[Instruction::Grow {
             subject: Subject::Targets,
             amount: AmountValue::LifeGainedThisTurn,
             power: -1,

@@ -1,20 +1,6 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const KNIFE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
-    source_only: true,
-    own_turn: true,
-    keywords: Keywords::FIRST_STRIKE.union(Keywords::DEATHTOUCH),
-};
+const KNIFE: KeywordGrant =
+    KeywordGrant::source(Keywords::FIRST_STRIKE.union(Keywords::DEATHTOUCH)).during_your_turn();
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
@@ -29,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, KNIFE)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KNIFE)],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[KNIFE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

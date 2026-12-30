@@ -5,29 +5,20 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const LAND: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 2,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const LAND: TargetSpec = TargetSpec::one(TargetRule::your_permanent(2));
 const BEND_OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BendsYou,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::ElementsBentThisTurn),
                 minimum: 4,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -37,11 +28,7 @@ const EARTH: CardRules = CardRules {
         TargetPlan::Groups(&[LAND, LAND]),
         &[
             Instruction::AnimateEarthbendTargets,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::RegisterEarthbendReturn,
             Instruction::SelectGroup(1),
             Instruction::AnimateEarthbendTargets,
@@ -53,7 +40,7 @@ const EARTH: CardRules = CardRules {
 const AIR: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: 2,
         }),
@@ -67,17 +54,13 @@ const ASCENSION: CardRules = CardRules {
         condition: TriggerCondition::OwnAttackerAbilityTriggered,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Quest,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Quest, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Quest),
                 minimum: 4,
                 skip: 2,
             },
-            Instruction::MayCopyRelatedTriggeredAbility { skip: 1 },
+            Instruction::may_if(OptionalCondition::CopyRelatedTriggeredAbility, 1),
             Instruction::CopyRelatedTriggeredAbility,
         ],
     }],
@@ -88,7 +71,7 @@ const TARGETED_ATTACK: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -98,12 +81,12 @@ const EACH_ATTACKER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::ControlledCreatureAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfBecomesTapped,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -113,13 +96,13 @@ const ENEMY_ATTACK: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CreaturesAttackYou,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
 const COUNTER_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY
@@ -129,7 +112,7 @@ const ZERO_FIRE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::AddCombatRedScaled(AmountValue::Fixed(0))],
+        program: &[Instruction::AddCombatRed(AmountValue::Fixed(0))],
     }],
     ..CardRules::EMPTY
 };
@@ -138,21 +121,15 @@ const CADETS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
         targets: TargetPlan::NONE,
-        program: &[Instruction::AddCombatRed(2)],
+        program: &[Instruction::AddCombatRed(AmountValue::Fixed(2))],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::SourceConditionalAttackTrigger {
             condition: StatValue::Count(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Lesson"),
-                basic: false,
-                other: false,
-                cards_only: true,
+                ..CountFilter::in_your_graveyard(0)
             }),
             ability: 0,
         }],
@@ -399,7 +376,7 @@ fn a_countered_firebending_copy_uses_the_source_power_at_its_later_departure() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::AddCombatRedScaled(AmountValue::SourcePower)],
+            program: &[Instruction::AddCombatRed(AmountValue::SourcePower)],
         }],
         ..CardRules::EMPTY
     };

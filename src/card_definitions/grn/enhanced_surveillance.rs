@@ -5,19 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::OptionalAdditionalSurveilCards(2)],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             exile_self: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ShuffleGraveyardIntoLibrary],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::ShuffleGraveyardIntoLibrary(
+            PlayerSet::Controller,
+        )],
+    )],
     ..CardRules::EMPTY
 };

@@ -2,28 +2,25 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::BoostControlledPermanentsAndGrantTrigger {
-            filter: ControlledPermanentFilter {
-                all_kinds: 1,
-                legendary: false,
-                subtype: None,
+        &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            BattlefieldGroupEffect::GrantTrigger {
+                stats: Stats {
+                    power: 0,
+                    toughness: 0,
+                },
+                keywords: Keywords::TRAMPLE,
+                ability: 0,
             },
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::TRAMPLE,
-            trigger: 0,
-        }],
+        )],
     ),
     extras: &CardExtras {
         split_parent: Some(Card::from_catalogue_id(17477)),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::SourceCombatDamageToPlayer),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

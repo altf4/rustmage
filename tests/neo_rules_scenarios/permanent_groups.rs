@@ -9,12 +9,12 @@ const MODES: CardRules = CardRules {
         SpellMode {
             text: "Gain 1 life",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         SpellMode {
             text: "Gain 2 life",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
     ]),
     extras: &CardExtras {

@@ -4,18 +4,8 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const MAIN_PHASE_AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
     keywords: Keywords::FLASH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCastDuringOwnMainPhase,
@@ -38,13 +28,13 @@ const INSTANT_OBSERVER: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
 const COPY_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -177,7 +167,7 @@ fn opening_reveals_are_public_and_schedule_separate_private_scries_for_each_seat
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(3)],
+            program: &[Instruction::scry(3)],
         }],
         extras: &CardExtras {
             opening_hand_upkeep_trigger: Some(0),
@@ -315,11 +305,16 @@ const TAP_AND_SKIP: CardRules = CardRules {
             loyalty: Some(-9),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[
-            Instruction::TapPlayerPermanents(PlayerSet::Targeted),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Targeted,
+                    kinds: 0,
+                },
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Tap,
+            },
             Instruction::SkipNextUntapStep(PlayerSet::Targeted),
         ],
         sorcery: true,
@@ -340,8 +335,8 @@ const UNTAP_DURING_OPPONENTS_STEP: CardRules = CardRules {
 };
 const COPY_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };
@@ -537,10 +532,7 @@ const CREATURE_SPELLS_ONLY: CardRules = CardRules {
 };
 
 const DOUBLE_X: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     extras: &CardExtras {
         x_symbols: 2,
         ..CardExtras::EMPTY
@@ -571,7 +563,7 @@ const CAST_ROUTES: CardRules = CardRules {
         ),
         test_activation(TargetPlan::NONE, &[Instruction::ExileTopMayCastPaid]),
         test_activation(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
             &[Instruction::CopyTargetSpell {
                 group: 0,
                 retarget: false,
@@ -817,20 +809,14 @@ const OPPOSING_COST_INCREASES: CardRules = CardRules {
 const ACTIVATIONS_WITHOUT_MANA: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[
-        test_activation(
-            TargetPlan::NONE,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        ),
+        test_activation(TargetPlan::NONE, &[Instruction::gain_life(1)]),
         ActivatedAbility {
             origin: ActivationOrigin::Hand,
             cost: ActivationCost {
                 discard: true,
                 ..ActivationCost::ZERO
             },
-            ..test_activation(
-                TargetPlan::NONE,
-                &[Instruction::GainLife(PlayerSet::Controller, 1)],
-            )
+            ..test_activation(TargetPlan::NONE, &[Instruction::gain_life(1)])
         },
     ],
     ..CardRules::EMPTY
@@ -1080,7 +1066,7 @@ const TWO_BLOCKS: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CanBlockTwoAttackers],
+        fragments: &[StaticAbilityFragment::BlockAdditionalAttackers(Some(1))],
     }],
     ..CardRules::EMPTY
 };
@@ -1382,16 +1368,7 @@ const EXCHANGE_SOURCE: CardRules = CardRules {
         },
         sorcery: true,
         ..test_activation(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::NONLAND_PERMANENT)),
             &[Instruction::ExchangeControlSourceAndTarget],
         )
     }],
@@ -1477,7 +1454,10 @@ const SHUFFLE_BOTH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ShuffleHandsAndGraveyardsThenDraw(3),
+            Instruction::ShuffleHandAndGraveyardThenDraw {
+                players: PlayerSet::Each,
+                amount: 3,
+            },
             Instruction::ExileResolvingSpell,
         ],
     ),
@@ -1486,12 +1466,10 @@ const SHUFFLE_BOTH: CardRules = CardRules {
 
 const SHUFFLE_TARGET_GRAVEYARD: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         &[
-            Instruction::ShuffleGraveyardIntoLibraryFor(PlayerSet::Targeted),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::ShuffleGraveyardIntoLibrary(PlayerSet::Targeted),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -1630,16 +1608,10 @@ const NAME_COHORT_EXILE: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 1,
-            other: false,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object(ObjectTarget {
             nonland: true,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+            ..ObjectTarget::OPPONENTS
+        }))),
         program: &[Instruction::ExileTargetAndMatchingNonlandsUntilSourceLeaves],
     }],
     ..CardRules::EMPTY
@@ -1728,25 +1700,15 @@ fn matching_nonland_exile_uses_the_live_target_name_controller_and_exact_source(
     }
 }
 
-const EXILED_SIZE: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::ReturnLinkedExileCardCount,
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-};
+const EXILED_SIZE: ScalingModifier =
+    ScalingModifier::source(StatValue::ReturnLinkedExileCardCount, 2, 2);
 
 const EXILE_OWN_SUBSET: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
-    extras: &CardExtras {
-        scaling_modifiers: &[EXILED_SIZE],
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, EXILED_SIZE)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(EXILED_SIZE)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
@@ -1757,16 +1719,10 @@ const EXILE_OWN_SUBSET: CardRules = CardRules {
             },
             players: PlayerSet::Controller,
             filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: true,
                 tokens: Some(false),
-                artifact_enchantment_or_token: false,
-                subtype: None,
+                ..SacrificeFilter::OTHER_CREATURE
             },
-            amount: 0,
+            amount: AmountValue::Fixed(0),
             optional_skip: None,
         }],
     }],
@@ -2146,10 +2102,6 @@ fn a_planeswalker_blocker_counts_forced_damage_from_an_unblocked_attacker() {
     };
     const WALKER: CardRules = CardRules {
         effect: Effect::Permanent,
-        extras: &CardExtras {
-            base_stat_setter: Some(BASE),
-            ..CardExtras::EMPTY
-        },
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Type,
@@ -2162,7 +2114,7 @@ fn a_planeswalker_blocker_counts_forced_damage_from_an_unblocked_attacker() {
                     subtypes: &[],
                     keywords: Keywords::NONE,
                 },
-                StaticAbilityFragment::BaseStatSetter(0, BASE),
+                StaticAbilityFragment::BaseStatSetter(BASE),
             ],
         }],
         ..CardRules::EMPTY
@@ -2328,7 +2280,7 @@ fn filling_three_menace_pairs_requires_two_distinct_defenders() {
 fn temporary_block_conditions_require_artifact_or_live_color_and_expire() {
     const REQUIRE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::RequireArtifactOrColorBlockersThisTurn {
                 subject: Subject::Targets,
                 color: ChoiceColor::Red,
@@ -2377,9 +2329,9 @@ fn temporary_block_conditions_require_artifact_or_live_color_and_expire() {
 fn a_lock_tied_to_your_untap_expires_even_under_different_control() {
     const LOCK: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
-                Instruction::Tap,
+                Instruction::Tap(Subject::Targets),
                 Instruction::PreventUntapInYourNextStep(Subject::Targets),
             ],
         ),

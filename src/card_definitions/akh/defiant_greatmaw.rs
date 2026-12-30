@@ -4,25 +4,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::MinusOne,
-                amount: 2,
-            }],
+            targets: one(TargetRule::YOUR_CREATURE),
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::MinusOne,
+                2,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfCountersAdded {
                 kind: CounterKind::MinusOne,
                 controller_only: true,
             },
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::creature_you_control(),
-                predicate: &TargetPredicate::OtherThanSource,
-            }),
-            program: &[Instruction::RemoveCounter {
+            targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
+            program: &[Instruction::RemoveCountersOfKind {
                 subject: Subject::Targets,
                 kind: CounterKind::MinusOne,
+                amount: AmountValue::Fixed(1),
             }],
         },
     ],

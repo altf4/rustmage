@@ -3,38 +3,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::SourceCombatDamageToPlayer,
-            targets: one(TargetRule::Creature),
+            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+            targets: one(TargetRule::CREATURE),
             program: &[
-                Instruction::May { skip: 1 },
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::MinusOne,
-                    amount: 1,
-                },
+                Instruction::may(1),
+                Instruction::put_counters(Subject::Targets, CounterKind::MinusOne, 1),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::CounterPlacedByYou {
+        TriggeredAbility::untargeted(
+            TriggerCondition::CounterPlacedByYou {
                 kind: CounterKind::MinusOne,
-                filter: CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: -1,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                },
+                filter: CountFilter::battlefield(CastRelation::Any, CREATURE_KIND),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(17525),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+            &[Instruction::create_tokens(
+                Card::from_catalogue_id(17525),
+                1,
+            )],
+        ),
     ],
     ..CardRules::EMPTY
 };

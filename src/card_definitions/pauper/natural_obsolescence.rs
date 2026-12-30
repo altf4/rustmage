@@ -1,4 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(16)), &[Instruction::BottomLibrary]),
+    effect: Effect::Spell(
+        one(TargetRule::ARTIFACT),
+        &[Instruction::PutTargetsInLibrary(LibraryPosition::Bottom)],
+    ),
     ..CardRules::EMPTY
 };

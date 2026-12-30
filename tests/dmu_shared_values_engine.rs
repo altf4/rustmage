@@ -6,10 +6,10 @@ use crate::support::*;
 const REMOVE_SMALL_CREATURE: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::PowerPlusToughnessAtMost(5),
         }),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     ..CardRules::EMPTY
 };
@@ -19,8 +19,8 @@ const MILL_DEFENDER_COUNT: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::Mill(
             PlayerSet::Opponent,
-            MillAmount::Amount(AmountValue::ControlledCreatureKeywordCount(
-                Keywords::DEFENDER,
+            MillAmount::Amount(AmountValue::Stat(
+                StatValue::ControlledCreatureKeywordCount(Keywords::DEFENDER),
             )),
         )],
     ),
@@ -40,7 +40,10 @@ const PREVENT_OPPONENT_GAIN: CardRules = CardRules {
 const GAIN_ON_BOTH_SIDES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Each, 2)],
+        &[Instruction::GainLife(
+            PlayerSet::Each,
+            AmountValue::Fixed(2),
+        )],
     ),
     ..CardRules::EMPTY
 };

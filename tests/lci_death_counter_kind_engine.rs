@@ -5,14 +5,14 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const GAIN_ONE: &[Instruction] = &[Instruction::GainLife(PlayerSet::Controller, 1)];
+const GAIN_ONE: &[Instruction] = &[const { Instruction::gain_life(1) }];
 const PLUS_ONE: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDiesWithCounter {
-            relation: CastRelation::You,
-            kind: CounterKind::PlusOne,
-        },
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            counters: DepartureCounters::Kind(CounterKind::PlusOne),
+            ..DepartureRule::YOUR_CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         program: GAIN_ONE,
     }],
@@ -21,11 +21,12 @@ const PLUS_ONE: CardRules = CardRules {
 const ANY: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDiesWithCounters {
-            relation: CastRelation::You,
-        },
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            counters: DepartureCounters::Any,
+            ..DepartureRule::YOUR_CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 10)],
+        program: &[Instruction::gain_life(10)],
     }],
     ..CardRules::EMPTY
 };

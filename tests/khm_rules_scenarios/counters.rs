@@ -27,10 +27,6 @@ const PRAETOR: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::Replacement(1, HALF)],
         },
     ],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE, HALF],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const INCREMENT: CardRules = CardRules {
@@ -40,16 +36,12 @@ const INCREMENT: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, PLUS)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[PLUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const MIXED: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 2,
             max: 2,
         }),
@@ -101,7 +93,7 @@ const WALKER: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -251,14 +243,13 @@ fn halving_applies_to_entry_and_a_positive_loyalty_cost_that_becomes_zero() {
 const SWEEP: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value: StatValue::SourceCounters(CounterKind::PlusOne),
                 minimum: Some(1),
                 maximum: None,
             },
+            event: &TriggerCondition::YOUR_UPKEEP,
         },
         targets: TargetPlan::NONE,
         program: &[
@@ -273,23 +264,19 @@ const SWEEP: CardRules = CardRules {
 };
 const EXTRA_COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        one(TargetRule::CREATURE),
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };
 const MAKE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5302),
-            amount: 1,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
     ),
     ..CardRules::EMPTY
 };
@@ -376,7 +363,7 @@ fn a_counterless_or_departed_source_cannot_offer_or_pay_sarulfs_cost() {
     let opt = identity("Opt");
     const BLINK: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[Instruction::BlinkImmediately {
                 counter: None,
                 tapped: false,
@@ -386,7 +373,7 @@ fn a_counterless_or_departed_source_cannot_offer_or_pay_sarulfs_cost() {
     };
     const REMOVE: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[Instruction::RemoveAllCountersFrom(Subject::Targets)],
         ),
         ..CardRules::EMPTY
@@ -415,41 +402,17 @@ fn a_counterless_or_departed_source_cannot_offer_or_pay_sarulfs_cost() {
 }
 
 const ELVES: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Elf"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 };
-const ANY_PERMANENT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-const OPPOSING_CREATURE: TargetRule = TargetRule::Object {
-    kinds: 1,
-    relation: 1,
-    zone: TargetZone::Battlefield,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const ANY_PERMANENT: TargetRule = TargetRule::permanent(0, TargetRelation::Any);
+const OPPOSING_CREATURE: TargetRule = TargetRule::OPPOSING_CREATURE;
 const STRIKER: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Remove counters",
                 targets: one(ANY_PERMANENT),
@@ -458,7 +421,7 @@ const STRIKER: CardRules = CardRules {
             SpellMode {
                 text: "Reduce power and toughness",
                 targets: one(OPPOSING_CREATURE),
-                program: &[Instruction::GrowScaled {
+                program: &[Instruction::Grow {
                     subject: Subject::Targets,
                     amount: AmountValue::Stat(StatValue::Count(ELVES)),
                     power: -1,
@@ -610,29 +573,17 @@ const RING_TOKEN: Card = Card::from_catalogue_id(5302);
 const RING: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Night,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Night, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Night),
                 minimum: 8,
                 skip: 2,
             },
             Instruction::RemoveAllSourceCounters(CounterKind::Night),
-            Instruction::CreateTokens {
-                token: RING_TOKEN,
-                amount: 8,
-                tapped: false,
-            },
+            Instruction::create_tokens(RING_TOKEN, 8),
         ],
     }],
     ..CardRules::EMPTY
@@ -697,11 +648,11 @@ fn a_returned_ring_uses_the_departed_incarnations_last_counter_total_without_cha
     const NIGHT: CardRules = CardRules {
         effect: Effect::Spell(
             one(ANY_PERMANENT),
-            &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Night,
-                amount: 1,
-            }],
+            &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::Night,
+                1,
+            )],
         ),
         ..CardRules::EMPTY
     };

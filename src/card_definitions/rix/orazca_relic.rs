@@ -1,15 +1,3 @@
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    guard: ActivationGuard::Always,
-    targets: TargetPlan::NONE,
-    program: &[],
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -18,31 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::Ascend],
     }],
     activated: &[
+        ActivatedAbility::TAP_COLORLESS,
         ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 1,
-            ]))],
-            ..ABILITY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::ZERO
-            },
-            guard: ActivationGuard::StatAtLeast {
-                value: StatValue::HasCitysBlessing,
-                minimum: 1,
-            },
-            program: &[
-                Instruction::GainLife(PlayerSet::Controller, 3),
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
-            ..ABILITY
+            guard: ActivationGuard::at_least(StatValue::HasCitysBlessing, 1),
+            ..ActivatedAbility::untargeted(
+                ActivationCost::TAP.with_self_sacrifice(),
+                &[Instruction::gain_life(3), Instruction::draw(1)],
+            )
         },
     ],
     ..CardRules::EMPTY

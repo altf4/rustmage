@@ -1,18 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::Opponent,
             filter: CastFilter::SourceChosenNumberMatchesSpell,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::LoseLife(PlayerSet::CastingPlayer, 2),
-            Instruction::Draw(PlayerSet::Controller, 1),
+        &[
+            Instruction::LoseLife(PlayerSet::CastingPlayer, AmountValue::Fixed(2)),
+            Instruction::draw(1),
         ],
-    }],
+    )],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::NumberRange {
             minimum: 1,

@@ -1,31 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DrawScaled(
+        &[Instruction::Draw(
             PlayerSet::Controller,
-            AmountValue::ControlledCreatureKeywordCount(Keywords::FLYING),
+            AmountValue::Stat(StatValue::ControlledCreatureKeywordCount(Keywords::FLYING)),
         )],
     ),
     extras: &CardExtras {
         cleave: Some(&CleaveSpec {
-            mana: ManaCost {
-                generic: 4,
-                colored: [0, 1, 0, 0, 1, 0],
-            },
+            mana: ManaCost::with_symbols(4, &[ChoiceColor::Blue, ChoiceColor::Green]),
             x_symbols: 0,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DrawScaled(
+            program: &[Instruction::Draw(
                 PlayerSet::Controller,
-                AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                })),
+                AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
             )],
         }),
         ..CardExtras::EMPTY

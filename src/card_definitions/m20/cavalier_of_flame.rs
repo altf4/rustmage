@@ -1,62 +1,37 @@
-const LANDS_IN_GRAVEYARD: CountFilter = CountFilter {
-    zone: CountZone::Graveyard,
-    relation: 0,
-    kind: 2,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-};
+const LANDS_IN_GRAVEYARD: CountFilter = CountFilter::in_your_graveyard(LAND_KIND);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 5),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 1,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::BoostControlledPermanents {
-            filter: ControlledPermanentFilter {
-                all_kinds: 1,
-                ..ControlledPermanentFilter::ANY
-            },
-            stats: Stats {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
+        &[Instruction::affect_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            BattlefieldGroupEffect::Modify {
                 power: 1,
                 toughness: 0,
+                amount: AmountValue::Fixed(1),
+                keywords: Keywords::HASTE,
             },
-            keywords: Keywords::HASTE,
-        }],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-    }],
+        )],
+    )],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DiscardAnyDraw {
-                players: PlayerSet::Controller,
-                bonus: 0,
-                required_all: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayersAndPermanents {
+        TriggeredAbility::enters(&[Instruction::DiscardThenDraw {
+            players: PlayerSet::Controller,
+            count: DiscardCount::Any,
+            bonus: 0,
+        }]),
+        TriggeredAbility::dies(&[Instruction::affect_group(
+            BattlefieldGroup::ControlledBy {
                 players: PlayerSet::Opponent,
-                permanent_controllers: PlayerSet::Opponent,
                 kinds: PLANESWALKER_KIND,
+            },
+            BattlefieldGroupEffect::Damage {
                 amount: AmountValue::Stat(StatValue::Count(LANDS_IN_GRAVEYARD)),
-            }],
-        },
+                players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
+                target_amount: 0,
+                exile_if_dies: None,
+            },
+        )]),
     ],
     ..CardRules::EMPTY
 };

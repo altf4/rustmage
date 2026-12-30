@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::DEATHTOUCH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrTurnsFaceUp,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::INDESTRUCTIBLE,
@@ -11,19 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         disguise: Some(DisguiseSpec {
-            mana: ManaCost {
-                colored: [0, 0, 2, 0, 0, 0],
-                generic: 4,
-            },
+            mana: ManaCost::with_symbols(4, &[ChoiceColor::Black; 2]),
             alternatives: &[
-                ManaCost {
-                    colored: [0, 0, 1, 0, 1, 0],
-                    generic: 4,
-                },
-                ManaCost {
-                    colored: [0, 0, 0, 0, 2, 0],
-                    generic: 4,
-                },
+                ManaCost::with_symbols(4, &[ChoiceColor::Black, ChoiceColor::Green]),
+                ManaCost::with_symbols(4, &[ChoiceColor::Green; 2]),
             ],
             modifier: DisguiseCostModifier::None,
         }),

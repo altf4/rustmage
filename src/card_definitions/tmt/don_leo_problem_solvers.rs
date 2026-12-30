@@ -3,53 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 6),
     keywords: Keywords::VIGILANCE,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::Groups(&[
-            TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 16,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            },
-            TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            },
+            TargetSpec::up_to(1, TargetRule::your_permanent(ARTIFACT_KIND)),
+            TargetSpec::up_to(1, TargetRule::YOUR_CREATURE),
         ]),
         program: &[Instruction::BlinkFollowingPublicMove { all_groups: true }],
     }],
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [1, 1, 0, 0, 0, 0],
-                generic: 3,
-            },
-            ManaCost {
-                colored: [2, 0, 0, 0, 0, 0],
-                generic: 3,
-            },
+            ManaCost::with_symbols(3, &[ChoiceColor::White, ChoiceColor::Blue]),
+            ManaCost::with_symbols(3, &[ChoiceColor::White; 2]),
         ],
         ..CardExtras::EMPTY
     },

@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const PREVENT: ReplacementSpec = ReplacementSpec::PreventSpellDamageToYouOrOtherPermanent;
@@ -18,10 +18,6 @@ const REM: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::Replacement(1, ADD)],
         },
     ],
-    extras: &CardExtras {
-        replacement_effects: &[PREVENT, ADD],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const UNPREVENTABLE: CardRules = CardRules {

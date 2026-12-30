@@ -412,9 +412,11 @@ fn golden_argosy_crews_then_blinks_the_exact_contributor_until_end_step() {
 #[test]
 fn heirloom_and_axe_equip_for_two_and_only_heirloom_rewards_legendary() {
     let player = Player::P0;
-    for (name, toughness, conditional) in
-        [("Hero's Heirloom", 1, true), ("Vanquisher's Axe", 0, false)]
-    {
+    for (name, toughness, conditional) in [
+        ("Marauder's Axe", 0, false),
+        ("Vanquisher's Axe", 0, false),
+        ("Hero's Heirloom", 1, true),
+    ] {
         let mut game = scenario(player);
         let equipment = cast_complete(&mut game, name);
         let bear = put(&mut game, player, "Bear Cub", Zone::Battlefield);
@@ -453,6 +455,19 @@ fn heirloom_and_axe_equip_for_two_and_only_heirloom_rewards_legendary() {
             );
         }
         assert_eq!(stats(&game, bear), (2, 2));
+        // Removing abilities from an unrelated creature must not switch off
+        // either the base bonus or the additional legendary-creature grant.
+        game.state.players[player.index()].mana = BLUE;
+        let aura = put(&mut game, player, "Witness Protection", Zone::Hand);
+        cast(&mut game, aura, Some(Target::Card(enemy)));
+        settle(&mut game);
+        assert_eq!(stats(&game, enemy), (1, 1));
+        assert_eq!(stats(&game, legend), (5, 3 + toughness), "{name}");
+        assert_eq!(
+            game.keywords(legend).contains(keywords),
+            conditional,
+            "{name}"
+        );
     }
 }
 

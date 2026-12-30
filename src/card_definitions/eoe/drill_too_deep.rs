@@ -1,14 +1,5 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const CONTROLLED: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const CONTROLLED: TargetRule = TargetRule::your_permanent(0);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
@@ -23,16 +14,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     predicate: &TargetPredicate::Subtype("Planet"),
                 },
             ])),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Charge,
-                amount: 5,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::Charge,
+                5,
+            )],
         },
         SpellMode {
             text: "Destroy target artifact.",
-            targets: one(object(16)),
-            program: &[Instruction::Destroy],
+            targets: one(TargetRule::ARTIFACT),
+            program: &[Instruction::DESTROY],
         },
     ]),
     ..CardRules::EMPTY

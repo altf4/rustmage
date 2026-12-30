@@ -11,30 +11,20 @@ const PHYRESIS_BASE: BaseStatSetter = BaseStatSetter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDies {
-            relation: CastRelation::You,
-            other: false,
-            nontoken: false,
-            subtype: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Phyresis,
-                amount: 1,
-            },
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::YOUR_CREATURE_DIES,
+        &[
+            Instruction::put_counters(Subject::Source, CounterKind::Phyresis, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Phyresis),
                 minimum: 7,
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::Skip(1),
-            Instruction::Scry(1),
+            Instruction::scry(1),
         ],
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Type,
@@ -47,11 +37,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtypes: &["Phyrexian"],
                 keywords: Keywords::NONE,
             },
-            StaticAbilityFragment::BaseStatSetter(0, PHYRESIS_BASE),
+            StaticAbilityFragment::BaseStatSetter(PHYRESIS_BASE),
         ],
     }],
     extras: &CardExtras {
-        base_stat_setter: Some(PHYRESIS_BASE),
         vehicle_stats: Some(Stats {
             power: 5,
             toughness: 5,

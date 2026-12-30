@@ -3,13 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Deal 5 damage to a creature or planeswalker",
-            targets: one(object(1 | 64)),
-            program: &[Instruction::Damage(5)],
+            targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
+            program: &[Instruction::damage(5)],
         },
         SpellMode {
             text: "Destroy an artifact",
-            targets: one(object(16)),
-            program: &[Instruction::Destroy],
+            targets: one(TargetRule::ARTIFACT),
+            program: &[Instruction::DESTROY],
         },
     ]),
     ..CardRules::EMPTY

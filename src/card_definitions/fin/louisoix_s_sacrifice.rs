@@ -1,10 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Union(&[
-            TargetRule::Ability,
-            TargetRule::SpellKinds {
+            TargetRule::ABILITY,
+            TargetRule::Spell {
+                controller: CastRelation::Any,
                 kinds: 0,
-                excluded: 1,
+                excluded: CREATURE_KIND,
             },
         ])),
         &[Instruction::Counter],
@@ -15,21 +16,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 action: CostAction::Sacrifice,
                 any: &[CostMatch::Legendary],
             },
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
         }),
-        additional_mana_alternative: Some(ManaCost {
-            generic: 2,
-            ..ManaCost::ZERO
-        }),
+        additional_mana_alternative: Some(generic(2)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

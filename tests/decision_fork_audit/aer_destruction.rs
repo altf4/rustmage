@@ -5,7 +5,7 @@ use super::*;
 fn aer_entry_copy_replays_the_revealed_entrant_and_the_later_shuffle() {
     const REPLACE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
                 Instruction::DestroyTargetsRememberActualControllers,
                 Instruction::ReplaceRememberedDestructionsFromLibraries(1 | 16),
@@ -47,17 +47,8 @@ fn aer_grouped_sacrifice_replays_the_first_pick_before_a_shared_move() {
             &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeArtifactAndNonartifactCreatures,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 2,
+                filter: SacrificeFilter::CREATURE,
+                amount: AmountValue::Fixed(2),
                 optional_skip: None,
             }],
         ),

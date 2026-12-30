@@ -1,14 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Player {
-                opponent_only: true,
-            },
-            min: 1,
-            max: 1,
-        }),
-        &[Instruction::ExileTargetLibraryPlayLife {
+        one(TargetRule::OPPONENT),
+        &[Instruction::ExileTopLibrary {
+            players: PlayerSet::Targeted,
             amount: AmountValue::ChosenX,
+            result: LibraryExile::Grant(ExileGrant {
+                payment: ExilePayment::LifeInsteadOfMana,
+                ..ExileGrant::play(ExileWindow::ThisTurn)
+            }),
         }],
     ),
     extras: &CardExtras {

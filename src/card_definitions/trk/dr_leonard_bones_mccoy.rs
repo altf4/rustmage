@@ -1,58 +1,34 @@
 // Oracle and official Star Trek release notes; no pinned XMage class exists.
 const OWN_NON_DOCTOR_PERMANENT_CARD: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Filtered {
-        base: &TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
-        predicate: &TargetPredicate::Permanent,
-    },
+    base: &TargetRule::in_your_graveyard(PERMANENT_KINDS),
     predicate: &TargetPredicate::WithoutSubtype("Doctor"),
 };
-const OTHER_CREATURE: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Creature,
-    predicate: &TargetPredicate::OtherThanSource,
-};
+const OTHER_CREATURE: TargetRule = TargetRule::OTHER_CREATURE;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::FLASH,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Modal(&[
-                SpellMode {
-                    text: "Return target non-Doctor permanent card from your graveyard to your hand.",
-                    targets: one(OWN_NON_DOCTOR_PERMANENT_CARD),
-                    program: &[Instruction::ReturnToHand],
-                },
-                SpellMode {
-                    text: "Choose up to one other target creature. When it dies this turn, return that card under its owner's control with a +1/+1 counter at the beginning of the next end step.",
-                    targets: TargetPlan::Single(TargetSpec {
-                        rule: OTHER_CREATURE,
-                        min: 0,
-                        max: 1,
-                    }),
-                    program: &[Instruction::DelayTargetEvent {
-                        event: DelayedTargetEvent::DiesOnce,
-                        ability: 1,
-                    }],
-                },
-            ])],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::DelayedTargetEvent,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleDelayedDeathReturnWithCounter(
+        TriggeredAbility::enters(&[Instruction::modal(&[
+            SpellMode {
+                text: "Return target non-Doctor permanent card from your graveyard to your hand.",
+                targets: one(OWN_NON_DOCTOR_PERMANENT_CARD),
+                program: &[Instruction::RETURN_TO_HAND],
+            },
+            SpellMode {
+                text: "Choose up to one other target creature. When it dies this turn, return that card under its owner's control with a +1/+1 counter at the beginning of the next end step.",
+                targets: TargetPlan::up_to(1, OTHER_CREATURE),
+                program: &[Instruction::DelayTargetEvent {
+                    event: DelayedTargetEvent::DiesOnce,
+                    ability: 1,
+                }],
+            },
+        ])]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::DelayedTargetEvent,
+            &[Instruction::ScheduleDelayedDeathReturnWithCounter(
                 CounterKind::PlusOne,
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

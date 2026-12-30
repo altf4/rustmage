@@ -1,7 +1,4 @@
-const ALTERNATIVE: ManaCost = ManaCost {
-    generic: 2,
-    colored: [0, 0, 0, 2, 0, 0],
-};
+const ALTERNATIVE: ManaCost = ManaCost::with_symbols(2, &[ChoiceColor::Red; 2]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -11,11 +8,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 paid: true,
                 skip: 1,
             },
-            Instruction::DiscardUpToDrawScaled {
+            Instruction::DiscardThenDraw {
                 players: PlayerSet::Opponent,
-                maximum: AmountValue::Stat(StatValue::OpponentHandSize),
+                count: DiscardCount::UpTo(AmountValue::Stat(StatValue::OpponentHandSize)),
+                bonus: 0,
             },
-            Instruction::Search(SearchSpec {
+            Instruction::search(SearchSpec {
                 filter: SearchFilter::Any,
                 maximum: 3,
                 destination: SearchDestination::Hand,

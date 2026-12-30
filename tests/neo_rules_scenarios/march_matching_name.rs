@@ -6,16 +6,12 @@ use rustmage_core::{cards::*, engine::*};
 const MARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueLessThanX {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             x: None,
         })),
-        &[Instruction::SearchCreatureWithTargetName(SearchSpec {
-            filter: SearchFilter::Creature,
-            maximum: 1,
-            destination: SearchDestination::Battlefield,
-            tapped: true,
-            reveal: false,
-        })],
+        &[Instruction::SearchCreatureWithTargetName(
+            SearchSpec::to_battlefield(SearchFilter::Creature, 1, true),
+        )],
     ),
     extras: &CardExtras {
         x_symbols: 1,

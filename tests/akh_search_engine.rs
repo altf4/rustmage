@@ -19,7 +19,7 @@ const LIMIT_SEARCH: CardRules = CardRules {
 const REQUIRED: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SearchRequired(SearchSpec {
+        &[Instruction::search_required(SearchSpec {
             filter: SearchFilter::Any,
             maximum: 6,
             destination: SearchDestination::Hand,
@@ -51,7 +51,7 @@ const LIBRARY_GRAVEYARD: CardRules = CardRules {
 };
 
 const SURVEIL: CardRules = CardRules {
-    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::Surveil(6)]),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::surveil(6)]),
     ..CardRules::EMPTY
 };
 
@@ -387,10 +387,12 @@ const ONE_CARD: SearchSpec = SearchSpec {
 
 const OTHER_PLAYER_SEARCHES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
-        &[Instruction::SearchTargetPlayer(ONE_CARD)],
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+        &[Instruction::SearchFor {
+            player: PlayerSet::Targeted,
+            required: false,
+            spec: ONE_CARD,
+        }],
     ),
     ..CardRules::EMPTY
 };

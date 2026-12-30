@@ -6,29 +6,19 @@ use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 use std::sync::OnceLock;
 
-const HASTE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: true,
+const HASTE: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Goblin"),
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
+        ..CreatureFilter::OTHER_YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::HASTE,
-};
+    Keywords::HASTE,
+);
 const HASTE_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::KeywordGrant(0, HASTE)],
+    fragments: &[StaticAbilityFragment::KeywordGrant(HASTE)],
 }];
 const HASTE_EXTRAS: CardExtras = CardExtras {
-    keyword_grants: &[HASTE],
     ..CardExtras::EMPTY
 };
 const TAX: CardRules = CardRules {
@@ -51,11 +41,7 @@ fn heavy() -> &'static CardRules {
         extras: &HASTE_EXTRAS,
         triggers: Box::leak(
             vec![TriggeredAbility {
-                condition: TriggerCondition::AtStep {
-                    step: TriggerStep::BeginCombat,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+                condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
                 targets: TargetPlan::NONE,
                 program: Box::leak(
                     vec![Instruction::CreateTokensAttackThisCombat {

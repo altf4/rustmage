@@ -9,24 +9,20 @@ const PRIVATE_SELECTION: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 0,
+            Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Amount(AmountValue::Multiple {
+                    value: &AmountValue::ChosenX,
+                    factor: 2,
+                }),
+                LibrarySelectionSpec {
                     count: LibrarySelectionCount::ChosenX,
                     filter: LibrarySelectionFilter::Any,
                     optional: false,
                     reveal: false,
                     remainder: LibraryRemainder::Graveyard,
                 },
-                look: LibraryLook::Amount(AmountValue::Multiple {
-                    value: &AmountValue::ChosenX,
-                    factor: 2,
-                }),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            }),
-            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            )),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::ChosenX),
         ],
     ),
     extras: &CardExtras {
@@ -42,7 +38,6 @@ const PUBLIC_SELECTION: CardRules = CardRules {
         &[
             Instruction::SelectLibraryToExileRemember(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::DistinctCardTypes(
                         1 | 2 | 4 | 8 | 16 | 32 | 64 | 128 | 256,
                     ),
@@ -274,9 +269,9 @@ fn public_distinct_types_enable_one_optional_cast_from_actual_exiles() {
 const ANGEL_DEMON_DRAGON: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look: 6,
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(6),
+            LibrarySelectionSpec {
                 count: LibrarySelectionCount::DistinctCreatureTypes(&["Angel", "Demon", "Dragon"]),
                 filter: LibrarySelectionFilter::AnyOf(&[
                     LibrarySelectionFilter::Subtype("Angel"),
@@ -287,11 +282,7 @@ const ANGEL_DEMON_DRAGON: CardRules = CardRules {
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
-            look: LibraryLook::Fixed(6),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        })],
+        ))],
     ),
     ..CardRules::EMPTY
 };

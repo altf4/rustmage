@@ -11,20 +11,11 @@ const LURKER: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeOrDiscardCreature,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
+                filter: SacrificeFilter::CREATURE,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(1),
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY

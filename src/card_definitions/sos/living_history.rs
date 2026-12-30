@@ -2,37 +2,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5350),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card(5350), 1)]),
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::Expression {
-                    value: StatValue::CardLeftGraveyardThisTurn,
-                    minimum: Some(1),
-                    maximum: None,
-                },
-                event: &TriggerCondition::AttackDeclared {
-                    minimum: 1,
-                    power_min: None,
-                    guard: StepGuard::Always,
-                },
+                guard: StepGuard::at_least(StatValue::CardLeftGraveyardThisTurn, 1),
+                event: &TriggerCondition::YouAttack,
             },
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Attacking,
             }),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 0,
-            }],
+            program: &[Instruction::grow(Subject::Targets, 2, 0)],
         },
     ],
     ..CardRules::EMPTY

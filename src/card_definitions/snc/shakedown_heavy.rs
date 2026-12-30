@@ -2,18 +2,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 4),
     keywords: Keywords::MENACE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacksDefendingPlayer,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayDrawForPlayer {
-                player: PlayerSet::EventPlayer,
-                skip: 3,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::UntapSource,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfAttacksDefendingPlayer,
+        &[
+            Instruction::may_for(PlayerSet::EventPlayer, 3),
+            Instruction::draw(1),
+            Instruction::Untap(Subject::Source),
             Instruction::RemoveFromCombat(Subject::Source),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

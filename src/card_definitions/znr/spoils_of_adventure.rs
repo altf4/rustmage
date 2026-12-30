@@ -12,19 +12,12 @@ const PARTY_DISCOUNT: SpellReduction = SpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[
-            Instruction::GainLife(PlayerSet::Controller, 3),
-            Instruction::Draw(PlayerSet::Controller, 3),
-        ],
+        &[Instruction::gain_life(3), Instruction::draw(3)],
     ),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, PARTY_DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(PARTY_DISCOUNT)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[PARTY_DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

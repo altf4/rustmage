@@ -3,15 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Creature,
+        targets: TargetPlan::up_to(
+            1,
+            TargetRule::Filtered {
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::WithoutSubtype("Spirit"),
             },
-            min: 0,
-            max: 1,
-        }),
-        program: &[Instruction::ReturnToHand],
+        ),
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     ..CardRules::EMPTY
 };

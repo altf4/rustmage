@@ -1,57 +1,33 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Union(&[
-                object(16 | 32),
-                TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
+        TargetPlan::up_to(
+            1,
+            TargetRule::Union(&[
+                TargetRule::ARTIFACT_OR_ENCHANTMENT,
+                TargetRule::Object(ObjectTarget {
+                    kinds: CREATURE_KIND,
                     tapped: true,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                    ..ObjectTarget::ANY
+                }),
             ]),
-            min: 0,
-            max: 1,
-        }),
+        ),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::IfResolvedStatAtLeast {
-                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 16,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                })),
+                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(
+                    ARTIFACT_KIND,
+                ))),
                 minimum: 1,
                 skip: 2,
             },
             Instruction::IfResolvedStatAtLeast {
-                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 32,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                })),
+                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(
+                    ENCHANTMENT_KIND,
+                ))),
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(7493),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(7493), 1),
         ],
     ),
     ..CardRules::EMPTY

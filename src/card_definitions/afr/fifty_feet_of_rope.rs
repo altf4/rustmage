@@ -1,58 +1,29 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Filtered {
-                base: &object(0),
+        ActivatedAbility::battlefield(
+            ActivationCost::TAP,
+            one(TargetRule::Filtered {
+                base: &TargetRule::PERMANENT,
                 predicate: &TargetPredicate::Subtype("Wall"),
             }),
-            program: &[Instruction::PreventTargetsBlockingThisTurn],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+            &[Instruction::prevent_blocking(Subject::Targets)],
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(generic(3)),
+            one(TargetRule::CREATURE),
+            &[Instruction::PreventNextControllerUntap(Subject::Targets)],
+        ),
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::PreventNextControllerUntap(Subject::Targets)],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 4,
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::VentureIntoDungeon(&[
-                Card::from_catalogue_id(8693),
-                Card::from_catalogue_id(8694),
-                Card::from_catalogue_id(8695),
-            ])],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana_and_tap(generic(4)),
+                &[Instruction::VentureIntoDungeon(&[
+                    Card::from_catalogue_id(8693),
+                    Card::from_catalogue_id(8694),
+                    Card::from_catalogue_id(8695),
+                ])],
+            )
         },
     ],
     ..CardRules::EMPTY

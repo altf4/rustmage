@@ -3,30 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "You lose 2 life. Destroy target creature or planeswalker.",
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 65,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[
-                Instruction::LoseLife(PlayerSet::Controller, 2),
-                Instruction::Destroy,
-            ],
+            targets: one(TargetRule::CREATURE_OR_PLANESWALKER),
+            program: &[Instruction::lose_life(2), Instruction::DESTROY],
         },
-        SpellMode {
-            text: "You lose 2 life. Empower Jace 6.",
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::LoseLife(PlayerSet::Controller, 2),
+        SpellMode::untargeted(
+            "You lose 2 life. Empower Jace 6.",
+            &[
+                Instruction::lose_life(2),
                 Instruction::EnsureJaceToken,
-                Instruction::EmpowerJace(6),
+                Instruction::EmpowerJace(AmountValue::Fixed(6)),
             ],
-        },
+        ),
     ]),
     ..CardRules::EMPTY
 };

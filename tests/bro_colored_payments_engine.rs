@@ -11,7 +11,7 @@ const PAIRS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DrawScaled(
+        program: &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::Divided {
                 value: &AmountValue::ManaSpentOfColor(ChoiceColor::White),

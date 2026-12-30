@@ -1,11 +1,11 @@
 const DYNAMIC: DynamicStats = DynamicStats {
     power: Some(StatExpr {
-        value: StatValue::ControlledSnow(2),
+        value: StatValue::ControlledSnow(LAND_KIND),
         multiplier: 1,
         offset: 0,
     }),
     toughness: Some(StatExpr {
-        value: StatValue::ControlledSnow(2),
+        value: StatValue::ControlledSnow(LAND_KIND),
         multiplier: 1,
         offset: 0,
     }),
@@ -16,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, DYNAMIC)],
+        fragments: &[StaticAbilityFragment::DynamicStats(DYNAMIC)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(DYNAMIC),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -8,12 +8,12 @@ use rustmage_core::{cards::*, engine::*};
 const BLACK: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: 1,
         }),
         &[
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::ChosenX,
                 power: -1,
@@ -36,9 +36,8 @@ const BLACK: CardRules = CardRules {
 const GREEN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 0,
                 count: LibrarySelectionCount::DistinctCardTypes(1 | 2),
                 filter: LibrarySelectionFilter::Kinds(1 | 2),
                 optional: false,
@@ -66,29 +65,16 @@ const LOWER_CREATURE: LibrarySelectionFilter = LibrarySelectionFilter::AllOf(&[
 const KETHEK: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MaySacrificeForManaValue {
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                skip: 1,
-            },
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::may_sacrifice_remembering(
+                SacrificeFilter::OTHER_CREATURE,
+                SacrificeValue::ManaValue,
+                1,
+            ),
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LOWER_CREATURE,
                     optional: false,

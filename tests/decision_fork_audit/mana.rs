@@ -79,7 +79,7 @@ fn waiting_trigger(audit: &mut Audit) {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfBecomesTapped,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..opener(1, 1)
     };
@@ -101,11 +101,10 @@ fn waiting_trigger(audit: &mut Audit) {
 }
 
 fn variable_cost(audit: &mut Audit) {
-    const SPLIT: CardRules = spell(&[Instruction::AddManaSplitScaled {
-        first: ChoiceColor::Blue,
-        second: ChoiceColor::Green,
-        amount: AmountValue::Fixed(200),
-    }]);
+    const SPLIT: CardRules = spell(&[Instruction::add_mana(
+        ManaUnit::Split(ChoiceColor::Blue, ChoiceColor::Green),
+        AmountValue::Fixed(200),
+    )]);
     const TAGGED: CardRules = CardRules {
         activated: &[ActivatedAbility {
             cost: ActivationCost {
@@ -128,7 +127,7 @@ fn variable_cost(audit: &mut Audit) {
             x_symbols: 1,
             ..CardExtras::EMPTY
         },
-        ..spell(&[Instruction::GainLifeScaled(
+        ..spell(&[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::ChosenX,
         )])

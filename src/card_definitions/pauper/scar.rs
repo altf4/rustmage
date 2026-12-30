@@ -1,17 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::MinusOne,
-            amount: 1,
-        }],
+        one(TargetRule::CREATURE),
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::MinusOne,
+            1,
+        )],
     ),
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 0,
-        }],
+        cost_alternatives: &[ManaCost::RED],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

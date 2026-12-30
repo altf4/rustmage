@@ -35,10 +35,6 @@ const FREE_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const DRACOGENESIS: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: FREE_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: FREE_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -49,10 +45,6 @@ const TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const TAX: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: TAX_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: TAX_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const ACT_TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -63,10 +55,6 @@ const ACT_TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const ACT_TAX: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: ACT_TAX_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: ACT_TAX_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const PRODUCER: CardRules = CardRules {
@@ -242,18 +230,14 @@ fn priority_basic_intrinsic_granted_and_zero_cost_mana_abilities_remain_availabl
     const LAND: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::LandMana {
-            recipients: LandManaRecipients::YouControl,
-            production: ManaProduction::Fixed([0, 0, 0, 0, 0, 1]),
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::Controlled(2),
+            ManaProduction::Fixed([0, 0, 0, 0, 0, 1]),
+        )],
     }];
     const GRANT: CardRules = CardRules {
         effect: Effect::Permanent,
         static_groups: LAND,
-        extras: &CardExtras {
-            static_ability_groups: LAND,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const EXPLICIT_ZERO: CardRules = CardRules {
@@ -345,10 +329,6 @@ fn target_equip_discount_uses_final_zero_or_positive_total() {
     const REDUCER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         static_groups: GROUP,
-        extras: &CardExtras {
-            static_ability_groups: GROUP,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _s = fixture_rules::activate(&[
@@ -395,7 +375,7 @@ fn explicit_zero_mana_component_and_pure_nonmana_activations_both_skip_the_windo
                 life: 1,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
             ..TEMPLATE
         }],
         ..CardRules::EMPTY
@@ -477,10 +457,6 @@ fn positive_cost_payable_entirely_by_delve_keeps_its_initial_mana_window() {
     const C: CardRules = CardRules {
         effect: Effect::Permanent,
         static_groups: DELVE_GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: DELVE_GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _s = fixture_rules::activate(&[(Card::GrizzlyBears, &C)]);
@@ -517,7 +493,7 @@ fn resolution_zero_primary_with_positive_alternative_preserves_a_real_window() {
                     costs: &[ZERO, ONE],
                     skip: 1,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 3),
+                Instruction::gain_life(3),
             ],
         ),
         ..CardRules::EMPTY
@@ -526,11 +502,8 @@ fn resolution_zero_primary_with_positive_alternative_preserves_a_real_window() {
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::MayPayMana {
-                    cost: ZERO,
-                    skip: 1,
-                },
-                Instruction::GainLife(PlayerSet::Controller, 3),
+                Instruction::may_pay(&[ResolutionCost::mana(ZERO)], 1),
+                Instruction::gain_life(3),
             ],
         ),
         ..CardRules::EMPTY
@@ -616,16 +589,7 @@ fn future_behold_witness_cannot_be_invented_by_a_free_zero_total_mana_child() {
 fn a_linked_sacrifice_witness_must_return_before_the_proposal_even_with_a_tax() {
     const COST: AdditionalCost = AdditionalCost {
         kind: EffectChoiceKind::SacrificeRange { minimum: 1 },
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 1,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
+        filter: SacrificeFilter::CREATURE,
     };
     const S: CardRules = CardRules {
         effect: Effect::Permanent,
@@ -682,16 +646,11 @@ fn spell_reduction_to_zero_closes_window_but_a_positive_tax_still_opens_it() {
     const GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, RED)],
+        fragments: &[StaticAbilityFragment::CostReduction(RED)],
     }];
     const REDUCER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         static_groups: GROUP,
-        extras: &CardExtras {
-            static_ability_groups: GROUP,
-            cost_reductions: &[RED],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope =
@@ -725,10 +684,7 @@ fn spell_reduction_to_zero_closes_window_but_a_positive_tax_still_opens_it() {
 #[test]
 fn an_already_funded_positive_colored_total_still_allows_mana_abilities() {
     const SPELL: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[(card("Opt"), &SPELL)]);
@@ -747,10 +703,7 @@ fn an_already_funded_positive_colored_total_still_allows_mana_abilities() {
 }
 
 const PAID_BEHOLD: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     extras: &CardExtras {
         behold_cast: Some(BeholdCastSpec {
             subtype: "Dragon",
@@ -854,16 +807,7 @@ fn symbol_group_replacement_context_keeps_the_already_closed_mana_window() {
             color: ChoiceColor::Green,
             minimum: 1,
         },
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 0,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
+        filter: SacrificeFilter::ANY,
     };
     assert!(!g.can_fund_symbol_cost_group(goal, purpose, cost, source, &[g.object_ref(material)]));
 }

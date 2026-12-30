@@ -9,13 +9,10 @@ const SEARCH_ON_DEATH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::CreaturePowerOrToughnessAtLeast(6),
-            maximum: 1,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: true,
-        })],
+        program: &[Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::CreaturePowerOrToughnessAtLeast(6),
+            1,
+        ))],
     }],
     ..CardRules::EMPTY
 };
@@ -111,24 +108,15 @@ const MILL_AND_RECOVER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Controller, 3),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnGraveyardToHandAsCost(SearchFilter::AnyOf(&[
                     SearchFilter::Subtype("Elf"),
                     SearchFilter::Land,
                 ])),
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    subtype: None,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    other: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                },
-                amount: 1,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::IfAmountAtLeast {
@@ -136,7 +124,7 @@ const MILL_AND_RECOVER: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

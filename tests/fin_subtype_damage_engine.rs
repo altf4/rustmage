@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const DOUBLE_WIZARD: ReplacementSpec = ReplacementSpec::DoubleControlledSubtypeDamage("Wizard");
@@ -11,10 +11,6 @@ const DOUBLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE_WIZARD)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE_WIZARD],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const DEALER: CardRules = CardRules {
@@ -31,7 +27,7 @@ const DEALER: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::Damage(2)],
+        program: &[Instruction::damage(2)],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -337,19 +333,15 @@ fn entrant_subtype_damage_checks_the_exact_recipient_after_prevention_and_redire
     const DEALER: CardRules = CardRules {
         effect: Effect::Creature(2, 3),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::OtherCreatureEntersYou,
+            condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::DamageToEventObjectRememberSubtype {
-                    amount: 2,
-                    subtype: "Dinosaur",
+                Instruction::DamageToEventObject {
+                    amount: AmountValue::Fixed(2),
+                    remember_subtype: Some("Dinosaur"),
                 },
                 Instruction::IfDealtDamageToRememberedPermanent { skip: 1 },
-                Instruction::Grow {
-                    subject: Subject::Source,
-                    power: 2,
-                    toughness: 0,
-                },
+                Instruction::grow(Subject::Source, 2, 0),
             ],
         }],
         ..CardRules::EMPTY
@@ -363,17 +355,8 @@ fn entrant_subtype_damage_checks_the_exact_recipient_after_prevention_and_redire
                         require_battlefield_source: false,
                     },
                     players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                        keywords: Keywords::NONE,
-                    },
-                    amount: 1,
+                    filter: SacrificeFilter::CREATURE,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                 },
                 Instruction::RedirectControlledCreatureDamageToRememberedUntilNextTurn,

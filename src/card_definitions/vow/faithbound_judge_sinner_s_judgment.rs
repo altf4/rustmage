@@ -7,37 +7,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 2,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::AttackWithoutDefenderWhen(
-            StepGuard::Expression {
-                value: StatValue::SourceCounters(CounterKind::Judgment),
-                minimum: Some(3),
-                maximum: None,
-            },
+            StepGuard::at_least(StatValue::SourceCounters(CounterKind::Judgment), 3),
         )],
     }],
     extras: &CardExtras {
-        transforming_double_face: true,
-        disturb_cost: Some(ManaCost {
-            generic: 5,
-            colored: [2, 0, 0, 0, 0, 0],
-        }),
-        ..CardExtras::EMPTY
+        disturb_cost: Some(ManaCost::with_symbols(5, &[ChoiceColor::White; 2])),
+        ..CardExtras::TRANSFORMING
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Expression {
-                value: StatValue::SourceCounters(CounterKind::Judgment),
-                minimum: None,
-                maximum: Some(2),
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::at_most(StatValue::SourceCounters(CounterKind::Judgment), 2),
+            event: &TriggerCondition::YOUR_UPKEEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Judgment,
-            amount: 1,
-        }],
-    }],
+        &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Judgment,
+            1,
+        )],
+    )],
     ..CardRules::EMPTY
 };

@@ -3,35 +3,17 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const fn permanents(kind: u16) -> StatValue {
-    StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    })
+    StatValue::Count(CountFilter::controlled(kind))
 }
 const CHECK_BOTH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16 | 32,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::permanent(16 | 32, TargetRelation::Any),
             min: 0,
             max: 1,
         }),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::IfResolvedStatAtLeast {
                 value: ResolvedStatValue::Stat(permanents(16)),
                 minimum: 1,
@@ -42,7 +24,7 @@ const CHECK_BOTH: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -98,14 +80,8 @@ const PROTOTYPE: CardRules = CardRules {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::TapPermanents(1),
                 filter: SacrificeFilter {
-                    kinds: 1 | 16,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
+                    kinds: 17,
+                    ..SacrificeFilter::OTHER_CREATURE
                 },
             }),
             ..ActivationCost::ZERO

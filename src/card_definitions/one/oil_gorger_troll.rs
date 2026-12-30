@@ -1,20 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::GainLife(PlayerSet::Controller, 3),
-            Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::ControlledPermanentsWithCounter(CounterKind::Oil),
-                    minimum: Some(1),
-                    maximum: None,
-                },
-                skip: 1,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::gain_life(3),
+        Instruction::If {
+            guard: StepGuard::at_least(
+                StatValue::ControlledPermanentsWithCounter(CounterKind::Oil),
+                1,
+            ),
+            skip: 1,
+        },
+        Instruction::draw(1),
+    ])],
     ..CardRules::EMPTY
 };

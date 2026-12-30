@@ -65,12 +65,12 @@ fn distribution(audit: &mut Audit) {
     const SHARES: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 2,
                 max: 2,
             }),
-            &[DistributeCounters {
-                total: 100,
+            &[Instruction::DistributeCounters {
+                total: AmountValue::Fixed(100),
                 kind: CounterKind::PlusOne,
             }],
         ),
@@ -136,7 +136,7 @@ fn distributed_removal(audit: &mut Audit) {
             targets: TargetPlan::NONE,
             program: &[
                 RemoveControlledCreatureCounters(CounterKind::PlusOne),
-                PutCountersScaled {
+                Instruction::PutCounters {
                     subject: Subject::Source,
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::Multiple {
@@ -206,9 +206,7 @@ fn player_recipient(audit: &mut Audit) {
     ]);
     const REMOVE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             &[RemoveUpToTargetCounters(5)],
         ),
         ..CardRules::EMPTY
@@ -274,7 +272,7 @@ fn bounded_source(audit: &mut Audit) {
     const BOUNDED: CardRules = CardRules {
         activated: &[ActivatedAbility {
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueAtMost {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 amount: AmountValue::PaidSourceCounterQuantity(CounterKind::PlusOne),
                 maximum: None,
             })),
@@ -282,7 +280,7 @@ fn bounded_source(audit: &mut Audit) {
                 SourceCounterCost {
                     kind: CounterKind::PlusOne,
                 },
-                ReturnToHand,
+                Instruction::RETURN_TO_HAND,
             ],
             ..SOURCE.activated[0]
         }],

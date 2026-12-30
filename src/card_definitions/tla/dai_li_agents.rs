@@ -1,19 +1,6 @@
-const LAND: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 2,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const LAND: TargetSpec = TargetSpec::one(TargetRule::your_permanent(LAND_KIND));
 
-const COUNTER: Instruction = Instruction::PutCounters {
-    subject: Subject::Targets,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-};
+const COUNTER: Instruction = Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1);
 
 const CREATURES_WITH_COUNTERS: AmountValue = AmountValue::Stat(
     StatValue::ControlledCreaturesWithCounter(CounterKind::PlusOne),
@@ -35,14 +22,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::RegisterEarthbendReturn,
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::LoseLifeScaled(PlayerSet::Opponent, CREATURES_WITH_COUNTERS),
-                Instruction::GainLifeScaled(PlayerSet::Controller, CREATURES_WITH_COUNTERS),
-            ],
-        },
+        TriggeredAbility::attacks(&[
+            Instruction::LoseLife(PlayerSet::Opponent, CREATURES_WITH_COUNTERS),
+            Instruction::GainLife(PlayerSet::Controller, CREATURES_WITH_COUNTERS),
+        ]),
     ],
     ..CardRules::EMPTY
 };

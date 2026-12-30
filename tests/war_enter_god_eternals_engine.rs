@@ -1,7 +1,7 @@
 //! The shared actual-damage receipt and distinct target roles used by Enter the God-Eternals.
 
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -9,16 +9,17 @@ const SOURCE: &str = "Divination";
 const ENTER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::PLAYER),
         ]),
         &[
-            Instruction::DamageRememberCreatures(4),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::DamageDealtThisWay),
+            Instruction::Damage {
+                amount: AmountValue::Fixed(4),
+                mode: DamageMode::Record(DamageRecord::Creatures),
+            },
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::DamageDealtThisWay),
             Instruction::SelectGroup(1),
-            Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(4)),
+            Instruction::mill(PlayerSet::Targeted, 4),
         ],
     ),
     ..CardRules::EMPTY
@@ -32,11 +33,6 @@ const PREVENT_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const PREVENTER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: PREVENT_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: PREVENT_GROUPS,
-        replacement_effects: &[PREVENT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const REDIRECT: ReplacementSpec = ReplacementSpec::RedirectControlledDamageToSource;
@@ -48,11 +44,6 @@ const REDIRECT_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const REDIRECTOR: CardRules = CardRules {
     effect: Effect::Creature(3, 7),
     static_groups: REDIRECT_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: REDIRECT_GROUPS,
-        replacement_effects: &[REDIRECT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const PROTECT_PLAYER: CardRules = CardRules {

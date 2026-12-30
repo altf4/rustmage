@@ -6,45 +6,29 @@ const REDUCTION: SpellReduction = SpellReduction {
     turn: CostTurn::Any,
     guard: StepGuard::Always,
 };
-const PROGRAM: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionSpec {
-    look: 1,
-    count: LibrarySelectionCount::Fixed(1),
-    filter: LibrarySelectionFilter::SourceChosenCreatureType,
-    optional: true,
-    reveal: true,
-    remainder: LibraryRemainder::OptionalGraveyard,
-})];
+const PROGRAM: &[Instruction] = &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+    LibraryLook::Fixed(1),
+    LibrarySelectionSpec {
+        count: LibrarySelectionCount::Fixed(1),
+        filter: LibrarySelectionFilter::SourceChosenCreatureType,
+        optional: true,
+        reveal: true,
+        remainder: LibraryRemainder::OptionalGraveyard,
+    },
+))];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: PROGRAM,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: PROGRAM,
-        },
+        TriggeredAbility::enters(PROGRAM),
+        TriggeredAbility::untargeted(TriggerCondition::YOUR_UPKEEP, PROGRAM),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::CreatureType),
-        cost_reductions: &[REDUCTION],
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
-        }],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

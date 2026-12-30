@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -12,11 +12,14 @@ const CONDITIONAL_DAMAGE: AmountValue = AmountValue::Sum(&[
 ]);
 const DAMAGE_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::RememberCount(CONDITIONAL_DAMAGE),
-            Instruction::DamageScaled(AmountValue::RememberedCount),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::Damage {
+                amount: AmountValue::MovedCount,
+                mode: DamageMode::Normal,
+            },
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY
@@ -31,10 +34,6 @@ const PREVENTING_CREATURE: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, PREVENT_AND_MILL)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[PREVENT_AND_MILL],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

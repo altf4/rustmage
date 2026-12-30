@@ -6,49 +6,37 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const INSECT: Card = Card::from_catalogue_id(5249);
-const PERMANENT: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
+const PERMANENT: TargetSpec = TargetSpec::one(TargetRule::permanent(0, TargetRelation::Any));
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
 const PLUS_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(PERMANENT),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 2,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            2,
+        )],
     ),
     ..CardRules::EMPTY
 };
 const CHARGE_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(PERMANENT),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Charge,
-            amount: 1,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Charge,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };
 const COUNT_END_STEP: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+        program: &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: INSECT,
             amount: AmountValue::PlusOneCountersPutOnControlledCreaturesThisTurn,
             tapped: false,
@@ -73,12 +61,10 @@ const GRAVEYARD_OBSERVER: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayIfSourceInZone {
-                zone: TargetZone::Graveyard,
-                skip: 1,
-            },
-            Instruction::PutSourceOnLibraryTop {
-                origin: TargetZone::Graveyard,
+            Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Graveyard), 1),
+            Instruction::PutSourceInLibrary {
+                origin: Zone::Graveyard,
+                position: LibraryPosition::TOP,
             },
         ],
     }],
@@ -89,19 +75,15 @@ const OTHER_MARKED_DEATH: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                kinds: 1,
-                relation: CastRelation::You,
-                subject: DepartureSubject::Other,
-                destinations: &[Zone::Graveyard],
                 counters: DepartureCounters::Kind(CounterKind::PlusOne),
-                ..DepartureRule::ANY
+                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
             }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
@@ -121,11 +103,7 @@ const TARGET_OBSERVER: CardRules = CardRules {
             CounterKind::PlusOne,
         ),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: INSECT,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(INSECT, 1)],
     }],
     ..CardRules::EMPTY
 };

@@ -3,25 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5316),
-                amount: 3,
-                tapped: false,
-            },
-            Instruction::GrantPermanentGroupKeywords {
-                filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
+            Instruction::create_tokens(Card::from_catalogue_id(5316), 3),
+            Instruction::grant_group(
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     subtype: Some("Gremlin"),
-                    max_mana: u32::MAX,
-                }],
-                keywords: Keywords::MENACE
+                    ..BattlefieldFilter::YOURS
+                }]),
+                Keywords::MENACE
                     .union(Keywords::LIFELINK)
                     .union(Keywords::HASTE),
-            },
+            ),
         ],
     ),
     ..CardRules::EMPTY

@@ -3,26 +3,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::YouManifestDread,
-            targets: TargetPlan::NONE,
-            program: &[],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfTurnedFaceUp,
-            targets: TargetPlan::NONE,
-            program: &[],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::PermanentYouControlTurnedFaceUp,
-            targets: TargetPlan::NONE,
-            program: &[],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfExiledWhileCrafting,
-            targets: TargetPlan::NONE,
-            program: &[],
-        },
+        TriggeredAbility::untargeted(TriggerCondition::YouManifestDread, &[]),
+        TriggeredAbility::untargeted(TriggerCondition::SelfTurnedFaceUp, &[]),
+        TriggeredAbility::untargeted(TriggerCondition::PermanentYouControlTurnedFaceUp, &[]),
+        TriggeredAbility::untargeted(TriggerCondition::SelfExiledWhileCrafting, &[]),
     ],
     extras: &CardExtras {
         borrows_exiled_activations: true,

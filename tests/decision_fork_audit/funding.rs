@@ -2,7 +2,7 @@ use super::*;
 use Instruction::*;
 
 const BODY: CardRules = opener(2, 2);
-const MILL: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(3))]);
+const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 3)]);
 
 pub(super) fn exercise(audit: &mut Audit) {
     tap(audit);
@@ -27,14 +27,14 @@ fn tap(audit: &mut Audit) {
             has_improvise: true,
             ..CardExtras::EMPTY
         },
-        ..spell(&[Draw(PlayerSet::Controller, 1)])
+        ..spell(&[Instruction::draw(1)])
     };
     const WATER: CardRules = CardRules {
         extras: &CardExtras {
             waterbend_additional: Some(WaterbendAdditional::Optional(2)),
             ..CardExtras::EMPTY
         },
-        ..spell(&[Draw(PlayerSet::Controller, 1)])
+        ..spell(&[Instruction::draw(1)])
     };
     const TAP: CardRules = CardRules {
         activated: &[ActivatedAbility {
@@ -44,10 +44,7 @@ fn tap(audit: &mut Audit) {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            ..ability(&[
-                TapCreaturesForActivationMana,
-                Draw(PlayerSet::Controller, 1),
-            ])
+            ..ability(&[TapCreaturesForActivationMana, Instruction::draw(1)])
         }],
         ..BODY
     };

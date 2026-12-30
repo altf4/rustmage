@@ -13,16 +13,10 @@ const PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
+        targets: one(TargetRule::Object(ObjectTarget {
             other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+            ..ObjectTarget::ANY
+        })),
         program: &[Instruction::GrantKeywordsWhileSourceControlled(
             Keywords::INDESTRUCTIBLE,
         )],
@@ -153,33 +147,23 @@ const THEFT: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::permanent(0, TargetRelation::Any)),
             program: &[Instruction::GainControl {
                 subject: Subject::Targets,
                 controller: PlayerSet::Controller,
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::Expression {
                     value: StatValue::ControlledPermanentsOpponentsOwn,
                     minimum: Some(3),
                     maximum: None,
                 },
+                event: &TriggerCondition::YOUR_END_STEP,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 3)],
+            program: &[Instruction::draw(3)],
         },
     ],
     ..CardRules::EMPTY

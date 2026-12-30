@@ -347,6 +347,19 @@ fn three_seasons_mills_returns_only_own_snow_permanents_and_shuffles_by_owner() 
     for id in [snow, second, three] {
         assert_eq!(g.object_view(id).zone, Zone::Graveyard);
     }
+    {
+        let (siege, _rules) = snow_battle();
+        let mut branch = g.clone();
+        let battle = spawn(&mut branch, p, siege, Zone::Graveyard);
+        chapter(&mut branch, s);
+        assert!(
+            branch.legal_actions().contains(&select(battle)),
+            "a snow Battle is a permanent card"
+        );
+        choose_target(&mut branch, Target::Card(battle));
+        settle(&mut branch);
+        assert_eq!(branch.object_view(battle).zone, Zone::Hand);
+    }
     chapter(&mut g, s);
     for id in [other, ordinary] {
         reject(&mut g, select(id));

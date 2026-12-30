@@ -4,30 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(8, 20),
     keywords: Keywords::VIGILANCE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterUnlessPayCosts {
-                subject: CounterSubject::Related,
-                costs: &[ResolutionCost {
-                    mana: generic(3),
-                    ..ResolutionCost::FREE
-                }],
-                exile: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ExileDepartedSource,
-                Instruction::CreateTokens {
-                    token: Card(5302),
-                    amount: 10,
-                    tapped: true,
-                },
-            ],
-        },
+        TriggeredAbility::ward::<3>(),
+        TriggeredAbility::dies(&[
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Source,
+                result: ArrivalExile::Only,
+            },
+            Instruction::create_tapped_tokens(Card(5302), 10),
+        ]),
     ],
     static_groups: &[
         StaticAbilityGroup {
@@ -41,9 +25,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
         },
     ],
-    extras: &CardExtras {
-        replacement_effects: &[REDIRECT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

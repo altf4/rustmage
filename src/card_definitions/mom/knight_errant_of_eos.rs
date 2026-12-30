@@ -4,14 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         has_convoke: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+    triggers: &[TriggeredAbility::enters(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 6,
                 count: LibrarySelectionCount::Fixed(2),
-                filter: LibrarySelectionFilter::Kinds(1),
+                filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::Shuffle,
@@ -20,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             destination: LibraryPickDestination::Hand,
             public: false,
             maximum_mana_value: Some(AmountValue::ConvokingCreatures),
-        })],
-    }],
+        },
+    )])],
     ..CardRules::EMPTY
 };

@@ -6,12 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             filter: CastFilter::Colors {
                 filter: &CastFilter::Any,
-                mask: 8,
+                mask: colors::RED,
             },
             ordinal: None,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::DamageScaled(AmountValue::ManaSpent)],
+        targets: one(TargetRule::Any),
+        program: &[Instruction::damage_amount(AmountValue::ManaSpent)],
     }],
     ..CardRules::EMPTY
 };

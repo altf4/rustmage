@@ -1,5 +1,4 @@
-//! Shared rounded-up loss; the existing rounded-down instruction remains distinct.
-//! Typed fixtures establish the engine dependency without admitting Betor.
+//! Life loss uses the printed rounding rule and the current total for each player.
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
@@ -9,28 +8,40 @@ use rustmage_core::engine::*;
 const UP_OPPONENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::LoseHalfLifeRoundedUp(PlayerSet::Opponent)],
+        &[Instruction::LoseLifeFraction {
+            players: PlayerSet::Opponent,
+            fraction: LifeFraction::HalfRoundedUp,
+        }],
     ),
     ..CardRules::EMPTY
 };
 const UP_CONTROLLER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::LoseHalfLifeRoundedUp(PlayerSet::Controller)],
+        &[Instruction::LoseLifeFraction {
+            players: PlayerSet::Controller,
+            fraction: LifeFraction::HalfRoundedUp,
+        }],
     ),
     ..CardRules::EMPTY
 };
 const UP_EACH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::LoseHalfLifeRoundedUp(PlayerSet::Each)],
+        &[Instruction::LoseLifeFraction {
+            players: PlayerSet::Each,
+            fraction: LifeFraction::HalfRoundedUp,
+        }],
     ),
     ..CardRules::EMPTY
 };
 const DOWN_EACH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::LoseHalfLife(PlayerSet::Each)],
+        &[Instruction::LoseLifeFraction {
+            players: PlayerSet::Each,
+            fraction: LifeFraction::HalfRoundedDown,
+        }],
     ),
     ..CardRules::EMPTY
 };

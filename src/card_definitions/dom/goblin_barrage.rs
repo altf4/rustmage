@@ -1,11 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Damage(4),
+            Instruction::damage(4),
             Instruction::IfKicked { skip: 2 },
             Instruction::SelectGroup(1),
-            Instruction::Damage(4),
+            Instruction::damage(4),
         ],
     ),
     extras: &CardExtras {
@@ -13,26 +13,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         kicker_additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::FilteredCost {
                 action: CostAction::Sacrifice,
-                any: &[CostMatch::Kinds(16), CostMatch::Subtype("Goblin")],
+                any: &[
+                    CostMatch::Kinds(ARTIFACT_KIND),
+                    CostMatch::Subtype("Goblin"),
+                ],
             },
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::ANY,
         }),
         kicked_targets: Some(TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
             TargetSpec::one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: false,
-                },
-                object(PLANESWALKER_KIND as u8),
+                TargetRule::PLAYER,
+                TargetRule::PLANESWALKER,
             ])),
         ])),
         ..CardExtras::EMPTY

@@ -1,14 +1,5 @@
 // Direct typed behavior from complete Oracle and pinned XMage sources.
-const OWN: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN: TargetRule = TargetRule::YOUR_CREATURE;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(OWN),
@@ -18,15 +9,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 2,
-        }),
-        kicked_targets: Some(TargetPlan::Single(TargetSpec {
-            rule: OWN,
-            min: 0,
-            max: usize::MAX,
-        })),
+        kicker_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::White])),
+        kicked_targets: Some(TargetPlan::up_to(usize::MAX, OWN)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -1,15 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: true,
-    exhaust: false,
-    cycling: false,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -21,32 +9,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             ordinal: Some(2),
         },
-        targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        targets: one(TargetRule::YOUR_CREATURE),
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-7),
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::GrantControlledCreaturesThisTurn(
-                Keywords::CANT_BE_BLOCKED,
+        ActivatedAbility::loyalty(1, TargetPlan::NONE, &[Instruction::draw(1)]),
+        ActivatedAbility::loyalty(
+            -7,
+            TargetPlan::NONE,
+            &[Instruction::ControlledCreaturesCannotBeBlockedThisTurn(
+                PlayerSet::Controller,
             )],
-            ..LOYALTY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

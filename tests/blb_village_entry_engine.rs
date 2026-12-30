@@ -21,7 +21,7 @@ const ENTRY_GUARD: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
         guard: ActivationGuard::SubtypeEnteredUnderYourControl(&["Bird", "Frog", "Otter", "Rat"]),
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         ..START
     }],
     ..CardRules::EMPTY
@@ -30,20 +30,22 @@ const ENTRY_GUARD: CardRules = CardRules {
 const COUNTER_GROUP: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
-        program: &[Instruction::ChangeNewlyEnteredPermanentGroupCounters {
-            filters: &[
-                ControlledPermanentFilter {
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::Matching(&[
+                BattlefieldFilter {
                     subtype: Some("Frog"),
-                    ..ControlledPermanentFilter::ANY
+                    ..BattlefieldFilter::YOURS
                 },
-                ControlledPermanentFilter {
+                BattlefieldFilter {
                     subtype: Some("Squirrel"),
-                    ..ControlledPermanentFilter::ANY
+                    ..BattlefieldFilter::YOURS
                 },
-            ],
-            effect: PermanentGroupCounters::Add {
+            ]),
+            predicates: &[TargetPredicate::EnteredBattlefieldThisTurn],
+            effect: BattlefieldGroupEffect::AddCounters {
                 kind: CounterKind::PlusOne,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
+                remember: false,
             },
         }],
         ..START

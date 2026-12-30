@@ -228,9 +228,10 @@ impl Game {
             if self.current_kinds(id) & 64 != 0 && object.counters.loyalty == 0
                 && !self.state.objects.iter().enumerate().any(|(provider, source)| {
                     let provider = provider as CardId;
-                    source.zone == Zone::Battlefield && source.controller == object.controller
-                        && source.card.static_ability_groups().iter().any(|group| group.fragments.iter().any(|f| matches!(f, crate::cards::StaticAbilityFragment::ControlledPlaneswalkersSurviveZeroLoyalty)))
-                        && self.continuous_fragment_available(provider, |f| matches!(f, crate::cards::StaticAbilityFragment::ControlledPlaneswalkersSurviveZeroLoyalty))
+                    source.controller == object.controller
+                        && self.active_rule_fragment(provider, |fragment| {
+                            matches!(fragment, crate::cards::StaticAbilityFragment::ControlledPlaneswalkersSurviveZeroLoyalty)
+                        })
                 }) {
                 batch.deaths.push(id);
             }
@@ -336,13 +337,11 @@ impl Game {
                 let object = &self.state.objects[id as usize];
                 object.zone == Zone::Battlefield
                     && object.controller == player
-                    && object.card.static_ability_groups().iter().any(|group| {
-                        group.fragments.iter().any(|fragment| {
-                            matches!(
-                                fragment,
-                                crate::cards::StaticAbilityFragment::StartYourEngines
-                            )
-                        })
+                    && object.card.static_fragments().any(|fragment| {
+                        matches!(
+                            fragment,
+                            crate::cards::StaticAbilityFragment::StartYourEngines
+                        )
                     })
                     && self.continuous_fragment_available(id, |fragment| {
                         matches!(
@@ -623,26 +622,17 @@ impl Game {
         } else {
             self.death_trigger_sources()
         };
-        let sacrifices: Vec<_> = batch
-            .deaths
-            .iter()
-            .filter(|&&id| !exiles.contains(&Some(id)) && self.saga_sacrifice_required(id))
-            .map(|&id| {
-                (
-                    self.state.objects[id as usize].controller,
-                    id,
-                    self.object_mana_value(id),
-                )
-            })
-            .collect();
+        let mut sacrifices = linear::IdSet::default();
+        for &id in &batch.deaths {
+            if !exiles.contains(&Some(id)) && self.saga_sacrifice_required(id) {
+                sacrifices.insert(id);
+            }
+        }
         let life = self.plan_replaced_loss_life(game_loss_replacements);
         let mut events = self.move_destruction_batch(batch.deaths.into(), &replacements, exiles);
         for event in &mut events {
-            if let Some(&(actor, _, mana_value)) =
-                sacrifices.iter().find(|&&(_, id, _)| id == event.before.id)
-            {
-                event.sacrificed_by = Some(actor);
-                event.granted_departure_mana_value = mana_value;
+            if sacrifices.contains(event.before.id) {
+                event.sacrificed_by = Some(event.before.controller);
             }
         }
         self.food_sacrifice_triggers(&events, &sources);

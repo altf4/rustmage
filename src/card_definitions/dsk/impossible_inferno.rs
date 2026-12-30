@@ -1,20 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Damage(6),
+            Instruction::damage(6),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES,
-                    minimum: Some(4),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES, 4),
                 skip: 1,
             },
-            Instruction::ExileTopPlay {
-                amount: 1,
-                next_turn: true,
-            },
+            Instruction::exile_and_play_through_next_turn(1),
         ],
     ),
     ..CardRules::EMPTY

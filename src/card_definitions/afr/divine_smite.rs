@@ -1,21 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 65,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::opposing_permanent(
+            CREATURE_KIND | PLANESWALKER_KIND,
+        )),
         &[
             Instruction::IfLiveTarget {
-                predicate: LiveTargetPredicate::Colors(4),
+                predicate: LiveTargetPredicate::Colors(colors::BLACK),
                 skip: 2,
             },
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::Skip(1),
             Instruction::PhaseOut(Subject::Targets),
         ],

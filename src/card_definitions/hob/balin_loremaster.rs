@@ -6,28 +6,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Storied],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 0,
-            nontoken: false,
-            subtype: Some("Dwarf"),
-            include_source: true,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 4 },
-            Instruction::DiscardHandRememberCount(PlayerSet::Controller),
-            Instruction::DrawMoved,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::subtypes(&[
+            "Dwarf",
+        ]))),
+        &[
+            Instruction::may(4),
+            Instruction::Discard {
+                players: PlayerSet::Controller,
+                amount: DiscardAmount::Hand,
+                remember: Some(DiscardResult::Count),
+            },
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::HasEnduringStory,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::HasEnduringStory, 1),
                 skip: 1,
             },
-            Instruction::DamagePlayersScaled(PlayerSet::Opponent, AmountValue::MovedCount),
+            Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::MovedCount),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

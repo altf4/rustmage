@@ -24,28 +24,24 @@ const GROUPS: &[StaticAbilityGroup] = &[
 const PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
 const TWO_CLAUSES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[CREATURE, CREATURE]),
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        &[Instruction::gain_life(1)],
     ),
     ..CardRules::EMPTY
 };
 const OPTIONAL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: usize::MAX,
         }),
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        &[Instruction::gain_life(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -58,7 +54,7 @@ const SCALAR: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,
@@ -181,7 +177,7 @@ fn copied_spells_can_change_targets_without_paying_a_new_price() {
 }
 
 const X_CREATURES: TargetPlan = TargetPlan::Single(TargetSpec {
-    rule: TargetRule::creature_you_control(),
+    rule: TargetRule::YOUR_CREATURE,
     min: 0,
     max: usize::MAX,
 });
@@ -194,10 +190,12 @@ const EXACT_SCALAR: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const BOUNDED_SCALAR: CardRules = CardRules {
-    effect: Effect::Spell(X_CREATURES, &[]),
+    effect: Effect::Spell(
+        X_CREATURES,
+        &[Instruction::UpToTargets(AmountValue::ChosenX)],
+    ),
     extras: &CardExtras {
         x_symbols: 1,
-        targets_up_to_x: true,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

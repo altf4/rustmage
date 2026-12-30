@@ -8,9 +8,9 @@ use rustmage_core::{cards::*, engine::*};
 const HISTORY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SubtypeAny(&["Zombie"])),
+        condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Zombie"])),
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Entering,
             kind: CounterKind::PlusOne,
             amount: AmountValue::OtherZombieEntriesThisTurn,
@@ -30,10 +30,7 @@ const OPPONENT_BATCH: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::TokensEnterYou,
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::LoseLife(PlayerSet::Opponent, 1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::lose_and_gain_life(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -48,7 +45,7 @@ const COUNT_TOKEN_ENTRANTS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::TokensEnterYou,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::PlusOne,
             amount: AmountValue::EventObjectCount,

@@ -205,6 +205,17 @@ fn zareth_san_uses_an_exact_permanent_card_in_the_damaged_players_graveyard() {
     let mut noncombat = game.clone();
     deal(&mut noncombat, zareth, Target::Player(p.other()), false);
     assert!(noncombat.state.stack.is_empty());
+    // A creature card remains a legal target, but the prohibited entry
+    // cannot be offered as a choice during resolution (CR 608.2d).
+    let mut blocked = game.clone();
+    let creature = put(&mut blocked, p.other(), "Grizzly Bears", Zone::Graveyard);
+    put(&mut blocked, p, "Grafdigger's Cage", Zone::Battlefield);
+    deal(&mut blocked, zareth, Target::Player(p.other()), true);
+    act(&mut blocked, target(Target::Card(creature)));
+    pass_pair(&mut blocked);
+    assert_eq!(blocked.state.pending, Pending::Priority);
+    assert_eq!(blocked.object_view(creature).zone, Zone::Graveyard);
+
     deal(&mut game, zareth, Target::Player(p.other()), true);
     reject(&mut game, target(Target::Card(own_land)));
     reject(&mut game, target(Target::Card(nonpermanent)));

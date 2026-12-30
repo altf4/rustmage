@@ -1,24 +1,3 @@
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        sorcery: true,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -26,39 +5,32 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             2,
             TargetPlan::NONE,
-            &[Instruction::BoostControlledPermanents {
-                filter: ControlledPermanentFilter {
-                    all_kinds: 1,
-                    ..ControlledPermanentFilter::ANY
-                },
-                stats: Stats {
+            &[Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::Modify {
                     power: 1,
                     toughness: 1,
+                    amount: AmountValue::Fixed(1),
+                    keywords: Keywords::HASTE,
                 },
-                keywords: Keywords::HASTE,
-            }],
+            )],
         ),
-        loyalty(-3, one(TargetRule::Any), &[Instruction::Damage(3)]),
-        loyalty(
+        ActivatedAbility::loyalty(-3, one(TargetRule::Any), &[Instruction::damage(3)]),
+        ActivatedAbility::loyalty(
             -8,
             TargetPlan::NONE,
             &[
-                Instruction::PutCreatureCountersAndRemember {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
+                Instruction::affect_group(
+                    BattlefieldGroup::YOUR_CREATURES,
+                    BattlefieldGroupEffect::AddCounters {
+                        kind: CounterKind::PlusOne,
+                        amount: AmountValue::Fixed(3),
+                        remember: true,
                     },
-                    kind: CounterKind::PlusOne,
-                    amount: 3,
-                },
+                ),
                 Instruction::GrantRememberedCreatures(Keywords::TRAMPLE),
             ],
         ),

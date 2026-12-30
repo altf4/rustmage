@@ -1,13 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies("Zombie"),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5258),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
+            subtypes: &["Zombie"],
+            subject: DepartureSubject::SelfOrOtherMatching,
+            nontoken: true,
+            ..DepartureRule::YOUR_PERMANENT_DIES
+        },
+        &[Instruction::create_tokens(Card::from_catalogue_id(5258), 1)],
+    )],
     ..CardRules::EMPTY
 };

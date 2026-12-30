@@ -142,9 +142,7 @@ impl Game {
     pub(super) fn has_attack_exert(&self, id: CardId) -> bool {
         self.state.objects[id as usize]
             .card
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
+            .static_fragments()
             .any(|fragment| {
                 matches!(
                     fragment,

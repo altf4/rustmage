@@ -34,34 +34,18 @@ const LOCK: CardRules = CardRules {
 const LINKED: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileGraveyardLinked,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
+                filter: SacrificeFilter::CREATURE,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(2),
             },
-            Instruction::LoseLifeScaled(
-                PlayerSet::Opponent,
-                AmountValue::LinkedExileCardsOfKinds(1),
-            ),
-            Instruction::GainLifeScaled(
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::LinkedExileCardsOfKinds(1)),
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::LinkedExileCardsOfKinds(1),
             ),

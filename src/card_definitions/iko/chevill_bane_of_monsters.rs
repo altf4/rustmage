@@ -1,44 +1,29 @@
-use crate::engine::Zone;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     keywords: Keywords::DEATHTOUCH,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::OpponentControlsNoCounter(CounterKind::Bounty),
+                event: &TriggerCondition::YOUR_UPKEEP,
             },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Bounty,
-                amount: 1,
-            }],
+            targets: one(TargetRule::opposing_permanent(
+                CREATURE_KIND | PLANESWALKER_KIND,
+            )),
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::Bounty,
+                1,
+            )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 relation: CastRelation::Opponent,
                 counters: DepartureCounters::Kind(CounterKind::Bounty),
-                destinations: &[Zone::Graveyard],
-                ..DepartureRule::ANY
-            }),
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GainLife(PlayerSet::Controller, 3),
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
-        },
+                ..DepartureRule::DIES
+            },
+            &[Instruction::gain_life(3), Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -3,24 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfKicked { skip: 2 },
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 2,
-                toughness: 1,
-            },
+            Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 2, 1),
             Instruction::Skip(1),
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 1, 1),
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 1,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::White])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

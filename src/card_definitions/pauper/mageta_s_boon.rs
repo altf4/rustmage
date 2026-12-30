@@ -1,22 +1,11 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    keywords: Keywords::NONE,
-    stats: Stats {
-        power: 1,
-        toughness: 2,
-    },
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     keywords: Keywords::FLASH,
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: BONUS,
-    }),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStats(BONUS.stats)],
+        fragments: &[StaticAbilityFragment::attachment_stats(1, 2)],
     }],
     ..CardRules::EMPTY
 };

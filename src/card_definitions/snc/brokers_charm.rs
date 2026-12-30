@@ -2,49 +2,22 @@ const MODES: &[SpellMode] = &[
     SpellMode {
         text: "A creature you control gets +1/+0 and deals damage equal to its power",
         targets: TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
+            TargetSpec::one(TargetRule::opposing_permanent(
+                CREATURE_KIND | PLANESWALKER_KIND,
+            )),
         ]),
         program: &[
-            Instruction::GrowTargetGroup {
-                group: 0,
-                power: 1,
-                toughness: 0,
-            },
-            Instruction::CreaturePowerDamageAny {
-                source: 0,
-                recipient: 1,
-            },
+            Instruction::grow(Subject::Targets, 1, 0),
+            Instruction::power_damage(&[0], 1),
         ],
     },
     SpellMode {
         text: "Destroy target enchantment",
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 32,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        program: &[Instruction::Destroy],
+        targets: one(TargetRule::ENCHANTMENT),
+        program: &[Instruction::DESTROY],
     },
-    SpellMode {
-        text: "Draw two cards",
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 2)],
-    },
+    SpellMode::untargeted("Draw two cards", &[Instruction::draw(2)]),
 ];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

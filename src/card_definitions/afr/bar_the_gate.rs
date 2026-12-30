@@ -1,9 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::SpellKinds {
-            kinds: 1 | 64,
-            excluded: 0,
-        }),
+        one(TargetRule::spell(CREATURE_KIND | PLANESWALKER_KIND)),
         &[
             Instruction::Counter,
             Instruction::VentureIntoDungeon(&[

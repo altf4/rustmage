@@ -3,16 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksDefendingPlayer,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::DefendingCreature)),
+        targets: one(TargetRule::DEFENDING_CREATURE),
         program: &[
             Instruction::IfSubjectSubtype {
                 subject: Subject::Targets,
                 subtype: "Zombie",
                 skip: 2,
             },
-            Instruction::Damage(2),
+            Instruction::damage(2),
             Instruction::Skip(1),
-            Instruction::Damage(1),
+            Instruction::damage(1),
         ],
     }],
     ..CardRules::EMPTY

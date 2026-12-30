@@ -2,16 +2,7 @@
 use crate::support::*;
 use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
 
-const CREATURES_IN_OWN_GRAVEYARD: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Graveyard,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-});
+const CREATURES_IN_OWN_GRAVEYARD: StatValue = StatValue::Count(CountFilter::in_your_graveyard(1));
 
 const COLOR_AND_MANA_SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
@@ -102,7 +93,10 @@ const COUNTERS_AND_MANA_X: CardRules = CardRules {
             Instruction::ActivationXWithSourceCounters {
                 kind: CounterKind::PlusOne,
             },
-            Instruction::DamageScaled(AmountValue::ChosenX),
+            Instruction::Damage {
+                amount: AmountValue::ChosenX,
+                mode: DamageMode::Normal,
+            },
         ],
         sorcery: false,
         cycling: false,
@@ -270,7 +264,7 @@ fn unrestricted_tagged_mana_only_awards_counters_for_actual_multicolored_creatur
 }
 
 const SACRIFICE_CREATURE_OR_PLANESWALKER_ELSE_DISCARD: Instruction =
-    Instruction::EachPlayerSacrificesOneOfKindsElseDiscards(1 | PLANESWALKER_KIND as u8);
+    Instruction::EachPlayerSacrificesOneOfKindsElseDiscards(1 | PLANESWALKER_KIND);
 
 const SACRIFICE_OR_DISCARD_BODY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),

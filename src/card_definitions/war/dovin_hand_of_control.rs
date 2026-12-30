@@ -1,45 +1,15 @@
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: true,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[loyalty(
+    activated: &[ActivatedAbility::loyalty(
         -1,
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::opposing_permanent(0)),
         &[Instruction::PreventDamageFromAndToTargetsUntilNextTurn],
     )],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::OpponentSpellKindTax {
-            kinds: 16 | 4 | 8,
+            kinds: ARTIFACT_KIND | INSTANT_OR_SORCERY,
             generic: 1,
         }],
     }],

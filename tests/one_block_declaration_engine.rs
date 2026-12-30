@@ -7,11 +7,7 @@ const ASSAULT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 2,
-                toughness: 2,
-            },
+            Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 2, 2),
             Instruction::ScheduleTurnTrigger {
                 event: TurnCallbackEvent::AnyCreatureBlocks,
                 ability: 0,
@@ -38,7 +34,7 @@ const BLOCKING_PLAYER: CardRules = CardRules {
 
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,

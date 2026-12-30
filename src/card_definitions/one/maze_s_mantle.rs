@@ -1,34 +1,21 @@
-const AURA: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 2,
-            toughness: 2,
-        },
-        keywords: Keywords::NONE,
-    },
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AURA),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     keywords: Keywords::FLASH,
     static_groups: &[StaticAbilityGroup {
         line: 3,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStats(AURA.bonus.stats)],
+        fragments: &[StaticAbilityFragment::attachment_stats(2, 2)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::AttachedCreatureHasToxic,
             event: &TriggerCondition::SelfEnters,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrantKeywords {
+        &[Instruction::GrantKeywords {
             subject: Subject::Attached,
             keywords: Keywords::HEXPROOF,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

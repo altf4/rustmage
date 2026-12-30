@@ -1,26 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            min: 0,
-            max: 2,
-            rule: TargetRule::Creature,
-        }),
+        TargetPlan::up_to(2, TargetRule::CREATURE),
         &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::IfKicked { skip: 1 },
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Stun,
-                amount: 1,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
+            Instruction::draw(1),
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 1,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::Blue])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

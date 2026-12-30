@@ -9,7 +9,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::InstantSorceryCastOrCopied(CastRelation::You),
-            targets: one(TargetRule::creature_you_control()),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[
                 Instruction::GrantTargetSelfAbilityUntilEndOfTurn(
                     crate::engine::SelfGrantedAbilityKind::ExileOnLeavingBattlefield,
@@ -17,21 +17,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::GrantTargetTriggerUntilEndOfTurn(1),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::BattlefieldDeparture(
-                DepartureRule {
-                    subject: DepartureSubject::SelfOnly,
-                    destinations: &[crate::engine::Zone::Exile],
-                    ..DepartureRule::ANY
-                },
-            )),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(8983),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subject: DepartureSubject::SelfOnly,
+                destinations: &[crate::engine::Zone::Exile],
+                ..DepartureRule::ANY
+            })),
+            &[Instruction::create_tokens(Card::from_catalogue_id(8983), 1)],
+        ),
     ],
     extras: &CardExtras {
         cost_alternatives: &[hybrid(1), hybrid(2), hybrid(3), hybrid(4)],

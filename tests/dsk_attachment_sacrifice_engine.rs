@@ -1,27 +1,10 @@
 //! Nontargeted sacrifices with exact attachment exclusions.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const ANY: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
-
-const GEAR: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
+const ANY: SacrificeFilter = SacrificeFilter::ANY;
 
 const COMBAT_ATTACHMENT: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -33,16 +16,17 @@ const COMBAT_ATTACHMENT: CardRules = CardRules {
                 kind: EffectChoiceKind::SacrificeExceptAttackingAttachment,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter { other: true, ..ANY },
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(1),
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
-    extras: &CardExtras {
-        equipment: Some(GEAR),
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::attachment_stats(2, 0)],
+    }],
     ..CardRules::EMPTY
 };
 
@@ -54,46 +38,24 @@ const STAY: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 
 const PREVENT_MOVE: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        static_ability_groups: STAY,
-        ..CardExtras::EMPTY
-    },
     static_groups: STAY,
     ..CardRules::EMPTY
 };
 
-const ENCHANT_CREATURE: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
-};
-
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         program: &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::SacrificeExceptSourceAttachment,
             players: PlayerSet::Targeted,
             filter: SacrificeFilter { kinds: 1, ..ANY },
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }],
     }],
-    aura: Some(ENCHANT_CREATURE),
-    extras: &CardExtras {
-        aura: Some(ENCHANT_CREATURE),
-        ..CardExtras::EMPTY
-    },
+    aura: Some(AuraSpec::CREATURE),
     ..CardRules::EMPTY
 };
 

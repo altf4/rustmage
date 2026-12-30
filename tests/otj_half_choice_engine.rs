@@ -5,36 +5,30 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const OPPONENT: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: true,
-});
-const ALL: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const OPPONENT: TargetSpec = TargetSpec::one(TargetRule::OPPONENT);
+const ALL: SacrificeFilter = SacrificeFilter::ANY;
 const SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[OPPONENT, OPPONENT, OPPONENT]),
         &[
-            Instruction::ChooseHalfRoundedUp {
+            Instruction::ChooseHalf {
                 players: PlayerSet::Targeted,
                 kind: EffectChoiceKind::Sacrifice,
                 filter: SacrificeFilter { kinds: 1, ..ALL },
+                round_up: true,
             },
             Instruction::SelectGroup(1),
-            Instruction::ChooseHalfRoundedUp {
+            Instruction::ChooseHalf {
                 players: PlayerSet::Targeted,
                 kind: EffectChoiceKind::Discard,
                 filter: ALL,
+                round_up: true,
             },
             Instruction::SelectGroup(2),
-            Instruction::LoseHalfLifeRoundedUp(PlayerSet::Targeted),
+            Instruction::LoseLifeFraction {
+                players: PlayerSet::Targeted,
+                fraction: LifeFraction::HalfRoundedUp,
+            },
         ],
     ),
     ..CardRules::EMPTY

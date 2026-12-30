@@ -5,29 +5,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 1,
-                        exclude: 0,
+                guard: StepGuard::at_least(
+                    StatValue::Count(CountFilter {
                         subtype: Some("Glimmer"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
+                        ..CountFilter::controlled(CREATURE_KIND)
                     }),
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                    1,
+                ),
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::Skip(1),
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5294), // Glimmer Token
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(
+                // Glimmer Token
+                Card::from_catalogue_id(5294),
+                1,
+            ),
         ],
     }],
     ..CardRules::EMPTY

@@ -35,22 +35,13 @@ const TAP_GROW: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::TapAnyUntappedPermanents,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 0,
+                filter: SacrificeFilter::CREATURE,
+                amount: AmountValue::Fixed(0),
                 optional_skip: None,
             },
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Source,
-                amount: AmountValue::RememberedCount,
+                amount: AmountValue::MovedCount,
                 power: 1,
                 toughness: 1,
             },
@@ -63,7 +54,7 @@ const TAP_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreaturesBecomeTapped,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -189,7 +180,7 @@ const BLOCKED: CardRules = CardRules {
         condition: TriggerCondition::ControlledCreatureBecomesBlocked,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayIfEventPermanentOnBattlefield { skip: 1 },
+            Instruction::may_if(OptionalCondition::EventPermanentOnBattlefield, 1),
             Instruction::ExileEventPermanentPlayThisTurn,
         ],
     }],
@@ -257,11 +248,12 @@ fn each_newly_blocked_attacker_gets_one_optional_exact_play_permission() {
 
 const WATCH_DEATHS: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::creature_you_control()),
+        one(TargetRule::YOUR_CREATURE),
         &[
-            Instruction::CreaturePowerDamageBatch {
-                source: 0,
+            Instruction::PowerDamage {
+                sources: &[0],
                 recipients: CreaturePowerDamageRecipients::OtherCreatures,
+                factor: 1,
             },
             Instruction::ScheduleTurnTrigger {
                 event: TurnCallbackEvent::ControlledCreatureDeath,
@@ -273,10 +265,7 @@ const WATCH_DEATHS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlay {
-            amount: 1,
-            next_turn: true,
-        }],
+        program: &[Instruction::exile_and_play_through_next_turn(1)],
     }],
     ..CardRules::EMPTY
 };

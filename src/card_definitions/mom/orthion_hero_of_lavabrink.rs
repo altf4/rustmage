@@ -1,33 +1,15 @@
 const COPY: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    cost: ActivationCost {
-        colored: [0, 0, 0, 1, 0, 0],
-        generic: 1,
-        tap: true,
-        mana_component: true,
-        ..ActivationCost::ZERO
-    },
-    targets: one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 1,
-        relation: 0,
-        other: true,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }),
-    program: &[
-        Instruction::CreateTargetCopiesWithPermanentKeywordsAndDelayedSacrifice {
-            amount: 1,
-            keywords: Keywords::HASTE,
-        },
-    ],
     sorcery: true,
-    once_per_turn: false,
+    ..ActivatedAbility::battlefield(
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
+        one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
+        &[
+            Instruction::CreateTargetCopiesWithPermanentKeywordsAndDelayedSacrifice {
+                amount: 1,
+                keywords: Keywords::HASTE,
+            },
+        ],
+    )
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

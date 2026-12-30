@@ -3,63 +3,38 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: object(1 | 64),
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::ReturnToHand],
+            targets: TargetPlan::up_to(1, TargetRule::CREATURE_OR_PLANESWALKER),
+            program: &[Instruction::RETURN_TO_HAND],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[
                 Instruction::IfResolvedStatAtLeast {
-                    value: ResolvedStatValue::Stat(StatValue::Count(CountFilter {
-                        zone: CountZone::Graveyard,
-                        relation: 0,
-                        kind: 16,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: true,
-                    })),
+                    value: ResolvedStatValue::Stat(StatValue::Count(
+                        CountFilter::in_your_graveyard(ARTIFACT_KIND),
+                    )),
                     minimum: 1,
                     skip: 2,
                 },
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ReturnGraveyardToHandMatching(SearchFilter::Artifact),
                     players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                    amount: 1,
+                    filter: SacrificeFilter::ANY,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                 },
                 Instruction::Skip(1),
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileBattlefieldSourceReturn {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::ExileBattlefieldSourceReturn {
                 transformed: true,
                 under_owner: false,
             }],
-        },
+        ),
     ],
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     ..CardRules::EMPTY
 };

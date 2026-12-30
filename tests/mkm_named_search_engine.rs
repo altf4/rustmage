@@ -17,11 +17,11 @@ const WATCH: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersBatchYou {
-            predicate: EntryPredicate::NontokenEquipment,
+            predicate: EntryPredicate::NONTOKEN_EQUIPMENT,
             other: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -142,14 +142,11 @@ fn private_name_search_uses_other_controlled_creatures_live_names() {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::May { skip: 1 },
-                Instruction::Search(SearchSpec {
-                    filter: SearchFilter::NameOfOtherControlledCreature,
-                    maximum: 1,
-                    destination: SearchDestination::Hand,
-                    tapped: false,
-                    reveal: true,
-                }),
+                Instruction::may(1),
+                Instruction::search(SearchSpec::reveal_to_hand(
+                    SearchFilter::NameOfOtherControlledCreature,
+                    1,
+                )),
             ],
         }],
         ..CardRules::EMPTY

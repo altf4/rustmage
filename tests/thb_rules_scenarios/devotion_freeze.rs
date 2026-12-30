@@ -25,12 +25,12 @@ const LYRE: CardRules = CardRules {
         exhaust: false,
         cycling: false,
         targets: one(TargetRule::PowerAtMostX {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             x: None,
         }),
         program: &[
             Instruction::ActivationX,
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::PreventTargetControllerUntapWhileSourceTapped,
         ],
     }],

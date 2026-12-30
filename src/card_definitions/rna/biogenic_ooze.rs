@@ -1,54 +1,28 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(11423),
-                amount: 1,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutControlledPermanentCounterBatchWithOthers {
-                all: &[(
-                    ControlledPermanentFilter {
-                        subtype: Some("Ooze"),
-                        ..ControlledPermanentFilter::ANY
-                    },
-                    CounterKind::PlusOne,
-                    1,
-                )],
-                other: &[],
-            }],
-        },
+        TriggeredAbility::enters(&[Instruction::create_tokens(
+            Card::from_catalogue_id(11423),
+            1,
+        )]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[Instruction::put_group_counters(
+                BattlefieldGroup::ControlledPermanents(&[ControlledPermanentFilter {
+                    subtype: Some("Ooze"),
+                    ..ControlledPermanentFilter::ANY
+                }]),
+                CounterKind::PlusOne,
+                1,
+            )],
+        ),
     ],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 3, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(11423),
-            amount: 1,
-            tapped: false,
-        }],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green; 3])),
+        &[Instruction::create_tokens(
+            Card::from_catalogue_id(11423),
+            1,
+        )],
+    )],
     ..CardRules::EMPTY
 };

@@ -8,9 +8,7 @@ use rustmage_core::{cards::*, engine::*};
 const ZOMBIE: Card = Card::from_catalogue_id(5258);
 const SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[
             Instruction::ChooseNonbasicCardName,
             Instruction::ExileTargetNamedCardsCreateHandExileTokens(ZOMBIE),

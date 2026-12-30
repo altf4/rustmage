@@ -6,26 +6,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: StepGuard::FirstCombatPhase,
             event: &TriggerCondition::SelfAttacks,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Creature,
+        targets: TargetPlan::between(
+            1,
+            2,
+            TargetRule::Filtered {
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Attacking,
             },
-            min: 1,
-            max: 2,
-        }),
-        program: &[Instruction::Untap, Instruction::AdditionalCombat],
+        ),
+        program: &[
+            Instruction::Untap(Subject::Targets),
+            Instruction::AdditionalCombat,
+        ],
     }],
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [1, 0, 0, 1, 0, 0],
-                generic: 1,
-            },
-            ManaCost {
-                colored: [2, 0, 0, 0, 0, 0],
-                generic: 1,
-            },
+            ManaCost::with_symbols(1, &[ChoiceColor::White, ChoiceColor::Red]),
+            ManaCost::with_symbols(1, &[ChoiceColor::White; 2]),
         ],
         ..CardExtras::EMPTY
     },

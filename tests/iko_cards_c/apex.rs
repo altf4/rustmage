@@ -56,7 +56,7 @@ fn illuna_exiles_through_one_nonland_permanent_then_makes_the_destination_public
         let stop = put(&mut g, p, "Island", Zone::Library);
         let entry = hit.then(|| put(&mut g, p, "Honey Mammoth", Zone::Library));
         let miss = put(&mut g, p, "Divination", Zone::Library);
-        let land = put(&mut g, p, "Evolving Wilds", Zone::Library);
+        let land = put(&mut g, p, "Treasure Vault", Zone::Library);
         let cost = if hit {
             [0, 2, 0, 1, 0, 0]
         } else {

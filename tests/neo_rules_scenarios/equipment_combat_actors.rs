@@ -15,30 +15,25 @@ const SACRIFICE_DEALER: TriggeredAbility = TriggeredAbility {
         Instruction::ChooseObjects {
             kind: EffectChoiceKind::SacrificeCombatDamageDealer,
             players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                other: false,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                subtype: None,
-                artifact_enchantment_or_token: false,
-                tokens: None,
-            },
-            amount: 1,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(1),
             optional_skip: Some(2),
         },
-        Instruction::DiscardHand(PlayerSet::Controller),
-        Instruction::Draw(PlayerSet::Controller, 3),
+        Instruction::Discard {
+            players: PlayerSet::Controller,
+            amount: DiscardAmount::Hand,
+            remember: None,
+        },
+        Instruction::draw(3),
     ],
 };
 const BLOCKED: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::SourceOrEquippedCreatureBecomesBlocked,
     targets: TargetPlan::NONE,
-    program: &[Instruction::EventObjectDamagePlayers(
-        PlayerSet::EventPlayer,
-        1,
-    )],
+    program: &[Instruction::DamageByObject {
+        actor: DamageActor::Event(AmountValue::Fixed(1)),
+        players: Some(PlayerSet::EventPlayer),
+    }],
 };
 const fn rules(effect: Effect, trigger: &'static [TriggeredAbility]) -> CardRules {
     CardRules {
@@ -52,18 +47,8 @@ const SELF_HIT: CardRules = rules(Effect::Creature(2, 2), &[SACRIFICE_DEALER]);
 const GEAR_BLOCK: CardRules = rules(Effect::Permanent, &[BLOCKED]);
 const SELF_BLOCK: CardRules = rules(Effect::Creature(2, 2), &[BLOCKED]);
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[SACRIFICE_DEALER, BLOCKED],
     ..CardRules::EMPTY
 };

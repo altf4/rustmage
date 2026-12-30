@@ -148,6 +148,7 @@ impl CardRules {
             index += 1;
         }
         let mut group = 0;
+        let mut replacement = 0;
         while group < self.static_groups.len() {
             let mut has_mode_gate = false;
             let mut fragment = 0;
@@ -171,13 +172,10 @@ impl CardRules {
                             self.static_groups[group].fragments[fragment],
                             StaticAbilityFragment::EntryMode(_)
                                 | StaticAbilityFragment::SourceEntryModeActivation { .. }
-                                | StaticAbilityFragment::StaticModifier(..)
+                                | StaticAbilityFragment::CreatureGroupBonus { .. }
+                                | StaticAbilityFragment::CreatureGroupScaling { .. }
                                 | StaticAbilityFragment::KeywordGrant(..)
-                                | StaticAbilityFragment::ControlledPermanentKeywords { .. }
-                                | StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn { .. }
-                                | StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(
-                                    ..
-                                )
+                                | StaticAbilityFragment::CounterKeywords(..)
                                 | StaticAbilityFragment::SaveOtherPlusOneCreatureFromDestruction
                                 | StaticAbilityFragment::PlayLandFromGraveyard
                                 | StaticAbilityFragment::AdditionalTriggers { .. }
@@ -185,6 +183,13 @@ impl CardRules {
                     "entry mode fragment consumer is not integrated"
                 );
                 match self.static_groups[group].fragments[fragment] {
+                    StaticAbilityFragment::Replacement(ability, _) => {
+                        assert!(
+                            ability as usize == replacement,
+                            "printed replacements must be numbered in ability order"
+                        );
+                        replacement += 1;
+                    }
                     StaticAbilityFragment::IntrinsicCreatureSubtypes(types) => {
                         assert!(
                             !types.is_empty()
@@ -357,13 +362,12 @@ impl CardRules {
                 self.triggers.is_empty()
                     && self.activated.is_empty()
                     && self.static_groups.is_empty()
-                    && self.extras.static_ability_groups.is_empty()
                     && self.extras.entry_copy.is_none()
                     && self.extras.entry_exile_counters.is_none(),
                 "abilityless definition has rules abilities"
             );
             assert!(
-                self.keywords.0 == 0 && self.aura.is_none() && self.extras.aura.is_none(),
+                self.keywords.0 == 0 && self.aura.is_none(),
                 "abilityless definition has keywords or enchant ability"
             );
         }
@@ -545,17 +549,8 @@ pub const fn one(rule: TargetRule) -> TargetPlan {
     TargetPlan::Single(TargetSpec::one(rule))
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-pub const fn object(kinds: u8) -> TargetRule {
-    TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }
+pub const fn object(kinds: u16) -> TargetRule {
+    TargetRule::permanent(kinds, TargetRelation::Any)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub struct CardExtras {
@@ -596,7 +591,6 @@ pub struct CardExtras {
     pub prototype: Option<Card>,
     /// Underlying physical card of this single-faced prototype inset.
     pub prototype_parent: Option<Card>,
-    pub targets_up_to_x: bool,
     pub life_x_cost: bool,
     pub spell_cannot_be_copied: bool,
     /// Capture the caster's modified-creature count at the completed cast event.
@@ -669,16 +663,9 @@ pub struct CardExtras {
     pub entry_exile_counters: Option<EntryExileCountersSpec>,
     pub devour: Option<DevourSpec>,
     pub chosen_entry_counters: Option<CounterKind>,
-    pub static_modifiers: &'static [StaticModifier],
-    pub equipment: Option<EquipmentSpec>,
-    pub aura: Option<AuraSpec>,
-    pub static_ability_groups: &'static [StaticAbilityGroup],
     pub live_static_effects: &'static [LiveStaticEffect],
-    pub tiered_costs: Option<&'static [ManaCost]>,
     /// Cast-time conditions for specified modal options.
     pub cast_mode_requirements: &'static [(u16, StatValue)],
-    pub base_stat_setter: Option<BaseStatSetter>,
-    pub combat_restriction: Option<CombatRestriction>,
     pub role: Option<RoleKind>,
     pub plot_cost: Option<ManaCost>,
     pub foretell_cost: Option<ManaCost>,
@@ -713,15 +700,6 @@ pub struct CardExtras {
     pub mayhem_cost_alternatives: &'static [ManaCost],
     pub mayhem_land: bool,
     pub vehicle_stats: Option<Stats>,
-    pub replacement_effects: &'static [ReplacementSpec],
-    pub attached_subtype: Option<&'static str>,
-    pub attached_turn_keywords: Keywords,
-    pub dynamic_stats: Option<DynamicStats>,
-    pub scaling_modifiers: &'static [ScalingModifier],
-    pub entry_trigger_suppression: u16,
-    pub controlled_entry_untapped: u16,
-    pub opponent_entry_tapped: u16,
-    pub keyword_grants: &'static [KeywordGrant],
     pub additional_cost: Option<AdditionalCost>,
     pub graveyard_counter_cost: Option<u16>,
     pub collect_evidence: Option<(u16, u32)>,
@@ -749,7 +727,6 @@ pub struct CardExtras {
     pub kicked_entry_keywords: Keywords,
     /// Mill this many cards per paid kicker cost before the permanent enters.
     pub entry_mill_per_kick: u16,
-    pub counter_keyword_grants: &'static [(CounterKind, Keywords)],
     pub offspring_cost: Option<ManaCost>,
     pub offspring_copy: Option<Card>,
     /// Mana and number of other graveyard cards exiled by the printed escape ability.
@@ -763,7 +740,6 @@ pub struct CardExtras {
     pub flashback_additional: Option<AdditionalCost>,
     /// This spell's own printed casualty ability.
     pub casualty: Option<CasualtySpec>,
-    pub target_cost_reduction: Option<&'static TargetSpellReduction>,
     pub target_cost_increase: Option<&'static TargetSpellIncrease>,
     /// Generic mana this spell costs in addition during a turn other than its caster's.
     pub off_turn_spell_surcharge: u32,
@@ -772,12 +748,10 @@ pub struct CardExtras {
     pub behold_cast: Option<BeholdCastSpec>,
     /// Reveal an eligible card from the caster's hand or increase the spell's cost.
     pub reveal_hand_subtype_or_pay: Option<RevealHandSubtypeCost>,
-    pub cast_timing_grants: &'static [CastFilter],
     pub cast_timing_grants_all_players: bool,
     pub cast_timing_requires_opponent_spell: bool,
     pub self_cast_timing: Option<SelfCastTiming>,
     pub cast_timing_guard: StepGuard,
-    pub cost_reductions: &'static [SpellReduction],
     pub cost_alternatives: &'static [ManaCost],
     /// One printed Phyrexian symbol, included in the face's colored base cost.
     pub phyrexian_spell_symbol: Option<ChoiceColor>,
@@ -794,8 +768,6 @@ pub struct CardExtras {
     pub guarded_graveyard_alternative: Option<GuardedGraveyardAlternative>,
     /// Mandatory alternative to the printed nonmana additional cost, independent of the spell's mana base.
     pub additional_mana_alternative: Option<ManaCost>,
-    /// Legacy reminder-text activation replaced by rules-derived basic-land mana.
-    pub legacy_subtype_mana_activation: Option<u16>,
     pub kicked_targets: Option<TargetPlan>,
     /// The spell's complete target plan when its optional Bargain cost was paid.
     pub bargain_targets: Option<TargetPlan>,
@@ -809,7 +781,6 @@ pub struct CardExtras {
     pub has_improvise: bool,
     pub has_delve: bool,
     pub has_conspire: bool,
-    pub static_cast_restriction: u8,
     pub uncounterable: bool,
     /// Only this spell with at least this chosen X cannot be countered.
     pub uncounterable_x_minimum: Option<u32>,
@@ -823,11 +794,36 @@ pub struct CardExtras {
     /// Additional live enchant requirement, separate from spell targeting.
     pub enchant_restriction: Option<EnchantRestriction>,
     pub enchant_player: bool,
-    pub enchanted_modifiers: &'static [EnchantedModifier],
     pub flash_surcharge: Option<ManaCost>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CardExtras {
+    /// Evoke is both an alternative casting cost and a reason to sacrifice
+    /// the permanent on entry. Register the same prices for both checks.
+    pub const fn evoke(costs: &'static [ManaCost]) -> Self {
+        Self::evoke_with_cast_alternatives(0, costs)
+    }
+
+    /// Some spells also have ordinary hybrid payment options. Only the
+    /// prices following those options qualify for the evoke trigger.
+    pub const fn evoke_with_cast_alternatives(
+        regular_options: usize,
+        alternatives: &'static [ManaCost],
+    ) -> Self {
+        let (_, evoke_costs) = alternatives.split_at(regular_options);
+        Self {
+            cost_alternatives: alternatives,
+            evoke_costs,
+            ..Self::EMPTY
+        }
+    }
+
+    /// Front face of a transforming card. Modal cards leave this flag off.
+    pub const TRANSFORMING: Self = Self {
+        transforming_double_face: true,
+        ..Self::EMPTY
+    };
+
     pub const EMPTY: Self = Self {
         draft: None,
         companion: None,
@@ -852,7 +848,6 @@ impl CardExtras {
         aftermath: false,
         prototype: None,
         prototype_parent: None,
-        targets_up_to_x: false,
         life_x_cost: false,
         spell_cannot_be_copied: false,
         record_modified_creatures_at_cast: false,
@@ -904,15 +899,8 @@ impl CardExtras {
         entry_exile_counters: None,
         devour: None,
         chosen_entry_counters: None,
-        static_modifiers: &[],
-        equipment: None,
-        aura: None,
-        static_ability_groups: &[],
         live_static_effects: &[],
-        tiered_costs: None,
         cast_mode_requirements: &[],
-        base_stat_setter: None,
-        combat_restriction: None,
         role: None,
         plot_cost: None,
         foretell_cost: None,
@@ -942,15 +930,6 @@ impl CardExtras {
         mayhem_cost_alternatives: &[],
         mayhem_land: false,
         vehicle_stats: None,
-        replacement_effects: &[],
-        attached_subtype: None,
-        attached_turn_keywords: Keywords::NONE,
-        dynamic_stats: None,
-        scaling_modifiers: &[],
-        entry_trigger_suppression: 0,
-        controlled_entry_untapped: 0,
-        opponent_entry_tapped: 0,
-        keyword_grants: &[],
         additional_cost: None,
         graveyard_counter_cost: None,
         collect_evidence: None,
@@ -971,7 +950,6 @@ impl CardExtras {
         kicked_entry_counters: 0,
         kicked_entry_keywords: Keywords::NONE,
         entry_mill_per_kick: 0,
-        counter_keyword_grants: &[],
         offspring_cost: None,
         offspring_copy: None,
         escape_cost: None,
@@ -981,18 +959,15 @@ impl CardExtras {
         flashback_cost_alternatives: &[],
         flashback_additional: None,
         casualty: None,
-        target_cost_reduction: None,
         target_cost_increase: None,
         off_turn_spell_surcharge: 0,
         additional_target_mana: None,
         behold_cast: None,
         reveal_hand_subtype_or_pay: None,
-        cast_timing_grants: &[],
         cast_timing_grants_all_players: false,
         cast_timing_requires_opponent_spell: false,
         self_cast_timing: None,
         cast_timing_guard: StepGuard::Always,
-        cost_reductions: &[],
         cost_alternatives: &[],
         phyrexian_spell_symbol: None,
         phyrexian_spell_symbols: &[],
@@ -1003,7 +978,6 @@ impl CardExtras {
         self_graveyard_alternative_mana: None,
         guarded_graveyard_alternative: None,
         additional_mana_alternative: None,
-        legacy_subtype_mana_activation: None,
         kicked_targets: None,
         bargain_targets: None,
         entry_counter_rules: &[],
@@ -1013,7 +987,6 @@ impl CardExtras {
         has_improvise: false,
         has_delve: false,
         has_conspire: false,
-        static_cast_restriction: 0,
         uncounterable: false,
         uncounterable_x_minimum: None,
         aura_artifact_or_non_aura_enchantment: false,
@@ -1022,7 +995,6 @@ impl CardExtras {
         enchant_basic: false,
         enchant_restriction: None,
         enchant_player: false,
-        enchanted_modifiers: &[],
         flash_surcharge: None,
     };
 }
@@ -1041,8 +1013,4 @@ pub fn rules(card: Card) -> Option<&'static CardRules> {
 /// through the same lookup as the rest of the authored rules.
 pub(super) fn extras(card: Card) -> &'static CardExtras {
     rules(card).map_or(&CardExtras::EMPTY, |rules| rules.extras)
-}
-
-pub fn mode_costs(card: Card) -> Option<&'static [ManaCost]> {
-    rules(card).and_then(|r| r.mode_costs)
 }

@@ -1,12 +1,5 @@
 // Complete printed obligations from pinned Oracle and XMage sources.
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::HasEnduringStory,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const BONUS: ScalingModifier = ScalingModifier::source(StatValue::HasEnduringStory, 1, 0);
 const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
@@ -17,20 +10,15 @@ const GROUPS: &[StaticAbilityGroup] = &[
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::HasEnduringStory,
-                keywords: Keywords::VIGILANCE,
-            },
-            StaticAbilityFragment::ScalingModifier(0, BONUS),
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::VIGILANCE).when(StatValue::HasEnduringStory),
+            ),
+            StaticAbilityFragment::ScalingModifier(BONUS),
         ],
     },
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        scaling_modifiers: &[BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

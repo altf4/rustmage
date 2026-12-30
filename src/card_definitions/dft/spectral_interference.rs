@@ -1,30 +1,9 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::SpellKinds {
-            kinds: 17,
-            excluded: 0,
-        })),
-        &[Instruction::CounterUnlessPay {
-            cost: ManaCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 4,
-            },
-            subject: CounterSubject::Targets,
-            exile: false,
-            unpaid_skip: 0,
-        }],
+        one(TargetRule::spell(CREATURE_KIND | ARTIFACT_KIND)),
+        &[Instruction::counter_unless_pay::<4>(
+            CounterSubject::Targets,
+        )],
     ),
-    triggers: &[],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

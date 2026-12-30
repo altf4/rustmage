@@ -1,14 +1,3 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    once_per_turn: false,
-    cycling: false,
-    exhaust: false,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -28,25 +17,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             source_counter: None,
         })],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 3,
-            tap: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        program: &[Instruction::SelectLibrary(LibrarySelectionSpec {
-            look: 3,
-            count: LibrarySelectionCount::Fixed(1),
-            filter: LibrarySelectionFilter::AllOf(&[
-                LibrarySelectionFilter::Kinds(1),
-                LibrarySelectionFilter::SourceChosenCreatureType,
-            ]),
-            optional: true,
-            reveal: true,
-            remainder: LibraryRemainder::BottomRandom,
-        })],
-        ..ACTIVATION
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(generic(3)),
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(3),
+            LibrarySelectionSpec {
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::AllOf(&[
+                    LibrarySelectionFilter::Kinds(CREATURE_KIND),
+                    LibrarySelectionFilter::SourceChosenCreatureType,
+                ]),
+                optional: true,
+                reveal: true,
+                remainder: LibraryRemainder::BottomRandom,
+            },
+        ))],
+    )],
     ..CardRules::EMPTY
 };

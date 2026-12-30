@@ -101,11 +101,16 @@ fn wrenn_loyalty_and_land_mana_use_owned_receipts() {
     let battle = game.object_ref(battle);
     reject(
         &mut game,
-        Action::SelectMilled {
-            object: nonpermanent,
+        Action::RecoverMilled {
+            object: Some(nonpermanent),
         },
     );
-    act(&mut game, Action::SelectMilled { object: battle });
+    act(
+        &mut game,
+        Action::RecoverMilled {
+            object: Some(battle),
+        },
+    );
     assert_eq!(game.object_view(battle.card).zone, Zone::Hand);
     assert_eq!(game.counter_amounts(wrenn).get(CounterKind::Loyalty), 2);
 
@@ -735,6 +740,14 @@ fn sword_protects_its_bearer_and_casts_the_card_just_surveilled() {
         },
     );
     assert_eq!(game.object_view(top).zone, Zone::Graveyard);
+    for viewer in [p, p.other()] {
+        let offer = game.observe(viewer).resolution_free_casts.unwrap();
+        assert_eq!(offer.origin, Zone::Graveyard);
+        assert_eq!(offer.spell_kinds, 4 | 8);
+        assert_eq!(offer.casts_remaining, Some(1));
+        assert!(offer.paid.is_none());
+        assert!(offer.exile_on_graveyard);
+    }
     let object = game.object_ref(top);
     act(
         &mut game,
@@ -988,6 +1001,39 @@ fn amonkhet_mills_and_reuses_the_exact_opposing_graveyard_creature() {
 }
 
 #[test]
+fn ashen_reaper_checks_the_graveyard_event_on_resolution() {
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let reaper = cast_siege(&mut game, p, "Invasion of Azgol // Ashen Reaper");
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    settle(&mut game);
+    announce_transformed(&mut game, reaper);
+    pay_transformed(&mut game);
+    settle(&mut game);
+    let artifact = put(&mut game, p.other(), "Ornithopter", Zone::Battlefield);
+    let spell = put(&mut game, p, "Disenchant", Zone::Hand);
+    game.begin_step(Step::End);
+    game.give_priority();
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
+
+    let mut no_departure = game.clone();
+    settle(&mut no_departure);
+    assert_eq!(stats(&no_departure, reaper), (2, 1));
+
+    cast(&mut game, spell, Some(Target::Card(artifact)));
+    settle(&mut game);
+    assert_eq!(game.object_view(artifact).zone, Zone::Graveyard);
+    assert_eq!(game.counter_count(reaper, CounterKind::PlusOne), 1);
+    assert_eq!(stats(&game, reaper), (3, 2));
+}
+
+#[test]
 fn azgol_and_moag_use_live_sacrifices_and_controller_relative_counters() {
     let p = Player::P0;
     let mut game = scenario(p);
@@ -1237,6 +1283,19 @@ fn new_phyrexia_retains_x_and_teferi_taps_only_at_resolution() {
     pay_transformed(&mut game);
     settle(&mut game);
     assert_eq!(game.counter_count(battle, CounterKind::Loyalty), 4);
+
+    let mut plus = game.clone();
+    let creature = put(&mut plus, p, "Bear Cub", Zone::Library);
+    let other = put(&mut plus, p, "Darksteel Citadel", Zone::Library);
+    activate(&mut plus, battle, 0, None);
+    pass_pair(&mut plus);
+    assert_eq!(plus.hand_count(p), 2);
+    assert!(plus.observe(p.other()).effect_choice.is_none());
+    reject(&mut plus, Action::Discard { card: other });
+    act(&mut plus, Action::Discard { card: creature });
+    assert_eq!(plus.object_view(creature).zone, Zone::Graveyard);
+    assert_eq!(plus.object_view(other).zone, Zone::Hand);
+
     activate(&mut game, battle, 2, None);
     assert!(game.state.stack.last().unwrap().targets.is_empty());
     assert!(knights.iter().all(|&id| !game.object_view(id).tapped));
@@ -1809,6 +1868,10 @@ fn rankle_chooses_all_three_and_amplifies_later_player_and_battle_damage() {
     let battle = put(&mut game, p, "@fixture/siege-front", Zone::Battlefield);
     game.add_counter(battle, CounterKind::Defense, 6);
     combat_hit(&mut game, rankle, p.other());
+    let mut none = game.clone();
+    act(&mut none, Action::ChooseMode { mode: 0 });
+    assert!(none.state.stack.is_empty());
+    assert_eq!(treasure_count(&none, p), 0);
     act(&mut game, Action::ChooseMode { mode: 7 });
     pass_pair(&mut game);
     for card in [friendly, hostile] {

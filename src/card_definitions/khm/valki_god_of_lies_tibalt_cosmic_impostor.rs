@@ -1,26 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::RevealOpponentHandExileUntilSourceLeaves { kinds: 1 }],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            mana_component: true,
-            ..ActivationCost::ZERO
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::RevealOpponentHandExileUntilSourceLeaves {
+            kinds: CREATURE_KIND,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+    ])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::ZERO),
+        &[
             Instruction::ActivationX,
             Instruction::CopyLinkedExiledCreatureAtChosenX,
         ],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

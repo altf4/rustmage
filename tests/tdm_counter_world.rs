@@ -1,7 +1,7 @@
 //! TDM shared characteristic queries; these fixtures do not admit any set cards.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
@@ -145,21 +145,16 @@ fn virtual_sacrifice_removes_hot_and_sparse_counter_kinds_without_mutating_paren
 const HISTORY_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-        condition: StatValue::SourceHasNotDealtDamage,
-        keywords: Keywords::HEXPROOF,
-    }],
+    fragments: &[StaticAbilityFragment::KeywordGrant(
+        KeywordGrant::source(Keywords::HEXPROOF).when(StatValue::SourceHasNotDealtDamage),
+    )],
 }];
 const HISTORY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: HISTORY_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: HISTORY_GROUPS,
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        ..activated(ActivationCost::ZERO, &[Instruction::Damage(1)])
+        ..activated(ActivationCost::ZERO, &[Instruction::damage(1)])
     }],
     ..CardRules::EMPTY
 };
@@ -338,7 +333,7 @@ fn queued_damage_does_not_mark_reentered_source_and_history_branches_restore_ind
 const TOUGHNESS_SAMPLE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GainLifeScaled(
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::GreatestCreatureToughness,
         )],
@@ -411,10 +406,6 @@ const DRAGON_GRANT: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: DRAGON_GRANT,
-    extras: &CardExtras {
-        static_ability_groups: DRAGON_GRANT,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const DRAGON_MANA: CardRules = CardRules {
@@ -429,18 +420,8 @@ const DRAGON_MANA: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const BLANK: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,

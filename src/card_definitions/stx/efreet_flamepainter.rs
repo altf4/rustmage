@@ -1,22 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 12,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+        targets: one(TargetRule::in_your_graveyard(INSTANT_OR_SORCERY)),
         program: &[Instruction::CastTargetedGraveyardFree],
     }],
     keywords: Keywords::DOUBLE_STRIKE,

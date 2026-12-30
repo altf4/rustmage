@@ -9,9 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[
-                StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(Keywords::HEXPROOF),
-            ],
+            fragments: &[StaticAbilityFragment::CounterKeywords(CounterGrant {
+                other: true,
+                ..CounterGrant::any(Keywords::HEXPROOF)
+            })],
         },
         StaticAbilityGroup {
             line: 1,
@@ -19,9 +20,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
         },
     ],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

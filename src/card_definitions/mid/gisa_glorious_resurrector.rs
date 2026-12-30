@@ -4,16 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         zone_replacement: Some(ZoneReplacementRule::ExileOpposingCreatureDeathLinked),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnLinkedCreatureCardsWithKeywords(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[Instruction::ReturnLinkedCreatureCardsWithKeywords(
             Keywords::DECAYED,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -7,8 +7,8 @@ const LIFE_EQUIP: ActivatedAbility = ActivatedAbility {
     origin: ActivationOrigin::Battlefield,
     guard: ActivationGuard::Always,
     cost: ActivationCost::ZERO,
-    targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-    program: &[Instruction::EquipPayLifeForHand, Instruction::AttachSource],
+    targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
+    program: &[Instruction::Equip(EquipMode::LifeForHand)],
     sorcery: true,
     once_per_turn: false,
     cycling: false,
@@ -24,31 +24,18 @@ const EQUIPMENT: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::AttachSource],
+            program: &[Instruction::Equip(EquipMode::Standard)],
             ..LIFE_EQUIP
         },
     ],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::GrowEquippedOrControlledNamedByHand("Vecna"),
             players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                kinds: 1,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 1,
+            filter: SacrificeFilter::CREATURE,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }],
     }],
@@ -78,14 +65,14 @@ const ATTACK_GRANT: CardRules = CardRules {
             condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MaySacrificeAttachmentGrantor { skip_if_unpaid: 1 },
+                Instruction::may_sacrifice_for_grant(SacrificeFilter::SOURCE, 1),
                 Instruction::Reflexive { ability: 1 },
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-            program: &[Instruction::Damage(1)],
+            program: &[Instruction::damage(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -168,8 +155,8 @@ fn an_equipment_attack_trigger_remembers_the_defending_player_after_its_source_l
             condition: TriggerCondition::EquippedAttacksAlone,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::LoseLife(PlayerSet::EventPlayer, 2),
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(2)),
+                Instruction::gain_life(2),
             ],
         }],
         ..CardRules::EMPTY

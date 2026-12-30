@@ -12,13 +12,9 @@ const ARTIFACT_CREATURE: CardRules = CardRules {
 };
 const LEGENDARY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::AddLegendaryCreatureTypes {
                 subject: Subject::Targets,
                 types: &["Spider", "Hero"],
@@ -33,10 +29,7 @@ const LIZARD_FORM: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Creature,
-                predicate: &TargetPredicate::OtherThanSource,
-            },
+            rule: TargetRule::OTHER_CREATURE,
             min: 0,
             max: 1,
         }),
@@ -45,13 +38,19 @@ const LIZARD_FORM: CardRules = CardRules {
                 subject: Subject::Targets,
                 duration: AnimationDuration::Permanent,
             },
-            Instruction::ReplaceTargetCreatureForm(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Named(&["Lizard"]),
-                base: Some((4, 4)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::Permanent,
-            }),
+            Instruction::ChangeForm {
+                subject: Subject::Targets,
+                mode: AnimationTypeMode::ReplaceWithCreature,
+                spec: &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Named(&["Lizard"]),
+                    base: Some((4, 4)),
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::Permanent,
+                },
+                colors: None,
+                base_size: None,
+            },
             Instruction::SetColors {
                 subject: Subject::Targets,
                 colors: ColorValue::Fixed(16),
@@ -63,27 +62,11 @@ const LIZARD_FORM: CardRules = CardRules {
 };
 
 const LAND_GRANT: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 2,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }))),
-    aura: Some(AuraSpec {
-        kinds: 2,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+        2,
+        TargetRelation::Any,
+    )))),
+    aura: Some(AuraSpec::LAND),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
@@ -103,19 +86,10 @@ const LAND_GRANT: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        program: &[Instruction::GrowScaled {
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        program: &[Instruction::Grow {
             subject: Subject::Targets,
-            amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            })),
+            amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(1))),
             power: 1,
             toughness: 1,
         }],
@@ -347,8 +321,8 @@ const SUBTYPE_EQUIPMENT: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-        program: &[Instruction::AttachSource],
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
+        program: &[Instruction::Equip(EquipMode::Standard)],
         exhaust: false,
         guard: ActivationGuard::Always,
         cycling: false,
@@ -707,22 +681,7 @@ fn a_source_type_addition_is_battlefield_only_and_keeps_attached_land_mana_avail
             first_layer: AbilityLayer::Type,
             fragments: &[StaticAbilityFragment::SourceAdditionalCardTypes(2)],
         }],
-        activated: &[ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 1, 0, 0, 0, 0,
-            ]))],
-            sorcery: false,
-            once_per_turn: false,
-        }],
+        activated: &[ActivatedAbility::TAP_BLUE],
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[(definition("Gingerbrute"), &SOURCE)]);

@@ -1,33 +1,16 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::NONE),
+        TargetPlan::NONE,
         &[
-            Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 33,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: 4294967295,
-                }],
-                exile: false,
-            },
-            Instruction::DrawMoved,
+            Instruction::affect_group(
+                BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Each,
+                    kinds: CREATURE_KIND | ENCHANTMENT_KIND,
+                },
+                BattlefieldGroupEffect::Destroy,
+            ),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
-    triggers: &[],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

@@ -39,25 +39,13 @@ pub(super) fn exercise(audit: &mut Audit) {
                 StaticAbilityGroup {
                     line: 1,
                     first_layer: AbilityLayer::Ability,
-                    fragments: &[StaticAbilityFragment::KeywordGrant(
-                        0,
-                        KeywordGrant {
-                            condition: None,
-                            requires_life_gain: false,
-                            filter: CreatureFilter {
-                                relation: 0,
-                                other: false,
-                                subtype: None,
-                                keyword: Keywords::NONE,
-                                attacking: false,
-                                tokens: Some(false),
-                                artifact: false,
-                            },
-                            source_only: false,
-                            own_turn: false,
-                            keywords: Keywords::RIOT,
+                    fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                        CreatureFilter {
+                            tokens: Some(false),
+                            ..CreatureFilter::YOURS
                         },
-                    )],
+                        Keywords::RIOT,
+                    ))],
                 },
             ],
             ..CardRules::EMPTY
@@ -76,10 +64,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         assert_eq!(t.game().object_view(entrant).zone, Zone::Battlefield);
         assert_eq!(t.game().counter_count(entrant, CounterKind::PlusOne), 1);
     }
-    const MILL: CardRules = spell(&[Instruction::Mill(
-        PlayerSet::Controller,
-        MillAmount::Fixed(2),
-    )]);
+    const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 2)]);
     {
         let mut t = Deal::new(&["Opt", "Mimeoplasm, Revered One"])
             .rules("Opt", &MILL)

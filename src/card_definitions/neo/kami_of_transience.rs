@@ -2,37 +2,31 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::TRAMPLE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Enchantment,
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InZone {
+            &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InZone {
                 zone: TargetZone::Graveyard,
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::Any,
+                event: &TriggerCondition::InterveningIf {
                     guard: StepGuard::OwnedPermanentTypePutIntoGraveyardThisTurn(32),
+                    event: &TriggerCondition::EACH_END_STEP,
                 },
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayIfSourceInZone {
-                    zone: TargetZone::Graveyard,
-                    skip: 1,
-                },
+            &[
+                Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Graveyard), 1),
                 Instruction::ReturnSourceToHand(TargetZone::Graveyard),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

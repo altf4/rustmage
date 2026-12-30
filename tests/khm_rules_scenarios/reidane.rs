@@ -26,12 +26,7 @@ const COPY_LAND_AS_SNOW: CardRules = CardRules {
         entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter {
                 kinds: 2,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOURS
             }],
             optional: true,
         }),
@@ -121,7 +116,7 @@ const GAIN_X: CardRules = CardRules {
     },
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GainLifeScaled(
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::ChosenX,
         )],
@@ -133,10 +128,7 @@ const ZERO: ManaCost = ManaCost {
     generic: 0,
 };
 const FREE_ALTERNATIVE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
@@ -227,18 +219,20 @@ const SHIELD: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, WARD_DAMAGE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[WARD_DAMAGE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamagePlayersAndTheirCreatures {
-            players: PlayerSet::Each,
-            amount: AmountValue::Fixed(3),
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::CREATURES,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(3),
+                players: GroupDamagePlayers::BeforePermanents(PlayerSet::Each),
+                target_amount: 0,
+                exile_if_dies: None,
+            },
         }],
     ),
     ..CardRules::EMPTY
@@ -258,10 +252,6 @@ const AMPLIFIER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, MULTIPLY)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[MULTIPLY],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -390,15 +380,9 @@ const TARGET_TOLL: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OpponentTargetsControllerOrOtherPermanent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CounterUnlessPay {
-            cost: ManaCost {
-                colored: [0; 6],
-                generic: 1,
-            },
-            subject: CounterSubject::RelatedAbilityController,
-            exile: false,
-            unpaid_skip: 0,
-        }],
+        program: &[Instruction::counter_unless_pay::<1>(
+            CounterSubject::RelatedAbilityController,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -408,7 +392,7 @@ const TWO_TARGETS: CardRules = CardRules {
             TargetSpec::one(TargetRule::Any),
             TargetSpec::one(TargetRule::Any),
         ]),
-        &[Instruction::GainLife(PlayerSet::Controller, 5)],
+        &[Instruction::gain_life(5)],
     ),
     ..CardRules::EMPTY
 };
@@ -507,7 +491,7 @@ const ABILITY_SOURCE: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::Damage(2)],
+        program: &[Instruction::damage(2)],
         sorcery: false,
         once_per_turn: false,
         cycling: false,
@@ -516,7 +500,7 @@ const ABILITY_SOURCE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::Damage(2)],
+        program: &[Instruction::damage(2)],
     }],
     ..CardRules::EMPTY
 };

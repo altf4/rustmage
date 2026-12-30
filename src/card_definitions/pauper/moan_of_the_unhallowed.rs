@@ -1,17 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5258),
-            amount: 2,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(5258), 2)],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            colored: [0, 0, 2, 0, 0, 0],
-            generic: 5,
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(5, &[ChoiceColor::Black; 2])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

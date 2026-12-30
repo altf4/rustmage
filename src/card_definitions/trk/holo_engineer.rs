@@ -8,20 +8,9 @@ const STATIC: StaticAbilityGroup = StaticAbilityGroup {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: ILLUSION,
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        ILLUSION, 1,
+    )])],
     static_groups: &[STATIC],
-    extras: &CardExtras {
-        static_ability_groups: &[STATIC],
-        replacement_effects: &[REPLACEMENT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

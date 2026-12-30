@@ -4,34 +4,32 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
-            program: &[Instruction::RevealHandDiscard { excluded_kinds: 2 }],
+            targets: one(TargetRule::OPPONENT),
+            program: &[Instruction::RevealHandDiscard {
+                excluded_kinds: LAND_KIND,
+            }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::EnsureGoblinArmy, Instruction::AmassGoblins(1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[
+                Instruction::ensure_army(Card::GoblinArmyToken),
+                Instruction::amass(&["Goblin"], 1),
+            ],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[
-                Instruction::LoseLife(PlayerSet::Targeted, 1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
+                Instruction::gain_life(1),
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 4 },
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[
-                Instruction::LoseLife(PlayerSet::Targeted, 1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
+                Instruction::gain_life(1),
             ],
         },
     ],

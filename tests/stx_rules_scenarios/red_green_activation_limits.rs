@@ -9,7 +9,7 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::NonmanaAbilityActivatedBy(CastRelation::Opponent),
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::EventPlayer, 1)],
+        program: &[Instruction::damage_players(PlayerSet::EventPlayer, 1)],
     }],
     ..CardRules::EMPTY
 };

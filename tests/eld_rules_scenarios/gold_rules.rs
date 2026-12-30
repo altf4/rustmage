@@ -2,7 +2,7 @@
 use crate::eld::{aim, branch};
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 fn passes(g: &mut Game) {
@@ -10,15 +10,12 @@ fn passes(g: &mut Game) {
     act(g, Action::Pass);
 }
 
-const ADD: Instruction = Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-};
+const ADD: Instruction =
+    const { Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1) };
 const COLOR_ENTRY: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::CreatureWithColor(
+        condition: TriggerCondition::other_enters_you(EntryPredicate::CreatureWithColor(
             ChoiceColor::Green,
         )),
         targets: TargetPlan::NONE,
@@ -117,22 +114,13 @@ const OFFER: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeAsCost,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 16,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 2,
+                filter: SacrificeFilter::ARTIFACT,
+                amount: AmountValue::Fixed(2),
                 optional_skip: Some(2),
             },
-            Instruction::GainLife(PlayerSet::Controller, 5),
+            Instruction::gain_life(5),
             Instruction::Skip(1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -177,15 +165,7 @@ fn optional_noncreature_payment_is_exact_and_committed_as_one_batch() {
     }
 }
 
-const CONTROLLED: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
+const CONTROLLED: CreatureFilter = CreatureFilter::YOURS;
 
 const RESTRICTION: CombatRestriction = CombatRestriction {
     subject: Subject::Source,
@@ -199,16 +179,11 @@ const RESTRICTION: CombatRestriction = CombatRestriction {
 const RESTRICTIONS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CombatRestriction(0, RESTRICTION)],
+    fragments: &[StaticAbilityFragment::CombatRestriction(RESTRICTION)],
 }];
 const RESTRICTED: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: RESTRICTIONS,
-    extras: &CardExtras {
-        static_ability_groups: RESTRICTIONS,
-        combat_restriction: Some(RESTRICTION),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const CONDITIONAL: CardRules = CardRules {
@@ -268,7 +243,7 @@ const BIND_ABILITY: ActivatedAbility = ActivatedAbility {
         mana_component: true,
         ..ActivationCost::ZERO
     },
-    targets: one(TargetRule::Creature),
+    targets: one(TargetRule::CREATURE),
     program: &[Instruction::RequireTargetBlockSource],
     sorcery: false,
     once_per_turn: false,
@@ -345,7 +320,7 @@ const DAMAGE: CardRules = CardRules {
             one_or_more: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -353,15 +328,15 @@ const GROUP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GrantCreaturesWithoutSubtype {
-                filter: CreatureFilter {
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::Creatures(&[CreatureFilter {
                     attacking: true,
                     ..CONTROLLED
-                },
-                subtype: "Human",
-                keywords: Keywords::TRAMPLE,
+                }]),
+                predicates: &[TargetPredicate::WithoutSubtype("Human")],
+                effect: BattlefieldGroupEffect::Grant(Keywords::TRAMPLE),
             },
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::GreatestCreaturePowerWithoutSubtype {
                     filter: CONTROLLED,
@@ -462,7 +437,7 @@ const BY_GRAVEYARD: &TargetPredicate = &TargetPredicate::ManaValueAtMostControll
 const COUNT_TO_COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Spell,
+            base: &TargetRule::SPELL,
             predicate: BY_GRAVEYARD,
         }),
         &[Instruction::Counter],
@@ -472,10 +447,10 @@ const COUNT_TO_COUNTER: CardRules = CardRules {
 const COUNT_TO_DESTROY: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: BY_GRAVEYARD,
         }),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     ..CardRules::EMPTY
 };
@@ -560,12 +535,13 @@ fn permanent_value_checks_the_current_controller_at_both_times() {
 
 const KEEP_CAST: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[
             Instruction::ExileNonlandFromRevealedHandOrGraveyard,
-            Instruction::GrantExiledResultAnyColorCastWhileExiled,
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::AnyColor,
+                ..ExileGrant::cast(ExileWindow::WhileExiled)
+            }),
         ],
     ),
     ..CardRules::EMPTY
@@ -644,18 +620,21 @@ const ROLL_ON_ENTRY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalRandom(&[
-            random_mode("One", &[Instruction::GainLife(PlayerSet::Controller, 1)]),
-            random_mode("Two", &[Instruction::GainLife(PlayerSet::Controller, 2)]),
-            random_mode("Three", &[Instruction::GainLife(PlayerSet::Controller, 3)]),
-        ])],
+        program: &[Instruction::Modal {
+            modes: &[
+                random_mode("One", &[Instruction::gain_life(1)]),
+                random_mode("Two", &[Instruction::gain_life(2)]),
+                random_mode("Three", &[Instruction::gain_life(3)]),
+            ],
+            selection: ModeSelection::Random,
+        }],
     }],
     ..CardRules::EMPTY
 };
 const COPY_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::YourAbility),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        one(TargetRule::YOUR_ABILITY),
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };
@@ -711,14 +690,17 @@ const RANDOM_WITH_TARGET: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalRandom(&[
-            SpellMode {
-                text: "Counter a spell",
-                targets: one(TargetRule::Spell),
-                program: &[Instruction::Counter],
-            },
-            random_mode("One", &[Instruction::GainLife(PlayerSet::Controller, 1)]),
-        ])],
+        program: &[Instruction::Modal {
+            modes: &[
+                SpellMode {
+                    text: "Counter a spell",
+                    targets: one(TargetRule::SPELL),
+                    program: &[Instruction::Counter],
+                },
+                random_mode("One", &[Instruction::gain_life(1)]),
+            ],
+            selection: ModeSelection::Random,
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -740,15 +722,11 @@ fn random_trigger_excludes_modes_that_lack_a_required_target() {
 #[test]
 fn nontoken_creature_entry_filters_the_observer_itself_and_each_other_entrant() {
     const ENTRY: TriggeredAbility = TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenCreature),
+        condition: TriggerCondition::enters_you(EntryPredicate::nontoken(1)),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Entering,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::put_counters(Subject::Entering, CounterKind::PlusOne, 1),
+            Instruction::draw(1),
         ],
     };
     const ARTIFACT: CardRules = CardRules {
@@ -764,11 +742,7 @@ fn nontoken_creature_entry_filters_the_observer_itself_and_each_other_entrant() 
     const MAKE_TOKEN: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5414),
-                amount: 1,
-                tapped: false,
-            }],
+            &[Instruction::create_tokens(Card::from_catalogue_id(5414), 1)],
         ),
         ..CardRules::EMPTY
     };

@@ -27,7 +27,7 @@ const SOURCE: CardRules = CardRules {
     activated: &[ActivatedAbility {
         program: &[
             Instruction::AddMana(ManaProduction::Fixed(TWO)),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
         ..TAP
     }],
@@ -37,7 +37,10 @@ const GUARDED: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
         program: &[Instruction::AddMana(ManaProduction::Fixed(GREEN))],
-        guard: ActivationGuard::LifeAboveStarting(3),
+        guard: ActivationGuard::StatAtLeast {
+            value: StatValue::ControllerLifeAboveStarting { minimum: 3 },
+            minimum: 1,
+        },
         ..TAP
     }],
     ..CardRules::EMPTY
@@ -129,16 +132,7 @@ fn a_live_food_subtype_can_pay_for_mana_before_another_payment() {
             cost: ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter {
-                        subtype: Some("Food"),
-                        kinds: 0,
-                        tokens: None,
-                        other: false,
-                        source_only: false,
-                        nonland: false,
-                        artifact_enchantment_or_token: false,
-                        keywords: Keywords::NONE,
-                    },
+                    filter: SacrificeFilter::FOOD,
                 }),
                 ..TAP.cost
             },

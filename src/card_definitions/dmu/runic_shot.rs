@@ -1,26 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: -1,
-            other: false,
-            nonland: false,
+        one(TargetRule::Object(ObjectTarget {
+            kinds: CREATURE_KIND,
             tapped: true,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+            ..ObjectTarget::ANY
+        })),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::IfKicked { skip: 1 },
-            Instruction::Scry(2),
+            Instruction::scry(2),
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            ..ManaCost::ZERO
-        }),
+        kicker_cost: Some(ManaCost::BLUE),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

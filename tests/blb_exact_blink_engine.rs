@@ -6,7 +6,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const CREATURE_NONTOKEN: TargetPlan = one(TargetRule::Filtered {
-    base: &TargetRule::Creature,
+    base: &TargetRule::CREATURE,
     predicate: &TargetPredicate::Nontoken,
 });
 const PARTING: CardRules = CardRules {
@@ -18,7 +18,7 @@ const PARTING: CardRules = CardRules {
                 promised: true,
                 skip: 1,
             },
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::IfGift {
                 promised: false,
                 skip: 1,
@@ -45,7 +45,7 @@ const FLYING_RETURN: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec {
             rule: TargetRule::Filtered {
-                base: &TargetRule::creature_you_control(),
+                base: &TargetRule::YOUR_CREATURE,
                 predicate: &TargetPredicate::WithoutKeyword(Keywords::FLYING),
             },
             min: 0,
@@ -60,7 +60,7 @@ const FLYING_RETURN: CardRules = CardRules {
 };
 const PORTAL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::creature_you_control()),
+        one(TargetRule::YOUR_CREATURE),
         &[
             Instruction::CaptureEntryResult,
             Instruction::BlinkFollowingPublicMove { all_groups: false },
@@ -68,7 +68,7 @@ const PORTAL: CardRules = CardRules {
                 subtypes: &["Bird", "Frog", "Otter", "Rat"],
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

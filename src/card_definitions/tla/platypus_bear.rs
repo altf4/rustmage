@@ -1,35 +1,25 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::DEFENDER,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Mill(
-            PlayerSet::Controller,
-            MillAmount::Fixed(2),
-        )],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::mill(
+        PlayerSet::Controller,
+        2,
+    )])],
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::AttackWithoutDefenderIf(
-            StatValue::Count(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
-                subtype: Some("Lesson"),
-                basic: false,
-                other: false,
-                cards_only: true,
-            }),
+        fragments: &[StaticAbilityFragment::AttackWithoutDefenderWhen(
+            StepGuard::at_least(
+                StatValue::Count(CountFilter {
+                    subtype: Some("Lesson"),
+                    ..CountFilter::in_your_graveyard(0)
+                }),
+                1,
+            ),
         )],
     }],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 1,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(1, &[ChoiceColor::Blue])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

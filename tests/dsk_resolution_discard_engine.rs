@@ -19,17 +19,13 @@ const DEMON_RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 0,
                 max: usize::MAX,
             }),
             program: &[
                 Instruction::UpToTargets(AmountValue::ReflexiveTargetLimit),
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: -2,
-                    toughness: -2,
-                },
+                Instruction::grow(Subject::Targets, -2, -2),
             ],
         },
     ],
@@ -48,11 +44,14 @@ const FILTERED_DISCARD: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::DamageScaled(AmountValue::Multiple {
-                value: &AmountValue::ReflexiveTargetLimit,
-                factor: 2,
-            })],
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::Damage {
+                amount: AmountValue::Multiple {
+                    value: &AmountValue::ReflexiveTargetLimit,
+                    factor: 2,
+                },
+                mode: DamageMode::Normal,
+            }],
         },
     ],
     ..CardRules::EMPTY
@@ -70,30 +69,18 @@ const FANATIC_RULES: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const AURA_RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::LookTargetHandMayDiscardNonland],
         },
         TriggeredAbility {
             condition: TriggerCondition::AttachedCreatureDamaged,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DestroyEventPermanent],
+            program: &[Instruction::destroy_permanent(Subject::DamageRecipient)],
         },
     ],
     ..CardRules::EMPTY

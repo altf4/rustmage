@@ -1,4 +1,4 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(32)), &[Instruction::Exile]),
+    effect: Effect::Spell(one(TargetRule::ENCHANTMENT), &[Instruction::EXILE]),
     ..CardRules::EMPTY
 };

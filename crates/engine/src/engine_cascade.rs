@@ -115,22 +115,20 @@ impl Game {
             {
                 continue;
             }
-            for group in source.card.static_ability_groups() {
-                for fragment in group.fragments {
-                    if let StaticAbilityFragment::CascadeFromHand { ability } = *fragment {
-                        grants.push((
-                            AttachmentTriggerView {
-                                grantor: source.reference,
-                                granting_card: source.card,
-                                recipient: spell.source.or_rollback("cast spell has source").object,
-                                defender: None,
-                                static_origin: None,
-                                granted: true,
-                                origin: source.copied_grant_origin(),
-                            },
-                            ability,
-                        ));
-                    }
+            for fragment in source.card.static_fragments() {
+                if let StaticAbilityFragment::CascadeFromHand { ability } = *fragment {
+                    grants.push((
+                        AttachmentTriggerView {
+                            grantor: source.reference,
+                            granting_card: source.card,
+                            recipient: spell.source.or_rollback("cast spell has source").object,
+                            defender: None,
+                            static_origin: None,
+                            granted: true,
+                            origin: source.copied_grant_origin(),
+                        },
+                        ability,
+                    ));
                 }
             }
         }
@@ -328,28 +326,10 @@ impl Game {
             },
         }));
         if let Some(object) = eligible {
-            self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-                additional_origin: None,
-                include_owned_viewable_exile: false,
-                discard_instead_of_mana: false,
-                permanent_type: None,
-                permanent_spell_only: false,
-                uncast_to_hand: false,
-                siege_transformed: false,
-                spell_kinds: 0,
-                paid: None,
-                casts_remaining: None,
-                pending_cast: None,
-                remaining_mana_value: None,
-                alternative_cost: None,
+            self.offer_resolution_casts(ResolutionFreeCasts {
                 maximum_mana_value: if legendary { None } else { maximum },
-                origin: Zone::Exile,
-                exile_on_graveyard: false,
-                allow_lands: false,
-                player,
-                remaining: vec![object],
-            }));
-            self.state.pending = Pending::ResolutionCasts { player };
+                ..ResolutionFreeCasts::new(player, Zone::Exile, vec![object], None)
+            });
             return true;
         }
         self.finish_cascade()
@@ -544,30 +524,10 @@ impl Game {
             self.finish_cascade();
             return false;
         }
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
-            uncast_to_hand: false,
-            siege_transformed: false,
-            spell_kinds: 0,
-            paid: None,
-            casts_remaining: Some(1),
-            pending_cast: None,
-            remaining_mana_value: None,
-            alternative_cost: None,
+        self.offer_resolution_casts(ResolutionFreeCasts {
             maximum_mana_value,
-            origin: Zone::Exile,
-            exile_on_graveyard: false,
-            allow_lands: false,
-            player: item.controller,
-            remaining: vec![object],
-        }));
-        self.state.pending = Pending::ResolutionCasts {
-            player: item.controller,
-        };
+            ..ResolutionFreeCasts::new(item.controller, Zone::Exile, vec![object], Some(1))
+        });
         true
     }
     pub(super) fn finish_cascade(&mut self) -> bool {

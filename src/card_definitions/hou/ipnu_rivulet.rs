@@ -1,60 +1,30 @@
-const COLORLESS: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::AddMana(ManaProduction::Fixed([
-        0, 0, 0, 0, 0, 1,
-    ]))],
-    sorcery: false,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        COLORLESS,
-        ActivatedAbility {
-            cost: ActivationCost {
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 life: 1,
-                ..COLORLESS.cost
+                ..ActivationCost::TAP
             },
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 1, 0, 0, 0, 0,
-            ]))],
-            ..COLORLESS
-        },
+            &[Instruction::AddMana(ManaProduction::colored(
+                ChoiceColor::Blue,
+                1,
+            ))],
+        ),
         ActivatedAbility {
-            cost: ActivationCost {
-                generic: 1,
-                colored: [0, 1, 0, 0, 0, 0],
-                mana_component: true,
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter {
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        source_only: false,
-                        keywords: Keywords::NONE,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: Some("Desert"),
-                    },
-                }),
-                ..COLORLESS.cost
-            },
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(4))],
             sorcery: false,
-            ..COLORLESS
+            ..ActivatedAbility::battlefield(
+                ActivationCost {
+                    additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
+                        subtype: Some("Desert"),
+                        ..SacrificeFilter::ANY
+                    })),
+                    ..ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Blue]))
+                },
+                one(TargetRule::PLAYER),
+                &[Instruction::mill(PlayerSet::Targeted, 4)],
+            )
         },
     ],
     ..CardRules::EMPTY

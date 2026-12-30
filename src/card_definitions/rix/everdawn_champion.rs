@@ -8,9 +8,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ReplacementSpec::PreventCombatDamageToSelf,
         )],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::PreventCombatDamageToSelf],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

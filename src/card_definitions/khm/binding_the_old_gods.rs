@@ -3,36 +3,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: 1,
-                other: false,
+            targets: one(TargetRule::Object(ObjectTarget {
                 nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::Destroy],
+                ..ObjectTarget::OPPONENTS
+            })),
+            program: &[Instruction::DESTROY],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::Subtype("Forest"),
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            })],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantControlledCreaturesThisTurn(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::Subtype("Forest"),
+                1,
+                true,
+            ))],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::grant_group(
+                BattlefieldGroup::YOUR_CREATURES,
                 Keywords::DEATHTOUCH,
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

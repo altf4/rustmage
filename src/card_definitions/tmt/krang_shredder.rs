@@ -2,31 +2,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 7),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersOrAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileOpponentUntilNonlandLinked],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersOrAttacks,
+            &[Instruction::ExileOpponentUntilNonlandLinked],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::PermanentLeftBattlefieldThisTurn,
+                event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CastOneLinkedDuringResolution],
-        },
+            &[Instruction::CastOneLinkedDuringResolution],
+        ),
     ],
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 1, 1, 0, 0, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [0, 2, 0, 0, 0, 0],
-                generic: 4,
-            },
+            ManaCost::with_symbols(4, &[ChoiceColor::Blue, ChoiceColor::Black]),
+            ManaCost::with_symbols(4, &[ChoiceColor::Blue; 2]),
         ],
         ..CardExtras::EMPTY
     },

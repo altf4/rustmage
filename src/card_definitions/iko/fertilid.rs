@@ -4,30 +4,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         plus_one: 2,
         ..CardRules::EMPTY.enters
     },
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             remove: Some((Some(CounterKind::PlusOne), 1)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green]))
         },
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
-        program: &[Instruction::SearchTargetPlayer(SearchSpec {
-            filter: SearchFilter::BasicLand,
-            maximum: 1,
-            destination: SearchDestination::Battlefield,
-            tapped: true,
-            reveal: false,
-        })],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        one(TargetRule::PLAYER),
+        &[Instruction::SearchFor {
+            player: PlayerSet::Targeted,
+            required: false,
+            spec: SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true),
+        }],
+    )],
     ..CardRules::EMPTY
 };

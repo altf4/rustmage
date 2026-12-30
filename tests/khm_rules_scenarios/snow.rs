@@ -13,14 +13,10 @@ const SNOW_FOREST: CardRules = CardRules {
 
 const RETAINED_SNOW_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Damage(4),
-            Instruction::AddRetainedManaScaled {
-                color: 5,
-                amount: AmountValue::SnowManaSpent,
-                retention: ManaRetention::Turn,
-            },
+            Instruction::damage(4),
+            Instruction::add_turn_mana(ManaUnit::Colorless, AmountValue::SnowManaSpent),
         ],
     ),
     extras: &CardExtras {
@@ -61,17 +57,7 @@ fn a_resolving_snow_spell_retains_colorless_snow_mana_only_for_funded_snow_units
 
 const SNOW_LAND_AURA: CardRules = CardRules {
     effect: Effect::Aura(one(rustmage_core::cards::authored::object(2))),
-    aura: Some(AuraSpec {
-        kinds: 2,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::LAND),
     extras: &CardExtras {
         snow: true,
         ..CardExtras::EMPTY
@@ -160,19 +146,16 @@ const SNOW_BOUNCER: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     extras: &CardExtras {
         snow: true,
-        cost_reductions: &[SNOW_AFFINITY],
         ..CardExtras::EMPTY
     },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, SNOW_AFFINITY)],
+        fragments: &[StaticAbilityFragment::CostReduction(SNOW_AFFINITY)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[Instruction::PreventKindsUntapInTargetPlayersNextStep(
             1 | 16,
         )],
@@ -183,16 +166,7 @@ const SNOW_BOUNCER: CardRules = CardRules {
         cost: ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::ReturnSnowLands(3),
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 2,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::LAND,
             }),
             ..ActivationCost::ZERO
         },
@@ -466,7 +440,7 @@ const SNOW_ACTIVATION: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         sorcery: false,
         once_per_turn: false,
         exhaust: false,
@@ -610,16 +584,7 @@ fn pauper_snow_land_cost_checks_control_supertype_and_land_type() {
             cost: ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::SacrificeSnowLand,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 2,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::LAND,
                 }),
                 ..ActivationCost::ZERO
             },

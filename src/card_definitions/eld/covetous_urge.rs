@@ -1,31 +1,44 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[
             Instruction::ExileNonlandFromRevealedHandOrGraveyard,
-            Instruction::GrantExiledResultAnyColorCastWhileExiled,
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::AnyColor,
+                ..ExileGrant::cast(ExileWindow::WhileExiled)
+            }),
         ],
     ),
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 1, 3, 0, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 2, 2, 0, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 3, 1, 0, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 4, 0, 0, 0, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::Blue,
+                    ChoiceColor::Black,
+                    ChoiceColor::Black,
+                    ChoiceColor::Black,
+                ],
+            ),
+            ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::Blue,
+                    ChoiceColor::Blue,
+                    ChoiceColor::Black,
+                    ChoiceColor::Black,
+                ],
+            ),
+            ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::Blue,
+                    ChoiceColor::Blue,
+                    ChoiceColor::Blue,
+                    ChoiceColor::Black,
+                ],
+            ),
+            ManaCost::with_symbols(0, &[ChoiceColor::Blue; 4]),
         ],
         ..CardExtras::EMPTY
     },

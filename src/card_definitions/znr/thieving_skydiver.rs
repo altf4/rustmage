@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfKicked,
         targets: one(TargetRule::ManaValueAtMost {
-            base: &object(16),
+            base: &TargetRule::ARTIFACT,
             amount: AmountValue::ChosenX,
             maximum: None,
         }),

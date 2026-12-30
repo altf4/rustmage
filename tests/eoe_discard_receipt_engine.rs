@@ -10,10 +10,15 @@ const DISCARD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::DiscardHandRememberCount(PlayerSet::Controller),
-            Instruction::DiscardRememberCount {
+            Instruction::Discard {
+                players: PlayerSet::Controller,
+                amount: DiscardAmount::Hand,
+                remember: Some(DiscardResult::Count),
+            },
+            Instruction::Discard {
                 players: PlayerSet::Opponent,
-                amount: 1,
+                amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+                remember: Some(DiscardResult::Count),
             },
             Instruction::IfAmountAtLeast {
                 value: AmountValue::MovedCount,
@@ -21,7 +26,7 @@ const DISCARD: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::LoseLife(PlayerSet::Opponent, 3),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
         ],
     ),
     ..CardRules::EMPTY
@@ -35,6 +40,7 @@ fn begin(g: &mut Game, caster: Player) {
     cast(g, spell, None);
     act(g, Action::Pass);
     act(g, Action::Pass);
+    act(g, Action::Discard { card: prior });
     assert_eq!(g.object_view(prior).zone, Zone::Graveyard);
 }
 

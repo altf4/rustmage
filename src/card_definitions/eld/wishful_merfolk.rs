@@ -1,33 +1,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::DEFENDER,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 1, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Blue])),
+        &[
             Instruction::RemoveKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::DEFENDER,
             },
-            Instruction::ChangeSourceCreatureForm(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Named(&["Human"]),
-                base: None,
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
-            }),
+            Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::PreserveCardTypes,
+                spec: &AnimationSpec {
+                    creature_types: AnimationCreatureTypes::Named(&["Human"]),
+                    ..AnimationSpec::UNTIL_END_OF_TURN
+                },
+                colors: None,
+                base_size: None,
+            },
         ],
-        cycling: false,
-        sorcery: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

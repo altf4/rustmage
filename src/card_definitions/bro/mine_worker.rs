@@ -1,13 +1,4 @@
-const CONTROLLED_CREATURES: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-};
+const CONTROLLED_CREATURES: CountFilter = CountFilter::controlled(CREATURE_KIND);
 const PAIR: StatValue = StatValue::AtLeast {
     value: &StatValue::Sum(&[
         StatValue::AtLeast {
@@ -30,22 +21,9 @@ const PAIR: StatValue = StatValue::AtLeast {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
-            PlayerSet::Controller,
-            AmountValue::Stat(StatValue::Sum(&[StatValue::Fixed(1), PAIR, PAIR])),
-        )],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::tap(&[Instruction::GainLife(
+        PlayerSet::Controller,
+        AmountValue::Stat(StatValue::Sum(&[StatValue::Fixed(1), PAIR, PAIR])),
+    )])],
     ..CardRules::EMPTY
 };

@@ -3,28 +3,25 @@ const COPY_SPELL: Instruction = Instruction::CopyTargetSpell {
     retarget: true,
     exceptions: CopyExceptions::NONE,
 };
-const COPY_CREATURE: Instruction = Instruction::CreateCopyToken {
-    subject: Subject::Targets,
-    amount: 1,
-};
+const COPY_CREATURE: Instruction = Instruction::copy_tokens(Subject::Targets, 1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Copy a spell",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            targets: one(TargetRule::SPELL),
             program: &[COPY_SPELL],
         },
         SpellMode {
             text: "Copy a creature",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[COPY_CREATURE],
         },
         SpellMode {
             text: "Both",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Spell),
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::SPELL),
+                TargetSpec::one(TargetRule::CREATURE),
             ]),
             program: &[COPY_SPELL, Instruction::SelectGroup(1), COPY_CREATURE],
         },
@@ -35,16 +32,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cast_mode_requirements: &[(
             2,
             StatValue::AtLeast {
-                value: &StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 1,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                }),
+                value: &StatValue::Count(CountFilter::graveyard(CastRelation::Opponent, 0)),
                 minimum: 8,
             },
         )],

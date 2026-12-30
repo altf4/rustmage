@@ -30,22 +30,22 @@ pub(super) struct GrantRecipients {
 
 impl GrantRecipients {
     fn include_definition(&mut self, definition: Card) {
-        for fragment in definition
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
-        {
+        for fragment in definition.static_fragments() {
             match fragment {
                 StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_) => {
                     self.nontokens = true;
                     self.tokens = true;
                 }
-                StaticAbilityFragment::KeywordGrant(_, grant)
-                | StaticAbilityFragment::StaticRuleGrant(_, grant)
+                StaticAbilityFragment::KeywordGrant(grant)
+                | StaticAbilityFragment::StaticRuleGrant(grant)
                     if grant.keywords.contains(Keywords::RIOT) =>
                 {
-                    self.nontokens |= grant.filter.tokens != Some(true);
-                    self.tokens |= grant.filter.tokens != Some(false);
+                    let tokens = match grant.recipients {
+                        crate::cards::KeywordRecipients::Matching(filter) => filter.tokens,
+                        _ => None,
+                    };
+                    self.nontokens |= tokens != Some(true);
+                    self.tokens |= tokens != Some(false);
                 }
                 _ => {}
             }

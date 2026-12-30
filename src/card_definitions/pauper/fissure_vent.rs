@@ -2,30 +2,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Destroy target artifact.",
-            targets: one(object(16)),
-            program: &[Instruction::Destroy],
+            targets: one(TargetRule::ARTIFACT),
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Destroy target nonbasic land.",
             targets: one(TargetRule::Filtered {
-                base: &object(2),
+                base: &TargetRule::LAND,
                 predicate: &TargetPredicate::Nonbasic,
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
         SpellMode {
             text: "Choose both",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(object(16)),
+                TargetSpec::one(TargetRule::ARTIFACT),
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &object(2),
+                    base: &TargetRule::LAND,
                     predicate: &TargetPredicate::Nonbasic,
                 }),
             ]),
             program: &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(1),
-                Instruction::Destroy,
+                Instruction::DESTROY,
             ],
         },
     ]),

@@ -1,20 +1,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Expression {
-                value: StatValue::ControlledCreaturePowerAtLeast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::at_least(
+                StatValue::ControlledCreaturePowerAtLeast {
                     minimum: 4,
                     other: false,
                 },
-                minimum: Some(1),
-                maximum: None,
-            },
+                1,
+            ),
+            event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlayUntilSourceExilesAnother],
-    }],
+        &[Instruction::exile_for_play(
+            AmountValue::Fixed(1),
+            ExileWindow::UntilSourceExilesAnother,
+        )],
+    )],
     ..CardRules::EMPTY
 };

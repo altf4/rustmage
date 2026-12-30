@@ -10,14 +10,12 @@ const VIPER: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Blight,
-                amount: 1,
-            },
-            Instruction::OpponentSacrificeDiscardOrLoseLife {
+            Instruction::put_counters(Subject::Source, CounterKind::Blight, 1),
+            Instruction::SacrificeDiscardOrLoseLife {
+                player: PlayerSet::Opponent,
                 repetitions: AmountValue::SourceCounterQuantity(CounterKind::Blight),
                 life: 4,
+                exclude_target: false,
             },
         ],
     }],
@@ -25,12 +23,12 @@ const VIPER: CardRules = CardRules {
 };
 const ONCE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
-        &[Instruction::OpponentSacrificeDiscardOrLoseLife {
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+        &[Instruction::SacrificeDiscardOrLoseLife {
+            player: PlayerSet::Targeted,
             repetitions: AmountValue::Fixed(1),
             life: 3,
+            exclude_target: false,
         }],
     ),
     ..CardRules::EMPTY

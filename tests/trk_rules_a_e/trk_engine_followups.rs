@@ -6,10 +6,8 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::{cards::*, engine::*};
 
-const OPPONENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-    opponent_only: true,
-}));
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const OPPONENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const ATTACK_COMPANY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: &[StaticAbilityGroup {
@@ -22,9 +20,12 @@ const ATTACK_COMPANY: CardRules = CardRules {
 const TAPPED_COPY: CardRules = CardRules {
     effect: Effect::Spell(
         CREATURE,
-        &[Instruction::CreateTappedCopyToken {
+        &[Instruction::CreateCopyToken {
+            players: PlayerSet::Controller,
             subject: Subject::Targets,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
+            tapped: true,
+            exceptions: CopyExceptions::NONE,
         }],
     ),
     ..CardRules::EMPTY
@@ -50,19 +51,30 @@ const OWN_TURN_SPACECRAFT: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledSubtypeKeywordsOnYourTurn {
-            subtype: "Spacecraft",
-            keywords: Keywords::HEXPROOF,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Spacecraft"),
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::HEXPROOF,
+            )
+            .during_your_turn(),
+        )],
     }],
     ..CardRules::EMPTY
 };
 const COUNTER_BEARING_BONUS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::PutCounterBearingControlledCreatureCounters {
-            kind: CounterKind::PlusOne,
-            amount: 1,
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::HasAnyCounter],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+                remember: false,
+            },
         }],
     ),
     ..CardRules::EMPTY
@@ -87,10 +99,14 @@ const DRAW_ONE_THRESHOLD: CardRules = CardRules {
                 minimum: 2,
                 skip: 1,
             },
-            Instruction::PutPlayerCreatureCounters {
-                players: PlayerSet::Controller,
-                kind: CounterKind::PlusOne,
-                amount: 2,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::Fixed(2),
+                    remember: false,
+                },
             },
         ],
     ),
@@ -105,10 +121,14 @@ const DRAW_TWO_THRESHOLD: CardRules = CardRules {
                 minimum: 2,
                 skip: 1,
             },
-            Instruction::PutPlayerCreatureCounters {
-                players: PlayerSet::Controller,
-                kind: CounterKind::PlusOne,
-                amount: 2,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::Fixed(2),
+                    remember: false,
+                },
             },
         ],
     ),

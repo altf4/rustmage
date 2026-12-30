@@ -6,25 +6,22 @@ use rustmage_core::{cards::*, engine::*};
 
 const ANGEL_FORM: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 16,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            1 | 16,
+            TargetRelation::Any,
+        ))),
         &[
-            Instruction::AnimateTargets(AnimationSpec {
-                artifact: true,
-                creature_types: AnimationCreatureTypes::Named(&["Angel"]),
-                base: Some((4, 4)),
-                keywords: Keywords::FLYING,
-                duration: AnimationDuration::EndOfTurn,
-            }),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    artifact: true,
+                    creature_types: AnimationCreatureTypes::Named(&["Angel"]),
+                    base: Some((4, 4)),
+                    keywords: Keywords::FLYING,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+            ),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

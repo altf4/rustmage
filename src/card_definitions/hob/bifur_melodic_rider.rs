@@ -18,23 +18,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        targets: one(TargetRule::CREATURE),
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [1, 0, 0, 1, 0, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [2, 0, 0, 0, 0, 0],
-                generic: 4,
-            },
+            ManaCost::with_symbols(4, &[ChoiceColor::White, ChoiceColor::Red]),
+            ManaCost::with_symbols(4, &[ChoiceColor::White; 2]),
         ],
         ..CardExtras::EMPTY
     },

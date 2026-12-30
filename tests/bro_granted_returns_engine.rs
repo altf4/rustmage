@@ -6,7 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const GRANT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GrantTargetTriggerUntilEndOfTurn(0)],
     ),
     triggers: &[TriggeredAbility {
@@ -23,7 +23,7 @@ const GRANT: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const EXILE: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Exile]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::EXILE]),
     ..CardRules::EMPTY
 };
 
@@ -135,16 +135,11 @@ fn exiled_meld_components_share_one_granted_return_and_each_moves_independently(
 
 const RECOMMISSION: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 17,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
+        one(TargetRule::Object(ObjectTarget {
+            kinds: 1 | 16,
             max_mana: 3,
-        }),
+            ..ObjectTarget::YOUR_GRAVEYARD
+        })),
         &[Instruction::ReturnToBattlefieldWithCounterIfKinds {
             kind: CounterKind::PlusOne,
             kinds: 1,
@@ -158,12 +153,7 @@ const COPY: CardRules = CardRules {
         entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter {
                 kinds: 17,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOURS
             }],
             optional: true,
         }),
@@ -223,13 +213,13 @@ fn a_return_counter_uses_the_prospective_entrant_after_the_copy_replacement() {
 
 const EXCAVATE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::IfTargetHasUnearth { skip: 3 },
             Instruction::ExileTargetsRemember,
             Instruction::ReturnExiledResultToHands,
             Instruction::Skip(1),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
         ],
     ),
     ..CardRules::EMPTY
@@ -245,7 +235,7 @@ const HAS_UNEARTH: CardRules = CardRules {
 };
 const LEND_UNEARTH: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GrantTargetActivationUntilEndOfTurn(0)],
     ),
     activated: &[UNEARTH],
@@ -356,12 +346,12 @@ fn excavation_exiles_koh_with_chosen_unearth_even_though_it_cannot_activate_it()
         effect: Effect::Permanent,
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                destinations: &[Zone::Exile],
                 kinds: 1,
+                destinations: &[Zone::Exile],
                 ..DepartureRule::ANY
             }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };

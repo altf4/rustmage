@@ -1,35 +1,14 @@
-const EVOKE: ManaCost = ManaCost {
-    generic: 0,
-    colored: [0, 0, 1, 0, 0, 0],
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLASH,
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfLeaves,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::Exile],
+            targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
+            program: &[Instruction::EXILE],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEvokedEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeSourceByController],
-        },
+        TriggeredAbility::EVOKE_SACRIFICE,
     ],
-    extras: &CardExtras {
-        evoke_costs: &[EVOKE],
-        cost_alternatives: &[EVOKE],
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::evoke(&[ManaCost::BLACK]),
     ..CardRules::EMPTY
 };

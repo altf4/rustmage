@@ -8,7 +8,7 @@ use rustmage_core::{cards::*, engine::*};
 const SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Search(SearchSpec {
+        &[Instruction::search(SearchSpec {
             filter: SearchFilter::Kinds(1 | 2),
             maximum: 1,
             destination: SearchDestination::BattlefieldIfLandElseHand,
@@ -22,9 +22,8 @@ const SEARCH: CardRules = CardRules {
 const LOOK: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 6,
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Kinds(1),
                 optional: true,
@@ -45,9 +44,8 @@ const LOOK: CardRules = CardRules {
 const LOOK_FOR_LEGEND: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 6,
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::AllOf(&[
                     LibrarySelectionFilter::Legendary,
@@ -67,20 +65,18 @@ const LOOK_FOR_LEGEND: CardRules = CardRules {
 };
 const EXCESS_LOOK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::DamageForExcess(AmountValue::Fixed(5)),
-            Instruction::RememberExcessDamage,
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Any,
                     optional: true,
                     reveal: false,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::Amount(AmountValue::RememberedCount),
+                look: LibraryLook::Amount(AmountValue::ExcessDamage),
                 destination: LibraryPickDestination::ExilePlayThisTurn,
                 public: false,
                 maximum_mana_value: None,
@@ -566,11 +562,7 @@ fn chosen_x_caps_a_search_of_selected_zones_without_adding_entry_counters() {
 const TOP_MANA: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Main1,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_FIRST_MAIN,
         targets: TargetPlan::NONE,
         program: &[Instruction::LookTopMayRevealForManaThenHand {
             minimum_colored_symbols: 3,

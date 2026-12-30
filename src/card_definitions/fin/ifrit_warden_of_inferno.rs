@@ -1,11 +1,7 @@
 const BRIMSTONE: &[Instruction] = &[
-    Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 4, 0, 0])),
+    Instruction::AddMana(ManaProduction::colored(ChoiceColor::Red, 4)),
     Instruction::If {
-        guard: StepGuard::Expression {
-            value: StatValue::SourceCounters(CounterKind::Lore),
-            minimum: Some(3),
-            maximum: None,
-        },
+        guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::Lore), 3),
         skip: 1,
     },
     Instruction::ExileBattlefieldSourceReturn {
@@ -19,32 +15,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: -1,
-                    other: true,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, TargetRule::OTHER_CREATURE),
             program: &[Instruction::FightSource],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: BRIMSTONE,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: BRIMSTONE,
-        },
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 2 }, BRIMSTONE),
+        TriggeredAbility::untargeted(TriggerCondition::Chapter { number: 3 }, BRIMSTONE),
     ],
     ..CardRules::EMPTY
 };

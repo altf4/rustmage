@@ -11,28 +11,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::HASTE).when(StatValue::Count(CountFilter {
                 subtype: Some("Mount"),
-                basic: false,
-                other: false,
-                cards_only: false,
-            }),
-            keywords: Keywords::HASTE,
-        }],
+                ..CountFilter::controlled(0)
+            })),
+        )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+    triggers: &[TriggeredAbility::attacks(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 1,
                 count: LibrarySelectionCount::Fixed(1),
-                filter: LibrarySelectionFilter::Kinds(2),
+                filter: LibrarySelectionFilter::Kinds(LAND_KIND),
                 optional: true,
                 reveal: false,
                 remainder: LibraryRemainder::Keep,
@@ -41,18 +31,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             destination: LibraryPickDestination::BattlefieldTapped,
             public: false,
             maximum_mana_value: None,
-        })],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 2 }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        },
+    )])],
+    activated: &[ActivatedAbility::crew::<2>()],
     ..CardRules::EMPTY
 };

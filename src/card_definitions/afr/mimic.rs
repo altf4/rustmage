@@ -1,45 +1,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Choice {
-                mask: 31,
-                amount: 1,
-            })],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AnimateSource(AnimationSpec {
-                artifact: true,
-                creature_types: AnimationCreatureTypes::Named(&["Shapeshifter"]),
-                base: Some((3, 3)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
-            })],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+        ActivatedAbility::untargeted(
+            ActivationCost::TAP.with_self_sacrifice(),
+            &[Instruction::AddMana(ManaProduction::any_color(1))],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(2)),
+            &[Instruction::animate(
+                Subject::Source,
+                &AnimationSpec {
+                    artifact: true,
+                    creature_types: AnimationCreatureTypes::Named(&["Shapeshifter"]),
+                    base: Some((3, 3)),
+                    ..AnimationSpec::UNTIL_END_OF_TURN
+                },
+            )],
+        ),
     ],
     ..CardRules::EMPTY
 };

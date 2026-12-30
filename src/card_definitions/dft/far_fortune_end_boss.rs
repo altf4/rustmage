@@ -21,19 +21,9 @@ const GROUPS: &[StaticAbilityGroup] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttackDeclared {
-            minimum: 1,
-            power_min: None,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 1)],
-    }],
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        replacement_effects: &[BONUS],
-        ..CardExtras::EMPTY
-    },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YouAttack,
+        &[Instruction::damage_players(PlayerSet::Opponent, 1)],
+    )],
     ..CardRules::EMPTY
 };

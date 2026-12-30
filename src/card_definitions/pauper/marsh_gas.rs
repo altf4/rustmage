@@ -1,11 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GrowPlayerCreatures {
-            players: PlayerSet::Each,
-            power: -2,
-            toughness: 0,
-        }],
+        &[Instruction::grow_group(BattlefieldGroup::CREATURES, -2, 0)],
     ),
     ..CardRules::EMPTY
 };

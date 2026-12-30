@@ -7,16 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const FRESH_TOKEN: TargetRule = TargetRule::Filtered {
     base: &TargetRule::Filtered {
-        base: &TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+        base: &TargetRule::your_permanent(0),
         predicate: &TargetPredicate::Token,
     },
     predicate: &TargetPredicate::EnteredBattlefieldThisTurn,
@@ -34,10 +25,7 @@ const GRANT: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(FRESH_TOKEN)),
-        program: &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        program: &[Instruction::copy_tokens(Subject::Targets, 1)],
         sorcery: false,
         once_per_turn: false,
     }],

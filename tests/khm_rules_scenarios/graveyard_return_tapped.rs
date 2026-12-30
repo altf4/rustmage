@@ -7,7 +7,7 @@ const MILL_AND_RETURN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
+            Instruction::mill(PlayerSet::Controller, 4),
             Instruction::ChooseGraveyardCreatureReturnTapped,
         ],
     ),

@@ -5,16 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const CONTROLLED_CREATURES: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-};
+const CONTROLLED_CREATURES: CountFilter = CountFilter::controlled(1);
 const ATTACK_COUNTERS: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
@@ -34,7 +25,7 @@ const COUNTER_BATCH_OBSERVER: CardRules = CardRules {
             filter: CONTROLLED_CREATURES,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -43,7 +34,7 @@ const COMBAT_WALKER_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyEventPermanent],
+        program: &[Instruction::destroy_permanent(Subject::DamageRecipient)],
     }],
     ..CardRules::EMPTY
 };
@@ -62,17 +53,11 @@ const CLERIC_DEATH_GRANT: CardRules = CardRules {
         }],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::CreatureDies {
-            relation: CastRelation::You,
-            other: false,
-            nontoken: false,
-            subtype: None,
-        }),
+        condition: TriggerCondition::Granted(&TriggerCondition::BattlefieldDeparture(
+            DepartureRule::YOUR_CREATURE_DIES,
+        )),
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::LoseLife(PlayerSet::Opponent, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::lose_and_gain_life(1)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
@@ -81,23 +66,14 @@ const CLERIC_DEATH_GRANT: CardRules = CardRules {
             tap: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    keywords: Keywords::NONE,
-                    other: false,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
             }),
             ..ActivationCost::ZERO
         },
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         cycling: false,
         sorcery: false,
         once_per_turn: false,
@@ -328,7 +304,7 @@ fn deathtouch_damage_to_a_planeswalker_uses_the_sacrificed_dealers_traits() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::ControlledDeathtouchCreatureDamagesPlaneswalker,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DestroyEventPermanent],
+            program: &[Instruction::destroy_permanent(Subject::DamageRecipient)],
         }],
         ..CardRules::EMPTY
     };
@@ -339,17 +315,11 @@ fn deathtouch_damage_to_a_planeswalker_uses_the_sacrificed_dealers_traits() {
                 sacrifice: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 64,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
-            program: &[Instruction::Damage(1)],
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+                PLANESWALKER_KIND,
+                TargetRelation::Any,
+            ))),
+            program: &[Instruction::damage(1)],
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
             cycling: false,

@@ -27,16 +27,7 @@ const fn untap_ability(
             mana_component: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::UntapCreatures(NonZeroU16::new(amount).unwrap()),
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
             }),
             ..ActivationCost::ZERO
         },
@@ -50,16 +41,8 @@ const fn untap_ability(
 const ARTIFACT: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        untap_ability(
-            1,
-            WHITE,
-            &[Instruction::CreateTokens {
-                token: SPIRIT,
-                amount: 1,
-                tapped: false,
-            }],
-        ),
-        untap_ability(2, TWO_WHITE, &[Instruction::Draw(PlayerSet::Controller, 1)]),
+        untap_ability(1, WHITE, &[Instruction::create_tokens(SPIRIT, 1)]),
+        untap_ability(2, TWO_WHITE, &[Instruction::draw(1)]),
         untap_ability(15, FIVE_WHITE, &[Instruction::WinGame]),
     ],
     ..CardRules::EMPTY

@@ -6,10 +6,10 @@ use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
 const HOPE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::PowerAtLeastStat(StatValue::ControllerLife),
         })),
-        &[Instruction::Exile],
+        &[Instruction::EXILE],
     ),
     ..CardRules::EMPTY
 };
@@ -17,17 +17,16 @@ const HOPE: CardRules = CardRules {
 const UPKEEP_LOSS: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::Any,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::LostLifeLastTurn,
+            event: &TriggerCondition::EACH_UPKEEP,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -180,16 +179,7 @@ fn signed_power_choice_shares_one_stat_provider_index_across_a_wide_menu() {
 }
 
 const LAND_NAMES: StatExpr = StatExpr {
-    value: StatValue::DistinctNames(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 2,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    }),
+    value: StatValue::DistinctNames(CountFilter::controlled(2)),
     multiplier: 1,
     offset: 0,
 };
@@ -202,10 +192,9 @@ const NAME_SCALING_ARTIFACT: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, LAND_CDA)],
+        fragments: &[StaticAbilityFragment::DynamicStats(LAND_CDA)],
     }],
     extras: &rustmage_core::cards::authored::CardExtras {
-        dynamic_stats: Some(LAND_CDA),
         ..rustmage_core::cards::authored::CardExtras::EMPTY
     },
     ..CardRules::EMPTY

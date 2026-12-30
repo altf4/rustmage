@@ -2,70 +2,38 @@
 // the activated ability pays its mandatory union cost during announcement.
 const PAYMENT: AdditionalCost = AdditionalCost {
     kind: EffectChoiceKind::SacrificeOrDiscard { nonland: true },
-    filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 16,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
+    filter: SacrificeFilter::ARTIFACT,
 };
-const TARGETS: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Any));
+const TARGETS: TargetPlan = one(TargetRule::Any);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: PAYMENT.kind,
-                    players: PlayerSet::Controller,
-                    filter: PAYMENT.filter,
-                    amount: 1,
-                    optional_skip: Some(1),
-                },
-                Instruction::Reflexive { ability: 1 },
-            ],
-        },
+        TriggeredAbility::enters(&[
+            Instruction::ChooseObjects {
+                kind: PAYMENT.kind,
+                players: PlayerSet::Controller,
+                filter: PAYMENT.filter,
+                amount: AmountValue::Fixed(1),
+                optional_skip: Some(1),
+            },
+            Instruction::Reflexive { ability: 1 },
+        ]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TARGETS,
-            program: &[Instruction::Damage(2)],
+            program: &[Instruction::damage(2)],
         },
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 3,
-            alternatives: &[],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(PAYMENT),
-            mana_component: true,
-            tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::mana_and_tap(generic(3))
         },
-        targets: TARGETS,
-        program: &[Instruction::Damage(2)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        TARGETS,
+        &[Instruction::damage(2)],
+    )],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 2,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(2, &[ChoiceColor::Black])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

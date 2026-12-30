@@ -1,19 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Exploit],
-        },
+        TriggeredAbility::EXPLOIT,
         TriggeredAbility {
             condition: TriggerCondition::SelfExploits,
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[
-                Instruction::LoseLife(PlayerSet::Targeted, 2),
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
+                Instruction::gain_life(2),
             ],
         },
     ],

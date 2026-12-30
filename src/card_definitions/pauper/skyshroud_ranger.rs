@@ -1,18 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutHandLand { tapped: false }],
-        once_per_turn: false,
         sorcery: true,
-        cycling: false,
-        exhaust: false,
+        ..ActivatedAbility::tap(&[Instruction::MayPutHandLand {
+            tapped: false,
+            skip: 0,
+        }])
     }],
     ..CardRules::EMPTY
 };

@@ -2,12 +2,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::DiscardHandRememberCount(PlayerSet::Controller),
-            Instruction::DrawScaled(
+            Instruction::Discard {
+                players: PlayerSet::Controller,
+                amount: DiscardAmount::Hand,
+                remember: Some(DiscardResult::Count),
+            },
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Sum(&[AmountValue::MovedCount, AmountValue::Fixed(1)]),
             ),
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::ControllerHandSize),
             ),

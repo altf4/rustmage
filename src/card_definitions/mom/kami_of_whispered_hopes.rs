@@ -15,26 +15,8 @@ const STATIC: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     static_groups: STATIC,
-    extras: &CardExtras {
-        static_ability_groups: STATIC,
-        replacement_effects: &[PLACE_COUNTERS],
-        ..CardExtras::EMPTY
-    },
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::TapSourcePowerChoice {
-            mask: 31,
-        })],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::tap(&[Instruction::AddMana(
+        ManaProduction::TapSourcePowerChoice { mask: colors::ALL },
+    )])],
     ..CardRules::EMPTY
 };

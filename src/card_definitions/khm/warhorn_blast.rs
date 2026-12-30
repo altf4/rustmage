@@ -1,18 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::ModifyPlayerCreatures {
-            players: PlayerSet::Controller,
-            power: 2,
-            toughness: 1,
-            keywords: Keywords::NONE,
-        }],
+        &[Instruction::grow_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            2,
+            1,
+        )],
     ),
     extras: &CardExtras {
-        foretell_cost: Some(ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 2,
-        }),
+        foretell_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::White])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

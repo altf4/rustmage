@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -45,19 +45,15 @@ const ARTIFACT_MANA: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentTapMana {
-            kinds: 16,
-            production: NONHAND,
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::Controlled(16),
+            NONHAND,
+        )],
     },
 ];
 const PROVIDER: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: ARTIFACT_MANA,
-    extras: &CardExtras {
-        static_ability_groups: ARTIFACT_MANA,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const CREATURE_PROVIDER: CardRules = CardRules {
@@ -75,7 +71,7 @@ const LIFE_ABILITY: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+    program: &[Instruction::gain_life(3)],
     sorcery: false,
     once_per_turn: false,
 };
@@ -133,14 +129,14 @@ const RESOLUTION_COST: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     generic: 2,
                     ..ManaCost::ZERO
-                },
-                skip: 1,
-            },
-            Instruction::GainLife(PlayerSet::Controller, 4),
+                })],
+                1,
+            ),
+            Instruction::gain_life(4),
         ],
     ),
     ..CardRules::EMPTY
@@ -161,10 +157,6 @@ const FOOD_PROVIDER: CardRules = CardRules {
         ..LIFE_ABILITY
     }],
     static_groups: FOOD_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: FOOD_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -526,18 +518,14 @@ const RECIPIENT_COLOR_MANA: ManaProduction = ManaProduction::Tagged {
 const RECIPIENT_COLOR_GRANTS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::ControlledPermanentTapMana {
-        kinds: 1,
-        production: RECIPIENT_COLOR_MANA,
-    }],
+    fragments: &[StaticAbilityFragment::tap_mana(
+        ManaRecipients::Controlled(1),
+        RECIPIENT_COLOR_MANA,
+    )],
 }];
 const MILL_RETRIEVER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: RECIPIENT_COLOR_GRANTS,
-    extras: &CardExtras {
-        static_ability_groups: RECIPIENT_COLOR_GRANTS,
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         cost: ActivationCost {
             generic: 1,
@@ -546,7 +534,7 @@ const MILL_RETRIEVER: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(5)),
+            Instruction::mill(PlayerSet::Controller, 5),
             Instruction::SelectMilled(MilledSelectionSpec {
                 filter: MilledFilter::CreatureWithNonmanaActivation,
                 count: MilledCount::All,

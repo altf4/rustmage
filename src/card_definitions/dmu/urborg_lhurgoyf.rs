@@ -1,14 +1,5 @@
 const CREATURES: StatExpr = StatExpr {
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Graveyard,
-        relation: 0,
-        kind: 1,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: true,
-    }),
+    value: StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
     multiplier: 1,
     offset: 0,
 };
@@ -25,21 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, SIZE)],
+        fragments: &[StaticAbilityFragment::DynamicStats(SIZE)],
     }],
     extras: &CardExtras {
-        independent_kicker_costs: Some([
-            ManaCost {
-                colored: [0, 1, 0, 0, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 0, 1, 0, 0, 0],
-                generic: 0,
-            },
-        ]),
+        independent_kicker_costs: Some([ManaCost::BLUE, ManaCost::BLACK]),
         entry_mill_per_kick: 3,
-        dynamic_stats: Some(SIZE),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

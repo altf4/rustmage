@@ -1,10 +1,5 @@
 // Pinned Oracle/XMage behavior.
-const fn loyalty(amount: i32) -> ActivationCost {
-    ActivationCost {
-        loyalty: Some(amount),
-        ..ActivationCost::ZERO
-    }
-}
+
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -17,16 +12,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(1),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 2,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Any,
                     optional: false,
@@ -38,49 +28,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 public: false,
                 maximum_mana_value: None,
             })],
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-2),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5478),
-                amount: 2,
-                tapped: false,
-            }],
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: loyalty(-7),
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            program: &[Instruction::ExileTopLibrary {
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card(5478), 2)],
+        ),
+        ActivatedAbility::loyalty(
+            -7,
+            one(TargetRule::PLAYER),
+            &[Instruction::ExileTopLibrary {
                 players: PlayerSet::Targeted,
-                amount: AmountValue::Stat(StatValue::TotalManaValue(CountFilter {
-                    zone: CountZone::Exile,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                })),
+                amount: AmountValue::Stat(StatValue::TotalManaValue(CountFilter::exile(
+                    CastRelation::You,
+                    0,
+                ))),
+                result: LibraryExile::Only,
             }],
-            sorcery: true,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

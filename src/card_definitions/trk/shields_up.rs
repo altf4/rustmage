@@ -2,26 +2,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Union(&[
-            TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            TargetRule::YOUR_CREATURE,
+            TargetRule::your_permanent(ARTIFACT_KIND),
         ])),
         &[
             Instruction::GrantKeywords {
@@ -29,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
             },
             Instruction::PutCountersOnTargetKinds {
-                kinds: 1,
+                kinds: CREATURE_KIND,
                 kind: CounterKind::PlusOne,
                 amount: 1,
             },

@@ -1,24 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
-        &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::Sacrifice,
-            players: PlayerSet::Targeted,
-            filter: SacrificeFilter {
+        one(TargetRule::OPPONENT),
+        &[Instruction::sacrifice(
+            PlayerSet::Targeted,
+            SacrificeFilter {
                 keywords: Keywords::FLYING,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
+                ..SacrificeFilter::CREATURE
             },
-            amount: 1,
-            optional_skip: None,
-        }],
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };

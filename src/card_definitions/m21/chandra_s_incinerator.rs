@@ -1,8 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     keywords: Keywords::TRAMPLE,
-    extras: &CardExtras {
-        cost_reductions: &[SpellReduction {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
             turn: CostTurn::Any,
@@ -11,9 +13,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 value: StatValue::OpponentNoncombatDamageReceivedThisTurn,
                 factor: 1,
             },
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::PlayerDamaged {
             subject: DamageSubject::ControlledNoncombatSources,
@@ -21,11 +22,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: true,
             one_or_more: false,
         },
-        targets: one(TargetRule::DamagedPlayerObject {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 64,
-        }),
-        program: &[Instruction::DamageScaled(AmountValue::DamageEventAmount)],
+        targets: one(TargetRule::permanent(
+            CREATURE_KIND | PLANESWALKER_KIND,
+            TargetRelation::DamagedPlayer,
+        )),
+        program: &[Instruction::damage_amount(AmountValue::DamageEventAmount)],
     }],
     ..CardRules::EMPTY
 };

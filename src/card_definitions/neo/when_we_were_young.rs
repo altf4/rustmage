@@ -1,41 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 2,
-        }),
+        TargetPlan::up_to(2, TargetRule::CREATURE),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Targets, 2, 2),
             Instruction::IfResolvedStatAtLeast {
-                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 16,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                })),
+                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(
+                    ARTIFACT_KIND,
+                ))),
                 minimum: 1,
                 skip: 2,
             },
             Instruction::IfResolvedStatAtLeast {
-                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 32,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                })),
+                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::controlled(
+                    ENCHANTMENT_KIND,
+                ))),
                 minimum: 1,
                 skip: 1,
             },

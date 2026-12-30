@@ -1,9 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SourceDealtDamageToCreatureSubtype("Dinosaur"),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyEventPermanent],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SourceDealtDamageToCreature {
+            any_subtype: &["Dinosaur"],
+        },
+        &[Instruction::destroy_permanent(Subject::Event)],
+    )],
     ..CardRules::EMPTY
 };

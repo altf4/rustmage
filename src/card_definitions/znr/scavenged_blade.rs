@@ -1,11 +1,4 @@
-const BLADE: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
-const OWN_CREATURE: TargetPlan = one(TargetRule::creature_you_control());
+const OWN_CREATURE: TargetPlan = one(TargetRule::YOUR_CREATURE);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -15,29 +8,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::AttachSource],
     }],
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 0, 1, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: OWN_CREATURE,
-        program: &[Instruction::AttachSource],
         sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red])),
+            OWN_CREATURE,
+            &[Instruction::Equip(EquipMode::Standard)],
+        )
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStats(BLADE.stats)],
+        fragments: &[StaticAbilityFragment::attachment_stats(2, 0)],
     }],
-    extras: &CardExtras {
-        equipment: Some(BLADE),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

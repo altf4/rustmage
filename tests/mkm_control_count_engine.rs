@@ -9,20 +9,9 @@ use rustmage_core::{cards::*, engine::*};
 const CONTROL_BATCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            TargetSpec::one(TargetRule::OPPONENT),
             TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::your_permanent(0),
                 min: 0,
                 max: usize::MAX,
             },
@@ -32,7 +21,7 @@ const CONTROL_BATCH: CardRules = CardRules {
                 subject: Subject::Targets,
                 controller: PlayerSet::Targeted,
             },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY
@@ -42,7 +31,7 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OpponentTakesPermanent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -120,7 +109,7 @@ fn exact_activation_history_includes_mana_and_excludes_reentry() {
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost::ZERO,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         sorcery: false,
         once_per_turn: false,
     };
@@ -323,10 +312,10 @@ fn live_land_count_rechecks_a_creatures_power_at_resolution() {
     const DESTROY: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::PowerAtMostStat(StatValue::CONTROLLER_LANDS),
             })),
-            &[Instruction::Destroy],
+            &[Instruction::DESTROY],
         ),
         ..CardRules::EMPTY
     };
@@ -398,17 +387,8 @@ fn reflexive_target_limit_uses_the_actual_tap_count() {
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::TapAnyUntappedPermanents,
                     players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        kinds: 1,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                    amount: 0,
+                    filter: SacrificeFilter::CREATURE,
+                    amount: AmountValue::Fixed(0),
                     optional_skip: None,
                 },
                 Instruction::ReflexiveWithTargetLimit {
@@ -420,16 +400,10 @@ fn reflexive_target_limit_uses_the_actual_tap_count() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueAtMost {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 1,
-                    other: false,
+                base: &TargetRule::Object(ObjectTarget {
                     nonland: true,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                    ..ObjectTarget::OPPONENTS
+                }),
                 amount: AmountValue::ReflexiveTargetLimit,
                 maximum: None,
             })),
@@ -487,11 +461,7 @@ fn sampled_attacking_token_uses_the_current_other_attackers() {
     const SAMPLE: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::AttackDeclared {
-                minimum: 1,
-                power_min: None,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YouAttack,
             targets: TargetPlan::NONE,
             program: &[Instruction::CreateSizedAttackingToken {
                 token: Card::from_catalogue_id(5329),

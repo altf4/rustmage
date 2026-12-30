@@ -18,20 +18,19 @@ const PROVIDER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const END: TriggeredAbility = TriggeredAbility {
-    condition: TriggerCondition::AtStep {
-        step: TriggerStep::End,
-        relation: CastRelation::Any,
-        guard: StepGuard::Always,
-    },
+    condition: TriggerCondition::EACH_END_STEP,
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    program: &[Instruction::gain_life(1)],
 };
 const CREATURE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
         END,
         TriggeredAbility {
-            condition: TriggerCondition::SelfCreatureDies,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subject: DepartureSubject::SelfOnly,
+                ..DepartureRule::CREATURE_DIES
+            }),
             ..END
         },
     ],

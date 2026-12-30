@@ -2,27 +2,18 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::characteristic_query::CharacteristicQuery;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::{cards::*, engine::*};
 
-const MENACE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: true,
+const MENACE: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Squirrel"),
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
+        ..CreatureFilter::OTHER_YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::MENACE,
-};
+    Keywords::MENACE,
+);
 
 const SQUIRRELS: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
@@ -36,19 +27,17 @@ const SQUIRRELS: CardRules = CardRules {
         sorcery: false,
         once_per_turn: false,
         cost: ActivationCost::ZERO,
-        program: &[Instruction::PutFilteredCounters {
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
-                subtype: Some("Squirrel"),
-                basic: false,
-                other: true,
-                cards_only: false,
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_PERMANENTS,
+            predicates: &[
+                TargetPredicate::OtherThanSource,
+                TargetPredicate::Subtype("Squirrel"),
+            ],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+                remember: false,
             },
-            kind: CounterKind::PlusOne,
-            amount: 1,
         }],
     }],
     static_groups: &[
@@ -60,13 +49,9 @@ const SQUIRRELS: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(0, MENACE)],
+            fragments: &[StaticAbilityFragment::KeywordGrant(MENACE)],
         },
     ],
-    extras: &CardExtras {
-        keyword_grants: &[MENACE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

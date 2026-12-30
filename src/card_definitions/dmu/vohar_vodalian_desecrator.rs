@@ -1,50 +1,27 @@
-const LOOT: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
+const LOOT: ActivatedAbility = ActivatedAbility::tap(&[
+    Instruction::draw(1),
+    Instruction::Discard {
+        players: PlayerSet::Controller,
+        amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+        remember: Some(DiscardResult::Kinds),
     },
-    targets: TargetPlan::NONE,
-    program: &[
-        Instruction::Draw(PlayerSet::Controller, 1),
-        Instruction::DiscardRememberKinds(PlayerSet::Controller, 1),
-        Instruction::IfDiscardedKinds {
-            kinds: 4 | 8,
-            skip: 2,
-        },
-        Instruction::LoseLife(PlayerSet::Opponent, 1),
-        Instruction::GainLife(PlayerSet::Controller, 1),
-    ],
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
+    Instruction::IfDiscardedKinds {
+        kinds: INSTANT_OR_SORCERY,
+        skip: 1,
+    },
+    Instruction::lose_and_gain_life(1),
+]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     activated: &[
         LOOT,
         ActivatedAbility {
-            cost: ActivationCost {
-                sacrifice: true,
-                generic: 2,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 4 | 8,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
-            program: &[Instruction::GrantTargetedGraveyardCastWithExileReplacement],
             sorcery: true,
-            ..LOOT
+            ..ActivatedAbility::battlefield(
+                ActivationCost::mana(generic(2)).with_self_sacrifice(),
+                one(TargetRule::in_your_graveyard(INSTANT_OR_SORCERY)),
+                &[Instruction::GrantTargetedGraveyardCastWithExileReplacement],
+            )
         },
     ],
     ..CardRules::EMPTY

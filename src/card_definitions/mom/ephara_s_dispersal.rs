@@ -1,20 +1,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
-        &[Instruction::ReturnToHand, Instruction::Surveil(2)],
+        one(TargetRule::CREATURE),
+        &[Instruction::RETURN_TO_HAND, Instruction::surveil(2)],
     ),
-    extras: &CardExtras {
-        target_cost_reduction: Some(&TargetSpellReduction {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Creature,
-                predicate: &TargetPredicate::Attacking,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::TargetCostReduction(
+            TargetSpellReduction {
+                rule: TargetRule::Filtered {
+                    base: &TargetRule::CREATURE,
+                    predicate: &TargetPredicate::Attacking,
+                },
+                discount: generic(2),
             },
-            discount: ManaCost {
-                colored: [0; 6],
-                generic: 2,
-            },
-        }),
-        ..CardExtras::EMPTY
-    },
+        )],
+    }],
     ..CardRules::EMPTY
 };

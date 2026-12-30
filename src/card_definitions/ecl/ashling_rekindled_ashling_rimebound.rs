@@ -1,52 +1,19 @@
 // Optional discard is paid at resolution; the two faces remain one physical card.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersOrTransforms,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Discard,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                    amount: 1,
-                    optional_skip: Some(1),
-                },
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Main1,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0, 1, 0, 0, 0, 0],
-                        generic: 0,
-                    },
-                    skip: 1,
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersOrTransforms,
+            &Instruction::may_discard_to_draw(1, 1),
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_FIRST_MAIN,
+            &[
+                Instruction::may_pay(&[ResolutionCost::mana(ManaCost::BLUE)], 1),
                 Instruction::TransformSource,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

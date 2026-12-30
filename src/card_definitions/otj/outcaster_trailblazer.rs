@@ -2,27 +2,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Choice {
-                mask: 31,
-                amount: 1,
-            })],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::OtherFilteredEntersYou(
-                EntryPredicate::CreaturePowerAtLeast(4),
-            ),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        },
+        TriggeredAbility::enters(&[Instruction::AddMana(ManaProduction::any_color(1))]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::other_enters_you(EntryPredicate::CreaturePowerAtLeast(4)),
+            &[Instruction::draw(1)],
+        ),
     ],
     extras: &CardExtras {
-        plot_cost: Some(ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 2,
-        }),
+        plot_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Green])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

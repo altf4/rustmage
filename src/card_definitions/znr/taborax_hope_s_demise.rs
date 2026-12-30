@@ -4,34 +4,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceCounterKeywords {
-            kind: CounterKind::PlusOne,
-            minimum: 5,
-            keywords: Keywords::LIFELINK,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::LIFELINK).when(StatValue::AtLeast {
+                value: &StatValue::SourceCounters(CounterKind::PlusOne),
+                minimum: 5,
+            }),
+        )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDies {
-            relation: CastRelation::You,
-            other: true,
-            nontoken: true,
-            subtype: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::YOUR_OTHER_CREATURE_DIES.nontoken(),
+        &[
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::IfEventObjectSubtype {
                 subtype: "Cleric",
                 skip: 3,
             },
-            Instruction::MayDraw { skip: 2 },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::LoseLife(PlayerSet::Controller, 1),
+            Instruction::may(2),
+            Instruction::draw(1),
+            Instruction::lose_life(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

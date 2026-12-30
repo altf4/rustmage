@@ -2,30 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Creature,
-                predicate: &TargetPredicate::OtherThanSource,
-            },
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, TargetRule::OTHER_CREATURE),
         program: &[
-            Instruction::ExileUntilSourceLeavesRememberPrior,
+            Instruction::ExileUntilSourceLeaves(ExileFollowUp::RememberPrior),
             Instruction::PutRememberedExiledPermanentsOntoBattlefield,
         ],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 2 }],
-        guard: ActivationGuard::Always,
-        exhaust: false,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::crew::<2>()],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 4,

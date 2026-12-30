@@ -1,18 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::SetColors {
                 subject: Subject::Targets,
-                colors: ColorValue::Fixed(16),
+                colors: ColorValue::Fixed(colors::GREEN),
                 duration: AnimationDuration::EndOfTurn,
             },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 0,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::grow(Subject::Targets, 1, 0),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

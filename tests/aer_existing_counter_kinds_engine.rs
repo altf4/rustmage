@@ -10,28 +10,12 @@ const PLUNDERER: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
-            TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            TargetRule::Player {
-                opponent_only: false,
-            },
+            TargetRule::permanent(0, TargetRelation::Any),
+            TargetRule::PLAYER,
         ]))),
-        program: &[Instruction::AddOneCounterOfEachKindToTarget],
+        program: &[Instruction::AddOneOfEachCounterKind],
     }],
     ..CardRules::EMPTY
 };
@@ -42,12 +26,12 @@ const OBSERVER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::CountersPlacedOnRecipientByYou,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Proliferated(CastRelation::You),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 10)],
+            program: &[Instruction::gain_life(10)],
         },
     ],
     ..CardRules::EMPTY

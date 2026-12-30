@@ -1,18 +1,11 @@
 //! Storm belongs to the actual cast spell and counts every player's earlier spells.
 use super::*;
 use crate::cards::{CastFilter, StaticAbilityFragment};
-pub(super) trait StormGrant {
-    fn has_storm_grant(self) -> bool;
-}
-
-impl StormGrant for Card {
-    fn has_storm_grant(self) -> bool {
-        self.static_ability_groups().iter().any(|group| {
-            group
-                .fragments
-                .iter()
-                .any(|f| matches!(f, StaticAbilityFragment::GrantInstantSorceryStorm { .. }))
-        })
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn storm_grant(fragment: &StaticAbilityFragment) -> Option<u16> {
+    match *fragment {
+        StaticAbilityFragment::GrantInstantSorceryStorm { ability } => Some(ability),
+        _ => None,
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -43,28 +36,30 @@ impl Game {
             if !(source.zone == Zone::Battlefield
                 || source.zone == Zone::Command && source.card.is_emblem())
                 || source.controller != spell.controller
-                || !source.card.has_storm_grant()
-                || !self.printed_abilities_available(id)
             {
                 continue;
             }
-            for group in source.card.static_ability_groups() {
-                for fragment in group.fragments {
-                    if let StaticAbilityFragment::GrantInstantSorceryStorm { ability } = *fragment {
-                        grants.push((
-                            AttachmentTriggerView {
-                                grantor: self.object_ref(id),
-                                granting_card: source.card,
-                                recipient: spell.source.or_rollback("cast spell has source").object,
-                                defender: None,
-                                static_origin: None,
-                                granted: true,
-                                origin: self.copied_grant_origin(self.object_ref(id)),
-                            },
-                            ability,
-                        ));
-                    }
-                }
+            let mut abilities = source
+                .card
+                .static_fragments()
+                .filter_map(storm_grant)
+                .peekable();
+            if abilities.peek().is_none() || !self.printed_abilities_available(id) {
+                continue;
+            }
+            for ability in abilities {
+                grants.push((
+                    AttachmentTriggerView {
+                        grantor: self.object_ref(id),
+                        granting_card: source.card,
+                        recipient: spell.source.or_rollback("cast spell has source").object,
+                        defender: None,
+                        static_origin: None,
+                        granted: true,
+                        origin: self.copied_grant_origin(self.object_ref(id)),
+                    },
+                    ability,
+                ));
             }
         }
         for (grant, ability) in grants {

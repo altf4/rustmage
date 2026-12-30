@@ -6,40 +6,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {
-        exhaust: false,
         guard: ActivationGuard::OwnTurn,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        targets: TargetPlan::NONE,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 1,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: Some((Some(CounterKind::Wish), 1)),
-            loyalty: None,
-        },
-        program: &[
-            Instruction::SearchRequired(SearchSpec {
-                filter: SearchFilter::Any,
-                maximum: 1,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: false,
-            }),
-            Instruction::GainControl {
-                subject: Subject::Source,
-                controller: PlayerSet::Opponent,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                remove: Some((Some(CounterKind::Wish), 1)),
+                ..ActivationCost::mana_and_tap(generic(1))
             },
-        ],
+            &[
+                Instruction::search_required(SearchSpec {
+                    filter: SearchFilter::Any,
+                    maximum: 1,
+                    destination: SearchDestination::Hand,
+                    tapped: false,
+                    reveal: false,
+                }),
+                Instruction::GainControl {
+                    subject: Subject::Source,
+                    controller: PlayerSet::Opponent,
+                },
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

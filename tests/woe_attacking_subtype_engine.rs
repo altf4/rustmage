@@ -12,7 +12,7 @@ const ATTACKER: CardRules = CardRules {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Source,
                 amount: AmountValue::Stat(StatValue::AllAttackingCreatures),
                 power: 1,
@@ -33,8 +33,8 @@ const ATTACKER: CardRules = CardRules {
 };
 const FORK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };

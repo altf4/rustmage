@@ -6,26 +6,20 @@ use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::{cards::*, engine::*};
 
-const CONTROLLED_LANDS: SacrificeFilter = SacrificeFilter {
-    kinds: 2,
-    keywords: Keywords::NONE,
-    other: false,
-    source_only: false,
-    nonland: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const CONTROLLED_LANDS: SacrificeFilter = SacrificeFilter::LAND;
 const LITHOFORM: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::SacrificeAndCount {
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::SacrificeAndCount,
+                players: PlayerSet::Controller,
                 filter: CONTROLLED_LANDS,
                 amount: AmountValue::ChosenX,
+                optional_skip: None,
             },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
-            Instruction::AdditionalLandPlaysScaled(AmountValue::ChosenX),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::AdditionalLandPlays(AmountValue::ChosenX),
             Instruction::ControlledLandsEnterTappedUntilCleanup,
         ],
     ),
@@ -44,13 +38,6 @@ const PREVENT_SACRIFICE_MOVE: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const ZERO_BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 const COLORLESS: Mana = [0, 0, 0, 0, 0, 1];
 const BLUE: Mana = [0, 1, 0, 0, 0, 0];
 const COLORLESS_TAP: ActivatedAbility = ActivatedAbility {
@@ -68,25 +55,12 @@ const COLORLESS_TAP: ActivatedAbility = ActivatedAbility {
     once_per_turn: false,
 };
 const BLIGHT: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 2,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    })),
-    aura: Some(AuraSpec {
-        kinds: 2,
-        relation: -1,
-        bonus: ZERO_BONUS,
-    }),
+    effect: Effect::Aura(one(TargetRule::permanent(2, TargetRelation::Any))),
+    aura: Some(AuraSpec::LAND),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     activated: &[
         COLORLESS_TAP,

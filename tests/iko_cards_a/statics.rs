@@ -604,55 +604,57 @@ fn subdual_blanks_existing_and_merged_abilities_but_later_grants_work() {
 
 #[test]
 fn dolphin_restricts_all_blockers_of_another_attacker_even_after_losing_abilities() {
-    let p = Player::P1;
-    let mut g = scenario(p);
-    let dolphin = field(&mut g, p, "Phase Dolphin");
-    let ally = field(&mut g, p, "Maned Serval");
-    let idle = field(&mut g, p, "Crystacean");
-    let negative = field(&mut g, p.other(), "Maned Serval");
-    let zero = put(&mut g, p.other(), "Aegis Turtle", Zone::Battlefield);
-    let positive = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
-    let lower = hand(&mut g, p, "Mystic Subdual");
-    cast(&mut g, lower, Some(Target::Card(negative)));
-    settle(&mut g);
-    let blockers = [negative, zero, positive];
-    assert_eq!(blockers.map(|id| stats(&g, id).0), [-1, 0, 2]);
-    declare(&mut g, &[dolphin, ally]);
-    for id in [dolphin, idle, positive] {
-        reject(&mut g, target(id));
-    }
-    let mut g = branch(g, target(ally));
-    complete(&mut g);
-    settle(&mut g);
-    let blank = hand(&mut g, p, "Mystic Subdual");
-    g.state.players[p.index()].mana = [0, 1, 0, 0, 0, 1];
-    cast(&mut g, blank, Some(Target::Card(ally)));
-    settle(&mut g);
-    assert!(!g.keywords(ally).contains(Keywords::VIGILANCE));
-    pass_pair(&mut g);
-    for blocker in blockers {
-        reject(
-            &mut g,
-            Action::Block {
+    for name in ["Phase Dolphin", "Clammy Prowler"] {
+        let p = Player::P1;
+        let mut g = scenario(p);
+        let dolphin = field(&mut g, p, name);
+        let ally = field(&mut g, p, "Maned Serval");
+        let idle = field(&mut g, p, "Crystacean");
+        let negative = field(&mut g, p.other(), "Maned Serval");
+        let zero = put(&mut g, p.other(), "Aegis Turtle", Zone::Battlefield);
+        let positive = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+        let lower = hand(&mut g, p, "Mystic Subdual");
+        cast(&mut g, lower, Some(Target::Card(negative)));
+        settle(&mut g);
+        let blockers = [negative, zero, positive];
+        assert_eq!(blockers.map(|id| stats(&g, id).0), [-1, 0, 2]);
+        declare(&mut g, &[dolphin, ally]);
+        for id in [dolphin, idle, positive] {
+            reject(&mut g, target(id));
+        }
+        let mut g = branch(g, target(ally));
+        complete(&mut g);
+        settle(&mut g);
+        let blank = hand(&mut g, p, "Mystic Subdual");
+        g.state.players[p.index()].mana = [0, 1, 0, 0, 0, 1];
+        cast(&mut g, blank, Some(Target::Card(ally)));
+        settle(&mut g);
+        assert!(!g.keywords(ally).contains(Keywords::VIGILANCE));
+        pass_pair(&mut g);
+        for blocker in blockers {
+            reject(
+                &mut g,
+                Action::Block {
+                    attacker: ally,
+                    blocker,
+                },
+            );
+            assert!(g.legal_actions().contains(&Action::Block {
+                attacker: dolphin,
+                blocker
+            }));
+        }
+        act(&mut g, Action::FinishBlockers);
+        next_main(&mut g);
+        next_main(&mut g);
+        declare(&mut g, &[ally]);
+        pass_pair(&mut g);
+        for blocker in blockers {
+            assert!(g.legal_actions().contains(&Action::Block {
                 attacker: ally,
-                blocker,
-            },
-        );
-        assert!(g.legal_actions().contains(&Action::Block {
-            attacker: dolphin,
-            blocker
-        }));
-    }
-    act(&mut g, Action::FinishBlockers);
-    next_main(&mut g);
-    next_main(&mut g);
-    declare(&mut g, &[ally]);
-    pass_pair(&mut g);
-    for blocker in blockers {
-        assert!(g.legal_actions().contains(&Action::Block {
-            attacker: ally,
-            blocker
-        }));
+                blocker
+            }));
+        }
     }
 }
 

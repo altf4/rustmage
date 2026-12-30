@@ -1,4 +1,4 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(0)), &[Instruction::ReturnToHand]),
+    effect: Effect::Spell(one(TargetRule::PERMANENT), &[Instruction::RETURN_TO_HAND]),
     ..CardRules::EMPTY
 };

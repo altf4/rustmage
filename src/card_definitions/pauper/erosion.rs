@@ -1,35 +1,16 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(2))),
-    aura: Some(AuraSpec {
-        kinds: 2,
-        relation: -1,
-        bonus: BONUS,
-    }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+    effect: Effect::Aura(one(TargetRule::LAND)),
+    aura: Some(AuraSpec::LAND),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             guard: StepGuard::AttachedControllerTurn,
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::Any,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::EACH_UPKEEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayPayCostsFor {
-                players: PlayerSet::Active,
+        &[
+            Instruction::MayPayCosts {
+                payer: PlayerSet::Active,
                 costs: &[
-                    ResolutionCost {
-                        mana: generic(1),
-                        ..ResolutionCost::FREE
-                    },
+                    ResolutionCost::mana(generic(1)),
                     ResolutionCost {
                         life: Some(AmountValue::Fixed(1)),
                         ..ResolutionCost::FREE
@@ -38,9 +19,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::DestroyAttached,
+            Instruction::destroy_permanent(Subject::Attached),
         ],
-    }],
+    )],
 
     ..CardRules::EMPTY
 };

@@ -2,7 +2,7 @@
 use crate::support::*;
 
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const LAND: CardRules = CardRules {
@@ -11,7 +11,7 @@ const LAND: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersUntapped,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -21,12 +21,8 @@ const UNTAP_LANDS: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::ControlledEntryUntapped],
+        fragments: &[StaticAbilityFragment::ControlledEntryUntapped(2)],
     }],
-    extras: &CardExtras {
-        controlled_entry_untapped: 2,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

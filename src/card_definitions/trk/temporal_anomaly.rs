@@ -2,55 +2,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 1,
-            ]))],
-        },
-        ActivatedAbility {
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-            cost: ActivationCost {
-                generic: 3,
-                colored: [0, 0, 0, 0, 1, 0],
-                mana_component: true,
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
-                Instruction::SelectMilled(MilledSelectionSpec {
-                    filter: MilledFilter::Permanent,
-                    count: MilledCount::Range {
-                        minimum: 0,
-                        maximum: 1,
-                    },
-                    destination: MilledDestination::Hand,
-                }),
-                Instruction::CreateTokens {
-                    token: Card(6009),
-                    amount: 1,
-                    tapped: true,
-                },
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(3, &[ChoiceColor::Green]))
+                .with_self_sacrifice(),
+            &[
+                Instruction::mill(PlayerSet::Controller, 4),
+                Instruction::may_recover_milled(MilledFilter::Permanent),
+                Instruction::create_tapped_tokens(Card(6009), 1),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

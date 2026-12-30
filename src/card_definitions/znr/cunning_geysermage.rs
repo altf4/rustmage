@@ -1,23 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 2,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Blue])),
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfKicked,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Creature,
-                predicate: &TargetPredicate::OtherThanSource,
-            },
-            min: 0,
-            max: 1,
-        }),
-        program: &[Instruction::ReturnToHand],
+        targets: TargetPlan::up_to(1, TargetRule::OTHER_CREATURE),
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     ..CardRules::EMPTY
 };

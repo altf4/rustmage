@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ordinal: Some(2),
         },
         targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(3)],
+        program: &[Instruction::damage(3)],
     }],
     ..CardRules::EMPTY
 };

@@ -54,7 +54,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     }
     {
         const ZONES: CardRules = spell(&[
-            Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+            Instruction::mill(PlayerSet::Controller, 1),
             SearchLibraryAndOrGraveyardToHand(SearchFilter::Creature),
         ]);
         let mut t = Deal::new(&["Opt"])
@@ -69,7 +69,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.first(K::LibraryGraveyardSearch);
     }
     {
-        const SEARCH: CardRules = spell(&[Search(SearchSpec {
+        const SEARCH: CardRules = spell(&[Instruction::search(SearchSpec {
             filter: SearchFilter::Creature,
             maximum: 1,
             destination: SearchDestination::HandOrGraveyard,
@@ -89,7 +89,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     }
     {
         // A distributed search changes actor and exposes just the chosen cards.
-        const SPLIT: CardRules = spell(&[Search(SearchSpec {
+        const SPLIT: CardRules = spell(&[Instruction::search(SearchSpec {
             filter: SearchFilter::Creature,
             maximum: 2,
             destination: SearchDestination::OpponentChosenHandRestGraveyard,
@@ -113,15 +113,13 @@ pub(super) fn exercise(audit: &mut Audit) {
 fn controlled_search(audit: &mut Audit) {
     const CONTROL: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             &[ControlTargetPlayerNextTurn],
         ),
         ..CardRules::EMPTY
     };
     const TUTOR: CardRules = CardRules {
-        activated: &[ability(&[Search(SearchSpec {
+        activated: &[ability(&[Instruction::search(SearchSpec {
             filter: SearchFilter::Any,
             maximum: 1,
             destination: SearchDestination::Hand,
@@ -177,9 +175,7 @@ fn paired_private_top(audit: &mut Audit, blocked: bool) {
     const PAIRED: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Player {
-                    opponent_only: false,
-                },
+                rule: TargetRule::PLAYER,
                 min: 2,
                 max: 2,
             }),

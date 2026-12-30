@@ -5,16 +5,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const OWN_PERMANENT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_PERMANENT: TargetRule = TargetRule::your_permanent(0);
 const FORM: AnimationSpec = AnimationSpec {
     artifact: true,
     creature_types: AnimationCreatureTypes::Unchanged,
@@ -41,7 +32,7 @@ const TARGET_BRANCHES: CardRules = CardRules {
                 subtype: "Vehicle",
                 skip: 1,
             },
-            Instruction::AnimateTargets(FORM),
+            Instruction::animate(Subject::Targets, &FORM),
         ],
     ),
     ..CardRules::EMPTY
@@ -61,7 +52,7 @@ const SOURCE_BRANCH: CardRules = CardRules {
                 subtype: "Vehicle",
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
         sorcery: false,
         once_per_turn: false,
@@ -78,12 +69,7 @@ const SOURCE_BRANCH: CardRules = CardRules {
 const ENTRY_BRANCH: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 0,
-            nontoken: false,
-            subtype: Some("Vehicle"),
-            include_source: false,
-        },
+        condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Vehicle"])),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfSubjectSubtype {
@@ -91,27 +77,16 @@ const ENTRY_BRANCH: CardRules = CardRules {
                 subtype: "Vehicle",
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 7),
+            Instruction::gain_life(7),
         ],
     }],
     ..CardRules::EMPTY
 };
-const AURA_SPEC: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
-};
 const ATTACHED_BRANCH: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
-        TargetRule::CreatureOrVehicle { relation: -1 },
+        TargetRule::CreatureOrVehicle(CastRelation::Any),
     ))),
-    aura: Some(AURA_SPEC),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
@@ -121,11 +96,10 @@ const ATTACHED_BRANCH: CardRules = CardRules {
                 subtype: "Vehicle",
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 11),
+            Instruction::gain_life(11),
         ],
     }],
     extras: &CardExtras {
-        aura: Some(AURA_SPEC),
         aura_kind_or_subtype: Some("Vehicle"),
         ..CardExtras::EMPTY
     },

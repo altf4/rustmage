@@ -1,29 +1,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
-                Instruction::LoseLife(PlayerSet::Controller, 2),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::ControlledCreatureAttacksAlone,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Grow {
-                    subject: Subject::Entering,
-                    power: 1,
-                    toughness: 0,
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
+            &[Instruction::draw(2), Instruction::lose_life(2)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::ControlledCreatureAttacksAlone,
+            &[
+                Instruction::grow(Subject::Entering, 1, 0),
                 Instruction::GrantKeywords {
                     subject: Subject::Entering,
                     keywords: Keywords::DEATHTOUCH,
                 },
             ],
-        },
+        ),
     ],
     extras: &CardExtras {
         room: Some(&RoomSpec {

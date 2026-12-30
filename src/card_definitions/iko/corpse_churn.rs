@@ -2,21 +2,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Controller, 3),
             Instruction::ChooseObjects {
-                kind: EffectChoiceKind::ReturnUpToGraveyardToHand { kinds: 1 },
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                kind: EffectChoiceKind::ReturnUpToGraveyardToHand {
+                    kinds: CREATURE_KIND,
                 },
-                amount: 1,
+                players: PlayerSet::Controller,
+                filter: SacrificeFilter::CREATURE,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(0),
             },
         ],

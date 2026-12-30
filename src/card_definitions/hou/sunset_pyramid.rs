@@ -1,19 +1,7 @@
-const SCRY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost {
-        generic: 2,
-        mana_component: true,
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::Scry(1)],
-    sorcery: false,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-};
+const SCRY: ActivatedAbility = ActivatedAbility::untargeted(
+    ActivationCost::mana_and_tap(generic(2)),
+    &[Instruction::scry(1)],
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -27,7 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 remove: Some((Some(CounterKind::Brick), 1)),
                 ..SCRY.cost
             },
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
             ..SCRY
         },
         SCRY,

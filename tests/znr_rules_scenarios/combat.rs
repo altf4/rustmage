@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const INSERT_COMBAT: CardRules = CardRules {
@@ -9,13 +9,13 @@ const INSERT_COMBAT: CardRules = CardRules {
         &[Instruction::AdditionalCombatAfterCurrentMainWithTrigger { ability: 0 }],
     ),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::EACH_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
-        program: &[Instruction::UntapPlayerCreatures(PlayerSet::Controller)],
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::UNTAP,
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -31,14 +31,13 @@ const INSERT_PAIR: CardRules = CardRules {
 const ATTACKED_PLAYERS_LOSE: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value: StatValue::ControllerLifeAboveStarting { minimum: 15 },
                 minimum: Some(1),
                 maximum: None,
             },
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::LoseGame(PlayerSet::PlayersAttackedBySource)],
@@ -49,23 +48,7 @@ const ATTACKED_PLAYERS_LOSE: CardRules = CardRules {
 const COMBAT_LIFE: CardRules = CardRules {
     effect: Effect::Creature(2, 6),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Creatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                qualification: DamageQualification::Any,
-            },
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::YOUR_CREATURE_COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[Instruction::GainLifeForDamageEventPlayers],
     }],
@@ -86,12 +69,8 @@ const LIFE_CREATURE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, LIFE_SIZE)],
+        fragments: &[StaticAbilityFragment::DynamicStats(LIFE_SIZE)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(LIFE_SIZE),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -100,7 +79,8 @@ const ATTACK_BONUS: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ControlledCreatureRecipientScaling {
+        fragments: &[StaticAbilityFragment::CreatureGroupRecipientScaling {
+            filters: &[CreatureFilter::YOURS],
             value: StatValue::SourceAttackDeclarationsThisTurn,
             stats: Stats {
                 power: 1,
@@ -370,12 +350,12 @@ const ATTACK_OBSERVER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacksWithOtherSubtype("Warrior"),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::AttackPlayerWithEquippedCreatures,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         },
     ],
     ..WARRIOR
@@ -383,7 +363,7 @@ const ATTACK_OBSERVER: CardRules = CardRules {
 
 const ALL_BLOCKERS: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::RequireAllBlockersForTargets { group: 0 }],
     ),
     ..CardRules::EMPTY
@@ -392,10 +372,10 @@ const ALL_BLOCKERS: CardRules = CardRules {
 const BLOCKER_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::BlockedThisTurn,
         }),
-        &[Instruction::Damage(4)],
+        &[Instruction::damage(4)],
     ),
     ..CardRules::EMPTY
 };
@@ -415,7 +395,7 @@ const COWARD_RULE: CardRules = CardRules {
 
 const CHANGE_TO_COWARD: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::ChangeCreatureTypesUntilEndTurn {
             subject: Subject::Targets,
             types: &["Coward"],
@@ -599,17 +579,8 @@ const UNATTACH: CardRules = CardRules {
         program: &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::UnattachEquipmentTapBearer(Keywords::INDESTRUCTIBLE),
             players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 1,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(1),
             optional_skip: Some(0),
         }],
         cycling: false,
@@ -686,7 +657,7 @@ fn optional_untargeted_unattachment_picks_one_equipment_regardless_of_its_contro
 
 const LOCK_UNTIL_NEXT_TURN: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::PreventTargetAttackAndBlockUntilNextTurn,
             Instruction::PreventTargetActivationsUntilNextTurn,

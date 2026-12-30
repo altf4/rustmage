@@ -375,12 +375,7 @@ impl Game {
             for &id in &self.state.static_sources {
                 let source = &self.state.objects[id as usize];
                 if source.controller != actor {
-                    for fragment in source
-                        .card
-                        .static_ability_groups()
-                        .iter()
-                        .flat_map(|group| group.fragments)
-                    {
+                    for fragment in source.card.static_fragments() {
                         if let crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellTaxAtManaValue { minimum, .. } = fragment {
                             add_minimum(*minimum);
                         }
@@ -614,7 +609,7 @@ impl Game {
             return Vec::new();
         }
         if let Some((spec, base)) = ceiling
-            && *base == TargetRule::Creature
+            && *base == TargetRule::CREATURE
             && spec.min == 1
             && spec.max == 1
             && matches!(spec.rule, TargetRule::PowerAtMostX { x: None, .. })
@@ -693,9 +688,15 @@ impl Game {
         intervals
     }
     fn life_x_intervals(&self, a: &Announcement) -> Vec<XInterval> {
-        let goal = self.funding_goal(a);
-        let purpose = self.purpose_for_item(&a.item);
-        let fundable = |x| self.can_fund_life_cost(goal.clone(), purpose, x);
+        // Keep the full announcement, including any cost of casting from
+        // another zone. The chosen life payment is in addition to those costs.
+        let cost = Self::announcement_base_cost(a);
+        let fundable = |x| {
+            let mut proposal = a.clone();
+            proposal.declare_x(x);
+            proposal.add_life_cost(x);
+            self.announced_x_fundable(&proposal, cost)
+        };
         if !fundable(0) {
             return Vec::new();
         }
@@ -852,6 +853,9 @@ impl Game {
         })
     }
     pub(super) fn item_amount(&self, value: AmountValue, item: &SpellView) -> u128 {
+        if let AmountValue::Fixed(amount) = value {
+            return u128::from(amount);
+        }
         let moved_count = || {
             u128::from(
                 self.state
@@ -915,7 +919,7 @@ impl Game {
                         && self.current_kinds(object.card) & kinds != 0
                 })
                 .count() as u128,
-            AmountValue::MovedCount | AmountValue::RememberedCount => moved_count(),
+            AmountValue::MovedCount => moved_count(),
             AmountValue::RememberedControllerCount => self
                 .state
                 .resolving
@@ -1111,22 +1115,6 @@ impl Game {
                     })
                     .count() as u128
             }
-            AmountValue::ControlledTotalCreaturePower => {
-                let query = self.characteristic_query();
-                self.state
-                    .objects
-                    .iter()
-                    .enumerate()
-                    .filter(|(id, object)| {
-                        object.zone == Zone::Battlefield
-                            && object.controller == item.controller
-                            && ability_world::CharacteristicWorld::kinds(&query, *id as CardId) & 1
-                                != 0
-                    })
-                    .map(|(id, _)| query.stats(id as CardId).power)
-                    .fold(0i128, i128::saturating_add)
-                    .max(0) as u128
-            }
             AmountValue::UntapStepCount => item.event_object.as_ref().map_or(0, |event| {
                 if let EventObjectFacts::UntapStepCount(amount) = event.facts {
                     u128::from(amount)
@@ -1179,9 +1167,6 @@ impl Game {
                 self.cycling_cards_in_graveyard(item.controller)
             }
             AmountValue::ControllerLibrarySize => self.library_card_count(item.controller) as u128,
-            AmountValue::ControllerTappedCreatures => self
-                .characteristic_query()
-                .controlled_tapped_creatures(item.controller),
             AmountValue::CastOrCopySpellManaValue => match item.event_object.as_deref() {
                 Some(EventObjectView {
                     facts: EventObjectFacts::InstantSorcerySpell { mana_value, .. },
@@ -1241,13 +1226,12 @@ impl Game {
                 .copied()
                 .unwrap_or(0)
                 .max(0) as u128,
-            AmountValue::ReflexiveSacrificedPower | AmountValue::SacrificeCostPower => {
-                item.sacrificed_power
-                    .as_deref()
-                    .copied()
-                    .unwrap_or(0)
-                    .max(0) as u128
-            }
+            AmountValue::SacrificeCostPower => item
+                .sacrificed_power
+                .as_deref()
+                .copied()
+                .unwrap_or(0)
+                .max(0) as u128,
             AmountValue::ResolutionSacrificedManaValue => u128::from(
                 self.state
                     .active_resolution()
@@ -1313,11 +1297,7 @@ impl Game {
                         let provider = &self.state.objects[source as usize];
                         self.on_battlefield(source)
                             && provider.controller == item.controller
-                            && provider
-                                .card
-                                .static_ability_groups()
-                                .iter()
-                                .any(|group| group.fragments.iter().any(station_with_toughness))
+                            && provider.card.static_fragments().any(station_with_toughness)
                             && self.continuous_fragment_available(source, station_with_toughness)
                     }) {
                     facts.toughness
@@ -1328,7 +1308,7 @@ impl Game {
             }
             AmountValue::TargetCreaturePower => {
                 let r = self.state.active_resolution();
-                r.target_card_facts()
+                r.target_facts()
                     .iter()
                     .find(|f| f.group == r.target_group)
                     .map_or(0, |f| f.power.max(0) as u128)
@@ -1351,10 +1331,6 @@ impl Game {
                     0
                 }
             }
-            AmountValue::SourceLastKnownPower => item
-                .source
-                .filter(|source| source.facts.is_creature())
-                .map_or(0, |source| source.facts.power.max(0) as u128),
             AmountValue::SacrificedToughness => item
                 .sacrificed_toughness
                 .as_deref()
@@ -1459,6 +1435,23 @@ impl Game {
                 .map_or(0, |(source, player)| {
                     self.stat_value(value, source.object, player).max(0) as u128
                 }),
+            AmountValue::DepartureManaValue => u128::from(
+                item.event_object
+                    .as_ref()
+                    .and_then(|event| event.facts.departure_mana_value())
+                    .or_rollback("departure amount requires the saved battlefield mana value"),
+            ),
+            AmountValue::EnteringPower => self
+                .resolved_stat_value(item, ResolvedStatValue::EnteringPower)
+                .unwrap_or(0)
+                .max(0) as u128,
+            AmountValue::ExcessDamage => self
+                .state
+                .resolving
+                .as_ref()
+                .filter(|r| r.item.id == item.id)
+                .and_then(|r| r.facts.as_ref()?.excess.as_deref())
+                .map_or(0, combat_allocations::ExcessDamage::amount),
             AmountValue::ExcessDamageEventAmount => {
                 match item.event_object.as_deref().map(|event| &event.facts) {
                     Some(EventObjectFacts::ExcessDamage { amount }) => *amount,
@@ -1506,12 +1499,6 @@ impl Game {
                     unreachable!("prevention trigger requires actual prevented damage");
                 };
                 *amount
-            }
-            AmountValue::CreatureCombatDamageAmount => {
-                item.creature_combat_event
-                    .as_ref()
-                    .or_rollback("equipped combat damage event")
-                    .amount
             }
             AmountValue::PaidSourceCounterQuantity(kind) => item
                 .source_counter_payment
@@ -1640,7 +1627,10 @@ impl Game {
                         && self.has_subtype(reference.card, subtype)
                 })
                 .count() as u128,
-            AmountValue::Divided { .. } | AmountValue::Multiple { .. } | AmountValue::Sum(_) => {
+            AmountValue::Divided { .. }
+            | AmountValue::Reduced { .. }
+            | AmountValue::Multiple { .. }
+            | AmountValue::Sum(_) => {
                 unreachable!()
             }
             other => item.source.map_or(0, |source| {

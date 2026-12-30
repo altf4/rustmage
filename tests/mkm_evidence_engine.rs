@@ -6,28 +6,10 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const RED: Mana = [0, 0, 0, 1, 0, 0];
-const NO_FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const NO_FILTER: SacrificeFilter = SacrificeFilter::ANY;
 const fn up_to_one(kinds: u8) -> TargetSpec {
     TargetSpec {
-        rule: TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+        rule: TargetRule::permanent(kinds as u16, TargetRelation::Any),
         min: 0,
         max: 1,
     }
@@ -35,7 +17,9 @@ const fn up_to_one(kinds: u8) -> TargetSpec {
 const TARGET_EVIDENCE_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[up_to_one(16), up_to_one(1)]),
-        &[Instruction::DestroyAllTargets],
+        &[Instruction::all_targets(TargetMove::Destroy {
+            regenerate: true,
+        })],
     ),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
@@ -87,7 +71,7 @@ const COLLECT_THREE: CardRules = CardRules {
                 threshold: 3,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -101,7 +85,7 @@ const COLLECT_ZERO: CardRules = CardRules {
                 threshold: 0,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     ..COLLECT_THREE
@@ -370,10 +354,7 @@ const EVIDENCE_ALTERNATIVE: CardRules = CardRules {
 const OPTIONAL_EVIDENCE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[
-            Instruction::IfEvidence { skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::IfEvidence { skip: 1 }, Instruction::draw(1)],
     ),
     extras: &CardExtras {
         collect_evidence: Some((6, 0)),
@@ -387,7 +368,7 @@ const EVIDENCE_WATCHER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::EvidenceCollected,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -752,11 +733,7 @@ const CRYPTEX_MANA: CardRules = CardRules {
                 mask: 31,
                 amount: 1,
             }),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Unlock,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Unlock, 1),
         ],
         sorcery: false,
         once_per_turn: false,
@@ -1046,15 +1023,10 @@ const COMBAT_EVIDENCE: CardRules = CardRules {
     keywords: Keywords::FLYING.union(Keywords::LIFELINK),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            },
+            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::May { skip: 2 },
+                Instruction::may(2),
                 Instruction::CollectEvidenceX,
                 Instruction::Reflexive { ability: 1 },
             ],
@@ -1062,10 +1034,18 @@ const COMBAT_EVIDENCE: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayerPermanents {
-                players: PlayerSet::DamagedPlayer,
-                kinds: 1 | 64,
-                amount: AmountValue::ChosenX,
+            program: &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::DamagedPlayer,
+                    kinds: 1 | 64,
+                },
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::ChosenX,
+                    players: GroupDamagePlayers::None,
+                    target_amount: 0,
+                    exile_if_dies: None,
+                },
             }],
         },
     ],
@@ -1367,13 +1347,16 @@ const VEHICLE_EVIDENCE_ACTIVATION: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::AnimateSource(AnimationSpec {
-        artifact: true,
-        creature_types: AnimationCreatureTypes::Unchanged,
-        base: Some((4, 4)),
-        keywords: Keywords::NONE,
-        duration: AnimationDuration::EndOfTurn,
-    })],
+    program: &[Instruction::animate(
+        Subject::Source,
+        &AnimationSpec {
+            artifact: true,
+            creature_types: AnimationCreatureTypes::Unchanged,
+            base: Some((4, 4)),
+            keywords: Keywords::NONE,
+            duration: AnimationDuration::EndOfTurn,
+        },
+    )],
     sorcery: false,
     once_per_turn: false,
 };

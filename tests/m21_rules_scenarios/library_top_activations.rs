@@ -60,11 +60,11 @@ const DONOR: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
             ..ACTIVATE
         },
         ActivatedAbility {
@@ -229,10 +229,7 @@ fn unrevealed_library_card_gets_a_new_identity_when_it_becomes_top_again() {
 }
 
 const DRAW_TWO: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 2)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(2)]),
     ..CardRules::EMPTY
 };
 
@@ -256,7 +253,10 @@ fn continuous_reveal_exposes_each_top_during_a_resolving_draw() {
 }
 
 const TOP_OR_BOTTOM: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::OwnerLibrary]),
+    effect: Effect::Spell(
+        one(TargetRule::CREATURE),
+        &[Instruction::OwnerLibrary(OwnerLibraryChoice::TopOrBottom)],
+    ),
     ..CardRules::EMPTY
 };
 
@@ -325,7 +325,9 @@ fn below_top_placement_preserves_the_exact_used_exhaust_ability() {
 const SHUFFLE_GRAVEYARD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::ShuffleGraveyardIntoLibrary],
+        &[Instruction::ShuffleGraveyardIntoLibrary(
+            PlayerSet::Controller,
+        )],
     ),
     ..CardRules::EMPTY
 };
@@ -458,10 +460,7 @@ fn keeping_a_revealed_scry_card_preserves_exhaust_until_that_card_is_bottomed() 
 }
 
 const DRAW_ONE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     ..CardRules::EMPTY
 };
 

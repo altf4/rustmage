@@ -183,6 +183,43 @@ fn cauldron_discounts_generic_mana_and_returns_the_exact_dead_body_to_the_bottom
 }
 
 #[test]
+fn cauldron_and_the_dead_source_share_one_graveyard_arrival_in_either_order() {
+    for name in ["Murderous Rider", "Cyclopean Mummy"] {
+        let mut g = scenario(P0);
+        put(&mut g, P0, "The Cauldron of Eternity", Zone::Battlefield);
+        let body = put(&mut g, P0, name, Zone::Battlefield);
+        g.move_object(body, Zone::Graveyard);
+        g.prepare_triggers();
+        let choices: Vec<_> = g
+            .legal_actions()
+            .into_iter()
+            .filter(|action| matches!(action, Action::PutTrigger { .. }))
+            .collect();
+        assert_eq!(choices.len(), 2);
+        let mut exiles = 0;
+        for first in choices {
+            let mut branch_game = g.clone();
+            branch(&mut branch_game, first);
+            order(&mut branch_game);
+            assert_eq!(branch_game.state.stack.len(), 2);
+            pass_pair(&mut branch_game);
+            match branch_game.object_view(body).zone {
+                Zone::Library => {
+                    assert_eq!(branch_game.state.players[0].library.first(), Some(&body))
+                }
+                Zone::Exile => exiles += 1,
+                other => panic!("unexpected first destination {other:?}"),
+            }
+            // The second trigger cannot follow the card back to the same graveyard.
+            branch_game.move_object(body, Zone::Graveyard);
+            settle(&mut branch_game);
+            assert_eq!(branch_game.object_view(body).zone, Zone::Graveyard);
+        }
+        assert_eq!(exiles, usize::from(name == "Cyclopean Mummy"));
+    }
+}
+
+#[test]
 fn adamant_can_return_a_freshly_milled_creature_but_the_fruit_feeds_only_its_caster() {
     for black in [2, 3] {
         let mut g = scenario(P0);
@@ -886,7 +923,7 @@ fn specters_shriek_prices_the_actual_exile_and_keeps_unselected_own_cards_privat
     let black = put(&mut g, P0, "Bloodtithe Harvester", Zone::Hand);
     cast(&mut g, shriek, Some(Target::Player(P0)));
     pass_pair(&mut g);
-    let [free, taxed, cost] = [black, other, spare].map(|id| Action::ChooseHandCard {
+    let [free, taxed] = [black, other].map(|id| Action::ChooseHandCard {
         object: Some(g.object_ref(id)),
     });
     let mut exempt = g.clone();
@@ -896,8 +933,9 @@ fn specters_shriek_prices_the_actual_exile_and_keeps_unselected_own_cards_privat
     assert_eq!(exempt.object_view(spare).zone, Zone::Hand);
     branch(&mut g, taxed);
     assert_eq!(g.actor(), Some(P1));
-    assert!(g.observe(P0).hand_choice.is_none());
-    branch(&mut g, cost);
+    assert!(g.observe(P0).effect_choice.is_none());
+    let object = g.object_ref(spare);
+    branch(&mut g, Action::SelectResolutionExile { object });
     settle(&mut g);
     assert_eq!(g.object_view(other).zone, Zone::Exile);
     assert_eq!(g.object_view(spare).zone, Zone::Exile);

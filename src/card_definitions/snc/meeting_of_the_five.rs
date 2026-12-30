@@ -5,18 +5,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(10),
+                result: LibraryExile::Grant(ExileGrant {
+                    access: ExileAccess::CastMatching(ExileCastColor::SpellColorCount(THREE)),
+                    ..ExileGrant::cast(ExileWindow::ThisTurn)
+                }),
             },
-            Instruction::GrantExiledResultSpellColorCount(THREE),
             Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::Fixed(RESTRICTED),
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::SpellColorCount(THREE),
-                    spell_bonus: ManaSpellBonus::None,
-                    retention: ManaRetention::Step,
-                },
+                quality: &ManaQuality::restricted(ManaRestriction::SpellColorCount(THREE)),
             }),
         ],
     ),

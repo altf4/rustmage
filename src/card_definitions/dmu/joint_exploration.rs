@@ -2,17 +2,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Scry(2),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::scry(2),
+            Instruction::draw(1),
             Instruction::IfKicked { skip: 1 },
-            Instruction::PutHandLand { tapped: false },
+            Instruction::MayPutHandLand {
+                tapped: false,
+                skip: 0,
+            },
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            ..ManaCost::ZERO
-        }),
+        kicker_cost: Some(ManaCost::GREEN),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

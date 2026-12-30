@@ -4,37 +4,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         activation_generic_reductions: &[(
             0,
             ActivationGenericReduction::Stat {
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                }),
+                value: StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
                 multiplier: 1,
             },
         )],
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 5,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::Opponent, 2)],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        sorcery: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(generic(5)),
+        &[Instruction::LoseLife(
+            PlayerSet::Opponent,
+            AmountValue::Fixed(2),
+        )],
+    )],
     ..CardRules::EMPTY
 };

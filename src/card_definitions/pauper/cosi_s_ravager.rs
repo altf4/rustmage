@@ -1,14 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LandEntersYou,
+        condition: TriggerCondition::LANDFALL,
         targets: one(TargetRule::Union(&[
-            TargetRule::Player {
-                opponent_only: false,
-            },
-            object(64),
+            TargetRule::PLAYER,
+            TargetRule::PLANESWALKER,
         ])),
-        program: &[Instruction::May { skip: 1 }, Instruction::Damage(1)],
+        program: &[Instruction::may(1), Instruction::damage(1)],
     }],
     ..CardRules::EMPTY
 };

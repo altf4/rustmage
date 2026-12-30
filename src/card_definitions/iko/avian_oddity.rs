@@ -1,31 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     keywords: Keywords::FLYING,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Hand,
-        guard: ActivationGuard::Always,
-        cycling: true,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 1, 0, 0, 0, 0],
-            discard: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::cycling(ManaCost::with_symbols(
+        2,
+        &[ChoiceColor::Blue],
+    ))],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCycled,
-        targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Flying,
-            amount: 1,
-        }],
+        targets: one(TargetRule::YOUR_CREATURE),
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Flying,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

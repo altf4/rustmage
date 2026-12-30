@@ -4,20 +4,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledKindAndSubtypeKeywords {
-            kind: 1,
-            subtype: "Pegasus",
-            keywords: Keywords::LIFELINK,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter {
+                subtype: Some("Pegasus"),
+                required_kinds: CREATURE_KIND,
+                ..CreatureFilter::YOURS
+            },
+            Keywords::LIFELINK,
+        ))],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EnchantmentEntersYou,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(10345),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_ENCHANTMENT_ENTERS,
+        &[Instruction::create_tokens(Card(10345), 1)],
+    )],
     ..CardRules::EMPTY
 };

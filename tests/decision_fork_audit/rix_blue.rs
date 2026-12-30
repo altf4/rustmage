@@ -16,7 +16,7 @@ fn fixed_mana_plus_x(audit: &mut Audit) {
             },
             skip: 1,
         },
-        Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ResolutionManaPaid),
+        Instruction::GainLife(PlayerSet::Controller, AmountValue::ResolutionManaPaid),
     ]);
     let mut t = Deal::new(&["Opt"]).rules("Opt", &PAY).start(audit);
     t.resolve("Opt");
@@ -29,10 +29,10 @@ fn fixed_mana_plus_x(audit: &mut Audit) {
 
 fn token_redirection(audit: &mut Audit) {
     const REDIRECT: CardRules = spell(&[Instruction::RedirectOpponentsTokenCreationThisTurn]);
-    const CREATE: CardRules = spell(&[Instruction::CreateTokensFor {
+    const CREATE: CardRules = spell(&[Instruction::CreateTokens {
         players: PlayerSet::Opponent,
         token: Card::from_catalogue_id(5296),
-        amount: 1,
+        amount: AmountValue::Fixed(1),
         tapped: false,
     }]);
     let mut t = Deal::new(&["Opt", "Shock", "Consider"])
@@ -54,7 +54,7 @@ fn token_redirection(audit: &mut Audit) {
 }
 
 fn printed_link_choice(audit: &mut Audit) {
-    const TARGETS: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+    const TARGETS: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
     const fn ability(targets: TargetPlan, program: &'static [Instruction]) -> ActivatedAbility {
         ActivatedAbility {
             exhaust: false,
@@ -109,7 +109,7 @@ fn printed_link_choice(audit: &mut Audit) {
 fn destruction_power_through_devour(audit: &mut Audit) {
     const GIVE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::GainControl {
                 subject: Subject::Targets,
                 controller: PlayerSet::Opponent,
@@ -119,9 +119,7 @@ fn destruction_power_through_devour(audit: &mut Audit) {
     };
     const WIPE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
             &[
                 Instruction::DestroyTargetPlayersCreaturesRememberPower(0),
                 Instruction::DamagePlayerByRememberedCreaturePower,

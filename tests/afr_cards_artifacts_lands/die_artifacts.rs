@@ -43,6 +43,9 @@ fn deck_random_return_uses_the_owned_stream_and_discards_or_draws_in_the_other_b
             .map(|_| put(&mut discard, player, "Forest", Zone::Hand))
             .collect::<Vec<_>>();
         roll(&mut discard, deck, 7); // 8 - 9
+        for &card in hand.iter().rev() {
+            act(&mut discard, Action::Discard { card });
+        }
         assert!(
             hand.iter()
                 .all(|&id| discard.object_view(id).zone == Zone::Graveyard)

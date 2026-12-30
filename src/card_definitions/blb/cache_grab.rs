@@ -1,20 +1,14 @@
 // Direct typed behavior from pinned Oracle and XMage sources.
 const SQUIRRELS: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Squirrel"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 });
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
+            Instruction::mill(PlayerSet::Controller, 4),
             Instruction::SelectMilled(MilledSelectionSpec {
                 filter: MilledFilter::Permanent,
                 count: MilledCount::Range {
@@ -30,18 +24,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::Skip(1),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: SQUIRRELS,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(SQUIRRELS, 1),
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: Card(5246),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5246), 1),
         ],
     ),
     ..CardRules::EMPTY

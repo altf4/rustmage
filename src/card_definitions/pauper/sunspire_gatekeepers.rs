@@ -1,29 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEnters,
-            guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
+            guard: StepGuard::at_least(
+                StatValue::Count(CountFilter {
                     subtype: Some("Gate"),
-                    other: false,
-                    basic: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 }),
-                minimum: Some(2),
-                maximum: None,
-            },
+                2,
+            ),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(16001),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+        &[Instruction::create_tokens(Card(16001), 1)],
+    )],
     ..CardRules::EMPTY
 };

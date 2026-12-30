@@ -210,12 +210,7 @@ impl Game {
             let mut donated = world
                 .intrinsic_keywords(card.card)
                 .union(world.copied_keywords(card.card));
-            for fragment in world
-                .definition(card.card)
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
-            {
+            for fragment in world.definition(card.card).static_fragments() {
                 match fragment {
                     StaticAbilityFragment::QualifiedHexproof(filter)
                         if allowed.intersects(Keywords::HEXPROOF_ABILITIES) =>
@@ -294,7 +289,7 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
-    fn move_objects_linked_to_exile(
+    pub(super) fn move_objects_linked_to_exile(
         &mut self,
         item: &SpellView,
         ids: &[CardId],
@@ -318,50 +313,23 @@ impl Game {
         events
     }
 
-    pub(super) fn exile_grave_targets_linked(
-        &mut self,
-        item: &SpellView,
-        creature_reflexive: Option<u16>,
-    ) {
-        let source = item
-            .source
-            .or_rollback("linked exile requires an object source")
-            .object;
-        let ids: Vec<_> = item
-            .targets
-            .iter()
-            .filter(|bound| self.same_target_object(**bound))
-            .filter_map(|bound| bound.object)
-            .filter_map(|object| {
-                (self.state.objects[object.card as usize].zone == Zone::Graveyard)
-                    .then_some(object.card)
-            })
-            .collect();
-        let events = self.move_objects_raw(&ids, Zone::Exile);
-        for event in &events {
-            if event.moved && event.destination == Zone::Exile {
-                self.link_exile_with_cohort(
-                    source,
-                    item.source_ability_origin,
-                    item.linked_activation_cohort(),
-                    event.after,
-                );
-                if creature_reflexive.is_some() && event.was_card && event.before.is_creature() {
-                    self.remember_borrowed_exile(item, event.after, true);
-                }
-            }
-        }
-        self.finish_zone_events(&events, &[]);
-        if let Some(ability) = creature_reflexive {
-            for event in events {
-                if event.was_card
+    pub(super) fn exile_grave_targets_linked_grant(&mut self, item: &SpellView, ability: u16) {
+        let ids = self.linked_exile_target_ids(item);
+        let events = self.move_objects_linked_to_exile(item, &ids, None);
+        let exiled_creatures = || {
+            events.iter().filter(|event| {
+                event.was_card
                     && event.moved
                     && event.destination == Zone::Exile
                     && event.before.is_creature()
-                {
-                    self.queue_reflexive(item, ability, Some(event.after));
-                }
-            }
+            })
+        };
+        for event in exiled_creatures() {
+            self.remember_borrowed_exile(item, event.after, true);
+        }
+        self.finish_zone_events(&events, &[]);
+        for event in exiled_creatures() {
+            self.queue_reflexive(item, ability, Some(event.after));
         }
     }
 
@@ -463,7 +431,7 @@ impl Game {
             .try_fold(0i128, i128::checked_add)
             .capacity("linked exiled power exhausted");
         if power != 0 {
-            for id in self.keyword_subjects(item, Subject::Targets) {
+            for id in self.permanent_subjects(item, Subject::Targets) {
                 self.state.objects[id as usize].growth += Stats {
                     power,
                     toughness: power,
@@ -742,36 +710,10 @@ impl Game {
         if remaining.is_empty() {
             return false;
         }
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
-            uncast_to_hand: false,
-            siege_transformed: false,
-            spell_kinds: 0,
-            paid: owned_paid.then_some(cast_origins::ResolutionPaidCast {
-                generic_reduction: 0,
-                kinds: u8::MAX,
-                exile_instants_sorceries: false,
-                bottom_on_graveyard: false,
-                spend_any_mana: false,
-            }),
-            casts_remaining: Some(1),
-            pending_cast: None,
-            remaining_mana_value: None,
-            alternative_cost: None,
-            maximum_mana_value: None,
-            origin: Zone::Exile,
-            exile_on_graveyard: false,
-            allow_lands: false,
-            player: item.controller,
-            remaining,
-        }));
-        self.state.pending = Pending::ResolutionCasts {
-            player: item.controller,
-        };
+        self.offer_resolution_casts(ResolutionFreeCasts {
+            paid: owned_paid.then_some(cast_origins::ResolutionPaidCast::default()),
+            ..ResolutionFreeCasts::new(item.controller, Zone::Exile, remaining, Some(1))
+        });
         true
     }
 

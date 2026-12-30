@@ -1,28 +1,13 @@
 // Complete Aura: freeze qualification at upkeep; the upkeep player remains active through resolution.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(1))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
             guard: StepGuard::AttachedControllerTurn,
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::Any,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::EACH_UPKEEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Active, 1)],
-    }],
+        &[Instruction::Draw(PlayerSet::Active, AmountValue::Fixed(1))],
+    )],
     ..CardRules::EMPTY
 };

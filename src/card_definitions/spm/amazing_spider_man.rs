@@ -5,10 +5,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::ColoredLegendaryWebSlinging(
-            ManaCost {
-                colored: [1, 1, 0, 0, 1, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(
+                0,
+                &[ChoiceColor::White, ChoiceColor::Blue, ChoiceColor::Green],
+            ),
         )],
     }],
     ..CardRules::EMPTY

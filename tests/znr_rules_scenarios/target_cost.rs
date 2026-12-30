@@ -11,19 +11,15 @@ const TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const TAX: CardRules = CardRules {
     effect: Effect::Creature(0, 17),
     static_groups: TAX_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: TAX_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const REPEATED_TARGET: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::CREATURE),
         ]),
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        &[Instruction::gain_life(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -37,8 +33,8 @@ const ACT: CardRules = CardRules {
         cycling: false,
         exhaust: false,
         once_per_turn: false,
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        targets: one(TargetRule::CREATURE),
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -138,7 +134,7 @@ fn projected_mana_pays_two_distinct_sources_and_an_activated_ability_pays_neithe
 
 const DISCOUNT: TargetSpellReduction = TargetSpellReduction {
     rule: TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::ControllerGraveyardCardsAtLeast(8),
     },
     discount: ManaCost {
@@ -149,7 +145,7 @@ const DISCOUNT: TargetSpellReduction = TargetSpellReduction {
 const DOMINATION: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::ManaValueExactly {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             amount: AmountValue::ChosenX,
             value: None,
         }),
@@ -161,25 +157,15 @@ const DOMINATION: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::TargetCostReduction(0, DISCOUNT)],
+        fragments: &[StaticAbilityFragment::TargetCostReduction(DISCOUNT)],
     }],
     extras: &CardExtras {
         x_symbols: 1,
-        target_cost_reduction: Some(&DISCOUNT),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY
 };
-const GRAVE_CARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE_CARD: TargetRule = TargetRule::graveyard(0, TargetRelation::Any);
 const RETURN_ONE: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
@@ -187,7 +173,7 @@ const RETURN_ONE: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: one(GRAVE_CARD),
-        program: &[Instruction::ReturnToHand],
+        program: &[Instruction::RETURN_TO_HAND],
         sorcery: false,
         cycling: false,
         exhaust: false,

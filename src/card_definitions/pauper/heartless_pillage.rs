@@ -1,20 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[
-            Instruction::Discard(PlayerSet::Targeted, 2),
+            Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(2)),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::DeclaredAttackersThisTurn),
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: Card(5302),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5302), 1),
         ],
     ),
     ..CardRules::EMPTY

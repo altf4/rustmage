@@ -4,24 +4,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5294), // Glimmer Token
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(
+                // Glimmer Token
+                Card::from_catalogue_id(5294),
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 2,
-            }),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            targets: TargetPlan::up_to(2, TargetRule::CREATURE),
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
     ],
     extras: &CardExtras {

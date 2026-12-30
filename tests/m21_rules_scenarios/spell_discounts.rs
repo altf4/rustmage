@@ -1,12 +1,14 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
 const OWN_TURN: CardRules = CardRules {
     effect: Effect::Spell(TargetPlan::NONE, &[]),
-    extras: &CardExtras {
-        cost_reductions: &[SpellReduction {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
             turn: CostTurn::Own,
@@ -15,16 +17,17 @@ const OWN_TURN: CardRules = CardRules {
                 generic: 2,
                 colored: [0, 2, 0, 0, 0, 0],
             }),
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };
 
 const PRIOR_CAST: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    extras: &CardExtras {
-        cost_reductions: &[SpellReduction {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
             turn: CostTurn::Any,
@@ -37,9 +40,8 @@ const PRIOR_CAST: CardRules = CardRules {
                 generic: 2,
                 colored: [0, 1, 0, 0, 0, 0],
             }),
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };
 
@@ -52,10 +54,6 @@ const TAX_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const TAX: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: TAX_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: TAX_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -77,12 +75,8 @@ const FLYER_DISCOUNT_WATCHER: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, FLYER_DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(FLYER_DISCOUNT)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[FLYER_DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

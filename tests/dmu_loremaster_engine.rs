@@ -10,15 +10,11 @@ const EXTRA_DRAW: CardRules = CardRules {
         condition: TriggerCondition::AtStep {
             step: TriggerStep::Draw,
             relation: CastRelation::Any,
-            guard: StepGuard::Always,
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayDrawForPlayer {
-                player: PlayerSet::Active,
-                skip: 2,
-            },
-            Instruction::Draw(PlayerSet::Active, 1),
+            Instruction::may_for(PlayerSet::Active, 2),
+            Instruction::Draw(PlayerSet::Active, AmountValue::Fixed(1)),
             Instruction::IncreaseSpellGenericCostThisTurn(PlayerSet::Active, 2),
         ],
     }],

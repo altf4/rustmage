@@ -3,19 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [0, 0, 0, 1, 0, 0],
-                    generic: 0,
-                },
-                skip: 1,
-            },
-            Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::CANT_BLOCK,
-            },
+            Instruction::may_pay(&[ResolutionCost::mana(ManaCost::RED)], 1),
+            Instruction::prevent_blocking(Subject::Targets),
         ],
     }],
     ..CardRules::EMPTY

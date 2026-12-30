@@ -2,34 +2,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::CreatureCardsEnterYourGraveyard,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::LoseLife(PlayerSet::Controller, 1),
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Plan,
-                    amount: 1,
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::CreatureCardsEnterYourGraveyard,
+            &[
+                Instruction::draw(1),
+                Instruction::lose_life(1),
+                Instruction::put_counters(Subject::Source, CounterKind::Plan, 1),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::CounterThresholdCrossed {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::CounterThresholdCrossed {
                 kind: CounterKind::Plan,
                 threshold: 3,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::SacrificeSource,
-                Instruction::CreateTokens {
-                    token: Card(5388),
-                    amount: 3,
-                    tapped: false,
-                },
+                Instruction::create_tokens(Card(5388), 3),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -31,18 +31,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         zone_replacement: Some(ZoneReplacementRule::OpponentDiscardToBattlefield),
         live_static_effects: &[GREEN, WHITE],
         cost_alternatives: &[
-            ManaCost {
-                colored: [1, 0, 0, 0, 2, 0],
-                generic: 1,
-            },
-            ManaCost {
-                colored: [2, 0, 0, 0, 1, 0],
-                generic: 1,
-            },
-            ManaCost {
-                colored: [3, 0, 0, 0, 0, 0],
-                generic: 1,
-            },
+            ManaCost::with_symbols(
+                1,
+                &[ChoiceColor::White, ChoiceColor::Green, ChoiceColor::Green],
+            ),
+            ManaCost::with_symbols(
+                1,
+                &[ChoiceColor::White, ChoiceColor::White, ChoiceColor::Green],
+            ),
+            ManaCost::with_symbols(1, &[ChoiceColor::White; 3]),
         ],
         ..CardExtras::EMPTY
     },

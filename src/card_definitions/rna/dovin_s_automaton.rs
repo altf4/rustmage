@@ -1,24 +1,11 @@
 const DOVIN: StatValue = StatValue::AtLeast {
     value: &StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 64,
-        exclude: 0,
         subtype: Some("Dovin"),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::controlled(PLANESWALKER_KIND)
     }),
     minimum: 1,
 };
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: DOVIN,
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-};
+const BONUS: ScalingModifier = ScalingModifier::source(DOVIN, 2, 2);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
@@ -26,16 +13,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: DOVIN,
-                keywords: Keywords::VIGILANCE,
-            },
-            StaticAbilityFragment::ScalingModifier(0, BONUS),
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::VIGILANCE).when(DOVIN),
+            ),
+            StaticAbilityFragment::ScalingModifier(BONUS),
         ],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

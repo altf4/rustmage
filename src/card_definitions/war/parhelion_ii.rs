@@ -12,24 +12,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateUntappedTokensAttacking {
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::CreateTokensAttacking {
             token: ANGEL,
-            amount: 2,
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 4 }],
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+            amount: AmountValue::Fixed(2),
+            tapped: false,
+        },
+    ])],
+    activated: &[ActivatedAbility::crew::<4>()],
     ..CardRules::EMPTY
 };

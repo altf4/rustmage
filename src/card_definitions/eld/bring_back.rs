@@ -1,31 +1,39 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5254),
-            amount: 2,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(5254), 2)],
     ),
     extras: &CardExtras {
         adventure_parent: Some(Card::from_catalogue_id(10578)),
         cost_alternatives: &[
-            ManaCost {
-                colored: [3, 0, 0, 0, 1, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [2, 0, 0, 0, 2, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [1, 0, 0, 0, 3, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 0, 0, 0, 4, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::White,
+                    ChoiceColor::White,
+                    ChoiceColor::White,
+                    ChoiceColor::Green,
+                ],
+            ),
+            ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::White,
+                    ChoiceColor::White,
+                    ChoiceColor::Green,
+                    ChoiceColor::Green,
+                ],
+            ),
+            ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::White,
+                    ChoiceColor::Green,
+                    ChoiceColor::Green,
+                    ChoiceColor::Green,
+                ],
+            ),
+            ManaCost::with_symbols(0, &[ChoiceColor::Green; 4]),
         ],
         ..CardExtras::EMPTY
     },

@@ -16,7 +16,7 @@ const DISCOUNT: SpellReduction = SpellReduction {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DrawScaled(
+        &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::ChosenX,
         )],
@@ -24,10 +24,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
     }],
     extras: &CardExtras {
-        cost_reductions: &[DISCOUNT],
         x_symbols: 1,
         ..CardExtras::EMPTY
     },

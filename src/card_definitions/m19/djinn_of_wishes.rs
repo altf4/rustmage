@@ -5,22 +5,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fixed_entry_counters: &[(CounterKind::Wish, 3)],
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 2, 0, 0, 0, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             remove: Some((Some(CounterKind::Wish), 1)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue; 2]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::RevealLibraryTopPlayFreeElseExile],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-    }],
+        &[Instruction::RevealLibraryTopPlayFreeElseExile],
+    )],
     ..CardRules::EMPTY
 };

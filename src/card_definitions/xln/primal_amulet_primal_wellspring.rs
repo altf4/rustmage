@@ -8,38 +8,29 @@ const REDUCTION: SpellReduction = SpellReduction {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::InstantSorcery,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Charge,
-                amount: 1,
-            },
+        &[
+            Instruction::put_counters(Subject::Source, CounterKind::Charge, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Charge),
                 minimum: 4,
                 skip: 3,
             },
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::RemoveAllSourceCounters(CounterKind::Charge),
             Instruction::TransformSource,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

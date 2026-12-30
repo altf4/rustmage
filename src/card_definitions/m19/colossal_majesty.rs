@@ -1,20 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Expression {
-                value: StatValue::ControlledCreaturePowerAtLeast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::at_least(
+                StatValue::ControlledCreaturePowerAtLeast {
                     minimum: 4,
                     other: false,
                 },
-                minimum: Some(1),
-                maximum: None,
-            },
+                1,
+            ),
+            event: &TriggerCondition::YOUR_UPKEEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

@@ -9,32 +9,18 @@ const FIRST_LEGEND: SpellReduction = SpellReduction {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, FIRST_LEGEND)],
+    fragments: &[StaticAbilityFragment::CostReduction(FIRST_LEGEND)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::OtherLegendaryCreaturesYouControl,
-                minimum: Some(2),
-                maximum: None,
-            },
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::at_least(StatValue::OtherLegendaryCreaturesYouControl, 2),
+            event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::May { skip: 1 }, Instruction::TransformSource],
-    }],
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        cost_reductions: &[FIRST_LEGEND],
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+        &[Instruction::may(1), Instruction::TransformSource],
+    )],
+    extras: &CardExtras::TRANSFORMING,
     ..CardRules::EMPTY
 };

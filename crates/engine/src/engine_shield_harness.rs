@@ -32,7 +32,7 @@ pub(super) struct DestructionReplacements {
 pub(super) struct DestructionProtection {
     aura: ObjectRef,
     host: ObjectRef,
-    sacrifice: Option<(Player, u64)>,
+    sacrifice: Option<Player>,
 }
 
 impl DestructionReplacements {
@@ -49,7 +49,7 @@ impl Game {
         self.pay_counters(id, &Counters::of(CounterKind::Shield, 1));
     }
     pub(super) fn grant_regeneration(&mut self, item: &SpellView, subject: Subject) {
-        for id in self.keyword_subjects(item, subject) {
+        for id in self.permanent_subjects(item, subject) {
             if self.on_battlefield(id) {
                 let recipient = self.object_ref(id);
                 self.state
@@ -106,12 +106,9 @@ impl Game {
                 && aura.attached_to == Some(host)
                 && CharacteristicWorld::recipe(self, source)
                     .definition
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| {
-                        group.fragments.iter().any(|fragment| {
-                            matches!(fragment, StaticAbilityFragment::SacrificeToProtectAttached)
-                        })
+                    .static_fragments()
+                    .any(|fragment| {
+                        matches!(fragment, StaticAbilityFragment::SacrificeToProtectAttached)
                     })
                 && self.continuous_fragment_available(source, |fragment| {
                     matches!(fragment, StaticAbilityFragment::SacrificeToProtectAttached)
@@ -154,7 +151,7 @@ impl Game {
                 let sacrifice = (!CharacteristicWorld::sacrifice_prohibited(self, aura.card)
                     && (!by_effect
                         || !self.resolution_discard_or_sacrifice_prohibited(controller)))
-                .then(|| (controller, self.object_mana_value(aura.card)));
+                .then_some(controller);
                 replacements.attachments.push(DestructionProtection {
                     aura,
                     host,
@@ -190,14 +187,13 @@ impl Game {
             self.move_objects_raw(&deaths, Zone::Graveyard)
         };
         for protection in protections {
-            if let Some((actor, mana_value)) = protection.sacrifice
+            if let Some(actor) = protection.sacrifice
                 && !exiles.contains(&Some(protection.aura.card))
                 && let Some(event) = events
                     .iter_mut()
                     .find(|e| e.before.reference == protection.aura && e.moved)
             {
                 event.sacrificed_by = Some(actor);
-                event.granted_departure_mana_value = mana_value;
             }
             if self.object_ref(protection.host.card) == protection.host
                 && self.on_battlefield(protection.host.card)
@@ -268,15 +264,12 @@ impl Game {
                     && self.state.objects[source as usize].controller == controller
                     && CharacteristicWorld::recipe(&world, source)
                         .definition
-                        .static_ability_groups()
-                        .iter()
-                        .any(|group| {
-                            group.fragments.iter().any(|fragment| {
-                                matches!(
-                                    fragment,
-                                    StaticAbilityFragment::SaveOtherPlusOneCreatureFromDestruction
-                                )
-                            })
+                        .static_fragments()
+                        .any(|fragment| {
+                            matches!(
+                                fragment,
+                                StaticAbilityFragment::SaveOtherPlusOneCreatureFromDestruction
+                            )
                         })
                     && self.continuous_fragment_available(source, |fragment| {
                         matches!(

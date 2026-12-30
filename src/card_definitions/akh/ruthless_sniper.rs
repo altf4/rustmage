@@ -6,20 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             one_or_more: false,
         },
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
-                    generic: 1,
-                    colored: [0; 6],
-                },
-                skip: 1,
-            },
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::MinusOne,
-                amount: 1,
-            },
+            Instruction::may_pay_generic::<1>(1),
+            Instruction::put_counters(Subject::Targets, CounterKind::MinusOne, 1),
         ],
     }],
     ..CardRules::EMPTY

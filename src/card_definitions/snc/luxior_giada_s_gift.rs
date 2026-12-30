@@ -4,13 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::AttachmentStatsByRecipientStat {
-                value: StatValue::SourceTotalCounters,
-                factor: Stats {
-                    power: 1,
-                    toughness: 1,
-                },
-            }],
+            fragments: &[StaticAbilityFragment::ScalingModifier(
+                ScalingModifier::from_recipient(StatValue::SourceTotalCounters, 1, 1),
+            )],
         },
         StaticAbilityGroup {
             line: 1,
@@ -28,54 +24,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ],
     activated: &[
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 64,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::EquipPlaneswalker],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
             sorcery: true,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::mana(generic(1)),
+                one(TargetRule::your_permanent(PLANESWALKER_KIND)),
+                &[Instruction::Equip(EquipMode::Planeswalker)],
+            )
         },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::AttachSource],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: true,
-        },
+        ActivatedAbility::equip(generic(3)),
     ],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

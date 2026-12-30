@@ -4,31 +4,22 @@ const REDUCTION: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Fixed(2),
     turn: CostTurn::Any,
-    guard: StepGuard::Expression {
-        value: StatValue::CreaturesAttackingYou,
-        minimum: Some(1),
-        maximum: None,
-    },
+    guard: StepGuard::at_least(StatValue::CreaturesAttackingYou, 1),
 };
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+    fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GrowPlayerCreatures {
-            players: PlayerSet::Controller,
-            power: 2,
-            toughness: 0,
-        }],
+        &[Instruction::grow_group(
+            BattlefieldGroup::YOUR_CREATURES,
+            2,
+            0,
+        )],
     ),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

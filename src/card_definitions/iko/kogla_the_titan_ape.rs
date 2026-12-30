@@ -3,61 +3,31 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            }),
+            targets: TargetPlan::up_to(1, TargetRule::OPPOSING_CREATURE),
             program: &[Instruction::FightSource],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacksDefendingPlayer,
-            targets: one(TargetRule::DefendingPermanent(16 | 32)),
-            program: &[Instruction::Destroy],
+            targets: one(TargetRule::permanent(
+                ARTIFACT_KIND | ENCHANTMENT_KIND,
+                TargetRelation::DefendingPlayer,
+            )),
+            program: &[Instruction::DESTROY],
         },
     ],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green])),
+        one(TargetRule::Filtered {
+            base: &TargetRule::your_permanent(0),
             predicate: &TargetPredicate::Subtype("Human"),
         }),
-        program: &[
-            Instruction::ReturnToHand,
+        &[
+            Instruction::RETURN_TO_HAND,
             Instruction::GrantKeywords {
                 subject: Subject::Source,
                 keywords: Keywords::INDESTRUCTIBLE,
             },
         ],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

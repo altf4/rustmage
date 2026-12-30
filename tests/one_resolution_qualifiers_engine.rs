@@ -13,11 +13,7 @@ const DESTROY: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: TOKEN,
-                amount: 3,
-                tapped: false,
-            },
+            Instruction::create_tokens(TOKEN, 3),
         ],
     ),
     ..CardRules::EMPTY
@@ -74,7 +70,7 @@ const PAID: ActivatedAbility = ActivatedAbility {
         mana_component: true,
         ..ActivationCost::ZERO
     },
-    program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    program: &[Instruction::gain_life(1)],
     ..ACTIVATION
 };
 const CREATURE: CardRules = CardRules {
@@ -87,13 +83,7 @@ const CREATURE: CardRules = CardRules {
                     kind: EffectChoiceKind::Sacrifice,
                     filter: SacrificeFilter {
                         source_only: true,
-                        kinds: 1,
-                        keywords: Keywords::NONE,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
+                        ..SacrificeFilter::CREATURE
                     },
                 }),
                 ..PAID.cost

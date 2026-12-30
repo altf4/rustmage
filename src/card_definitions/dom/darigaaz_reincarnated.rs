@@ -11,12 +11,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ExiledWithCounterAtOwnersUpkeep(CounterKind::Egg),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::RemoveExileSourceCounterThenReturn(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ExiledWithCounterAtOwnersUpkeep(CounterKind::Egg),
+        &[Instruction::RemoveExileSourceCounterThenReturn(
             CounterKind::Egg,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

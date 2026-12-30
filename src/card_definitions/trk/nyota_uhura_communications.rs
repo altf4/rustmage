@@ -1,15 +1,14 @@
 // Complete Oracle behavior, checked against pinned XMage or official release notes.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::Opponent,
             filter: CastFilter::SourceChosenNumberMatchesSpell,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    }],
+        &[Instruction::draw(1)],
+    )],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::NumberRange {
             minimum: 0,

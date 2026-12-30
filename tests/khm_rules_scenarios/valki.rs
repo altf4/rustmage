@@ -257,25 +257,20 @@ const WALKER_RULES: CardRules = CardRules {
             2,
             TargetPlan::NONE,
             &[
-                Instruction::ExileTopLibraryRemember {
+                Instruction::ExileTopLibrary {
                     players: PlayerSet::Each,
                     amount: AmountValue::Fixed(1),
+                    result: LibraryExile::Remember,
                 },
                 Instruction::GrantRememberedExilesToEntryEmblem,
             ],
         ),
         loyalty(
             -3,
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 17,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+                1 | 16,
+                TargetRelation::Any,
+            ))),
             &[
                 Instruction::ExileTargetsRemember,
                 Instruction::GrantRememberedExilesToEntryEmblem,
@@ -538,21 +533,14 @@ fn a_stolen_walkers_emblem_stays_with_its_creator_and_a_modal_land_uses_one_norm
 fn the_last_loyalty_cost_can_exile_the_walker_itself_and_colorless_still_requires_colorless_mana() {
     const LOYALTY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 64,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
-            &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Loyalty,
-                amount: 3,
-            }],
+            TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(
+                PLANESWALKER_KIND,
+            ))),
+            &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::Loyalty,
+                3,
+            )],
         ),
         ..CardRules::EMPTY
     };

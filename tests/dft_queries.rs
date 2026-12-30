@@ -5,26 +5,8 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const OWN_GRAVE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-const ANY_PERMANENT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_GRAVE: TargetRule = TargetRule::in_your_graveyard(0);
+const ANY_PERMANENT: TargetRule = TargetRule::permanent(0, TargetRelation::Any);
 const ABILITYLESS: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     extras: &CardExtras {
@@ -36,9 +18,9 @@ const ABILITYLESS: CardRules = CardRules {
 const GRAVE_DEPARTURE_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CardsLeaveGraveyardKinds(1 | 16),
+        condition: TriggerCondition::CardsLeaveGraveyard(1 | 16),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -49,7 +31,7 @@ const RETURN_GRAVE: CardRules = CardRules {
             min: 1,
             max: 4,
         }),
-        &[Instruction::ReturnAllTargetsToHand],
+        &[Instruction::all_targets(TargetMove::Hand)],
     ),
     ..CardRules::EMPTY
 };
@@ -61,10 +43,7 @@ const EXILE_OBSERVER: CardRules = CardRules {
             event: &TriggerCondition::CardsExiledFromBattlefieldOrGraveyard,
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::LoseLife(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::draw(1), Instruction::lose_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -75,7 +54,7 @@ const EXILE_MIXED: CardRules = CardRules {
             min: 1,
             max: 4,
         }),
-        &[Instruction::Exile],
+        &[Instruction::EXILE],
     ),
     ..CardRules::EMPTY
 };
@@ -91,7 +70,7 @@ const SEARCH_ZONES: CardRules = CardRules {
 const SEARCH_ARTIFACT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Search(SearchSpec {
+        &[Instruction::search(SearchSpec {
             filter: SearchFilter::Artifact,
             maximum: 1,
             destination: SearchDestination::BattlefieldIfManaValueAtMostElseHand(2),
@@ -105,13 +84,7 @@ const SEARCH_SCALED: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::SearchScaled {
-            spec: SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 0,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            },
+            spec: SearchSpec::to_battlefield(SearchFilter::BasicLand, 0, true),
             maximum: AmountValue::Stat(StatValue::MountOrVehicleEntriesThisTurn),
         }],
     ),
@@ -120,9 +93,8 @@ const SEARCH_SCALED: CardRules = CardRules {
 const REVEAL_LANDS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 0,
                 count: LibrarySelectionCount::All,
                 filter: LibrarySelectionFilter::Kinds(2),
                 optional: false,
@@ -140,7 +112,9 @@ const REVEAL_LANDS: CardRules = CardRules {
 const THIRD_FROM_TOP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(ANY_PERMANENT)),
-        &[Instruction::OwnerLibraryNthFromTop(3)],
+        &[Instruction::PutTargetsInLibrary(LibraryPosition::FromTop(
+            3,
+        ))],
     ),
     ..CardRules::EMPTY
 };
@@ -458,6 +432,40 @@ fn reveal_until_second_land_preserves_lower_library_and_handles_shortage() {
 }
 
 #[test]
+fn target_library_moves_agree_on_position_and_owner_after_control_changes() {
+    let p = Player::P0;
+    let owner = p.other();
+    for (name, depth, destination) in [
+        ("Totally Lost", 1, LibraryDestination::Top),
+        ("Excommunicate", 1, LibraryDestination::Top),
+        ("Bury in Books", 2, LibraryDestination::NthFromTop(2)),
+    ] {
+        let mut g = scenario(p);
+        let victim = put(&mut g, owner, "Savannah Lions", Zone::Battlefield);
+        let before = g.object_ref(victim);
+        g.change_controller(before, p);
+        let spell = put(&mut g, p, name, Zone::Hand);
+        cast(&mut g, spell, Some(Target::Card(victim)));
+        let mut lost = g.clone();
+        lost.move_object(victim, Zone::Exile);
+        lost.move_object(victim, Zone::Battlefield);
+        settle(&mut lost);
+        assert_eq!(lost.object_view(victim).zone, Zone::Battlefield);
+        assert!(lost.observe(owner).last_target_library_move.is_none());
+        settle(&mut g);
+        let library = &g.state.players[owner.index()].library;
+        assert_eq!(library[library.len() - depth], victim, "{name}");
+        for viewer in [p, owner] {
+            let movement = g.observe(viewer).last_target_library_move.unwrap();
+            assert_eq!(movement.owner, owner);
+            assert_eq!(movement.target_before, before);
+            assert_eq!(movement.target_after, g.object_ref(victim));
+            assert_eq!(movement.destination, destination, "{name}");
+        }
+    }
+}
+
+#[test]
 fn target_third_from_top_uses_owner_and_short_library_bottom() {
     let _scope = fixture_rules::activate(&[(Card::from_name("Opt").unwrap(), &THIRD_FROM_TOP)]);
     for library_len in [0, 1, 3] {
@@ -499,7 +507,7 @@ fn abilityless_graveyard_targets_reject_cycling_and_acquired_abilities() {
                 base: &OWN_GRAVE,
                 predicate: &TargetPredicate::NoAbilities,
             })),
-            &[Instruction::ReturnAllTargetsToHand],
+            &[Instruction::all_targets(TargetMove::Hand)],
         ),
         ..CardRules::EMPTY
     };

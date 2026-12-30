@@ -703,9 +703,10 @@ fn last_stand_and_lena_use_a_real_sacrifice_and_current_exact_cohort() {
     stand.prepare_triggers();
     pass_pair(&mut stand);
     let mut decline = stand.clone();
-    act(&mut decline, Action::ChooseOptional { accept: false });
+    act(&mut decline, Action::DeclineEffectPayment);
     assert_eq!(decline.object_view(enchantment).zone, Zone::Battlefield);
-    act(&mut stand, Action::ChooseOptional { accept: true });
+    let object = stand.object_ref(enchantment);
+    act(&mut stand, Action::Sacrifice { object });
     settle_white(&mut stand);
     assert_eq!(stand.object_view(enchantment).zone, Zone::Graveyard);
     assert_eq!(factory_count(&stand, P, 11892), 1);
@@ -962,6 +963,10 @@ fn mentor_of_the_meek_pays_when_another_small_controlled_creature_enters() {
     cast(&mut game, little, None);
     pass_pair(&mut game);
     pass_pair(&mut game);
+    let request = game.observe(P).resolution_payment.unwrap();
+    assert_eq!(request.cost.generic, 1);
+    assert_eq!(request.cost.colored, [0; 6]);
+    assert!(request.costs.is_empty());
     let mut decline = game.clone();
     act(&mut decline, Action::DeclineResolutionMana);
     assert_eq!(decline.object_view(top).zone, Zone::Library);

@@ -29,7 +29,7 @@ const JOCKEY: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::CastingPlayer, 4)],
+        program: &[Instruction::damage_players(PlayerSet::CastingPlayer, 4)],
     }],
     ..CardRules::EMPTY
 };
@@ -44,7 +44,7 @@ const MARCH: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -57,7 +57,7 @@ const LEGACY_TURN: CardRules = CardRules {
             ordinal: None,
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -66,14 +66,10 @@ const FEARLESS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::DeclaredAttackSubtypesAll(&["Pirate", "Vehicle"]),
-            event: &TriggerCondition::AttackDeclared {
-                minimum: 1,
-                power_min: None,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::YouAttack,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -81,13 +77,16 @@ const VEHICLE_PIRATE: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ability(
         TargetPlan::NONE,
-        &[Instruction::AnimateSource(AnimationSpec {
-            artifact: true,
-            creature_types: AnimationCreatureTypes::Named(&["Pirate"]),
-            base: Some((2, 2)),
-            keywords: Keywords::NONE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        &[Instruction::animate(
+            Subject::Source,
+            &AnimationSpec {
+                artifact: true,
+                creature_types: AnimationCreatureTypes::Named(&["Pirate"]),
+                base: Some((2, 2)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
     )],
     ..CardRules::EMPTY
 };
@@ -95,19 +94,22 @@ const VEHICLE_ONLY: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ability(
         TargetPlan::NONE,
-        &[Instruction::AnimateSource(AnimationSpec {
-            artifact: true,
-            creature_types: AnimationCreatureTypes::Unchanged,
-            base: Some((2, 2)),
-            keywords: Keywords::NONE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        &[Instruction::animate(
+            Subject::Source,
+            &AnimationSpec {
+                artifact: true,
+                creature_types: AnimationCreatureTypes::Unchanged,
+                base: Some((2, 2)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
     )],
     ..CardRules::EMPTY
 };
 const ADD_PIRATE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::AddCreatureTypes {
             subject: Subject::Targets,
             types: &["Pirate"],
@@ -118,13 +120,9 @@ const ADD_PIRATE: CardRules = CardRules {
 const GRIM: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[ability(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Targets, 1, 0),
             Instruction::DelayTargetEvent {
                 event: DelayedTargetEvent::DiesOnce,
                 ability: 0,
@@ -134,14 +132,14 @@ const GRIM: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Surveil(1)],
+        program: &[Instruction::surveil(1)],
     }],
     ..CardRules::EMPTY
 };
 const HOWLER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[ability(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::DelayTargetEvent {
             event: DelayedTargetEvent::CombatDamageToPlayer,
             ability: 0,
@@ -150,20 +148,20 @@ const HOWLER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::GainControlUntilEndTurn],
     ),
     ..CardRules::EMPTY
 };
 const REMOVE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
     ),
     ..CardRules::EMPTY
@@ -171,7 +169,7 @@ const REMOVE: CardRules = CardRules {
 const COPIER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     activated: &[ability(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -254,10 +252,10 @@ fn combat_to_end(g: &mut Game) {
     panic!("96-action unblocked combat ceiling");
 }
 fn gonti_rules() -> &'static CardRules {
-    let program = Box::leak(Box::new([Instruction::CreateTokensFor {
+    let program = Box::leak(Box::new([Instruction::CreateTokens {
         players: PlayerSet::CastingPlayer,
         token: named("@token/b60f6cd3b44b22bd289fe4e2"),
-        amount: 1,
+        amount: AmountValue::Fixed(1),
         tapped: false,
     }]));
     let triggers = Box::leak(Box::new([TriggeredAbility {

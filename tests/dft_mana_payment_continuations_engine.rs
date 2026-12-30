@@ -75,7 +75,7 @@ const GY_BORROWER: CardRules = CardRules {
 };
 const EXILE_BORROWER: CardRules = CardRules {
     activated: &[ActivatedAbility {
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         ..ability(
             ActivationCost::ZERO,
             &[Instruction::ExileAndBorrowActivatedAbilities],
@@ -106,24 +106,21 @@ const RESTRICTED: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const PARENT: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     ..CardRules::EMPTY
 };
 const OPTIONAL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     colored: RG,
                     generic: 0,
-                },
-                skip: 1,
-            },
-            Instruction::GainLife(PlayerSet::Controller, 4),
+                })],
+                1,
+            ),
+            Instruction::gain_life(4),
         ],
     ),
     ..CardRules::EMPTY
@@ -132,14 +129,14 @@ const GUIDED_OPTIONAL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     colored: RED,
                     generic: 1,
-                },
-                skip: 1,
-            },
-            Instruction::GainLife(PlayerSet::Controller, 4),
+                })],
+                1,
+            ),
+            Instruction::gain_life(4),
         ],
     ),
     ..CardRules::EMPTY
@@ -147,28 +144,15 @@ const GUIDED_OPTIONAL: CardRules = CardRules {
 const AURA_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::AttachmentMana(
+    fragments: &[StaticAbilityFragment::attached_mana(
+        0,
         ManaProduction::Fixed(RED),
     )],
 }];
 const GRANTOR: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: 0,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::YOUR_CREATURE),
     static_groups: AURA_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: AURA_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const TAX_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -179,10 +163,6 @@ const TAX_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const TAX: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: TAX_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: TAX_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 #[derive(Clone, Copy, Debug)]
@@ -897,16 +877,7 @@ const REPEATABLE: CardRules = CardRules {
             mana_component: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::ExileGraveyard,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
             }),
             ..ActivationCost::ZERO
         },

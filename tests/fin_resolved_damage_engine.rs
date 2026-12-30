@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const STAGGER: CardRules = CardRules {
@@ -9,12 +9,7 @@ const STAGGER: CardRules = CardRules {
         .union(Keywords::TRAMPLE)
         .union(Keywords::LIFELINK),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[Instruction::DoubleDamageToDamagedPlayerUntilNextTurn],
     }],
@@ -22,8 +17,8 @@ const STAGGER: CardRules = CardRules {
 };
 const FORK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };
@@ -35,10 +30,6 @@ const BOOSTER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, PLUS)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[PLUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

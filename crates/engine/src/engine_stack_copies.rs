@@ -220,15 +220,24 @@ impl Game {
                 self.spell_face_kinds_for(item.controller, source.object, source.card)
             })
         };
-        let targets_controlled = |kinds: u16| {
-            item.kind == StackKind::Spell
-                && legality_work::rows(&item.targets).iter().any(|bound| {
-                    matches!(bound.target, Target::Card(id)
-                        if self.same_target_object(*bound)
-                            && self.on_battlefield(id)
-                            && self.state.objects[id as usize].controller == controller
-                            && (kinds == 0 || self.current_kinds(id) & kinds != 0))
-                })
+        // Inspect each packet's bindings directly. A projected permanent
+        // must still be the exact object targeted by that spell.
+        let targets_permanent = |relation: CastRelation, kinds: u16| {
+            legality_work::rows(&item.targets).iter().any(|bound| {
+                let Target::Card(id) = bound.target else {
+                    return false;
+                };
+                let object = world.object(id);
+                bound.object == Some(world.reference(id))
+                    && object.zone == Zone::Battlefield
+                    && relation.matches(controller, object.controller)
+                    && ability_evaluation::stack_target_matches(world, id, kinds)
+            })
+        };
+        let targets_player = |relation: CastRelation| {
+            legality_work::rows(&item.targets).iter().any(|bound| {
+                matches!(bound.target, Target::Player(player) if relation.matches(controller, player))
+            })
         };
         match rule {
             TargetRule::YourAbilityFromSourceKinds { kinds } => {
@@ -237,86 +246,50 @@ impl Game {
                     && self.ability_source_kinds(item) & kinds != 0
             }
             TargetRule::SingleTargetStackObject => item.targets.len() == 1,
-            TargetRule::Ability => item.kind != StackKind::Spell,
-            TargetRule::ActivatedOrTriggeredAbility { relation } => {
-                !matches!(item.kind, StackKind::Spell | StackKind::InherentRule { .. })
-                    && (relation < 0 || (item.controller == controller) == (relation == 0))
+            TargetRule::Ability {
+                controller: relation,
+                triggered_only,
+            } => {
+                // All stack objects other than spells and activated abilities
+                // are triggers, including inherent rules with no object source.
+                item.kind != StackKind::Spell
+                    && (!triggered_only || !matches!(item.kind, StackKind::ActivatedAbility { .. }))
+                    && relation.matches(controller, item.controller)
             }
-            TargetRule::YourAbility => {
-                item.kind != StackKind::Spell && item.controller == controller
+            TargetRule::Spell {
+                kinds,
+                excluded,
+                controller: relation,
+            } => {
+                item.kind == StackKind::Spell
+                    && relation.matches(controller, item.controller)
+                    && (kinds | excluded == 0
+                        || spell_kinds(kinds | excluded).is_some_and(|current| {
+                            (kinds == 0 || current & kinds != 0) && current & excluded == 0
+                        }))
             }
-            TargetRule::TriggeredAbility { relation } => {
-                !matches!(
-                    item.kind,
-                    StackKind::Spell
-                        | StackKind::ActivatedAbility { .. }
-                        | StackKind::InherentRule { .. }
-                ) && (relation < 0 || (item.controller == controller) == (relation == 0))
-            }
-            TargetRule::Spell => item.kind == StackKind::Spell,
             TargetRule::SpellNotCastFromHand => {
                 item.kind == StackKind::Spell
                     && (item.is_copy || item.cast.is_none_or(|cast| cast.origin != Zone::Hand))
             }
-            TargetRule::YourSpell => item.kind == StackKind::Spell && item.controller == controller,
             TargetRule::YourUncastSpell => {
                 item.kind == StackKind::Spell && item.controller == controller && item.is_copy
             }
-            TargetRule::YourSpellKinds { kinds } => {
-                let kinds = u16::from(kinds);
-                item.controller == controller
-                    && spell_kinds(kinds).is_some_and(|current| current & kinds != 0)
+            TargetRule::SpellTargetsPermanent {
+                controller: relation,
+                kinds,
+            } => item.kind == StackKind::Spell && targets_permanent(relation, kinds),
+            TargetRule::SpellTargetsPlayer(relation) => {
+                item.kind == StackKind::Spell && targets_player(relation)
             }
-            TargetRule::SpellTargetsControlledCreature => {
-                targets_controlled(PermanentType::Creature.mask())
-            }
-            TargetRule::SpellTargetsControlledArtifactOrCreature => {
-                targets_controlled(PermanentType::Artifact.mask() | PermanentType::Creature.mask())
-            }
-            TargetRule::SpellTargetsControlledPermanent => targets_controlled(0),
             TargetRule::LegendarySpell => {
                 item.kind == StackKind::Spell
                     && item
                         .source
                         .is_some_and(|source| self.spell_face_legendary(source.object, source.card))
             }
-            TargetRule::SpellTargetsCreature => {
-                item.kind == StackKind::Spell
-                    && legality_work::rows(&item.targets).iter().any(|bound| {
-                        matches!(bound.target, Target::Card(id) if self.same_target_object(*bound)
-                            && self.on_battlefield(id) && self.current_kinds(id) & 1 != 0)
-                    })
-            }
-            TargetRule::SpellTargetsPlayer => {
-                item.kind == StackKind::Spell
-                    && legality_work::rows(&item.targets)
-                        .iter()
-                        .any(|bound| matches!(bound.target, Target::Player(_)))
-            }
             TargetRule::SpellOrAbilityTargetsYouOrControlledCreature => {
-                // The visitor borrows the exact candidate packet. Inspect only
-                // its own bindings and classify their live projected objects.
-                legality_work::rows(&item.targets)
-                    .iter()
-                    .any(|bound| match bound.target {
-                        Target::Player(player) => player == controller,
-                        Target::Card(id) => {
-                            let object = world.object(id);
-                            bound.object == Some(world.reference(id))
-                                && object.zone == Zone::Battlefield
-                                && object.controller == controller
-                                && ability_evaluation::stack_target_creature(world, id)
-                        }
-                        Target::Spell(_) | Target::Stack(_) => false,
-                    })
-            }
-            TargetRule::SpellTargetsYou => {
-                // The candidate visitor already holds this stack item. Each
-                // target row is visited only for the spell it belongs to.
-                item.kind == StackKind::Spell
-                    && legality_work::rows(&item.targets)
-                        .iter()
-                        .any(|bound| bound.target == Target::Player(controller))
+                targets_player(CastRelation::You) || targets_permanent(CastRelation::You, 1)
             }
             TargetRule::CreatureOrLegendarySpell => {
                 item.kind == StackKind::Spell
@@ -352,21 +325,7 @@ impl Game {
                     || current & kinds != 0
                     || subtypes.iter().any(matches))
                     && !excluded_subtypes.iter().any(matches)
-                    && (!targets_controlled_permanent || targets_controlled(0))
-            }
-            TargetRule::SpellKinds { kinds, excluded } => spell_kinds(kinds | excluded)
-                .is_some_and(|current| {
-                    (kinds == 0 || current & kinds != 0) && current & excluded == 0
-                }),
-            TargetRule::SpellKindsControlled {
-                kinds,
-                excluded,
-                relation,
-            } => {
-                (relation < 0 || (item.controller == controller) == (relation == 0))
-                    && spell_kinds(kinds | excluded).is_some_and(|current| {
-                        (kinds == 0 || current & kinds != 0) && current & excluded == 0
-                    })
+                    && (!targets_controlled_permanent || targets_permanent(CastRelation::You, 0))
             }
             TargetRule::SpellCharacteristics {
                 colors,
@@ -680,23 +639,6 @@ impl Game {
                 .or_rollback("object-backed spell or trigger")
                 .card,
         );
-        self.capture_cast_callbacks_classified(
-            spell,
-            first_trigger,
-            instant_or_sorcery,
-            cast_event,
-            spell_subtypes,
-        );
-    }
-
-    fn capture_cast_callbacks_classified(
-        &mut self,
-        spell: SpellView,
-        first_trigger: usize,
-        instant_or_sorcery: bool,
-        cast_event: Option<CastPaymentEvent>,
-        spell_subtypes: GrantedSubtypes,
-    ) {
         let repeated = self
             .state
             .stack_copy_data
@@ -711,30 +653,24 @@ impl Game {
                     .cloned()
                     .collect::<Vec<_>>()
             });
+        // Repeated triggers, like printed ones, capture the causing spell
+        // below. Their trigger filter determines which casts reach this point.
         for mut trigger in repeated {
             trigger.id = self.next_stack_id();
-            trigger.copy_event = Some(Box::new(CopyEvent {
-                spell: spell.clone(),
-                amount: 1,
-            }));
             self.state.pending_triggers.push(trigger);
         }
-        // Ordinary cast-trigger consumers can refer to permanent spells too.
-        // Capture only for an actual consumer below; delayed instant/sorcery
-        // permissions retain their narrower event population after this loop.
-        let prepared = spell
-            .source
-            .or_rollback("object-backed spell or trigger")
-            .card
-            .is_prepared_face();
         let prior = self.state.players[spell.controller.index()]
             .instant_sorcery_cast_this_turn
             .saturating_sub(1);
         let earlier_spells = self.earlier_spells_this_turn();
         let copy_count = |count| match count {
-            SpellCopyCount::One => 1,
-            SpellCopyCount::Fixed(amount) => u64::from(amount),
-            SpellCopyCount::EarlierSpellsThisTurn => earlier_spells,
+            SpellCopyCount::Fixed(amount) => Some(u64::from(amount)),
+            SpellCopyCount::EarlierSpellsThisTurn => Some(earlier_spells),
+            SpellCopyCount::EarlierInstantsAndSorceries => instant_or_sorcery.then_some(prior),
+            SpellCopyCount::ChosenX => {
+                instant_or_sorcery.then_some(u64::from(spell.x.unwrap_or(0)))
+            }
+            SpellCopyCount::RangedSacrifices => spell.cast.map(|cast| cast.ranged_sacrifices),
         };
         for trigger in &mut self.state.pending_triggers[first_trigger..] {
             if let Some(event) = cast_event
@@ -751,28 +687,14 @@ impl Game {
                 continue;
             };
             if let Some(amount) = program.iter().find_map(|i| match i {
-                Instruction::CopyCapturedSpell { count, .. } => Some(copy_count(*count)),
-                Instruction::CopyCastSpell {
-                    prior_spells: false,
-                } => Some(1),
-                Instruction::CopyCastSpell { prior_spells: true } if instant_or_sorcery => {
-                    Some(prior)
-                }
+                Instruction::CopyCapturedSpell { count, .. } => copy_count(*count),
                 Instruction::CopyCastSpellForOtherInstantsSorceriesThisTurn
                     if instant_or_sorcery =>
                 {
                     // The spell must be captured even when nobody has cast another spell yet.
                     Some(prior)
                 }
-                Instruction::CopyCastSpellForRangedSacrifices => {
-                    spell.cast.map(|cast| cast.ranged_sacrifices)
-                }
-                Instruction::CopyCastSpellChosenX if instant_or_sorcery => {
-                    Some(u64::from(spell.x.unwrap_or(0)))
-                }
-                Instruction::CopyPreparedCastSpell if instant_or_sorcery || prepared => Some(1),
-                Instruction::CopyCapturedSpellModified { .. }
-                | Instruction::FlipCoinForCapturedSpell { .. }
+                Instruction::FlipCoinForCapturedSpell { .. }
                 | Instruction::MayCopyCastSpellWithKeywords(_)
                 | Instruction::MayCopyCastSpellTargetingSource
                 | Instruction::CopyOneOtherControlledCastTarget
@@ -867,10 +789,7 @@ impl Game {
                         .program
                         .iter()
                         .find_map(|instruction| match instruction {
-                            Instruction::CopyCapturedSpell { count, .. } => {
-                                Some(copy_count(*count))
-                            }
-                            Instruction::CopyCapturedSpellModified { .. } => Some(1),
+                            Instruction::CopyCapturedSpell { count, .. } => copy_count(*count),
                             _ => None,
                         });
                 if condition != TriggerCondition::DelayedSpellCastCreature || copy_amount.is_some()
@@ -891,24 +810,6 @@ impl Game {
             .or_rollback("stack copy data")
             .delayed = retained.into();
         self.release_stack_copy_state();
-    }
-    #[cfg(feature = "test-support")]
-    pub(super) fn test_capture_noninstant_prepared_cast(
-        &mut self,
-        index: usize,
-        first_trigger: usize,
-    ) {
-        let mut spell = self.state.stack[index].clone();
-        // Preserve an actual spell object and stack id, while substituting the
-        // existing prepared-face marker. Classification is explicitly non-instant.
-        spell.source.as_mut().or_rollback("object source").card = Card::test_index(5458);
-        self.capture_cast_callbacks_classified(
-            spell,
-            first_trigger,
-            false,
-            None,
-            GrantedSubtypes::default(),
-        );
     }
     pub(super) fn allocate_spell_copy(
         &mut self,
@@ -1299,35 +1200,6 @@ impl Game {
                 self.current_kinds(source.object.card)
             })
     }
-    /// Codie's trigger refers to the actual spell, not its last known copy.
-    pub(super) fn copy_captured_prepared_spell(&mut self, item: &SpellView) -> bool {
-        let Some(event) = &item.copy_event else {
-            return false;
-        };
-        let Some(expected_source) = event.spell.source else {
-            return false;
-        };
-        if !self.state.stack.iter().any(|spell| {
-            spell.id == event.spell.id
-                && spell
-                    .source
-                    .is_some_and(|source| source.object == expected_source.object)
-                && spell.kind == StackKind::Spell
-        }) {
-            return false;
-        }
-        self.copy_captured_spell(item)
-    }
-    pub(super) fn copy_captured_spell(&mut self, item: &SpellView) -> bool {
-        self.copy_captured_spell_with_targets(item, true)
-    }
-    pub(super) fn copy_captured_spell_with_targets(
-        &mut self,
-        item: &SpellView,
-        retarget: bool,
-    ) -> bool {
-        self.copy_captured_spell_modified(item, retarget, CapturedSpellModification::None)
-    }
     pub(super) fn captured_copy_template<'a>(
         &'a self,
         item: &'a SpellView,
@@ -1374,7 +1246,7 @@ impl Game {
         (!template.source?.card.spell_cannot_be_copied()).then_some(template)
     }
 
-    pub(super) fn copy_captured_spell_modified(
+    pub(super) fn copy_captured_spell(
         &mut self,
         item: &SpellView,
         retarget: bool,
@@ -2173,7 +2045,7 @@ impl Game {
             Instruction::MayCopyCastSpellWithKeywords(keywords) => {
                 let item = resolution.item.clone();
                 if accept
-                    && self.copy_captured_spell_modified(
+                    && self.copy_captured_spell(
                         &item,
                         true,
                         CapturedSpellModification::OriginalAndCopies(keywords),

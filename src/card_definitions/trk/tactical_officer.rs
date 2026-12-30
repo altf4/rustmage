@@ -1,25 +1,15 @@
 // Oracle and pinned XMage reviewed. Formidable is checked when attackers are declared.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttackDeclared {
-            minimum: 1,
-            power_min: None,
-            guard: StepGuard::Threshold {
-                value: StepValue::TotalCreaturePower,
-                minimum: Some(8),
-                maximum: None,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
+            guard: StepGuard::at_least(StatValue::ControlledTotalCreaturePower, 8),
+            event: &TriggerCondition::YouAttack,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
-            Instruction::UntapSource,
+        &[
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+            Instruction::Untap(Subject::Source),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

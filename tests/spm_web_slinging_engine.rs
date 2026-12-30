@@ -10,16 +10,7 @@ const WEB_COST: ManaCost = ManaCost {
     colored: GREEN,
     generic: 0,
 };
-const CREATURE_COST: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const CREATURE_COST: SacrificeFilter = SacrificeFilter::CREATURE;
 const WEB_CREATURE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     extras: &CardExtras {
@@ -33,7 +24,7 @@ const WEB_CREATURE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersWithWebSlinging,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
@@ -56,7 +47,7 @@ const FUNDER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfLeaves,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -106,7 +97,7 @@ const SACRIFICE: CardRules = CardRules {
 };
 const COPY_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,

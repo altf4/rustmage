@@ -75,30 +75,10 @@ impl Game {
         if remaining.is_empty() {
             return false;
         }
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
-            uncast_to_hand: false,
-            siege_transformed: false,
-            spell_kinds: 0,
-            paid: None,
-            casts_remaining: None,
-            pending_cast: None,
+        self.offer_resolution_casts(ResolutionFreeCasts {
             remaining_mana_value: Some(mana_value),
-            alternative_cost: None,
-            maximum_mana_value: None,
-            origin: Zone::Exile,
-            exile_on_graveyard: false,
-            allow_lands: false,
-            player: item.controller,
-            remaining,
-        }));
-        self.state.pending = Pending::ResolutionCasts {
-            player: item.controller,
-        };
+            ..ResolutionFreeCasts::new(item.controller, Zone::Exile, remaining, None)
+        });
         true
     }
     pub(super) fn exile_targets_copy_offer_paid_cast(
@@ -317,30 +297,12 @@ impl Game {
             .into_iter()
             .map(|card| self.allocate_card_copy(card, item.controller))
             .collect();
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
-            uncast_to_hand: false,
-            siege_transformed: false,
-            spell_kinds: 0,
-            paid: None,
-            casts_remaining: Some(maximum_casts),
-            pending_cast: None,
-            remaining_mana_value: None,
-            alternative_cost: None,
-            maximum_mana_value: None,
-            origin: Zone::Exile,
-            exile_on_graveyard: false,
-            allow_lands: false,
-            player: item.controller,
+        self.offer_resolution_casts(ResolutionFreeCasts::new(
+            item.controller,
+            Zone::Exile,
             remaining,
-        }));
-        self.state.pending = Pending::ResolutionCasts {
-            player: item.controller,
-        };
+            Some(maximum_casts),
+        ));
         true
     }
 }

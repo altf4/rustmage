@@ -1,16 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::ToughnessAtMost(3),
         }),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 5,
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(5, &[ChoiceColor::Red])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -13,28 +13,10 @@ const CARD_GIFT: GiftSpec = GiftSpec {
 };
 
 const TARGET_OPPOSING_CREATURE: TargetPlan =
-    TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 1,
-        relation: 1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }));
+    TargetPlan::Single(TargetSpec::one(TargetRule::OPPOSING_CREATURE));
 
 const TARGET_OWN_GRAVEYARD_CREATURE: TargetPlan =
-    TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 1,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }));
+    TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(1)));
 
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
@@ -49,17 +31,8 @@ const SWEEP: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnRememberedCreature,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    artifact_enchantment_or_token: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    subtype: None,
-                },
-                amount: 1,
+                filter: SacrificeFilter::CREATURE,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
         ],
@@ -77,17 +50,13 @@ const EXILER: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TARGET_OPPOSING_CREATURE,
         program: &[
-            Instruction::ExileUntilSourceLeavesRememberPowerAtMost(2),
+            Instruction::ExileUntilSourceLeaves(ExileFollowUp::CountPowerAtMost(2)),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::MovedCount,
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],
     ..CardRules::EMPTY
@@ -99,7 +68,7 @@ const RETURN_AND_COPY: CardRules = CardRules {
         &[
             Instruction::GiveGift,
             Instruction::CaptureEntryResult,
-            Instruction::ReturnToBattlefieldUnderControl,
+            Instruction::return_targets(ReturnSpec::YOUR_CONTROL),
             Instruction::IfGift {
                 promised: true,
                 skip: 1,
@@ -121,15 +90,7 @@ const COPY_CREATURE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::CREATURE],
             optional: true,
         }),
         ..CardExtras::EMPTY

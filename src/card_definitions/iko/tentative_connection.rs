@@ -2,20 +2,19 @@ const DISCOUNT: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
     turn: CostTurn::Any,
-    guard: StepGuard::Expression {
-        value: StatValue::ControlledCreatureKeywordCount(Keywords::MENACE),
-        minimum: Some(1),
-        maximum: None,
-    },
+    guard: StepGuard::at_least(
+        StatValue::ControlledCreatureKeywordCount(Keywords::MENACE),
+        1,
+    ),
     amount: SpellReductionAmount::Fixed(3),
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::GainControlUntilEndTurn,
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,
@@ -25,11 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

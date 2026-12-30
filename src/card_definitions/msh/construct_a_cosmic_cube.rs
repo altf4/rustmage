@@ -2,38 +2,29 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::CardDrawn {
+        TriggeredAbility::untargeted(
+            TriggerCondition::CardDrawn {
                 relation: CastRelation::You,
                 ordinal: Some(2),
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::CreateTokens {
-                    token: Card(5312),
-                    amount: 1,
-                    tapped: false,
-                },
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Plan,
-                    amount: 1,
-                },
+            &[
+                Instruction::create_tokens(Card(5312), 1),
+                Instruction::put_counters(Subject::Source, CounterKind::Plan, 1),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::CounterThresholdCrossed {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::CounterThresholdCrossed {
                 kind: CounterKind::Plan,
                 threshold: 7,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeSourceReflexive { ability: 2 }],
-        },
+            &[
+                Instruction::SacrificeSourceOrSkip { skip: 1 },
+                Instruction::Reflexive { ability: 2 },
+            ],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            targets: one(TargetRule::OPPONENT),
             program: &[Instruction::ControlTargetPlayerNextTurn],
         },
     ],

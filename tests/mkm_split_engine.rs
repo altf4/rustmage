@@ -24,34 +24,26 @@ const HALF_EXTRAS: &CardExtras = &CardExtras {
 };
 const LEFT_RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
-        &[Instruction::Draw(PlayerSet::Targeted, 1)],
+        TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
+        &[Instruction::Draw(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(1),
+        )],
     ),
     extras: HALF_EXTRAS,
     ..CardRules::EMPTY
 };
 const RIGHT_RULES: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 2)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(2)]),
     extras: HALF_EXTRAS,
     ..CardRules::EMPTY
 };
 const FREE_OFFER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 12,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+            4 | 8,
+            TargetRelation::Any,
+        ))),
         &[Instruction::CastTargetedGraveyardFree],
     ),
     ..CardRules::EMPTY

@@ -4,28 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::OPPOSING_CREATURE,
             predicate: &TargetPredicate::Keyword(Keywords::FLYING),
         }),
-        program: &[Instruction::DamageScaled(AmountValue::SourcePower)],
+        program: &[Instruction::damage_amount(AmountValue::SourcePower)],
     }],
     extras: &CardExtras {
-        escape_cost: Some((
-            ManaCost {
-                generic: 3,
-                colored: [0, 0, 0, 0, 2, 0],
-            },
-            4,
-        )),
+        escape_cost: Some((ManaCost::with_symbols(3, &[ChoiceColor::Green; 2]), 4)),
         entry_counter_rules: &[EntryCounterRule {
             guard: StepGuard::Always,
             amount: EntryCounterAmount::IfEscaped {

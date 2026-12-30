@@ -1,15 +1,6 @@
 const POWER: DynamicStats = DynamicStats {
     power: Some(StatExpr {
-        value: StatValue::Count(CountFilter {
-            zone: CountZone::Graveyard,
-            relation: 0,
-            kind: 4 | 8,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: true,
-        }),
+        value: StatValue::Count(CountFilter::in_your_graveyard(INSTANT_OR_SORCERY)),
         multiplier: 1,
         offset: 0,
     }),
@@ -22,16 +13,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, POWER)],
+        fragments: &[StaticAbilityFragment::DynamicStats(POWER)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(POWER),
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DiscardUpToDraw { maximum: 2 }],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::discard_up_to_draw(2),
+    ])],
     ..CardRules::EMPTY
 };

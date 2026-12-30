@@ -12,40 +12,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, DEVOTION)],
+        fragments: &[StaticAbilityFragment::DynamicStats(DEVOTION)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(DEVOTION),
-        ..CardExtras::EMPTY
-    },
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 1, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 0,
-            max: 2,
-        }),
-        program: &[Instruction::ExileGraveTargets, Instruction::GainLifeMoved],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black])),
+        TargetPlan::up_to(2, TargetRule::graveyard(0, TargetRelation::Any)),
+        &[
+            Instruction::exile_counted(CREATURE_KIND),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
+        ],
+    )],
     ..CardRules::EMPTY
 };

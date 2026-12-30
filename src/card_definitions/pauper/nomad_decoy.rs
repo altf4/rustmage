@@ -1,44 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     activated: &[
+        ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(ManaCost::WHITE),
+            one(TargetRule::CREATURE),
+            &[Instruction::Tap(Subject::Targets)],
+        ),
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::Tap],
-            once_per_turn: false,
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::GraveyardCardsAtLeast {
-                kind: 0,
-                minimum: 7,
-            },
-            cost: ActivationCost {
-                colored: [2, 0, 0, 0, 0, 0],
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 2,
-                max: 2,
-            }),
-            program: &[Instruction::Tap],
-            once_per_turn: false,
-            sorcery: false,
-            cycling: false,
-            exhaust: false,
+            guard: ActivationGuard::THRESHOLD,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::mana_and_tap(ManaCost::with_symbols(0, &[ChoiceColor::White; 2])),
+                TargetPlan::exactly(2, TargetRule::CREATURE),
+                &[Instruction::Tap(Subject::Targets)],
+            )
         },
     ],
     ..CardRules::EMPTY

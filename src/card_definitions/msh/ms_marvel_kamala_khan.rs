@@ -8,12 +8,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
     keywords: Keywords::REACH.union(Keywords::VIGILANCE),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Targeted {
                 filter: &CastFilter::Any,
@@ -21,13 +17,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+        &[
+            Instruction::draw(1),
             Instruction::GrantSelfAbility(
                 crate::engine::SelfGrantedAbilityKind::ControllerHandPower,
             ),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

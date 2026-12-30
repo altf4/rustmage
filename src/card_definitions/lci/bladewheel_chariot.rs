@@ -18,46 +18,20 @@ const fn cost(additional: Option<AdditionalCost>) -> ActivationCost {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: cost(Some(AdditionalCost {
+        ActivatedAbility::untargeted(
+            cost(Some(AdditionalCost {
                 kind: EffectChoiceKind::TapPermanents(2),
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 16,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    kinds: ARTIFACT_KIND,
+                    ..SacrificeFilter::OTHER_CREATURE
                 },
             })),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AnimateSource(AnimationSpec {
-                artifact: true,
-                creature_types: AnimationCreatureTypes::Unchanged,
-                base: None,
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
-            })],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: cost(None),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Crew { minimum: 1 }],
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::animate(
+                Subject::Source,
+                &AnimationSpec::artifact(AnimationDuration::EndOfTurn),
+            )],
+        ),
+        ActivatedAbility::untargeted(cost(None), &[Instruction::Crew { minimum: 1 }]),
     ],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

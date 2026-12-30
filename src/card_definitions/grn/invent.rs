@@ -2,8 +2,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::SearchTwoQualitiesToHand(&[
-            SearchFilter::Kinds(8),
-            SearchFilter::Kinds(4),
+            SearchFilter::Kinds(INSTANT_KIND),
+            SearchFilter::Kinds(SORCERY_KIND),
         ])],
     ),
     extras: &CardExtras {

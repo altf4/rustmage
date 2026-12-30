@@ -2,18 +2,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::TRAMPLE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LandEntersYou,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::DamagePlayers(PlayerSet::Opponent, 1),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LANDFALL,
+        &[
+            Instruction::damage_players(PlayerSet::Opponent, 1),
             Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

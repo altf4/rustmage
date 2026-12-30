@@ -2,13 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-        program: &[Instruction::GrowScaled {
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        targets: one(TargetRule::YOUR_CREATURE),
+        program: &[Instruction::Grow {
             subject: Subject::Targets,
             amount: AmountValue::SourcePower,
             power: 1,

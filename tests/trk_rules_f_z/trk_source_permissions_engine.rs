@@ -22,19 +22,11 @@ const HOLO_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const OVERFLOW: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: OVERFLOW_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: OVERFLOW_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const HOLODECK: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: HOLO_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: HOLO_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const AURA_OR_EQUIPMENT_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -44,10 +36,6 @@ const AURA_OR_EQUIPMENT_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 const AURA_OR_EQUIPMENT: CardRules = CardRules {
     static_groups: AURA_OR_EQUIPMENT_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: AURA_OR_EQUIPMENT_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..OVERFLOW
 };
 const WEB_HART: CardRules = CardRules {
@@ -769,16 +757,7 @@ fn copied_static_provider_switches_between_overflow_and_holodeck_permissions() {
     assert_eq!(game.counter_count(card, CounterKind::Finality), 1);
 }
 
-const ANY_CARD: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANY_CARD: SacrificeFilter = SacrificeFilter::ANY;
 const Q_ACTIVATION: ActivatedAbility = ActivatedAbility {
     exhaust: false,
     guard: ActivationGuard::Always,

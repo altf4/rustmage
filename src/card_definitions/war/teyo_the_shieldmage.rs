@@ -11,23 +11,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::PlayerHexproof],
     }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            loyalty: Some(-2),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: WALL,
-            amount: 1,
-            tapped: false,
-        }],
-        sorcery: true,
-        exhaust: false,
-        cycling: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::loyalty(
+        -2,
+        TargetPlan::NONE,
+        &[Instruction::create_tokens(WALL, 1)],
+    )],
     ..CardRules::EMPTY
 };

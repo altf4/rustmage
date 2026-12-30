@@ -10,12 +10,12 @@ const GUARD: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::OpponentAttacksYourPlaneswalkers,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::OpponentTargetsControlledPermanent,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -23,16 +23,7 @@ const GUARD: CardRules = CardRules {
 const TARGETS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::permanent(0, TargetRelation::Any),
             min: 2,
             max: 2,
         }),
@@ -46,15 +37,7 @@ const MODIFIER: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupTapStateBonus {
-            filters: &[CreatureFilter {
-                relation: 0,
-                other: true,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS],
             tapped: Stats {
                 power: 1,
                 toughness: 0,
@@ -67,16 +50,7 @@ const MODIFIER: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const ALL: SacrificeFilter = SacrificeFilter {
-    kinds: 0,
-    source_only: false,
-    other: false,
-    tokens: None,
-    nonland: false,
-    keywords: Keywords::NONE,
-    subtype: None,
-    artifact_enchantment_or_token: false,
-};
+const ALL: SacrificeFilter = SacrificeFilter::ANY;
 const BOUNCE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -94,7 +68,7 @@ const BOUNCE: CardRules = CardRules {
                 kind: EffectChoiceKind::Discard,
                 players: PlayerSet::Controller,
                 filter: ALL,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(1),
             },
             Instruction::ReturnResolvingSpellToHand,

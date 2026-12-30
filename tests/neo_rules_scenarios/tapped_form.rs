@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const TAPPED: StatValue = StatValue::Not(&StatValue::SourceUntapped);
@@ -16,22 +16,17 @@ const FORM: CardRules = CardRules {
         first_layer: AbilityLayer::Type,
         fragments: &[
             StaticAbilityFragment::SourceTappedCreatureTypes(&["Human", "Citizen"]),
-            StaticAbilityFragment::BaseStatSetter(0, BASE),
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: TAPPED,
-                keywords: Keywords::CANT_BE_BLOCKED,
-            },
+            StaticAbilityFragment::BaseStatSetter(BASE),
+            StaticAbilityFragment::StaticRuleGrant(
+                KeywordGrant::source(Keywords::CANT_BE_BLOCKED).when(TAPPED),
+            ),
         ],
     }],
-    extras: &CardExtras {
-        base_stat_setter: Some(BASE),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const LATER_FORM: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::SetCreatureTypes {
                 subject: Subject::Targets,

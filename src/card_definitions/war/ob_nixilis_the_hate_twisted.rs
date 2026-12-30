@@ -5,30 +5,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         starting_loyalty: 5,
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            loyalty: Some(-2),
-            ..ActivationCost::ZERO
-        },
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        targets: one(TargetRule::Creature),
-        program: &[
-            Instruction::Destroy,
-            Instruction::Draw(PlayerSet::TargetController, 2),
+    activated: &[ActivatedAbility::loyalty(
+        -2,
+        one(TargetRule::CREATURE),
+        &[
+            Instruction::DESTROY,
+            Instruction::Draw(PlayerSet::TargetController, AmountValue::Fixed(2)),
         ],
-        sorcery: true,
-        once_per_turn: false,
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CardDrawn {
+    )],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CardDrawn {
             relation: CastRelation::Opponent,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::DrawingPlayer, 1)],
-    }],
+        &[Instruction::damage_players(PlayerSet::DrawingPlayer, 1)],
+    )],
     ..CardRules::EMPTY
 };

@@ -22,74 +22,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtypes: &[],
                 keywords: Keywords::FLYING,
             },
-            StaticAbilityFragment::BaseStatSetter(0, BASE),
+            StaticAbilityFragment::BaseStatSetter(BASE),
         ],
     }],
-    extras: &CardExtras {
-        base_stat_setter: Some(BASE),
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::FilteredCost {
-                    action: CostAction::Sacrifice,
-                    any: &[CostMatch::Kinds(2), CostMatch::Subtype("Lander")],
-                },
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    other: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
-                optional_skip: Some(1),
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::ChooseObjects {
+            kind: EffectChoiceKind::FilteredCost {
+                action: CostAction::Sacrifice,
+                any: &[CostMatch::Kinds(LAND_KIND), CostMatch::Subtype("Lander")],
             },
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 2,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            }),
-        ],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::TapPermanents(1),
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    other: true,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
-            ..ActivationCost::ZERO
+            players: PlayerSet::Controller,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(1),
+            optional_skip: Some(1),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: AmountValue::TappedCostCreaturePower,
-        }],
-        sorcery: true,
-        once_per_turn: false,
-    }],
+        Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 2, true)),
+    ])],
+    activated: &[ActivatedAbility::STATION],
     ..CardRules::EMPTY
 };

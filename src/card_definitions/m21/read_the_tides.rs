@@ -1,18 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Draw three",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 3)],
-        },
+        SpellMode::untargeted("Draw three", &[Instruction::draw(3)]),
         SpellMode {
             text: "Return creatures",
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 2,
-            }),
-            program: &[Instruction::ReturnToHand],
+            targets: TargetPlan::up_to(2, TargetRule::CREATURE),
+            program: &[Instruction::RETURN_TO_HAND],
         },
     ]),
     ..CardRules::EMPTY

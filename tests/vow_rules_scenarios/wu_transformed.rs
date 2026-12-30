@@ -3,15 +3,9 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const UPKEEP: TriggerCondition = TriggerCondition::AtStep {
-    step: TriggerStep::Upkeep,
-    relation: CastRelation::You,
-    guard: StepGuard::Always,
-};
+const UPKEEP: TriggerCondition = TriggerCondition::YOUR_UPKEEP;
 const JUDGE: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Player {
-        opponent_only: false,
-    })),
+    effect: Effect::Aura(one(TargetRule::PLAYER)),
     extras: &CardExtras {
         enchant_player: true,
         ..CardExtras::EMPTY
@@ -20,7 +14,7 @@ const JUDGE: CardRules = CardRules {
         condition: UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCountersScaled {
+            Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::Charge,
                 amount: AmountValue::Fixed(1),
@@ -62,35 +56,24 @@ fn judgment_uses_the_actual_enchanted_player_and_last_counters_when_the_curse_de
 }
 
 const FRONT_AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     extras: &CardExtras {
         transforming_double_face: true,
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedCreatureDies,
-        targets: one(TargetRule::Player {
-            opponent_only: true,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subject: DepartureSubject::AttachedToSource,
+            ..DepartureRule::CREATURE_DIES
         }),
+        targets: one(TargetRule::OPPONENT),
         program: &[Instruction::ReturnDepartedSourceTransformedAttachedToTargetPlayer],
     }],
     ..CardRules::EMPTY
 };
 const BACK_AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Player {
-        opponent_only: false,
-    })),
+    effect: Effect::Aura(one(TargetRule::PLAYER)),
     extras: &CardExtras {
         enchant_player: true,
         ..CardExtras::EMPTY
@@ -164,16 +147,7 @@ const EGG: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Sacrificed {
                 own_turn: false,
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    source_only: true,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::SOURCE,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::ScheduleNextEndStepWithDepartedSource { ability: 1 }],

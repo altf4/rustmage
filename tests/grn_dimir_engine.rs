@@ -12,17 +12,14 @@ const PRINTED_JUMP_START: CardExtras = CardExtras {
 const JUMP_START_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        &[Instruction::Damage(2)],
+        &[Instruction::damage(2)],
     ),
     extras: &PRINTED_JUMP_START,
     ..CardRules::EMPTY
 };
 
 const JUMP_START_DRAW: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     extras: &PRINTED_JUMP_START,
     ..CardRules::EMPTY
 };
@@ -164,10 +161,7 @@ fn a_printed_jump_start_permission_belongs_to_the_exact_spell_face() {
 const MILL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Mill(
-            PlayerSet::Controller,
-            MillAmount::Fixed(1),
-        )],
+        &[Instruction::mill(PlayerSet::Controller, 1)],
     ),
     ..CardRules::EMPTY
 };
@@ -181,8 +175,8 @@ const MAY_RETURN_IF_MILLED: CardRules = CardRules {
         condition: SELF_MILLED,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 1 },
-            Instruction::ReturnSourceToBattlefield { tapped: false },
+            Instruction::may(1),
+            Instruction::ReturnSource(ReturnSpec::OWNER),
         ],
     }],
     ..CardRules::EMPTY
@@ -193,16 +187,13 @@ const MAY_EXILE_IF_MILLED: CardRules = CardRules {
         condition: SELF_MILLED,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayIfSourceInZone {
-                zone: TargetZone::Graveyard,
-                skip: 3,
-            },
+            Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Graveyard), 3),
             Instruction::ExileSourceFromZoneOrSkip {
                 zone: TargetZone::Graveyard,
                 skip: 2,
             },
-            Instruction::DamagePlayers(PlayerSet::Opponent, 3),
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::damage_players(PlayerSet::Opponent, 3),
+            Instruction::gain_life(3),
         ],
     }],
     ..CardRules::EMPTY
@@ -304,11 +295,11 @@ fn optional_self_exile_funds_damage_and_life_gain_only_on_acceptance() {
 }
 
 const SCRY: CardRules = CardRules {
-    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::Scry(1)]),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::scry(1)]),
     ..CardRules::EMPTY
 };
 const SURVEIL: CardRules = CardRules {
-    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::Surveil(1)]),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::surveil(1)]),
     ..CardRules::EMPTY
 };
 const FIRST_SURVEIL: CardRules = CardRules {
@@ -316,7 +307,10 @@ const FIRST_SURVEIL: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FirstSurveilThisTurn,
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::Opponent, 1)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::Opponent,
+            AmountValue::Fixed(1),
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -332,31 +326,14 @@ const GRAVEYARD_SURVEIL: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayControllerLifeScaled {
-                amount: AmountValue::Fixed(3),
-                skip: 1,
-            },
+            Instruction::may_pay_life(3, 1),
             Instruction::ReturnSourceToHand(TargetZone::Graveyard),
         ],
     }],
     ..CardRules::EMPTY
 };
-const SURVEIL_DEATHTOUCH: KeywordGrant = KeywordGrant {
-    condition: Some(StatValue::SurveilledThisTurn),
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
-    source_only: true,
-    own_turn: false,
-    keywords: Keywords::DEATHTOUCH,
-};
+const SURVEIL_DEATHTOUCH: KeywordGrant =
+    KeywordGrant::source(Keywords::DEATHTOUCH).when(StatValue::SurveilledThisTurn);
 const SURVEIL_COMBAT: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
@@ -366,20 +343,16 @@ const SURVEIL_COMBAT: CardRules = CardRules {
                 minimum: Some(1),
                 maximum: None,
             },
-            event: &TriggerCondition::SourceCombatDamageToPlayer,
+            event: &TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, SURVEIL_DEATHTOUCH)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(SURVEIL_DEATHTOUCH)],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[SURVEIL_DEATHTOUCH],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -699,7 +672,7 @@ const SELECT_GRAVEYARD_CAST: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Surveil(1),
+            Instruction::surveil(1),
             Instruction::ChooseInstantSorceryGraveyardCastThisTurn,
         ],
     ),
@@ -780,7 +753,10 @@ const BORROW_OPPOSING_GRAVEYARD: CardRules = CardRules {
                 relation: CastRelation::Any,
                 ability: 0,
             },
-            Instruction::GrantExiledResultFlexibleCast,
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::AnyType,
+                ..ExileGrant::cast(ExileWindow::ThisTurn)
+            }),
             Instruction::ExileResolvingSpell,
         ],
     ),
@@ -860,7 +836,7 @@ fn graveyard_exile_casts_with_any_type_and_returns_only_its_retained_cohort() {
 const STEAL_DAMAGE_LIBRARY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SourceCombatDamageToPlayer,
+        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[Instruction::SelectPlayerLibraryFaceDownCast {
             player: PlayerSet::DamagedPlayer,
@@ -986,16 +962,7 @@ const RETAIN_NAMED_LEGENDARY_COPY: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueExactly {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::in_your_graveyard(1),
             amount: AmountValue::ChosenX,
             value: None,
         })),
@@ -1016,11 +983,8 @@ const RETAIN_NAMED_LEGENDARY_COPY: CardRules = CardRules {
 };
 const COPY_CREATURE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };
@@ -1159,7 +1123,7 @@ fn optional_exile_skips_a_prohibited_payment_but_honors_a_replaced_payment() {
 
 const STACK_MANA_COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -1171,10 +1135,7 @@ const STACK_MANA_COPY: CardRules = CardRules {
 const STACK_MANA_CEILING: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueAtMost {
-            base: &TargetRule::SpellKinds {
-                kinds: 4 | 8,
-                excluded: 0,
-            },
+            base: &TargetRule::spell(4 | 8),
             amount: AmountValue::Fixed(4),
             maximum: None,
         })),
@@ -1192,7 +1153,7 @@ const STACK_MANA_EXACT_X: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueExactly {
-            base: &TargetRule::YourSpellKinds { kinds: 4 | 8 },
+            base: &TargetRule::your_spell(4 | 8),
             amount: AmountValue::ChosenX,
             value: None,
         })),
@@ -1417,7 +1378,7 @@ fn scalar_activation_keeps_every_funded_sparse_stack_mana_value() {
 
 const COPY_AS_ARTIFACT_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -1431,7 +1392,8 @@ const COPY_AS_ARTIFACT_SPELL: CardRules = CardRules {
 };
 const NONARTIFACT_CREATURE_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::SpellKinds {
+        TargetPlan::Single(TargetSpec::one(TargetRule::Spell {
+            controller: CastRelation::Any,
             kinds: 1,
             excluded: 16,
         })),
@@ -1441,10 +1403,10 @@ const NONARTIFACT_CREATURE_SPELL: CardRules = CardRules {
 };
 const OPPOSING_ARTIFACT_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::SpellKindsControlled {
+        TargetPlan::Single(TargetSpec::one(TargetRule::Spell {
+            controller: CastRelation::Opponent,
             kinds: 16,
             excluded: 0,
-            relation: 1,
         })),
         &[Instruction::Counter],
     ),
@@ -1452,7 +1414,7 @@ const OPPOSING_ARTIFACT_SPELL: CardRules = CardRules {
 };
 const OWN_ARTIFACT_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::YourSpellKinds { kinds: 16 })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::your_spell(16))),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY

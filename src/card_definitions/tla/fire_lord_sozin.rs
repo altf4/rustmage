@@ -3,35 +3,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::MENACE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddCombatRed(3)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PayXReflexive { ability: 2 }],
-        },
+        TriggeredAbility::attacks(&[Instruction::AddCombatRed(AmountValue::Fixed(3))]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+            &[Instruction::PayXReflexive { ability: 2 }],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Grouped {
-                    base: &TargetRule::DamagedPlayerObject {
-                        zone: TargetZone::Graveyard,
-                        kinds: 1,
-                    },
+            targets: TargetPlan::up_to(
+                usize::MAX,
+                TargetRule::Grouped {
+                    base: &TargetRule::graveyard(CREATURE_KIND, TargetRelation::DamagedPlayer),
                     constraint: TargetGroupConstraint::TotalManaValueAtMostX,
                 },
-                min: 0,
-                max: usize::MAX,
-            }),
-            program: &[Instruction::ReturnToBattlefieldUnderControl],
+            ),
+            program: &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],
         },
     ],
     ..CardRules::EMPTY

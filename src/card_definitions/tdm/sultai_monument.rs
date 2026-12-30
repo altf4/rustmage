@@ -1,11 +1,9 @@
 // Source-audited direct typed definition; see paired provenance.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::AllOf(&[
+    triggers: &[TriggeredAbility::enters(&[Instruction::search(
+        SearchSpec::reveal_to_hand(
+            SearchFilter::AllOf(&[
                 SearchFilter::BasicLand,
                 SearchFilter::AnyOf(&[
                     SearchFilter::Subtype("Swamp"),
@@ -13,33 +11,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     SearchFilter::Subtype("Island"),
                 ]),
             ]),
-            maximum: 1,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: true,
-        })],
-    }],
+            1,
+        ),
+    )])],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 1, 1, 0, 1, 0],
-            mana_component: true,
-            tap: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5290),
-            amount: 2,
-            tapped: false,
-        }],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(
+                2,
+                &[ChoiceColor::Blue, ChoiceColor::Black, ChoiceColor::Green],
+            ))
+            .with_self_sacrifice(),
+            &[Instruction::create_tokens(Card(5290), 2)],
+        )
     }],
     ..CardRules::EMPTY
 };

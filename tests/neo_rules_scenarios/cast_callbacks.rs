@@ -13,10 +13,7 @@ const WATCH: CardRules = CardRules {
                 ordinal: None,
             }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::CopyCapturedSpell {
-                count: SpellCopyCount::One,
-                retarget: true,
-            }],
+            program: &[Instruction::COPY_SPELL],
         },
         TriggeredAbility {
             condition: TriggerCondition::OncePerTurn(&TriggerCondition::SpellCast {
@@ -31,10 +28,7 @@ const WATCH: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const INSTANT: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     ..CardRules::EMPTY
 };
 #[test]

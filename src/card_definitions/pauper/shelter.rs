@@ -1,11 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::creature_you_control()),
-        &[
-            Instruction::ChooseColor,
-            Instruction::GrantChosenColorProtection(Subject::Targets),
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        one(TargetRule::YOUR_CREATURE),
+        &[Instruction::PROTECTION_FROM_COLOR, Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };

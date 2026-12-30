@@ -1,44 +1,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeExceptSourceAttachment,
                 players: PlayerSet::Targeted,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
+                filter: SacrificeFilter::CREATURE,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::AttachedCreatureDamaged,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DestroyEventPermanent],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::AttachedCreatureDamaged,
+            &[Instruction::destroy_permanent(Subject::DamageRecipient)],
+        ),
     ],
     ..CardRules::EMPTY
 };

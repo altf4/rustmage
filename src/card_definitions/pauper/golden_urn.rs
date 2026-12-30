@@ -1,38 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Charge,
-                amount: 1,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
+            Instruction::may(1),
+            Instruction::put_counters(Subject::Source, CounterKind::Charge, 1),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::TAP.with_self_sacrifice(),
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::SourceCounterQuantity(CounterKind::Charge),
         )],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

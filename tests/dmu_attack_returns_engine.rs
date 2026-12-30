@@ -10,21 +10,17 @@ const FROM_GRAVEYARD: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
-            event: &TriggerCondition::CreaturesAttackDeclared {
-                minimum: 3,
-                power_min: None,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::attack_with(3, AttackerFilter::Any),
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     colored: [0, 0, 0, 2, 0, 0],
                     generic: 0,
-                },
-                skip: 1,
-            },
+                })],
+                1,
+            ),
             Instruction::ReturnSourceTappedAttackingWithCounter(CounterKind::PlusOne),
         ],
     }],
@@ -32,7 +28,7 @@ const FROM_GRAVEYARD: CardRules = CardRules {
 };
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::GainControlUntilEndTurn,
             Instruction::SacrificeTargetsAtNextEndStep,

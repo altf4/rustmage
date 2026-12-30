@@ -14,14 +14,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         companion: Some(CompanionCondition::MaximumPermanentManaValue(2)),
         cost_alternatives: &[
-            ManaCost {
-                colored: [1, 0, 1, 0, 0, 0],
-                generic: 1,
-            },
-            ManaCost {
-                colored: [2, 0, 0, 0, 0, 0],
-                generic: 1,
-            },
+            ManaCost::with_symbols(1, &[ChoiceColor::White, ChoiceColor::Black]),
+            ManaCost::with_symbols(1, &[ChoiceColor::White; 2]),
         ],
         ..CardExtras::EMPTY
     },

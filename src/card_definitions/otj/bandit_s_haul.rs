@@ -1,49 +1,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Loot,
-            amount: 1,
-        }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
+        &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Loot,
+            1,
+        )],
+    )],
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Choice {
-                mask: 31,
-                amount: 1,
-            })],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
-                tap: true,
+        ActivatedAbility::TAP_ANY_COLOR,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 remove: Some((Some(CounterKind::Loot), 2)),
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana_and_tap(generic(2))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

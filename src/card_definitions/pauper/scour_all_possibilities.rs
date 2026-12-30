@@ -1,16 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[
-            Instruction::Scry(2),
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::scry(2), Instruction::draw(1)],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 4,
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(4, &[ChoiceColor::Blue])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

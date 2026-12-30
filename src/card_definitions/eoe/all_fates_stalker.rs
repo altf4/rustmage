@@ -1,23 +1,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     extras: &CardExtras {
-        warp: Some(&WarpSpec::fixed(ManaCost {
-            generic: 1,
-            colored: [1, 0, 0, 0, 0, 0],
-        })),
+        warp: Some(&WarpSpec::fixed(ManaCost::with_symbols(
+            1,
+            &[ChoiceColor::White],
+        ))),
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Creature,
+        targets: TargetPlan::up_to(
+            1,
+            TargetRule::Filtered {
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::WithoutSubtype("Assassin"),
             },
-            min: 0,
-            max: 1,
-        }),
-        program: &[Instruction::ExileUntilSourceLeaves],
+        ),
+        program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
     }],
     ..CardRules::EMPTY
 };

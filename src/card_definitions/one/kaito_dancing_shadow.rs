@@ -1,58 +1,24 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-    sorcery: true,
-    cost: ActivationCost {
-        loyalty: Some(0),
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[],
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledCreatureCombatDamagePlayerCohort,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_CREATURES_COMBAT_DAMAGE_TO_PLAYER_ONCE,
+        &[
             Instruction::MayReturnCombatDamageContributor,
             Instruction::AllowSourceLoyaltyTwiceIfReturned,
         ],
-    }],
+    )],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::PreventTargetAttackAndBlockUntilNextTurn],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::CreateTokens {
-                token: Card(6684),
-                amount: 1,
-                tapped: false,
-            }],
-            ..LOYALTY
-        },
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(1, TargetRule::CREATURE),
+            &[Instruction::PreventTargetAttackAndBlockUntilNextTurn],
+        ),
+        ActivatedAbility::loyalty(0, TargetPlan::NONE, &[Instruction::draw(1)]),
+        ActivatedAbility::loyalty(
+            -2,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card(6684), 1)],
+        ),
     ],
     extras: &CardExtras {
         starting_loyalty: 3,

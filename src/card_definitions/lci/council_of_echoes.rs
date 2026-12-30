@@ -3,37 +3,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 1 | 2 | 16 | 32 | 64 | 256,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                }),
-                minimum: Some(4),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(
+                StatValue::Count(CountFilter::in_your_graveyard(PERMANENT_KINDS)),
+                4,
+            ),
             event: &TriggerCondition::SelfEnters,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
+        targets: TargetPlan::up_to(
+            1,
+            TargetRule::Object(ObjectTarget {
                 other: true,
                 nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 0,
-            max: 1,
-        }),
-        program: &[Instruction::ReturnToHand],
+                ..ObjectTarget::ANY
+            }),
+        ),
+        program: &[Instruction::RETURN_TO_HAND],
     }],
     ..CardRules::EMPTY
 };

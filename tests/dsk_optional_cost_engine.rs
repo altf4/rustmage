@@ -8,34 +8,22 @@ use rustmage_core::{cards::*, engine::*};
 const RUMMAGE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::CreaturePowerAtMost(2)),
+        condition: TriggerCondition::other_enters_you(EntryPredicate::CreaturePowerAtMost(2)),
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfOptionalAbilityUnused { skip: 3 },
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
-                        cost: AdditionalCost {
-                            kind: EffectChoiceKind::Discard,
-                            filter: SacrificeFilter {
-                                keywords: Keywords::NONE,
-                                source_only: false,
-                                kinds: 0,
-                                nonland: false,
-                                other: false,
-                                tokens: None,
-                                artifact_enchantment_or_token: false,
-                                subtype: None,
-                            },
-                        },
+                        cost: AdditionalCost::DISCARD,
                         count: 1,
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 2,
-            },
+                2,
+            ),
             Instruction::RecordOncePerTurn,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -43,7 +31,7 @@ const RUMMAGE: CardRules = CardRules {
 
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::YourAbility)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_ABILITY)),
         &[Instruction::CopyTargetSpellOrAbility { group: 0 }],
     ),
     ..CardRules::EMPTY

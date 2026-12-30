@@ -10,34 +10,23 @@ const FLINGER: CardRules = CardRules {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        kinds: 1,
-                        keywords: Keywords::NONE,
-                        other: true,
-                        source_only: false,
-                        nonland: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
+                Instruction::may_sacrifice_remembering(
+                    SacrificeFilter::OTHER_CREATURE,
+                    SacrificeValue::Power {
+                        double_for: Some("Giant"),
                     },
-                    amount: 1,
-                    optional_skip: Some(1),
-                },
-                Instruction::ReflexiveSacrificedPowerWithSubtypeBonus {
-                    ability: 1,
-                    subtype: "Giant",
-                },
+                    1,
+                ),
+                Instruction::Reflexive { ability: 1 },
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Any),
-            program: &[Instruction::DamageScaled(
-                AmountValue::ReflexiveSacrificedPower,
-            )],
+            program: &[Instruction::Damage {
+                amount: AmountValue::SacrificeCostPower,
+                mode: DamageMode::Normal,
+            }],
         },
     ],
     ..CardRules::EMPTY

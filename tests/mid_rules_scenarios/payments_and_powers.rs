@@ -19,7 +19,7 @@ const REPEATED: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCountersScaled {
+            program: &[Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::Valor,
                 amount: AmountValue::ChosenX,
@@ -84,7 +84,7 @@ const COVEN: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
@@ -133,22 +133,17 @@ const PAID_PHASING: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
+                rule: TargetRule::Object(ObjectTarget {
                     kinds: 1 | 16 | 32,
-                    relation: -1,
                     other: true,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                    ..ObjectTarget::ANY
+                }),
                 min: 0,
                 max: usize::MAX,
             }),
             program: &[
                 Instruction::UpToTargets(AmountValue::ChosenX),
-                Instruction::PutCountersScaled {
+                Instruction::PutCounters {
                     subject: Subject::Source,
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::ChosenX,

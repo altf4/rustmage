@@ -2,25 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::MayDiscardAnyReflexive(1)],
-        },
+        TriggeredAbility::enters(&[Instruction::MayDiscardAnyReflexive(1)]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: usize::MAX,
-            }),
+            targets: TargetPlan::up_to(usize::MAX, TargetRule::CREATURE),
             program: &[
                 Instruction::UpToTargets(AmountValue::ReflexiveTargetLimit),
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: -2,
-                    toughness: -2,
-                },
+                Instruction::grow(Subject::Targets, -2, -2),
             ],
         },
     ],

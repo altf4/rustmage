@@ -2,18 +2,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
             TargetSpec::one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: false,
-                },
-                object(64),
+                TargetRule::PLAYER,
+                TargetRule::PLANESWALKER,
             ])),
         ]),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(1),
-            Instruction::Damage(3),
+            Instruction::damage(3),
             Instruction::SearchLibraryAndOrGraveyardToHand(SearchFilter::Name(
                 "Angrath, Minotaur Pirate",
             )),

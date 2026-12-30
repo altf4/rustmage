@@ -28,20 +28,11 @@ const DRAW: CardRules = CardRules {
                     kind: CounterKind::PlusOne,
                     bearer_kinds: 16,
                 },
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    source_only: false,
-                    other: false,
-                    nonland: false,
-                    tokens: None,
-                    subtype: None,
-                    keywords: Keywords::NONE,
-                    artifact_enchantment_or_token: false,
-                },
+                filter: SacrificeFilter::ANY,
             }),
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         ..BASE
     }],
     ..CardRules::EMPTY
@@ -60,7 +51,7 @@ const MIXED_FILTERED_DRAW: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         ..BASE
     }],
     ..DRAW
@@ -77,7 +68,7 @@ const SINGLE_PERMANENT_COUNTER_DRAW: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         ..BASE
     }],
     ..DRAW

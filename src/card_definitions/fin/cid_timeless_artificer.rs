@@ -1,21 +1,6 @@
 const ARTIFICERS: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Artificer"),
-    basic: false,
-    other: false,
-    cards_only: false,
-};
-const CONTROLLED_CREATURES: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
+    ..CountFilter::controlled(0)
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -27,13 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CreatureGroupScaling {
             filters: &[
                 CreatureFilter {
-                    artifact: true,
-                    ..CONTROLLED_CREATURES
+                    required_kinds: ARTIFACT_KIND,
+                    ..CreatureFilter::YOURS
                 },
-                CreatureFilter {
-                    subtype: Some("Hero"),
-                    ..CONTROLLED_CREATURES
-                },
+                CreatureFilter::YOURS.with_subtype("Hero"),
             ],
             value: StatValue::Sum(&[
                 StatValue::Count(ARTIFICERS),
@@ -49,21 +31,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         }],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: true,
-        origin: ActivationOrigin::Hand,
-        cost: ActivationCost {
-            colored: [1, 1, 0, 0, 0, 0],
-            mana_component: true,
-            discard: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::cycling(ManaCost::with_symbols(
+        0,
+        &[ChoiceColor::White, ChoiceColor::Blue],
+    ))],
     ..CardRules::EMPTY
 };

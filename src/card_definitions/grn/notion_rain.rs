@@ -2,9 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Surveil(2),
-            Instruction::Draw(PlayerSet::Controller, 2),
-            Instruction::DamagePlayers(PlayerSet::Controller, 2),
+            Instruction::surveil(2),
+            Instruction::draw(2),
+            Instruction::damage_players(PlayerSet::Controller, 2),
         ],
     ),
     ..CardRules::EMPTY

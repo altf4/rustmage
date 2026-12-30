@@ -2,38 +2,26 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::PermanentEntersYou {
-                kinds: 1 | 16,
-                nontoken: false,
-                subtype: None,
-                include_source: true,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::kinds(
+                CREATURE_KIND | ARTIFACT_KIND,
+            ))),
+            &[Instruction::gain_life(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::LifeGainedThisTurn,
                     minimum: 3,
                     skip: 1,
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
-        },
+        ),
     ],
     extras: &CardExtras {
-        warp_cost: Some(ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 0,
-        }),
+        warp_cost: Some(ManaCost::WHITE),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

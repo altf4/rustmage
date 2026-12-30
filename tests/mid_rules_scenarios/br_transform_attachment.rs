@@ -3,16 +3,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const OTHER: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1 | 64,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OTHER: TargetRule = TargetRule::opposing_permanent(1 | PLANESWALKER_KIND);
 const FRONT: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     extras: &CardExtras {
@@ -30,14 +21,7 @@ const BACK: CardRules = CardRules {
     effect: Effect::Aura(one(OTHER)),
     aura: Some(AuraSpec {
         kinds: 1 | 64,
-        relation: 1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
+        relation: CastRelation::Opponent,
     }),
     ..CardRules::EMPTY
 };
@@ -88,31 +72,19 @@ fn dying_creature_returns_as_an_aura_on_the_exact_opposing_permanent_under_the_t
 
 const TAX: CardRules = CardRules {
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::RememberAttachedController { skip: 2 },
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::EventPlayer,
-                amount: 1,
-                optional_skip: None,
-                filter: SacrificeFilter {
-                    kinds: 0,
+            Instruction::sacrifice(
+                PlayerSet::EventPlayer,
+                SacrificeFilter {
                     nonland: true,
-                    other: false,
-                    source_only: false,
-                    subtype: None,
-                    tokens: None,
-                    keywords: Keywords::NONE,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
-            },
-            Instruction::LoseLife(PlayerSet::EventPlayer, 1),
+                1,
+            ),
+            Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(1)),
         ],
     }],
     ..BACK

@@ -8,70 +8,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::HarnessedTrigger(0)],
     }],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 1, 0, 0, 0,
-            ]))],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [0, 0, 1, 0, 0, 0],
-                generic: 6,
-                mana_component: true,
-                tap: true,
+        ActivatedAbility::TAP_BLACK,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::ExileControlled,
-                    filter: SacrificeFilter {
-                        kinds: 1,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::CREATURE,
                 }),
-                ..ActivationCost::ZERO
+                ..ActivationCost::mana_and_tap(ManaCost::with_symbols(6, &[ChoiceColor::Black]))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::HarnessSource],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+            &[Instruction::HarnessSource],
+        ),
     ],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        }),
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        program: &[Instruction::ReturnToBattlefield],
+        condition: TriggerCondition::Granted(&TriggerCondition::YOUR_UPKEEP),
+        targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
+        program: &[Instruction::return_targets(ReturnSpec::OWNER)],
     }],
     ..CardRules::EMPTY
 };

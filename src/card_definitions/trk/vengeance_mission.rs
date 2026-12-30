@@ -2,29 +2,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDies {
-            relation: CastRelation::Any,
-            other: false,
-            nontoken: false,
-            subtype: None,
-        },
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule::CREATURE_DIES),
+        targets: one(TargetRule::OPPONENT),
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Quest,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Quest, 1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::SourceCounters(CounterKind::Quest)),
                 minimum: 7,
                 skip: 2,
             },
-            Instruction::LoseLife(PlayerSet::Targeted, 2),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
             Instruction::Skip(1),
-            Instruction::LoseLife(PlayerSet::Targeted, 1),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
         ],
     }],
     ..CardRules::EMPTY

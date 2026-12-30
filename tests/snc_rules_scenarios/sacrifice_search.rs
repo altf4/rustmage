@@ -9,19 +9,11 @@ const SEARCHER: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MaySacrificeForManaValue {
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                skip: 1,
-            },
+            Instruction::may_sacrifice_remembering(
+                SacrificeFilter::CREATURE,
+                SacrificeValue::ManaValue,
+                1,
+            ),
             Instruction::SearchSacrificedManaValue {
                 kinds: 1,
                 increment: 1,

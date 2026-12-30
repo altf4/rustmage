@@ -3,26 +3,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::PhaseOutChosenControlled {
-                kinds: 1 | 64,
+                kinds: CREATURE_KIND | PLANESWALKER_KIND,
                 maximum: AmountValue::KickerCount,
             },
-            Instruction::DamagePlayerPermanents {
-                players: PlayerSet::Each,
-                kinds: 1 | 64,
-                amount: AmountValue::Fixed(5),
-            },
+            Instruction::damage_group(
+                BattlefieldGroup::CREATURES_OR_PLANESWALKERS,
+                AmountValue::Fixed(5),
+            ),
         ],
     ),
     extras: &CardExtras {
         independent_kicker_costs: Some([
-            ManaCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 1,
-            },
-            ManaCost {
-                colored: [0, 1, 0, 0, 0, 0],
-                generic: 1,
-            },
+            ManaCost::with_symbols(1, &[ChoiceColor::White]),
+            ManaCost::with_symbols(1, &[ChoiceColor::Blue]),
         ]),
         ..CardExtras::EMPTY
     },

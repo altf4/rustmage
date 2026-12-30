@@ -419,8 +419,7 @@ fn run_pair(pair_index: usize) {
         let mut journal = Vec::new();
         let mut actions = Vec::new();
         let mut seen_spells = BTreeSet::new();
-        let mut rejected_attacks = BTreeSet::new();
-        let mut pending_attack = None;
+        let mut attacks = policy::AttackAttempts::default();
         let mut proved = false;
         while game.outcome().is_none() && journal.len() < 4096 {
             let actor = game.actor().unwrap();
@@ -431,31 +430,14 @@ fn run_pair(pair_index: usize) {
             let eligible: Vec<_> = actions
                 .iter()
                 .enumerate()
-                .filter(|(_, action)| match action {
-                    Action::Attack { card } | Action::AttackPlaneswalker { card, .. } => {
-                        !rejected_attacks.contains(card)
-                    }
-                    _ => !spent_station_action(&before, action),
-                })
+                .filter(|(_, action)| !spent_station_action(&before, action))
                 .map(|(index, action)| (index, action.clone()))
                 .collect();
             let offered: Vec<_> = eligible.iter().map(|(_, action)| action.clone()).collect();
-            let chosen = policy::smoke_index_from_observation(&before, &offered);
+            let chosen = attacks.smoke_index_from_observation(&before, &offered);
             let (index, action) = &eligible[chosen];
             assert!(!matches!(action, Action::Concede), "{label} conceded");
-            match action {
-                Action::Attack { card } | Action::AttackPlaneswalker { card, .. } => {
-                    pending_attack = Some(*card);
-                }
-                Action::CancelAttackDeclaration => {
-                    rejected_attacks.extend(pending_attack.take());
-                }
-                Action::FinishAttackers => {
-                    rejected_attacks.clear();
-                    pending_attack = None;
-                }
-                _ => {}
-            }
+            attacks.record(action, &actions);
             if sensitive || journal.len().is_multiple_of(64) {
                 let saved = game.snapshot();
                 let revision = game.revision();

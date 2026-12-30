@@ -1,35 +1,12 @@
-const BLUE: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::AddMana(ManaProduction::Fixed([
-        0, 1, 0, 0, 0, 0,
-    ]))],
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    exhaust: false,
-    cycling: false,
-    sorcery: false,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::UnlessControlsSubtype("Island"),
     activated: &[
-        BLUE,
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 2,
-                colored: [0, 2, 0, 0, 0, 0],
-                mana_component: true,
-                ..BLUE.cost
-            },
-            program: &[Instruction::Scry(2)],
-            ..BLUE
-        },
+        ActivatedAbility::TAP_BLUE,
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Blue; 2])),
+            &[Instruction::scry(2)],
+        ),
     ],
     ..CardRules::EMPTY
 };

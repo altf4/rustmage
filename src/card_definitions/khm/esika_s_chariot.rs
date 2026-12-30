@@ -1,49 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(9301),
-                amount: 2,
-                tapped: false,
-            }],
-        },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card::from_catalogue_id(9301), 2)]),
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::your_permanent(0),
                 predicate: &TargetPredicate::Token,
             }),
-            program: &[Instruction::CreateCopyToken {
-                subject: Subject::Targets,
-                amount: 1,
-            }],
+            program: &[Instruction::copy_tokens(Subject::Targets, 1)],
         },
     ],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 4 }],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }],
+    activated: &[ActivatedAbility::crew::<4>()],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 4,

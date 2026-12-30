@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             name: None,
             exceptions: CopyExceptions {
                 base: Some((4, 4)),
-                add_colors: 4,
+                add_colors: colors::BLACK,
                 add_zombie_subtype: true,
                 ..CopyExceptions::NONE
             },

@@ -2,45 +2,29 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDamaged,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCountersScaled {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfDamaged,
+            &[Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::DamageReceivedAmount,
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::PlayerDamaged {
                 subject: DamageSubject::Creatures {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
+                    filter: CreatureFilter::YOURS,
                     qualification: DamageQualification::Counter,
                 },
                 combat_only: true,
                 opponent_only: false,
                 one_or_more: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0, 1, 0, 0, 0, 0],
-                        generic: 0,
-                    },
-                    skip: 1,
-                },
-                Instruction::Draw(PlayerSet::Controller, 1),
+            &[
+                Instruction::may_pay(&[ResolutionCost::mana(ManaCost::BLUE)], 1),
+                Instruction::draw(1),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

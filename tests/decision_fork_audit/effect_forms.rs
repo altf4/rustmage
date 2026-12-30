@@ -71,20 +71,11 @@ fn choose_amassed_army(audit: &mut Audit) {
 }
 
 fn return_tapped_permanent(audit: &mut Audit) {
-    const RETURN: CardRules = spell(&[ChooseObjects {
+    const RETURN: CardRules = spell(&[Instruction::ChooseObjects {
         kind: EffectChoiceKind::ReturnTappedPermanentToHand,
         players: PlayerSet::Controller,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 2,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
-        amount: 1,
+        filter: SacrificeFilter::LAND,
+        amount: AmountValue::Fixed(1),
         optional_skip: None,
     }]);
     let mut t = Deal::new(&["Opt", "Zagoth Triome"])
@@ -108,7 +99,7 @@ fn return_tapped_permanent(audit: &mut Audit) {
 
 fn optional_whole_hand_reveal(audit: &mut Audit) {
     const REVEAL: CardRules = spell(&[
-        May { skip: 2 },
+        Instruction::may(2),
         RevealHandCheckDistinctManaValues {
             minimum: 6,
             skip: 1,
@@ -130,24 +121,15 @@ fn optional_whole_hand_reveal(audit: &mut Audit) {
 }
 
 fn order_graveyard_targets(audit: &mut Audit) {
-    const SETUP: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(2))]);
+    const SETUP: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 2)]);
     const ORDER: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    relation: 0,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::in_your_graveyard(1),
                 min: 0,
                 max: usize::MAX,
             }),
-            &[PutOwnGraveyardTargetsOnTop, Draw(PlayerSet::Controller, 1)],
+            &[PutOwnGraveyardTargetsOnTop, Instruction::draw(1)],
         ),
         ..CardRules::EMPTY
     };
@@ -177,9 +159,7 @@ fn order_graveyard_targets(audit: &mut Audit) {
 fn move_adventure_and_damage_ally(audit: &mut Audit) {
     const EXILE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             &[
                 RevealTargetHandExileNonland,
                 MayPutTargetPlayersExiledAdventureInGraveyard,
@@ -187,20 +167,11 @@ fn move_adventure_and_damage_ally(audit: &mut Audit) {
         ),
         ..CardRules::EMPTY
     };
-    const DAMAGE: CardRules = spell(&[ChooseObjects {
+    const DAMAGE: CardRules = spell(&[Instruction::ChooseObjects {
         kind: EffectChoiceKind::DamageChosenPermanent(2),
         players: PlayerSet::Controller,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 1,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
-        amount: 1,
+        filter: SacrificeFilter::CREATURE,
+        amount: AmountValue::Fixed(1),
         optional_skip: Some(0),
     }]);
     const ALLY: CardRules = opener(3, 3);
@@ -227,18 +198,144 @@ fn move_adventure_and_damage_ally(audit: &mut Audit) {
     assert_eq!(t.game().object_view(t.id("Hill Giant")).damage, 2);
 }
 
+#[test]
+fn wheel_choices_are_public_before_either_hand_moves() {
+    let mut audit = Audit::default();
+    for name in [
+        "Raphael's Technique",
+        "Step Between Worlds",
+        "Turtles in Time",
+    ] {
+        for accept in [false, true] {
+            let hand = [name, "Shock"];
+            let mut t = Deal::new(&hand).start(&mut audit);
+            t.resolve(name);
+            assert_eq!(t.kind(), K::EffectOptional);
+            assert_eq!(t.game().actor(), Some(P0));
+            t.act(Action::ChooseOptional { accept });
+            assert_eq!(t.kind(), K::EffectOptional);
+            assert_eq!(t.game().actor(), Some(P1));
+            for observer in [P0, P1] {
+                assert_eq!(
+                    t.game().observe(observer).optional_wheel_choices,
+                    Some([Some(accept), None])
+                );
+            }
+            assert_eq!(t.game().object_view(t.id("Shock")).zone, Zone::Hand);
+            let old_count = t.game().observe(P0).players[0].hand_count;
+            let discard = name == "Raphael's Technique";
+            t.act(Action::ChooseOptional {
+                accept: !accept && !discard,
+            });
+            if accept && discard {
+                for _ in 0..old_count {
+                    t.first(K::EffectDiscard);
+                    assert!(t.game().observe(P1).effect_discards.is_empty());
+                }
+            }
+            let view = t.game().observe(P0);
+            assert_eq!(view.optional_wheel_choices, None);
+            if accept && discard {
+                // The short fork-audit decks have only five cards left to draw.
+                assert!(t.game().outcome().is_some());
+            } else {
+                assert_eq!(
+                    view.players[0].hand_count,
+                    if accept { 7 } else { old_count }
+                );
+                assert_eq!(t.game().outcome(), None);
+            }
+        }
+    }
+}
+
+#[test]
+fn whole_hand_discards_keep_the_order_private_across_decision_forks() {
+    let mut audit = Audit::default();
+    for name in ["Dangerous Wager", "Tolarian Winds"] {
+        let mut trial = Deal::new(&[name, "Shock", "Opt"]).start(&mut audit);
+        trial.resolve(name);
+        let count = trial.game().observe(P0).players[0].hand_count;
+        assert!(count >= 2);
+        let shock = trial.id("Shock");
+        trial.act(Action::Discard { card: shock });
+        assert_eq!(trial.game().object_view(shock).zone, Zone::Hand);
+        assert!(
+            trial
+                .game()
+                .observe(P1)
+                .objects
+                .iter()
+                .all(|object| object.id != shock)
+        );
+        for _ in 1..count {
+            trial.first(K::EffectDiscard);
+        }
+        assert_eq!(trial.game().object_view(shock).zone, Zone::Graveyard);
+        assert_eq!(
+            trial.game().observe(P0).players[0].hand_count,
+            if name == "Dangerous Wager" { 2 } else { count }
+        );
+    }
+}
+
+#[test]
+fn one_card_optional_discards_use_the_same_private_choice() {
+    let mut audit = Audit::default();
+    for (name, draws) in [
+        ("Keldon Raider", 1),
+        ("Discerning Peddler", 1),
+        ("Fissure Wizard", 1),
+        ("Viashino Racketeer", 1),
+        ("Big Wheel", 1),
+        ("Bitter Reunion", 2),
+        ("Melded Moxite", 2),
+    ] {
+        let hand = [name, "Shock"];
+        let mut trial = Deal::new(&hand)
+            .top(&["Island", "Forest"])
+            .start(&mut audit);
+        trial.resolve(name);
+        trial.pass();
+        assert_eq!(trial.kind(), K::EffectChoice, "{name}");
+        let choice = trial.game().observe(P0).effect_choice.unwrap();
+        assert_eq!(choice.kind, EffectChoiceKind::Discard);
+        assert!(choice.optional);
+        assert_eq!(choice.amount, 1, "{name}");
+        assert_eq!(choice.required, [1, 0], "{name}");
+        assert!(trial.game().observe(P1).effect_choice.is_none());
+        let card = trial.id("Shock");
+        let before = trial.game().observe(P0).players[0].library_count;
+        assert!(
+            trial
+                .game()
+                .legal_actions()
+                .contains(&Action::DeclineEffectPayment)
+        );
+        trial.act(Action::Discard { card });
+        assert_eq!(trial.game().object_view(card).zone, Zone::Graveyard);
+        assert_eq!(
+            trial.game().observe(P0).players[0].library_count,
+            before - draws
+        );
+    }
+}
+
 fn private_discards(audit: &mut Audit) {
-    const BOTH: CardRules = spell(&[DiscardAnyDraw {
+    const BOTH: CardRules = spell(&[Instruction::DiscardThenDraw {
         players: PlayerSet::Each,
+        count: DiscardCount::Any,
         bonus: 0,
-        required_all: false,
     }]);
     const PAYMENT: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
-            &[TargetSacrificeDiscardOrLoseLife(3)],
+            TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+            &[Instruction::SacrificeDiscardOrLoseLife {
+                player: PlayerSet::Targeted,
+                repetitions: AmountValue::Fixed(1),
+                life: 3,
+                exclude_target: false,
+            }],
         ),
         ..CardRules::EMPTY
     };
@@ -291,11 +388,7 @@ fn private_discards(audit: &mut Audit) {
 fn count_private_discards(audit: &mut Audit) {
     const COUNT: CardRules = spell(&[
         DiscardAnyRememberCount(PlayerSet::Controller),
-        AddRetainedManaScaled {
-            color: ChoiceColor::Red as u8,
-            amount: AmountValue::MovedCount,
-            retention: ManaRetention::Turn,
-        },
+        Instruction::add_turn_mana(ManaUnit::Colored(ChoiceColor::Red), AmountValue::MovedCount),
     ]);
     let mut t = Deal::new(&["Opt", "Bear Cub", "Shock"])
         .rules("Opt", &COUNT)
@@ -406,25 +499,21 @@ fn mixed_zones(audit: &mut Audit) {
 fn divide_and_pay(audit: &mut Audit) {
     const BODY: CardRules = opener(2, 2);
     const DIVIDE: CardRules = spell(&[
-        DistributeCountersAmongPermanentsScaled {
-            total: AmountValue::Fixed(2),
-            kind: CounterKind::PlusOne,
-            allow_zero: true,
-            filter: BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+        Instruction::ChooseObjects {
+            kind: EffectChoiceKind::CounterDistribution {
+                kind: CounterKind::PlusOne,
+                filter: BattlefieldFilter::YOUR_CREATURE,
             },
+            players: PlayerSet::Controller,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(2),
+            optional_skip: Some(0),
         },
         MayRemoveCounterFromControlledPermanent {
             bearer_kinds: 1,
             skip: 1,
         },
-        GainLife(PlayerSet::Controller, 1),
+        Instruction::gain_life(1),
     ]);
     let mut t = Deal::new(&[
         "Opt",
@@ -482,24 +571,15 @@ fn sacrifice_before_reflexive_target(audit: &mut Audit) {
             TriggeredAbility {
                 condition: TriggerCondition::SelfEnters,
                 targets: TargetPlan::NONE,
-                program: &[MaySacrificeReflexive {
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: true,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                    ability: 1,
-                }],
+                program: &[
+                    const { Instruction::may_sacrifice(SacrificeFilter::OTHER_CREATURE, 1) },
+                    Instruction::Reflexive { ability: 1 },
+                ],
             },
             TriggeredAbility {
                 condition: TriggerCondition::Reflexive,
                 targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-                program: &[Damage(2)],
+                program: &[Instruction::damage(2)],
             },
         ],
         ..CardRules::EMPTY
@@ -530,7 +610,7 @@ fn sacrifice_before_reflexive_target(audit: &mut Audit) {
 }
 
 fn distinct_graveyard_returns(audit: &mut Audit) {
-    const MILL: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(2))]);
+    const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 2)]);
     const RETURNS: CardRules = spell(&[
         ChooseGraveyardCreatureReturnRememberChoice,
         ReturnAnotherGraveyardCreatureToHand,
@@ -570,16 +650,7 @@ fn choose_a_walker_after_destruction(audit: &mut Audit) {
     const SPELL: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    relation: 0,
-                    kinds: PLANESWALKER_KIND as u8,
-                    nonland: false,
-                    other: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::your_permanent(PLANESWALKER_KIND),
                 min: 0,
                 max: usize::MAX,
             }),
@@ -589,14 +660,8 @@ fn choose_a_walker_after_destruction(audit: &mut Audit) {
                 },
                 ChooseControlledPermanentForCounters {
                     filter: SacrificeFilter {
-                        kinds: PLANESWALKER_KIND as u8,
-                        nonland: false,
-                        other: false,
-                        source_only: false,
-                        keywords: Keywords::NONE,
-                        tokens: None,
-                        subtype: None,
-                        artifact_enchantment_or_token: false,
+                        kinds: PLANESWALKER_KIND,
+                        ..SacrificeFilter::ANY
                     },
                     kind: CounterKind::Loyalty,
                     amount: AmountValue::Multiple {
@@ -664,12 +729,10 @@ fn simultaneous_survivors(audit: &mut Audit) {
 fn targeted_greatest_power_sacrifice(audit: &mut Audit) {
     const SACRIFICE: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            one(TargetRule::PLAYER),
             &[
-                SacrificeGreatestPowerFor(PlayerSet::Targeted),
-                GainLifeScaled(PlayerSet::Controller, AmountValue::SacrificedPower),
+                Instruction::SacrificeGreatestPower(PlayerSet::Targeted),
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::SacrificedPower),
             ],
         ),
         ..CardRules::EMPTY
@@ -697,38 +760,20 @@ fn targeted_greatest_power_sacrifice(audit: &mut Audit) {
 }
 
 fn choose_announced_graveyard_targets_to_keep(audit: &mut Audit) {
-    const SEED: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(3))]);
+    const SEED: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 3)]);
     const RETURN: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::in_your_graveyard(0),
                 min: 0,
                 max: 4,
             }),
             &[
-                ChooseObjects {
+                Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ReturnUnchosenGraveyardTargetsToHand { group: 0 },
                     players: PlayerSet::Opponent,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                    amount: 2,
+                    filter: SacrificeFilter::ANY,
+                    amount: AmountValue::Fixed(2),
                     optional_skip: None,
                 },
                 ExileResolvingSpell,
@@ -774,21 +819,12 @@ fn choose_a_hand_card_or_permanent_to_exile(audit: &mut Audit) {
             },
             sorcery: true,
             ..ability(&[
-                Draw(PlayerSet::Controller, 1),
-                ChooseObjects {
+                Instruction::draw(1),
+                Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileFromHandOrControlledPermanent,
                     players: PlayerSet::Opponent,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                    amount: 1,
+                    filter: SacrificeFilter::ANY,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                 },
             ])
@@ -843,30 +879,18 @@ fn choose_a_hand_card_or_permanent_to_exile(audit: &mut Audit) {
 
 fn exact_combat_graveyard_arrivals(audit: &mut Audit) {
     const TARGETS: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-        base: &TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1 | PLANESWALKER_KIND as u8,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+        base: &TargetRule::in_your_graveyard(1 | PLANESWALKER_KIND),
         predicate: &TargetPredicate::NotPutInGraveyardThisCombat,
     }));
     const DONOR: CardRules = CardRules {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker,
             targets: TARGETS,
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         }],
         ..opener(5, 4)
     };
-    const MILL_ONE: CardRules = spell(&[Instruction::Mill(
-        PlayerSet::Controller,
-        MillAmount::Fixed(1),
-    )]);
+    const MILL_ONE: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 1)]);
     let mut t = Deal::new(&["Opt", "Giant Growth", "Hill Giant"])
         .rules("Opt", &MILL_ONE)
         .rules("Giant Growth", &MILL_ONE)

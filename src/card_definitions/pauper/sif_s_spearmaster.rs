@@ -1,20 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 4),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
-        program: &[Instruction::DamageScaled(AmountValue::SourcePower)],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::TAP,
+        one(TargetRule::OPPONENT),
+        &[Instruction::damage_amount(AmountValue::SourcePower)],
+    )],
     ..CardRules::EMPTY
 };

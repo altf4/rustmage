@@ -22,26 +22,26 @@ macro_rules! observer {
         }
     };
 }
-const LOSS: CardRules = observer!(&[Instruction::LoseLifeScaled(
+const LOSS: CardRules = observer!(&[Instruction::LoseLife(
     PlayerSet::Controller,
     AmountValue::CastSpellManaValue,
 )]);
-const FIXED: CardRules = observer!(&[Instruction::LoseLife(PlayerSet::Controller, 1)]);
-const MULTIPLE: CardRules = observer!(&[Instruction::LoseLifeScaled(
+const FIXED: CardRules = observer!(&[Instruction::lose_life(1)]);
+const MULTIPLE: CardRules = observer!(&[Instruction::LoseLife(
     PlayerSet::Controller,
     AmountValue::Multiple {
         value: &AmountValue::CastSpellManaValue,
         factor: 2,
     },
 )]);
-const DIVIDED: CardRules = observer!(&[Instruction::LoseLifeScaled(
+const DIVIDED: CardRules = observer!(&[Instruction::LoseLife(
     PlayerSet::Controller,
     AmountValue::Divided {
         value: &AmountValue::CastSpellManaValue,
         divisor: std::num::NonZeroU16::new(2).unwrap(),
     },
 )]);
-const SUM: CardRules = observer!(&[Instruction::LoseLifeScaled(
+const SUM: CardRules = observer!(&[Instruction::LoseLife(
     PlayerSet::Controller,
     AmountValue::Sum(&[
         AmountValue::Multiple {
@@ -55,11 +55,11 @@ const SUM: CardRules = observer!(&[Instruction::LoseLifeScaled(
         AmountValue::Fixed(1),
     ]),
 )]);
-const MODAL: CardRules = observer!(&[Instruction::Modal(&[
+const MODAL: CardRules = observer!(&[Instruction::modal(&[
     SpellMode {
         text: "Lose the triggering spell's mana value",
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLifeScaled(
+        program: &[Instruction::LoseLife(
             PlayerSet::Controller,
             AmountValue::CastSpellManaValue,
         )],
@@ -67,7 +67,7 @@ const MODAL: CardRules = observer!(&[Instruction::Modal(&[
     SpellMode {
         text: "Gain the triggering spell's mana value",
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::CastSpellManaValue,
         )],

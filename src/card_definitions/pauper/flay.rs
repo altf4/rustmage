@@ -1,16 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        one(TargetRule::PLAYER),
         &[
             Instruction::DiscardRandom(PlayerSet::Targeted, 1),
-            Instruction::MayPayCostsFor {
-                players: PlayerSet::Targeted,
-                costs: &[ResolutionCost {
-                    mana: generic(1),
-                    ..ResolutionCost::FREE
-                }],
+            Instruction::MayPayCosts {
+                payer: PlayerSet::Targeted,
+                costs: &[ResolutionCost::mana(generic(1))],
                 skip: 1,
             },
             Instruction::Skip(1),

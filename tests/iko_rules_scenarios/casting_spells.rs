@@ -119,20 +119,18 @@ fn graveyard_permission_is_per_source_with_x_cap_and_no_land_play() {
 }
 
 const COMPOSITION: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
-    extras: &CardExtras {
-        cost_reductions: &[SpellReduction {
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
             amount: SpellReductionAmount::Fixed(2),
             turn: CostTurn::Any,
             guard: StepGuard::ControlsCreaturesWithAndWithoutSubtype("Human"),
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };
 
@@ -166,15 +164,13 @@ const CHOSEN: SpellReduction = SpellReduction {
 const TYPE_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, CHOSEN)],
+    fragments: &[StaticAbilityFragment::CostReduction(CHOSEN)],
 }];
 const TYPE_PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
     static_groups: TYPE_GROUPS,
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::AnyCardType),
-        cost_reductions: &[CHOSEN],
-        static_ability_groups: TYPE_GROUPS,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY
@@ -231,7 +227,7 @@ const FLASH_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
     fragments: &[
-        StaticAbilityFragment::CostReduction(0, FLASH_REDUCTION),
+        StaticAbilityFragment::CostReduction(FLASH_REDUCTION),
         StaticAbilityFragment::ControlledKeywordSpellsUncounterable(Keywords::FLASH),
     ],
 }];
@@ -245,34 +241,17 @@ const FLASH_REWARD: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[FLASH_REDUCTION],
-        static_ability_groups: FLASH_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const CONDITIONAL: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     extras: &CardExtras {
         self_cast_timing: Some(SelfCastTiming::FlashWhileControlKeyword(Keywords::FLASH)),
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::Sacrifice,
-            filter: SacrificeFilter {
-                kinds: 1,
-                source_only: false,
-                nonland: false,
-                other: false,
-                keywords: Keywords::NONE,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
         }),
         ..CardExtras::EMPTY
     },
@@ -375,13 +354,13 @@ const TAX: CardRules = CardRules {
 const TWO: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::SelectGroup(1),
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
         ],
     ),
     ..CardRules::EMPTY
@@ -482,18 +461,20 @@ fn nonhand_prohibition_filters_a_resolution_offer_per_card_without_revealing_the
 fn a_menace_discount_needs_the_casters_creature_to_have_menace() {
     const DISCOUNT: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
                 Instruction::GainControlUntilEndTurn,
-                Instruction::Untap,
+                Instruction::Untap(Subject::Targets),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::HASTE,
                 },
             ],
         ),
-        extras: &CardExtras {
-            cost_reductions: &[SpellReduction {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
                 source_only: true,
                 filter: CastFilter::Any,
                 amount: SpellReductionAmount::Fixed(3),
@@ -503,9 +484,8 @@ fn a_menace_discount_needs_the_casters_creature_to_have_menace() {
                     minimum: Some(1),
                     maximum: None,
                 },
-            }],
-            ..CardExtras::EMPTY
-        },
+            })],
+        }],
         ..CardRules::EMPTY
     };
     let definition = Card::from_name("Involuntary Employment").unwrap();

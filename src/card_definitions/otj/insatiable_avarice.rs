@@ -1,15 +1,13 @@
-const TUTOR: Instruction = Instruction::SearchRequired(SearchSpec {
+const TUTOR: Instruction = Instruction::search_required(SearchSpec {
     filter: SearchFilter::Any,
     maximum: 1,
     destination: SearchDestination::Top,
     tapped: false,
     reveal: false,
 });
-const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, 3);
-const LOSE_LIFE: Instruction = Instruction::LoseLife(PlayerSet::Targeted, 3);
-const PLAYER: TargetPlan = one(TargetRule::Player {
-    opponent_only: false,
-});
+const DRAW: Instruction = Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(3));
+const LOSE_LIFE: Instruction = Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(3));
+const PLAYER: TargetPlan = one(TargetRule::PLAYER);
 const fn life_mode(generic: u32) -> ManaCost {
     ManaCost {
         colored: [0, 0, 2, 0, 0, 0],
@@ -19,11 +17,7 @@ const fn life_mode(generic: u32) -> ManaCost {
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Search for a card and put it on top",
-            targets: TargetPlan::NONE,
-            program: &[TUTOR],
-        },
+        SpellMode::untargeted("Search for a card and put it on top", &[TUTOR]),
         SpellMode {
             text: "Target player draws three and loses 3 life",
             targets: PLAYER,

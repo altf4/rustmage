@@ -1,25 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     keywords: Keywords::FLASH,
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 2,
-                toughness: 1,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedCreatureDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5302),
-            amount: 2,
-            tapped: false,
-        }],
+    aura: Some(AuraSpec::CREATURE),
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::ENCHANTED_PERMANENT_DIES,
+        &[Instruction::create_tokens(Card(5302), 2)],
+    )],
+    static_groups: &[StaticAbilityGroup {
+        line: 2,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::attachment_stats(2, 1)],
     }],
     ..CardRules::EMPTY
 };

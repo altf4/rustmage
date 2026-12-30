@@ -1,62 +1,35 @@
-const TAP: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::AddMana(ManaProduction::Fixed([
-        0, 0, 0, 0, 0, 1,
-    ]))],
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
-
-const fn subtype(name: &'static str) -> ControlledPermanentFilter {
-    ControlledPermanentFilter {
+const fn subtype(name: &'static str) -> BattlefieldFilter {
+    BattlefieldFilter {
         subtype: Some(name),
-        ..ControlledPermanentFilter::ANY
+        ..BattlefieldFilter::YOURS
     }
 }
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        TAP,
-        ActivatedAbility {
-            program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::Fixed([0, 0, 0, 0, 1, 0]),
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::CreatureSpells,
-                    spell_bonus: ManaSpellBonus::None,
-                    retention: ManaRetention::Step,
-                },
-            })],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                mana_component: true,
-                ..TAP.cost
-            },
-            program: &[Instruction::ChangeNewlyEnteredPermanentGroupCounters {
-                filters: &[
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::colored(ChoiceColor::Green, 1),
+            quality: &ManaQuality::restricted(ManaRestriction::CreatureSpells),
+        })]),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(ManaCost::GREEN),
+            &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::Matching(&[
                     subtype("Frog"),
                     subtype("Rabbit"),
                     subtype("Raccoon"),
                     subtype("Squirrel"),
-                ],
-                effect: PermanentGroupCounters::Add {
+                ]),
+                predicates: &[TargetPredicate::EnteredBattlefieldThisTurn],
+                effect: BattlefieldGroupEffect::AddCounters {
                     kind: CounterKind::PlusOne,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
+                    remember: false,
                 },
             }],
-            ..TAP
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

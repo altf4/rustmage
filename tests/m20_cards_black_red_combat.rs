@@ -266,22 +266,33 @@ fn goblin_ringleader_puts_all_goblins_into_hand_and_manually_orders_the_rest() {
 
 #[test]
 fn immortal_phoenix_returns_to_its_owner_even_if_it_dies_under_other_control() {
-    let mut game = scenario(Q);
-    let phoenix = put(&mut game, P, "Immortal Phoenix", Zone::Battlefield);
-    assert!(game.keywords(phoenix).contains(Keywords::FLYING));
-    game.change_controller(game.object_ref(phoenix), Q);
-    let removal = put(&mut game, Q, "Murder", Zone::Hand);
-    cast(&mut game, removal, Some(Target::Card(phoenix)));
-    settle(&mut game);
-    let returned = game.object_view(phoenix);
-    assert_eq!(returned.zone, Zone::Hand);
-    assert_eq!(returned.owner, P);
-    assert!(
-        game.observe(P)
-            .objects
-            .iter()
-            .any(|object| object.id == phoenix)
-    );
+    for name in ["Immortal Phoenix", "Mortus Strider"] {
+        let mut game = scenario(Q);
+        let phoenix = put(&mut game, P, name, Zone::Battlefield);
+        assert_eq!(
+            game.keywords(phoenix).contains(Keywords::FLYING),
+            name == "Immortal Phoenix"
+        );
+        game.change_controller(game.object_ref(phoenix), Q);
+        let removal = put(&mut game, Q, "Murder", Zone::Hand);
+        cast(&mut game, removal, Some(Target::Card(phoenix)));
+        pass_pair(&mut game);
+        let trigger = game.state.stack.last().unwrap();
+        assert_eq!(
+            trigger.return_link.as_ref().unwrap().object,
+            game.object_ref(phoenix)
+        );
+        settle(&mut game);
+        let returned = game.object_view(phoenix);
+        assert_eq!(returned.zone, Zone::Hand);
+        assert_eq!(returned.owner, P);
+        assert!(
+            game.observe(P)
+                .objects
+                .iter()
+                .any(|object| object.id == phoenix)
+        );
+    }
 }
 
 #[test]

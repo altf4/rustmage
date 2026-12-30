@@ -7,10 +7,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Historic,
             ordinal: None,
         },
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
-        program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(2))],
+        targets: one(TargetRule::PLAYER),
+        program: &[Instruction::mill(PlayerSet::Targeted, 2)],
     }],
     ..CardRules::EMPTY
 };

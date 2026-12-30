@@ -6,15 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             base: &TargetRule::Any,
             predicate: &TargetPredicate::OtherThanSource,
         }),
-        program: &[
-            Instruction::Damage(3),
-            Instruction::GainLife(PlayerSet::Controller, 3),
-        ],
+        program: &[Instruction::damage(3), Instruction::gain_life(3)],
     }],
     extras: &CardExtras {
-        transforming_double_face: true,
         battle_defense: 5,
-        ..CardExtras::EMPTY
+        ..CardExtras::TRANSFORMING
     },
     ..CardRules::EMPTY
 };

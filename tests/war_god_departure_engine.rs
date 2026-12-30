@@ -17,7 +17,7 @@ const RETURN: TriggeredAbility = TriggeredAbility {
     }),
     targets: TargetPlan::NONE,
     program: &[
-        Instruction::MayIfDepartedSourceInGraveyardOrExile { skip: 1 },
+        Instruction::may_if(OptionalCondition::DepartedSourceInGraveyardOrExile, 1),
         Instruction::PutDepartedSourceNthFromTop(3),
     ],
 };
@@ -27,7 +27,7 @@ const SOURCE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const EXILE: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Exile]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::EXILE]),
     ..CardRules::EMPTY
 };
 

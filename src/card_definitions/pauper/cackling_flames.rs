@@ -3,16 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::Any),
         &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::ControllerHandSize,
-                    minimum: None,
-                    maximum: Some(0),
-                },
+                guard: StepGuard::at_most(StatValue::ControllerHandSize, 0),
                 skip: 2,
             },
-            Instruction::Damage(5),
+            Instruction::damage(5),
             Instruction::Skip(1),
-            Instruction::Damage(3),
+            Instruction::damage(3),
         ],
     ),
     ..CardRules::EMPTY

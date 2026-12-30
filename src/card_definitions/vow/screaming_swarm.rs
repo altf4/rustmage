@@ -2,14 +2,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreaturesAttackDeclared {
-            minimum: 1,
-            power_min: None,
-            guard: StepGuard::Always,
-        },
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        condition: TriggerCondition::attack_with(1, AttackerFilter::Any),
+        targets: one(TargetRule::PLAYER),
         program: &[Instruction::Mill(
             PlayerSet::Targeted,
             MillAmount::Amount(AmountValue::DeclaredAttackerCount),
@@ -17,19 +11,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Graveyard,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 1, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutGraveyardSourceSecondFromTop],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue])),
+            &[Instruction::PutSourceInLibrary {
+                origin: crate::engine::Zone::Graveyard,
+                position: LibraryPosition::FromTop(2),
+            }],
+        )
     }],
     ..CardRules::EMPTY
 };

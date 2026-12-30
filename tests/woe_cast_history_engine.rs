@@ -11,20 +11,16 @@ const FAERIE_TOKEN: &str = "@token/81ae8bdd201bb6ba3b04171d";
 
 const SHRINK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::ChosenX,
                 power: -1,
                 toughness: -1,
             },
             Instruction::IfCastWithControlledSubtype { skip: 1 },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -3,
-                toughness: -3,
-            },
+            Instruction::grow(Subject::Targets, -3, -3),
         ],
     ),
     extras: &CardExtras {
@@ -57,10 +53,7 @@ const CAPPED_COPY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedInstantSorceryCastManaValueAtMost { maximum: 3 },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::One,
-            retarget: true,
-        }],
+        program: &[Instruction::COPY_SPELL],
     }],
     ..CardRules::EMPTY
 };

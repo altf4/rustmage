@@ -9,15 +9,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::CantGainLife,
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::AtStep {
             step: TriggerStep::Draw,
             relation: CastRelation::Any,
-            guard: StepGuard::Always,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::LoseLife(PlayerSet::Active, 3),
+        &[
+            Instruction::LoseLife(PlayerSet::Active, AmountValue::Fixed(3)),
             Instruction::SearchFor {
                 player: PlayerSet::Active,
                 required: true,
@@ -30,17 +28,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             },
         ],
-    }],
-    extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[
-                StaticAbilityFragment::CantDrawCards,
-                StaticAbilityFragment::CantGainLife,
-            ],
-        }],
-        ..CardExtras::EMPTY
-    },
+    )],
     ..CardRules::EMPTY
 };

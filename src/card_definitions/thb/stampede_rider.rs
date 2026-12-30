@@ -1,25 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::TRAMPLE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::Any,
-            guard: StepGuard::Expression {
-                value: StatValue::ControlledCreaturePowerAtLeast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::at_least(
+                StatValue::ControlledCreaturePowerAtLeast {
                     minimum: 4,
                     other: false,
                 },
-                minimum: Some(1),
-                maximum: None,
-            },
+                1,
+            ),
+            event: &TriggerCondition::EACH_BEGINNING_OF_COMBAT,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 1,
-            toughness: 1,
-        }],
-    }],
+        &[Instruction::grow(Subject::Source, 1, 1)],
+    )],
     ..CardRules::EMPTY
 };

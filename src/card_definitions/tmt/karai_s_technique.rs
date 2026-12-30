@@ -3,49 +3,33 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Target creature gets +3/+3 until end of turn.",
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 3,
-                toughness: 3,
-            }],
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::grow(Subject::Targets, 3, 3)],
         },
         SpellMode {
             text: "Target creature gets -3/-3 until end of turn.",
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: -3,
-                toughness: -3,
-            }],
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::grow(Subject::Targets, -3, -3)],
         },
         SpellMode {
             text: "Choose both.",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Creature),
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::CREATURE),
+                TargetSpec::one(TargetRule::CREATURE),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 3,
-                    toughness: 3,
-                },
+                Instruction::grow(Subject::Targets, 3, 3),
                 Instruction::SelectGroup(1),
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: -3,
-                    toughness: -3,
-                },
+                Instruction::grow(Subject::Targets, -3, -3),
             ],
         },
     ]),
     extras: &CardExtras {
-        sneak_costs: &[ManaCost {
-            colored: [1, 0, 1, 0, 0, 0],
-            generic: 0,
-        }],
+        sneak_costs: &[ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::White, ChoiceColor::Black],
+        )],
         ..CardExtras::EMPTY
     },
     mode_counts: Some(&[1, 1, 2]),

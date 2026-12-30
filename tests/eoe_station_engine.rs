@@ -1,7 +1,7 @@
 //! Station's exact paid subject, threshold abilities and projected mana.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -33,7 +33,7 @@ const ACTIVATE: ActivatedAbility = ActivatedAbility {
     origin: ActivationOrigin::Battlefield,
     cost: ActivationCost::ZERO,
     targets: TargetPlan::NONE,
-    program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    program: &[Instruction::draw(1)],
     sorcery: false,
     once_per_turn: false,
 };
@@ -56,7 +56,7 @@ const SHIP_GROUPS: &[StaticAbilityGroup] = &[
                 subtypes: &[],
                 keywords: Keywords::FLYING,
             },
-            StaticAbilityFragment::BaseStatSetter(0, SHIP_BASE),
+            StaticAbilityFragment::BaseStatSetter(SHIP_BASE),
         ],
     },
     StaticAbilityGroup {
@@ -73,11 +73,6 @@ const SHIP_GROUPS: &[StaticAbilityGroup] = &[
 const SHIP: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: SHIP_GROUPS,
-    extras: &CardExtras {
-        base_stat_setter: Some(SHIP_BASE),
-        static_ability_groups: SHIP_GROUPS,
-        ..CardExtras::EMPTY
-    },
     activated: &[ACTIVATE],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
@@ -86,23 +81,20 @@ const SHIP: CardRules = CardRules {
                 minimum: Some(2),
                 maximum: None,
             },
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
 const REMOVE_CHARGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::RemoveCounter {
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::RemoveCountersOfKind {
             subject: Subject::Targets,
             kind: CounterKind::Charge,
+            amount: AmountValue::Fixed(1),
         }],
     ),
     ..CardRules::EMPTY
@@ -215,7 +207,7 @@ fn station_uses_one_legal_tap_cost_and_owns_independent_choices() {
 const GIVE_CREATURES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 2,
             max: 2,
         }),

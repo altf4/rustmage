@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrTurnsFaceUp,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::RequireSubjectCombat {
             subject: Subject::Targets,
             requirement: CombatRequirement::Block,
@@ -10,10 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     extras: &CardExtras {
-        disguise: Some(DisguiseSpec::fixed(ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 4,
-        })),
+        disguise: Some(DisguiseSpec::fixed(ManaCost::with_symbols(
+            4,
+            &[ChoiceColor::Green],
+        ))),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

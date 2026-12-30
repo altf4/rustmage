@@ -5,14 +5,11 @@ use rustmage_core::{cards::*, engine::*};
 const MILL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: 1,
         }),
-        &[Instruction::Mill(
-            PlayerSet::TargetController,
-            MillAmount::Fixed(2),
-        )],
+        &[Instruction::mill(PlayerSet::TargetController, 2)],
     ),
     ..CardRules::EMPTY
 };
@@ -21,7 +18,8 @@ const RELIC: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ControlledCreatureRecipientScaling {
+        fragments: &[StaticAbilityFragment::CreatureGroupRecipientScaling {
+            filters: &[CreatureFilter::YOURS],
             value: StatValue::SourceColorCountMatches(ColorCount::Exactly(0)),
             stats: Stats {
                 power: 2,
@@ -33,7 +31,7 @@ const RELIC: CardRules = CardRules {
 };
 const CHANGE_TRIBE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::ChangeCreatureTypesUntilEndTurn {
             subject: Subject::Targets,
             types: &["Cleric"],
@@ -45,25 +43,22 @@ const CHANGE_TRIBE: CardRules = CardRules {
 const WATCH_DEATH: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDies {
-            relation: CastRelation::You,
-            other: true,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             nontoken: true,
-            subtype: None,
-        },
+            ..DepartureRule::YOUR_OTHER_CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
             Instruction::IfEventObjectSubtype {
                 subtype: "Cleric",
                 skip: 2,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
-            Instruction::ExileEventGraveyardCard,
+            Instruction::gain_life(1),
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Event,
+                result: ArrivalExile::Only,
+            },
         ],
     }],
     ..CardRules::EMPTY

@@ -5,13 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::MustBeBlocked],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
-            PlayerSet::Controller,
-            AmountValue::Stat(StatValue::CreaturesDiedThisTurn),
-        )],
-    }],
+    triggers: &[TriggeredAbility::dies(&[Instruction::GainLife(
+        PlayerSet::Controller,
+        AmountValue::Stat(StatValue::CreaturesDiedThisTurn),
+    )])],
     ..CardRules::EMPTY
 };

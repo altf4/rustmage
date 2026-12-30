@@ -5,58 +5,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 0,
-                other: true,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::OTHER_CREATURE_YOU_CONTROL),
             program: &[Instruction::GrantUntilEndTurn { ability: 1 }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::ReturnDeath(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::ReturnDeath(
                 ReturnDeathFilter::SourceWithoutCounter(CounterKind::MinusOne),
             )),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnDeathCard(ReturnKind::Persist)],
-        },
+            &[Instruction::ReturnDeathCard(ReturnKind::Persist)],
+        ),
     ],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        program: &[Instruction::RemoveAnyTargetCounters],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(ManaCost::WHITE),
+            one(TargetRule::YOUR_CREATURE),
+            &[Instruction::RemoveAnyTargetCounters],
+        )
     }],
     ..CardRules::EMPTY
 };

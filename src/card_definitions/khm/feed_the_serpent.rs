@@ -1,4 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(65)), &[Instruction::Exile]),
+    effect: Effect::Spell(
+        one(TargetRule::CREATURE_OR_PLANESWALKER),
+        &[Instruction::EXILE],
+    ),
     ..CardRules::EMPTY
 };

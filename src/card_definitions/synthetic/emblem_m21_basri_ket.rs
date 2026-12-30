@@ -1,25 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Emblem,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::CreateTokens {
-                token: Card(5318),
-                amount: 1,
-                tapped: false,
-            },
-            Instruction::PutPlayerCreatureCounters {
-                players: PlayerSet::Controller,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        &[
+            Instruction::create_tokens(Card(5318), 1),
+            Instruction::put_group_counters(
+                BattlefieldGroup::YOUR_CREATURES,
+                CounterKind::PlusOne,
+                1,
+            ),
         ],
-    }],
+    )],
     deck_limit: None,
     ..CardRules::EMPTY
 };

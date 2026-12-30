@@ -107,8 +107,7 @@ impl Game {
                     .get(usize::from(ability))
                     .ok_or(Error::IllegalAction)?;
                 if definition.origin != ActivationOrigin::Battlefield
-                    || card.self_granted_activation_template(ability)
-                    || card.grants_activation(ability)
+                    || card.activation_is_template(ability)
                     || definition.guard.reveals_secret_creature_type()
                     || definition.has_x_cost()
                     || !definition.cost.alternatives.is_empty()

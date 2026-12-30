@@ -10,7 +10,7 @@ const REVEAL: CardRules = CardRules {
                 look: 5,
                 kind_groups: [2, 4 | 8],
             },
-            Instruction::GainLife(PlayerSet::Each, 3),
+            Instruction::GainLife(PlayerSet::Each, AmountValue::Fixed(3)),
         ],
     ),
     ..CardRules::EMPTY
@@ -18,8 +18,10 @@ const REVEAL: CardRules = CardRules {
 
 const BURY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::OwnerLibraryNthFromTop(2)],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::PutTargetsInLibrary(LibraryPosition::FromTop(
+            2,
+        ))],
     ),
     ..CardRules::EMPTY
 };

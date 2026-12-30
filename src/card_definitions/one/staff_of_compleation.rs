@@ -1,66 +1,42 @@
-const TAP: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[],
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
+        ActivatedAbility::battlefield(
+            ActivationCost {
                 life: 1,
-                ..TAP.cost
+                ..ActivationCost::TAP
             },
-            targets: one(TargetRule::Filtered {
-                base: &object(0),
+            one(TargetRule::Filtered {
+                base: &TargetRule::PERMANENT,
                 predicate: &TargetPredicate::OwnedByController,
             }),
-            program: &[Instruction::Destroy],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
+            &[Instruction::DESTROY],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 life: 2,
-                ..TAP.cost
+                ..ActivationCost::TAP
             },
-            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
+            &[Instruction::AddMana(ManaProduction::any_color(1))],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 life: 3,
-                ..TAP.cost
+                ..ActivationCost::TAP
             },
-            program: &[Instruction::Proliferate(AmountValue::Fixed(1))],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
+            &[Instruction::Proliferate(AmountValue::Fixed(1))],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 life: 4,
-                ..TAP.cost
+                ..ActivationCost::TAP
             },
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 5,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::UntapSource],
-            ..TAP
-        },
+            &[Instruction::draw(1)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(5)),
+            &[Instruction::Untap(Subject::Source)],
+        ),
     ],
     ..CardRules::EMPTY
 };

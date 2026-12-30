@@ -28,15 +28,22 @@ can [tap sources and pay](docs/auto-tap.md) in one call. If an ability
 needs a separate decision to produce the mana, use it before declaring
 the spell or activation.
 
+For a source such as Unclaimed Territory, call
+[`entry.deck_mana_types(main.iter().copied())`](crates/engine/src/engine_entry_choices.rs)
+on the observation's `entry_value` with the acting player's main deck.
+It returns matching printed creature types in prompt order. The full legal
+menu stays available, including when the query returns no matches.
+
 The engine is available through a native Rust API and in-process Python bindings.
 Your application supplies the bot, learning algorithm, and reward function;
 Rustmage supplies the game rules and state transitions.
 
-Card behavior is authored directly in Rust, organized by set, and built on shared
-abilities, effects, targets, and costs. Implementations attempt to favor rules
-being placed in the core engine, with cards merely picking from sets of common 
-abilities. However, there are many mechanically unique effects that keep this
-from being universal. 
+Card behavior is authored in Rust and organized by set. Each definition
+combines shared abilities, effects, targets and costs. Use a custom effect
+when the printed rules require one. The
+[card implementation guide](docs/card-implementation-patterns.md) compares
+cards across sets and shows where to preserve differences in timing, targets
+and player choices.
 
 The Cargo workspace compiles gameplay, actions, the mana planner, card types,
 set definitions and catalogue tables separately. Applications use one `rustmage` dependency.

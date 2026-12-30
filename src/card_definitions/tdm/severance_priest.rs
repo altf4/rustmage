@@ -5,16 +5,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            targets: one(TargetRule::OPPONENT),
             program: &[Instruction::RevealTargetHandMayExileLinked],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfLeaves,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateSizedTokensForLinkedExileOwners { token: Card(5326) }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfLeaves,
+            &[Instruction::CreateSizedTokensForLinkedExileOwners { token: Card(5326) }],
+        ),
     ],
     ..CardRules::EMPTY
 };

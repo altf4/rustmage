@@ -12,50 +12,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::Tap],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
-                sacrifice: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DrawScaled(
+        ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(generic(1)),
+            one(TargetRule::CREATURE),
+            &[Instruction::Tap(Subject::Targets)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(3)).with_self_sacrifice(),
+            &[Instruction::Draw(
                 PlayerSet::Controller,
-                AmountValue::Stat(StatValue::TappedCount(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 1,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                })),
+                AmountValue::Stat(StatValue::TappedCount(CountFilter::battlefield(
+                    CastRelation::Opponent,
+                    CREATURE_KIND,
+                ))),
             )],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

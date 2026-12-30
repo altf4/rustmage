@@ -6,53 +6,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::AttachmentKeywords(Keywords::REACH),
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 1,
-                toughness: 0,
-            }),
+            StaticAbilityFragment::attachment_stats(1, 0),
         ],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 1,
-                toughness: 0,
-            },
-            keywords: Keywords::REACH,
-        }),
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedCreatureBecomesTapped,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::EventObjectDamagePlayers(
-            PlayerSet::Opponent,
-            1,
-        )],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 1,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::AttachSource],
-        sorcery: true,
-        once_per_turn: false,
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::AttachedCreatureBecomesTapped,
+        &[Instruction::DamageByObject {
+            actor: DamageActor::Event(AmountValue::Fixed(1)),
+            players: Some(PlayerSet::Opponent),
+        }],
+    )],
+    activated: &[ActivatedAbility::equip(generic(1))],
     ..CardRules::EMPTY
 };

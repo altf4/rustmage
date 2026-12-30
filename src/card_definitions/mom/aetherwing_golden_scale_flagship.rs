@@ -1,26 +1,5 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    once_per_turn: false,
-};
-
 const VALUE: StatExpr = StatExpr {
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 16,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    }),
+    value: StatValue::Count(CountFilter::controlled(ARTIFACT_KIND)),
     multiplier: 1,
     offset: 0,
 };
@@ -35,19 +14,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
     }],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 0,
             toughness: 4,
         }),
-        dynamic_stats: Some(STATS),
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        program: &[Instruction::Crew { minimum: 1 }],
-        ..ACTIVATION
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::ZERO,
+        &[Instruction::Crew { minimum: 1 }],
+    )],
     ..CardRules::EMPTY
 };

@@ -2,28 +2,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            })],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
+            &[Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::BasicLand,
+                1,
+                true,
+            ))],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
+            &[
                 Instruction::ManifestDread,
                 Instruction::PutCountersOnManifested {
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::Fixed(3),
                 },
             ],
-        },
+        ),
     ],
     extras: &CardExtras {
         room: Some(&RoomSpec {

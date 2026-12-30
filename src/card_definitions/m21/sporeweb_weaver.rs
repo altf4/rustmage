@@ -8,17 +8,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             SourceCharacteristicFilter::Color(ChoiceColor::Blue),
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDamaged,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::GainLife(PlayerSet::Controller, 1),
-            Instruction::CreateTokens {
-                token: Card(6979),
-                amount: 1,
-                tapped: false,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfDamaged,
+        &[
+            Instruction::gain_life(1),
+            Instruction::create_tokens(Card(6979), 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

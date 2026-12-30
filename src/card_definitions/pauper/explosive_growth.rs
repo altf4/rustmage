@@ -1,26 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::IfKicked { skip: 2 },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 5,
-                toughness: 5,
-            },
+            Instruction::grow(Subject::Targets, 5, 5),
             Instruction::Skip(1),
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Targets, 2, 2),
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            generic: 5,
-            colored: [0, 0, 0, 0, 0, 0],
-        }),
+        kicker_cost: Some(generic(5)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

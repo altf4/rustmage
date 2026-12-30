@@ -17,17 +17,11 @@ const EXILE: ActivatedAbility = ActivatedAbility {
         generic: 2,
         ..ActivationCost::ZERO
     },
-    targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 0,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    })),
-    program: &[Instruction::ExileGraveTargetsLinked],
+    targets: TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+        0,
+        TargetRelation::Any,
+    ))),
+    program: &[Instruction::EXILE_LINKED],
     sorcery: false,
     once_per_turn: false,
 };
@@ -339,12 +333,7 @@ const OPTIONAL_COPY: CardRules = CardRules {
         entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter {
                 kinds: 17,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOURS
             }],
             optional: true,
         }),

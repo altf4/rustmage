@@ -197,6 +197,71 @@ fn next_untap_restrictions_are_consumed_once() {
 }
 
 #[test]
+fn twitch_and_rejoinder_offer_one_optional_change_then_draw() {
+    for prepared in [false, true] {
+        for tapped in [false, true] {
+            let mut g = scenario(P);
+            let recipient = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+            g.state.objects[recipient as usize].tapped = tapped;
+            let land = put(&mut g, Q, "Island", Zone::Battlefield);
+            if prepared {
+                let source = put(&mut g, P, "Elite Interceptor", Zone::Hand);
+                cast(&mut g, source, None);
+                settle(&mut g);
+                let copy = g.observe(P).preparations[0].spell_copy;
+                act(&mut g, Action::AnnounceExile { card: copy.card });
+                reject(
+                    &mut g,
+                    Action::ChooseTarget {
+                        target: Target::Card(land),
+                    },
+                );
+                choose_targets(&mut g, &[Target::Card(recipient)]);
+                pay(&mut g);
+            } else {
+                let card = put(&mut g, P, "Twitch", Zone::Hand);
+                cast(&mut g, card, Some(Target::Card(recipient)));
+            }
+            pass_pair(&mut g);
+            for accept in [false, true] {
+                let mut branch = g.clone();
+                apply_raw_and_index(&mut branch, Action::ChooseOptional { accept });
+                assert_eq!(branch.state.pending, Pending::Priority);
+                assert_eq!(branch.object_view(recipient).tapped, tapped != accept);
+                assert_eq!(branch.state.players[P.index()].cards_drawn_this_turn, 1);
+            }
+        }
+    }
+}
+
+#[test]
+fn twitch_draws_without_an_impossible_choice_but_a_stun_counter_replaces_an_untap() {
+    for locked in [true, false] {
+        let mut g = scenario(P);
+        let target = put(&mut g, Q, "Hill Giant", Zone::Battlefield);
+        if locked {
+            let aura = put(&mut g, P, "Blossombind", Zone::Hand);
+            cast(&mut g, aura, Some(Target::Card(target)));
+            resolve(&mut g);
+        } else {
+            g.state.objects[target as usize].tapped = true;
+            g.add_counter(target, CounterKind::Stun, 1);
+        }
+        assert!(g.object_view(target).tapped);
+        let spell = put(&mut g, P, "Twitch", Zone::Hand);
+        cast(&mut g, spell, Some(Target::Card(target)));
+        pass_pair(&mut g);
+        if !locked {
+            apply_raw_and_index(&mut g, Action::ChooseOptional { accept: true });
+            assert_eq!(g.counter_count(target, CounterKind::Stun), 0);
+        }
+        assert_eq!(g.state.pending, Pending::Priority);
+        assert!(g.object_view(target).tapped);
+        assert_eq!(g.state.players[P.index()].cards_drawn_this_turn, 1);
+    }
+}
+
+#[test]
 fn snap_and_twitch_make_choices_at_resolution() {
     for name in ["Snap", "Twitch"] {
         let mut g = scenario(P);
@@ -456,6 +521,79 @@ fn team_bonuses_check_subtypes_after_creating_tokens() {
 }
 
 #[test]
+fn both_borrowed_knowledge_modes_discard_in_a_private_order_but_count_different_hands() {
+    for mode in [0, 1] {
+        let mut g = scenario(P);
+        let card = put(&mut g, P, "Borrowed Knowledge", Zone::Hand);
+        put(&mut g, Q, "Forest", Zone::Hand);
+        let first = put(&mut g, P, "Bear Cub", Zone::Hand);
+        let second = put(&mut g, P, "Mountain", Zone::Hand);
+        act(&mut g, Action::AnnounceCast { card });
+        act(&mut g, Action::ChooseMode { mode });
+        if mode == 0 {
+            choose_targets(&mut g, &[Target::Player(Q)]);
+        }
+        pay(&mut g);
+        pass_pair(&mut g);
+        assert_eq!(
+            g.state.pending,
+            Pending::EffectDiscard {
+                player: P,
+                remaining: 2
+            }
+        );
+        apply_raw_and_index(&mut g, Action::Discard { card: second });
+        assert_eq!(g.object_view(second).zone, Zone::Hand);
+        assert!(
+            g.observe(Q)
+                .objects
+                .iter()
+                .all(|o| o.id != first && o.id != second)
+        );
+        apply_raw_and_index(&mut g, Action::Discard { card: first });
+        settle(&mut g);
+        assert_eq!(g.hand_count(P), if mode == 0 { 1 } else { 2 });
+        assert_eq!(g.hand_count(Q), 1);
+        assert_eq!(g.state.players[P.index()].cards_discarded_this_turn, 2);
+    }
+}
+
+#[test]
+fn winds_and_wager_allow_the_same_private_order_before_the_simultaneous_discard() {
+    for (name, draws) in [("Dangerous Wager", 2), ("Tolarian Winds", 3)] {
+        let mut g = scenario(P);
+        let hand = ["Forest", "Island", "Mountain"].map(|s| put(&mut g, P, s, Zone::Hand));
+        let spell = put(&mut g, P, name, Zone::Hand);
+        cast(&mut g, spell, None);
+        pass_pair(&mut g);
+        for (i, &card) in hand.iter().rev().enumerate() {
+            assert_eq!(
+                g.state.pending,
+                Pending::EffectDiscard {
+                    player: P,
+                    remaining: hand.len() - i
+                }
+            );
+            assert_eq!(g.hand_count(P), 3);
+            assert_eq!(g.state.players[0].cards_discarded_this_turn, 0);
+            assert_eq!(g.state.players[0].cards_drawn_this_turn, 0);
+            assert!(g.observe(Q).objects.iter().all(|o| !hand.contains(&o.id)));
+            if i > 0 {
+                reject(&mut g, Action::Discard { card: hand[2] });
+            }
+            apply_raw_and_index(&mut g, Action::Discard { card });
+        }
+        settle(&mut g);
+        assert!(
+            hand.iter()
+                .all(|&id| g.object_view(id).zone == Zone::Graveyard)
+        );
+        assert_eq!(g.state.players[0].cards_discarded_this_turn, 3);
+        assert_eq!(g.hand_count(P), draws);
+    }
+}
+
+#[test]
 fn hand_and_graveyard_counts_follow_zone_changes() {
     for name in [
         "Gnaw to the Bone",
@@ -481,6 +619,12 @@ fn hand_and_graveyard_counts_follow_zone_changes() {
         let card = put(&mut g, P, name, Zone::Hand);
         let aimed = matches!(name, "Inner Calm, Outer Strength" | "Ghoul's Feast");
         cast(&mut g, card, aimed.then_some(Target::Card(body)));
+        if name == "Tolarian Winds" {
+            pass_pair(&mut g);
+            for card in [one, two] {
+                apply_raw_and_index(&mut g, Action::Discard { card });
+            }
+        }
         settle(&mut g);
         match name {
             "Gnaw to the Bone" | "Wandering Stream" => {

@@ -9,10 +9,7 @@ const BLUE: u8 = 2;
 const LOOT: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::Granted(&TriggerCondition::SelfBecomesTapped),
     targets: TargetPlan::NONE,
-    program: &[
-        Instruction::Draw(PlayerSet::Controller, 1),
-        Instruction::Discard(PlayerSet::Controller, 1),
-    ],
+    program: &[Instruction::draw(1), Instruction::discard(1)],
 };
 const UNC: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
@@ -33,13 +30,8 @@ const UNC: CardRules = CardRules {
             first_layer: AbilityLayer::Modify,
             fragments: &[StaticAbilityFragment::CreatureGroupBonus {
                 filters: &[CreatureFilter {
-                    relation: 0,
-                    other: true,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: true,
+                    required_kinds: 16,
+                    ..CreatureFilter::OTHER_YOURS
                 }],
                 stats: Stats {
                     power: 1,
@@ -58,7 +50,7 @@ const UNC: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[
             Instruction::PhyrexianActivationCost(ChoiceColor::Blue),
             Instruction::AddCharacteristics {
@@ -81,16 +73,7 @@ const RETROFITTER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::your_permanent(16),
             min: 0,
             max: 1,
         }),
@@ -102,7 +85,10 @@ const RETROFITTER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const TAP: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Tap]),
+    effect: Effect::Spell(
+        one(TargetRule::CREATURE),
+        &[Instruction::Tap(Subject::Targets)],
+    ),
     ..CardRules::EMPTY
 };
 

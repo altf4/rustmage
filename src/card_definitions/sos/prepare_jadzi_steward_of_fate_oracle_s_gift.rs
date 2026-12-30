@@ -3,24 +3,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card::SosFractalToken,
                 amount: AmountValue::ChosenX,
                 tapped: false,
             },
-            Instruction::PutPermanentCountersScaled {
-                filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
+            Instruction::affect_group(
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     subtype: Some("Fractal"),
-                    max_mana: u32::MAX,
-                }],
-                kind: CounterKind::PlusOne,
-                amount: AmountValue::ChosenX,
-            },
+                    ..BattlefieldFilter::YOURS
+                }]),
+                BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::ChosenX,
+                    remember: false,
+                },
+            ),
         ],
     ),
     extras: &CardExtras {

@@ -252,18 +252,14 @@ impl Game {
             // printed static-source index does not contain this object.
             return self.printed_abilities_available(source.card)
                 && definition
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments)
+                    .static_fragments()
                     .any(|fragment| kind.matches(fragment));
         }
-        definition.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|fragment| {
-                kind.matches(fragment)
-                    && self.continuous_fragment_available(source.card, |found| {
-                        std::ptr::eq(found, fragment)
-                    })
-            })
+        definition.static_fragments().any(|fragment| {
+            kind.matches(fragment)
+                && self.continuous_fragment_available(source.card, |found| {
+                    std::ptr::eq(found, fragment)
+                })
         })
     }
 
@@ -342,9 +338,7 @@ impl Game {
     ) {
         let definition = self.copiable_recipe(source).definition;
         let (spells, maximum, lands, grant) = definition
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
+            .static_fragments()
             .find_map(|fragment| match *fragment {
                 StaticAbilityFragment::PlayFromGraveyardOnceEachOwnTurn {
                     spells,
@@ -401,9 +395,7 @@ impl Game {
             SourcePlayKind::GraveyardCastSacrificeCreature => {
                 let provider = self.copiable_recipe(source).definition;
                 let spells = match provider
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments)
+                    .static_fragments()
                     .find_map(|fragment| match *fragment {
                         StaticAbilityFragment::CastFromGraveyardOnceEachOwnTurnBySacrificingCreature(
                             filter,

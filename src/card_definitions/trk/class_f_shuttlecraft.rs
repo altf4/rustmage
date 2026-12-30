@@ -23,58 +23,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtypes: &[],
                 keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
             },
-            StaticAbilityFragment::BaseStatSetter(0, BASE),
+            StaticAbilityFragment::BaseStatSetter(BASE),
         ],
     }],
-    extras: &CardExtras {
-        base_stat_setter: Some(BASE),
-        ..CardExtras::EMPTY
-    },
-    activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::TapPermanents(1),
-                    filter: SacrificeFilter {
-                        kinds: 1,
-                        other: true,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        nonland: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                }),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCountersScaled {
-                subject: Subject::Source,
-                kind: CounterKind::Charge,
-                amount: AmountValue::TappedCostCreaturePower,
-            }],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
-    ],
+    activated: &[ActivatedAbility::TAP_ANY_COLOR, ActivatedAbility::STATION],
     ..CardRules::EMPTY
 };

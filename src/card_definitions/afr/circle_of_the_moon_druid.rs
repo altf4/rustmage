@@ -12,12 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Type,
         fragments: &[
             StaticAbilityFragment::SourceControllerTurnCreatureTypes(&["Bear"]),
-            StaticAbilityFragment::BaseStatSetter(0, BEAR_BASE),
+            StaticAbilityFragment::BaseStatSetter(BEAR_BASE),
         ],
     }],
-    extras: &CardExtras {
-        base_stat_setter: Some(BEAR_BASE),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

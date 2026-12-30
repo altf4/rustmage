@@ -1,20 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 1,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,
-        first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::AttachedCreatureUnblockable],
+        first_layer: AbilityLayer::Modify,
+        fragments: &[
+            StaticAbilityFragment::attachment_stats(1, 0),
+            StaticAbilityFragment::AttachmentRule(Keywords::CANT_BE_BLOCKED),
+        ],
     }],
     ..CardRules::EMPTY
 };

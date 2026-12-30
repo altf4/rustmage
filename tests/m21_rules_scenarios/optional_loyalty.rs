@@ -8,14 +8,13 @@ use rustmage_core::{cards::*, engine::*};
 const SCROUNGER: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::Any,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value: StatValue::CreaturesDiedThisTurn,
                 minimum: Some(1),
                 maximum: None,
             },
+            event: &TriggerCondition::EACH_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::ChooseObjects {
@@ -23,26 +22,13 @@ const SCROUNGER: CardRules = CardRules {
                 kind: CounterKind::Loyalty,
                 filter: BattlefieldFilter {
                     kinds: 64,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
                     subtype: Some("Liliana"),
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 },
             },
             players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 1,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(1),
             optional_skip: Some(0),
         }],
     }],

@@ -1,30 +1,10 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: BONUS,
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedDealtCombatDamageToPlayer,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-            tapped: false,
-        }),
-        program: &[Instruction::May { skip: 1 }, Instruction::ReturnToHand],
+        condition: TriggerCondition::ATTACHED_COMBAT_DAMAGE_TO_PLAYER,
+        targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
+        program: &[Instruction::may(1), Instruction::RETURN_TO_HAND],
     }],
 
     ..CardRules::EMPTY

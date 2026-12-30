@@ -1,42 +1,30 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            once_per_turn: false,
-            sorcery: true,
-            exhaust: false,
-            cycling: false,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
+        ActivatedAbility::loyalty(
+            2,
+            TargetPlan::NONE,
+            &[Instruction::AddMana(ManaProduction::Fixed([
                 0, 0, 0, 1, 1, 0,
             ]))],
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(0),
-                ..ActivationCost::ZERO
-            },
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            once_per_turn: false,
-            sorcery: true,
-            exhaust: false,
-            cycling: false,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReplaceSourceCreatureForm(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Named(&["Werewolf"]),
-                base: Some((5, 5)),
-                keywords: Keywords::TRAMPLE.union(Keywords::INDESTRUCTIBLE.union(Keywords::HASTE)),
-                duration: AnimationDuration::EndOfTurn,
-            })],
-        },
+        ),
+        ActivatedAbility::loyalty(
+            0,
+            TargetPlan::NONE,
+            &[Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::ReplaceWithCreature,
+                spec: &AnimationSpec {
+                    creature_types: AnimationCreatureTypes::Named(&["Werewolf"]),
+                    base: Some((5, 5)),
+                    keywords: Keywords::TRAMPLE
+                        .union(Keywords::INDESTRUCTIBLE.union(Keywords::HASTE)),
+                    ..AnimationSpec::UNTIL_END_OF_TURN
+                },
+                colors: None,
+                base_size: None,
+            }],
+        ),
     ],
     extras: &CardExtras {
         starting_loyalty: 4,

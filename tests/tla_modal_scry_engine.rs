@@ -5,26 +5,11 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-});
-const LAND: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 2,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
+const LAND: TargetSpec = TargetSpec::one(TargetRule::your_permanent(2));
 const EARTHBEND: &[Instruction] = &[
     Instruction::AnimateEarthbendTargets,
-    Instruction::PutCounters {
-        subject: Subject::Targets,
-        kind: CounterKind::PlusOne,
-        amount: 3,
-    },
+    Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
     Instruction::RegisterEarthbendReturn,
 ];
 const MODE_CAP: CardRules = CardRules {
@@ -32,17 +17,7 @@ const MODE_CAP: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalUpToStat {
-            maximum: StatValue::Count(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
-                subtype: Some("Lesson"),
-                basic: false,
-                other: false,
-                cards_only: true,
-            }),
+        program: &[Instruction::Modal {
             modes: &[
                 SpellMode {
                     text: "Choose no modes",
@@ -52,7 +27,11 @@ const MODE_CAP: CardRules = CardRules {
                 SpellMode {
                     text: "Scry",
                     targets: TargetPlan::Single(PLAYER),
-                    program: &[Instruction::ScryTargetPlayer(3)],
+                    program: &[Instruction::ArrangeLibrary {
+                        player: PlayerSet::Targeted,
+                        operation: LibraryArrangement::Scry,
+                        amount: AmountValue::Fixed(3),
+                    }],
                 },
                 SpellMode {
                     text: "Earthbend",
@@ -63,7 +42,11 @@ const MODE_CAP: CardRules = CardRules {
                     text: "Scry and earthbend",
                     targets: TargetPlan::Groups(&[PLAYER, LAND]),
                     program: &[
-                        Instruction::ScryTargetPlayer(3),
+                        Instruction::ArrangeLibrary {
+                            player: PlayerSet::Targeted,
+                            operation: LibraryArrangement::Scry,
+                            amount: AmountValue::Fixed(3),
+                        },
                         Instruction::SelectGroup(1),
                         EARTHBEND[0],
                         EARTHBEND[1],
@@ -71,7 +54,13 @@ const MODE_CAP: CardRules = CardRules {
                     ],
                 },
             ],
-            counts: &[0, 1, 1, 2],
+            selection: ModeSelection::UpToStat {
+                counts: &[0, 1, 1, 2],
+                maximum: StatValue::Count(CountFilter {
+                    subtype: Some("Lesson"),
+                    ..CountFilter::in_your_graveyard(0)
+                }),
+            },
         }],
     }],
     ..CardRules::EMPTY

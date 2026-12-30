@@ -7,35 +7,20 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::OpponentSacrificeIfAbleElseDiscard {
-            any: &[CostMatch::Kinds(1), CostMatch::Subtype("Vehicle")],
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::OpponentSacrificeIfAbleElseDiscard {
+            any: &[
+                CostMatch::Kinds(CREATURE_KIND),
+                CostMatch::Subtype("Vehicle"),
+            ],
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+    ])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(2)).with_self_sacrifice(),
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::Stat(StatValue::ControllerSpeed),
         )],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
+    )],
     ..CardRules::EMPTY
 };

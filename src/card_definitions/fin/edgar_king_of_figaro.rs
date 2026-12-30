@@ -5,22 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::FirstCoinFlipsHeads],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DrawScaled(
-            PlayerSet::Controller,
-            AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 16,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            })),
-        )],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::Draw(
+        PlayerSet::Controller,
+        AmountValue::Stat(StatValue::Count(CountFilter::controlled(ARTIFACT_KIND))),
+    )])],
     ..CardRules::EMPTY
 };

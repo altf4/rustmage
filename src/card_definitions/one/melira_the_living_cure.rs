@@ -7,40 +7,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, LIMIT)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DelayedTargetEvent,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ResolveDelayedReturn],
-    }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DelayedTargetEvent,
+        &[Instruction::ResolveDelayedReturn],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             exile_self: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 16,
-            relation: -1,
+        one(TargetRule::Object(ObjectTarget {
+            kinds: CREATURE_KIND | ARTIFACT_KIND,
             other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        program: &[Instruction::DelayTargetEvent {
+            ..ObjectTarget::ANY
+        })),
+        &[Instruction::DelayTargetEvent {
             event: DelayedTargetEvent::DiesOnce,
             ability: 0,
         }],
-    }],
-    extras: &CardExtras {
-        replacement_effects: &[LIMIT],
-        ..CardExtras::EMPTY
-    },
+    )],
     ..CardRules::EMPTY
 };

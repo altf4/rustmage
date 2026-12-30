@@ -4,42 +4,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::TopLibrary],
+            targets: TargetPlan::up_to(1, TargetRule::in_your_graveyard(CREATURE_KIND)),
+            program: &[Instruction::PutTargetsInLibrary(LibraryPosition::TOP)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[
                 Instruction::LookAtLibraryTops(PlayerSet::Controller),
-                Instruction::MayIfLibraryNotEmpty { skip: 1 },
+                Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),
                 Instruction::RevealTopTransformSourceIf(LibrarySelectionFilter::AllOf(&[
-                    LibrarySelectionFilter::Kinds(1),
+                    LibrarySelectionFilter::Kinds(CREATURE_KIND),
                     LibrarySelectionFilter::ManaValueAtLeast(6),
                 ])),
             ],
-        },
+        ),
     ],
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     ..CardRules::EMPTY
 };

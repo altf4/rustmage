@@ -1,18 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::LoseLife(PlayerSet::Controller, 2),
+            Instruction::lose_life(2),
             Instruction::GrantTargetTriggerUntilEndOfTurn(0),
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnGrantedSource {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::SelfDies),
+        &[Instruction::ReturnGrantedSource {
             counter: None,
             role: None,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

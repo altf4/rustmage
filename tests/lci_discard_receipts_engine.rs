@@ -23,9 +23,7 @@ const REFLEXIVE: CardRules = CardRules {
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         program: &[Instruction::Mill(
             PlayerSet::Targeted,
             MillAmount::Amount(AmountValue::DiscardedCardManaValue),
@@ -41,14 +39,18 @@ const LAND_WATCHER: CardRules = CardRules {
             kinds: 2,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
 const EACH_DISCARDS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Discard(PlayerSet::Each, 2)],
+        &[Instruction::Discard {
+            players: PlayerSet::Each,
+            amount: DiscardAmount::Cards(AmountValue::Fixed(2)),
+            remember: None,
+        }],
     ),
     ..CardRules::EMPTY
 };
@@ -67,23 +69,14 @@ const REUSE_DISCARDED_SOURCE: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16 | 32,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::permanent(16 | 32, TargetRelation::Any),
             min: 0,
             max: 1,
         }),
         program: &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::ShuffleDiscardedSourceIntoLibrary,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
         sorcery: false,
         once_per_turn: false,

@@ -2,65 +2,37 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            }],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: true,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        ActivatedAbility::loyalty(
+            2,
+            TargetPlan::up_to(1, TargetRule::CREATURE),
+            &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                2,
+            )],
+        ),
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Kinds(1),
+                    filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
                     optional: false,
                     reveal: true,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::UntilKinds(1),
+                look: LibraryLook::UntilKinds(CREATURE_KIND),
                 destination: LibraryPickDestination::Hand,
                 public: true,
                 maximum_mana_value: None,
             })],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: true,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-11),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Creature),
-            program: &[
-                Instruction::PutCountersScaled {
+        ),
+        ActivatedAbility::loyalty(
+            -11,
+            one(TargetRule::CREATURE),
+            &[
+                Instruction::PutCounters {
                     subject: Subject::Targets,
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::Stat(StatValue::ControllerLife),
@@ -70,11 +42,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::TRAMPLE,
                 },
             ],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: true,
-        },
+        ),
     ],
     extras: &CardExtras {
         starting_loyalty: 4,

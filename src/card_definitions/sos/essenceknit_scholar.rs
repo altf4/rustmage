@@ -2,34 +2,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::SosPestToken,
-                amount: 1,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Expression {
-                    value: StatValue::ControlledCreatureDiedThisTurn,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card::SosPestToken, 1)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                guard: StepGuard::at_least(StatValue::ControlledCreatureDiedThisTurn, 1),
+                event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        },
+            &[Instruction::draw(1)],
+        ),
     ],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [0, 0, 2, 0, 1, 0],
-            generic: 0,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::Black, ChoiceColor::Black, ChoiceColor::Green],
+        )],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

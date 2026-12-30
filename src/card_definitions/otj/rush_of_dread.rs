@@ -1,28 +1,24 @@
 // Complete typed behavior from the pinned Oracle and XMage implementation.
-const OPPONENT: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: true,
-});
-const ALL: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
-const SACRIFICE: Instruction = Instruction::ChooseHalfRoundedUp {
+const OPPONENT: TargetSpec = TargetSpec::one(TargetRule::OPPONENT);
+const SACRIFICE: Instruction = Instruction::ChooseHalf {
     players: PlayerSet::Targeted,
     kind: EffectChoiceKind::Sacrifice,
-    filter: SacrificeFilter { kinds: 1, ..ALL },
+    filter: SacrificeFilter {
+        kinds: CREATURE_KIND,
+        ..SacrificeFilter::ANY
+    },
+    round_up: true,
 };
-const DISCARD: Instruction = Instruction::ChooseHalfRoundedUp {
+const DISCARD: Instruction = Instruction::ChooseHalf {
     players: PlayerSet::Targeted,
     kind: EffectChoiceKind::Discard,
-    filter: ALL,
+    filter: SacrificeFilter::ANY,
+    round_up: true,
 };
-const LOSE_LIFE: Instruction = Instruction::LoseHalfLifeRoundedUp(PlayerSet::Targeted);
+const LOSE_LIFE: Instruction = Instruction::LoseLifeFraction {
+    players: PlayerSet::Targeted,
+    fraction: LifeFraction::HalfRoundedUp,
+};
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[

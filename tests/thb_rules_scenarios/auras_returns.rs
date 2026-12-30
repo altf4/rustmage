@@ -27,7 +27,10 @@ const RETURN_AS_AURA: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::TRAMPLE,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCreatureDies,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subject: DepartureSubject::SelfOnly,
+            ..DepartureRule::CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::ReturnSourceAsCreatureAura { activation: 1 }],
     }],
@@ -50,10 +53,7 @@ const RETURN_AS_AURA: CardRules = CardRules {
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
         one(object(32)),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };
@@ -362,30 +362,12 @@ fn simultaneous_enchantment_return_cannot_enchant_another_entrant() {
 
 #[test]
 fn sequential_return_modes_can_enchant_the_earlier_creature_or_retain_one_legal_group() {
-    const OWN: TargetRule = TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 1,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    };
+    const OWN: TargetRule = TargetRule::in_your_graveyard(1);
     const AURA: TargetSpec = TargetSpec::one(TargetRule::Filtered {
-        base: &TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 32,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+        base: &TargetRule::in_your_graveyard(32),
         predicate: &TargetPredicate::Subtype("Aura"),
     });
-    const RETURN: Instruction = Instruction::ReturnToBattlefield;
+    const RETURN: Instruction = Instruction::return_targets(ReturnSpec::OWNER);
     const MODES: CardRules = CardRules {
         effect: Effect::Modal(&[
             SpellMode {

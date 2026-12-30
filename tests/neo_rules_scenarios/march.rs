@@ -6,11 +6,11 @@ use rustmage_core::{cards::*, engine::*};
 const MARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueAtMost {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             amount: AmountValue::ChosenX,
             maximum: None,
         })),
-        &[Instruction::GainLifeScaled(
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::ChosenX,
         )],
@@ -19,16 +19,7 @@ const MARCH: CardRules = CardRules {
         x_symbols: 1,
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::ExileHandForGenericReduction(ChoiceColor::Red),
-            filter: SacrificeFilter {
-                kinds: 0,
-                nonland: false,
-                other: false,
-                source_only: false,
-                tokens: None,
-                subtype: None,
-                keywords: Keywords::NONE,
-                artifact_enchantment_or_token: false,
-            },
+            filter: SacrificeFilter::ANY,
         }),
         ..CardExtras::EMPTY
     },
@@ -244,10 +235,6 @@ fn a_hand_discount_cannot_pay_a_target_specific_life_fee_or_hide_an_affordable_l
     const PROVIDER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         static_groups: TAX,
-        extras: &CardExtras {
-            static_ability_groups: TAX,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[

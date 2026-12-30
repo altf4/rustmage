@@ -2,18 +2,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::BoostControlledPermanents {
-                filter: ControlledPermanentFilter {
-                    all_kinds: 1,
-                    ..ControlledPermanentFilter::ANY
-                },
-                stats: Stats {
-                    power: 1,
-                    toughness: 1,
-                },
-                keywords: Keywords::NONE,
-            },
-            Instruction::UntapPlayerCreatures(PlayerSet::Controller),
+            Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 1, 1),
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::UNTAP,
+            ),
         ],
     ),
     ..CardRules::EMPTY

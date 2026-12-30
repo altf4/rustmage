@@ -91,7 +91,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         }],
         ..ORDINARY
     };
-    const DRAW: CardRules = spell(&[Instruction::Draw(PlayerSet::Controller, 4)]);
+    const DRAW: CardRules = spell(&[Instruction::draw(4)]);
     let mut t = Deal::new(&["Opt", "Grizzly Bears"])
         .rules("Opt", &DRAW)
         .rules("Grizzly Bears", &UNTAP)
@@ -110,26 +110,15 @@ fn sacrifice_exact_declared_combatants(audit: &mut Audit) {
         Instruction::ChooseObjects {
             kind,
             players: PlayerSet::Targeted,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 1,
+            filter: SacrificeFilter::CREATURE,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }
     }
     const fn sacrifice(program: &'static [Instruction]) -> CardRules {
         CardRules {
             effect: Effect::Spell(
-                TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                    opponent_only: true,
-                })),
+                TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
                 program,
             ),
             ..CardRules::EMPTY
@@ -174,7 +163,7 @@ fn defend_against_two_attackers(audit: &mut Audit) {
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CanBlockTwoAttackers],
+            fragments: &[StaticAbilityFragment::BlockAdditionalAttackers(Some(1))],
         }],
         ..opener(80, 8)
     };
@@ -270,7 +259,7 @@ fn trample_over_a_shared_blocker(audit: &mut Audit) {
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CanBlockTwoAttackers],
+            fragments: &[StaticAbilityFragment::BlockAdditionalAttackers(Some(1))],
         }],
         ..opener(1, 3)
     };
@@ -316,7 +305,7 @@ fn capped_chosen_source(audit: &mut Audit) {
                     group: 0,
                     amount: 3,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 3),
+                Instruction::gain_life(3),
             ],
         ),
         ..CardRules::EMPTY

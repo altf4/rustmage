@@ -1,9 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::SpellKinds {
-            kinds: 1,
-            excluded: 0,
-        })),
+        one(TargetRule::spell(CREATURE_KIND)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY

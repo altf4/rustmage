@@ -7,31 +7,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Subtype("Bolas"),
             ordinal: None,
         },
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
-                        cost: AdditionalCost {
-                            kind: EffectChoiceKind::Sacrifice,
-                            filter: SacrificeFilter {
-                                kinds: 0,
-                                other: false,
-                                keywords: Keywords::NONE,
-                                nonland: false,
-                                source_only: true,
-                                tokens: None,
-                                subtype: None,
-                                artifact_enchantment_or_token: false,
-                            },
-                        },
+                        cost: AdditionalCost::sacrifice(SacrificeFilter::SOURCE),
                         count: 1,
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 1,
-            },
-            Instruction::Destroy,
+                1,
+            ),
+            Instruction::DESTROY,
         ],
     }],
     ..CardRules::EMPTY

@@ -19,7 +19,7 @@ const ENTRY: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfKicked,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLifeScaled(
+            program: &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::KickerCount,
             )],
@@ -27,7 +27,7 @@ const ENTRY: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfKickedAtLeast(2),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         },
     ],
     extras: &CardExtras {

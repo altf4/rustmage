@@ -9,20 +9,20 @@ const KATANA: CardRules = CardRules {
             condition: TriggerCondition::ControlledCreatureAttacksAlone,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
+                Instruction::may_pay(
+                    &[ResolutionCost::mana(ManaCost {
                         generic: 1,
                         colored: [0; 6],
-                    },
-                    skip: 1,
-                },
+                    })],
+                    1,
+                ),
                 Instruction::ReflexiveForEntering { ability: 1 },
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::AttachSourceToEntering],
+            program: &[Instruction::AttachSourceTo(AttachmentRecipient::Entering)],
         },
     ],
     ..CardRules::EMPTY
@@ -80,10 +80,11 @@ const SCALE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStatsBySourceStat {
+        fragments: &[StaticAbilityFragment::ScalingModifier(ScalingModifier {
+            subject: ScalingSubject::AttachedCreature,
             value: StatValue::ControlledCreaturesOrVehicles,
-            factor: BOTH,
-        }],
+            stats: BOTH,
+        })],
     }],
     ..CardRules::EMPTY
 };
@@ -91,10 +92,11 @@ const COUNTERS: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStatsBySourceStat {
+        fragments: &[StaticAbilityFragment::ScalingModifier(ScalingModifier {
+            subject: ScalingSubject::AttachedCreature,
             value: StatValue::SourceCounters(CounterKind::PlusOne),
-            factor: BOTH,
-        }],
+            stats: BOTH,
+        })],
     }],
     ..SCALE
 };

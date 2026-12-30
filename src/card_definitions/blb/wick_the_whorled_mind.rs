@@ -1,39 +1,22 @@
 const SNAIL: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
     subtype: Some("Snail"),
+    ..SacrificeFilter::ANY
 };
-const SNAIL_PRESENT: StepGuard = StepGuard::Expression {
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
+const SNAIL_PRESENT: StepGuard = StepGuard::at_least(
+    StatValue::Count(CountFilter {
         subtype: Some("Snail"),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::controlled(0)
     }),
-    minimum: Some(1),
-    maximum: None,
-};
+    1,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 0,
-            nontoken: false,
-            subtype: Some("Rat"),
-            include_source: true,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::SourceOr(&EntryPredicate::subtypes(&[
+            "Rat",
+        ]))),
+        &[
             Instruction::If {
                 guard: SNAIL_PRESENT,
                 skip: 3,
@@ -44,42 +27,29 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 players: PlayerSet::Controller,
                 filter: SNAIL,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::PutRememberedPermanentCounters {
                 kind: CounterKind::PlusOne,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
             },
             Instruction::Skip(1),
-            Instruction::CreateTokens {
-                token: Card(5621),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5621), 1),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 1, 1, 1, 0, 0],
-            mana_component: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SNAIL,
-            }),
-            ..ActivationCost::ZERO
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
+            additional: Some(AdditionalCost::sacrifice(SNAIL)),
+            ..ActivationCost::mana(ManaCost::with_symbols(
+                0,
+                &[ChoiceColor::Blue, ChoiceColor::Black, ChoiceColor::Red],
+            ))
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::DamagePlayersScaled(PlayerSet::Opponent, AmountValue::SacrificeCostPower),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::SacrificeCostPower),
+        &[
+            Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::SacrificeCostPower),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::SacrificeCostPower),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

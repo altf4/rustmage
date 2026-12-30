@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const GROW: ActivatedAbility = ActivatedAbility {
@@ -22,29 +22,19 @@ const EQUIPMENT: CardRules = CardRules {
     activated: &[
         GROW,
         ActivatedAbility {
-            targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::AttachSource],
+            targets: one(TargetRule::YOUR_CREATURE),
+            program: &[Instruction::Equip(EquipMode::Standard)],
             cost: ActivationCost::ZERO,
             sorcery: true,
             ..GROW
         },
     ],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Ability),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        one(TargetRule::ABILITY),
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };

@@ -1,49 +1,27 @@
 const TARGETS: [TargetRule; 4] = [
-    TargetRule::Player {
-        opponent_only: false,
-    },
+    TargetRule::PLAYER,
     TargetRule::Filtered {
-        base: &TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
+        base: &TargetRule::Object(ObjectTarget {
             nonland: true,
-            tapped: false,
-            min_mana: 0,
             max_mana: 2,
-        },
-        predicate: &TargetPredicate::WithoutKinds(1),
+            ..ObjectTarget::ANY
+        }),
+        predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
     },
-    TargetRule::Creature,
-    TargetRule::Player {
-        opponent_only: true,
-    },
+    TargetRule::CREATURE,
+    TargetRule::OPPONENT,
 ];
-const MILL: Instruction = Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3));
+const MILL: Instruction = Instruction::mill(PlayerSet::Targeted, 3);
 const RECOVER: Instruction = Instruction::ChooseObjects {
-    kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: 2 },
+    kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: LAND_KIND },
     players: PlayerSet::Controller,
-    filter: SacrificeFilter {
-        kinds: 2,
-        keywords: Keywords::NONE,
-        source_only: false,
-        nonland: false,
-        other: false,
-        tokens: None,
-        subtype: None,
-        artifact_enchantment_or_token: false,
-    },
-    amount: 1,
+    filter: SacrificeFilter::LAND,
+    amount: AmountValue::Fixed(1),
     optional_skip: None,
 };
-const WEAKEN: Instruction = Instruction::Grow {
-    subject: Subject::Targets,
-    power: -3,
-    toughness: -1,
-};
-const DRAIN: Instruction = Instruction::LoseLife(PlayerSet::Targeted, 2);
-const GAIN: Instruction = Instruction::GainLife(PlayerSet::Controller, 2);
+const WEAKEN: Instruction = Instruction::grow(Subject::Targets, -3, -1);
+const DRAIN: Instruction = Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2));
+const GAIN: Instruction = Instruction::gain_life(2);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
@@ -57,7 +35,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 MILL,
                 RECOVER,
                 Instruction::SelectGroup(1),
-                Instruction::Destroy,
+                Instruction::DESTROY,
             ],
         },
         SpellMode {
@@ -97,7 +75,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(1),
                 WEAKEN,
             ],
@@ -110,7 +88,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ]),
             program: &[
                 Instruction::SelectGroup(0),
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::SelectGroup(1),
                 DRAIN,
                 GAIN,

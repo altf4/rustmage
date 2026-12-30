@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const BLUE: Mana = [0, 1, 0, 0, 0, 0];
@@ -23,11 +23,7 @@ const ADD_NEST: ActivatedAbility = ActivatedAbility {
     targets: TargetPlan::NONE,
     program: &[
         Instruction::AddMana(ManaProduction::any_color(1)),
-        Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Nest,
-            amount: 1,
-        },
+        Instruction::put_counters(Subject::Source, CounterKind::Nest, 1),
     ],
     sorcery: false,
     once_per_turn: false,
@@ -69,10 +65,6 @@ const EXTRA_NEST_PROVIDER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, EXTRA_NEST)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[EXTRA_NEST],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const PROHIBIT_CREATURE_COUNTERS: CardRules = CardRules {
@@ -93,7 +85,8 @@ const MAKE_TOKENS: CardRules = CardRules {
                 sacrifice: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::CreateTokensScaled {
+            program: &[Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card::DrakeToken,
                 amount: AmountValue::SourceTotalCounters,
                 tapped: false,

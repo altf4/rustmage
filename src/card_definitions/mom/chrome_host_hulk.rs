@@ -4,14 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     deck_limit: None,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Creature,
-                predicate: &TargetPredicate::OtherThanSource,
-            },
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, TargetRule::OTHER_CREATURE),
         program: &[Instruction::SetBaseStats {
             subject: Subject::Targets,
             power: Some(5),

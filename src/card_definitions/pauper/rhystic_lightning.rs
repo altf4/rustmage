@@ -10,29 +10,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 1,
                 skip: 5,
             },
-            Instruction::MayPayCostsFor {
-                players: PlayerSet::Targeted,
-                costs: &[ResolutionCost {
-                    mana: generic(2),
-                    ..ResolutionCost::FREE
-                }],
+            Instruction::MayPayCosts {
+                payer: PlayerSet::Targeted,
+                costs: &[ResolutionCost::mana(generic(2))],
                 skip: 2,
             },
-            Instruction::Damage(2),
+            Instruction::damage(2),
             Instruction::Skip(1),
-            Instruction::Damage(4),
+            Instruction::damage(4),
             Instruction::Skip(4),
-            Instruction::MayPayCostsFor {
-                players: PlayerSet::TargetController,
-                costs: &[ResolutionCost {
-                    mana: generic(2),
-                    ..ResolutionCost::FREE
-                }],
+            Instruction::MayPayCosts {
+                payer: PlayerSet::TargetController,
+                costs: &[ResolutionCost::mana(generic(2))],
                 skip: 2,
             },
-            Instruction::Damage(2),
+            Instruction::damage(2),
             Instruction::Skip(1),
-            Instruction::Damage(4),
+            Instruction::damage(4),
         ],
     ),
     ..CardRules::EMPTY

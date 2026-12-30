@@ -126,14 +126,26 @@ fn dredgers_insight_recovers_only_this_mill_batch_and_gains_life_only_for_artifa
         let length = g.state.players[0].library.len();
         let source = put(&mut g, Player::P0, "Dredger's Insight", Zone::Hand);
         cast(&mut g, source, None);
-        reach(&mut g, |a| matches!(a, Action::SelectMilled { .. }));
+        reach(&mut g, |a| {
+            matches!(a, Action::RecoverMilled { object: Some(_) })
+        });
         assert_eq!(g.state.players[0].library.len(), length - 4);
         for id in [old, bad] {
             let object = g.object_ref(id);
-            reject(&mut g, Action::SelectMilled { object });
+            reject(
+                &mut g,
+                Action::RecoverMilled {
+                    object: Some(object),
+                },
+            );
         }
         let object = g.object_ref(found);
-        act(&mut g, Action::SelectMilled { object });
+        act(
+            &mut g,
+            Action::RecoverMilled {
+                object: Some(object),
+            },
+        );
         drain(&mut g);
         assert_eq!(g.object_view(found).zone, Zone::Hand);
         assert_eq!(g.state.players[0].life, 20 + gain);

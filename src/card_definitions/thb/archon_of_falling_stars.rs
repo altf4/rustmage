@@ -3,19 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 32,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::in_your_graveyard(ENCHANTMENT_KIND)),
         program: &[
-            Instruction::May { skip: 1 },
-            Instruction::ReturnToBattlefield,
+            Instruction::may(1),
+            Instruction::return_targets(ReturnSpec::OWNER),
         ],
     }],
     ..CardRules::EMPTY

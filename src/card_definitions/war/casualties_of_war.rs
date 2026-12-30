@@ -1,44 +1,44 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const ARTIFACT: TargetSpec = TargetSpec::one(object(16));
-const CREATURE: TargetSpec = TargetSpec::one(object(1));
-const ENCHANTMENT: TargetSpec = TargetSpec::one(object(32));
-const LAND: TargetSpec = TargetSpec::one(object(2));
-const WALKER: TargetSpec = TargetSpec::one(object(PLANESWALKER_KIND as u8));
+const ARTIFACT: TargetSpec = TargetSpec::one(TargetRule::ARTIFACT);
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
+const ENCHANTMENT: TargetSpec = TargetSpec::one(TargetRule::ENCHANTMENT);
+const LAND: TargetSpec = TargetSpec::one(TargetRule::LAND);
+const WALKER: TargetSpec = TargetSpec::one(TargetRule::PLANESWALKER);
 // Each combination runs its selected destruction instructions in printed order.
 const fn modes(label: &'static str, targets: &'static [TargetSpec]) -> SpellMode {
     const PROGRAMS: [&[Instruction]; 5] = [
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(2),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(2),
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(3),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(2),
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(3),
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::SelectGroup(4),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
     ];
     SpellMode {

@@ -1,48 +1,16 @@
-const LAND_TAP: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::AddMana(ManaProduction::Fixed([
-        0, 0, 0, 0, 0, 1,
-    ]))],
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(2))),
-    aura: Some(AuraSpec {
-        kinds: 2,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    }],
+    effect: Effect::Aura(one(TargetRule::LAND)),
+    aura: Some(AuraSpec::LAND),
+    triggers: &[TriggeredAbility::enters(&[Instruction::draw(1)])],
     activated: &[
-        LAND_TAP,
-        ActivatedAbility {
-            cost: ActivationCost {
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 life: 1,
-                ..LAND_TAP.cost
+                ..ActivationCost::TAP
             },
-            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-            ..LAND_TAP
-        },
+            &[Instruction::AddMana(ManaProduction::any_color(1))],
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 2,

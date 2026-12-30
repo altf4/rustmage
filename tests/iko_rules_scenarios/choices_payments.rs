@@ -5,16 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const NO_FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const NO_FILTER: SacrificeFilter = SacrificeFilter::ANY;
 
 // The event observer is covered separately. Isolate the second trigger from
 // payment through resolution, including a source that has already left play.
@@ -25,19 +16,19 @@ const PAY_TO_BLINK: CardRules = CardRules {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
+                Instruction::may_pay(
+                    &[ResolutionCost::mana(ManaCost {
                         generic: 1,
                         colored: [0; 6],
-                    },
-                    skip: 1,
-                },
+                    })],
+                    1,
+                ),
                 Instruction::Reflexive { ability: 1 },
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: one(object(TargetZone::Battlefield, 1 | 16, 0)),
+            targets: one(TargetRule::your_permanent(1 | 16)),
             program: &[Instruction::BlinkImmediately {
                 counter: None,
                 tapped: false,
@@ -99,17 +90,17 @@ fn paying_creates_a_separate_targeted_blink_and_returns_a_borrowed_card_to_its_o
 
 const PUT_BACK: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Damage(3),
+            Instruction::damage(3),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::BottomHand,
                 players: PlayerSet::Controller,
                 filter: NO_FILTER,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(1),
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -171,7 +162,7 @@ const PAID_SEARCH: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::SearchRequired(SearchSpec {
+            Instruction::search_required(SearchSpec {
                 filter: SearchFilter::Any,
                 maximum: 1,
                 destination: SearchDestination::Graveyard,
@@ -184,7 +175,7 @@ const PAID_SEARCH: CardRules = CardRules {
                 },
                 players: PlayerSet::Controller,
                 filter: NO_FILTER,
-                amount: 2,
+                amount: AmountValue::Fixed(2),
                 optional_skip: None,
             },
         ],
@@ -264,7 +255,7 @@ const ENTER_COPY: CardRules = CardRules {
     keywords: Keywords::FLASH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCastByController,
-        targets: one(TargetRule::YourSpellKinds { kinds: 4 | 8 }),
+        targets: one(TargetRule::your_spell(4 | 8)),
         program: &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,

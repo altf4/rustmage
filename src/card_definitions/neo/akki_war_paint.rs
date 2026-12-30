@@ -1,13 +1,6 @@
 const ENCHANT: AuraSpec = AuraSpec {
-    kinds: 1 | 16,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
+    kinds: CREATURE_KIND | ARTIFACT_KIND,
+    relation: CastRelation::Any,
 };
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
@@ -24,22 +17,8 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     }],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 1 | 16,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    })),
+    effect: Effect::Aura(one(TargetRule::ARTIFACT_OR_CREATURE)),
     aura: Some(ENCHANT),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        aura: Some(ENCHANT),
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

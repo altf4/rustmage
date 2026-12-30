@@ -3,39 +3,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfKicked { skip: 1 },
-            Instruction::DistributeCountersAmongPermanents {
-                total: 1,
-                kind: CounterKind::PlusOne,
-                filter: BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::CounterDistribution {
+                    kind: CounterKind::PlusOne,
+                    filter: BattlefieldFilter::YOUR_CREATURE,
                 },
+                players: PlayerSet::Controller,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(1),
+                optional_skip: None,
             },
-            Instruction::GrowCreatures {
-                filter: CreatureFilter {
-                    relation: -1,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                power: -2,
-                toughness: -2,
-            },
+            Instruction::grow_group(BattlefieldGroup::CREATURES, -2, -2),
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 0,
-        }),
+        kicker_cost: Some(ManaCost::GREEN),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

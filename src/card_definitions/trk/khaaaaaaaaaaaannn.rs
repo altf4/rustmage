@@ -2,9 +2,9 @@
 // when the first damage did not kill the creature.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::DamageScaled(AmountValue::Multiple {
+            Instruction::damage_amount(AmountValue::Multiple {
                 value: &AmountValue::ChosenX,
                 factor: 2,
             }),

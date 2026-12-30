@@ -16,8 +16,8 @@ const BAN: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Spell),
-            program: &[Instruction::ExileTargetsLinkedToSource],
+            targets: one(TargetRule::SPELL),
+            program: &[Instruction::EXILE_LINKED],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfLeaves,
@@ -78,26 +78,8 @@ fn exiled_spell_name_ban_ends_on_departure_or_when_the_exile_changes_incarnation
 const UNTIL_TARGET: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 32,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 32,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            TargetSpec::one(TargetRule::opposing_permanent(1 | 32)),
+            TargetSpec::one(TargetRule::your_permanent(32)),
         ]),
         &[Instruction::ExileTargetUntilSecondTargetLeaves],
     ),

@@ -24,20 +24,9 @@ const PAID_OFFER: CardRules = CardRules {
     effect: Effect::Spell(TargetPlan::NONE, &[Instruction::ExileTopMayCastPaid]),
     ..CardRules::EMPTY
 };
-const CREATURE_FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const CREATURE_FILTER: SacrificeFilter = SacrificeFilter::CREATURE;
 const CURSE_WITH_COST: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-        opponent_only: false,
-    }))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER))),
     extras: &CardExtras {
         enchant_player: true,
         additional_cost: Some(AdditionalCost {
@@ -432,22 +421,13 @@ const BLUE: ManaCost = ManaCost {
     generic: 0,
 };
 const GRAVE_SPELL: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     extras: &CardExtras {
         guarded_graveyard_alternative: Some(GuardedGraveyardAlternative {
             mana: BLUE,
             condition: StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Giant"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             }),
             exile_on_graveyard: true,
         }),
@@ -466,7 +446,7 @@ const GRAVE_PERMISSION: CardRules = CardRules {
 };
 const RETURN_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::ReturnSpellToHand],
     ),
     ..CardRules::EMPTY

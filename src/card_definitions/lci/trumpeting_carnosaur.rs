@@ -1,27 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(7, 6),
     keywords: Keywords::TRAMPLE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Discover(5)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::Discover(
+        AmountValue::Fixed(5),
+    )])],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
         origin: ActivationOrigin::Hand,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 0, 1, 0, 0],
-            mana_component: true,
-            discard: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(object(1 | 64)),
-        program: &[Instruction::Damage(3)],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                discard: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Red]))
+            },
+            one(TargetRule::CREATURE_OR_PLANESWALKER),
+            &[Instruction::damage(3)],
+        )
     }],
     ..CardRules::EMPTY
 };

@@ -1,12 +1,12 @@
 //! Shared sampled copiable bases and exact untargeted Endure recipients.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
 const SPIRIT: Card = Card(5326);
-const ENDURE: &[Instruction] = &[Instruction::EndureScaled {
+const ENDURE: &[Instruction] = &[Instruction::Endure {
     recipient: EndureRecipient::Entering,
     amount: AmountValue::SourceTotalCounters,
     token: SPIRIT,
@@ -14,12 +14,7 @@ const ENDURE: &[Instruction] = &[Instruction::EndureScaled {
 const WARDEN: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentEntersYou {
-            kinds: 1,
-            nontoken: true,
-            subtype: None,
-            include_source: false,
-        },
+        condition: TriggerCondition::other_enters_you(EntryPredicate::nontoken(1)),
         targets: TargetPlan::NONE,
         program: ENDURE,
     }],
@@ -51,28 +46,25 @@ const MONUMENT: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };
 const FIXED_COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::CreateCopyTokenWithExceptions {
-            subject: Subject::Targets,
-            amount: 1,
-            exceptions: CopyExceptions::GOLEM,
-        }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::copy_tokens_with(
+            Subject::Targets,
+            1,
+            CopyExceptions::GOLEM,
+        )],
     ),
     ..CardRules::EMPTY
 };
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::GainControl {
             subject: Subject::Targets,
             controller: PlayerSet::Controller,
@@ -88,10 +80,6 @@ const BARRIER_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const BARRIER: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: BARRIER_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: BARRIER_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -439,7 +427,7 @@ fn dynamic_source_endure_uses_the_sample_and_exact_source_for_each_outcome() {
                 generic: 1,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::EndureScaled {
+            program: &[Instruction::Endure {
                 recipient: EndureRecipient::Source,
                 amount: AmountValue::SourceTotalCounters,
                 token: SPIRIT,
@@ -491,10 +479,7 @@ const SOURCE_COPY_TOKEN: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::CreateCopyToken {
-            subject: Subject::Source,
-            amount: 1,
-        }],
+        program: &[Instruction::copy_tokens(Subject::Source, 1)],
         sorcery: false,
         ..MONUMENT.activated[0]
     }],
@@ -563,10 +548,7 @@ fn sampled_source_copy_base_is_captured_by_its_own_departure_trigger() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfLeaves,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateCopyToken {
-                subject: Subject::Source,
-                amount: 1,
-            }],
+            program: &[Instruction::copy_tokens(Subject::Source, 1)],
         }],
         activated: &[],
         ..SOURCE_COPY_TOKEN

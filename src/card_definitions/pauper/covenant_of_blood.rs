@@ -1,10 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Any),
-        &[
-            Instruction::Damage(4),
-            Instruction::GainLife(PlayerSet::Controller, 4),
-        ],
+        &[Instruction::damage(4), Instruction::gain_life(4)],
     ),
     extras: &CardExtras {
         has_convoke: true,

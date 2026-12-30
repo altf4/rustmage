@@ -1,10 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::MENACE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Explore(Subject::Source)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::Explore(
+        Subject::Source,
+    )])],
     ..CardRules::EMPTY
 };

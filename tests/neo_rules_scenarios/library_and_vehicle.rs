@@ -6,9 +6,8 @@ use rustmage_core::{cards::*, engine::*};
 const LIBRARY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 7,
                 count: LibrarySelectionCount::ManaValueBudget {
                     maximum_cards: 7,
                     maximum_total: 4,
@@ -29,8 +28,8 @@ const LIBRARY: CardRules = CardRules {
 const COUNTERS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::ChangeControlledPermanentGroupCounters {
-            filters: &[
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::ControlledPermanents(&[
                 ControlledPermanentFilter {
                     all_kinds: 1,
                     ..ControlledPermanentFilter::ANY
@@ -39,10 +38,12 @@ const COUNTERS: CardRules = CardRules {
                     subtype: Some("Vehicle"),
                     ..ControlledPermanentFilter::ANY
                 },
-            ],
-            effect: PermanentGroupCounters::Add {
+            ]),
+            predicates: &[],
+            effect: BattlefieldGroupEffect::AddCounters {
                 kind: CounterKind::PlusOne,
-                amount: 2,
+                amount: AmountValue::Fixed(2),
+                remember: false,
             },
         }],
     ),
@@ -68,7 +69,7 @@ const MECH: CardRules = CardRules {
         },
         targets: one(TargetRule::Filtered {
             base: &TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Nonlegendary,
             },
             predicate: &TargetPredicate::CrewedSourceThisTurn,
@@ -92,11 +93,8 @@ const MECH: CardRules = CardRules {
 };
 const CLONE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        one(TargetRule::CREATURE),
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };
@@ -141,7 +139,7 @@ fn private_nonland_budget_admits_zero_cost_permanents_and_stages_the_chosen_grou
         "Hill Giant",
         "Forest",
         "Opt",
-        "Mountain",
+        "Treasure Vault",
     ]
     .map(|name| put(&mut g, player, name, Zone::Library));
     let spell = put(&mut g, player, "Opt", Zone::Hand);

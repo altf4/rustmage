@@ -5,25 +5,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
             guard: StepGuard::Attacked,
         },
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
-        program: &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::Sacrifice,
-            players: PlayerSet::Targeted,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 1,
-            optional_skip: None,
-        }],
+        targets: one(TargetRule::OPPONENT),
+        program: &[Instruction::sacrifice(
+            PlayerSet::Targeted,
+            SacrificeFilter::ANY,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

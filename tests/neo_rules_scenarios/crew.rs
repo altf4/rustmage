@@ -24,14 +24,14 @@ const VEHICLE: CardRules = CardRules {
                 first_each_turn: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfBecomesCrewed {
                 first_each_turn: true,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+            program: &[Instruction::gain_life(4)],
         },
     ],
     extras: &CardExtras {
@@ -50,35 +50,19 @@ const PILOT: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const AURA_SPEC: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
-};
-
 const ARREST: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AURA_SPEC),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::AttachedCannotCrewVehicles],
     }],
-    extras: &CardExtras {
-        aura: Some(AURA_SPEC),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
 const COUNTER_ABILITY: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Ability), &[Instruction::Counter]),
+    effect: Effect::Spell(one(TargetRule::ABILITY), &[Instruction::Counter]),
     ..CardRules::EMPTY
 };
 

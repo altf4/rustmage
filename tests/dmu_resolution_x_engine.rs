@@ -7,19 +7,15 @@ use rustmage_core::{cards::*, engine::*};
 const END_STEP: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayPayGenericX {
                 maximum: Some(AmountValue::LifeGainedThisTurn),
                 skip: 2,
             },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::ResolutionManaPaid),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::ResolutionManaPaid),
+            Instruction::gain_life(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -33,20 +29,16 @@ const LIBRARY_X: CardRules = CardRules {
                 maximum: None,
                 skip: 1,
             },
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 0,
+            Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Amount(AmountValue::ResolutionManaPaid),
+                LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Any,
                     optional: false,
                     reveal: false,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::Amount(AmountValue::ResolutionManaPaid),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            }),
+            )),
         ],
     ),
     ..CardRules::EMPTY

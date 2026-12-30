@@ -1,32 +1,16 @@
 const RETURN: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Filtered {
-        base: &TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: 0,
-            other: false,
-            nonland: true,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
-        predicate: &TargetPredicate::Permanent,
-    },
-    predicate: &TargetPredicate::WithoutKinds(1),
+    base: &TargetRule::Object(ObjectTarget {
+        kinds: PERMANENT_KINDS,
+        nonland: true,
+        ..ObjectTarget::YOUR_GRAVEYARD
+    }),
+    predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5622),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card(5622), 1)]),
         TriggeredAbility {
             condition: TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(2),
@@ -35,51 +19,35 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     other: false,
                 },
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            targets: one(TargetRule::YOUR_CREATURE),
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::BecomesClassLevel(3),
-            targets: TargetPlan::Single(TargetSpec::one(RETURN)),
-            program: &[Instruction::ReturnToBattlefield],
+            targets: one(RETURN),
+            program: &[Instruction::return_targets(ReturnSpec::OWNER)],
         },
     ],
     activated: &[
         ActivatedAbility {
             guard: ActivationGuard::ClassLevelExactly(1),
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
             sorcery: true,
-            once_per_turn: false,
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 0,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(2)],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::WHITE),
+                &[Instruction::GainClassLevel(2)],
+            )
         },
         ActivatedAbility {
             guard: ActivationGuard::ClassLevelExactly(2),
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
             sorcery: true,
-            once_per_turn: false,
-            cost: ActivationCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 4,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainClassLevel(3)],
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(4, &[ChoiceColor::White])),
+                &[Instruction::GainClassLevel(3)],
+            )
         },
     ],
     ..CardRules::EMPTY

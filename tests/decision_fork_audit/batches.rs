@@ -2,7 +2,7 @@ use super::*;
 use Instruction::*;
 
 const RETURN: CardRules = spell(&[
-    Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+    Instruction::mill(PlayerSet::Controller, 2),
     ReturnOwnedGraveyardPermanentsOfKinds(1 | 32),
 ]);
 

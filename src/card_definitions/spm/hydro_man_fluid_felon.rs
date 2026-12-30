@@ -2,37 +2,27 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 guard: StepGuard::SourceCreature,
                 event: &TriggerCondition::SpellCast {
                     relation: CastRelation::You,
                     filter: CastFilter::Colors {
                         filter: &CastFilter::Any,
-                        mask: 2,
+                        mask: colors::BLUE,
                     },
                     ordinal: None,
                 },
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 1,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::UntapSource,
+            &[Instruction::grow(Subject::Source, 1, 1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[
+                Instruction::Untap(Subject::Source),
                 Instruction::BecomeSourceLandUntilNextTurn,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

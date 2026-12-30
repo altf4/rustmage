@@ -7,29 +7,11 @@ use rustmage_core::{cards::*, engine::*};
 const P: Player = Player::P0;
 const ENEMY: Player = Player::P1;
 
-const CREATURE_FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const CREATURE_FILTER: SacrificeFilter = SacrificeFilter::CREATURE;
 const DAMAGE_CHOICE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::OPPOSING_CREATURE,
             min: 2,
             max: 2,
         }),
@@ -41,7 +23,7 @@ const DAMAGE_CHOICE: CardRules = CardRules {
                 },
                 players: PlayerSet::Opponent,
                 filter: CREATURE_FILTER,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::GrantKeywordsToUnchosenTargets {
@@ -133,7 +115,7 @@ const MILLED_PICK: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
+            Instruction::mill(PlayerSet::Controller, 4),
             Instruction::SelectMilled(MilledSelectionSpec {
                 filter: MilledFilter::KindsOrLegendary(32),
                 count: MilledCount::AnyNumber,
@@ -145,11 +127,7 @@ const MILLED_PICK: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],
     ..CardRules::EMPTY
@@ -224,12 +202,12 @@ const GRAVE_RETURN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
+            Instruction::mill(PlayerSet::Controller, 4),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnGraveyardToHandMatching(GRAVE_FILTER),
                 players: PlayerSet::Controller,
                 filter: CREATURE_FILTER,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(0),
             },
         ],

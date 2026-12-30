@@ -1,62 +1,16 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrDies,
-        targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: true,
-        origin: ActivationOrigin::Hand,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 2,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: true,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::BasicLand,
-            maximum: 1,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: true,
-        })],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrDies,
+        &[Instruction::gain_life(2)],
+    )],
+    activated: &[ActivatedAbility::cycling_with(
+        generic(2),
+        &[Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::BasicLand,
+            1,
+        ))],
+    )],
     keywords: Keywords::MENACE,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-    }],
-    extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

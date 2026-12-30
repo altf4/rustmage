@@ -5,6 +5,11 @@ use crate::cards::{CastFilter, LibrarySelectionFilter, StaticAbilityFragment};
 pub use rustmage_actions::LibraryTopCastPermission;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn reveals_library_top(fragment: &StaticAbilityFragment) -> bool {
+    matches!(fragment, StaticAbilityFragment::RevealLibraryTop)
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) trait LibraryTopCost: Sized {
     fn counter_cost(self) -> Option<u16>;
 }
@@ -336,12 +341,7 @@ impl Game {
         let mut evaluation = None;
         self.state.attachment_sources.iter().copied().any(|id| {
             let provider = &self.state.objects[id as usize];
-            if provider.zone != Zone::Battlefield
-                || !provider
-                    .card
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| group.fragments.iter().any(provides))
+            if provider.zone != Zone::Battlefield || !provider.card.static_fragments().any(provides)
             {
                 return false;
             }
@@ -392,11 +392,7 @@ impl Game {
             .iter()
             .any(|&id| {
                 let object = &self.state.objects[id as usize];
-                object.zone == Zone::Battlefield
-                    && object.controller == player
-                    && self.active_rule_fragment(id, |fragment| {
-                        matches!(fragment, StaticAbilityFragment::RevealLibraryTop)
-                    })
+                object.controller == player && self.active_rule_fragment(id, reveals_library_top)
             })
             .then(|| self.top_library_card(player).map(|id| self.object_ref(id)))
             .flatten()
@@ -483,7 +479,7 @@ impl Game {
             let object = &self.state.objects[id as usize];
             // A phased permanent is inactive but returns in the same incarnation.
             matches!(object.zone, Zone::Battlefield | Zone::PhasedOut)
-                && object.card.reveals_library_top()
+                && object.card.static_fragments().any(reveals_library_top)
         });
     }
 
@@ -506,32 +502,24 @@ impl Game {
                 p.library_top_life_play || p.library_top_play || p.opposing_library_top_play
             })
             && !self.state.objects.iter().any(|o| {
-                o.card.static_ability_groups().iter().any(|g| {
-                    g.fragments.iter().any(|f| {
-                        matches!(
-                            f,
-                            StaticAbilityFragment::LookAtLibraryTop
-                                | StaticAbilityFragment::LookAtLibraryTopIf(_)
-                                | StaticAbilityFragment::AttachmentLookAtLibraryTop
-                        )
-                    })
+                o.card.static_fragments().any(|f| {
+                    matches!(
+                        f,
+                        StaticAbilityFragment::LookAtLibraryTop
+                            | StaticAbilityFragment::LookAtLibraryTopIf(_)
+                            | StaticAbilityFragment::AttachmentLookAtLibraryTop
+                    )
                 })
             })
             && !self.state.copy_recipes.as_ref().is_some_and(|rows| {
                 rows.iter().any(|row| {
-                    row.recipe
-                        .definition
-                        .static_ability_groups()
-                        .iter()
-                        .any(|group| {
-                            group.fragments.iter().any(|fragment| {
-                                matches!(
-                                    fragment,
-                                    StaticAbilityFragment::LookAtLibraryTop
-                                        | StaticAbilityFragment::LookAtLibraryTopIf(_)
-                                )
-                            })
-                        })
+                    row.recipe.definition.static_fragments().any(|fragment| {
+                        matches!(
+                            fragment,
+                            StaticAbilityFragment::LookAtLibraryTop
+                                | StaticAbilityFragment::LookAtLibraryTopIf(_)
+                        )
+                    })
                 })
             })
         {
@@ -838,9 +826,7 @@ impl Game {
                     amount: offer.amount,
                 };
                 let item = &self.state.active_resolution().item;
-                let quality = self.item_mana_quality(item, production).map(|quality| {
-                    quality.with_definition(item.source.or_rollback("library effect source").card)
-                });
+                let quality = self.item_mana_quality(item, production.quality());
                 self.state
                     .library_top
                     .as_mut()

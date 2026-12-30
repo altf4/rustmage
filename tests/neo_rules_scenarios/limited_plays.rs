@@ -8,9 +8,10 @@ const PLAY_TWO: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(3),
+                result: LibraryExile::Remember,
             },
             Instruction::GrantLimitedExilePlays {
                 limit: 2,
@@ -26,9 +27,10 @@ const PLAY_ONE_WITH_LIFE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Each,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
             },
             Instruction::GrantLimitedExilePlays {
                 limit: 1,

@@ -2,54 +2,32 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     keywords: Keywords::DEATHTOUCH,
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersOrTransforms,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersOrTransforms,
+            &[
+                Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::If {
-                    guard: StepGuard::Expression {
-                        value: StatValue::Count(CountFilter {
-                            zone: CountZone::Graveyard,
-                            relation: 0,
-                            kind: 0,
-                            exclude: 0,
+                    guard: StepGuard::at_least(
+                        StatValue::Count(CountFilter {
                             subtype: Some("Elf"),
-                            basic: false,
-                            other: false,
-                            cards_only: true,
+                            ..CountFilter::in_your_graveyard(0)
                         }),
-                        minimum: Some(1),
-                        maximum: None,
-                    },
+                        1,
+                    ),
                     skip: 1,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::gain_life(2),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Main1,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0, 0, 1, 0, 0, 0],
-                        generic: 0,
-                    },
-                    skip: 1,
-                },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_FIRST_MAIN,
+            &[
+                Instruction::may_pay(&[ResolutionCost::mana(ManaCost::BLACK)], 1),
                 Instruction::TransformSource,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

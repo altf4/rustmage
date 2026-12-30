@@ -1,12 +1,15 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const BALLISTA: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         &[
-            Instruction::DamageRememberPermanents(1),
+            Instruction::Damage {
+                amount: AmountValue::Fixed(1),
+                mode: DamageMode::Record(DamageRecord::Permanents),
+            },
             Instruction::PreventDamagedCreaturesBlockingThisTurn,
         ],
     ),
@@ -20,10 +23,6 @@ const INTERCEPT: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REDIRECT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const ECHO: CardRules = CardRules {
@@ -33,7 +32,7 @@ const ECHO: CardRules = CardRules {
             relation: CastRelation::You,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayersScaled(
+        program: &[Instruction::DamagePlayers(
             PlayerSet::Opponent,
             AmountValue::DamageReceivedAmount,
         )],

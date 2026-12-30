@@ -7,14 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::ControlledCreatureEntryTappedAttacking],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherCreatureEntersYou,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Entering,
-            power: 1,
-            toughness: 1,
-        }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
+        &[Instruction::grow(Subject::Entering, 1, 1)],
+    )],
     ..CardRules::EMPTY
 };

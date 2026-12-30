@@ -5,49 +5,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
+        ActivatedAbility::TAP_ANY_COLOR,
         ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            exhaust: false,
-            cycling: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ToggleDayNight],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            exhaust: false,
-            cycling: false,
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana_and_tap(generic(3)),
+                &[Instruction::ToggleDayNight],
+            )
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DayNightChanged,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::GainLife(PlayerSet::Controller, 1),
-            Instruction::MayDrawForPlayer {
-                player: PlayerSet::Controller,
-                skip: 2,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::Discard(PlayerSet::Controller, 1),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DayNightChanged,
+        &[
+            Instruction::gain_life(1),
+            Instruction::may(2),
+            Instruction::draw(1),
+            Instruction::discard(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -2,57 +2,40 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
+            TargetSpec::one(TargetRule::OPPOSING_CREATURE),
         ]),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 0,
-            },
+            Instruction::grow(Subject::Targets, 1, 0),
             Instruction::FightForExcess {
                 source: 0,
                 recipient: 1,
             },
-            Instruction::ReflexiveForExcessDamage { ability: 0 },
+            Instruction::IfAmountAtLeast {
+                value: AmountValue::ExcessDamage,
+                minimum: 1,
+                skip: 1,
+            },
+            Instruction::Reflexive { ability: 0 },
         ],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 16,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
+        targets: TargetPlan::up_to(
+            1,
+            TargetRule::Filtered {
+                base: &TargetRule::Object(ObjectTarget {
+                    kinds: ARTIFACT_KIND,
                     max_mana: 3,
-                },
-                predicate: &TargetPredicate::WithoutKinds(1),
+                    ..ObjectTarget::ANY
+                }),
+                predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
             },
-            min: 0,
-            max: 1,
-        }),
-        program: &[Instruction::Destroy],
+        ),
+        program: &[Instruction::DESTROY],
     }],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 0,
-        }],
+        cost_alternatives: &[ManaCost::RED],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

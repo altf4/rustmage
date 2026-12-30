@@ -1,43 +1,27 @@
 //! Careful Cultivation grants its mana ability to a creature, including a crewed Vehicle.
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const MANA: [u32; 6] = [0, 0, 0, 0, 2, 0];
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::AttachmentCreatureMana(
+    fragments: &[StaticAbilityFragment::attached_mana(
+        1,
         ManaProduction::Fixed(MANA),
     )],
 }];
 const ENCHANT: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 1 | 16,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+        1 | 16,
+        TargetRelation::Any,
+    )))),
     aura: Some(AuraSpec {
         kinds: 1 | 16,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
+        relation: CastRelation::Any,
     }),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -125,10 +109,6 @@ const CREATURE_BONUS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 const CONDITIONAL_AURA: CardRules = CardRules {
     static_groups: CREATURE_BONUS,
-    extras: &CardExtras {
-        static_ability_groups: CREATURE_BONUS,
-        ..CardExtras::EMPTY
-    },
     ..ENCHANT
 };
 #[test]

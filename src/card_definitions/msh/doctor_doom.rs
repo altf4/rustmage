@@ -4,54 +4,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::Sum(&[
-                StatValue::CountAllKinds(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 17,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::INDESTRUCTIBLE).when(StatValue::Sum(&[
+                StatValue::CountAllKinds(CountFilter::controlled(CREATURE_KIND | ARTIFACT_KIND)),
                 StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
                     subtype: Some("Plan"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 }),
-            ]),
-            keywords: Keywords::INDESTRUCTIBLE,
-        }],
+            ])),
+        )],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::MshDoombotToken,
-                amount: 2,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::LoseLife(PlayerSet::Controller, 1),
-            ],
-        },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card::MshDoombotToken, 2)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[Instruction::draw(1), Instruction::lose_life(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

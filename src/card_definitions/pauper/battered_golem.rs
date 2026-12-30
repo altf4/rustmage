@@ -7,10 +7,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             UntapRestriction::ControllerStep,
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersAny(EntryPredicate::Kinds(16)),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::May { skip: 1 }, Instruction::UntapSource],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Enters {
+            relation: CastRelation::Any,
+            other: false,
+            predicate: EntryPredicate::kinds(ARTIFACT_KIND),
+        },
+        &[Instruction::may(1), Instruction::Untap(Subject::Source)],
+    )],
     ..CardRules::EMPTY
 };

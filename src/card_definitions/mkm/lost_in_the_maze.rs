@@ -4,14 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLASH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: usize::MAX,
-        }),
+        targets: TargetPlan::up_to(usize::MAX, TargetRule::CREATURE),
         program: &[
             Instruction::TargetsExactlyX,
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::PutCountersOnTargetsByController {
                 relation: CastRelation::Opponent,
                 kind: CounterKind::Stun,

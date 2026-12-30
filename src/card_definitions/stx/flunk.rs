@@ -1,12 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::RememberCount(AmountValue::TargetPermanentStat {
                 group: 0,
                 value: StatValue::ControllerHandSize,
             }),
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 power: -1,
                 toughness: -1,

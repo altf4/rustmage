@@ -1,12 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Union(&[
-            TargetRule::Player {
-                opponent_only: false,
-            },
-            object(64),
+            TargetRule::PLAYER,
+            TargetRule::PLANESWALKER,
         ])),
-        &[Instruction::Damage(3)],
+        &[Instruction::damage(3)],
     ),
     ..CardRules::EMPTY
 };

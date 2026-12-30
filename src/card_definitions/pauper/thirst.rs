@@ -1,42 +1,16 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: BONUS,
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::TapAttached],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
-                        generic: 0,
-                        colored: [0, 1, 0, 0, 0, 0],
-                    },
-                    skip: 1,
-                },
+        TriggeredAbility::enters(&[Instruction::Tap(Subject::Attached)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[
+                Instruction::may_pay(&[ResolutionCost::mana(ManaCost::BLUE)], 1),
                 Instruction::Skip(1),
                 Instruction::SacrificeSource,
             ],
-        },
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 2,

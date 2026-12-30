@@ -3,17 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::SearchLibraryGraveyardDifferentNames(
-            SearchSpec {
-                filter: SearchFilter::AnyOf(&[
+            SearchSpec::reveal_to_hand(
+                SearchFilter::AnyOf(&[
                     SearchFilter::Name("Forest"),
                     SearchFilter::Name("Brambleweft Behemoth"),
                     SearchFilter::Name("Nissa, Genesis Mage"),
                 ]),
-                maximum: 3,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            },
+                3,
+            ),
         )],
     ),
     ..CardRules::EMPTY

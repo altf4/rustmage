@@ -2,26 +2,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Targeted {
                 filter: &CastFilter::InstantSorcery,
-                target: CastTarget::PermanentKinds(16 | 2),
+                target: CastTarget::PermanentKinds(LAND_KIND | ARTIFACT_KIND),
             },
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::CopyCastSpell {
-                prior_spells: false,
-            },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
+        &[
+            Instruction::COPY_SPELL,
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -2,11 +2,10 @@ const fn grant(colored: Mana, program: &'static [Instruction]) -> ActivatedAbili
     ActivatedAbility {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
+        cost: ActivationCost::mana(ManaCost {
+            generic: 0,
             colored,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
+        }),
         targets: TargetPlan::NONE,
         program,
         sorcery: false,
@@ -34,14 +33,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         ),
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5477),
-            amount: 2,
-            tapped: false,
-        }],
-    }],
+    triggers: &[TriggeredAbility::dies(&[Instruction::create_tokens(
+        Card::from_catalogue_id(5477),
+        2,
+    )])],
     ..CardRules::EMPTY
 };

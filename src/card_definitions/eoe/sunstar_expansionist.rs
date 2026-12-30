@@ -1,31 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::Expression {
-                    value: StatValue::OpponentControlsMoreLands,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                guard: StepGuard::at_least(StatValue::OpponentControlsMoreLands, 1),
                 event: &TriggerCondition::SelfEnters,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5238),
-                amount: 1,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::LandEntersYou,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 0,
-            }],
-        },
+            &[Instruction::create_tokens(Card(5238), 1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::LANDFALL,
+            &[Instruction::grow(Subject::Source, 1, 0)],
+        ),
     ],
     ..CardRules::EMPTY
 };

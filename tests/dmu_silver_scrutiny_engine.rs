@@ -7,7 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 const DRAW: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DrawScaled(
+        &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::ChosenX,
         )],

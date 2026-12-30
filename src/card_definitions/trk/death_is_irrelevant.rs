@@ -4,27 +4,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentAllKindsKeywords {
-            kinds: 1 | 16,
-            keywords: Keywords::INDESTRUCTIBLE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter {
+                required_kinds: ARTIFACT_KIND,
+                ..CreatureFilter::YOURS
+            },
+            Keywords::INDESTRUCTIBLE,
+        ))],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        condition: TriggerCondition::YOUR_END_STEP,
+        targets: one(TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any)),
         program: &[Instruction::Assimilate(Subject::Targets)],
     }],
     ..CardRules::EMPTY

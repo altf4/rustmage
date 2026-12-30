@@ -1,34 +1,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 3,
-                toughness: 3,
-            },
+            Instruction::grow(Subject::Targets, 3, 3),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::FLYING,
             },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InZone {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
-            event: &TriggerCondition::SubtypeEntersYou("Zombie"),
+            event: &TriggerCondition::enters_you(EntryPredicate::subtypes(&["Zombie"])),
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [1, 0, 0, 0, 0, 0],
-                    generic: 0,
-                },
-                skip: 1,
-            },
+        &[
+            Instruction::may_pay(&[ResolutionCost::mana(ManaCost::WHITE)], 1),
             Instruction::ReturnSourceToHand(TargetZone::Graveyard),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

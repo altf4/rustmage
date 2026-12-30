@@ -16,26 +16,24 @@ const CHOOSER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Filtered {
-                    base: &TargetRule::Creature,
-                    predicate: &TargetPredicate::OtherThanSource,
-                },
+                rule: TargetRule::OTHER_CREATURE,
                 min: 0,
                 max: 1,
             }),
-            program: &[Instruction::ExileTargetsLinkedToSource],
+            program: &[Instruction::EXILE_LINKED],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
-                relation: CastRelation::Any,
-                other: true,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 nontoken: true,
-                subtype: None,
-            },
+                ..DepartureRule::OTHER_CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::May { skip: 1 },
-                Instruction::ExileEventGraveyardCardLinked,
+                Instruction::may(1),
+                Instruction::ExileGraveyardArrival {
+                    from: TriggerObject::Event,
+                    result: ArrivalExile::Link,
+                },
             ],
         },
     ],
@@ -57,7 +55,7 @@ const GAIN_ONE: ActivatedAbility = ActivatedAbility {
     cycling: false,
     cost: ActivationCost::ZERO,
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    program: &[Instruction::gain_life(1)],
     sorcery: false,
     once_per_turn: false,
 };
@@ -73,17 +71,19 @@ const FIRST: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::OncePerTurn(&OWN_CAST),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Ward,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CounterRelatedUnlessPayLife(2)],
+            program: &[Instruction::ward_costs(&[ResolutionCost::life(
+                AmountValue::Fixed(2),
+            )])],
         },
     ],
     activated: &[GAIN_ONE],
@@ -94,10 +94,10 @@ const SECOND: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerTurn(&OWN_CAST),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     activated: &[ActivatedAbility {
-        program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+        program: &[Instruction::gain_life(4)],
         ..GAIN_ONE
     }],
     ..CardRules::EMPTY
@@ -105,17 +105,13 @@ const SECOND: CardRules = CardRules {
 const LINKED_DONOR: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::ChooseLinkedCreatureReturn],
     }],
     activated: &[ActivatedAbility {
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        program: &[Instruction::ExileTargetsLinkedToSource],
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        program: &[Instruction::EXILE_LINKED],
         ..GAIN_ONE
     }],
     ..CardRules::EMPTY
@@ -131,23 +127,13 @@ const EXILE_KEYWORDS: CardRules = CardRules {
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+            0,
+            TargetRelation::Any,
+        ))),
         program: &[
-            Instruction::ExileTargetsLinkedToSource,
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::EXILE_LINKED,
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],
     ..CardRules::EMPTY

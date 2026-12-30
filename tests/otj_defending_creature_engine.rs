@@ -9,17 +9,18 @@ const ATTACKER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksDefendingPlayer,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::DefendingCreature)),
-        program: &[Instruction::Damage(1)],
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::DEFENDING_CREATURE)),
+        program: &[Instruction::damage(1)],
     }],
     ..CardRules::EMPTY
 };
 const COPY_TRIGGER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::TriggeredAbility {
-            relation: 1,
+        TargetPlan::Single(TargetSpec::one(TargetRule::Ability {
+            controller: CastRelation::Opponent,
+            triggered_only: true,
         })),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };

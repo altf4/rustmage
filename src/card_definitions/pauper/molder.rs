@@ -1,13 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::ManaValueExactly {
-            base: &object(48),
+            base: &TargetRule::ARTIFACT_OR_ENCHANTMENT,
             amount: AmountValue::ChosenX,
             value: None,
         }),
         &[
-            Instruction::DestroyWithoutRegeneration,
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::DESTROY_WITHOUT_REGENERATION,
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::ChosenX),
         ],
     ),
     extras: &CardExtras {

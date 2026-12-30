@@ -23,7 +23,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         assert_eq!(t.game().object_view(curse).attached_to_player, Some(P0));
     }
     {
-        const MILL: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(2))]);
+        const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 2)]);
         let name = "Ludevic, Necrogenius";
         let mut t = Deal::new(&["Opt", name])
             .top(&["Grizzly Bears", "Bear Cub", "Forest"])
@@ -38,8 +38,8 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.pass();
         t.first(K::AsTransform);
     }
-    const GAIN: CardRules = spell(&[GainLife(PlayerSet::Controller, 1)]);
-    const LOSS: CardRules = spell(&[LoseLife(PlayerSet::Controller, 21)]);
+    const GAIN: CardRules = spell(&[const { Instruction::gain_life(1) }]);
+    const LOSS: CardRules = spell(&[Instruction::lose_life(21)]);
     for (angel, other, spell, decision) in [
         (
             "Enduring Angel",
@@ -107,8 +107,8 @@ fn resolving_spell_exile_choice(audit: &mut Audit) {
     };
     const REBOUND: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            &[GainLife(PlayerSet::Controller, 1)],
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+            &[Instruction::gain_life(1)],
         ),
         keywords: Keywords::REBOUND,
         ..CardRules::EMPTY
@@ -156,7 +156,7 @@ fn damage_life_floor_replacement(audit: &mut Audit) {
         ..opener(2, 2)
     };
     const PROTECT: CardRules = spell(&[DamageLifeFloorThisTurn]);
-    const DAMAGE: CardRules = spell(&[DamagePlayers(PlayerSet::Controller, 22)]);
+    const DAMAGE: CardRules = spell(&[Instruction::damage_players(PlayerSet::Controller, 22)]);
     let mut t = Deal::new(&["Grizzly Bears", "Opt", "Consider"])
         .rules("Grizzly Bears", &ALTERNATE)
         .rules("Opt", &PROTECT)

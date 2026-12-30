@@ -2,14 +2,12 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const BINDING: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[Instruction::RevealTargetHandDiscardOrMoveExileToGraveyard],
     ),
     ..CardRules::EMPTY
@@ -79,19 +77,18 @@ fn hand_reveal_and_exile_fallback_are_exclusive_exact_choices() {
 const COMBAT_LOOK: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedDealtCombatDamageToPlayer,
+        condition: TriggerCondition::ATTACHED_COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::SelectLibraryToExileRemember(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::ExcludingKinds(2),
                     optional: true,
                     reveal: false,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::Amount(AmountValue::CreatureCombatDamageAmount),
+                look: LibraryLook::Amount(AmountValue::DamageEventAmount),
                 destination: LibraryPickDestination::Exile,
                 public: false,
                 maximum_mana_value: None,
@@ -99,16 +96,6 @@ const COMBAT_LOOK: CardRules = CardRules {
             Instruction::CastRememberedExileFree,
         ],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -201,23 +188,16 @@ const REVEAL_AFTER_DAMAGE: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         cycling: false,
         cost: ActivationCost::ZERO,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
-        program: &[Instruction::Damage(1)],
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
+        program: &[Instruction::damage(1)],
         sorcery: false,
         once_per_turn: false,
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: false,
-            opponent_only: true,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::DAMAGE_TO_OPPONENT,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 2 },
+            Instruction::may(2),
             Instruction::RevealHandCheckDistinctManaValues {
                 minimum: 6,
                 skip: 1,
@@ -228,10 +208,7 @@ const REVEAL_AFTER_DAMAGE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const RESPONSE_DRAW: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     ..CardRules::EMPTY
 };
 

@@ -1,7 +1,7 @@
 //! CR 700.5 and 614.12. A virtual entry and a completed entry see different devotion.
 use crate::support::*;
 use crate::thb::branch;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const P: Player = Player::P0;
@@ -44,9 +44,9 @@ const ENTRY: CardRules = CardRules {
         ],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEntersYou,
+        condition: TriggerCondition::YOUR_CREATURE_ENTERS,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -127,19 +127,14 @@ const CDA: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Cda,
-            fragments: &[StaticAbilityFragment::DynamicStats(0, GROWTH)],
+            fragments: &[StaticAbilityFragment::DynamicStats(GROWTH)],
         },
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+            fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
         },
     ],
-    extras: &CardExtras {
-        dynamic_stats: Some(GROWTH),
-        cost_reductions: &[REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -158,7 +153,7 @@ fn hybrid_symbols_and_altars_count_once_per_union_and_discount_only_generic_mana
     assert_eq!(game.stats(source).power, 2);
     assert_eq!(
         game.amount_value(
-            AmountValue::Devotion(ChoiceColor::White),
+            AmountValue::Stat(StatValue::Devotion(ChoiceColor::White)),
             game.object_ref(source),
             P
         ),
@@ -183,7 +178,7 @@ fn hybrid_symbols_and_altars_count_once_per_union_and_discount_only_generic_mana
 fn layer_four_survives_ability_loss_and_a_god_leaving_combat_does_not_rejoin_it() {
     const BLANK: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
         ),
         ..CardRules::EMPTY

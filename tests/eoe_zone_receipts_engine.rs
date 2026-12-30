@@ -7,41 +7,26 @@ use rustmage_core::cards::*;
 use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
 use rustmage_core::engine::*;
 
-const CREATURE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const CREATURE: SacrificeFilter = SacrificeFilter::CREATURE;
 
 const LINKED_EXILE: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
-                relation: CastRelation::You,
-                other: false,
-                nontoken: false,
-                subtype: None,
-            },
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
             targets: TargetPlan::NONE,
             program: &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileControlledLinked,
                 players: PlayerSet::Opponent,
                 filter: CREATURE,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             }],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::AnyPlayerControlsNoCreatures,
+                event: &TriggerCondition::YOUR_END_STEP,
             },
             targets: TargetPlan::NONE,
             program: &[
@@ -61,7 +46,7 @@ const SWEEP: CardRules = CardRules {
                 maximum: AmountValue::ChosenX,
                 remember: true,
             },
-            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::ChosenX),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::ChosenX,
                 minimum: 6,
@@ -71,7 +56,7 @@ const SWEEP: CardRules = CardRules {
                 kind: EffectChoiceKind::ReturnRememberedCreature,
                 players: PlayerSet::Controller,
                 filter: CREATURE,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
         ],

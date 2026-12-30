@@ -12,16 +12,11 @@ const SOUL: CardRules = CardRules {
         targets: TargetPlan::Single(TargetSpec {
             min: 0,
             max: 3,
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
+            rule: TargetRule::Object(ObjectTarget {
                 other: true,
                 nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+                ..ObjectTarget::ANY
+            }),
         }),
         program: &[
             Instruction::DestroyTargetsRememberControllers,
@@ -38,10 +33,6 @@ const SUBSTITUTE_TOKENS: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, SUBSTITUTE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[SUBSTITUTE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const RETURNING_CREATURE: CardRules = CardRules {

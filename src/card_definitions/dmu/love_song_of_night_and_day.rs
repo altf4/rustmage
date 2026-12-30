@@ -3,32 +3,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
-            program: &[Instruction::Draw(PlayerSet::Each, 2)],
+            targets: one(TargetRule::OPPONENT),
+            program: &[Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(2))],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5237),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::create_tokens(Card::from_catalogue_id(5237), 1)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::Single(TargetSpec {
-                min: 0,
-                max: 2,
-                rule: TargetRule::Creature,
-            }),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            targets: TargetPlan::up_to(2, TargetRule::CREATURE),
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
     ],
     extras: &CardExtras {

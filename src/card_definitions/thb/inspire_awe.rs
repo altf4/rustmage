@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::PreventCombatDamageExceptEnchantedOrEnchantmentCreaturesThisTurn,
-            Instruction::Scry(2),
+            Instruction::scry(2),
         ],
     ),
     ..CardRules::EMPTY

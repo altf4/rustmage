@@ -12,9 +12,8 @@ const HAND: CardRules = CardRules {
 const LIBRARY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 4,
                 count: LibrarySelectionCount::Fixed(2),
                 filter: LibrarySelectionFilter::Any,
                 optional: false,
@@ -37,7 +36,7 @@ const ENTRY_OBSERVER: CardRules = CardRules {
             other: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

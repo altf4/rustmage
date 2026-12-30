@@ -2,20 +2,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Attacked,
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::CreatureOrVehicle { relation: 0 },
+            base: &TargetRule::CreatureOrVehicle(CastRelation::You),
             predicate: &TargetPredicate::OtherThanSource,
         }),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

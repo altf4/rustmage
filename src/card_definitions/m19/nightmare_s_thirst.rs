@@ -1,10 +1,10 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::GainLife(PlayerSet::Controller, 1),
-            Instruction::GrowScaled {
+            Instruction::gain_life(1),
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::LifeGainedThisTurn,
                 power: -1,

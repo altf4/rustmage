@@ -15,7 +15,7 @@ const LOCK: ActivatedAbility = ActivatedAbility {
     once_per_turn: false,
     sorcery: true,
     targets: TargetPlan::Single(TargetSpec {
-        rule: TargetRule::Creature,
+        rule: TargetRule::CREATURE,
         min: 0,
         max: 1,
     }),
@@ -27,7 +27,7 @@ const DRAW: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    program: &[Instruction::draw(1)],
     ..LOCK
 };
 const LOYALTY: CardRules = CardRules {
@@ -37,7 +37,7 @@ const LOYALTY: CardRules = CardRules {
 };
 const BOUNCE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledCreatureCombatDamagePlayerCohort,
+        condition: TriggerCondition::YOUR_CREATURES_COMBAT_DAMAGE_TO_PLAYER_ONCE,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayReturnCombatDamageContributor,

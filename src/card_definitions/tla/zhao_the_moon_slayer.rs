@@ -4,11 +4,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::MENACE,
     static_groups: &[
         StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-        },
-        StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::NonbasicLandsEnterTapped],
@@ -22,24 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
     ],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            generic: 7,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Conqueror,
-            amount: 1,
-        }],
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(7)),
+        &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Conqueror,
+            1,
+        )],
+    )],
     ..CardRules::EMPTY
 };

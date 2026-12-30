@@ -1,9 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileDepartedSource],
-    }],
+    triggers: &[TriggeredAbility::dies(&[
+        Instruction::ExileGraveyardArrival {
+            from: TriggerObject::Source,
+            result: ArrivalExile::Only,
+        },
+    ])],
     ..CardRules::EMPTY
 };

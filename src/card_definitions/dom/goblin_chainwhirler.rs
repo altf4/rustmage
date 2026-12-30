@@ -1,23 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FIRST_STRIKE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DamageBattlefieldAndTargets {
-            filters: &[BattlefieldFilter {
-                kinds: 1 | PLANESWALKER_KIND,
-                relation: 1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            players: Some(PlayerSet::Opponent),
-            amount: 1,
+    triggers: &[TriggeredAbility::enters(&[Instruction::affect_group(
+        BattlefieldGroup::OPPOSING_CREATURES_OR_PLANESWALKERS,
+        BattlefieldGroupEffect::Damage {
+            amount: AmountValue::Fixed(1),
+            players: GroupDamagePlayers::AfterPermanents(PlayerSet::Opponent),
             target_amount: 0,
-        }],
-    }],
+            exile_if_dies: None,
+        },
+    )])],
     ..CardRules::EMPTY
 };

@@ -5,7 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const GRAVE_CREATURE: TargetRule = object(TargetZone::Graveyard, 1, 0);
+const GRAVE_CREATURE: TargetRule = TargetRule::in_your_graveyard(1);
 const RETURN_COUNTERS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
@@ -18,7 +18,7 @@ const RETURN_COUNTERS: CardRules = CardRules {
         }),
         &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnAllTargetsToBattlefield,
+            Instruction::all_targets(TargetMove::Battlefield(ReturnSpec::OWNER)),
             Instruction::ChooseEntryResultCounter(CounterKind::Deathtouch),
             Instruction::ChooseEntryResultCounter(CounterKind::Menace),
         ],
@@ -70,14 +70,14 @@ const RETURN_FIGHT: CardRules = CardRules {
         one(GRAVE_CREATURE),
         &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnToBattlefield,
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::ReflexiveForEntryResult { ability: 0 },
         ],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::Single(TargetSpec {
-            rule: object(TargetZone::Battlefield, 1, 1),
+            rule: TargetRule::OPPOSING_CREATURE,
             min: 0,
             max: 1,
         }),
@@ -125,15 +125,12 @@ const LESSER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
             nontoken: true,
-            relation: CastRelation::You,
-            destinations: &[Zone::Graveyard],
-            ..DepartureRule::ANY
+            ..DepartureRule::YOUR_CREATURE_DIES
         }),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+            Instruction::mill(PlayerSet::Controller, 2),
             Instruction::ReturnGraveyardCreatureBelowDepartureManaValue,
         ],
     }],
@@ -175,16 +172,7 @@ fn departure_mana_value_limits_a_mandatory_choice_after_milling() {
     assert_eq!(g.object_view(old).zone, Zone::Graveyard);
 }
 
-const FREE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const FREE: SacrificeFilter = SacrificeFilter::ANY;
 const DIFFERENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -192,7 +180,7 @@ const DIFFERENT: CardRules = CardRules {
             kind: EffectChoiceKind::ReturnDifferentNamedPermanents,
             players: PlayerSet::Controller,
             filter: FREE,
-            amount: 0,
+            amount: AmountValue::Fixed(0),
             optional_skip: None,
         }],
     ),
@@ -237,7 +225,7 @@ const MILL_BOTH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(4)),
+            Instruction::mill(PlayerSet::Each, 4),
             Instruction::SelectMilled(MilledSelectionSpec {
                 filter: MilledFilter::CreatureOfParityAnyOwner(ManaValueParity::Even),
                 count: MilledCount::Range {
@@ -305,7 +293,7 @@ const DELAY: CardRules = CardRules {
                         nonland: true,
                         ..FREE
                     },
-                    amount: 0,
+                    amount: AmountValue::Fixed(0),
                     optional_skip: None,
                 },
                 Instruction::ScheduleStepWithExiledResult {
@@ -532,7 +520,7 @@ const FOLLOW_SOURCE: CardRules = CardRules {
 };
 
 const REMOVE_SOURCE: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Exile]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::EXILE]),
     ..CardRules::EMPTY
 };
 
@@ -609,8 +597,9 @@ const CRAFT_SOURCE: CardRules = CardRules {
 const TOP_SOURCE: CardRules = CardRules {
     activated: &[source_action(
         false,
-        &[Instruction::PutSourceOnLibraryTop {
-            origin: TargetZone::Battlefield,
+        &[Instruction::PutSourceInLibrary {
+            origin: Zone::Battlefield,
+            position: LibraryPosition::TOP,
         }],
     )],
     ..CRAFT_SOURCE
@@ -774,7 +763,7 @@ fn face_down_source_that_cannot_turn_up_offers_every_exiled_component_in_either_
 const TRANSFORM_ATTACHED: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
-        targets: one(object(TargetZone::Battlefield, 1 | 64, 1)),
+        targets: one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
         program: &[Instruction::ReturnDepartedSourceTransformedAttachedToTargetPermanent],
     }],
     ..MERGE

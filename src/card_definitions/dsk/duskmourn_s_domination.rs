@@ -3,14 +3,6 @@ const WEAKEN: Stats = Stats {
     power: -3,
     toughness: 0,
 };
-const AURA: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: WEAKEN,
-        keywords: Keywords::NONE,
-    },
-};
 const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 1,
@@ -28,13 +20,8 @@ const GROUPS: &[StaticAbilityGroup] = &[
 ];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AURA),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        aura: Some(AURA),
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

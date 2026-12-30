@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::{cards::*, engine::*};
 
@@ -21,7 +21,7 @@ const LAND_CREATURES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Cda,
-            fragments: &[StaticAbilityFragment::DynamicStats(0, LAND_CREATURE_STATS)],
+            fragments: &[StaticAbilityFragment::DynamicStats(LAND_CREATURE_STATS)],
         },
         StaticAbilityGroup {
             line: 1,
@@ -33,10 +33,6 @@ const LAND_CREATURES: CardRules = CardRules {
             ],
         },
     ],
-    extras: &CardExtras {
-        dynamic_stats: Some(LAND_CREATURE_STATS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const NONBASIC_TAP: CardRules = CardRules {
@@ -76,9 +72,9 @@ const LAND_MULTIPLIER: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const LANDFALL: TriggeredAbility = TriggeredAbility {
-    condition: TriggerCondition::LandEntersYou,
+    condition: TriggerCondition::LANDFALL,
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    program: &[Instruction::gain_life(1)],
 };
 const WATCHER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -90,13 +86,13 @@ const MULTIPLE_EVENTS: CardRules = CardRules {
     triggers: &[
         LANDFALL,
         TriggeredAbility {
-            condition: TriggerCondition::CreatureEntersYou,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            condition: TriggerCondition::YOUR_CREATURE_ENTERS,
+            program: &[Instruction::gain_life(2)],
             ..LANDFALL
         },
         TriggeredAbility {
             condition: TriggerCondition::SpellCastOrLandPlayedBy(CastRelation::You),
-            program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+            program: &[Instruction::gain_life(5)],
             ..LANDFALL
         },
     ],
@@ -110,17 +106,8 @@ const OPPONENT_LAND_RETURN: CardRules = CardRules {
         program: &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::ReturnToHand,
             players: PlayerSet::EventPlayer,
-            filter: SacrificeFilter {
-                kinds: 2,
-                keywords: Keywords::NONE,
-                other: false,
-                source_only: false,
-                nonland: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 1,
+            filter: SacrificeFilter::LAND,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }],
     }],
@@ -136,7 +123,7 @@ const ETB_LAND: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 10)],
+        program: &[Instruction::gain_life(10)],
     }],
     ..CardRules::EMPTY
 };

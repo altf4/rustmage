@@ -13,10 +13,6 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const SOURCE: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
@@ -56,11 +52,11 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CardsPutIntoExile,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            kind: CounterKind::Book,
-            subject: Subject::Source,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Book,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

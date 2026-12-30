@@ -41,13 +41,11 @@ impl Game {
         // Emblems provide abilities without entering the battlefield.
         self.register_battlefield_providers(id);
         let emblem = self.object_ref(id);
-        if factory.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::EmblemCastOwnGraveyardInstantSorcery
-                )
-            })
+        if factory.static_fragments().any(|fragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::EmblemCastOwnGraveyardInstantSorcery
+            )
         }) {
             self.grant_emblem_graveyard_casts(controller, emblem);
         }
@@ -74,13 +72,11 @@ impl Game {
         (object.generation == emblem.generation
             && object.zone == Zone::Command
             && object.card.is_emblem()
-            && object.card.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::EmblemPlaySourceExilesAnyColor
-                    )
-                })
+            && object.card.static_fragments().any(|fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::EmblemPlaySourceExilesAnyColor
+                )
             }))
         .then_some(object.controller)
     }

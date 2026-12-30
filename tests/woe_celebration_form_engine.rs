@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const SOURCE: &str = "Linden, the Steadfast Queen";
@@ -16,34 +16,22 @@ const BASE: BaseStatSetter = BaseStatSetter {
         minimum: 2,
     }),
 };
-const GROUPS: &[StaticAbilityGroup] = &[
-    StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::HASTE)],
-    },
-    StaticAbilityGroup {
-        line: 1,
-        first_layer: AbilityLayer::Type,
-        fragments: &[
-            StaticAbilityFragment::SourceCelebrationCreatureForm {
-                subtypes: &["Dragon"],
-                keywords: Keywords::FLYING,
-                activation: 0,
-            },
-            StaticAbilityFragment::BaseStatSetter(0, BASE),
-        ],
-    },
-];
+const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 1,
+    first_layer: AbilityLayer::Type,
+    fragments: &[
+        StaticAbilityFragment::SourceCelebrationCreatureForm {
+            subtypes: &["Dragon"],
+            keywords: Keywords::FLYING,
+            activation: 0,
+        },
+        StaticAbilityFragment::BaseStatSetter(BASE),
+    ],
+}];
 const FORM: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::HASTE,
     static_groups: GROUPS,
-    extras: &CardExtras {
-        base_stat_setter: Some(BASE),
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         exhaust: false,
         guard: ActivationGuard::Always,
@@ -55,19 +43,14 @@ const FORM: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowCreatures {
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
+        program: &[Instruction::grow_group(
+            BattlefieldGroup::Creatures(&[CreatureFilter {
                 subtype: Some("Dragon"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
-            power: 1,
-            toughness: 0,
-        }],
+                ..CreatureFilter::YOURS
+            }]),
+            1,
+            0,
+        )],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -75,7 +58,7 @@ const FORM: CardRules = CardRules {
 };
 const BLANK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::RemoveAbilities {
             subject: Subject::Targets,
             duration: AnimationDuration::EndOfTurn,
@@ -85,7 +68,7 @@ const BLANK: CardRules = CardRules {
 };
 const ARTIFACTIZE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::AddArtifactToTargets],
     ),
     ..CardRules::EMPTY

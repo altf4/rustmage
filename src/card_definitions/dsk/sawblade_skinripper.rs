@@ -2,55 +2,27 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     keywords: Keywords::MENACE,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1 | 32,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
-            ..ActivationCost::ZERO
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter {
+                kinds: CREATURE_KIND | ENCHANTMENT_KIND,
+                ..SacrificeFilter::OTHER_CREATURE
+            })),
+            ..ActivationCost::mana(generic(2))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
+    )],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Expression {
-                value: StatValue::PermanentsSacrificedThisTurn,
-                minimum: Some(1),
-                maximum: None,
-            },
+        condition: TriggerCondition::InterveningIf {
+            guard: StepGuard::at_least(StatValue::PermanentsSacrificedThisTurn, 1),
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: one(TargetRule::Any),
-        program: &[Instruction::DamageScaled(AmountValue::Stat(
+        program: &[Instruction::damage_amount(AmountValue::Stat(
             StatValue::PermanentsSacrificedThisTurn,
         ))],
     }],

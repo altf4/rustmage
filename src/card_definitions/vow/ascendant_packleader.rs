@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::ManaValueMinimum {
                 filter: &CastFilter::Any,
@@ -9,29 +9,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
-    }],
+        &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
+    )],
     extras: &CardExtras {
         entry_counter_rules: &[EntryCounterRule {
-            guard: StepGuard::Expression {
-                value: StatValue::GreatestManaValue(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
-                minimum: Some(4),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::GreatestManaValue(CountFilter::controlled(0)), 4),
             amount: EntryCounterAmount::Fixed(1),
         }],
         ..CardExtras::EMPTY

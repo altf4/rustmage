@@ -7,7 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 const FIRION: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenEquipment),
+        condition: TriggerCondition::enters_you(EntryPredicate::NONTOKEN_EQUIPMENT),
         targets: TargetPlan::NONE,
         program: &[Instruction::CopyEnteringWithEquipDiscount(2)],
     }],
@@ -25,8 +25,8 @@ const EQUIP: ActivatedAbility = ActivatedAbility {
         mana_component: true,
         ..ActivationCost::ZERO
     },
-    targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-    program: &[Instruction::AttachSource],
+    targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
+    program: &[Instruction::Equip(EquipMode::Standard)],
     sorcery: true,
     once_per_turn: false,
 };
@@ -36,7 +36,7 @@ const EQUIPMENT: CardRules = CardRules {
         EQUIP,
         ActivatedAbility {
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
             ..EQUIP
         },
     ],
@@ -45,20 +45,11 @@ const EQUIPMENT: CardRules = CardRules {
 
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            16,
+            TargetRelation::Any,
+        ))),
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };

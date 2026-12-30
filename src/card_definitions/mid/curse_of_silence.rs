@@ -1,7 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Player {
-        opponent_only: false,
-    })),
+    effect: Effect::Aura(one(TargetRule::PLAYER)),
     extras: &CardExtras {
         enchant_player: true,
         entry_choice: Some(EntryChoiceKind::CardName),
@@ -12,14 +10,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::EnchantedPlayerNamedSpellTax(2)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EnchantedPlayerCastsChosenName,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 2 },
-            Instruction::SacrificeSourceOrSkip { skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 1),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EnchantedPlayerCastsChosenName,
+        &[
+            Instruction::may_sacrifice(SacrificeFilter::SOURCE, 1),
+            Instruction::draw(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

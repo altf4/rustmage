@@ -16,17 +16,8 @@ const DECONSTRUCT: ActivatedAbility = ActivatedAbility {
         tap: true,
         ..ActivationCost::ZERO
     },
-    targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 16 | 32,
-        relation: 2,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    })),
-    program: &[Instruction::Destroy],
+    targets: TargetPlan::Single(TargetSpec::one(TargetRule::opposing_permanent(16 | 32))),
+    program: &[Instruction::DESTROY],
     sorcery: false,
     once_per_turn: false,
 };

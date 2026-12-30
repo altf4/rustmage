@@ -255,8 +255,9 @@ impl Game {
                             | TriggerCondition::LibrarySearched { .. }
                             | TriggerCondition::DiscoveredYou
                             | TriggerCondition::CaseSolved(_)
+                            | TriggerCondition::SourceDealtCombatDamage
+                            | TriggerCondition::AttachedDealtCombatDamage
                             | TriggerCondition::PlayerDamaged { .. }
-                            | TriggerCondition::AttachedDealtCombatDamageToPlayer
                             | TriggerCondition::AttachedPlayerDamaged
                             | TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer
                             | TriggerCondition::CombatDamageToController
@@ -312,18 +313,12 @@ impl Game {
             {
                 continue;
             }
-            if giver
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
-                .any(|fragment| {
-                    matches!(
-                        fragment,
-                        crate::cards::StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
-                    )
-                })
-            {
+            if giver.card.static_fragments().any(|fragment| {
+                matches!(
+                    fragment,
+                    crate::cards::StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
+                )
+            }) {
                 let world = query.get_or_init(|| self.characteristic_query());
                 for index in 0..self.state.objects.len() {
                     let recipient = index as CardId;
@@ -445,13 +440,7 @@ impl Game {
                         TriggerCondition::InstantSorceryCastOrCopied(relation) => relation,
                         _ => continue,
                     };
-                    if !condition.is_granted()
-                        || match relation {
-                            CastRelation::You => provider.controller != caster,
-                            CastRelation::Opponent => provider.controller == caster,
-                            CastRelation::Any => false,
-                        }
-                    {
+                    if !condition.is_granted() || !relation.matches(provider.controller, caster) {
                         continue;
                     }
 
@@ -495,28 +484,40 @@ impl Game {
         source: &ObjectView,
         event: TriggerCondition,
     ) -> impl Iterator<Item = (usize, Box<AttachmentTriggerView>)> {
-        source.abilities.iter().flat_map(|view| &view.grants).filter_map(move |instance| {
-            let ability = instance.ability?;
-            let index = usize::from(ability);
-            let card = instance.granting_card;
-            let condition = card.triggers().get(index)?.condition;
-            if !condition.is_granted() || condition.event() != event
-                || !card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| matches!(*fragment, StaticAbilityFragment::OwnedCommanderCreatureTrigger { ability: slot } if slot == ability))
-                })
-            {
-                return None;
-            }
-            Some((index,Box::new(AttachmentTriggerView {
-                grantor:instance.grantor,
-                granting_card:card,
-                recipient:source.reference,
-                defender:None,
-                static_origin:None,
-                granted:true,
-                origin:self.copied_grant_origin(instance.grantor),
-            })))
-        })
+        source
+            .abilities
+            .iter()
+            .flat_map(|view| &view.grants)
+            .filter_map(move |instance| {
+                let ability = instance.ability?;
+                let index = usize::from(ability);
+                let card = instance.granting_card;
+                let condition = card.triggers().get(index)?.condition;
+                if !condition.is_granted()
+                    || condition.event() != event
+                    || !card.static_fragments().any(|fragment| {
+                        matches!(
+                            *fragment,
+                            StaticAbilityFragment::OwnedCommanderCreatureTrigger { ability: slot }
+                                if slot == ability
+                        )
+                    })
+                {
+                    return None;
+                }
+                Some((
+                    index,
+                    Box::new(AttachmentTriggerView {
+                        grantor: instance.grantor,
+                        granting_card: card,
+                        recipient: source.reference,
+                        defender: None,
+                        static_origin: None,
+                        granted: true,
+                        origin: self.copied_grant_origin(instance.grantor),
+                    }),
+                ))
+            })
     }
 
     pub(super) fn commander_creature_zone_triggers(

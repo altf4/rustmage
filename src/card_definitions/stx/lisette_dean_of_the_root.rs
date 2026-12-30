@@ -1,31 +1,22 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LifeGained {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LifeGained {
             first_only: false,
             own_turn: false,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayPayMana {
-                cost: generic(1),
-                skip: 2,
-            },
-            Instruction::PutCreatureCountersAndRemember {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
+        &[
+            Instruction::may_pay_generic::<1>(2),
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::Fixed(1),
+                    remember: true,
                 },
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            ),
             Instruction::GrantRememberedCreatures(Keywords::TRAMPLE),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

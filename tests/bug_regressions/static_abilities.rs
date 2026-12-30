@@ -28,9 +28,74 @@ fn army(name: &str, size: usize) -> (Game, Vec<CardId>) {
 }
 
 #[test]
+fn attached_combat_restrictions_forbid_attack_and_block_until_the_aura_leaves() {
+    let p = Player::P0;
+    for name in ["Pacifism", "Planar Disruption", "Desert's Hold"] {
+        let mut game = scenario(p);
+        let card = put(&mut game, p, "Grizzly Bears", Zone::Battlefield);
+        let blocker = put(&mut game, p.other(), "Grizzly Bears", Zone::Battlefield);
+        let first = put(&mut game, p, name, Zone::Hand);
+        let second = put(&mut game, p, name, Zone::Hand);
+        cast(&mut game, first, Some(Target::Card(card)));
+        settle(&mut game);
+        cast(&mut game, second, Some(Target::Card(blocker)));
+        settle(&mut game);
+
+        game.state.step = Step::Attackers;
+        game.state.pending = Pending::Attackers;
+        let attack = Action::Attack { card };
+        assert!(!game.legal_actions().contains(&attack), "{name}");
+        reject(&mut game, attack.clone());
+        game.move_object(first, Zone::Graveyard);
+        act(&mut game, attack);
+        act(&mut game, Action::FinishAttackers);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+
+        let block = Action::Block {
+            blocker,
+            attacker: card,
+        };
+        assert!(!game.legal_actions().contains(&block), "{name}");
+        reject(&mut game, block.clone());
+        game.move_object(second, Zone::Graveyard);
+        act(&mut game, block);
+    }
+}
+
+#[test]
+fn each_attachment_has_only_one_recipient_for_abilities_and_rules() {
+    let player = Player::P0;
+    for size in [40, 256] {
+        let mut game = scenario(player);
+        let mut bearers = Vec::new();
+        for _ in 0..size {
+            let bearer = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+            let equipment = put(&mut game, player, "Rope", Zone::Battlefield);
+            game.state.objects[equipment as usize].attached_to = Some(game.object_ref(bearer));
+            bearers.push(bearer);
+        }
+
+        Game::limit_next_legality_check(200 * game.state.objects.len());
+        let evaluation = game
+            .check_work(|| ability_evaluation::evaluate_abilities(&game))
+            .unwrap_or_else(|| panic!("scanned the board for each of {size} attachments"));
+        for bearer in bearers {
+            assert_eq!(
+                evaluation.result.objects[bearer as usize].keywords,
+                Keywords::REACH.union(Keywords::MAX_ONE_BLOCKER)
+            );
+        }
+    }
+}
+
+#[test]
 fn ability_work_scales_with_the_army() {
     for (name, expected) in [
         ("Garruk's Uprising", Keywords::TRAMPLE),
+        ("Aggressive Mammoth", Keywords::TRAMPLE),
+        ("Khenra Charioteer", Keywords::TRAMPLE),
+        ("Nylea's Forerunner", Keywords::TRAMPLE),
         ("Kaheera, the Orphanguard", Keywords::NONE),
         ("Blade Historian", Keywords::DOUBLE_STRIKE),
         ("Hellspur Posse Boss", Keywords::NONE),
@@ -95,6 +160,87 @@ fn stat_work_scales_with_the_army() {
             })
             .unwrap_or_else(|| panic!("{name} exceeded the stat budget at {n}"));
         }
+    }
+}
+
+#[test]
+fn other_creature_bonuses_track_new_recipients_and_ability_loss_across_sets() {
+    let p = Player::P1;
+    for (name, body) in [
+        ("Bard's Company", (2, 3)),
+        ("Captain Jean-Luc Picard", (2, 3)),
+        ("Maja, Bretagard Protector", (2, 3)),
+        ("Benalish Marshal", (3, 3)),
+        ("Trostani Discordant", (1, 4)),
+    ] {
+        let mut game = scenario(p);
+        let ally = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+        let provider = put(&mut game, p, name, Zone::Battlefield);
+        let token = spawn(&mut game, p, GNOME, Zone::Battlefield);
+        let opponent = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+        let check = |game: &Game, increase: i128| {
+            assert_eq!(stats(game, ally), (2 + increase, 2 + increase), "{name}");
+            assert_eq!(stats(game, token), (1 + increase, 1 + increase), "{name}");
+            assert_eq!(stats(game, opponent), (2, 2), "{name}");
+        };
+        assert_eq!(stats(&game, provider), body, "{name}");
+        check(&game, 1);
+        let aura = put(&mut game, p, "Witness Protection", Zone::Hand);
+        cast(&mut game, aura, Some(Target::Card(provider)));
+        settle(&mut game);
+        check(&game, 0);
+        game.move_object(aura, Zone::Graveyard);
+        check(&game, 1);
+        game.move_object(provider, Zone::Exile);
+        check(&game, 0);
+    }
+}
+
+#[test]
+fn counter_grants_follow_ability_timestamps_but_direct_block_limits_remain() {
+    let p = Player::P0;
+    for (name, keyword, direct_rule, any_kind) in [
+        ("Gnarlid Colony", Keywords::TRAMPLE, false, false),
+        ("Trollbred Guardian", Keywords::TRAMPLE, false, false),
+        ("Zegana, Utopian Speaker", Keywords::TRAMPLE, false, false),
+        ("Dominion Supervisor", Keywords::TRAMPLE, false, true),
+        ("Great Ugly-Looking Goblin", Keywords::MENACE, false, false),
+        ("Hagra Constrictor", Keywords::MENACE, false, false),
+        (
+            "Michelangelo, Mutant BFF",
+            Keywords::MAX_ONE_BLOCKER,
+            true,
+            true,
+        ),
+    ] {
+        let mut game = scenario(p);
+        let provider = put(&mut game, p, name, Zone::Battlefield);
+        let creature = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+        let enemy = put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+        let plus_one = Counters::of(CounterKind::PlusOne, 1);
+        game.set_counters(provider, plus_one.clone());
+        game.set_counters(enemy, plus_one.clone());
+        game.set_counters(creature, Counters::of(CounterKind::Stun, 1));
+        assert_eq!(
+            game.keywords(creature).contains(keyword),
+            any_kind,
+            "{name}"
+        );
+        assert!(!game.keywords(enemy).contains(keyword), "{name}");
+        game.set_counters(creature, plus_one);
+        assert!(game.keywords(creature).contains(keyword), "{name}");
+        let aura = put(&mut game, p, "Witness Protection", Zone::Hand);
+        cast(&mut game, aura, Some(Target::Card(creature)));
+        settle(&mut game);
+        assert_eq!(
+            game.keywords(creature).contains(keyword),
+            direct_rule,
+            "{name}"
+        );
+        game.move_object(aura, Zone::Graveyard);
+        assert!(game.keywords(creature).contains(keyword), "{name}");
+        game.move_object(provider, Zone::Exile);
+        assert!(!game.keywords(creature).contains(keyword), "{name}");
     }
 }
 
@@ -302,16 +448,10 @@ const OTHER_FLYERS: CardRules = CardRules {
 
 const GRANT_FLIGHT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            0,
+            TargetRelation::Any,
+        ))),
         &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::FLYING,

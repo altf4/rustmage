@@ -3,10 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::HEXPROOF.union(Keywords::HASTE),
     extras: &CardExtras {
         uncounterable: true,
-        kicker_cost: Some(ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 2,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Green])),
         kicked_entry_counters: 4,
         ..CardExtras::EMPTY
     },

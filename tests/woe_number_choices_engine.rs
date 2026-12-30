@@ -33,8 +33,8 @@ const OBSERVER: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::LoseLife(PlayerSet::CastingPlayer, 2),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::LoseLife(PlayerSet::CastingPlayer, AmountValue::Fixed(2)),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -42,8 +42,8 @@ const OBSERVER: CardRules = CardRules {
 
 const COPY_TRIGGER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };
@@ -76,8 +76,8 @@ const OWN_TURN: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        program: &[Instruction::Tap],
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        program: &[Instruction::Tap(Subject::Targets)],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         cycling: false,

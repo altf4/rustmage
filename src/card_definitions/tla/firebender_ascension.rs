@@ -2,33 +2,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5706),
-                amount: 1,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::OwnAttackerAbilityTriggered,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Quest,
-                    amount: 1,
-                },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card(5706), 1)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::OwnAttackerAbilityTriggered,
+            &[
+                Instruction::put_counters(Subject::Source, CounterKind::Quest, 1),
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::SourceCounterQuantity(CounterKind::Quest),
                     minimum: 4,
                     skip: 2,
                 },
-                Instruction::MayCopyRelatedTriggeredAbility { skip: 1 },
+                Instruction::may_if(OptionalCondition::CopyRelatedTriggeredAbility, 1),
                 Instruction::CopyRelatedTriggeredAbility,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

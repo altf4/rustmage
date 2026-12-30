@@ -1,16 +1,8 @@
-const REANIMATION_TARGET: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 0,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: 3,
-    },
-    predicate: &TargetPredicate::Permanent,
-};
+const REANIMATION_TARGET: TargetRule = TargetRule::Object(ObjectTarget {
+    kinds: PERMANENT_KINDS,
+    max_mana: 3,
+    ..ObjectTarget::YOUR_GRAVEYARD
+});
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 5),
@@ -19,16 +11,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEntersIfCastByController,
             targets: one(REANIMATION_TARGET),
-            program: &[Instruction::ReturnToBattlefieldTapped],
+            program: &[Instruction::return_targets(ReturnSpec::OWNER.tapped())],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfBecomesTapped,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileTopPlay {
-                amount: 2,
-                next_turn: false,
-            }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfBecomesTapped,
+            &[Instruction::exile_and_play_this_turn(2)],
+        ),
     ],
     ..CardRules::EMPTY
 };

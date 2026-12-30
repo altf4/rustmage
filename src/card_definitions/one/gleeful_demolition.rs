@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(16)),
+        one(TargetRule::ARTIFACT),
         &[
             Instruction::DestroyThenRememberIfControlled,
             Instruction::IfAmountAtLeast {
@@ -8,11 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5343),
-                amount: 3,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5343), 3),
         ],
     ),
     ..CardRules::EMPTY

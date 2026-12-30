@@ -4,12 +4,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[
-            Instruction::LoseLife(PlayerSet::Targeted, 3),
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(3)),
+            Instruction::gain_life(3),
         ],
     }],
     ..CardRules::EMPTY

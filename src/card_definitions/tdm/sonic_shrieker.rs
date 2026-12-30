@@ -4,10 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+        targets: one(TargetRule::Any),
         program: &[
-            Instruction::DamageRememberPlayers(2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::Damage {
+                amount: AmountValue::Fixed(2),
+                mode: DamageMode::Record(DamageRecord::Players),
+            },
+            Instruction::gain_life(2),
             Instruction::DiscardDamagedPlayers(1),
         ],
     }],

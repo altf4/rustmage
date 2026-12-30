@@ -106,6 +106,19 @@ fn shattered_pact_reveals_a_basic_then_needs_five_colors_at_both_solve_checks() 
             target: Target::Card(white),
         },
     );
+    // Solved on a triggered ability is a trigger restriction (CR 702.169c).
+    // The target still receives the bonus if the Case leaves in response.
+    let mut removed = game.clone();
+    let disenchant = put(&mut removed, player, "Disenchant", Zone::Hand);
+    cast(&mut removed, disenchant, Some(Target::Card(pact)));
+    settle(&mut removed);
+    assert_eq!(removed.object_view(pact).zone, Zone::Graveyard);
+    let bonus = Keywords::FLYING
+        .union(Keywords::DOUBLE_STRIKE)
+        .union(Keywords::VIGILANCE);
+    assert!(removed.object_view(white).keywords.contains(bonus));
+    assert!(!removed.object_view(red).keywords.intersects(bonus));
+
     settle(&mut game);
     let keywords = game.object_view(white).keywords;
     assert!(keywords.contains(Keywords::FLYING));

@@ -20,23 +20,14 @@ const BASE: ActivatedAbility = ActivatedAbility {
     sorcery: false,
     once_per_turn: false,
 };
-const CONTROLLED_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const CONTROLLED_CREATURE: TargetRule = TargetRule::YOUR_CREATURE;
 const SOURCE: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::LegendaryCreature),
+        condition: TriggerCondition::enters_you(EntryPredicate::LegendaryCreature),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayIfSourceOnBattlefield { skip: 1 },
+            Instruction::may_if(OptionalCondition::SourceInZone(TargetZone::Battlefield), 1),
             Instruction::BecomeLegendaryEquipment {
                 name: EQUIPMENT_NAME,
                 equip: 1,
@@ -61,7 +52,7 @@ const SOURCE: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::Single(TargetSpec::one(CONTROLLED_CREATURE)),
-            program: &[Instruction::AttachSource],
+            program: &[Instruction::Equip(EquipMode::Standard)],
             sorcery: true,
             ..BASE
         },
@@ -84,35 +75,26 @@ const MANA_GRANT: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentTapMana {
-            kinds: 16 | 32,
-            production: ManaProduction::Fixed(GREEN),
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::Controlled(16 | 32),
+            ManaProduction::Fixed(GREEN),
+        )],
     }],
     ..CardRules::EMPTY
 };
 const fn target_source(program: &'static [Instruction]) -> CardRules {
     CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16 | 32,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+                16 | 32,
+                TargetRelation::Any,
+            ))),
             program,
         ),
         ..CardRules::EMPTY
     }
 }
-const COPY: CardRules = target_source(&[Instruction::CreateCopyToken {
-    subject: Subject::Targets,
-    amount: 1,
-}]);
+const COPY: CardRules = target_source(&[Instruction::copy_tokens(Subject::Targets, 1)]);
 const BLANK: CardRules = target_source(&[Instruction::RemoveTargetAbilitiesUntilEndOfTurn]);
 const BLINK: CardRules = target_source(&[Instruction::BlinkImmediately {
     counter: None,

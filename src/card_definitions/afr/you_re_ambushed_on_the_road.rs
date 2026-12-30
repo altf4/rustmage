@@ -2,17 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Make a Retreat",
-            targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::ReturnToHand],
+            targets: one(TargetRule::YOUR_CREATURE),
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Stand and Fight",
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 3,
-            }],
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::grow(Subject::Targets, 1, 3)],
         },
     ]),
 

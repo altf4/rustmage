@@ -5,13 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Backup,
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::GrantBackupAbilities(BackupGrants {
                     keywords: Keywords::TRAMPLE,
                     triggers: &[1],
@@ -19,24 +15,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SourceCombatDamagePlayerOrBattle,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 0,
+        TriggeredAbility::untargeted(
+            TriggerCondition::SourceCombatDamagePlayerOrBattle,
+            &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Amount(AmountValue::DamageEventAmount),
+                LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Kinds(1 | 2),
+                    filter: LibrarySelectionFilter::Kinds(CREATURE_KIND | LAND_KIND),
                     optional: true,
                     reveal: true,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::Amount(AmountValue::DamageEventAmount),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            })],
-        },
+            ))],
+        ),
     ],
     ..CardRules::EMPTY
 };

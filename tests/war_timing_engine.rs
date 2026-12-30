@@ -47,7 +47,7 @@ const FREE_OFFER: CardRules = CardRules {
 const STACK_COPIER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[ActivatedAbility {
-        targets: one(TargetRule::Spell),
+        targets: one(TargetRule::SPELL),
         program: &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,

@@ -1,42 +1,25 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::SelectLibrary(LibrarySelectionSpec {
-            look: 4,
-            count: LibrarySelectionCount::Fixed(1),
-            filter: LibrarySelectionFilter::AnyOf(&[
-                LibrarySelectionFilter::Subtype("Kithkin"),
-                LibrarySelectionFilter::Subtype("Forest"),
-                LibrarySelectionFilter::Subtype("Plains"),
-            ]),
-            optional: true,
-            reveal: true,
-            remainder: LibraryRemainder::BottomRandom,
-        })],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
+    triggers: &[TriggeredAbility::enters(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(4),
+            LibrarySelectionSpec {
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::AnyOf(&[
+                    LibrarySelectionFilter::Subtype("Kithkin"),
+                    LibrarySelectionFilter::Subtype("Forest"),
+                    LibrarySelectionFilter::Subtype("Plains"),
+                ]),
+                optional: true,
+                reveal: true,
+                remainder: LibraryRemainder::BottomRandom,
+            },
+        ),
+    )])],
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [1, 0, 0, 0, 1, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [2, 0, 0, 0, 0, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(0, &[ChoiceColor::White, ChoiceColor::Green]),
+            ManaCost::with_symbols(0, &[ChoiceColor::White; 2]),
         ],
         ..CardExtras::EMPTY
     },

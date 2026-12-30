@@ -5,16 +5,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const GRAVE_SPELL: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 4 | 8,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE_SPELL: TargetRule = TargetRule::graveyard(4 | 8, TargetRelation::Any);
 const GRAVE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(GRAVE_SPELL));
 const GRAVE_OFFER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -26,7 +17,7 @@ const GRAVE_OFFER: CardRules = CardRules {
                 spend_any_mana: true,
                 exile_on_graveyard: true,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     }],
     ..CardRules::EMPTY
@@ -37,11 +28,7 @@ const TOP_OFFER: CardRules = CardRules {
         &[
             Instruction::ExileTopMayCastPaidFrom(PlayerSet::Opponent),
             Instruction::IfOfferedCastCommitted { skip: 1 },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5302),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5302), 1),
         ],
     ),
     ..CardRules::EMPTY
@@ -49,11 +36,7 @@ const TOP_OFFER: CardRules = CardRules {
 const MANY_HAND_CASTS: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::CastAnyNumberFromHandFree,
@@ -70,16 +53,7 @@ const RETURNS_CREATURE_AS_COST: CardRules = CardRules {
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::ReturnTappedCreature,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
         }),
         ..CardExtras::EMPTY
     },
@@ -94,7 +68,7 @@ const WATCHES_CASTS: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -171,12 +145,11 @@ fn paid_offers_index_mana_permissions_and_reductions_once_for_all_exiled_spells(
         Zone::Exile,
         remaining,
         Some(1),
+        1,
         ResolutionPaidCast {
             generic_reduction: 1,
-            kinds: 1,
-            exile_instants_sorceries: false,
-            bottom_on_graveyard: false,
             spend_any_mana: true,
+            ..ResolutionPaidCast::default()
         },
     );
     let before = g.snapshot();
@@ -544,7 +517,7 @@ const FILTERED_FREE_OFFER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+            Instruction::mill(PlayerSet::Controller, 1),
             Instruction::CastOneGraveyardFreeThenExile {
                 players: PlayerSet::Controller,
                 spell_kinds: 4 | 8,
@@ -764,7 +737,7 @@ const LINK_ABILITY: ActivatedAbility = ActivatedAbility {
     cycling: false,
     cost: ActivationCost::ZERO,
     targets: GRAVE_TARGET,
-    program: &[Instruction::ExileGraveTargetsLinked],
+    program: &[Instruction::EXILE_LINKED],
     sorcery: false,
     once_per_turn: false,
 };

@@ -34,8 +34,9 @@ fn gold_corpse_and_phylactery_use_distinct_named_counter_storage_and_actions() {
 const CHOSEN_X_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        &[Instruction::DamageChosenX {
-            unpreventable_at: 5,
+        &[Instruction::Damage {
+            amount: AmountValue::ChosenX,
+            mode: DamageMode::UnpreventableAtX(5),
         }],
     ),
     extras: &CardExtras {
@@ -130,13 +131,14 @@ fn copied_chosen_x_spell_keeps_both_thresholds_after_the_original_returns_to_han
 
 const TARGET_PLAYER_AND_BOARD_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
-        &[Instruction::DamageTargetPlayerAndTheirCreatures {
-            group: 0,
-            player_amount: 3,
-            creature_amount: 1,
+        TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
+        &[Instruction::DamageTargetAndPermanents {
+            target_group: 0,
+            player_group: 0,
+            target_amount: 3,
+            permanent_amount: 1,
+            kinds: 1,
+            excluded_kinds: 0,
         }],
     ),
     ..CardRules::EMPTY
@@ -187,7 +189,10 @@ fn rounded_up_life_losses_commit_for_both_players_before_loss_observers() {
     const HALF: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::LoseHalfLifeRoundedUp(PlayerSet::Each)],
+            &[Instruction::LoseLifeFraction {
+                players: PlayerSet::Each,
+                fraction: LifeFraction::HalfRoundedUp,
+            }],
         ),
         ..CardRules::EMPTY
     };
@@ -198,14 +203,14 @@ fn rounded_up_life_losses_commit_for_both_players_before_loss_observers() {
                 event: &TriggerCondition::LifeLost {
                     relation: CastRelation::Opponent,
                 },
-                guard: StepGuard::Threshold {
-                    value: StepValue::Life,
+                guard: StepGuard::Expression {
+                    value: StatValue::ControllerLife,
                     minimum: None,
                     maximum: Some(9),
                 },
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -233,10 +238,9 @@ fn attack_or_block_end_step_guard_uses_the_exact_incarnation_on_both_turns() {
     const HELLION_GUARD: CardRules = CardRules {
         effect: Effect::Creature(7, 3),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::Any,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::SourceAttackedOrBlockedThisTurn,
+                event: &TriggerCondition::EACH_END_STEP,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::ShuffleSourceIntoOwnerLibrary],
@@ -368,16 +372,7 @@ fn x_reanimation_keeps_an_exact_departure_replacement_without_the_source_or_coun
             TriggeredAbility {
                 condition: TriggerCondition::Reflexive,
                 targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueExactly {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Graveyard,
-                        kinds: 1,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    base: &TargetRule::in_your_graveyard(1),
                     amount: AmountValue::ChosenX,
                     value: None,
                 })),
@@ -460,7 +455,7 @@ fn creature_spell_power_ranges_dispatch_one_trigger_at_each_committed_boundary()
                     ordinal: None,
                 },
                 targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-                program: &[Instruction::Damage(4)],
+                program: &[Instruction::damage(4)],
             },
             TriggeredAbility {
                 condition: TriggerCondition::SpellCast {
@@ -469,19 +464,15 @@ fn creature_spell_power_ranges_dispatch_one_trigger_at_each_committed_boundary()
                     ordinal: None,
                 },
                 targets: TargetPlan::NONE,
-                program: &[Instruction::DamageBattlefieldAndTargets {
-                    filters: &[BattlefieldFilter {
-                        kinds: 1 | PLANESWALKER_KIND,
-                        relation: 1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    players: Some(PlayerSet::Opponent),
-                    amount: 4,
-                    target_amount: 0,
+                program: &[Instruction::AffectBattlefieldGroup {
+                    group: BattlefieldGroup::OPPOSING_CREATURES_OR_PLANESWALKERS,
+                    predicates: &[],
+                    effect: BattlefieldGroupEffect::Damage {
+                        amount: AmountValue::Fixed(4),
+                        players: GroupDamagePlayers::AfterPermanents(PlayerSet::Opponent),
+                        target_amount: 0,
+                        exile_if_dies: None,
+                    },
                 }],
             },
         ],
@@ -548,16 +539,10 @@ fn graveyard_return_characteristics_are_additive_at_the_prospective_and_actual_e
     };
     const RETURN: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+                1,
+                TargetRelation::Any,
+            ))),
             &[Instruction::ReturnGraveyardTargetsWithCharacteristics(
                 BLACK_ZOMBIE,
             )],
@@ -568,21 +553,20 @@ fn graveyard_return_characteristics_are_additive_at_the_prospective_and_actual_e
         effect: Effect::Permanent,
         triggers: &[
             TriggeredAbility {
-                condition: TriggerCondition::FilteredEntersYou(EntryPredicate::CreatureWithColor(
+                condition: TriggerCondition::enters_you(EntryPredicate::CreatureWithColor(
                     ChoiceColor::Black,
                 )),
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                program: &[Instruction::gain_life(1)],
             },
             TriggeredAbility {
-                condition: TriggerCondition::PermanentEntersYou {
+                condition: TriggerCondition::other_enters_you(EntryPredicate::Permanent {
                     kinds: 1,
-                    subtype: Some("Zombie"),
-                    nontoken: false,
-                    include_source: false,
-                },
+                    subtypes: &["Zombie"],
+                    tokens: None,
+                }),
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+                program: &[Instruction::gain_life(2)],
             },
         ],
         ..CardRules::EMPTY
@@ -640,12 +624,12 @@ fn up_to_two_untargeted_creature_returns_can_choose_both_from_the_same_graveyard
     const RETURN: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 0,
                 max: 2,
             }),
             &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::ChooseGraveyardReturnFromEitherUpTo(2),
             ],
         ),
@@ -777,7 +761,7 @@ fn subtype_planeswalker_activation_observes_loyalty_mana_and_departing_nonloyalt
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::AbilityActivatedOfPlaneswalkerSubtype("Sarkhan"),
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-            program: &[Instruction::Damage(1)],
+            program: &[Instruction::damage(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -800,7 +784,7 @@ fn subtype_planeswalker_activation_observes_loyalty_mana_and_departing_nonloyalt
                     loyalty: Some(1),
                     ..ActivationCost::ZERO
                 },
-                program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+                program: &[Instruction::draw(1)],
                 ..TEMPLATE
             },
             ActivatedAbility {
@@ -814,7 +798,7 @@ fn subtype_planeswalker_activation_observes_loyalty_mana_and_departing_nonloyalt
                     sacrifice: true,
                     ..ActivationCost::ZERO
                 },
-                program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+                program: &[Instruction::draw(1)],
                 ..TEMPLATE
             },
         ],
@@ -884,7 +868,7 @@ const COUNTER_BEARING_ENTRY: CardRules = CardRules {
             CounterKind::Phylactery,
         ),
         targets: TargetPlan::NONE,
-        program: &[Instruction::SacrificeAbilitySource],
+        program: &[Instruction::SacrificeSource],
     }],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::PutCounterOnControlledPermanent {
@@ -965,10 +949,10 @@ const CHOSEN_LAND_BLANKER_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     first_layer: AbilityLayer::Type,
     fragments: &[
         StaticAbilityFragment::BlankOpposingNamedLands,
-        StaticAbilityFragment::LandMana {
-            recipients: LandManaRecipients::OpposingSourceChosenName,
-            production: ManaProduction::any_color(1),
-        },
+        StaticAbilityFragment::tap_mana(
+            ManaRecipients::OpposingNamedLands,
+            ManaProduction::any_color(1),
+        ),
     ],
 }];
 
@@ -977,7 +961,6 @@ const CHOSEN_LAND_BLANKER: CardRules = CardRules {
     static_groups: CHOSEN_LAND_BLANKER_GROUP,
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::NonbasicLandCardName),
-        static_ability_groups: CHOSEN_LAND_BLANKER_GROUP,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY
@@ -1121,22 +1104,17 @@ fn graveyard_dragon_entry_trigger_uses_exact_source_and_optional_red_payment() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::InZone {
                 zone: TargetZone::Graveyard,
-                event: &TriggerCondition::PermanentEntersYou {
-                    kinds: 0,
-                    nontoken: false,
-                    subtype: Some("Dragon"),
-                    include_source: false,
-                },
+                event: &TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Dragon"])),
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
+                Instruction::may_pay(
+                    &[ResolutionCost::mana(ManaCost {
                         colored: [0, 0, 0, 1, 0, 0],
                         generic: 0,
-                    },
-                    skip: 1,
-                },
+                    })],
+                    1,
+                ),
                 Instruction::ReturnSourceToHand(TargetZone::Graveyard),
             ],
         }],

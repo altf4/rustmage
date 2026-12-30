@@ -2,39 +2,30 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayBehold {
-                    subtype: "Dragon",
-                    skip: 1,
-                },
-                Instruction::CreateTokens {
-                    token: Card(5302),
-                    amount: 1,
-                    tapped: false,
-                },
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SubtypeEntersYou("Dragon"),
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::PutCounters {
+        TriggeredAbility::enters(&[
+            Instruction::MayBehold {
+                subtype: "Dragon",
+                skip: 1,
+            },
+            Instruction::create_tokens(Card(5302), 1),
+        ]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::enters_you(EntryPredicate::subtypes(&["Dragon"])),
+            &[
+                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+                Instruction::ChangeForm {
                     subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
+                    mode: AnimationTypeMode::PreserveCardTypes,
+                    spec: &AnimationSpec {
+                        creature_types: AnimationCreatureTypes::Additional(&["Dragon"]),
+                        keywords: Keywords::FLYING,
+                        ..AnimationSpec::UNTIL_END_OF_TURN
+                    },
+                    colors: None,
+                    base_size: None,
                 },
-                Instruction::ChangeSourceCreatureForm(AnimationSpec {
-                    artifact: false,
-                    creature_types: AnimationCreatureTypes::Additional(&["Dragon"]),
-                    base: None,
-                    keywords: Keywords::FLYING,
-                    duration: AnimationDuration::EndOfTurn,
-                }),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

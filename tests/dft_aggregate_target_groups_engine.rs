@@ -5,30 +5,18 @@ use rustmage::Card;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
-const fn object(kinds: u8, relation: i8) -> TargetRule {
-    TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds,
-        relation,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }
-}
 const EXCHANGE_PLAN: TargetPlan = TargetPlan::Groups(&[
-    TargetSpec::one(object(17, 0)),
-    TargetSpec::one(object(17, 1)),
+    TargetSpec::one(TargetRule::your_permanent(1 | 16)),
+    TargetSpec::one(TargetRule::opposing_permanent(1 | 16)),
 ]);
 const REWARD_PLAN: TargetPlan = TargetPlan::Groups(&[
     TargetSpec {
-        rule: object(1, 0),
+        rule: TargetRule::YOUR_CREATURE,
         min: 0,
         max: 1,
     },
     TargetSpec {
-        rule: object(1, 1),
+        rule: TargetRule::OPPOSING_CREATURE,
         min: 0,
         max: 1,
     },
@@ -86,7 +74,7 @@ const SELECTED_REWARD: CardRules = CardRules {
 const LOCAL: CardRules = CardRules {
     activated: &[activation(
         REWARD_PLAN,
-        &[Instruction::SelectGroup(1), Instruction::Destroy],
+        &[Instruction::SelectGroup(1), Instruction::DESTROY],
     )],
     ..REWARD
 };
@@ -559,8 +547,8 @@ fn aggregate_destruction_is_one_simultaneous_batch_and_deduplicates_repeated_gro
     const OVERLAP: CardRules = CardRules {
         activated: &[activation(
             TargetPlan::Groups(&[
-                TargetSpec::one(object(1, -1)),
-                TargetSpec::one(object(1, -1)),
+                TargetSpec::one(TargetRule::CREATURE),
+                TargetSpec::one(TargetRule::CREATURE),
             ]),
             REWARD_PROGRAM,
         )],
@@ -569,19 +557,9 @@ fn aggregate_destruction_is_one_simultaneous_batch_and_deduplicates_repeated_gro
     const OBSERVER: CardRules = CardRules {
         effect: Effect::Creature(2, 1),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::CreatureDiesBatch {
-                filter: CreatureFilter {
-                    relation: -1,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-            },
+            condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule::CREATURE_DIES),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };

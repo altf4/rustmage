@@ -1,71 +1,42 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: true,
-    exhaust: false,
-    cycling: false,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
         starting_loyalty: 4,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledAttackWithAtLeastExceptPlaneswalkerSubtype {
-            subtype: "Gideon",
-            minimum: 2,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersOnDeclaredAttackers {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::attack_with(2, AttackerFilter::ExceptPlaneswalkerSubtype("Gideon")),
+        &[Instruction::PutCountersOnDeclaredAttackers {
             kind: CounterKind::PlusOne,
             amount: 1,
         }],
-    }],
+    )],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
-            program: &[
-                Instruction::AnimateSourceColored(
-                    AnimationSpec {
-                        artifact: false,
+        ActivatedAbility::loyalty(
+            2,
+            TargetPlan::NONE,
+            &[
+                Instruction::ChangeForm {
+                    subject: Subject::Source,
+                    mode: AnimationTypeMode::AddCreature,
+                    spec: &AnimationSpec {
                         creature_types: AnimationCreatureTypes::Named(&["Soldier"]),
                         base: Some((5, 5)),
-                        keywords: Keywords::NONE,
-                        duration: AnimationDuration::EndOfTurn,
+                        ..AnimationSpec::UNTIL_END_OF_TURN
                     },
-                    1,
-                ),
+                    colors: Some(colors::WHITE),
+                    base_size: None,
+                },
                 Instruction::PreventDamageToSourceThisTurn,
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-9),
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::ExileSourceAndBattlefieldGroup(&[
-                BattlefieldFilter {
-                    kinds: 1,
-                    relation: 1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                },
+        ),
+        ActivatedAbility::loyalty(
+            -9,
+            TargetPlan::NONE,
+            &[Instruction::ExileSourceAndBattlefieldGroup(&[
+                BattlefieldFilter::OPPOSING_CREATURE,
             ])],
-            ..LOYALTY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

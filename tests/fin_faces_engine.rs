@@ -33,7 +33,7 @@ const FRONT_RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     activated: &[TRANSFORM_ENTRY],
     extras: &CardExtras {
@@ -49,7 +49,7 @@ const BACK_RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost::ZERO,
@@ -374,7 +374,7 @@ fn the_dying_back_face_moves_its_exact_graveyard_front_to_its_owner_bottom() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutDepartedSourceOnLibraryBottom],
+            program: &[Instruction::PutDeathOnLibraryBottom(TriggerObject::Source)],
         }],
         ..CardRules::EMPTY
     };
@@ -445,7 +445,9 @@ fn a_death_return_tapped_uses_the_resolving_controller_and_the_exact_graveyard_f
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnEventCardToBattlefieldTappedUnderControl],
+            program: &[Instruction::ReturnEventCard(
+                ReturnSpec::YOUR_CONTROL.tapped(),
+            )],
         }],
         ..CardRules::EMPTY
     };
@@ -455,8 +457,8 @@ fn a_death_return_tapped_uses_the_resolving_controller_and_the_exact_graveyard_f
     };
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
-            &[Instruction::CopyTargetAbility { group: 0 }],
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
+            &[Instruction::COPY_TARGET_ABILITY],
         ),
         ..CardRules::EMPTY
     };

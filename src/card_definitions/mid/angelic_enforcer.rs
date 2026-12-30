@@ -19,17 +19,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Cda,
-            fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+            fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
         },
     ],
-    extras: &CardExtras {
-        dynamic_stats: Some(STATS),
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DoubleControllerLifeTotal],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::DoubleControllerLifeTotal,
+    ])],
     ..CardRules::EMPTY
 };

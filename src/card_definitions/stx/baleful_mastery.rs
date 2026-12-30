@@ -1,27 +1,15 @@
-const ALTERNATIVE: ManaCost = ManaCost {
-    generic: 1,
-    colored: [0, 0, 1, 0, 0, 0],
-};
+const ALTERNATIVE: ManaCost = ManaCost::with_symbols(1, &[ChoiceColor::Black]);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 65,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::CREATURE_OR_PLANESWALKER),
         &[
             Instruction::IfPrintedManaAlternative {
                 cost: ALTERNATIVE,
                 paid: true,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Opponent, 1),
-            Instruction::Exile,
+            Instruction::Draw(PlayerSet::Opponent, AmountValue::Fixed(1)),
+            Instruction::EXILE,
         ],
     ),
     static_groups: &[StaticAbilityGroup {

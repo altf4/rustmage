@@ -1,49 +1,28 @@
 const DEMONS: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Demon"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 });
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[
+                Instruction::draw(1),
                 Instruction::If {
-                    guard: StepGuard::Expression {
-                        value: DEMONS,
-                        minimum: Some(1),
-                        maximum: None,
-                    },
-                    skip: 3,
+                    guard: StepGuard::at_least(DEMONS, 1),
+                    skip: 2,
                 },
-                Instruction::LoseLife(PlayerSet::Opponent, 2),
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::lose_and_gain_life(2),
                 Instruction::Skip(1),
-                Instruction::LoseLife(PlayerSet::Controller, 2),
+                Instruction::lose_life(2),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5671),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
+            &[Instruction::create_tokens(Card(5671), 1)],
+        ),
     ],
     extras: &CardExtras {
         room: Some(&RoomSpec {

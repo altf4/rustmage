@@ -1,37 +1,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Expression {
-                value: StatValue::SourceCounters(CounterKind::Arrowhead),
-                minimum: None,
-                maximum: Some(0),
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::at_most(StatValue::SourceCounters(CounterKind::Arrowhead), 0),
+            event: &TriggerCondition::YOUR_UPKEEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SacrificeSource],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
+        &[Instruction::SacrificeSource],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             remove: Some((Some(CounterKind::Arrowhead), 1)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::TAP
         },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::MinusOne,
-            amount: 1,
-        }],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+        one(TargetRule::CREATURE),
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::MinusOne,
+            1,
+        )],
+    )],
     extras: &CardExtras {
         fixed_entry_counters: &[(CounterKind::Arrowhead, 3)],
         ..CardExtras::EMPTY

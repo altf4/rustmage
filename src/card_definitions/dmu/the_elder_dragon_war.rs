@@ -5,34 +5,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayersAndPermanents {
-                players: PlayerSet::Opponent,
-                permanent_controllers: PlayerSet::Each,
-                kinds: 1,
-                amount: AmountValue::Fixed(2),
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DiscardAnyDraw {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::affect_group(
+                BattlefieldGroup::CREATURES,
+                BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(2),
+                    players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
+                    target_amount: 0,
+                    exile_if_dies: None,
+                },
+            )],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::DiscardThenDraw {
                 players: PlayerSet::Controller,
+                count: DiscardCount::Any,
                 bonus: 0,
-                required_all: false,
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5293),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::create_tokens(Card::from_catalogue_id(5293), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

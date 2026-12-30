@@ -3,15 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::MENACE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfKicked,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
+        targets: one(TargetRule::Object(ObjectTarget {
+            kinds: CREATURE_KIND,
             max_mana: 3,
+            ..ObjectTarget::YOUR_GRAVEYARD
         })),
         program: &[
             Instruction::ReturnGraveyardTargetsWithHasteAndDelayedSacrifice {
@@ -20,10 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 0,
-        }),
+        kicker_cost: Some(ManaCost::RED),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

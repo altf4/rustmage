@@ -2,14 +2,8 @@
 const POWER: DynamicStats = DynamicStats {
     power: Some(StatExpr {
         value: StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 0,
-            exclude: 0,
             subtype: Some("Merfolk"),
-            basic: false,
-            other: false,
-            cards_only: false,
+            ..CountFilter::controlled(0)
         }),
         multiplier: 1,
         offset: 0,
@@ -22,10 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, POWER)],
+        fragments: &[StaticAbilityFragment::DynamicStats(POWER)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::ManaSymbols {
                 filter: &CastFilter::Noncreature,
@@ -33,16 +27,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+        &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card::MshBlueMerfolkToken,
             amount: AmountValue::CastSpellManaSymbols(ChoiceColor::Blue),
             tapped: false,
         }],
-    }],
-    extras: &CardExtras {
-        dynamic_stats: Some(POWER),
-        ..CardExtras::EMPTY
-    },
+    )],
     ..CardRules::EMPTY
 };

@@ -10,13 +10,13 @@ const CHAPTERS: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(2)],
+            program: &[Instruction::scry(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
                 Instruction::MayRevealHandSubtype {
                     subtype: "Giant",
                     skip: 1,
@@ -31,13 +31,8 @@ const CHAPTERS: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: true,
-                },
-                object(64),
-            ])),
-            program: &[Instruction::Damage(2)],
+            targets: one(TargetRule::Union(&[TargetRule::OPPONENT, object(64)])),
+            program: &[Instruction::damage(2)],
         },
     ],
     ..CardRules::EMPTY

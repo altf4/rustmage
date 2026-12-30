@@ -2,10 +2,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 6),
     keywords: Keywords::LIFELINK,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SearchDistinctColors {
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::SearchDistinctColors {
             spec: SearchSpec {
                 filter: SearchFilter::Any,
                 maximum: 3,
@@ -13,8 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tapped: false,
                 reveal: false,
             },
-            colors: 22,
-        }],
-    }],
+            colors: colors::BLUE | colors::BLACK | colors::GREEN,
+        },
+    ])],
     ..CardRules::EMPTY
 };

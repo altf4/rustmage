@@ -7,21 +7,12 @@ use rustmage_core::{cards::*, engine::*};
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 32,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::your_permanent(32),
             predicate: &TargetPredicate::Nonlegendary,
         })),
         &[
             Instruction::CreateHastyCopyWithSagaLore { maximum: 3 },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -32,7 +23,7 @@ const SAGA: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Chapter { number: 3 },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+        program: &[Instruction::gain_life(4)],
     }],
     extras: &CardExtras {
         entry_choice: Some(EntryChoiceKind::Color),

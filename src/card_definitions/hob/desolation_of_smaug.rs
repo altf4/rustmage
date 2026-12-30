@@ -3,30 +3,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::DamageBattlefieldExceptSubtype {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                excluded_subtype: "Dragon",
-                players: None,
-                amount: 3,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::CREATURES,
+                predicates: &[TargetPredicate::WithoutSubtype("Dragon")],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(3),
+                    players: GroupDamagePlayers::None,
+                    target_amount: 0,
+                    exile_if_dies: None,
+                },
             },
             Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::Combination {
-                    mask: 31,
+                    mask: colors::ALL,
                     amount: 4,
                 },
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::SpellSubtype("Dragon"),
-                    spell_bonus: ManaSpellBonus::None,
-                    retention: ManaRetention::Step,
-                },
+                quality: &ManaQuality::restricted(ManaRestriction::SpellSubtype("Dragon")),
             }),
         ],
     ),

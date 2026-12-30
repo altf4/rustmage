@@ -6,36 +6,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::OpponentsCantGainLife],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InZone {
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[Instruction::damage_players(PlayerSet::Opponent, 2)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InZone {
                 zone: TargetZone::Graveyard,
                 event: &TriggerCondition::When {
                     guard: StepGuard::ControlsPermanentSubtypeAny(&["Giant"]),
-                    event: &TriggerCondition::AtStep {
-                        step: TriggerStep::Upkeep,
-                        relation: CastRelation::You,
-                        guard: StepGuard::Always,
-                    },
+                    event: &TriggerCondition::YOUR_UPKEEP,
                 },
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 2)],
-        },
+            &[Instruction::damage_players(PlayerSet::Opponent, 2)],
+        ),
     ],
     extras: &CardExtras {
-        foretell_cost: Some(ManaCost {
-            generic: 2,
-            colored: [0, 0, 0, 2, 0, 0],
-        }),
+        foretell_cost: Some(ManaCost::with_symbols(2, &[ChoiceColor::Red; 2])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

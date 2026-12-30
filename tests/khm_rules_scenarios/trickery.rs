@@ -6,7 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const TRICKERY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CounterTargetThenMillAndCastDifferentName],
     ),
     ..CardRules::EMPTY
@@ -14,7 +14,7 @@ const TRICKERY: CardRules = CardRules {
 
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -288,19 +288,13 @@ fn a_targeted_copy_uses_its_own_controller_and_bottoms_every_exile_when_no_card_
     assert!(game.observe(copier).resolution_free_casts.is_none());
 }
 
-const GRAVE_CARDS: SacrificeFilter = SacrificeFilter {
-    kinds: 0,
-    keywords: Keywords::NONE,
-    source_only: false,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const GRAVE_CARDS: SacrificeFilter = SacrificeFilter::ANY;
 const CAST_CHAPTER: &[Instruction] = &[
     Instruction::RememberSourceLinkedExiles,
-    Instruction::GrantExiledResultAnyColorCastTo(PlayerSet::Controller),
+    Instruction::GrantExiled(ExileGrant {
+        payment: ExilePayment::AnyColor,
+        ..ExileGrant::cast(ExileWindow::ThisTurn)
+    }),
 ];
 const SAGA: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -309,12 +303,12 @@ const SAGA: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(4)),
+                Instruction::mill(PlayerSet::Each, 4),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileOnePerGraveyardLinked { kinds: 1 | 64 },
                     players: PlayerSet::Controller,
                     filter: GRAVE_CARDS,
-                    amount: 0,
+                    amount: AmountValue::Fixed(0),
                     optional_skip: None,
                 },
             ],

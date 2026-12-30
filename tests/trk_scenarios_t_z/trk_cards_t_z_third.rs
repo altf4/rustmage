@@ -126,21 +126,12 @@ fn tell_me_what_you_see_opponent_choice_and_dilemma_bounce_are_independent() {
 }
 const ADD_LORE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Lore,
-            amount: 1,
-        }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(0))),
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Lore,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };
@@ -332,28 +323,35 @@ fn temporal_anomaly_pays_tap_and_sacrifice_then_selects_only_its_milled_permanen
     pay(&mut game);
     assert_eq!(game.object_view(land).zone, Zone::Graveyard);
     for _ in 0..20 {
-        if matches!(game.state.pending, Pending::MilledSelection { .. }) {
+        if matches!(game.state.pending, Pending::RecoverMilled { .. }) {
             break;
         }
         choose(&mut game, |action| {
             matches!(action, Action::Pass | Action::PutTrigger { .. })
         });
     }
-    assert!(matches!(
-        game.state.pending,
-        Pending::MilledSelection { .. }
-    ));
+    assert!(matches!(game.state.pending, Pending::RecoverMilled { .. }));
     let old_ref = game.object_ref(old);
     let nonpermanent_ref = game.object_ref(nonpermanent);
-    reject(&mut game, Action::SelectMilled { object: old_ref });
     reject(
         &mut game,
-        Action::SelectMilled {
-            object: nonpermanent_ref,
+        Action::RecoverMilled {
+            object: Some(old_ref),
+        },
+    );
+    reject(
+        &mut game,
+        Action::RecoverMilled {
+            object: Some(nonpermanent_ref),
         },
     );
     let selected = game.object_ref(artifact);
-    act(&mut game, Action::SelectMilled { object: selected });
+    act(
+        &mut game,
+        Action::RecoverMilled {
+            object: Some(selected),
+        },
+    );
     finish(&mut game);
     assert_eq!(game.object_view(artifact).zone, Zone::Hand);
     assert_eq!(game.object_view(second).zone, Zone::Graveyard);

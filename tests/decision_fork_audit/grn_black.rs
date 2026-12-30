@@ -23,7 +23,10 @@ fn coupled_x(audit: &mut Audit) {
                 Instruction::ActivationXWithSourceCounters {
                     kind: CounterKind::PlusOne,
                 },
-                Instruction::DamageScaled(AmountValue::ChosenX),
+                Instruction::Damage {
+                    amount: AmountValue::ChosenX,
+                    mode: DamageMode::Normal,
+                },
             ])
         }],
         ..opener(2, 2)
@@ -60,7 +63,7 @@ fn sacrifice_with_fallback(audit: &mut Audit) {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
             program: &[Instruction::EachPlayerSacrificesOneOfKindsElseDiscards(
-                1 | PLANESWALKER_KIND as u8,
+                1 | PLANESWALKER_KIND,
             )],
         }],
         ..CardRules::EMPTY
@@ -85,10 +88,7 @@ fn sacrifice_with_fallback(audit: &mut Audit) {
 }
 
 fn ordered_graveyard_groups(audit: &mut Audit) {
-    const MILL: CardRules = spell(&[Instruction::Mill(
-        PlayerSet::Controller,
-        MillAmount::Fixed(2),
-    )]);
+    const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 2)]);
     const RETURN: CardRules = spell(&[Instruction::ReturnGraveyardCreaturesOnePerManaValue(&[
         1, 2, 3,
     ])]);

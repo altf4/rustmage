@@ -24,7 +24,7 @@ const MULTIVERSE: CardRules = CardRules {
 const TAX: NonZeroU32 = NonZeroU32::new(2).unwrap();
 const PARTITION: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::ExileTargetsPlayForOwnersWithOpponentSurcharge(
             TAX,
         )],
@@ -172,22 +172,13 @@ const LEGEND: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfSacrificedLegendary { skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::Sacrifice,
-            filter: SacrificeFilter {
-                kinds: 16,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::ARTIFACT,
         }),
         ..CardExtras::EMPTY
     },
@@ -195,7 +186,7 @@ const LEGEND: CardRules = CardRules {
 };
 const COPY_PAID: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -275,7 +266,7 @@ fn the_sacrificed_artifacts_legendary_status_is_paid_once_and_copied_with_the_sp
 fn unconditional_counter_to_exile_requires_success_and_grants_no_play_permission() {
     const COUNTER: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
             &[Instruction::CounterExile],
         ),
         ..CardRules::EMPTY

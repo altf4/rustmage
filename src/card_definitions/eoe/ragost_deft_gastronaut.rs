@@ -6,61 +6,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::ControlledArtifactFood(0)],
     }],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::ZERO
+        ActivatedAbility::FOOD,
+        ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost::sacrifice(SacrificeFilter::FOOD)),
+                ..ActivationCost::mana_and_tap(generic(1))
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            exhaust: false,
-            cycling: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                tap: true,
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter {
-                        kinds: 16,
-                        other: false,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        nonland: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: Some("Food"),
-                    },
-                }),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::Opponent, 3)],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            exhaust: false,
-            cycling: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+            &[Instruction::damage_players(PlayerSet::Opponent, 3)],
+        ),
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::Any,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::GainedLife,
+            event: &TriggerCondition::EACH_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::UntapSource],
-    }],
+        &[Instruction::Untap(Subject::Source)],
+    )],
     ..CardRules::EMPTY
 };

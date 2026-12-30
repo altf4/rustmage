@@ -1,34 +1,10 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 65,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: 4294967295,
-            },
-            predicate: &TargetPredicate::Colors(10),
-        })),
-        &[
-            Instruction::Destroy,
-            Instruction::GainLife(PlayerSet::Controller, 1),
-        ],
+        one(TargetRule::Filtered {
+            base: &TargetRule::CREATURE_OR_PLANESWALKER,
+            predicate: &TargetPredicate::Colors(colors::BLUE | colors::RED),
+        }),
+        &[Instruction::DESTROY, Instruction::gain_life(1)],
     ),
-    triggers: &[],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

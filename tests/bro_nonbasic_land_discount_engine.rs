@@ -13,10 +13,9 @@ const RETURN: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToBattlefieldWithCounter {
-            tapped: false,
-            counter: CounterKind::PlusOne,
-        }],
+        program: &[Instruction::ReturnSource(
+            ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::PlusOne, 1),
+        )],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Graveyard,
         exhaust: false,
@@ -84,11 +83,11 @@ fn pauper_return_with_multiple_counters_uses_exact_graveyard_object() {
     const MULTIPLE: CardRules = CardRules {
         effect: Effect::Creature(3, 3),
         activated: &[ActivatedAbility {
-            program: &[Instruction::ReturnSourceToBattlefieldWithCounters {
-                tapped: true,
-                counter: CounterKind::PlusOne,
-                amount: 2,
-            }],
+            program: &[Instruction::ReturnSource(
+                ReturnSpec::YOUR_CONTROL
+                    .tapped()
+                    .with_counter(CounterKind::PlusOne, 2),
+            )],
             ..RETURN.activated[0]
         }],
         ..CardRules::EMPTY

@@ -7,35 +7,13 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 3,
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SearchScaled {
-            spec: SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 0,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            },
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green]))
+            .with_self_sacrifice(),
+        &[Instruction::SearchScaled {
+            spec: SearchSpec::to_battlefield(SearchFilter::BasicLand, 0, true),
             maximum: AmountValue::Stat(StatValue::ControllerSpeed),
         }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
+    )],
     ..CardRules::EMPTY
 };

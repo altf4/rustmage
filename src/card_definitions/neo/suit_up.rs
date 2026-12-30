@@ -1,15 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::CreatureOrVehicle { relation: -1 }),
+        one(TargetRule::CreatureOrVehicle(CastRelation::Any)),
         &[
-            Instruction::AnimateTargets(AnimationSpec {
-                artifact: true,
-                creature_types: AnimationCreatureTypes::Unchanged,
-                base: Some((4, 5)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
-            }),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    artifact: true,
+                    base: Some((4, 5)),
+                    ..AnimationSpec::UNTIL_END_OF_TURN
+                },
+            ),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

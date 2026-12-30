@@ -12,10 +12,10 @@ const PROVIDER: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledCounteredCreatureTapMana {
-            counter: None,
-            production: ManaProduction::Fixed(GREEN),
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::ControlledCreaturesWithCounter(None),
+            ManaProduction::Fixed(GREEN),
+        )],
     }],
     ..CardRules::EMPTY
 };

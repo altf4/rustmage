@@ -1,64 +1,40 @@
 const fn controlled_subtype(subtype: &'static str) -> AmountValue {
     AmountValue::Stat(StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
         subtype: Some(subtype),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::controlled(0)
     }))
 }
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Subtype("Dog"),
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(9845),
-                amount: 1,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+            &[Instruction::create_tokens(Card(9845), 1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Subtype("Cat"),
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5256),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+            &[Instruction::create_tokens(Card(5256), 1)],
+        ),
     ],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [1, 0, 0, 1, 1, 0],
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Any),
-        program: &[
-            Instruction::DamageScaled(controlled_subtype("Dog")),
-            Instruction::GainLifeScaled(PlayerSet::Controller, controlled_subtype("Cat")),
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::White, ChoiceColor::Red, ChoiceColor::Green],
+        )),
+        one(TargetRule::Any),
+        &[
+            Instruction::damage_amount(controlled_subtype("Dog")),
+            Instruction::GainLife(PlayerSet::Controller, controlled_subtype("Cat")),
         ],
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::ProhibitSpellKindsOnNextOwnTurn {
             players: PlayerSet::Opponent,
-            kinds: 4 | 8,
+            kinds: INSTANT_OR_SORCERY,
         }],
     ),
     ..CardRules::EMPTY

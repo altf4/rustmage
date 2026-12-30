@@ -87,6 +87,13 @@ fn hemmer_grants_own_turn_spacecraft_hexproof_and_loots_only_on_tap() {
     );
     assert!(game.keywords(spacecraft).contains(Keywords::HEXPROOF));
     assert!(!game.keywords(enemy).contains(Keywords::HEXPROOF));
+    // An unrelated ability-removing Aura requires full layer evaluation.
+    let bear = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let aura = put(&mut game, player, "Witness Protection", Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(bear)));
+    settle(&mut game);
+    assert!(game.keywords(spacecraft).contains(Keywords::HEXPROOF));
+    assert!(!game.keywords(enemy).contains(Keywords::HEXPROOF));
     game.state.active = player.other();
     assert!(!game.keywords(spacecraft).contains(Keywords::HEXPROOF));
     game.state.active = player;

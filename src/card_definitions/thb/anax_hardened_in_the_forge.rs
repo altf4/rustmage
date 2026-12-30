@@ -12,17 +12,9 @@ const SATYRS: &[Instruction] = &[
         minimum: 4,
         skip: 2,
     },
-    Instruction::CreateTokens {
-        token: Card::from_catalogue_id(10350),
-        amount: 2,
-        tapped: false,
-    },
+    Instruction::create_tokens(Card::from_catalogue_id(10350), 2),
     Instruction::Skip(1),
-    Instruction::CreateTokens {
-        token: Card::from_catalogue_id(10350),
-        amount: 1,
-        tapped: false,
-    },
+    Instruction::create_tokens(Card::from_catalogue_id(10350), 1),
 ];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -30,29 +22,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, DEVOTION)],
+        fragments: &[StaticAbilityFragment::DynamicStats(DEVOTION)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(DEVOTION),
-        ..CardExtras::EMPTY
-    },
     // The nontoken qualification belongs only to the other-creature branch.
-    triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: SATYRS,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
-                relation: CastRelation::You,
-                other: true,
-                nontoken: true,
-                subtype: None,
-            },
-            targets: TargetPlan::NONE,
-            program: SATYRS,
-        },
-    ],
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::SELF_OR_YOUR_CREATURE_DIES.nontoken(),
+        SATYRS,
+    )],
     ..CardRules::EMPTY
 };

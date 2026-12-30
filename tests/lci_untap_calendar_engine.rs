@@ -11,7 +11,7 @@ const CALENDAR: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::OwnUntapStepUntaps,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCountersScaled {
+            program: &[Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::Time,
                 amount: AmountValue::UntapStepCount,
@@ -24,8 +24,8 @@ const CALENDAR: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::SacrificeAbilitySource,
-                Instruction::LoseLife(PlayerSet::Opponent, 1000),
+                Instruction::SacrificeSource,
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1000)),
             ],
         },
     ],
@@ -71,20 +71,16 @@ const LOCKED: CardRules = CardRules {
 const UPKEEP: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::EACH_UPKEEP,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };
@@ -376,16 +372,7 @@ fn proliferating_to_the_threshold_captures_the_actual_counter_event() {
 
 #[test]
 fn a_state_ability_is_captured_before_a_later_instruction_destroys_its_source() {
-    const ARTIFACT: TargetSpec = TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 16,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    });
+    const ARTIFACT: TargetSpec = TargetSpec::one(TargetRule::permanent(16, TargetRelation::Any));
     const COPY_AND_DESTROY: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Groups(&[ARTIFACT, ARTIFACT]),
@@ -405,7 +392,7 @@ fn a_state_ability_is_captured_before_a_later_instruction_destroys_its_source() 
                     next_turn: false,
                 }),
                 Instruction::SelectGroup(0),
-                Instruction::Destroy,
+                Instruction::DESTROY,
             ],
         ),
         ..CardRules::EMPTY

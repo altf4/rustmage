@@ -40,22 +40,29 @@ fn evolving_wilds_sacrifices_before_its_private_basic_land_search() {
 
 #[test]
 fn charmed_sleep_skips_ordinary_untap_but_does_not_prevent_an_effect() {
-    let player = Player::P0;
-    let mut game = scenario(player);
-    let target = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
-    let aura = put(&mut game, player, "Charmed Sleep", Zone::Hand);
-    cast(&mut game, aura, Some(Target::Card(target)));
-    settle(&mut game);
-    assert!(game.object_view(target).tapped);
-    game.finish_cleanup();
-    game.finish_cleanup();
-    assert!(game.object_view(target).tapped);
-    game.state.players[player.index()].mana = [0, 1, 0, 0, 0, 0];
-    let trick = put(&mut game, player, "Shore Up", Zone::Hand);
-    cast(&mut game, trick, Some(Target::Card(target)));
-    settle(&mut game);
-    assert!(!game.object_view(target).tapped);
-    assert_eq!(game.object_view(aura).zone, Zone::Battlefield);
+    for name in [
+        "Charmed Sleep",
+        "Starlight Snare",
+        "Claustrophobia",
+        "Containment Protocol",
+    ] {
+        let player = Player::P0;
+        let mut game = scenario(player);
+        let target = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let aura = put(&mut game, player, name, Zone::Hand);
+        cast(&mut game, aura, Some(Target::Card(target)));
+        settle(&mut game);
+        assert!(game.object_view(target).tapped);
+        game.finish_cleanup();
+        game.finish_cleanup();
+        assert!(game.object_view(target).tapped);
+        game.state.players[player.index()].mana = [0, 1, 0, 0, 0, 0];
+        let trick = put(&mut game, player, "Shore Up", Zone::Hand);
+        cast(&mut game, trick, Some(Target::Card(target)));
+        settle(&mut game);
+        assert!(!game.object_view(target).tapped);
+        assert_eq!(game.object_view(aura).zone, Zone::Battlefield);
+    }
 }
 
 #[test]

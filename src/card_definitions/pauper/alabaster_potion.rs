@@ -2,10 +2,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Target player gains X life.",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            program: &[Instruction::GainLifeScaled(
+            targets: one(TargetRule::PLAYER),
+            program: &[Instruction::GainLife(
                 PlayerSet::Targeted,
                 AmountValue::ChosenX,
             )],

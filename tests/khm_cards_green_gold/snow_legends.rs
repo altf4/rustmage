@@ -17,6 +17,8 @@ fn kaldring_casts_its_back_face_and_grants_only_the_selected_snow_card_a_paid_ta
     let land = put(&mut g, p, "Snow-Covered Forest", Zone::Graveyard);
     let foreign = put(&mut g, p.other(), "Snow-Covered Forest", Zone::Graveyard);
     let normal = put(&mut g, p, "Grizzly Bears", Zone::Graveyard);
+    let (siege, _rules) = snow_battle();
+    let battle = spawn(&mut g, p, siege, Zone::Graveyard);
     act(&mut g, activation(staff, 0));
     for id in [normal, foreign] {
         reject(
@@ -26,7 +28,7 @@ fn kaldring_casts_its_back_face_and_grants_only_the_selected_snow_card_a_paid_ta
             },
         );
     }
-    for id in [troll, land] {
+    for id in [troll, land, battle] {
         let mut branch = g.clone();
         choose_target(&mut branch, Target::Card(id));
         pay(&mut branch);
@@ -36,6 +38,10 @@ fn kaldring_casts_its_back_face_and_grants_only_the_selected_snow_card_a_paid_ta
         let perm = branch.observe(p).paid_graveyard_cast_permissions[0];
         assert_eq!(perm.exact_card, Some(branch.object_ref(id)));
         assert!(perm.play_tapped);
+        if id == battle {
+            // The fixture tests targeting only. Use the real cards for the paid plays.
+            continue;
+        }
         let object = branch.object_ref(id);
         let play = if id == land {
             Action::PlayGrantedGraveyardLand {

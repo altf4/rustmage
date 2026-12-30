@@ -1,6 +1,6 @@
-const MILL: Instruction = Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4));
+const MILL: Instruction = Instruction::mill(PlayerSet::Controller, 4);
 const RECOVER: Instruction = Instruction::SelectMilled(MilledSelectionSpec {
-    filter: MilledFilter::Kinds(1 | 2),
+    filter: MilledFilter::Kinds(CREATURE_KIND | LAND_KIND),
     count: MilledCount::Range {
         minimum: 0,
         maximum: 2,
@@ -8,18 +8,10 @@ const RECOVER: Instruction = Instruction::SelectMilled(MilledSelectionSpec {
     destination: MilledDestination::Hand,
 });
 const DEPLOY: Instruction = Instruction::PutHandCreatures { maximum: 2 };
-const PROTECT: Instruction = Instruction::GrantCreaturesWithPowerAtLeast {
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
-    minimum: 4,
-    keywords: Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
+const PROTECT: Instruction = Instruction::AffectBattlefieldGroup {
+    group: BattlefieldGroup::YOUR_CREATURES,
+    predicates: &[TargetPredicate::PowerAtLeast(4)],
+    effect: BattlefieldGroupEffect::Grant(Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE)),
 };
 const fn mode(text: &'static str, program: &'static [Instruction]) -> SpellMode {
     SpellMode {
@@ -57,24 +49,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     mode_counts: Some(&[1, 1, 1, 2, 2, 2, 3]),
     mode_costs: Some(&[
         generic(2),
-        ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 4,
-        },
+        ManaCost::with_symbols(4, &[ChoiceColor::Green]),
         generic(1),
-        ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 6,
-        },
+        ManaCost::with_symbols(6, &[ChoiceColor::Green]),
         generic(3),
-        ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 5,
-        },
-        ManaCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 7,
-        },
+        ManaCost::with_symbols(5, &[ChoiceColor::Green]),
+        ManaCost::with_symbols(7, &[ChoiceColor::Green]),
     ]),
     ..CardRules::EMPTY
 };

@@ -56,20 +56,16 @@ const NAME_FORM: CardRules = CardRules {
 
 const DAMAGED_EXILE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::RememberCount(AmountValue::TargetDamagedThisTurn(0)),
-            Instruction::Exile,
+            Instruction::EXILE,
             Instruction::IfAmountAtLeast {
-                value: AmountValue::RememberedCount,
+                value: AmountValue::MovedCount,
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::CreateTokens {
-                token: Card(5296),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(5296), 1),
         ],
     ),
     ..CardRules::EMPTY
@@ -79,11 +75,7 @@ const DEATH_CALLBACK: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Each,
-                power: -2,
-                toughness: -2,
-            },
+            Instruction::grow_group(BattlefieldGroup::CREATURES, -2, -2),
             Instruction::IfWaterbendPaid { skip: 1 },
             Instruction::ScheduleTurnTrigger {
                 event: TurnCallbackEvent::AnyCreatureDeath,
@@ -95,7 +87,7 @@ const DEATH_CALLBACK: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     extras: &CardExtras {
         waterbend_additional: Some(WaterbendAdditional::Optional(4)),
@@ -107,18 +99,18 @@ const DISCARD_ONE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::DiscardOneNonlandReflexive(0),
         ],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -511,11 +503,14 @@ fn a_kind_and_subtype_keyword_grant_excludes_kindred_until_animation() {
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledKindAndSubtypeKeywords {
-                kind: 1,
-                subtype: "Noble",
-                keywords: Keywords::LIFELINK,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Noble"),
+                    required_kinds: 1,
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::LIFELINK,
+            ))],
         }],
         ..CardRules::EMPTY
     };
@@ -524,10 +519,13 @@ fn a_kind_and_subtype_keyword_grant_excludes_kindred_until_animation() {
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Noble",
-                keywords: Keywords::DEATHTOUCH,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Noble"),
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::DEATHTOUCH,
+            ))],
         }],
         ..CardRules::EMPTY
     };

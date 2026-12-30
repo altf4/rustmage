@@ -1,28 +1,12 @@
 use crate::engine::{RoomOperation, RoomSelection};
 
-const SEARCH: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    cycling: false,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost {
-        generic: 1,
-        mana_component: true,
-        tap: true,
-        sacrifice: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::Search(SearchSpec {
-        filter: SearchFilter::BasicLand,
-        maximum: 1,
-        destination: SearchDestination::Hand,
-        tapped: false,
-        reveal: true,
-    })],
-    sorcery: false,
-    once_per_turn: false,
-};
+const SEARCH: ActivatedAbility = ActivatedAbility::untargeted(
+    ActivationCost::mana_and_tap(generic(1)).with_self_sacrifice(),
+    &[Instruction::search(SearchSpec::reveal_to_hand(
+        SearchFilter::BasicLand,
+        1,
+    ))],
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
@@ -33,16 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..SEARCH.cost
             },
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::your_permanent(0),
                 predicate: &TargetPredicate::Subtype("Room"),
             }),
             program: &[Instruction::ChooseRoomDoor {

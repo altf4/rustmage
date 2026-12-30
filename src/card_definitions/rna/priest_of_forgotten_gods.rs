@@ -1,22 +1,10 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const CREATURE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const CREATURE: SacrificeFilter = SacrificeFilter::CREATURE;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            tap: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificePermanents(2),
                 filter: SacrificeFilter {
@@ -24,29 +12,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ..CREATURE
                 },
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::TAP
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Player {
-                opponent_only: false,
-            },
-            min: 0,
-            max: 2,
-        }),
-        program: &[
-            Instruction::LoseLife(PlayerSet::Targeted, 2),
-            Instruction::SacrificeScaled {
-                players: PlayerSet::Targeted,
-                filter: CREATURE,
-                amount: AmountValue::Fixed(1),
-            },
-            Instruction::AddMana(ManaProduction::Fixed([0, 0, 2, 0, 0, 0])),
-            Instruction::Draw(PlayerSet::Controller, 1),
+        TargetPlan::up_to(2, TargetRule::PLAYER),
+        &[
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
+            Instruction::sacrifice(PlayerSet::Targeted, CREATURE, 1),
+            Instruction::AddMana(ManaProduction::colored(ChoiceColor::Black, 2)),
+            Instruction::draw(1),
         ],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

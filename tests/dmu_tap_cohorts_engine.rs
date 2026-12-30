@@ -3,16 +3,7 @@ use rustmage_core::{cards::*, engine::*};
 
 use crate::support::*;
 
-const ARTIFACT: SacrificeFilter = SacrificeFilter {
-    kinds: 16,
-    keywords: Keywords::NONE,
-    nonland: false,
-    source_only: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ARTIFACT: SacrificeFilter = SacrificeFilter::ARTIFACT;
 const SAGA: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
@@ -24,7 +15,7 @@ const SAGA: CardRules = CardRules {
                     kind: EffectChoiceKind::TapAnyUntappedPermanents,
                     players: PlayerSet::Controller,
                     filter: ARTIFACT,
-                    amount: 0,
+                    amount: AmountValue::Fixed(0),
                     optional_skip: None,
                 },
                 Instruction::ReflexiveWithTargetLimit {
@@ -40,17 +31,14 @@ const SAGA: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: -1,
-                nonland: false,
-                other: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
-            program: &[Instruction::DamageScaled(AmountValue::ReflexiveTargetLimit)],
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+                1 | PLANESWALKER_KIND,
+                TargetRelation::Any,
+            ))),
+            program: &[Instruction::Damage {
+                amount: AmountValue::ReflexiveTargetLimit,
+                mode: DamageMode::Normal,
+            }],
         },
     ],
     ..CardRules::EMPTY
@@ -69,7 +57,7 @@ const PING: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
         guard: ActivationGuard::Always,
         exhaust: false,
         cycling: false,

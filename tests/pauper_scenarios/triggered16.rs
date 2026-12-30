@@ -113,12 +113,7 @@ fn midvast_chooses_protection_on_resolution() {
     choose_targets(&mut g, &[Target::Card(bear)]);
     assert!(!g.keywords(bear).contains(Keywords::PROTECTION_RED));
     pass_pair(&mut g);
-    apply_raw_and_index(
-        &mut g,
-        Action::ChooseResolutionColor {
-            color: ChoiceColor::Red,
-        },
-    );
+    apply_raw_and_index(&mut g, Action::ChooseKeyword { index: 3 });
     resolve(&mut g);
     assert!(g.keywords(bear).contains(Keywords::PROTECTION_RED));
     let card = put(&mut g, P, "Shock", Zone::Hand);

@@ -2,11 +2,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Search(SearchSpec {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[
+                Instruction::search(SearchSpec {
                     filter: SearchFilter::AllOf(&[
                         SearchFilter::BasicLand,
                         SearchFilter::Subtype("Plains"),
@@ -16,38 +15,29 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     tapped: false,
                     reveal: false,
                 }),
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::gain_life(2),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnOneLinkedExileToHand],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnOneLinkedExileToHand],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 4 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleAttackTriggerThisTurn { ability: 4 }],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::ReturnOneLinkedExileToHand],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::ReturnOneLinkedExileToHand],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 4 },
+            &[Instruction::ScheduleAttackTriggerThisTurn { ability: 4 }],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-            program: &[Instruction::GrowScaled {
+            targets: one(TargetRule::YOUR_CREATURE),
+            program: &[Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 2,
-                    exclude: 0,
                     subtype: Some("Plains"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(LAND_KIND)
                 })),
                 power: 1,
                 toughness: 1,

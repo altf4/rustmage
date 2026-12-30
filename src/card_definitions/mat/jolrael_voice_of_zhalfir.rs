@@ -2,53 +2,32 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 2,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
+            condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+            targets: TargetPlan::up_to(1, TargetRule::your_permanent(LAND_KIND)),
+            program: &[Instruction::ChangeForm {
+                subject: Subject::Targets,
+                mode: AnimationTypeMode::AddCreature,
+                spec: &AnimationSpec {
+                    creature_types: AnimationCreatureTypes::Additional(&["Bird"]),
+                    keywords: Keywords::FLYING.union(Keywords::HASTE),
+                    ..AnimationSpec::UNTIL_END_OF_TURN
                 },
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::AnimateTargetsScaled {
-                creature_types: AnimationCreatureTypes::Additional(&["Bird"]),
-                colors: 2 | 16,
-                size: AmountValue::Stat(StatValue::ControllerHandSize),
-                keywords: Keywords::FLYING.union(Keywords::HASTE),
+                colors: Some(colors::BLUE | colors::GREEN),
+                base_size: Some(AmountValue::Stat(StatValue::ControllerHandSize)),
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
+        TriggeredAbility::untargeted(
+            TriggerCondition::PlayerDamaged {
                 subject: DamageSubject::Creatures {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
-                    qualification: DamageQualification::AllKinds(2),
+                    filter: CreatureFilter::YOURS,
+                    qualification: DamageQualification::AllKinds(LAND_KIND),
                 },
                 combat_only: true,
                 opponent_only: false,
                 one_or_more: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        },
+            &[Instruction::draw(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

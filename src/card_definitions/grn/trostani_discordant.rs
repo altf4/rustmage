@@ -4,9 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ControlledCreatureKindBonus {
-            kinds: 1,
-            other: true,
+        fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+            filters: &[CreatureFilter::OTHER_YOURS],
             stats: Stats {
                 power: 1,
                 toughness: 1,
@@ -14,25 +13,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensFor {
-                players: PlayerSet::Controller,
-                token: Card::from_catalogue_id(6078),
-                amount: 2,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::OwnersGainControlOfOwnedCreatures],
-        },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card::from_catalogue_id(6078), 2)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[Instruction::OwnersGainControlOfOwnedCreatures],
+        ),
     ],
     ..CardRules::EMPTY
 };

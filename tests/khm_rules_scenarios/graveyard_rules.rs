@@ -27,27 +27,19 @@ const CHOSEN_TYPE_RETURN: CardRules = CardRules {
 const UPKEEP_EXILE: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ExileGraveyardCardsThenSkip { amount: 2, skip: 2 },
             Instruction::SacrificeSource,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     }],
     ..CardRules::EMPTY
 };
 
-const OWN_UPKEEP: TriggerCondition = TriggerCondition::AtStep {
-    step: TriggerStep::Upkeep,
-    relation: CastRelation::You,
-    guard: StepGuard::Always,
-};
-const DAMAGE_OPPONENT: &[Instruction] = &[Instruction::DamagePlayers(PlayerSet::Opponent, 2)];
+const OWN_UPKEEP: TriggerCondition = TriggerCondition::YOUR_UPKEEP;
+const DAMAGE_OPPONENT: &[Instruction] = &[Instruction::damage_players(PlayerSet::Opponent, 2)];
 const GIANT_UPKEEP: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     triggers: &[
@@ -77,17 +69,8 @@ const SHUFFLE_EACH_GRAVEYARD: CardRules = CardRules {
         &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::ShuffleFromEachGraveyard,
             players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                kinds: 0,
-                keywords: Keywords::NONE,
-                other: false,
-                source_only: false,
-                nonland: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 3,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(3),
             optional_skip: None,
         }],
     ),

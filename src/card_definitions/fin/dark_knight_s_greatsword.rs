@@ -1,85 +1,27 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::JobSelect { token: Card(5328) }],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::JobSelect {
+        token: Card(5328),
+    }])],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: false,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 3,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        program: &[Instruction::AttachSource],
         sorcery: true,
         once_per_turn: true,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                life: 3,
+                ..ActivationCost::ZERO
+            },
+            one(TargetRule::YOUR_CREATURE),
+            &[Instruction::Equip(EquipMode::Standard)],
+        )
     }],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Type,
         fragments: &[
             StaticAbilityFragment::AttachedSubtype("Knight"),
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 3,
-                toughness: 0,
-            }),
+            StaticAbilityFragment::attachment_stats(3, 0),
         ],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 3,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Type,
-            fragments: &[
-                StaticAbilityFragment::AttachedSubtype("Knight"),
-                StaticAbilityFragment::AttachmentStats(Stats {
-                    power: 3,
-                    toughness: 0,
-                }),
-            ],
-        }],
-        attached_subtype: Some("Knight"),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

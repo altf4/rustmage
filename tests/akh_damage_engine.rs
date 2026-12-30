@@ -15,10 +15,6 @@ const MAGE: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DAMAGE_TO_COUNTERS)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DAMAGE_TO_COUNTERS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -215,19 +211,10 @@ fn damage_batch_commits_all_actual_counter_placements_together() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::CounterBatchPlacedByYou {
                 kind: CounterKind::MinusOne,
-                filter: CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: -1,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                },
+                filter: CountFilter::battlefield(CastRelation::Any, 1),
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -401,7 +388,6 @@ const VIZIER: CardRules = replacement_fixture!(
     Effect::Creature(2, 1),
     &[StaticAbilityFragment::Replacement(0, VIZIER_REPLACEMENT)],
     &CardExtras {
-        replacement_effects: &[VIZIER_REPLACEMENT],
         ..CardExtras::EMPTY
     },
 );
@@ -411,7 +397,6 @@ const HEKMA: CardRules = replacement_fixture!(
     Effect::Permanent,
     &[StaticAbilityFragment::Replacement(0, HEKMA_REPLACEMENT)],
     &CardExtras {
-        replacement_effects: &[HEKMA_REPLACEMENT],
         ..CardExtras::EMPTY
     },
 );
@@ -426,7 +411,6 @@ const INTERVENTION: CardRules = replacement_fixture!(
     )],
     &CardExtras {
         entry_choice: Some(EntryChoiceKind::NonlandCardName),
-        replacement_effects: &[INTERVENTION_REPLACEMENT],
         ..CardExtras::EMPTY
     },
 );
@@ -519,16 +503,10 @@ fn intervention_prevents_damage_from_its_chosen_name_to_its_controller() {
 fn targeted_permanent_prevention_blocks_outgoing_damage() {
     const SHIELD: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+                0,
+                TargetRelation::Any,
+            ))),
             &[Instruction::PreventDamageFromTargetsUntilNextTurn],
         ),
         ..CardRules::EMPTY

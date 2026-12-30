@@ -1,58 +1,44 @@
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::AddMana(ManaProduction::Choice {
-                mask: (1 << 1) | (1 << 2),
-                amount: 1,
-            })],
-            ..ABILITY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [0, 4, 0, 0, 0, 0],
-                mana_component: true,
-                tap: true,
-                sacrifice: true,
+        ActivatedAbility::tap_for_colors::<{ colors::BLUE | colors::BLACK }>(),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 alternatives: &[
-                    ManaCost {
-                        colored: [0, 3, 1, 0, 0, 0],
-                        generic: 0,
-                    },
-                    ManaCost {
-                        colored: [0, 2, 2, 0, 0, 0],
-                        generic: 0,
-                    },
-                    ManaCost {
-                        colored: [0, 1, 3, 0, 0, 0],
-                        generic: 0,
-                    },
-                    ManaCost {
-                        colored: [0, 0, 4, 0, 0, 0],
-                        generic: 0,
-                    },
+                    ManaCost::with_symbols(
+                        0,
+                        &[
+                            ChoiceColor::Blue,
+                            ChoiceColor::Blue,
+                            ChoiceColor::Blue,
+                            ChoiceColor::Black,
+                        ],
+                    ),
+                    ManaCost::with_symbols(
+                        0,
+                        &[
+                            ChoiceColor::Blue,
+                            ChoiceColor::Blue,
+                            ChoiceColor::Black,
+                            ChoiceColor::Black,
+                        ],
+                    ),
+                    ManaCost::with_symbols(
+                        0,
+                        &[
+                            ChoiceColor::Blue,
+                            ChoiceColor::Black,
+                            ChoiceColor::Black,
+                            ChoiceColor::Black,
+                        ],
+                    ),
+                    ManaCost::with_symbols(0, &[ChoiceColor::Black; 4]),
                 ],
-                ..ActivationCost::ZERO
+                sacrifice: true,
+                ..ActivationCost::mana_and_tap(ManaCost::with_symbols(0, &[ChoiceColor::Blue; 4]))
             },
-            program: &[Instruction::Draw(PlayerSet::Controller, 2)],
-            ..ABILITY
-        },
+            &[Instruction::draw(2)],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -3,28 +3,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::MinusOne,
-                amount: 2,
-            }],
+            targets: one(TargetRule::YOUR_CREATURE),
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::MinusOne,
+                2,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
-                Instruction::May { skip: 1 },
-                Instruction::PutCountersScaled {
+                Instruction::may(1),
+                Instruction::PutCounters {
                     subject: Subject::Targets,
                     kind: CounterKind::MinusOne,
                     amount: AmountValue::SourceCounterQuantity(CounterKind::MinusOne),

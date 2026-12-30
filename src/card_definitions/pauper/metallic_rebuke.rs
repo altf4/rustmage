@@ -1,12 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
-        &[Instruction::CounterUnlessPay {
-            cost: generic(3),
-            subject: CounterSubject::Targets,
-            exile: false,
-            unpaid_skip: 0,
-        }],
+        one(TargetRule::SPELL),
+        &[Instruction::counter_unless_pay::<3>(
+            CounterSubject::Targets,
+        )],
     ),
     extras: &CardExtras {
         has_improvise: true,

@@ -3,22 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::AtLeast {
-                value: &StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    other: false,
-                    basic: false,
-                    cards_only: true,
-                }),
-                minimum: 4,
-            },
-            keywords: Keywords::MENACE.union(Keywords::DEATHTOUCH),
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::MENACE.union(Keywords::DEATHTOUCH)).when(
+                StatValue::AtLeast {
+                    value: &StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
+                    minimum: 4,
+                },
+            ),
+        )],
     }],
     extras: &CardExtras {
         adventure_identity: Some("Gray Slaad // Entropic Decay"),

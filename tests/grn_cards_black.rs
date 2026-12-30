@@ -354,6 +354,34 @@ fn chamber_sentry_counts_paid_colors_and_couples_the_two_printed_x_costs() {
 }
 
 #[test]
+fn land_mana_providers_share_the_live_recipient_but_have_distinct_origins() {
+    let mut game = scenario(P);
+    let land = put(&mut game, P, "Forest", Zone::Battlefield);
+    let creature = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let providers =
+        ["Chromatic Lantern", "Wrenn and Realmbreaker"].map(|name| enter(&mut game, name));
+    let grants = providers.map(|id| game.object_ref(id));
+    let tap = |card, grantor| Action::TapGrantedMana {
+        card,
+        grantor,
+        production: [0, 1, 0, 0, 0, 0],
+    };
+    for grantor in grants {
+        reject(&mut game, tap(creature, grantor));
+        assert!(game.legal_actions().contains(&tap(land, grantor)));
+    }
+    for (gone, live) in [(0, 1), (1, 0)] {
+        let mut child = game.clone();
+        child.move_object(providers[gone], Zone::Graveyard);
+        reject(&mut child, tap(land, grants[gone]));
+        let before = child.state.players[P.index()].mana[1];
+        act(&mut child, tap(land, grants[live]));
+        assert_eq!(child.state.players[P.index()].mana[1], before + 1);
+        assert!(child.object_view(land).tapped);
+    }
+}
+
+#[test]
 fn chromatic_lantern_grants_exact_lands_mana_and_only_forum_mana_pays_for_the_counter() {
     let mut lantern_game = scenario(P);
     let lantern = enter(&mut lantern_game, "Chromatic Lantern");

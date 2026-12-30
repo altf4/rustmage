@@ -4,10 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         has_convoke: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersOnConvokers(CounterKind::PlusOne)],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::PutCountersOnConvokers(CounterKind::PlusOne),
+    ])],
     ..CardRules::EMPTY
 };

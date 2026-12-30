@@ -23,7 +23,6 @@ macro_rules! opener_with_replacement {
             }],
             extras: &CardExtras {
                 opening_hand_battlefield: true,
-                replacement_effects: &[$spec],
                 ..CardExtras::EMPTY
             },
             ..opener(2, 10)

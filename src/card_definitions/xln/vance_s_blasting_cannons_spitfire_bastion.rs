@@ -1,38 +1,30 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        transforming_double_face: true,
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::TRANSFORMING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ExileTopLibraryRemember {
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[
+                Instruction::ExileTopLibrary {
                     players: PlayerSet::Controller,
                     amount: AmountValue::Fixed(1),
+                    result: LibraryExile::Remember,
                 },
                 Instruction::IfExiledLibraryCard {
                     land: false,
                     skip: 1,
                 },
-                Instruction::GrantExiledResultCastThisTurn,
+                Instruction::GrantExiled(ExileGrant::cast(ExileWindow::ThisTurn)),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Any,
                 ordinal: Some(3),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::May { skip: 1 }, Instruction::TransformSource],
-        },
+            &[Instruction::may(1), Instruction::TransformSource],
+        ),
     ],
     ..CardRules::EMPTY
 };

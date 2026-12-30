@@ -3512,10 +3512,17 @@ fn purging_front_optional_entry_removes_all_counter_kinds_and_ward_is_pay_two_li
         g.state.priority = p.other();
         cast(&mut g, spell, Some(Target::Card(source)));
         advance(&mut g, &[], |g| {
-            matches!(g.state.pending, Pending::EffectOptional { .. })
+            matches!(g.state.pending, Pending::ResolutionLife { .. })
         });
         assert_eq!(g.actor(), Some(p.other()));
-        act(&mut g, Action::ChooseOptional { accept: pay_life });
+        act(
+            &mut g,
+            if pay_life {
+                Action::PayResolutionLife
+            } else {
+                Action::DeclineResolutionLife
+            },
+        );
         drain(&mut g);
         assert_eq!(
             g.state.players[p.other().index()].life,

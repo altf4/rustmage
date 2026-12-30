@@ -6,11 +6,9 @@ use super::*;
 pub(super) fn is_zero(amount: &u64) -> bool {
     *amount == 0
 }
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-const CREATURE_KIND: u16 = 1;
 use crate::cards::{
-    ChoiceColor, ColorCount, CreatureType, ManaQuality, ManaRestriction, ManaRetention,
-    ManaSpellBonus, StaticAbilityFragment,
+    CREATURE_KIND, ChoiceColor, ColorCount, CreatureType, ManaQuality, ManaRestriction,
+    ManaRetention, ManaSpellBonus, StaticAbilityFragment,
 };
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -207,10 +205,7 @@ pub(super) fn quality_from_world<W: ability_world::CharacteristicWorld + ?Sized>
     production: ManaProduction,
     source: CardId,
 ) -> Option<Quality> {
-    Some(match production {
-        ManaProduction::Tagged { quality, .. } => Quality::capture(world, source, *quality),
-        _ => Quality::ORDINARY.with_producer(world, source),
-    })
+    Some(Quality::capture(world, source, production.quality()))
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Quality {
@@ -1284,15 +1279,9 @@ impl Game {
     }
     /// Mana from a departed source uses that exact object's last-known type,
     /// never an unrelated new incarnation occupying the same card slot.
-    pub(super) fn item_mana_quality(
-        &self,
-        item: &SpellView,
-        production: ManaProduction,
-    ) -> Option<Quality> {
+    pub(super) fn item_mana_quality(&self, item: &SpellView, tag: ManaQuality) -> Option<Quality> {
         let source = item.source?;
-        let mut quality = self
-            .mana_quality(production, source.id)
-            .unwrap_or(Quality::ORDINARY);
+        let mut quality = Quality::capture(self, source.id, tag).with_definition(source.card);
         quality.producer = Some(source.object);
         if self.object_ref(source.id) != source.object {
             quality.cave_source = source.facts.granted_subtypes.has(source.facts.card, "Cave");
@@ -1409,6 +1398,43 @@ impl Game {
             self.add_produced_mana_lot(actor, mana, quality);
         }
     }
+    /// A resolving controller makes one choice for all recipients. Fixed
+    /// production can be credited immediately without opening a decision.
+    pub(super) fn resolve_effect_mana(
+        &mut self,
+        item: &SpellView,
+        players: PlayerSet,
+        production: ManaProduction,
+        tag: ManaQuality,
+    ) -> bool {
+        let quality = self.item_mana_quality(item, tag);
+        let players = self.program_players(players, item);
+        match production {
+            ManaProduction::Fixed(mana) => {
+                for player in players {
+                    self.add_quality_mana(player, mana, quality);
+                }
+                false
+            }
+            ManaProduction::Choice { .. }
+            | ManaProduction::ColorAmounts(_)
+            | ManaProduction::Combination { .. }
+            | ManaProduction::DistinctColorPair { .. }
+            | ManaProduction::Split(_) => {
+                let mut recipients = [false; 2];
+                for player in players {
+                    recipients[player.index()] = true;
+                }
+                if !recipients.contains(&true) {
+                    return false;
+                }
+                self.offer_effect_mana(item.controller, production, recipients, quality);
+                true
+            }
+            _ => unreachable!("expected resolved mana production"),
+        }
+    }
+
     pub(super) fn offer_effect_mana(
         &mut self,
         player: Player,
@@ -1465,12 +1491,7 @@ impl Game {
         }
         for &id in &self.state.static_sources {
             let source = &self.state.objects[id as usize];
-            for fragment in source
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
-            {
+            for fragment in source.card.static_fragments() {
                 if matches!(
                     fragment,
                     StaticAbilityFragment::RetainManaColor(_)

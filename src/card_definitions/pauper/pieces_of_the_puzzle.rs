@@ -1,11 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 5,
                 count: LibrarySelectionCount::Fixed(2),
-                filter: LibrarySelectionFilter::Kinds(12),
+                filter: LibrarySelectionFilter::Kinds(INSTANT_OR_SORCERY),
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::Graveyard,

@@ -7,7 +7,7 @@ const MATCHING_PAIR: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
             rule: TargetRule::Grouped {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 constraint: TargetGroupConstraint::SameController,
             },
             min: 2,
@@ -16,17 +16,8 @@ const MATCHING_PAIR: CardRules = CardRules {
         &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::SacrificeAmongTargetGroup(0),
             players: PlayerSet::TargetController,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 1,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }],
     ),

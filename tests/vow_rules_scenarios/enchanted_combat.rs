@@ -4,9 +4,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Player {
-        opponent_only: false,
-    })),
+    effect: Effect::Aura(one(TargetRule::PLAYER)),
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
@@ -18,11 +16,16 @@ const AURA: CardRules = CardRules {
         condition: TriggerCondition::CreatureDealsCombatDamageToEnchantedPlayer,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::DamagedPlayer,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
             },
-            Instruction::GrantExiledResultAnyColorPlayTo(PlayerSet::EventObjectController),
+            Instruction::GrantExiled(ExileGrant {
+                recipient: ExileRecipient::Player(PlayerSet::EventObjectController),
+                payment: ExilePayment::AnyColor,
+                ..ExileGrant::play(ExileWindow::ThisTurn)
+            }),
         ],
     }],
     extras: &CardExtras {

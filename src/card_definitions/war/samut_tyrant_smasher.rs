@@ -5,39 +5,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         starting_loyalty: 5,
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            loyalty: Some(-1),
-            ..ActivationCost::ZERO
-        },
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        targets: one(TargetRule::Creature),
-        program: &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 1,
-            },
+    activated: &[ActivatedAbility::loyalty(
+        -1,
+        one(TargetRule::CREATURE),
+        &[
+            Instruction::grow(Subject::Targets, 2, 1),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,
             },
-            Instruction::Scry(1),
+            Instruction::scry(1),
         ],
-        sorcery: true,
-        once_per_turn: false,
-    }],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
-            kinds: 1,
-            other: false,
-            keywords: Keywords::HASTE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter::YOURS,
+            Keywords::HASTE,
+        ))],
     }],
     ..CardRules::EMPTY
 };

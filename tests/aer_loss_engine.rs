@@ -43,11 +43,15 @@ fn a_live_permanent_replaces_lethal_life_loss_and_exiles_itself() {
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamagePlayersAndPermanents {
-            players: PlayerSet::Opponent,
-            permanent_controllers: PlayerSet::Opponent,
-            kinds: 1,
-            amount: AmountValue::Fixed(5),
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::OPPOSING_CREATURES,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(5),
+                players: GroupDamagePlayers::BeforePermanents(PlayerSet::Opponent),
+                target_amount: 0,
+                exile_if_dies: None,
+            },
         }],
     ),
     ..CardRules::EMPTY
@@ -57,7 +61,7 @@ const EXPLICIT_LOSS: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::LoseGame(PlayerSet::Opponent),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -212,7 +216,7 @@ fn persistent_poison_and_another_players_simultaneous_loss_remain_effective() {
     const BOTH: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::DamagePlayers(PlayerSet::Each, 5)],
+            &[Instruction::damage_players(PlayerSet::Each, 5)],
         ),
         ..CardRules::EMPTY
     };

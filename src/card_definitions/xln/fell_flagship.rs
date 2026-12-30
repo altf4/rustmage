@@ -11,41 +11,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: Some("Pirate"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            }],
+            filters: &[CreatureFilter::YOURS.with_subtype("Pirate")],
             stats: Stats {
                 power: 1,
                 toughness: 0,
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Discard(PlayerSet::DamagedPlayer, 1)],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 3 }],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+        &[Instruction::discard_from(
+            PlayerSet::DamagedPlayer,
+            AmountValue::Fixed(1),
+        )],
+    )],
+    activated: &[ActivatedAbility::crew::<3>()],
     ..CardRules::EMPTY
 };

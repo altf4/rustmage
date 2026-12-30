@@ -1,43 +1,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 4,
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Charge,
-                amount: 1,
-            }],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                tap: true,
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(generic(4)),
+            &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::Charge,
+                1,
+            )],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
                 remove: Some((Some(CounterKind::Charge), 3)),
-                ..ActivationCost::ZERO
+                ..ActivationCost::TAP
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExtraTurn {
+            &[Instruction::ExtraTurn {
                 power_up_prohibited: false,
             }],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            exhaust: false,
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

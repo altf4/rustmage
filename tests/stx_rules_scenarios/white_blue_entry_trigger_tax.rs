@@ -7,24 +7,18 @@ const TAX: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::PermanentEntryCausedAbilityToTrigger,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CounterUnlessPay {
-            cost: ManaCost {
-                colored: [0; 6],
-                generic: 2,
-            },
-            subject: CounterSubject::RelatedAbilityController,
-            exile: false,
-            unpaid_skip: 0,
-        }],
+        program: &[Instruction::counter_unless_pay::<2>(
+            CounterSubject::RelatedAbilityController,
+        )],
     }],
     ..CardRules::EMPTY
 };
 const LANDFALL: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LandEntersYou,
+        condition: TriggerCondition::LANDFALL,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
@@ -33,7 +27,7 @@ const ENTER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     enters: InitialCounters {
         plus_one: 2,
@@ -43,8 +37,8 @@ const ENTER: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Ability),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        one(TargetRule::ABILITY),
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };
@@ -62,11 +56,7 @@ const FIRST_DAY: CardRules = CardRules {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Entering,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Entering, CounterKind::PlusOne, 1),
             Instruction::GrantKeywords {
                 subject: Subject::Entering,
                 keywords: Keywords::HASTE,
@@ -78,11 +68,7 @@ const FIRST_DAY: CardRules = CardRules {
 const TWO_TOKENS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: Card::DrakeToken,
-            amount: 2,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(Card::DrakeToken, 2)],
     ),
     ..CardRules::EMPTY
 };

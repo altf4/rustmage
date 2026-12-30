@@ -27,7 +27,7 @@ const ENLIST_WITH_SCRY: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnlists,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(2)],
+            program: &[Instruction::scry(2)],
         },
     ],
     ..ENLIST

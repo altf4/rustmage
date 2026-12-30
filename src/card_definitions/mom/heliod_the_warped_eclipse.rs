@@ -13,13 +13,12 @@ const FLASH_AND_DISCOUNT: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CastTiming(0, CastFilter::Any)],
+        fragments: &[StaticAbilityFragment::CastTiming(CastFilter::Any)],
     },
     StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CostReduction(
-            0,
             OPPONENT_DRAW_REDUCTION,
         )],
     },
@@ -28,11 +27,5 @@ const FLASH_AND_DISCOUNT: &[StaticAbilityGroup] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 6),
     static_groups: FLASH_AND_DISCOUNT,
-    extras: &CardExtras {
-        static_ability_groups: FLASH_AND_DISCOUNT,
-        cast_timing_grants: &[CastFilter::Any],
-        cost_reductions: &[OPPONENT_DRAW_REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

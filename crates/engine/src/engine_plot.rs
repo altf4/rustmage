@@ -193,17 +193,34 @@ impl PlotState {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn reduced_plot_cost(&self, actor: Player, cost: ManaCost) -> ManaCost {
-        let reduction = self.state.static_sources.iter().copied().filter(|&id| {
-            self.on_battlefield(id) && self.state.objects[id as usize].controller == actor
-        }).flat_map(|id| {
-            self.state.objects[id as usize].card.static_ability_groups().iter().flat_map(move |group| {
-                group.fragments.iter().filter_map(move |fragment| match *fragment {
-                    crate::cards::StaticAbilityFragment::PlotCostReduction(amount)
-                        if self.continuous_fragment_available(id, |candidate| matches!(candidate, crate::cards::StaticAbilityFragment::PlotCostReduction(n) if *n == amount)) => Some(amount),
-                    _ => None,
-                })
+        let reduction = self
+            .state
+            .static_sources
+            .iter()
+            .copied()
+            .filter(|&id| {
+                self.on_battlefield(id) && self.state.objects[id as usize].controller == actor
             })
-        }).fold(0u32, u32::saturating_add);
+            .flat_map(|id| {
+                self.state.objects[id as usize]
+                    .card
+                    .static_fragments()
+                    .filter_map(move |fragment| match *fragment {
+                        crate::cards::StaticAbilityFragment::PlotCostReduction(amount)
+                            if self.continuous_fragment_available(id, |candidate| {
+                                matches!(
+                                    candidate,
+                                    crate::cards::StaticAbilityFragment::PlotCostReduction(n)
+                                        if *n == amount
+                                )
+                            }) =>
+                        {
+                            Some(amount)
+                        }
+                        _ => None,
+                    })
+            })
+            .fold(0u32, u32::saturating_add);
         ManaCost {
             generic: cost.generic.saturating_sub(reduction),
             ..cost
@@ -553,12 +570,7 @@ impl Game {
             if source.zone != Zone::Battlefield || source.controller != actor {
                 continue;
             }
-            for fragment in world
-                .definition(id)
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
-            {
+            for fragment in world.definition(id).static_fragments() {
                 match *fragment {
                     StaticAbilityFragment::ForetellAnyTurnWithReduction(amount)
                         if world.fragment_available(id, |f| matches!(f, StaticAbilityFragment::ForetellAnyTurnWithReduction(n) if *n == amount)) => {

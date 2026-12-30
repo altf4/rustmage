@@ -9,32 +9,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty: 0,
         lore: 0,
     },
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 1,
-            alternatives: &[],
-            additional: None,
-            mana_component: true,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             remove: Some((None, 1)),
-            loyalty: None,
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Blue]))
         },
-        targets: one(TargetRule::SpellKinds {
+        one(TargetRule::Spell {
+            controller: CastRelation::Any,
             kinds: 0,
-            excluded: 1,
+            excluded: CREATURE_KIND,
         }),
-        program: &[Instruction::CounterAndDrawForController { amount: 1 }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[
+            Instruction::Counter,
+            Instruction::Draw(PlayerSet::TargetController, AmountValue::Fixed(1)),
+        ],
+    )],
     ..CardRules::EMPTY
 };

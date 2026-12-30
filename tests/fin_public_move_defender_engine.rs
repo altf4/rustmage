@@ -7,7 +7,9 @@ use rustmage_core::{cards::*, engine::*};
 const REVEAL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::RevealTopToHandLoseManaValue],
+        &[Instruction::RevealTopToHandLoseManaValue(
+            PlayerSet::Controller,
+        )],
     ),
     ..CardRules::EMPTY
 };
@@ -15,20 +17,13 @@ const REVEAL: CardRules = CardRules {
 const DEFENDER: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::DEFENDER,
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::DEFENDER)],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::AttackWithoutDefenderIf(
-                StatValue::SourceTotalCounters,
-            )],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::AttackWithoutDefenderWhen(
+            StepGuard::at_least(StatValue::SourceTotalCounters, 1),
+        )],
+    }],
     ..CardRules::EMPTY
 };
 

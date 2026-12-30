@@ -1,35 +1,15 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(2))),
-    aura: Some(AuraSpec {
-        kinds: 2,
-        relation: -1,
-        bonus: BONUS,
-    }),
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    effect: Effect::Aura(one(TargetRule::LAND)),
+    aura: Some(AuraSpec::LAND),
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::ZERO.with_self_sacrifice(),
+        &[Instruction::draw(1)],
+    )],
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::AttachmentLandMana(
+        fragments: &[StaticAbilityFragment::attached_mana(
+            LAND_KIND,
             ManaProduction::any_color(1),
         )],
     }],

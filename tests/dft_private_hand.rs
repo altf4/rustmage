@@ -7,24 +7,20 @@ use rustmage_core::engine::*;
 
 const LOOK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         &[Instruction::LookTargetHandMayDiscardThenDraw],
     ),
     ..CardRules::EMPTY
 };
 const REVEALED_CHOICE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[
             Instruction::RevealTargetHandMayDiscard {
                 kinds: 1 | 256,
                 skip_if_chosen: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY

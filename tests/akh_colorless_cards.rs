@@ -306,7 +306,7 @@ fn luxa_gains_life_and_still_builds_bricks_when_life_gain_is_forbidden() {
     reject(&mut game, ability(shrine, 1));
     game.add_counter(shrine, CounterKind::Brick, 2);
     let mut stopped = game.clone();
-    stopped.state.life_gain_prohibited = true;
+    stopped.state.players[P.index()].cannot_gain_life_until_cleanup = true;
     activate(&mut stopped, shrine, 0, None);
     settle(&mut stopped);
     assert_eq!(stopped.state.players[P.index()].life, 20);
@@ -342,6 +342,15 @@ fn oracle_vault_keeps_exact_exiled_results_for_each_printed_price() {
     assert_eq!(paid.object_view(spell).zone, Zone::Exile);
     reject(&mut paid, Action::AnnounceExile { card: excluded });
     reject(&mut paid, free.clone());
+
+    let mut returned = paid.clone();
+    let original = returned.object_ref(spell);
+    returned.move_object(spell, Zone::Hand);
+    returned.move_object(spell, Zone::Exile);
+    assert_ne!(returned.object_ref(spell), original);
+    reject(&mut returned, Action::AnnounceExile { card: spell });
+    reject(&mut returned, free.clone());
+
     act(&mut paid, Action::AnnounceExile { card: spell });
     finish_price(&mut paid);
     settle(&mut paid);

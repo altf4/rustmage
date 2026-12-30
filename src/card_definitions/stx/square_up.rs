@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::SetBaseStats {
             subject: Subject::Targets,
             power: Some(4),
@@ -8,10 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     ),
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 1, 0],
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(1, &[ChoiceColor::Green])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

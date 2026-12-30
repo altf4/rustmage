@@ -1,11 +1,7 @@
 //! Live loyalty restrictions and exact simultaneous artifact exile.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::{
-    cards::authored::{CardExtras, CardRules},
-    cards::*,
-    engine::*,
-};
+use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
 
 const SUN: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -60,7 +56,7 @@ const GRAVESTONE: CardRules = CardRules {
         },
         program: &[
             Instruction::ExileSourceAndGraveyards(PlayerSet::Each),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
         ..ACTIVATION
     }],
@@ -141,31 +137,21 @@ fn graveyard_exile_uses_exact_source_and_draws_if_that_incarnation_has_left() {
 
 const HOOK: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         cost: ActivationCost {
             generic: 1,
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-        program: &[Instruction::AttachSource],
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
+        program: &[Instruction::Equip(EquipMode::Standard)],
         sorcery: true,
         ..ACTIVATION
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBecomesUnattachedFromPermanent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyEventPermanent],
+        program: &[Instruction::destroy_permanent(Subject::Event)],
     }],
     ..CardRules::EMPTY
 };
@@ -308,6 +294,55 @@ fn mass_exile_dispatches_only_exact_attachment_departure_observers_in_order() {
 }
 
 #[test]
+fn a_mass_destruction_visits_each_exact_self_or_attachment_observer_once() {
+    let player = Player::P0;
+    for width in [16, 64] {
+        let mut game = scenario(player);
+        let host = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let former = game.object_ref(host);
+        let mut expected = Vec::new();
+        for _ in 0..8 {
+            let crown = put(&mut game, player, "Transmogrant's Crown", Zone::Battlefield);
+            let equipment = game.object_ref(crown);
+            assert!(game.attach_equipment(equipment, former));
+            expected.push((equipment, former));
+        }
+        for _ in 0..8 {
+            let id = put(&mut game, player, "Servo Schematic", Zone::Battlefield);
+            let source = game.object_ref(id);
+            expected.push((source, source));
+        }
+        for _ in 0..width {
+            put(
+                &mut game,
+                player.other(),
+                "Grizzly Bears",
+                Zone::Battlefield,
+            );
+        }
+        let spell = put(&mut game, player, "Planar Cleansing", Zone::Hand);
+        cast(&mut game, spell, None);
+        Game::take_departure_observer_rows();
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        let visits = Game::take_departure_observer_rows();
+        let receipts = game
+            .state
+            .ordering_triggers
+            .iter()
+            .map(|item| {
+                (
+                    item.source().unwrap().object,
+                    item.event_object.as_ref().unwrap().object,
+                )
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(receipts, expected);
+        assert_eq!(visits, expected.len(), "with {width} unrelated departures");
+    }
+}
+
+#[test]
 fn a_simultaneous_source_and_host_departure_queues_one_exact_detachment() {
     let equipment = Card::from_name("Colossus Hammer").unwrap();
     let _rules = fixture_rules::activate(&[(equipment, &HOOK)]);
@@ -398,37 +433,19 @@ fn battlefield_library_cost_moves_the_borrowed_source_before_the_extra_turn_abil
     assert_eq!(schedule.pending[0].player, player);
 }
 
-const BISHOP_EXILE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const BISHOP_EXILE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::OPPOSING_CREATURE));
 const LINKED_POWER: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: BISHOP_EXILE,
-            program: &[Instruction::ExileUntilSourceLeavesLinked(0)],
+            program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::Link(0))],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::permanent(0, TargetRelation::Any),
                 predicate: &TargetPredicate::Subtype("Vampire"),
             })),
             program: &[Instruction::ModifyTargetsByLinkedExiledPower(0)],

@@ -24,7 +24,7 @@ impl PermanentType {
         Self::Planeswalker,
     ];
     #[doc(hidden)]
-    pub fn mask(self) -> u16 {
+    pub const fn mask(self) -> u16 {
         match self {
             Self::Creature => 1,
             Self::Land => 2,

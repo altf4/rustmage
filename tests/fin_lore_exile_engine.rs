@@ -11,7 +11,10 @@ const SAGA: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::ExileTopPlayOnSourceLoreTurns],
+            program: &[Instruction::exile_for_play(
+                AmountValue::Fixed(1),
+                ExileWindow::SourceLoreTurns,
+            )],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
@@ -21,26 +24,26 @@ const SAGA: CardRules = CardRules {
     ],
     ..CardRules::EMPTY
 };
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const LORE: CardRules = CardRules {
     effect: Effect::Spell(
         CREATURE,
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Lore,
-            amount: 1,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Lore,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };
 const PLUS_ONE: CardRules = CardRules {
     effect: Effect::Spell(
         CREATURE,
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };

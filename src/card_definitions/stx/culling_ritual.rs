@@ -3,11 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::DestroyNonlandsAtMostManaValue(AmountValue::Fixed(2)),
-            Instruction::AddManaSplitScaled {
-                first: ChoiceColor::Black,
-                second: ChoiceColor::Green,
-                amount: AmountValue::MovedCount,
-            },
+            Instruction::add_mana(
+                ManaUnit::Split(ChoiceColor::Black, ChoiceColor::Green),
+                AmountValue::MovedCount,
+            ),
         ],
     ),
     ..CardRules::EMPTY

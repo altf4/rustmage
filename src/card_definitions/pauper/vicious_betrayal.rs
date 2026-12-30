@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
-        &[Instruction::GrowScaled {
+        one(TargetRule::CREATURE),
+        &[Instruction::Grow {
             subject: Subject::Targets,
             amount: AmountValue::PaidAdditionalCostCount,
             power: 2,
@@ -11,16 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::SacrificeRange { minimum: 0 },
-            filter: SacrificeFilter {
-                kinds: 1,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
         }),
 
         ..CardExtras::EMPTY

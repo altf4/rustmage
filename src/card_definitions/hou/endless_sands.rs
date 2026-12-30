@@ -1,44 +1,16 @@
-const COLORLESS: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::AddMana(ManaProduction::Fixed([
-        0, 0, 0, 0, 0, 1,
-    ]))],
-    sorcery: false,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        COLORLESS,
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
-                ..COLORLESS.cost
-            },
-            targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::ExileTargetsLinkedToSource],
-            ..COLORLESS
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 4,
-                mana_component: true,
-                sacrifice: true,
-                ..COLORLESS.cost
-            },
-            program: &[Instruction::ReturnLinkedExiledCreaturesToBattlefield],
-            ..COLORLESS
-        },
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(generic(2)),
+            one(TargetRule::YOUR_CREATURE),
+            &[Instruction::EXILE_LINKED],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(generic(4)).with_self_sacrifice(),
+            &[Instruction::ReturnLinkedExiledCreaturesToBattlefield],
+        ),
     ],
     ..CardRules::EMPTY
 };

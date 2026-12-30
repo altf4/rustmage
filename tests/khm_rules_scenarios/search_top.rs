@@ -3,9 +3,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const PLAYER: TargetPlan = one(TargetRule::Player {
-    opponent_only: false,
-});
+const PLAYER: TargetPlan = one(TargetRule::PLAYER);
 const TOP: CardRules = CardRules {
     effect: Effect::Spell(
         PLAYER,
@@ -24,7 +22,13 @@ const TOP: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const DRAW: CardRules = CardRules {
-    effect: Effect::Spell(PLAYER, &[Instruction::Draw(PlayerSet::Targeted, 1)]),
+    effect: Effect::Spell(
+        PLAYER,
+        &[Instruction::Draw(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(1),
+        )],
+    ),
     ..CardRules::EMPTY
 };
 const CONTROL: CardRules = CardRules {
@@ -158,9 +162,7 @@ fn the_player_who_controlled_the_search_keeps_their_knowledge_after_control_ends
 }
 
 const PAIRED_TOP_TARGETS: TargetPlan = TargetPlan::Single(TargetSpec {
-    rule: TargetRule::Player {
-        opponent_only: false,
-    },
+    rule: TargetRule::PLAYER,
     min: 2,
     max: 2,
 });

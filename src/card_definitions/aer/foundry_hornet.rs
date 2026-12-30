@@ -2,29 +2,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::ControlledCreaturesWithCounter(CounterKind::PlusOne),
-                minimum: Some(1),
-                maximum: None,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::at_least(
+                StatValue::ControlledCreaturesWithCounter(CounterKind::PlusOne),
+                1,
+            ),
             event: &TriggerCondition::SelfEnters,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrowCreatures {
-            filter: CreatureFilter {
-                relation: 1,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
-            power: -1,
-            toughness: -1,
-        }],
-    }],
+        &[Instruction::grow_group(
+            BattlefieldGroup::OPPOSING_CREATURES,
+            -1,
+            -1,
+        )],
+    )],
     ..CardRules::EMPTY
 };

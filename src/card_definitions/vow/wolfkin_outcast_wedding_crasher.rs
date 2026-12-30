@@ -3,45 +3,30 @@ const DISCOUNT: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Fixed(2),
     turn: CostTurn::Any,
-    guard: StepGuard::Expression {
-        value: StatValue::CountUnion(&[
+    guard: StepGuard::at_least(
+        StatValue::CountUnion(&[
             CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Wolf"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             },
             CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Werewolf"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             },
         ]),
-        minimum: Some(1),
-        maximum: None,
-    },
+        1,
+    ),
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
     }],
     extras: &CardExtras {
-        transforming_double_face: true,
         bound_face: Some(DayNight::Day),
-        cost_reductions: &[DISCOUNT],
-        ..CardExtras::EMPTY
+        ..CardExtras::TRANSFORMING
     },
     ..CardRules::EMPTY
 };

@@ -10,39 +10,24 @@ const CREATE: CardRules = CardRules {
             token: Card(5328),
             amount: 1,
             kind: CounterKind::PlusOne,
-            counters: AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 2,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            })),
+            counters: AmountValue::Stat(StatValue::CONTROLLER_LANDS),
         }],
     ),
     ..CardRules::EMPTY
 };
 const ANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        &[Instruction::AnimateTargets(AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Unchanged,
-            base: Some((4, 4)),
-            keywords: Keywords::NONE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(2))),
+        &[Instruction::animate(
+            Subject::Targets,
+            &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Unchanged,
+                base: Some((4, 4)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
     ),
     ..CardRules::EMPTY
 };
@@ -56,18 +41,10 @@ const SIZED_TOKEN_RULES: CardRules = CardRules {
 const SIZED_TOKEN_SOURCE: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Charge,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::Charge, 1),
             Instruction::CreateSizedTokenThenCleanup {
                 token: SIZED_TOKEN,
                 power: AmountValue::SourceCounterQuantity(CounterKind::Charge),

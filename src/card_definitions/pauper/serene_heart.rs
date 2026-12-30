@@ -1,18 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::MoveBattlefield {
-            filters: &[BattlefieldFilter {
-                kinds: 32,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
+        &[Instruction::affect_group(
+            BattlefieldGroup::Matching(&[BattlefieldFilter {
                 subtype: Some("Aura"),
-                max_mana: u32::MAX,
-            }],
-            exile: false,
-        }],
+                ..BattlefieldFilter::ENCHANTMENT
+            }]),
+            BattlefieldGroupEffect::Destroy,
+        )],
     ),
     ..CardRules::EMPTY
 };

@@ -5,16 +5,7 @@ use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
 const CHOOSE_RETURN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::in_your_graveyard(1),
             min: 0,
             max: 2,
         }),
@@ -22,17 +13,8 @@ const CHOOSE_RETURN: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::GraveyardTargetForHand,
                 players: PlayerSet::Opponent,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
+                filter: SacrificeFilter::CREATURE,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::CaptureEntryResult,
@@ -101,28 +83,20 @@ const EXILE_AND_CHECK: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
             },
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileCardFromAnyGraveyardRemember,
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    other: false,
-                    source_only: false,
-                    nonland: false,
-                    keywords: Keywords::NONE,
-                    subtype: None,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                },
-                amount: 1,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(0),
             },
             Instruction::IfRememberedExileCardKind { kinds: 1, skip: 1 },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY

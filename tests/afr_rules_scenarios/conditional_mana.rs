@@ -38,36 +38,28 @@ const PROVIDER: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[
-            StaticAbilityFragment::ConditionalControlledPermanentTapMana {
-                kinds: 1,
-                condition: StatValue::SourceClassLevelAtLeast(2),
-                production: ManaProduction::Tagged {
-                    production: &ManaProduction::Choice {
-                        mask: 10,
-                        amount: 1,
-                    },
-                    quality: &ManaQuality {
-                        restriction: ManaRestriction::InstantSorceryOrClassLevel,
-                        spell_bonus: ManaSpellBonus::None,
-                        retention: ManaRetention::Step,
-                    },
+        fragments: &[StaticAbilityFragment::TapMana {
+            recipients: ManaRecipients::Controlled(1),
+            condition: Some(StatValue::SourceClassLevelAtLeast(2)),
+            production: ManaProduction::Tagged {
+                production: &ManaProduction::Choice {
+                    mask: 10,
+                    amount: 1,
+                },
+                quality: &ManaQuality {
+                    restriction: ManaRestriction::InstantSorceryOrClassLevel,
+                    spell_bonus: ManaSpellBonus::None,
+                    retention: ManaRetention::Step,
                 },
             },
-        ],
+        }],
     }],
     ..CardRules::EMPTY
 };
-const PERMANENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const PERMANENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+    0,
+    TargetRelation::Any,
+)));
 const SUPPRESS: CardRules = CardRules {
     effect: Effect::Spell(
         PERMANENT,
@@ -228,13 +220,11 @@ const TAPPED_PROVIDER: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[
-            StaticAbilityFragment::ConditionalControlledPermanentTapMana {
-                kinds: 1,
-                condition: StatValue::Not(&StatValue::SourceUntapped),
-                production: ManaProduction::Fixed(RED),
-            },
-        ],
+        fragments: &[StaticAbilityFragment::TapMana {
+            recipients: ManaRecipients::Controlled(1),
+            condition: Some(StatValue::Not(&StatValue::SourceUntapped)),
+            production: ManaProduction::Fixed(RED),
+        }],
     }],
     ..CardRules::EMPTY
 };

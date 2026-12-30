@@ -1,9 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
-        &[Instruction::CounterUnlessPayScaled {
-            amount: AmountValue::Stat(StatValue::GraveyardCards),
+        one(TargetRule::SPELL),
+        &[Instruction::CounterUnlessPay {
+            subject: CounterSubject::Targets,
+            costs: &[ResolutionCost::generic(AmountValue::Stat(
+                StatValue::GRAVEYARD_CARDS,
+            ))],
             exile: false,
+            unpaid_skip: 0,
         }],
     ),
     ..CardRules::EMPTY

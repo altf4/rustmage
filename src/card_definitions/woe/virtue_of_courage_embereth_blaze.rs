@@ -1,22 +1,18 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::PlayerDamaged {
             subject: DamageSubject::ControlledNoncombatSources,
             combat_only: false,
             opponent_only: true,
             one_or_more: false,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::ExileTopPlayScaled {
-                amount: AmountValue::DamageEventAmount,
-                next_turn: false,
-            },
+        &[
+            Instruction::may(1),
+            Instruction::exile_for_play(AmountValue::DamageEventAmount, ExileWindow::ThisTurn),
         ],
-    }],
+    )],
     extras: &CardExtras {
         adventure_spell: Some(Card(5563)),
         ..CardExtras::EMPTY

@@ -3,26 +3,16 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const ALL: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
-const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-    opponent_only: true,
-}));
+const ALL: SacrificeFilter = SacrificeFilter::ANY;
+const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT));
 const DISCARD: CardRules = CardRules {
     effect: Effect::Spell(
         TARGET,
-        &[Instruction::ChooseHalfRoundedDown {
+        &[Instruction::ChooseHalf {
             players: PlayerSet::Targeted,
             kind: EffectChoiceKind::Discard,
             filter: ALL,
+            round_up: false,
         }],
     ),
     ..CardRules::EMPTY
@@ -30,13 +20,14 @@ const DISCARD: CardRules = CardRules {
 const SACRIFICE: CardRules = CardRules {
     effect: Effect::Spell(
         TARGET,
-        &[Instruction::ChooseHalfRoundedDown {
+        &[Instruction::ChooseHalf {
             players: PlayerSet::Targeted,
             kind: EffectChoiceKind::Sacrifice,
             filter: SacrificeFilter {
                 nonland: true,
                 ..ALL
             },
+            round_up: false,
         }],
     ),
     ..CardRules::EMPTY

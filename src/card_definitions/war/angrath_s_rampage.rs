@@ -2,69 +2,33 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Target player sacrifices an artifact.",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Targeted,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 16,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
-                optional_skip: None,
-            }],
+            targets: one(TargetRule::PLAYER),
+            program: &[Instruction::sacrifice(
+                PlayerSet::Targeted,
+                SacrificeFilter::ARTIFACT,
+                1,
+            )],
         },
         SpellMode {
             text: "Target player sacrifices a creature.",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Targeted,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
-                optional_skip: None,
-            }],
+            targets: one(TargetRule::PLAYER),
+            program: &[Instruction::sacrifice(
+                PlayerSet::Targeted,
+                SacrificeFilter::CREATURE,
+                1,
+            )],
         },
         SpellMode {
             text: "Target player sacrifices a planeswalker.",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Targeted,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 64,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+            targets: one(TargetRule::PLAYER),
+            program: &[Instruction::sacrifice(
+                PlayerSet::Targeted,
+                SacrificeFilter {
+                    kinds: PLANESWALKER_KIND,
+                    ..SacrificeFilter::ANY
                 },
-                amount: 1,
-                optional_skip: None,
-            }],
+                1,
+            )],
         },
     ]),
     ..CardRules::EMPTY

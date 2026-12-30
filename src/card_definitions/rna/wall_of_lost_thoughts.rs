@@ -3,10 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::DEFENDER,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
-        program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(4))],
+        targets: one(TargetRule::PLAYER),
+        program: &[Instruction::mill(PlayerSet::Targeted, 4)],
     }],
 
     ..CardRules::EMPTY

@@ -5,82 +5,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 2)],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: true,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::Damage(10)],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: true,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-4),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1 | 64,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::ReturnToBattlefieldUnderControl],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: true,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-12),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            program: &[Instruction::ExileLibrariesExceptBottom(PlayerSet::Targeted)],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: true,
-        },
+        ActivatedAbility::loyalty(2, TargetPlan::NONE, &[Instruction::draw(2)]),
+        ActivatedAbility::loyalty(
+            -3,
+            one(TargetRule::CREATURE_OR_PLANESWALKER),
+            &[Instruction::damage(10)],
+        ),
+        ActivatedAbility::loyalty(
+            -4,
+            one(TargetRule::graveyard(
+                CREATURE_KIND | PLANESWALKER_KIND,
+                TargetRelation::Any,
+            )),
+            &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],
+        ),
+        ActivatedAbility::loyalty(
+            -12,
+            one(TargetRule::PLAYER),
+            &[Instruction::ExileLibrariesExceptBottom(PlayerSet::Targeted)],
+        ),
     ],
     ..CardRules::EMPTY
 };

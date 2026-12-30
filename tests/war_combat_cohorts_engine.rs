@@ -2,44 +2,27 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const COMBATANT: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const COMBATANT: SacrificeFilter = SacrificeFilter::CREATURE;
 const fn combatant_sacrifice(amount: u16) -> Instruction {
     Instruction::ChooseObjects {
         kind: EffectChoiceKind::SacrificeDeclaredCombatants,
         players: PlayerSet::Targeted,
         filter: COMBATANT,
-        amount,
+        amount: AmountValue::Fixed(amount),
         optional_skip: None,
     }
 }
 const TRIUMPH: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::CountAllKinds(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 64,
-                    exclude: 0,
                     subtype: Some("Ajani"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(64)
                 })),
                 minimum: 1,
                 skip: 2,
@@ -59,10 +42,6 @@ const WALKER_BASE: BaseStatSetter = BaseStatSetter {
 };
 const ANIMATED_WALKER: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        base_stat_setter: Some(WALKER_BASE),
-        ..CardExtras::EMPTY
-    },
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Type,
@@ -75,7 +54,7 @@ const ANIMATED_WALKER: CardRules = CardRules {
                 subtypes: &["Human", "Soldier"],
                 keywords: Keywords::NONE,
             },
-            StaticAbilityFragment::BaseStatSetter(0, WALKER_BASE),
+            StaticAbilityFragment::BaseStatSetter(WALKER_BASE),
         ],
     }],
     ..CardRules::EMPTY
@@ -83,10 +62,10 @@ const ANIMATED_WALKER: CardRules = CardRules {
 const LED_COHORT: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledAttackWithAtLeastExceptPlaneswalkerSubtype {
-            subtype: "Ajani",
-            minimum: 2,
-        },
+        condition: TriggerCondition::attack_with(
+            2,
+            AttackerFilter::ExceptPlaneswalkerSubtype("Ajani"),
+        ),
         targets: TargetPlan::NONE,
         program: &[Instruction::PutCountersOnDeclaredAttackers {
             kind: CounterKind::PlusOne,
@@ -101,8 +80,8 @@ const DEFEND_WALKERS: CardRules = CardRules {
         condition: TriggerCondition::OpponentAttacksControlledPlaneswalker,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DamagePlayers(PlayerSet::EventPlayer, 2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::damage_players(PlayerSet::EventPlayer, 2),
+            Instruction::gain_life(2),
         ],
     }],
     ..CardRules::EMPTY

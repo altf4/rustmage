@@ -1,21 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::DiscardHandRememberCount(PlayerSet::Controller),
-            Instruction::Draw(PlayerSet::Controller, 3),
-        ],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::discard_hand(PlayerSet::Controller),
+        Instruction::draw(3),
+    ])],
     extras: &CardExtras {
-        escape_cost: Some((
-            ManaCost {
-                generic: 0,
-                colored: [0, 0, 0, 2, 0, 0],
-            },
-            8,
-        )),
+        escape_cost: Some((ManaCost::with_symbols(0, &[ChoiceColor::Red; 2]), 8)),
         entry_counter_rules: &[EntryCounterRule {
             guard: StepGuard::Always,
             amount: EntryCounterAmount::IfEscaped {

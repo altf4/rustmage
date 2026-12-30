@@ -526,13 +526,7 @@ impl Game {
                 };
                 for player in [self.state.active, self.state.active.other()] {
                     let count = counts[player.index()];
-                    if count == 0
-                        || !match relation {
-                            CastRelation::You => source.controller == player,
-                            CastRelation::Opponent => source.controller != player,
-                            CastRelation::Any => true,
-                        }
-                    {
+                    if count == 0 || !relation.matches(source.controller, player) {
                         continue;
                     }
                     let cycling = cycled.is_some_and(|reference| {
@@ -633,12 +627,13 @@ impl Game {
                             if ability.program.iter().any(|instruction| {
                                 matches!(
                                     instruction,
-                                    Instruction::ExileEventGraveyardCard
-                                        | Instruction::ExileEventGraveyardCardLinked
-                                        | Instruction::ChooseObjects {
-                                            kind: EffectChoiceKind::ExileDiscardBatchForCast,
-                                            ..
-                                        }
+                                    Instruction::ExileGraveyardArrival {
+                                        from: crate::cards::TriggerObject::Event,
+                                        ..
+                                    } | Instruction::ChooseObjects {
+                                        kind: EffectChoiceKind::ExileDiscardBatchForCast,
+                                        ..
+                                    }
                                 )
                             }) {
                                 let arrivals = group
@@ -742,9 +737,7 @@ impl Game {
                     known.iter().map(|event| event.before.reference),
                 );
                 if let Some(packet) = self.state.pending_triggers.get_mut(before) {
-                    for event in known {
-                        packet.refer_zone_event(event);
-                    }
+                    packet.refer_zone_events(known);
                     packet.set_event_object(EventObjectView {
                         object,
                         facts: EventObjectFacts::DiscardedManaValue(mana_value),

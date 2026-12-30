@@ -1,10 +1,10 @@
 // Whole-card typed Oracle behavior; full XMage source pinned beside this file.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::DamageForExcess(AmountValue::ColorsSpent),
-            Instruction::ExileExcessPlay { next_turn: true },
+            Instruction::exile_for_play(AmountValue::ExcessDamage, ExileWindow::ThroughNextTurn),
         ],
     ),
     ..CardRules::EMPTY

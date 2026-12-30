@@ -1,46 +1,28 @@
-const SPIRIT: Instruction = Instruction::CreateTokens {
-    token: Card::from_catalogue_id(5472),
-    amount: 1,
-    tapped: false,
-};
-const RALLY: Instruction = Instruction::ModifyPlayerCreatures {
-    players: PlayerSet::Controller,
-    power: 1,
-    toughness: 0,
-    keywords: Keywords::INDESTRUCTIBLE.union(Keywords::HASTE),
-};
+const SPIRIT: Instruction = Instruction::create_tokens(Card::from_catalogue_id(5472), 1);
+const RALLY: Instruction = Instruction::affect_group(
+    BattlefieldGroup::YOUR_CREATURES,
+    BattlefieldGroupEffect::Modify {
+        power: 1,
+        toughness: 0,
+        amount: AmountValue::Fixed(1),
+        keywords: Keywords::INDESTRUCTIBLE.union(Keywords::HASTE),
+    },
+);
 const TWO_TARGETS: TargetPlan = TargetPlan::Groups(&[
     TargetSpec::one(TargetRule::Any),
-    TargetSpec::one(TargetRule::Player {
-        opponent_only: false,
-    }),
+    TargetSpec::one(TargetRule::PLAYER),
 ]);
-const DAMAGE: Instruction = Instruction::Damage(3);
-const LIFE: Instruction = Instruction::GainLife(PlayerSet::Targeted, 3);
-const SACRIFICE: Instruction = Instruction::ChooseObjects {
-    kind: EffectChoiceKind::Sacrifice,
-    players: PlayerSet::Controller,
-    filter: SacrificeFilter {
-        kinds: 0,
-        nonland: false,
-        other: false,
-        source_only: false,
-        artifact_enchantment_or_token: false,
-        tokens: None,
-        subtype: None,
-        keywords: Keywords::NONE,
-    },
-    amount: 1,
-    optional_skip: None,
-};
-const DRAW: Instruction = Instruction::Draw(PlayerSet::Controller, 2);
+const DAMAGE: Instruction = Instruction::damage(3);
+const LIFE: Instruction = Instruction::GainLife(PlayerSet::Targeted, AmountValue::Fixed(3));
+const SACRIFICE: Instruction =
+    Instruction::sacrifice(PlayerSet::Controller, SacrificeFilter::ANY, 1);
+const DRAW: Instruction = Instruction::draw(2);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Create a Spirit and strengthen your creatures",
-            targets: TargetPlan::NONE,
-            program: &[SPIRIT, RALLY],
-        },
+        SpellMode::untargeted(
+            "Create a Spirit and strengthen your creatures",
+            &[SPIRIT, RALLY],
+        ),
         SpellMode {
             text: "Create a Spirit, deal damage and grant life",
             targets: TWO_TARGETS,
@@ -52,11 +34,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 LIFE,
             ],
         },
-        SpellMode {
-            text: "Create a Spirit, sacrifice and draw",
-            targets: TargetPlan::NONE,
-            program: &[SPIRIT, SACRIFICE, DRAW],
-        },
+        SpellMode::untargeted(
+            "Create a Spirit, sacrifice and draw",
+            &[SPIRIT, SACRIFICE, DRAW],
+        ),
         SpellMode {
             text: "Strengthen your creatures, deal damage and grant life",
             targets: TWO_TARGETS,
@@ -68,11 +49,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 LIFE,
             ],
         },
-        SpellMode {
-            text: "Strengthen your creatures, sacrifice and draw",
-            targets: TargetPlan::NONE,
-            program: &[RALLY, SACRIFICE, DRAW],
-        },
+        SpellMode::untargeted(
+            "Strengthen your creatures, sacrifice and draw",
+            &[RALLY, SACRIFICE, DRAW],
+        ),
         SpellMode {
             text: "Deal damage, grant life, sacrifice and draw",
             targets: TWO_TARGETS,

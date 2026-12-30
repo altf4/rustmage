@@ -1,10 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
-        &[
-            Instruction::ReturnToHand,
-            Instruction::GainLife(PlayerSet::Controller, 2),
-        ],
+        one(TargetRule::CREATURE),
+        &[Instruction::RETURN_TO_HAND, Instruction::gain_life(2)],
     ),
     ..CardRules::EMPTY
 };

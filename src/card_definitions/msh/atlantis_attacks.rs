@@ -3,64 +3,34 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Target player creates a 6/5 blue Leviathan creature token with hexproof.",
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            program: &[Instruction::CreateTokensFor {
+            targets: one(TargetRule::PLAYER),
+            program: &[Instruction::CreateTokens {
                 players: PlayerSet::Targeted,
                 token: Card::MshLeviathanToken,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 tapped: false,
             }],
         },
         SpellMode {
             text: "Return one or two target nonland permanents to their owners’ hands.",
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: -1,
-                    other: false,
-                    nonland: true,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 1,
-                max: 2,
-            }),
-            program: &[Instruction::ReturnToHand],
+            targets: TargetPlan::between(1, 2, TargetRule::NONLAND_PERMANENT),
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Both, in printed order.",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                }),
-                TargetSpec {
-                    rule: TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: -1,
-                        other: false,
-                        nonland: true,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
-                    min: 1,
-                    max: 2,
-                },
+                TargetSpec::one(TargetRule::PLAYER),
+                TargetSpec::between(1, 2, TargetRule::NONLAND_PERMANENT),
             ]),
             program: &[
-                Instruction::CreateTokensFor {
+                Instruction::CreateTokens {
                     players: PlayerSet::Targeted,
                     token: Card::MshLeviathanToken,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     tapped: false,
                 },
                 Instruction::SelectGroup(1),
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
             ],
         },
     ]),

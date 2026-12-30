@@ -6,15 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::CreatureGroupBonus {
-                filters: &[CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: Some("Knight"),
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                }],
+                filters: &[CreatureFilter::YOURS.with_subtype("Knight")],
                 stats: Stats {
                     power: 1,
                     toughness: 0,
@@ -30,15 +22,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::Ward),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CounterUnlessPay {
-            cost: generic(1),
-            subject: CounterSubject::Related,
-            exile: false,
-            unpaid_skip: 0,
-        }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::Ward),
+        &[Instruction::counter_unless_pay::<1>(
+            CounterSubject::Related,
+        )],
+    )],
     ..CardRules::EMPTY
 };

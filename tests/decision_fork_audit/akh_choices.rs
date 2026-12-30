@@ -5,9 +5,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     {
         const DISPOSSESS: CardRules = CardRules {
             effect: Effect::Spell(
-                TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                })),
+                TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
                 &[
                     Instruction::ChooseArtifactCardName,
                     Instruction::ExileAnyNumberTargetNamedCards,
@@ -51,7 +49,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     }
 
     {
-        const DISCARD: CardRules = spell(&[Instruction::Discard(PlayerSet::Controller, 1)]);
+        const DISCARD: CardRules = spell(&[const { Instruction::discard(1) }]);
         const RECOVER: CardRules = spell(&[Instruction::ReturnDiscardedThisTurnToHand]);
         let mut t = Deal::new(&["Opt", "Consider", "Fiery Temper"])
             .rules("Opt", &DISCARD)

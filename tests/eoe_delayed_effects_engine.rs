@@ -39,7 +39,7 @@ const NEXT_TURN: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::CreateTokensThenCleanup {
             token: Card::from_catalogue_id(5309),
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             attacking: false,
             cleanup: TokenCleanup::NextOwnTurnEndStepSacrifice,
         }],
@@ -68,7 +68,7 @@ fn temporary_token_waits_for_its_creators_next_own_turn() {
 
 const COPIES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::CreateHastyCopiesWithDelayedSacrifice(
             AmountValue::Fixed(2),
         )],
@@ -101,16 +101,7 @@ fn hasty_copies_have_one_exact_cleanup_batch_and_leave_the_original() {
 
 const COUNTERS: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::permanent(0, TargetRelation::Any)),
         &[Instruction::PutCountersThenScheduleEndStep {
             subject: Subject::Targets,
             kind: CounterKind::Charge,
@@ -171,19 +162,19 @@ fn counter_cleanup_requires_actual_placement_and_tracks_the_exact_recipient() {
 
 const GRANT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::GrantUntilEndTurn { ability: 0 },
-            Instruction::MayTargetController { skip: 1 },
-            Instruction::Damage(1),
+            Instruction::may_for(PlayerSet::TargetController, 1),
+            Instruction::damage(1),
         ],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfDamaged),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::DamageReceivedAmount),
-            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::DamageReceivedAmount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::DamageReceivedAmount),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::DamageReceivedAmount),
         ],
     }],
     ..CardRules::EMPTY
@@ -219,18 +210,8 @@ fn temporary_damage_grant_observes_one_lethal_batch_for_the_recipients_controlle
 }
 
 const PAIN: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: 0,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::YOUR_CREATURE),
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
@@ -238,14 +219,18 @@ const PAIN: CardRules = CardRules {
                 base: &TargetRule::Any,
                 predicate: &TargetPredicate::OtherThanAuraAttachment,
             }),
-            program: &[Instruction::AttachedCreaturePowerDamage],
+            program: &[Instruction::DamageByObject {
+                actor: DamageActor::AttachedPower,
+                players: None,
+            }],
         },
         TriggeredAbility {
             condition: TriggerCondition::AttachedCreatureDamaged,
             targets: TargetPlan::NONE,
-            program: &[Instruction::EventObjectDamageReceivedPlayers(
-                PlayerSet::Opponent,
-            )],
+            program: &[Instruction::DamageByObject {
+                actor: DamageActor::Event(AmountValue::DamageReceivedAmount),
+                players: Some(PlayerSet::Opponent),
+            }],
         },
     ],
     ..CardRules::EMPTY
@@ -356,22 +341,16 @@ const VAULT: CardRules = CardRules {
                 kind: EffectChoiceKind::Sacrifice,
                 filter: SacrificeFilter {
                     kinds: 16,
-                    other: true,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    ..SacrificeFilter::OTHER_CREATURE
                 },
             }),
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlayScaled {
-            amount: AmountValue::SacrificeCostManaValueWithBonus(1),
-            next_turn: false,
-        }],
+        program: &[Instruction::exile_for_play(
+            AmountValue::SacrificeCostManaValueWithBonus(1),
+            ExileWindow::ThisTurn,
+        )],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         exhaust: false,

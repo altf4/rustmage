@@ -5,10 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::SpellAlternativeManaCost(ManaCost {
-            colored: [1, 1, 1, 1, 1, 0],
-            generic: 0,
-        })],
+        fragments: &[StaticAbilityFragment::SpellAlternativeManaCost(
+            ManaCost::with_symbols(0, &ChoiceColor::ALL),
+        )],
     }],
     ..CardRules::EMPTY
 };

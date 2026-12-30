@@ -1,30 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(8, 6),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayPayMana {
-                cost: generic(3),
-                skip: 1,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_UPKEEP,
+        &[
+            Instruction::may_pay_generic::<3>(1),
             Instruction::Skip(1),
-            Instruction::TapSource,
+            Instruction::Tap(Subject::Source),
         ],
-    }],
-    activated: &[ActivatedAbility::unearth(ManaCost {
-        generic: 6,
-        colored: [0, 0, 0, 2, 0, 0],
-    })],
+    )],
+    activated: &[ActivatedAbility::unearth(ManaCost::with_symbols(
+        6,
+        &[ChoiceColor::Red; 2],
+    ))],
     keywords: Keywords::MENACE,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-    }],
     ..CardRules::EMPTY
 };

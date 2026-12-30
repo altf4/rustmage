@@ -1,13 +1,6 @@
 // The 16 legal multiplicities of the printed pawprint modes.
-const TREASURE: Instruction = Instruction::CreateTokens {
-    token: Card(5302),
-    amount: 1,
-    tapped: true,
-};
-const PLAY: Instruction = Instruction::ExileTopPlay {
-    amount: 2,
-    next_turn: true,
-};
+const TREASURE: Instruction = Instruction::create_tapped_tokens(Card(5302), 1);
+const PLAY: Instruction = Instruction::exile_and_play_through_next_turn(2);
 const DAMAGE: Instruction = Instruction::ScheduleCastTriggerUntilEndOfNextTurn { ability: 0 };
 
 const fn mode(text: &'static str, program: &'static [Instruction]) -> SpellMode {
@@ -70,12 +63,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     mode_counts: Some(&[0, 1, 2, 3, 4, 5, 1, 2, 3, 4, 2, 3, 1, 2, 3, 2]),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 1,
-        }),
-        program: &[Instruction::Damage(2)],
+        targets: TargetPlan::up_to(1, TargetRule::CREATURE),
+        program: &[Instruction::damage(2)],
     }],
     ..CardRules::EMPTY
 };

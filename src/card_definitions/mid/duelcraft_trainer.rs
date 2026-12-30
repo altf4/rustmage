@@ -3,27 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FIRST_STRIKE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            guard: StepGuard::Expression {
-                value: StatValue::DistinctControlledCreaturePowers,
-                minimum: Some(3),
-                maximum: None,
-            },
+            event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+            guard: StepGuard::at_least(StatValue::DistinctControlledCreaturePowers, 3),
         },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::DOUBLE_STRIKE,

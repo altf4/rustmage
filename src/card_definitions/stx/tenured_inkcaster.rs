@@ -3,21 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::ControlledCreatureAttacksWithCounter(CounterKind::PlusOne),
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::LoseLife(PlayerSet::Opponent, 1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
-            ],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::ControlledCreatureAttacksWithCounter(CounterKind::PlusOne),
+            &[Instruction::lose_and_gain_life(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

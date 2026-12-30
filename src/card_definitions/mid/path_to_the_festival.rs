@@ -2,29 +2,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            }),
+            Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true)),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::ControllerDomain,
-                    minimum: Some(3),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::ControllerDomain, 3),
                 skip: 1,
             },
-            Instruction::Scry(1),
+            Instruction::scry(1),
         ],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            generic: 4,
-            colored: [0, 0, 0, 0, 1, 0],
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(4, &[ChoiceColor::Green])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

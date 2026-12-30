@@ -1,17 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 2,
-        }),
+        TargetPlan::up_to(2, TargetRule::CREATURE),
         &[
-            Instruction::Tap,
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5296),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::Tap(Subject::Targets),
+            Instruction::create_tokens(Card::from_catalogue_id(5296), 1),
         ],
     ),
     ..CardRules::EMPTY

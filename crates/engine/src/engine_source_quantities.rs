@@ -76,6 +76,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
     }
     let mut result = SelectedQuantities::default();
     for instruction in linear::instructions(program) {
+        instruction.visit_amounts(&mut |value| amount(value, &mut result));
         match *instruction {
             Instruction::DrawIfLifeAtLeastSourceNote | Instruction::NoteControllerLife => {
                 result.noted_life = true
@@ -83,18 +84,9 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             Instruction::SearchSharingSourceColor { .. } => result.colors = true,
             Instruction::IfEnteringPowerGreaterThanSource { .. }
             | Instruction::CreateTokenSizedFromSourcePower { .. }
-            | Instruction::CastLibraryTopUpToSourcePower { .. }
-            | Instruction::BoostControlledCreaturesByPower {
-                power: crate::cards::CreaturePowerQualification::LessThanSource,
-                ..
-            } => result.power = true,
-            Instruction::CounterUnlessPayCosts { costs, .. }
-            | Instruction::MayPayCosts { costs, .. } => {
-                for cost in costs {
-                    for value in cost.extra_generic.into_iter().chain(cost.life) {
-                        amount(value, &mut result);
-                    }
-                }
+            | Instruction::CastLibraryTopUpToSourcePower { .. } => result.power = true,
+            Instruction::AffectBattlefieldGroup { predicates, .. } => {
+                result.power |= predicates.contains(&TargetPredicate::PowerLessThanSourcePower);
             }
             Instruction::SetPermanentGroupBaseStats {
                 power, toughness, ..
@@ -107,9 +99,7 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
                     [power, toughness].contains(&Some(ResolvedStatValue::SourceToughness));
             }
             Instruction::CreateSizedAttackingToken { size: value, .. }
-            | Instruction::GrowResolved { value, .. }
             | Instruction::IfResolvedStatAtLeast { value, .. }
-            | Instruction::SetControllerLife(value)
             | Instruction::SetPlayersLife { value, .. } => {
                 result.power |= value == ResolvedStatValue::SourcePower;
                 result.toughness |= value == ResolvedStatValue::SourceToughness;
@@ -136,121 +126,12 @@ fn selected(program: &[Instruction]) -> SelectedQuantities {
             | Instruction::PreventEntryResultAttackAndBlockWhileSourceControlled => {
                 result.source_control = true;
             }
-            Instruction::Explore(Subject::Source) => result.explorer = true,
-            Instruction::ExploreRepeated {
-                subject,
-                amount: value,
-            } => {
-                result.explorer |= subject == Subject::Source;
-                amount(value, &mut result);
-            }
-            Instruction::ReturnToBattlefieldThenExplore(value) => amount(value, &mut result),
+            Instruction::Explore(Subject::Source)
+            | Instruction::ExploreRepeated {
+                subject: Subject::Source,
+                ..
+            } => result.explorer = true,
             Instruction::AttachPriorSourceEquipment { .. } => result.attached_equipment = true,
-            Instruction::SelectLibraryTo(effect)
-            | Instruction::SelectLibraryToHandRememberCount(effect)
-            | Instruction::SelectLibraryToHandGainLifeIfLegendary { effect, .. }
-            | Instruction::SelectLibraryToExileRemember(effect)
-            | Instruction::SelectLibraryToRememberEntryCount { effect, .. }
-            | Instruction::SelectLibraryThenMayTransform(effect)
-            | Instruction::SelectLibraryThenReflexiveEquipment { effect, .. }
-            | Instruction::SelectLibraryThenReflexiveEntry { effect, .. } => {
-                for value in effect.sampled_amounts() {
-                    amount(value, &mut result);
-                }
-            }
-            Instruction::UpToTargets(value)
-            | Instruction::SelectTopLandOrCreatureAtMost(value)
-            | Instruction::ReduceNextInstantSorceryCostThisTurn(value)
-            | Instruction::RememberCount(value)
-            | Instruction::DiscoverScaled(value)
-            | Instruction::IfAmountAtLeast { value, .. }
-            | Instruction::IfAmountParity { value, .. }
-            | Instruction::PutLandCards { maximum: value, .. }
-            | Instruction::PutHandFilteredUpTo { maximum: value, .. }
-            | Instruction::IfTargetManaValueAtMostAmount { maximum: value, .. }
-            | Instruction::DestroyTargetsAtMostManaValue(value)
-            | Instruction::ChooseGraveyardCreatureReturnTappedAtMost(value)
-            | Instruction::ChooseGraveyardPermanentReturnAtMost { amount: value, .. }
-            | Instruction::DamageBattlefieldScaled { amount: value, .. }
-            | Instruction::DamageCreaturesWithKeyword { amount: value, .. }
-            | Instruction::DestroyManaValueExactly { amount: value, .. }
-            | Instruction::DiscardScaled(_, value)
-            | Instruction::AddCastEntryCounters { amount: value, .. }
-            | Instruction::SearchCreatureExactManaValueWithoutShuffle(value)
-            | Instruction::ExileUntilPermanents { amount: value, .. }
-            | Instruction::SearchScaled { maximum: value, .. }
-            | Instruction::DrawThenDiscardIfDrew { amount: value, .. }
-            | Instruction::SetCreatureForm { base: value, .. }
-            | Instruction::ScryScaled(value)
-            | Instruction::AnimateTargetsScaled { size: value, .. }
-            | Instruction::AnimateTargetsScaledKeepingColors { size: value, .. }
-            | Instruction::MoveCountersFromSource { amount: value, .. }
-            | Instruction::RevealTargetHandSubsetDiscard(value)
-            | Instruction::DrawScaled(_, value)
-            | Instruction::SacrificeAndCount { amount: value, .. }
-            | Instruction::AdditionalLandPlaysScaled(value)
-            | Instruction::MayDeployFromHandOrGraveyardAtMost {
-                maximum_mana_value: value,
-                ..
-            }
-            | Instruction::DrawRemembered(value)
-            | Instruction::MayMillAmount(value)
-            | Instruction::Mill(_, MillAmount::Amount(value))
-            | Instruction::GainLifeScaled(_, value)
-            | Instruction::LoseLifeScaled(_, value)
-            | Instruction::DrainLifeScaled(value)
-            | Instruction::LoseOpponentGainSame(value)
-            | Instruction::DamageScaled(value)
-            | Instruction::DamageAllTargetsScaled(value)
-            | Instruction::DamageRememberPlayersScaled(value)
-            | Instruction::DamageWithControllerScaled {
-                controller_damage: value,
-                ..
-            }
-            | Instruction::AddColorlessScaled(value)
-            | Instruction::AddColorlessScaledFor(_, value)
-            | Instruction::AddManaScaled { amount: value, .. }
-            | Instruction::AddManaChosenScaled { amount: value, .. }
-            | Instruction::AddCombatRedScaled(value)
-            | Instruction::Mobilize { amount: value, .. }
-            | Instruction::CounterUnlessPayScaled { amount: value, .. }
-            | Instruction::CastHandFreeUpTo(value)
-            | Instruction::CastHandPermanentFreeUpTo(value)
-            | Instruction::CastHandPermanentFreeAtManaValue(value)
-            | Instruction::CastHandFreeUpToOfType { maximum: value, .. }
-            | Instruction::PutCountersScaled { amount: value, .. }
-            | Instruction::PutPlayerCountersScaled { amount: value, .. }
-            | Instruction::PutPermanentCountersScaled { amount: value, .. }
-            | Instruction::PutPermanentCountersWithColors { amount: value, .. }
-            | Instruction::PutLegendaryPermanentCountersScaled { amount: value, .. }
-            | Instruction::PutNamedPermanentCountersScaled { amount: value, .. }
-            | Instruction::PutOtherNamedPermanentCountersScaled { amount: value, .. }
-            | Instruction::GrowScaled { amount: value, .. }
-            | Instruction::GrowFilteredScaled { amount: value, .. }
-            | Instruction::GrowCreaturesScaled { amount: value, .. }
-            | Instruction::BoostPlayerCreaturesByAmount { amount: value, .. }
-            | Instruction::GrowPermanentGroupScaled { amount: value, .. }
-            | Instruction::CreateTokensScaled { amount: value, .. }
-            | Instruction::CreateTokensForScaled { amount: value, .. }
-            | Instruction::CreateTokensRepeated { amount: value, .. }
-            | Instruction::CreateTokensAttackingScaled { amount: value, .. }
-            | Instruction::CreateTokensWithSourceDeparture { amount: value, .. }
-            | Instruction::EndureScaled { amount: value, .. }
-            | Instruction::CreateTemporaryTokens { amount: value, .. }
-            | Instruction::CreateTemporaryTokensThenCleanup { amount: value, .. }
-            | Instruction::CreateTokensWithPermanentKeywordsThenCleanup { amount: value, .. }
-            | Instruction::CreateSizedTokenThenDamageController { size: value, .. }
-            | Instruction::CreateSizedToken { size: value, .. }
-            | Instruction::CreateSizedTokenForTargetPlayer { size: value, .. }
-            | Instruction::CreateTokensWithCounters {
-                counters: value, ..
-            }
-            | Instruction::CreateTokensEnteringWithCounters {
-                counters: value, ..
-            }
-            | Instruction::CreateTokensThenCounters {
-                counters: value, ..
-            } => amount(value, &mut result),
             _ => (),
         }
     }
@@ -806,8 +687,7 @@ fn reads_chosen_type(program: &[Instruction]) -> bool {
             linear::Printed::Targets(targets) => return targets.reads_source_creature_type(),
         };
         match instruction {
-            Instruction::SelectLibrary(spec) => filter(spec.filter),
-            Instruction::SelectLibraryTo(effect)
+            Instruction::SelectLibrary(effect)
             | Instruction::SelectLibraryToHandRememberCount(effect)
             | Instruction::SelectLibraryToHandGainLifeIfLegendary { effect, .. }
             | Instruction::SelectLibraryToExileRemember(effect)

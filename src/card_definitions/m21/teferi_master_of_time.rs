@@ -1,15 +1,3 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: true,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -22,41 +10,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::SourceLoyaltyAtInstantSpeed],
     }],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::Discard(PlayerSet::Controller, 1),
-            ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::PhaseOut(Subject::Targets)],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-10),
-                ..ActivationCost::ZERO
-            },
-            program: &[
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::draw(1), Instruction::discard(1)],
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            one(TargetRule::OPPOSING_CREATURE),
+            &[Instruction::PhaseOut(Subject::Targets)],
+        ),
+        ActivatedAbility::loyalty(
+            -10,
+            TargetPlan::NONE,
+            &[
                 Instruction::ExtraTurn {
                     power_up_prohibited: false,
                 },
@@ -64,8 +31,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     power_up_prohibited: false,
                 },
             ],
-            ..LOYALTY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

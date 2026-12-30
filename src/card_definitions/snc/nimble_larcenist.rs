@@ -3,11 +3,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[Instruction::RevealTargetHandChoose {
-            kinds: 16 | 4 | 8,
+            kinds: ARTIFACT_KIND | INSTANT_OR_SORCERY,
             exile: true,
         }],
     }],

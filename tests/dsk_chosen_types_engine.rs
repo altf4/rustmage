@@ -35,13 +35,10 @@ const ENTRY_COUNTER: CardRules = CardRules {
 const SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::Subtype("Dragon"),
-            maximum: 1,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: true,
-        })],
+        &[Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::Subtype("Dragon"),
+            1,
+        ))],
     ),
     ..CardRules::EMPTY
 };
@@ -66,14 +63,8 @@ const FUEL: CardRules = CardRules {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::Sacrifice,
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
                     kinds: 32,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    ..SacrificeFilter::OTHER_CREATURE
                 },
             }),
             ..ActivationCost::ZERO

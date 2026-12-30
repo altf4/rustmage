@@ -272,9 +272,7 @@ impl FundingState<'_> {
                 && aura.attached_to == Some(candidate)
                 && CharacteristicWorld::printed_abilities_available(self, id)
                 && CharacteristicWorld::definition(self, id)
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments)
+                    .static_fragments()
                     .any(|fragment| {
                         matches!(
                             fragment,
@@ -441,12 +439,7 @@ impl FundingState<'_> {
             if object.zone != Zone::Battlefield || object.controller != self.actor {
                 continue;
             }
-            for fragment in self
-                .definition(id)
-                .static_ability_groups()
-                .iter()
-                .flat_map(|g| g.fragments)
-            {
+            for fragment in self.definition(id).static_fragments() {
                 match fragment {
                     StaticAbilityFragment::SourceManaActivationAdditionalLife(_) => {
                         pays_life = true
@@ -763,7 +756,7 @@ impl FundingState<'_> {
                 let object = self.object(id);
                 object.zone == Zone::Battlefield
                     && object.controller == c.actor
-                    && CharacteristicWorld::kinds(self, id) & u16::from(spec.filter.kinds) != 0
+                    && CharacteristicWorld::kinds(self, id) & spec.filter.kinds != 0
             })
             && self.cost_witnesses_stable(c)
     }
@@ -847,8 +840,7 @@ impl FundingState<'_> {
                     | ManaProduction::TapLegendaryPermanentColor
                     | ManaProduction::TapLegendaryCreatureOrPlaneswalkerColor
                     | ManaProduction::MonocoloredPermanentColors
-                    | ManaProduction::ChosenColor
-                    | ManaProduction::ChosenColorAmount(_)
+                    | ManaProduction::ChosenColor(_)
                     | ManaProduction::CommanderIdentity
             )
         };
@@ -866,78 +858,84 @@ impl FundingState<'_> {
             if object.zone == Zone::Battlefield
                 && (card.borrows_activations()
                     || card.graveyard_activation_scope().is_some()
-                    || card
-                        .static_ability_groups()
-                        .iter()
-                        .flat_map(|g| g.fragments)
-                        .any(|fragment| {
-                            use crate::cards::StaticAbilityFragment::*;
-                            match *fragment {
-                                IntrinsicKeywords(_)
-                                | Changeling
-                                | AttachmentStats(_)
-                                | AttachmentKeywords(_)
-                                | AttachmentTrigger(_)
-                                | DynamicStats(..)
-                                | NoMaximumHandSize
-                                | BaseStatSetter(..)
-                                | CostReduction(..)
-                                | GrantGraveyardEscape(_)
-                                | TargetCostReduction(..)
-                                | OpponentNoncreatureSpellTax(_)
-                                | OpponentNoncreatureSpellTaxAtManaValue { .. }
-                                | OpponentSpellTaxDuringOwnTurn(_)
-                                | OpponentSpellKindTax { .. }
-                                | NoncreatureSpellTax(_)
-                                | OpponentNamedSpellTax(_)
-                                | EnchantedPlayerNamedSpellTax(_)
-                                | OpponentGraveyardOrExileSpellTax(_)
-                                | SpellCastLimit(_)
-                                | NoncreatureSpellCastLimit(_)
-                                | ControllerOwnTurnSpellCastLimit(_)
-                                | SpellCastLimitExceptCreatureType { .. }
-                                | SpellCostPerTarget { .. }
-                                | OpponentSpellsTargetingSourceGenericCost(_)
-                                | OpposingSpellTaxPerControlledKeywordCreature { .. }
-                                | ControlledPermanentTargetTax { .. }
-                                | OpponentSpellTargetBundleTax { .. }
-                                | OpponentTargetSubtypeBundleTax { .. }
-                                | OpponentNonhandCastProhibited
-                                | ControlledKeywordSpellsUncounterable(_)
-                                | ControlledSpellsTargetingCreatureReduction(_)
-                                | ChosenCardTypeSpellTax(_)
-                                | AdditionalTriggers { .. }
-                                | AttachedChosenColor
-                                | BasicLandTapManaBonus(_)
-                                | ControlledBasicLandManaMultiplier(_)
-                                | ControlledTapManaMultiplier(_)
-                                | ControlledLandTapManaBonus(_)
-                                | ControlledLandSubtypeTapManaBonus { .. }
-                                | ControlledCreatureTapManaBonus(_)
-                                | ControlledLandColorlessTapManaBonus
-                                | ControlledPermanentColorlessTapManaBonus
-                                | ControlledNonlandTapManaBonus
-                                | ControlledLandProducedTypeTapManaBonus
-                                | ControlledArtifactTokenTapManaBonus => false,
-                                ChosenBasicLandType | ChosenBasicLandTypeInAddition if material => {
-                                    false
-                                }
-                                // This replacement changes only damage amounts;
-                                // pure tap/AddMana payments never deal damage.
-                                Replacement(
-                                    _,
-                                    crate::cards::ReplacementSpec::DoubleControlledChosenTypeDamage,
-                                ) => false,
-                                AttachmentMana(production)
-                                | AttachmentManaBonus(production)
-                                | LandMana { production, .. }
-                                | OtherControlledLegendaryCreatureTapMana(production)
-                                | OtherControlledPermanentTapMana(production) => {
-                                    !read_only_output(production)
-                                }
-                                _ => true,
+                    || card.static_fragments().any(|fragment| {
+                        use crate::cards::StaticAbilityFragment::*;
+                        match *fragment {
+                            Changeling
+                            | AttachmentStats(_)
+                            | AttachmentKeywords(_)
+                            | AttachmentTrigger(_)
+                            | DynamicStats(..)
+                            | NoMaximumHandSize
+                            | BaseStatSetter(..)
+                            | CostReduction(..)
+                            | GrantGraveyardEscape(_)
+                            | TargetCostReduction(..)
+                            | OpponentNoncreatureSpellTax(_)
+                            | OpponentNoncreatureSpellTaxAtManaValue { .. }
+                            | OpponentSpellTaxDuringOwnTurn(_)
+                            | OpponentSpellKindTax { .. }
+                            | NoncreatureSpellTax(_)
+                            | OpponentNamedSpellTax(_)
+                            | EnchantedPlayerNamedSpellTax(_)
+                            | OpponentGraveyardOrExileSpellTax(_)
+                            | SpellCastLimit(_)
+                            | NoncreatureSpellCastLimit(_)
+                            | ControllerOwnTurnSpellCastLimit(_)
+                            | SpellCastLimitExceptCreatureType { .. }
+                            | SpellCostPerTarget { .. }
+                            | OpponentSpellsTargetingSourceGenericCost(_)
+                            | OpposingSpellTaxPerControlledKeywordCreature { .. }
+                            | ControlledPermanentTargetTax { .. }
+                            | OpponentSpellTargetBundleTax { .. }
+                            | OpponentTargetSubtypeBundleTax { .. }
+                            | OpponentNonhandCastProhibited
+                            | ControlledKeywordSpellsUncounterable(_)
+                            | ControlledSpellsTargetingCreatureReduction(_)
+                            | ChosenCardTypeSpellTax(_)
+                            | AdditionalTriggers { .. }
+                            | AttachedChosenColor
+                            | BasicLandTapManaBonus(_)
+                            | ControlledBasicLandManaMultiplier(_)
+                            | ControlledTapManaMultiplier(_)
+                            | ControlledLandTapManaBonus(_)
+                            | ControlledLandSubtypeTapManaBonus { .. }
+                            | ControlledCreatureTapManaBonus(_)
+                            | ControlledLandColorlessTapManaBonus
+                            | ControlledPermanentColorlessTapManaBonus
+                            | ControlledNonlandTapManaBonus
+                            | ControlledLandProducedTypeTapManaBonus
+                            | ControlledArtifactTokenTapManaBonus => false,
+                            ChosenBasicLandType | ChosenBasicLandTypeInAddition if material => {
+                                false
                             }
-                        }))
+                            // This replacement changes only damage amounts;
+                            // pure tap/AddMana payments never deal damage.
+                            Replacement(
+                                _,
+                                crate::cards::ReplacementSpec::DoubleControlledChosenTypeDamage,
+                            ) => false,
+                            AttachmentMana {
+                                kinds: 0,
+                                sacrifice: false,
+                                production,
+                            }
+                            | AttachmentManaBonus(production)
+                            | TapMana {
+                                recipients:
+                                    crate::cards::ManaRecipients::Controlled(2)
+                                    | crate::cards::ManaRecipients::NamedLands
+                                    | crate::cards::ManaRecipients::OpposingNamedLands
+                                    | crate::cards::ManaRecipients::OtherControlledLegendaryCreatures
+                                    | crate::cards::ManaRecipients::OtherControlled,
+                                condition: None,
+                                production,
+                            } => {
+                                !read_only_output(production)
+                            }
+                            _ => true,
+                        }
+                    }))
             {
                 return false;
             }
@@ -1947,9 +1945,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                 && self.reference(source.card) == source
                 && self
                     .definition(source.card)
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments)
+                    .static_fragments()
                     .any(predicate)
         };
         let live_removal = roles.ability_removal_sources.iter().any(|&source| {
@@ -2002,12 +1998,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
             }
             convoke |=
                 convoke::provides_convoke(self.definition(id), spell.card, spell.cast_from_exile);
-            for fragment in source
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|g| g.fragments)
-            {
+            for fragment in source.card.static_fragments() {
                 match fragment {
                     StaticAbilityFragment::SpellDelve(_) => delve = true,
                     StaticAbilityFragment::SpellImprovise(_) => improvise = true,
@@ -2597,41 +2588,26 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
             if resource.object.zone != Zone::Battlefield {
                 continue;
             }
-            if card.dynamic_stats().is_some()
-                || !card.scaling_modifiers().is_empty()
-                || !card.static_modifiers().is_empty()
-                || !card.enchanted_modifiers().is_empty()
-                || card.base_stat_setter().is_some()
-                || card
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|g| g.fragments)
-                    .any(|f| {
-                        !matches!(
-                            f,
-                            crate::cards::StaticAbilityFragment::IntrinsicKeywords(_)
-                                | crate::cards::StaticAbilityFragment::Changeling
-                                | crate::cards::StaticAbilityFragment::AttachmentStats(_)
-                                | crate::cards::StaticAbilityFragment::AttachmentKeywords(_)
-                                | crate::cards::StaticAbilityFragment::AttachmentTrigger(_)
-                                | crate::cards::StaticAbilityFragment::SpellImprovise(_)
-                                | crate::cards::StaticAbilityFragment::LandMana { .. }
-                                | crate::cards::StaticAbilityFragment::ControlledPermanentTapMana { .. }
-                                | crate::cards::StaticAbilityFragment::ControlledCounteredCreatureTapMana { .. }
-                                | crate::cards::StaticAbilityFragment::ControlledTokenTapMana { .. }
-                                | crate::cards::StaticAbilityFragment::ControlledSubtypeTapMana { .. }
-                                | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { .. } | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { .. }
-                        | crate::cards::StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_)
-                        | crate::cards::StaticAbilityFragment::OtherControlledPermanentTapMana(_)
-                                | crate::cards::StaticAbilityFragment::NoMaximumHandSize
-                                | crate::cards::StaticAbilityFragment::PlayersNoMaximumHandSize
-                                | crate::cards::StaticAbilityFragment::MaximumHandSize(_)
-                                | crate::cards::StaticAbilityFragment::AdjustMaximumHandSize { .. }
-                                | crate::cards::StaticAbilityFragment::SpendAnyManaForCreatures
-                                | crate::cards::StaticAbilityFragment::SpendAnyColorForSpellSubtype(_)
-                        )
-                    })
-            {
+            if card.static_fragments().any(|f| {
+                !matches!(
+                    f,
+                    crate::cards::StaticAbilityFragment::Changeling
+                        | crate::cards::StaticAbilityFragment::AttachmentStats(_)
+                        | crate::cards::StaticAbilityFragment::AttachmentKeywords(_)
+                        | crate::cards::StaticAbilityFragment::AttachmentTrigger(_)
+                        | crate::cards::StaticAbilityFragment::SpellImprovise(_)
+                        | crate::cards::StaticAbilityFragment::TapMana {
+                            condition: None,
+                            ..
+                        }
+                        | crate::cards::StaticAbilityFragment::NoMaximumHandSize
+                        | crate::cards::StaticAbilityFragment::PlayersNoMaximumHandSize
+                        | crate::cards::StaticAbilityFragment::MaximumHandSize(_)
+                        | crate::cards::StaticAbilityFragment::AdjustMaximumHandSize { .. }
+                        | crate::cards::StaticAbilityFragment::SpendAnyManaForCreatures
+                        | crate::cards::StaticAbilityFragment::SpendAnyColorForSpellSubtype(_)
+                )
+            }) {
                 return false;
             }
         }
@@ -3121,16 +3097,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
             return self.complete_counter_cost(accept, c, later, remaining, requirement);
         }
         if any_graveyard {
-            spec.filter = SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            };
+            spec.filter = SacrificeFilter::ANY;
         }
         // A printed cost can already own a specific permanent while a
         // different clause (e.g. forage) still needs its own witness.
@@ -3606,7 +3573,7 @@ impl Game {
         spec: AdditionalCost,
         craft: bool,
     ) -> bool {
-        let Some((source, index, _, definition, ..)) = goal.source.as_ref() else {
+        let Some((source, ..)) = goal.source.as_ref() else {
             return false;
         };
         let purpose = self.funding_purpose(&goal);
@@ -3650,14 +3617,8 @@ impl Game {
             teammates: Default::default(),
             teamwork_exact: false,
         })));
-        if spec.kind.additional_life_payment().is_some()
-            && !goal.requires_mana()
-            && !definition.activation(*index).cost.mana_component
-        {
-            return goal.activation_life_payable(&world)
-                && world.obligations(&goal)
-                && world.reserved_costs_payable(&goal)
-                && world.cost_completion();
+        if spec.kind.additional_life_payment().is_some() && goal.nonmana_activation() {
+            return world.nonmana_obligations_payable(&goal) && world.cost_completion();
         }
         world.reachable(&goal)
     }
@@ -4258,65 +4219,6 @@ impl Game {
             world.reachable(&goal)
         })
     }
-    /// One resource solver handles mana and ordered additional life costs, including previews before announcement.
-    pub(in crate::engine) fn can_fund_life_cost(
-        &self,
-        goal: FundingGoal,
-        purpose: mana_lots::Purpose,
-        life: u32,
-    ) -> bool {
-        let mut world = FundingState::from_game(self, &goal);
-        world.set_purpose(purpose);
-        if world.cast_costs.is_none() {
-            world.install_cost_context(Some(Box::new(CostContext {
-                delve_selected: false,
-                tap_payment_used: 0,
-                mana_closed: false,
-                teammates: Default::default(),
-                teamwork_exact: false,
-                actor: goal.actor,
-                life_cost_kind: goal.life_cost_kind(purpose),
-                mana: None,
-                source_tap_reserved: false,
-                source_counter_reservation: Counters::default(),
-                source: ObjectRef {
-                    card: 0,
-                    generation: 0,
-                },
-                clauses: Default::default(),
-                active: None,
-                casualty: Default::default(),
-                conspire: Default::default(),
-                additional: None,
-                additional_life: false,
-                forage: None,
-                origin_forage: None,
-                paid_evidence: Default::default(),
-                escape_exiles: Default::default(),
-                selected: Default::default(),
-                exact: false,
-                counters: Default::default(),
-            })));
-        }
-        let Some(c) = world.cast_costs.as_mut() else {
-            return false;
-        };
-        if !c
-            .clauses
-            .iter()
-            .any(|r| matches!(r.clause, CastCostClause::Life(_)))
-        {
-            c.clauses.push(CastCostRow {
-                clause: CastCostClause::Life(life),
-                paid: false,
-            });
-        }
-        world.reachable(&goal)
-    }
-}
-
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-impl Game {
     /// Preview declarations that are still optional; fixed declarations stay fixed.
     #[allow(clippy::too_many_arguments)]
     pub(in crate::engine) fn preview_optional_cast_costs(

@@ -29,20 +29,11 @@ const LINKER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::graveyard(0, TargetRelation::Any),
             min: 0,
             max: 3,
         }),
-        program: &[Instruction::ExileGraveTargetsLinked],
+        program: &[Instruction::EXILE_LINKED],
     }],
     activated: &[
         TAP,

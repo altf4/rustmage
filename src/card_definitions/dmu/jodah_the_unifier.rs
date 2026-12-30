@@ -11,14 +11,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CastFromHand(&TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CastFromHand(&TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Legendary,
             ordinal: None,
         }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileUntilLesserLegendaryCastFree],
-    }],
+        &[Instruction::ExileUntilLesserLegendaryCastFree],
+    )],
     ..CardRules::EMPTY
 };

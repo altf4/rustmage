@@ -9,8 +9,8 @@ const WATCHER: CardRules = CardRules {
         condition: TriggerCondition::CreatureEntersFromYourGraveyard,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 1 },
-            Instruction::AttachSourceToEntering,
+            Instruction::may(1),
+            Instruction::AttachSourceTo(AttachmentRecipient::Entering),
         ],
     }],
     ..CardRules::EMPTY

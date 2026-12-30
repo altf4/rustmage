@@ -17,7 +17,7 @@ const FOOD_ABILITY: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+    program: &[Instruction::gain_life(3)],
     sorcery: false,
     once_per_turn: false,
 };
@@ -33,54 +33,37 @@ const WORLD_FOOD: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Ward,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CounterRelatedUnlessSacrificeSubtype("Food")],
+            program: &[Instruction::CounterRelatedUnlessSacrifice {
+                filter: SacrificeFilter::FOOD,
+                amount: 1,
+            }],
         },
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                subtype: Some("Food"),
-                destinations: &[Zone::Graveyard],
-                ..DepartureRule::ANY
+                subtypes: &["Food"],
+                ..DepartureRule::DIES
             }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                2,
+            )],
         },
     ],
     ..CardRules::EMPTY
 };
 const CREATURE_OR_FOOD: TargetRule = TargetRule::Union(&[
-    TargetRule::Creature,
+    TargetRule::CREATURE,
     TargetRule::Filtered {
-        base: &TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+        base: &TargetRule::permanent(0, TargetRelation::Any),
         predicate: &TargetPredicate::Subtype("Food"),
     },
 ]);
 const FOOD_AURA: CardRules = CardRules {
     effect: Effect::Aura(one(CREATURE_OR_FOOD)),
     keywords: Keywords::FLASH,
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     extras: &CardExtras {
         aura_kind_or_subtype: Some("Food"),
         ..CardExtras::EMPTY
@@ -110,13 +93,16 @@ const ANIMATE: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[ActivatedAbility {
         cost: ActivationCost::ZERO,
-        program: &[Instruction::AnimateSource(AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Named(&["Bear"]),
-            base: Some((2, 2)),
-            keywords: Keywords::NONE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        program: &[Instruction::animate(
+            Subject::Source,
+            &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Named(&["Bear"]),
+                base: Some((2, 2)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
         ..FOOD_ABILITY
     }],
     ..CardRules::EMPTY

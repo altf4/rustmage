@@ -6,7 +6,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::engine::mana_lots::{ManaRestrictionView, Quality};
 use rustmage_core::{cards::*, engine::*};
 
-const DRAW: &[Instruction] = &[Instruction::Draw(PlayerSet::Controller, 1)];
+const DRAW: &[Instruction] = &[const { Instruction::draw(1) }];
 const FIXED: CardRules = CardRules {
     effect: Effect::Spell(TargetPlan::NONE, DRAW),
     extras: &CardExtras {
@@ -36,22 +36,13 @@ const WITH_CONVOKE: CardRules = CardRules {
 const X_CAST: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::graveyard(1, TargetRelation::Any),
             min: 0,
             max: usize::MAX,
         }),
         &[
             Instruction::TargetsExactlyX,
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::ChosenX),
         ],
     ),
     extras: &CardExtras {
@@ -75,7 +66,7 @@ const X_ACTIVATION: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::WaterbendXCost { minimum: 1 },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::ChosenX),
         ],
         sorcery: false,
         once_per_turn: false,
@@ -88,15 +79,7 @@ const X_STATS_ACTIVATION: CardRules = CardRules {
         program: &[
             Instruction::WaterbendXCost { minimum: 1 },
             Instruction::SetPermanentGroupBaseStats {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
+                filters: &[BattlefieldFilter::YOUR_CREATURE],
                 exclude_source: false,
                 power: Some(ResolvedStatValue::ChosenX),
                 toughness: Some(ResolvedStatValue::ChosenX),
@@ -125,13 +108,13 @@ const RESOLUTION: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::Controller, 3),
+            Instruction::draw(3),
             Instruction::MayPayWaterbend {
                 amount: 2,
                 unpaid_skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::Discard(PlayerSet::Controller, 1),
+            Instruction::discard(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -149,11 +132,9 @@ const LINKED: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[
-            Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Targeted, 3),
             Instruction::ExileTargetGraveyardForWaterbend,
         ],
     }],
@@ -170,7 +151,7 @@ const BEND_WATCHER: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -861,12 +842,7 @@ const FOREIGN_ENTRY_COPY: CardRules = CardRules {
         entry_copy: Some(EntryCopySpec {
             filters: &[BattlefieldFilter {
                 kinds: 17,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::YOURS
             }],
             optional: true,
         }),

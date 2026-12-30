@@ -2,13 +2,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 0,
                 count: LibrarySelectionCount::Fixed(2),
                 filter: LibrarySelectionFilter::AllOf(&[
-                    LibrarySelectionFilter::Kinds(1 | 2 | 16 | 32 | 64 | 256),
-                    LibrarySelectionFilter::ExcludingKinds(1 | 2),
+                    LibrarySelectionFilter::Permanent,
+                    LibrarySelectionFilter::ExcludingKinds(CREATURE_KIND | LAND_KIND),
                 ]),
                 optional: true,
                 reveal: false,

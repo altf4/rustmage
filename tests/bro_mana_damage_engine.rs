@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const RED: Mana = [0, 0, 0, 1, 0, 0];
@@ -17,7 +17,7 @@ const LAND: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::AddMana(ManaProduction::Fixed(RED)),
-            Instruction::DamagePlayers(PlayerSet::Controller, 1),
+            Instruction::damage_players(PlayerSet::Controller, 1),
         ],
         sorcery: false,
         once_per_turn: false,
@@ -38,10 +38,6 @@ const MULTIPLIER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, TRIPLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[TRIPLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -154,7 +150,7 @@ const PAID: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -305,7 +301,7 @@ const FEE: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         exhaust: false,
         cycling: false,
         sorcery: false,

@@ -10,35 +10,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::Ward),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterUnlessPay {
-                cost: ManaCost {
-                    generic: 4,
-                    ..ManaCost::ZERO
-                },
-                subject: CounterSubject::Related,
-                exile: false,
-                unpaid_skip: 0,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::DrawToHandSize {
-                    players: PlayerSet::Controller,
-                    size: 3,
-                },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::Ward),
+            &[Instruction::counter_unless_pay::<4>(
+                CounterSubject::Related,
+            )],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+            &[
+                Instruction::draw(1),
+                Instruction::Draw(PlayerSet::Controller, AmountValue::ControllerHandDeficit(3)),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

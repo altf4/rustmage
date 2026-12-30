@@ -9,20 +9,16 @@ const COST: ManaCost = ManaCost {
 const PAY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayPayManaPlusX {
                 cost: COST,
                 skip: 3,
             },
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ResolutionManaPaid),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::ResolutionManaPaid),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::ResolutionManaPaid),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::ResolutionManaPaid),
+            Instruction::gain_life(1),
         ],
     }],
     ..CardRules::EMPTY

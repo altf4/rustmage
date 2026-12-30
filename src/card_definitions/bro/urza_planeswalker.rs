@@ -1,124 +1,49 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
+        ActivatedAbility::loyalty(
+            2,
+            TargetPlan::NONE,
+            &[
                 Instruction::ReduceSpellCostsOfKindsThisTurn {
-                    kinds: 4 | 8 | 16,
+                    kinds: ARTIFACT_KIND | INSTANT_OR_SORCERY,
                     amount: 2,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::gain_life(2),
             ],
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
-                Instruction::Discard(PlayerSet::Controller, 1),
+        ),
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[Instruction::draw(2), Instruction::discard(1)],
+        ),
+        ActivatedAbility::loyalty(
+            0,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card::from_catalogue_id(6973), 2)],
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            one(TargetRule::NONLAND_PERMANENT),
+            &[Instruction::EXILE],
+        ),
+        ActivatedAbility::loyalty(
+            -10,
+            TargetPlan::NONE,
+            &[
+                Instruction::grant_group(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Controller,
+                        kinds: ARTIFACT_KIND | PLANESWALKER_KIND,
+                    },
+                    Keywords::INDESTRUCTIBLE,
+                ),
+                Instruction::affect_group(
+                    BattlefieldGroup::NONLAND_PERMANENTS,
+                    BattlefieldGroupEffect::Destroy,
+                ),
             ],
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                loyalty: Some(0),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensFor {
-                players: PlayerSet::Controller,
-                token: Card::from_catalogue_id(6973),
-                amount: 2,
-                tapped: false,
-            }],
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::Exile],
-            sorcery: true,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                loyalty: Some(-10),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GrantPermanentGroupKeywords {
-                    filters: &[BattlefieldFilter {
-                        kinds: 80,
-                        relation: 0,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    keywords: Keywords::INDESTRUCTIBLE,
-                },
-                Instruction::MoveBattlefield {
-                    filters: &[BattlefieldFilter {
-                        kinds: 0,
-                        relation: -1,
-                        nonland: true,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    exile: false,
-                },
-            ],
-            sorcery: true,
-            once_per_turn: false,
-        },
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 0,

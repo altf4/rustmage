@@ -12,9 +12,8 @@ const fn look(
     destination: LibraryPickDestination,
     remainder: LibraryRemainder,
 ) -> Instruction {
-    Instruction::SelectLibraryTo(LibrarySelectionEffect {
+    Instruction::SelectLibrary(LibrarySelectionEffect {
         spec: LibrarySelectionSpec {
-            look,
             count,
             filter,
             optional: true,
@@ -242,7 +241,6 @@ const ATTACK: CardRules = CardRules {
         condition: TriggerCondition::ControlledSubtypeAttacks {
             subtype: "Human",
             exclude: true,
-            one_or_more: false,
         },
         targets: TargetPlan::NONE,
         program: &[

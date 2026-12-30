@@ -14,35 +14,20 @@ const NO_BONUS: EquipmentSpec = EquipmentSpec {
 };
 const LEGENDARY_ATTACHMENT: StatValue = StatValue::AttachedPermanentIsLegendary;
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: NO_BONUS,
-    }),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            }),
+            condition: TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::Ward),
             targets: TargetPlan::NONE,
-            program: &[Instruction::CounterUnlessPay {
-                cost: ManaCost {
-                    colored: [0; 6],
-                    generic: 1,
-                },
-                subject: CounterSubject::Related,
-                exile: false,
-                unpaid_skip: 0,
-            }],
+            program: &[Instruction::counter_unless_pay::<1>(
+                CounterSubject::Related,
+            )],
         },
     ],
     static_groups: &[
@@ -78,50 +63,41 @@ const AURA: CardRules = CardRules {
 const MODAL: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalOnce(&[
-            SpellMode {
-                text: "Draw a card.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-            },
-            SpellMode {
-                text: "Each opponent loses 2 life and you gain 2 life.",
-                targets: TargetPlan::NONE,
-                program: &[
-                    Instruction::LoseLife(PlayerSet::Opponent, 2),
-                    Instruction::GainLife(PlayerSet::Controller, 2),
-                ],
-            },
-            SpellMode {
-                text: "This creature deals 3 damage to up to one other target creature or planeswalker.",
-                targets: TargetPlan::Single(TargetSpec {
-                    rule: TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 1 | 64,
-                        relation: -1,
-                        other: true,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
-                    min: 0,
-                    max: 1,
-                }),
-                program: &[Instruction::Damage(3)],
-            },
-            SpellMode {
-                text: "Exile this creature, then return it under an opponent's control.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::ExileBattlefieldSourceReturnToOpponent],
-            },
-        ])],
+        program: &[Instruction::Modal {
+            modes: &[
+                SpellMode {
+                    text: "Draw a card.",
+                    targets: TargetPlan::NONE,
+                    program: &[Instruction::draw(1)],
+                },
+                SpellMode {
+                    text: "Each opponent loses 2 life and you gain 2 life.",
+                    targets: TargetPlan::NONE,
+                    program: &[Instruction::lose_and_gain_life(2)],
+                },
+                SpellMode {
+                    text: "This creature deals 3 damage to up to one other target creature or planeswalker.",
+                    targets: TargetPlan::Single(TargetSpec {
+                        rule: TargetRule::Object(ObjectTarget {
+                            kinds: 1 | PLANESWALKER_KIND,
+                            other: true,
+                            ..ObjectTarget::ANY
+                        }),
+                        min: 0,
+                        max: 1,
+                    }),
+                    program: &[Instruction::damage(3)],
+                },
+                SpellMode {
+                    text: "Exile this creature, then return it under an opponent's control.",
+                    targets: TargetPlan::NONE,
+                    program: &[Instruction::ExileBattlefieldSourceReturnToOpponent],
+                },
+            ],
+            selection: ModeSelection::Once,
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -132,7 +108,7 @@ const ARENA: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLifeScaled(
+            program: &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Multiple {
                     value: &AmountValue::KickerCount,
@@ -141,11 +117,11 @@ const ARENA: CardRules = CardRules {
             )],
         },
         TriggeredAbility {
-            condition: TriggerCondition::ControlledCreatureCombatDamagePlayerCohort,
+            condition: TriggerCondition::YOUR_CREATURES_COMBAT_DAMAGE_TO_PLAYER_ONCE,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayIfLibraryNotEmpty { skip: 1 },
-                Instruction::RevealTopToHandLoseManaValue,
+                Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),
+                Instruction::RevealTopToHandLoseManaValue(PlayerSet::Controller),
             ],
         },
     ],

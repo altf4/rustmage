@@ -1,33 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::AllOf(&[
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(generic(1)),
+        &[Instruction::search(SearchSpec::to_battlefield(
+            SearchFilter::AllOf(&[
                 SearchFilter::Subtype("Mercenary"),
                 SearchFilter::KindsManaValue {
-                    kinds: 1 | 2 | 16 | 32 | 64 | 256,
+                    kinds: PERMANENT_KINDS,
                     minimum: 0,
                     maximum: 1,
                 },
             ]),
-            maximum: 1,
-            destination: SearchDestination::Battlefield,
-            tapped: false,
-            reveal: false,
-        })],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+            1,
+            false,
+        ))],
+    )],
     ..CardRules::EMPTY
 };

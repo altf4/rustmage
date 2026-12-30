@@ -9,9 +9,13 @@ const DISCARD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::DiscardRememberKinds(PlayerSet::Opponent, 1),
+            Instruction::Discard {
+                players: PlayerSet::Opponent,
+                amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+                remember: Some(DiscardResult::Kinds),
+            },
             Instruction::UnlessDiscardedNonland { skip: 1 },
-            Instruction::LoseLife(PlayerSet::Opponent, 3),
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(3)),
         ],
     ),
     ..CardRules::EMPTY
@@ -48,7 +52,7 @@ const OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CardsEnterYourGraveyardFromLibrary,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -56,8 +60,8 @@ const MILL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(3)),
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+            Instruction::mill(PlayerSet::Each, 3),
+            Instruction::mill(PlayerSet::Controller, 1),
         ],
     ),
     ..CardRules::EMPTY

@@ -1,44 +1,31 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1 | PLANESWALKER_KIND as u8,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::sacrifice(
+                PlayerSet::Opponent,
+                SacrificeFilter {
+                    kinds: CREATURE_KIND | PLANESWALKER_KIND,
+                    ..SacrificeFilter::ANY
                 },
-                amount: 1,
-                optional_skip: None,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Discard(PlayerSet::Opponent, 1)],
-        },
+                1,
+            )],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::discard_from(
+                PlayerSet::Opponent,
+                AmountValue::Fixed(1),
+            )],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                relation: -1,
-                kinds: 1 | PLANESWALKER_KIND as u8,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::ReturnToBattlefieldUnderControl],
+            targets: one(TargetRule::graveyard(
+                CREATURE_KIND | PLANESWALKER_KIND,
+                TargetRelation::Any,
+            )),
+            program: &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],
         },
     ],
     ..CardRules::EMPTY

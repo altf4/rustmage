@@ -16,11 +16,11 @@ const COUNTER: ActivatedAbility = ActivatedAbility {
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,
     targets: TargetPlan::NONE,
-    program: &[Instruction::PutCounters {
-        subject: Subject::Source,
-        kind: CounterKind::PlusOne,
-        amount: 1,
-    }],
+    program: &[Instruction::put_counters(
+        Subject::Source,
+        CounterKind::PlusOne,
+        1,
+    )],
     cycling: false,
     exhaust: false,
     sorcery: false,
@@ -58,18 +58,8 @@ const SELF_TEMPLATE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
     ..CardRules::EMPTY
 };
 const AURA_ACTIVATIONS: CardRules = CardRules {
@@ -94,7 +84,7 @@ const AURA_ACTIVATIONS: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::AttachedCreatureBecomesTapped,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..AURA
@@ -103,7 +93,8 @@ const AURA_MANA: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::AttachmentMana(
+        fragments: &[StaticAbilityFragment::attached_mana(
+            0,
             ManaProduction::Fixed(WHITE),
         )],
     }],
@@ -111,8 +102,8 @@ const AURA_MANA: CardRules = CardRules {
 };
 const COPY_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::YourAbility)),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_ABILITY)),
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };
@@ -780,6 +771,185 @@ fn inherited_link_action(game: &Game, source: CardId, donor: CardId, ability: u1
             .find(|row| row.donor == game.object_ref(donor) && row.ability == ability)
             .unwrap(),
     )
+}
+
+fn mimic_and_animated_buggy() -> (Game, CardId, CardId, Action) {
+    let mut game = scenario(PLAYER);
+    let mimic = put(
+        &mut game,
+        PLAYER,
+        "Marvin, Murderous Mimic",
+        Zone::Battlefield,
+    );
+    let buggy = put(&mut game, PLAYER, "Rocketeer Boostbuggy", Zone::Battlefield);
+    game.state.players[0].mana = ZERO;
+    let printed = Action::AnnounceActivate {
+        card: buggy,
+        ability: 1,
+        counter_payment: Counters::default(),
+    };
+    act(&mut game, printed.clone());
+    let pilot = game.object_ref(mimic);
+    act(&mut game, Action::ChooseCrewer { object: pilot });
+    act(&mut game, Action::FinishCrew);
+    settle(&mut game);
+    assert!(game.is_creature(buggy));
+
+    (game, mimic, buggy, printed)
+}
+
+#[test]
+fn inherited_crew_requires_an_untapped_pilot_other_than_the_mimic() {
+    let (mut game, mimic, buggy, printed) = mimic_and_animated_buggy();
+    // The animated vehicle can crew Marvin, but cannot crew itself.
+    reject(&mut game, printed.clone());
+    let copied = inherited_link_action(&game, mimic, buggy, 1);
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| a == &copied)
+        .unwrap();
+    game.apply_index(PLAYER, game.revision(), index).unwrap();
+    let helper = game.object_ref(buggy);
+    act(&mut game, Action::ChooseCrewer { object: helper });
+    act(&mut game, Action::FinishCrew);
+    assert!(game.object_view(buggy).tapped);
+    assert!(!game.legal_actions().contains(&copied));
+    reject(&mut game, copied.clone());
+
+    put(&mut game, PLAYER, "Bear Cub", Zone::Battlefield);
+    let menu = game.legal_actions();
+    assert!(menu.contains(&printed));
+    assert!(menu.contains(&copied));
+}
+
+fn mimic_and_tapped_beaver() -> (Game, CardId, CardId, Action) {
+    let mut game = scenario(PLAYER);
+    let mimic = put(
+        &mut game,
+        PLAYER,
+        "Marvin, Murderous Mimic",
+        Zone::Battlefield,
+    );
+    let beaver = put(&mut game, PLAYER, "Giant Beaver", Zone::Battlefield);
+    let copied = inherited_link_action(&game, mimic, beaver, 0);
+    act(&mut game, copied.clone());
+    let donor = game.object_ref(beaver);
+    act(&mut game, Action::ChooseSaddler { object: donor });
+    act(&mut game, Action::FinishSaddle);
+    settle(&mut game);
+    assert!(game.object_view(beaver).tapped);
+
+    (game, mimic, beaver, copied)
+}
+
+#[test]
+fn inherited_saddle_requires_enough_combined_power_without_the_mimic() {
+    let (mut game, _, _, copied) = mimic_and_tapped_beaver();
+    // The two-power Cub alone is short of saddle 3, even with Marvin untapped.
+    let bear = put(&mut game, PLAYER, "Bear Cub", Zone::Battlefield);
+    assert!(!game.legal_actions().contains(&copied));
+    reject(&mut game, copied.clone());
+    let elf = put(&mut game, PLAYER, "Llanowar Elves", Zone::Battlefield);
+    assert!(game.legal_actions().contains(&copied));
+    act(&mut game, copied);
+    for id in [bear, elf] {
+        let object = game.object_ref(id);
+        act(&mut game, Action::ChooseSaddler { object });
+    }
+    act(&mut game, Action::FinishSaddle);
+    settle(&mut game);
+    assert!(game.object_view(bear).tapped && game.object_view(elf).tapped);
+}
+
+#[test]
+fn inherited_saddle_only_uses_interface_aces_toughness_for_a_mount() {
+    let (mut game, mimic, beaver, copied) = mimic_and_tapped_beaver();
+    let ace = put(&mut game, PLAYER, "Interface Ace", Zone::Battlefield);
+    let object = game.object_ref(ace);
+    assert!(!game.legal_actions().contains(&copied));
+    reject(&mut game, copied.clone());
+
+    // The tapped Beaver is still a Mount. The Ace can saddle it alone.
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: beaver,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(&mut game, Action::ChooseSaddler { object });
+    act(&mut game, Action::FinishSaddle);
+    settle(&mut game);
+    assert!(game.is_saddled(game.object_ref(beaver)));
+    assert!(!game.object_view(ace).tapped);
+
+    put(&mut game, PLAYER, "Maskwood Nexus", Zone::Battlefield);
+    assert!(game.has_subtype(mimic, "Mount"));
+    assert!(game.legal_actions().contains(&copied));
+    act(&mut game, copied);
+    act(&mut game, Action::ChooseSaddler { object });
+    act(&mut game, Action::FinishSaddle);
+    settle(&mut game);
+    assert!(game.object_view(ace).tapped);
+}
+
+#[test]
+fn inherited_saddle_gives_the_vaulter_trigger_only_for_an_actual_mount() {
+    for mount in [false, true] {
+        let mut game = scenario(PLAYER);
+        let mimic = put(
+            &mut game,
+            PLAYER,
+            "Marvin, Murderous Mimic",
+            Zone::Battlefield,
+        );
+        let donor = put(&mut game, PLAYER, "Giant Beaver", Zone::Battlefield);
+        let rider = put(&mut game, PLAYER, "Canyon Vaulter", Zone::Battlefield);
+        if mount {
+            put(&mut game, PLAYER, "Maskwood Nexus", Zone::Battlefield);
+        }
+        let action = inherited_link_action(&game, mimic, donor, 0);
+        act(&mut game, action);
+        let object = game.object_ref(rider);
+        act(&mut game, Action::ChooseSaddler { object });
+        act(&mut game, Action::FinishSaddle);
+        assert!(game.object_view(rider).tapped);
+        assert_eq!(game.saddle_contributors(game.object_ref(mimic)), &[object]);
+        assert_eq!(game.state.stack.len(), if mount { 2 } else { 1 });
+        settle(&mut game);
+        assert!(game.is_saddled(game.object_ref(mimic)));
+        assert_eq!(game.keywords(mimic).contains(Keywords::FLYING), mount);
+    }
+}
+
+#[test]
+fn inherited_crew_of_a_mount_does_not_trigger_vehicle_bonuses() {
+    let (mut game, mimic, buggy, printed) = mimic_and_animated_buggy();
+    put(&mut game, PLAYER, "Maskwood Nexus", Zone::Battlefield);
+    assert!(game.has_subtype(mimic, "Mount"));
+    assert!(!game.has_subtype(mimic, "Vehicle"));
+    let copied = inherited_link_action(&game, mimic, buggy, 1);
+    for (action, recipient, vehicle) in [(copied, mimic, false), (printed, buggy, true)] {
+        let pilot = put(&mut game, PLAYER, "Reckless Velocitaur", Zone::Battlefield);
+        let object = game.object_ref(pilot);
+        let power = stats(&game, recipient).0;
+        act(&mut game, action);
+        act(&mut game, Action::ChooseCrewer { object });
+        act(&mut game, Action::FinishCrew);
+        assert!(game.object_view(pilot).tapped);
+        assert_eq!(game.state.stack.len(), if vehicle { 2 } else { 1 });
+        settle(&mut game);
+        assert_eq!(
+            game.keywords(recipient).contains(Keywords::TRAMPLE),
+            vehicle
+        );
+        assert_eq!(
+            stats(&game, recipient).0,
+            power + if vehicle { 2 } else { 0 }
+        );
+    }
 }
 
 fn queue_inherited_exile(game: &mut Game, source: CardId, donor: CardId, victim: CardId) {

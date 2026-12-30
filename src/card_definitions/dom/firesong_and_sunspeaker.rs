@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::ControlledInstantSorceryColorKeywords {
-                colors: 1 << ChoiceColor::Red.index(),
+                colors: colors::RED,
                 keywords: Keywords::LIFELINK,
             },
         ],
@@ -14,12 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::LifeGainedFromWhiteInstantSorcery,
         targets: one(TargetRule::Union(&[
-            TargetRule::Creature,
-            TargetRule::Player {
-                opponent_only: false,
-            },
+            TargetRule::CREATURE,
+            TargetRule::PLAYER,
         ])),
-        program: &[Instruction::Damage(3)],
+        program: &[Instruction::damage(3)],
     }],
     ..CardRules::EMPTY
 };

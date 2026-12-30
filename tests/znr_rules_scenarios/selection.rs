@@ -4,9 +4,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const DISCARD: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[Instruction::RevealHandDiscardAtLeast { minimum: 3 }],
     ),
     ..CardRules::EMPTY
@@ -17,9 +15,8 @@ const LOOK: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        program: &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 6,
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::SharesSourceCreatureType,
                 optional: true,
@@ -37,7 +34,7 @@ const LOOK: CardRules = CardRules {
 
 const CHANGE_TYPE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::ChangeCreatureTypesUntilEndTurn {
             subject: Subject::Targets,
             types: &["Bear"],
@@ -159,17 +156,8 @@ const RETURN_LANDS: CardRules = CardRules {
         program: &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::ReturnUpToPermanentsToHand { maximum: 2 },
             players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 2,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 0,
+            filter: SacrificeFilter::LAND,
+            amount: AmountValue::Fixed(0),
             optional_skip: None,
         }],
     }],

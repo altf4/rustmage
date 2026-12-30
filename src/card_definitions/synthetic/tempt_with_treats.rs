@@ -2,11 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: Card(5246),
-            amount: 1,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(Card(5246), 1)],
     ),
     extras: &CardExtras {
         adventure_parent: Some(Card(1908)),

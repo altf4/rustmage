@@ -5,15 +5,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const CREATURES: BattlefieldFilter = BattlefieldFilter {
-    kinds: 1,
-    relation: -1,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const CREATURES: BattlefieldFilter = BattlefieldFilter::CREATURE;
 const VEHICLES: BattlefieldFilter = BattlefieldFilter {
     kinds: 0,
     subtype: Some("Vehicle"),
@@ -21,7 +13,7 @@ const VEHICLES: BattlefieldFilter = BattlefieldFilter {
 };
 const OWN_NONLAND: BattlefieldFilter = BattlefieldFilter {
     kinds: 0,
-    relation: 0,
+    relation: CastRelation::You,
     nonland: true,
     ..CREATURES
 };
@@ -37,9 +29,13 @@ const PROTECT: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantCounterBearingCreatures(
-            Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
-        )],
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::HasAnyCounter],
+            effect: BattlefieldGroupEffect::Grant(
+                Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
+            ),
+        }],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -48,7 +44,11 @@ const PROTECT: CardRules = CardRules {
 const UNTAP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::UntapPermanentGroup(&[OWN_NONLAND])],
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::Matching(&[OWN_NONLAND]),
+            predicates: &[],
+            effect: BattlefieldGroupEffect::UNTAP,
+        }],
     ),
     ..CardRules::EMPTY
 };
@@ -58,7 +58,7 @@ const INDESTRUCTIBLE_CREATURE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
@@ -77,9 +77,10 @@ const INDESTRUCTIBLE_VEHICLE: CardRules = CardRules {
 const REMOVE_ONLY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::RemovePermanentGroupKeywords {
-            filters: &[CREATURES, VEHICLES],
-            keywords: Keywords::INDESTRUCTIBLE,
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::Matching(&[CREATURES, VEHICLES]),
+            predicates: &[],
+            effect: BattlefieldGroupEffect::RemoveKeywords(Keywords::INDESTRUCTIBLE),
         }],
     ),
     ..CardRules::EMPTY
@@ -88,13 +89,15 @@ const REMOVE_DESTROY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::RemovePermanentGroupKeywords {
-                filters: &[CREATURES, VEHICLES],
-                keywords: Keywords::INDESTRUCTIBLE,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::Matching(&[CREATURES, VEHICLES]),
+                predicates: &[],
+                effect: BattlefieldGroupEffect::RemoveKeywords(Keywords::INDESTRUCTIBLE),
             },
-            Instruction::MoveBattlefield {
-                filters: &[CREATURES, VEHICLES],
-                exile: false,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::Matching(&[CREATURES, VEHICLES]),
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Destroy,
             },
         ],
     ),

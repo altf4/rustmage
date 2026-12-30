@@ -19,17 +19,17 @@ const OBSERVER: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfLeaves,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 7)],
+            program: &[Instruction::gain_life(7)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 11)],
+            program: &[Instruction::gain_life(11)],
         },
     ],
     ..CardRules::EMPTY
@@ -44,23 +44,13 @@ const STOP_PHASE_IN: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Control,
         fragments: &[StaticAbilityFragment::ControlAttached],
     }],
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     ..CardRules::EMPTY
 };
 

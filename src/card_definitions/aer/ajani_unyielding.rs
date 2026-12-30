@@ -2,17 +2,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        ActivatedAbility::loyalty(
+            2,
+            TargetPlan::NONE,
+            &[Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 3,
                     count: LibrarySelectionCount::All,
                     filter: LibrarySelectionFilter::NonlandPermanent,
                     optional: false,
@@ -24,37 +18,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 public: true,
                 maximum_mana_value: None,
             })],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: true,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::ExileAndGainLifeEqualPower],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: true,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-9),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutControlledPermanentCounterBatchWithOthers {
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            one(TargetRule::CREATURE),
+            &[Instruction::ExileAndGainLifeEqualPower],
+        ),
+        ActivatedAbility::loyalty(
+            -9,
+            TargetPlan::NONE,
+            &[Instruction::PutControlledPermanentCounterBatch {
                 all: &[(
                     ControlledPermanentFilter {
-                        all_kinds: 1,
+                        all_kinds: CREATURE_KIND,
                         ..ControlledPermanentFilter::ANY
                     },
                     CounterKind::PlusOne,
@@ -62,18 +38,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 )],
                 other: &[(
                     ControlledPermanentFilter {
-                        all_kinds: 64,
+                        all_kinds: PLANESWALKER_KIND,
                         ..ControlledPermanentFilter::ANY
                     },
                     CounterKind::Loyalty,
                     5,
                 )],
             }],
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: true,
-        },
+        ),
     ],
     extras: &CardExtras {
         starting_loyalty: 4,

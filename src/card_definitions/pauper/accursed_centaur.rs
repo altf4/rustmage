@@ -1,22 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SacrificeScaled {
-            players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: AmountValue::Fixed(1),
-        }],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::sacrifice(
+        PlayerSet::Controller,
+        SacrificeFilter::CREATURE,
+        1,
+    )])],
     ..CardRules::EMPTY
 };

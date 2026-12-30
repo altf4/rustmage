@@ -2,51 +2,35 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5312),
-                amount: 2,
-                tapped: false,
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::create_tokens(Card(5312), 2)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::CREATURES,
+                predicates: &[TargetPredicate::WithoutSubtype("Villain")],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(2),
+                    players: GroupDamagePlayers::AfterPermanents(PlayerSet::Opponent),
+                    target_amount: 0,
+                    exile_if_dies: None,
+                },
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DamageBattlefieldExceptSubtype {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                excluded_subtype: "Villain",
-                players: Some(PlayerSet::Opponent),
-                amount: 2,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensScaled {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card(5302),
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
                     subtype: Some("Villain"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 })),
                 tapped: false,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

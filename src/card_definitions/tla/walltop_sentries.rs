@@ -4,31 +4,18 @@ const ABILITIES: Keywords = Keywords::REACH.union(Keywords::DEATHTOUCH);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: ABILITIES,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(ABILITIES)],
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfDies,
-            guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
+            guard: StepGuard::at_least(
+                StatValue::Count(CountFilter {
                     subtype: Some("Lesson"),
-                    basic: false,
-                    other: false,
-                    cards_only: true,
+                    ..CountFilter::in_your_graveyard(0)
                 }),
-                minimum: Some(1),
-                maximum: None,
-            },
+                1,
+            ),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
-    }],
+        &[Instruction::gain_life(2)],
+    )],
     ..CardRules::EMPTY
 };

@@ -41,7 +41,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         assert_eq!(t.game().counter_count(warplow, CounterKind::Finality), 1);
     }
     {
-        const MILL: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(1))]);
+        const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 1)]);
         let mut t = Deal::new(&["Opt", "Grizzly Bears"])
             .rules("Opt", &MILL)
             .rules("Grizzly Bears", &BODY)
@@ -73,7 +73,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.pass();
     }
     {
-        const MILL: CardRules = spell(&[Mill(PlayerSet::Controller, MillAmount::Fixed(1))]);
+        const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 1)]);
         let mut t = Deal::new(&["Serra Paragon", "Opt", "Grizzly Bears", "Plains"])
             .rules("Opt", &MILL)
             .rules("Grizzly Bears", &BODY)
@@ -121,16 +121,7 @@ fn sneak(audit: &mut Audit) {
             }),
             additional_cost: Some(AdditionalCost {
                 kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    artifact_enchantment_or_token: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
             }),
             ..CardExtras::EMPTY
         },
@@ -169,7 +160,7 @@ fn defenders(audit: &mut Audit) {
             TriggeredAbility {
                 condition: TriggerCondition::SelfAttacks,
                 targets: TargetPlan::NONE,
-                program: &[GainLife(PlayerSet::Controller, 1)],
+                program: &[Instruction::gain_life(1)],
             },
             TriggeredAbility {
                 condition: TriggerCondition::SelfAttacks,
@@ -213,23 +204,14 @@ fn defenders(audit: &mut Audit) {
 
 fn optional_sacrifice(audit: &mut Audit) {
     const OFFER: CardRules = spell(&[
-        ChooseObjects {
+        Instruction::ChooseObjects {
             kind: EffectChoiceKind::SacrificeAsCost,
             players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 16,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 2,
+            filter: SacrificeFilter::ARTIFACT,
+            amount: AmountValue::Fixed(2),
             optional_skip: Some(1),
         },
-        GainLife(PlayerSet::Controller, 2),
+        Instruction::gain_life(2),
     ]);
     let mut t = Deal::new(&["Short Bow", "Swiftfoot Boots", "Opt", "Shock"])
         .rules("Opt", &OFFER)
@@ -274,11 +256,14 @@ fn a_public_random_trigger_survives_reconstruction_with_new_future_randomness() 
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[ModalRandom(&[
-                mode("One", &[GainLife(PlayerSet::Controller, 1)]),
-                mode("Two", &[GainLife(PlayerSet::Controller, 2)]),
-                mode("Three", &[GainLife(PlayerSet::Controller, 3)]),
-            ])],
+            program: &[Instruction::Modal {
+                modes: &[
+                    mode("One", &[Instruction::gain_life(1)]),
+                    mode("Two", &[Instruction::gain_life(2)]),
+                    mode("Three", &[Instruction::gain_life(3)]),
+                ],
+                selection: ModeSelection::Random,
+            }],
         }],
         ..CardRules::EMPTY
     };
@@ -345,19 +330,7 @@ fn a_public_random_trigger_survives_reconstruction_with_new_future_randomness() 
 }
 
 fn order_deaths_after_a_registered_sweep(audit: &mut Audit) {
-    const SWEEP: Instruction = GrowCreatures {
-        filter: CreatureFilter {
-            relation: -1,
-            other: true,
-            subtype: None,
-            keyword: Keywords::NONE,
-            attacking: false,
-            tokens: None,
-            artifact: false,
-        },
-        power: -1,
-        toughness: -1,
-    };
+    const SWEEP: Instruction = Instruction::grow_group(BattlefieldGroup::OTHER_CREATURES, -1, -1);
     const SOURCE: CardRules = CardRules {
         effect: Effect::Creature(4, 4),
         triggers: &[
@@ -447,26 +420,15 @@ fn private_library_return_association(audit: &mut Audit) {
 }
 
 fn targeted_player_exiles_from_their_own_graveyard(audit: &mut Audit) {
-    const MILL: CardRules = spell(&[Mill(PlayerSet::Each, MillAmount::Fixed(2))]);
+    const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Each, 2)]);
     const EXILE_ONE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })),
-            &[ChooseObjects {
+            TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
+            &[Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ExileGraveyard,
                 players: PlayerSet::Targeted,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             }],
         ),

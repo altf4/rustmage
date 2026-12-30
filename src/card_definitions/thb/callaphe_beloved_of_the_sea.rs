@@ -12,20 +12,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Cda,
-            fragments: &[StaticAbilityFragment::DynamicStats(0, POWER)],
+            fragments: &[StaticAbilityFragment::DynamicStats(POWER)],
         },
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::ControlledPermanentTargetTax {
-                kinds: 1 | 32,
+                kinds: CREATURE_KIND | ENCHANTMENT_KIND,
                 generic: 1,
             }],
         },
     ],
-    extras: &CardExtras {
-        dynamic_stats: Some(POWER),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

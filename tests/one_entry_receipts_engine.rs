@@ -10,7 +10,7 @@ const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::ChosenX),
             Instruction::CreateTokensScaledRememberEntrants {
                 token: TOKEN,
                 amount: AmountValue::ChosenX,
@@ -38,10 +38,6 @@ const DOUBLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLING)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLING],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const EXPAND: CardRules = CardRules {
@@ -51,7 +47,6 @@ const EXPAND: CardRules = CardRules {
             Instruction::SelectLibraryToRememberEntryCount {
                 effect: LibrarySelectionEffect {
                     spec: LibrarySelectionSpec {
-                        look: 6,
                         count: LibrarySelectionCount::Fixed(2),
                         filter: LibrarySelectionFilter::Kinds(2),
                         optional: true,
@@ -74,15 +69,7 @@ const COPY_LAND: CardRules = CardRules {
     effect: Effect::Land,
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::YOUR_CREATURE],
             optional: true,
         }),
         ..CardExtras::EMPTY

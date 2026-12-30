@@ -18,60 +18,39 @@ const SWEEP: CardRules = CardRules {
                     require_battlefield_source: false,
                 },
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
+                filter: SacrificeFilter::CREATURE,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::GrantRememberedCreatures(Keywords::INDESTRUCTIBLE),
-            Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                exile: false,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Destroy,
             },
         ],
     ),
     ..CardRules::EMPTY
 };
-const CONTROLLED: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
+const CONTROLLED: CreatureFilter = CreatureFilter::YOURS;
 const GRANTS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GrantCreatureKeywordAbilities {
-                filter: CONTROLLED,
-                keywords: Keywords::TRAMPLE.union(Keywords::MAX_ONE_BLOCKER),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::Creatures(&[CONTROLLED]),
+                predicates: &[],
+                effect: BattlefieldGroupEffect::GrantAbilities(
+                    Keywords::TRAMPLE.union(Keywords::MAX_ONE_BLOCKER),
+                ),
             },
-            Instruction::GrantCreatures {
-                filter: CreatureFilter {
-                    relation: 1,
+            Instruction::grant_group(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
+                    relation: CastRelation::Opponent,
                     ..CONTROLLED
-                },
-                keywords: Keywords::MAX_ONE_BLOCKER,
-            },
+                }]),
+                Keywords::MAX_ONE_BLOCKER,
+            ),
         ],
     ),
     ..CardRules::EMPTY
@@ -80,10 +59,15 @@ const GRANTS: CardRules = CardRules {
 const TREASURE: Card = Card::from_catalogue_id(5302);
 const EXCESS: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::DamageForExcess(AmountValue::ChosenX),
-            Instruction::CreateTappedExcessTokens(TREASURE),
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
+                token: TREASURE,
+                amount: AmountValue::ExcessDamage,
+                tapped: true,
+            },
         ],
     ),
     extras: &CardExtras {
@@ -100,29 +84,21 @@ const FOREIGN_GRANT: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::ControlledForeignOwnedCreatureSubtype("Mercenary")],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        condition: TriggerCondition::YOUR_UPKEEP,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Targeted,
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
                     subtype: Some("Mercenary"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 })),
+                result: LibraryExile::Remember,
             },
-            Instruction::GrantExiledResultFlexibleCast,
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::AnyType,
+                ..ExileGrant::cast(ExileWindow::ThisTurn)
+            }),
         ],
     }],
     ..CardRules::EMPTY

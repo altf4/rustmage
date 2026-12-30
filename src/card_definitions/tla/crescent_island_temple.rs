@@ -2,33 +2,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensScaled {
-                token: Card(5709),
-                amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: Some("Shrine"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                })),
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::OtherSubtypeEntersYou("Shrine"),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5709),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+        TriggeredAbility::enters(&[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
+            token: Card(5709),
+            amount: AmountValue::Stat(StatValue::Count(CountFilter {
+                subtype: Some("Shrine"),
+                ..CountFilter::controlled(0)
+            })),
+            tapped: false,
+        }]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Shrine"])),
+            &[Instruction::create_tokens(Card(5709), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -1,4 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::DamageNontokenCreatures(3)]),
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::CREATURES,
+            predicates: &[TargetPredicate::Nontoken],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(3),
+                players: GroupDamagePlayers::None,
+                target_amount: 0,
+                exile_if_dies: None,
+            },
+        }],
+    ),
     ..CardRules::EMPTY
 };

@@ -3,69 +3,64 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::MENACE,
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 0, 1, 3, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 0, 2, 2, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 0, 3, 1, 0, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 0, 4, 0, 0, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::Black,
+                    ChoiceColor::Red,
+                    ChoiceColor::Red,
+                    ChoiceColor::Red,
+                ],
+            ),
+            ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::Black,
+                    ChoiceColor::Black,
+                    ChoiceColor::Red,
+                    ChoiceColor::Red,
+                ],
+            ),
+            ManaCost::with_symbols(
+                0,
+                &[
+                    ChoiceColor::Black,
+                    ChoiceColor::Black,
+                    ChoiceColor::Black,
+                    ChoiceColor::Red,
+                ],
+            ),
+            ManaCost::with_symbols(0, &[ChoiceColor::Black; 4]),
         ],
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 3, 0, 0],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             alternatives: &[
-                ManaCost {
-                    colored: [0, 0, 1, 2, 0, 0],
-                    generic: 0,
-                },
-                ManaCost {
-                    colored: [0, 0, 2, 1, 0, 0],
-                    generic: 0,
-                },
-                ManaCost {
-                    colored: [0, 0, 3, 0, 0, 0],
-                    generic: 0,
-                },
+                ManaCost::with_symbols(
+                    0,
+                    &[ChoiceColor::Black, ChoiceColor::Red, ChoiceColor::Red],
+                ),
+                ManaCost::with_symbols(
+                    0,
+                    &[ChoiceColor::Black, ChoiceColor::Black, ChoiceColor::Red],
+                ),
+                ManaCost::with_symbols(0, &[ChoiceColor::Black; 3]),
             ],
-            mana_component: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::FilteredCost {
                     action: CostAction::Sacrifice,
-                    any: &[CostMatch::OtherKinds(1), CostMatch::Kinds(16)],
+                    any: &[
+                        CostMatch::OtherKinds(CREATURE_KIND),
+                        CostMatch::Kinds(ARTIFACT_KIND),
+                    ],
                 },
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    nonland: false,
-                    source_only: false,
-                    other: false,
-                    subtype: None,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                },
+                filter: SacrificeFilter::ANY,
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red; 3]))
         },
-        targets: one(object(1 | 64)),
-        program: &[Instruction::Damage(2)],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        one(TargetRule::CREATURE_OR_PLANESWALKER),
+        &[Instruction::damage(2)],
+    )],
     ..CardRules::EMPTY
 };

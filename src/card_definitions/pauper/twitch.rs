@@ -1,10 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(19)),
+        one(object(CREATURE_KIND | LAND_KIND | ARTIFACT_KIND)),
         &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::TapOrUntap,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

@@ -6,22 +6,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            generic: 3,
-            colored: [0, 1, 1, 0, 0, 0],
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(
+            3,
+            &[ChoiceColor::Blue, ChoiceColor::Black],
+        )),
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::SacrificeRange { minimum: 0 },
-            filter: SacrificeFilter {
-                kinds: 1,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
         }),
         ..CardExtras::EMPTY
     },

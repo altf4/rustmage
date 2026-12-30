@@ -7,14 +7,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::ScheduleBeginCombatThisTurn { ability: 0 },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::UntapCreaturesThatAttackedThisTurn],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EACH_BEGINNING_OF_COMBAT,
+        &[Instruction::UntapCreaturesThatAttackedThisTurn],
+    )],
     ..CardRules::EMPTY
 };

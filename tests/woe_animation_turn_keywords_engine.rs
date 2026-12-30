@@ -40,16 +40,19 @@ const LAND: CardRules = CardRules {
             colors: BLUE_RED,
             kind: SelfGrantedAbilityKind::OwnTurnFirstStrike,
         }]),
-        animation(&[Instruction::AnimateSourceColored(
-            AnimationSpec {
+        animation(&[Instruction::ChangeForm {
+            subject: Subject::Source,
+            mode: AnimationTypeMode::AddCreature,
+            spec: &AnimationSpec {
                 artifact: false,
                 creature_types: AnimationCreatureTypes::Named(&["Shark"]),
                 base: Some((4, 4)),
                 keywords: Keywords::DEATHTOUCH,
                 duration: AnimationDuration::EndOfTurn,
             },
-            BLUE_BLACK,
-        )]),
+            colors: Some(BLUE_BLACK),
+            base_size: None,
+        }]),
     ],
     ..CardRules::EMPTY
 };
@@ -57,16 +60,13 @@ const LAND: CardRules = CardRules {
 const fn creature_spell(program: &'static [Instruction]) -> CardRules {
     CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             program,
         ),
         ..CardRules::EMPTY
     }
 }
-const COPY: CardRules = creature_spell(&[Instruction::CreateCopyToken {
-    subject: Subject::Targets,
-    amount: 1,
-}]);
+const COPY: CardRules = creature_spell(&[Instruction::copy_tokens(Subject::Targets, 1)]);
 const BLINK: CardRules = creature_spell(&[Instruction::BlinkImmediately {
     counter: None,
     tapped: false,

@@ -14,25 +14,22 @@ const GRAVEYARD_ATTACKER: CardRules = CardRules {
             zone: TargetZone::Graveyard,
             event: &TriggerCondition::InterveningIf {
                 guard: StepGuard::Expression {
-                    value: StatValue::GraveyardCards,
+                    value: StatValue::GRAVEYARD_CARDS,
                     minimum: Some(7),
                     maximum: None,
                 },
-                event: &TriggerCondition::ControlledSubtypeAttackDeclaration("Rat"),
+                event: &TriggerCondition::attack_with(1, AttackerFilter::Subtype("Rat")),
             },
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
-                    mana: ManaCost {
-                        colored: [0, 0, 1, 0, 0, 0],
-                        generic: 2,
-                    },
-                    ..ResolutionCost::FREE
-                }],
-                skip: 1,
-            },
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
+                    colored: [0, 0, 1, 0, 0, 0],
+                    generic: 2,
+                })],
+                1,
+            ),
             Instruction::ReturnSourceTappedAttacking,
         ],
     }],
@@ -195,16 +192,7 @@ fn paid_return_chooses_the_defender_without_declaring_another_attacker() {
 
 #[test]
 fn reanimation_attack_uses_signed_live_and_departed_toughness_and_sacrifices_exact_entrant() {
-    const GRAVEYARD_CREATURE: TargetRule = TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 1,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    };
+    const GRAVEYARD_CREATURE: TargetRule = TargetRule::in_your_graveyard(1);
     const GRAVEYARD_ELEMENTAL: TargetRule = TargetRule::Filtered {
         base: &GRAVEYARD_CREATURE,
         predicate: &TargetPredicate::Subtype("Elemental"),
@@ -227,7 +215,7 @@ fn reanimation_attack_uses_signed_live_and_departed_toughness_and_sacrifices_exa
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         }],
         ..CardRules::EMPTY
     };

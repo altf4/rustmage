@@ -355,13 +355,11 @@ impl Game {
                 continue;
             }
             let reference = self.object_ref(id);
-            let has_replacement = object.card.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|fragment| {
-                    matches!(
-                        fragment,
-                        crate::cards::StaticAbilityFragment::ReturnFromGraveyardInsteadOfLearn
-                    )
-                })
+            let has_replacement = object.card.static_fragments().any(|fragment| {
+                matches!(
+                    fragment,
+                    crate::cards::StaticAbilityFragment::ReturnFromGraveyardInsteadOfLearn
+                )
             });
             // Layer evaluation has no battlefield group row for a card in a graveyard.
             if has_replacement
@@ -675,8 +673,7 @@ impl Game {
         used: &[(ObjectRef, u16)],
     ) -> Vec<(ObjectRef, u16, OutsideEntryDestination)> {
         use crate::cards::{
-            CastRelation, OutsideEntryEffectDestination as Destination, ReplacementSpec,
-            StaticAbilityFragment,
+            OutsideEntryEffectDestination as Destination, ReplacementSpec, StaticAbilityFragment,
         };
         let current = match event.destination {
             OutsideEntryDestination::Hand => Destination::Hand,
@@ -691,16 +688,12 @@ impl Game {
                 continue;
             }
             let source = self.object_ref(id);
-            for (index, spec) in object.card.replacement_effects().iter().enumerate() {
+            for (index, spec) in object.card.replacement_effects().enumerate() {
                 let ability = u16::try_from(index).capacity("replacement index");
                 let ReplacementSpec::OutsideEntry { relation, from, to } = *spec else {
                     continue;
                 };
-                let related = match relation {
-                    CastRelation::You => event.owner == object.controller,
-                    CastRelation::Opponent => event.owner != object.controller,
-                    CastRelation::Any => true,
-                };
+                let related = relation.matches(object.controller, event.owner);
                 if !related || from != current || used.contains(&(source, ability)) {
                     continue;
                 }

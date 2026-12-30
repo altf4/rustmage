@@ -3,23 +3,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: one(TargetRule::your_permanent(LAND_KIND)),
         program: &[
-            Instruction::RememberCount(AmountValue::ControlledCreaturePowerCount { minimum: 4 }),
+            Instruction::RememberCount(AmountValue::Stat(
+                StatValue::ControlledCreaturePowerAtLeast {
+                    minimum: 4,
+                    other: false,
+                },
+            )),
             Instruction::AnimateEarthbendTargets,
-            Instruction::PutCountersScaled {
+            Instruction::PutCounters {
                 subject: Subject::Targets,
                 kind: CounterKind::PlusOne,
-                amount: AmountValue::RememberedCount,
+                amount: AmountValue::MovedCount,
             },
             Instruction::RegisterEarthbendReturn,
         ],

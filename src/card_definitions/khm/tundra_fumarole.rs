@@ -1,13 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(65)),
+        one(TargetRule::CREATURE_OR_PLANESWALKER),
         &[
-            Instruction::Damage(4),
-            Instruction::AddRetainedManaScaled {
-                color: 5,
-                amount: AmountValue::SnowManaSpent,
-                retention: ManaRetention::Turn,
-            },
+            Instruction::damage(4),
+            Instruction::add_turn_mana(ManaUnit::Colorless, AmountValue::SnowManaSpent),
         ],
     ),
     extras: &CardExtras {

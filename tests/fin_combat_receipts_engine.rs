@@ -12,13 +12,18 @@ const PILOT: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Vehicle",
-                keywords: Keywords::VIGILANCE.union(Keywords::REACH),
-            },
-            StaticAbilityFragment::ControlledCreatureScaling {
-                subtype: Some("Vehicle"),
-                value: StatValue::Fixed(1),
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Vehicle"),
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::VIGILANCE.union(Keywords::REACH),
+            )),
+            StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[CreatureFilter {
+                    subtype: Some("Vehicle"),
+                    ..CreatureFilter::YOURS
+                }],
                 stats: Stats {
                     power: 1,
                     toughness: 1,
@@ -33,13 +38,13 @@ const PILOT: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     colored: [0, 0, 0, 1, 1, 0],
                     generic: 1,
-                },
-                skip: 1,
-            },
+                })],
+                1,
+            ),
             Instruction::AdditionalCombat,
         ],
     }],
@@ -48,7 +53,7 @@ const PILOT: CardRules = CardRules {
 
 const COUNTER_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY
@@ -228,7 +233,7 @@ const DEFENDING_DAMAGE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksDefendingPlayer,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayersScaled(
+        program: &[Instruction::DamagePlayers(
             PlayerSet::EventPlayer,
             AmountValue::EquippedCreaturesYouControl,
         )],
@@ -351,13 +356,9 @@ fn attack_damage_keeps_the_defending_player_and_counts_current_equipped_creature
 const POWER_DECLARATION_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreaturesAttackDeclared {
-            minimum: 1,
-            power_min: Some(4),
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::attack_with(1, AttackerFilter::PowerAtLeast(4)),
         targets: TargetPlan::NONE,
-        program: &[Instruction::DrawScaled(
+        program: &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::DeclaredAttackerCount,
         )],
@@ -390,20 +391,16 @@ const BIRD_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::ControlledSubtypeAttackDeclaration("Bird"),
+            condition: TriggerCondition::attack_with(1, AttackerFilter::Subtype("Bird")),
             targets: TargetPlan::NONE,
             program: &[Instruction::LookTopOneToHandThenLandsTapped(
                 AmountValue::DeclaredAttackerCount,
             )],
         },
         TriggeredAbility {
-            condition: TriggerCondition::LandEntersYou,
+            condition: TriggerCondition::LANDFALL,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 0,
-            }],
+            program: &[Instruction::grow(Subject::Source, 1, 0)],
         },
     ],
     ..CardRules::EMPTY
@@ -425,6 +422,13 @@ fn declared_birds_freeze_one_private_look_then_land_choices_commit_together() {
         &[birds[0], birds[1], birds[2], birds[3], nonbird],
     );
     assert_eq!(game.state.stack.len(), 1);
+    let trigger = &game.state.stack[0];
+    assert!(trigger.reflexive_subject.is_none());
+    assert_eq!(
+        trigger.event_object.as_ref().unwrap().object,
+        game.object_ref(birds[0])
+    );
+    assert_eq!(trigger.declared_attacker_count(), 4);
     game.move_object(birds[1], Zone::Graveyard);
     pass_pair(&mut game);
     let view = game.observe(player).library_selection.unwrap();
@@ -540,13 +544,13 @@ const ATTACKING_HAND_OBSERVER: CardRules = CardRules {
         condition: TriggerCondition::ControlledCreatureAttacksOrEntersAttacking,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     colored: [0, 0, 0, 1, 0, 0],
                     generic: 1,
-                },
-                skip: 1,
-            },
+                })],
+                1,
+            ),
             Instruction::PutHandCreatureAttackingBelowEventManaValue,
         ],
     }],

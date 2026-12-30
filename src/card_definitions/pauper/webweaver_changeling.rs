@@ -1,26 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     keywords: Keywords::CHANGELING.union(Keywords::REACH),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEnters,
-            guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    other: false,
-                    basic: false,
-                    cards_only: true,
-                }),
-                minimum: Some(3),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(
+                StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
+                3,
+            ),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
-    }],
+        &[Instruction::gain_life(5)],
+    )],
     ..CardRules::EMPTY
 };

@@ -16,13 +16,9 @@ const INVASION: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreatureAttacksMatching {
             filter: CreatureFilter {
-                relation: 0,
-                other: false,
                 subtype: Some("Zombie"),
-                keyword: Keywords::NONE,
-                attacking: false,
                 tokens: Some(true),
-                artifact: false,
+                ..CreatureFilter::YOURS
             },
             power_min: 6,
         },
@@ -35,20 +31,12 @@ const INVASION: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const AMASS: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Amass {
-            player: PlayerSet::Controller,
-            subtype: &["Zombie"],
-            amount: AmountValue::Fixed(5),
-            remember: false,
-        }],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::amass(&["Zombie"], 5)]),
     ..CardRules::EMPTY
 };
 const CHANGE_TYPES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::ChangeCreatureTypesUntilEndTurn {
             subject: Subject::Targets,
             types: &["Bear"],
@@ -60,11 +48,7 @@ const CHANGE_TYPES: CardRules = CardRules {
 const ATTACKING_ENTRANT: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttackDeclared {
-            minimum: 1,
-            power_min: None,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YouAttack,
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateSizedAttackingToken {
             token: ZOMBIE,

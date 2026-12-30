@@ -6,41 +6,33 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const CONTROLLED_CAVES: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Cave"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 };
 const GRAVE_CAVES: CountFilter = CountFilter {
     zone: CountZone::Graveyard,
     cards_only: true,
     ..CONTROLLED_CAVES
 };
-const ANY_PERMANENT: BattlefieldFilter = BattlefieldFilter {
-    kinds: 0,
-    relation: -1,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const ANY_PERMANENT: BattlefieldFilter = BattlefieldFilter::ANY;
 const CAVE_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageBattlefieldScaled {
-            filters: &[BattlefieldFilter {
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                 kinds: 1 | 64,
                 ..ANY_PERMANENT
-            }],
-            amount: AmountValue::Stat(StatValue::Sum(&[
-                StatValue::Count(CONTROLLED_CAVES),
-                StatValue::Count(GRAVE_CAVES),
-            ])),
+            }]),
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Stat(StatValue::Sum(&[
+                    StatValue::Count(CONTROLLED_CAVES),
+                    StatValue::Count(GRAVE_CAVES),
+                ])),
+                players: GroupDamagePlayers::None,
+                target_amount: 0,
+                exile_if_dies: None,
+            },
         }],
     ),
     ..CardRules::EMPTY
@@ -67,13 +59,16 @@ const ANIMATE_CAVE: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::AnimateSource(AnimationSpec {
-            artifact: false,
-            creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
-            base: Some((3, 3)),
-            keywords: Keywords::NONE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        program: &[Instruction::animate(
+            Subject::Source,
+            &AnimationSpec {
+                artifact: false,
+                creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
+                base: Some((3, 3)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -82,17 +77,8 @@ const ANIMATE_CAVE: CardRules = CardRules {
 const BATTLE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
+            TargetSpec::one(TargetRule::OPPOSING_CREATURE),
         ]),
         &[
             Instruction::IfTargetEnteredThisTurn { group: 0, skip: 1 },
@@ -126,17 +112,18 @@ const DESTROY_EXACT: CardRules = CardRules {
 };
 const GREATEST_POWER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::DamageScaled(
-            AmountValue::GreatestPermanentPower {
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::Damage {
+            amount: AmountValue::GreatestPermanentPower {
                 filter: BattlefieldFilter {
-                    relation: 0,
+                    relation: CastRelation::You,
                     subtype: Some("Dinosaur"),
                     ..ANY_PERMANENT
                 },
                 minimum: 2,
             },
-        )],
+            mode: DamageMode::Normal,
+        }],
     ),
     ..CardRules::EMPTY
 };

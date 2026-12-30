@@ -2,30 +2,24 @@ use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const PLAYER: TargetRule = TargetRule::Player {
-    opponent_only: false,
-};
+const PLAYER: TargetRule = TargetRule::PLAYER;
 const DINOSAUR: Card = Card::from_catalogue_id(5570);
 const POWER_GAIN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
             TargetSpec::one(PLAYER),
             TargetSpec::one(PLAYER),
         ]),
         &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
             Instruction::SelectGroup(1),
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Targeted,
                 AmountValue::TargetPlayerGreatestCreaturePower,
             ),
             Instruction::SelectGroup(2),
-            Instruction::LoseLife(PlayerSet::Targeted, 1),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(1)),
         ],
     ),
     ..CardRules::EMPTY
@@ -34,7 +28,7 @@ const HAND_SIZED_TOKEN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[TargetSpec::one(PLAYER), TargetSpec::one(PLAYER)]),
         &[
-            Instruction::Draw(PlayerSet::Targeted, 2),
+            Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
             Instruction::SelectGroup(1),
             Instruction::CreateSizedTokenForTargetPlayer {
                 token: DINOSAUR,

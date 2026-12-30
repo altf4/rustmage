@@ -5,24 +5,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
-            tap: true,
-            remove: Some((Some(CounterKind::Charge), 1)),
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Creature),
-        program: &[
-            Instruction::DestroyTargetsRememberControllers,
-            Instruction::CreateTokensForRememberedControllers(Card::from_catalogue_id(11893)),
-        ],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                remove: Some((Some(CounterKind::Charge), 1)),
+                ..ActivationCost::mana_and_tap(generic(1))
+            },
+            one(TargetRule::CREATURE),
+            &[
+                Instruction::DestroyTargetsRememberControllers,
+                Instruction::CreateTokensForRememberedControllers(Card::from_catalogue_id(11893)),
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

@@ -4,21 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
         cost: ActivationCost {
-            tap: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    other: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
-                },
-            }),
-            ..ActivationCost::ZERO
+            additional: Some(AdditionalCost::sacrifice(SacrificeFilter::CREATURE)),
+            ..ActivationCost::TAP
         },
         targets: TargetPlan::NONE,
         // The sacrificed creature's last toughness selects a single creation event.
@@ -28,17 +15,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 4,
                 skip: 2,
             },
-            Instruction::CreateTokens {
-                token: FOOD,
-                amount: 2,
-                tapped: false,
-            },
+            Instruction::create_tokens(FOOD, 2),
             Instruction::Skip(1),
-            Instruction::CreateTokens {
-                token: FOOD,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(FOOD, 1),
         ],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

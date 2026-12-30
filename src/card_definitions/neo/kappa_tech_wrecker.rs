@@ -1,20 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
-    keywords: Keywords::NONE,
-    activated: &[ActivatedAbility::ninjutsu(ManaCost {
-        generic: 1,
-        colored: [0, 0, 0, 0, 1, 0],
-    })],
+    activated: &[ActivatedAbility::ninjutsu(ManaCost::with_symbols(
+        1,
+        &[ChoiceColor::Green],
+    ))],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+            &[
                 Instruction::MayPaySourceCounters {
                     kind: CounterKind::Deathtouch,
                     amount: 1,
@@ -22,11 +15,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::Reflexive { ability: 1 },
             ],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: one(TargetRule::DamagedPlayerPermanent { kinds: 16 | 32 }),
-            program: &[Instruction::Exile],
+            targets: one(TargetRule::permanent(
+                ARTIFACT_KIND | ENCHANTMENT_KIND,
+                TargetRelation::DamagedPlayer,
+            )),
+            program: &[Instruction::EXILE],
         },
     ],
     extras: &CardExtras {

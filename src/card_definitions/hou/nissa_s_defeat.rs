@@ -3,44 +3,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Union(&[
             TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 2,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::LAND,
                 predicate: &TargetPredicate::Subtype("Forest"),
             },
             TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 96,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                predicate: &TargetPredicate::Colors(1 << 4),
+                base: &object(ENCHANTMENT_KIND | PLANESWALKER_KIND),
+                predicate: &TargetPredicate::Colors(colors::GREEN),
             },
         ])),
         &[
             Instruction::IfLiveTarget {
                 predicate: LiveTargetPredicate::KindsWithSubtype {
-                    kinds: 64,
+                    kinds: PLANESWALKER_KIND,
                     subtype: "Nissa",
                 },
                 skip: 3,
             },
-            Instruction::Destroy,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::DESTROY,
+            Instruction::draw(1),
             Instruction::Skip(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
     ),
     ..CardRules::EMPTY

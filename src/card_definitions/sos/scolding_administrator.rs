@@ -2,14 +2,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::MENACE,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-    }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Targeted {
                     filter: &CastFilter::InstantSorcery,
@@ -17,21 +12,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
-        },
+            &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SelfDiesWithCounters,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::PutSourceCountersOnTargets],
+            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
+            program: &[Instruction::PutSavedCounters {
+                from: TriggerObject::Source,
+                subject: Subject::Targets,
+            }],
         },
     ],
     ..CardRules::EMPTY

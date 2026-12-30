@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const PIRATE_REQUIREMENT: CardRules = CardRules {
@@ -19,17 +19,9 @@ const FUROR_BONUS: Stats = Stats {
     power: 2,
     toughness: 2,
 };
-const FUROR_AURA: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: FUROR_BONUS,
-        keywords: Keywords::NONE,
-    },
-};
 const ENCHANTMENT_REQUIREMENT: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(FUROR_AURA),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
@@ -38,10 +30,6 @@ const ENCHANTMENT_REQUIREMENT: CardRules = CardRules {
             StaticAbilityFragment::AttachedCreatureAttacksEachCombat,
         ],
     }],
-    extras: &CardExtras {
-        aura: Some(FUROR_AURA),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const PLAYER_ATTACK_TAX: CardRules = CardRules {
@@ -269,7 +257,7 @@ const NONFLYING_RESTRICTION: CardRules = CardRules {
 };
 const GRANT_FLYING: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::FLYING,
@@ -279,7 +267,7 @@ const GRANT_FLYING: CardRules = CardRules {
 };
 const REMOVE_FLYING: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::RemoveKeywords {
             subject: Subject::Targets,
             keywords: Keywords::FLYING,

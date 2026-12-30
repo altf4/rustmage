@@ -1,42 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 1,
-                colored: [0, 0, 0, 1, 0, 0],
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Any),
-            program: &[
-                Instruction::EventObjectDamageTargets(3),
+        ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
+            one(TargetRule::Any),
+            &[
+                Instruction::DamageByObject {
+                    actor: DamageActor::Event(AmountValue::Fixed(3)),
+                    players: None,
+                },
                 Instruction::ReturnAttachmentGrantorToHand,
             ],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 1,
-                colored: [0, 0, 0, 1, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::AttachSource],
-            sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+        ),
+        ActivatedAbility::equip(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
     ],
     static_groups: &[
         StaticAbilityGroup {
@@ -49,7 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         StaticAbilityGroup {
             line: 1,
-            first_layer: AbilityLayer::Ability,
+            first_layer: AbilityLayer::Modify,
             fragments: &[StaticAbilityFragment::AttachmentConditionalBonus {
                 condition: StatValue::AttachedPermanentIsLegendary,
                 bonus: EquipmentSpec {
@@ -63,13 +39,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
     ],
     extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
         attachment_activation_unattach_costs: &[0],
         ..CardExtras::EMPTY
     },

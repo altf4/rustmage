@@ -35,18 +35,9 @@ const FORK_RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        room(
-            TargetPlan::NONE,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        ),
-        room(
-            TargetPlan::NONE,
-            &[Instruction::Draw(PlayerSet::Controller, 1)],
-        ),
-        room(
-            TargetPlan::NONE,
-            &[Instruction::GainLife(PlayerSet::Controller, 2)],
-        ),
+        room(TargetPlan::NONE, &[Instruction::gain_life(1)]),
+        room(TargetPlan::NONE, &[Instruction::draw(1)]),
+        room(TargetPlan::NONE, &[Instruction::gain_life(2)]),
     ],
     ..CardRules::EMPTY
 };
@@ -60,8 +51,8 @@ const SINGLE_RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[room(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::Tap],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::Tap(Subject::Targets)],
     )],
     ..CardRules::EMPTY
 };
@@ -104,7 +95,7 @@ const WATCHER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DungeonCompleted,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+        program: &[Instruction::gain_life(4)],
     }],
     ..CardRules::EMPTY
 };
@@ -360,9 +351,10 @@ mod room_effects {
     const EXILE_PLAY: CardRules = chamber(&[room(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(2),
+                result: LibraryExile::Remember,
             },
             Instruction::PlayRememberedExilePaid,
         ],
@@ -375,26 +367,20 @@ mod room_effects {
         ],
     )]);
     const ATTACK_LOCK: CardRules = chamber(&[room(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::PreventTargetAttackUntilNextTurn],
     )]);
     const ARTIFACT_CREATURE_LAND: SacrificeFilter = SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
         kinds: 16 | 1 | 2,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
+        ..SacrificeFilter::ANY
     };
     const GROUP_SACRIFICE: CardRules = chamber(&[room(
         TargetPlan::NONE,
         &[
-            Instruction::Discard(PlayerSet::Controller, 1),
+            Instruction::discard(1),
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeDistinctCardTypes(16 | 1 | 2),
-                amount: 3,
+                amount: AmountValue::Fixed(3),
                 players: PlayerSet::Controller,
                 filter: ARTIFACT_CREATURE_LAND,
                 optional_skip: None,

@@ -1,25 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfLeaves,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::SacrificeScaled {
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 2,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: AmountValue::Fixed(1),
-            },
-            Instruction::DamagePlayers(PlayerSet::Controller, 1),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfLeaves,
+        &[
+            Instruction::sacrifice(PlayerSet::Controller, SacrificeFilter::LAND, 1),
+            Instruction::damage_players(PlayerSet::Controller, 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

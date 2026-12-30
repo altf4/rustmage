@@ -21,8 +21,11 @@ const PROVIDER: CardRules = CardRules {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileDepartedSource,
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Source,
+                result: ArrivalExile::Only,
+            },
+            Instruction::gain_life(2),
         ],
     }],
     ..CardRules::EMPTY
@@ -30,17 +33,11 @@ const PROVIDER: CardRules = CardRules {
 
 const DESTROY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        &[Instruction::Destroy],
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            0,
+            TargetRelation::Any,
+        ))),
+        &[Instruction::DESTROY],
     ),
     ..CardRules::EMPTY
 };

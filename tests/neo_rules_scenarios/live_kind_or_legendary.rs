@@ -4,17 +4,13 @@ use rustmage_core::{cards::*, engine::*};
 
 const CHECK: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::IfLiveTarget {
                 predicate: LiveTargetPredicate::KindsOrLegendary(32),
                 skip: 1,
             },
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
         ],
     ),
     ..CardRules::EMPTY

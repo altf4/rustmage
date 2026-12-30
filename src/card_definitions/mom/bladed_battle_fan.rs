@@ -1,5 +1,4 @@
-const RECIPIENT: TargetPlan =
-    TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control()));
+const RECIPIENT: TargetPlan = one(TargetRule::YOUR_CREATURE);
 const BONUS: Stats = Stats {
     power: 1,
     toughness: 0,
@@ -20,31 +19,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 1,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: RECIPIENT,
-        program: &[Instruction::AttachSource],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        exhaust: false,
-        cycling: false,
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::mana(generic(1)),
+            RECIPIENT,
+            &[Instruction::Equip(EquipMode::Standard)],
+        )
     }],
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::AttachmentStats(BONUS)],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

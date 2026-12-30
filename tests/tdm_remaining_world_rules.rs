@@ -6,7 +6,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const fn ability(program: &'static [Instruction]) -> ActivatedAbility {
     ActivatedAbility {
         exhaust: false,
@@ -62,7 +62,7 @@ const PLAIN: CardRules = CardRules {
 const MASS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::creature_you_control(),
+            base: &TargetRule::YOUR_CREATURE,
             predicate: &TargetPredicate::Nonlegendary,
         })),
         &[
@@ -75,24 +75,8 @@ const MASS: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
-const fn grave(kinds: u8, relation: i8) -> TargetRule {
-    TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds,
-        relation,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }
-}
-const OWN_GRAVE: TargetRule = grave(0, 0);
-const ANY_GRAVE: TargetRule = grave(0, -1);
-const PERMANENTS: TargetRule = TargetRule::Filtered {
-    base: &OWN_GRAVE,
-    predicate: &TargetPredicate::Permanent,
-};
+const ANY_GRAVE: TargetRule = TargetRule::graveyard(0, TargetRelation::Any);
+const PERMANENTS: TargetRule = TargetRule::in_your_graveyard(PERMANENT_KINDS);
 const PLAYER_GRAVE: TargetRule = TargetRule::Grouped {
     base: &ANY_GRAVE,
     constraint: TargetGroupConstraint::GraveyardOwnerOfPlayerGroup(1),
@@ -105,9 +89,7 @@ const RITE: CardRules = CardRules {
                 min: 0,
                 max: 2,
             },
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::one(TargetRule::PLAYER),
             TargetSpec {
                 rule: PLAYER_GRAVE,
                 min: 0,
@@ -116,9 +98,9 @@ const RITE: CardRules = CardRules {
         ]),
         &[
             Instruction::SelectGroup(0),
-            Instruction::ReturnToHand,
-            Instruction::ShuffleGraveyardTargetsIntoPlayerLibrary {
-                player_group: 1,
+            Instruction::RETURN_TO_HAND,
+            Instruction::ShuffleGraveyardTargets {
+                library: ShuffleLibrary::Target(1),
                 cards_group: 2,
             },
             Instruction::ExileResolvingSpell,
@@ -134,10 +116,6 @@ const NERIV: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const KISHLA: CardRules = CardRules {
@@ -150,17 +128,8 @@ const KISHLA: CardRules = CardRules {
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileGraveyard,
                     players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                    amount: 1,
+                    filter: SacrificeFilter::CREATURE,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: Some(1),
                 },
                 Instruction::Reflexive { ability: 1 },
@@ -168,8 +137,8 @@ const KISHLA: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec::one(grave(4 | 8, 0))),
-            program: &[Instruction::ReturnToHand],
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(4 | 8))),
+            program: &[Instruction::RETURN_TO_HAND],
         },
     ],
     ..CardRules::EMPTY
@@ -186,16 +155,16 @@ const NO_EXILE: CardRules = CardRules {
 const NARSET: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 2 },
-            Instruction::DiscardHand(PlayerSet::Controller),
-            Instruction::DrawScaled(
+            Instruction::may(2),
+            Instruction::Discard {
+                players: PlayerSet::Controller,
+                amount: DiscardAmount::Hand,
+                remember: None,
+            },
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::SpellsCastThisTurn),
             ),
@@ -551,7 +520,7 @@ fn mass_copy_copies_the_frozen_copiable_recipe_without_reentering_or_reacquiring
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+            program: &[Instruction::gain_life(5)],
         }],
         ..CardRules::EMPTY
     };
@@ -582,10 +551,8 @@ fn entered_creature_damage_uses_source_lki_after_a_real_sacrifice_cost() {
                 sacrifice: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })),
-            ..ability(&[Instruction::Damage(2)])
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
+            ..ability(&[Instruction::damage(2)])
         }],
         ..CardRules::EMPTY
     };
@@ -960,16 +927,7 @@ fn departed_entry_history_is_exact_owned_and_expires_at_the_next_turn() {
     }
 }
 
-const ANY_FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANY_FILTER: SacrificeFilter = SacrificeFilter::ANY;
 const REVERB: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
@@ -984,7 +942,7 @@ const REVERB: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        ..ability(&[Instruction::Draw(PlayerSet::Controller, 2)])
+        ..ability(&[Instruction::draw(2)])
     }],
     ..CardRules::EMPTY
 };
@@ -997,11 +955,8 @@ const NWF: CardRules = CardRules {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DamagePlayersScaled(
-                PlayerSet::EventPlayer,
-                AmountValue::DamageEventAmount,
-            ),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::DamageEventAmount),
+            Instruction::DamagePlayers(PlayerSet::EventPlayer, AmountValue::DamageEventAmount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::DamageEventAmount),
         ],
     }],
     ..CardRules::EMPTY
@@ -1463,10 +1418,8 @@ fn an_ability_source_that_already_departed_can_be_chosen_and_uses_its_lki_contro
                 sacrifice: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })),
-            ..ability(&[Instruction::Damage(3)])
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
+            ..ability(&[Instruction::damage(3)])
         }],
         ..CardRules::EMPTY
     };
@@ -1781,7 +1734,7 @@ fn waiting_delayed_trigger_references_are_legal_source_choices_after_their_sourc
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::DelayedTargetEvent,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -1840,12 +1793,13 @@ fn prevention_callback_can_read_both_the_damage_actor_and_its_latest_controller(
     const MIXED: CardRules = CardRules {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             program: &[
-                Instruction::EventObjectPowerDamage,
-                Instruction::DamagePlayersScaled(
+                Instruction::DamageByObject {
+                    actor: DamageActor::EventPower,
+                    players: None,
+                },
+                Instruction::DamagePlayers(
                     PlayerSet::EventObjectController,
                     AmountValue::DamageEventAmount,
                 ),
@@ -1996,10 +1950,10 @@ fn a_waiting_replacement_effect_exposes_its_historical_source_without_exposing_t
     const MARKING: CardRules = CardRules {
         effect: Effect::Spell(
             CREATURE,
-            &[
-                Instruction::Damage(1),
-                Instruction::ExileDamagedIfDiesThisTurn,
-            ],
+            &[Instruction::Damage {
+                amount: AmountValue::Fixed(1),
+                mode: DamageMode::ExileIfDies(DamageExile::Permanents),
+            }],
         ),
         ..CardRules::EMPTY
     };
@@ -2234,7 +2188,7 @@ fn source_world_completion_departed_physical_stack_spell_keeps_its_target_refere
  {
     const COUNTER: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
             &[Instruction::Counter],
         ),
         ..CardRules::EMPTY
@@ -2331,7 +2285,7 @@ fn source_world_completion_referred_ability_is_a_distinct_legal_no_damage_source
  {
     const COUNTER_ABILITY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
             &[Instruction::Counter],
         ),
         ..CardRules::EMPTY
@@ -2462,7 +2416,7 @@ fn source_world_completion_ordinary_cast_condition_keeps_spell_and_only_qualifyi
     const TARGETED: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 2,
                 max: 2,
             }),
@@ -2524,15 +2478,7 @@ fn source_world_completion_damage_aggregate_retains_named_dealers_but_player_onl
         const NAMED: CardRules =
             event_observer(&[event_trigger(TriggerCondition::PlayerDamaged {
                 subject: DamageSubject::Creatures {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
+                    filter: CreatureFilter::YOURS,
                     qualification: DamageQualification::Any,
                 },
                 combat_only: false,
@@ -2606,14 +2552,8 @@ fn source_world_completion_counter_batch_and_single_recipient_conditions_preserv
         event_trigger(TriggerCondition::CounterBatchPlacedByYou {
             kind: CounterKind::PlusOne,
             filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
                 other: true,
-                cards_only: false,
+                ..CountFilter::controlled(1)
             },
         }),
         event_trigger(TriggerCondition::OtherCreatureCounterPlacedByYou {
@@ -2795,17 +2735,9 @@ fn source_world_completion_discard_batches_keep_each_explicit_old_card_and_publi
 #[test]
 fn source_world_completion_simultaneous_deaths_refer_to_all_matching_old_and_public_result_objects()
 {
-    const OBS: CardRules = event_observer(&[event_trigger(TriggerCondition::CreatureDiesBatch {
-        filter: CreatureFilter {
-            relation: 0,
-            other: true,
-            subtype: None,
-            keyword: Keywords::NONE,
-            attacking: false,
-            tokens: None,
-            artifact: false,
-        },
-    })]);
+    const OBS: CardRules = event_observer(&[event_trigger(
+        TriggerCondition::BattlefieldDepartureBatch(DepartureRule::YOUR_OTHER_CREATURE_DIES),
+    )]);
     let _scope = fixture_rules::activate(&[(card("Opt"), &NWF), (card("Bear Cub"), &OBS)]);
     let p = Player::P0;
     let mut g = scenario(p);
@@ -2829,7 +2761,7 @@ fn source_world_completion_simultaneous_deaths_refer_to_all_matching_old_and_pub
 #[test]
 fn source_world_completion_graveyard_departure_batches_retain_only_matching_owner_and_kind() {
     const OBS: CardRules =
-        event_observer(&[event_trigger(TriggerCondition::CardsLeaveGraveyardKinds(1))]);
+        event_observer(&[event_trigger(TriggerCondition::CardsLeaveGraveyard(1))]);
     let _scope = fixture_rules::activate(&[(card("Opt"), &NWF), (card("Bear Cub"), &OBS)]);
     let p = Player::P0;
     let mut g = scenario(p);
@@ -3013,26 +2945,13 @@ fn source_world_completion_earthbend_keeps_only_the_still_watched_land_and_its_a
     const EARTH: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 2,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::your_permanent(2),
                 min: 2,
                 max: 2,
             }),
             &[
                 Instruction::AnimateEarthbendTargets,
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::RegisterEarthbendReturn,
             ],
         ),
@@ -3140,7 +3059,7 @@ fn source_world_completion_next_upkeep_tokens_refer_only_to_successfully_returne
     const RETURN: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 3,
                 max: 3,
             }),
@@ -3574,9 +3493,7 @@ fn source_world_completion_opponent_draw_reference_reveals_no_face_in_paired_hid
 fn source_world_completion_cast_during_resolution_finishes_parent_before_child_source_choice() {
     const PARENT: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
             &[Instruction::ExileTargetLibraryTopCastFree {
                 amount: 2,
                 maximum_casts: 1,
@@ -3643,7 +3560,7 @@ fn source_world_completion_reflexive_discard_rebinds_paid_card_without_incidenta
                     kind: EffectChoiceKind::Discard,
                     players: PlayerSet::Controller,
                     filter: ANY_FILTER,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: Some(1),
                 },
                 Instruction::Reflexive { ability: 0 },
@@ -3652,7 +3569,7 @@ fn source_world_completion_reflexive_discard_rebinds_paid_card_without_incidenta
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -3986,23 +3903,10 @@ fn waiting_source_boundary_until_cleanup_target_only_would_die_effect_retains_de
 }
 const EARTH_WAIT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(2))),
         &[
             Instruction::AnimateEarthbendTargets,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             Instruction::RegisterEarthbendReturn,
         ],
     ),
@@ -4586,9 +4490,7 @@ const AMPLIFIED_GOGGLES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ManaSpentForSpell,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCastSpell {
-            prior_spells: false,
-        }],
+        program: &[Instruction::COPY_SPELL],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
@@ -4760,10 +4662,7 @@ fn semantic_final_boundary_ordinary_reanimation_etb_does_not_inherit_the_old_gra
 #[test]
 fn random_discard_is_paid_privately_and_only_after_a_legal_cast_or_activation() {
     const SPELL: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
         extras: &CardExtras {
             additional_cost: Some(AdditionalCost::DISCARD_RANDOM_CARD),
             ..CardExtras::EMPTY
@@ -4777,7 +4676,7 @@ fn random_discard_is_paid_privately_and_only_after_a_legal_cast_or_activation() 
                 additional: Some(AdditionalCost::DISCARD_RANDOM_CARD),
                 ..ActivationCost::ZERO
             },
-            ..ability(&[Instruction::GainLife(PlayerSet::Controller, 1)])
+            ..ability(&[Instruction::gain_life(1)])
         }],
         ..CardRules::EMPTY
     };

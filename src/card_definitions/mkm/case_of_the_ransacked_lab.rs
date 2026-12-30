@@ -9,30 +9,24 @@ const REDUCTION: SpellReduction = SpellReduction {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+    fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
-                guard: StepGuard::SourceUnsolved(&StepGuard::Expression {
-                    value: StatValue::InstantSorcerySpellsCastThisTurn,
-                    minimum: Some(4),
-                    maximum: None,
-                }),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                event: &TriggerCondition::YOUR_END_STEP,
+                guard: StepGuard::SourceUnsolved(&StepGuard::at_least(
+                    StatValue::InstantSorcerySpellsCastThisTurn,
+                    4,
+                )),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SolveSource],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+            &[Instruction::SolveSource],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 event: &TriggerCondition::SpellCast {
                     relation: CastRelation::You,
                     filter: CastFilter::InstantSorcery,
@@ -40,15 +34,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 guard: StepGuard::SourceSolved,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        },
+            &[Instruction::draw(1)],
+        ),
     ],
     static_groups: GROUPS,
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

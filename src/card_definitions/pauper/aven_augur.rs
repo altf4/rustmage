@@ -3,22 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
 
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::OwnUpkeep,
-        cost: ActivationCost {
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 2,
-        }),
-        program: &[Instruction::ReturnToHand],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::ZERO.with_self_sacrifice(),
+            TargetPlan::up_to(2, TargetRule::CREATURE),
+            &[Instruction::RETURN_TO_HAND],
+        )
     }],
     ..CardRules::EMPTY
 };

@@ -1,41 +1,19 @@
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: true,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
         starting_loyalty: 3,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Loyalty,
-            amount: 1,
-        }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Loyalty,
+            1,
+        )],
+    )],
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::NONE,
             &[Instruction::ScheduleTurnTrigger {
@@ -44,35 +22,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 once: false,
             }],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -1,
             TargetPlan::NONE,
             &[
-                Instruction::CreateTokens {
-                    token: Card(5266),
-                    amount: 1,
-                    tapped: false,
-                },
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::create_tokens(Card(5266), 1),
+                Instruction::gain_life(1),
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -7,
             TargetPlan::NONE,
-            &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 10,
+            &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(10),
+                LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(3),
                     filter: LibrarySelectionFilter::Any,
                     optional: false,
                     reveal: false,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::Fixed(10),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            })],
+            ))],
         ),
     ],
     ..CardRules::EMPTY

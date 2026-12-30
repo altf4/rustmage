@@ -8,16 +8,7 @@ use rustmage_core::{cards::*, engine::*};
 const VISIONS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::graveyard(1, TargetRelation::Any),
             min: 0,
             max: usize::MAX,
         }),
@@ -46,40 +37,31 @@ const MODES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Copy a controlled creature",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-            program: &[Instruction::CreateCopyTokenWithExceptions {
-                subject: Subject::Targets,
-                amount: 1,
-                exceptions: CopyExceptions {
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
+            program: &[Instruction::copy_tokens_with(
+                Subject::Targets,
+                1,
+                CopyExceptions {
                     base: Some((4, 4)),
                     add_hero_subtype: true,
                     remove_legendary: true,
                     ..CopyExceptions::NONE
                 },
-            }],
+            )],
         },
         SpellMode {
             text: "Copy an opposing creature",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
-            program: &[Instruction::CreateCopyTokenWithExceptions {
-                subject: Subject::Targets,
-                amount: 1,
-                exceptions: CopyExceptions {
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPOSING_CREATURE)),
+            program: &[Instruction::copy_tokens_with(
+                Subject::Targets,
+                1,
+                CopyExceptions {
                     base: Some((2, 2)),
                     add_coward_subtype: true,
                     remove_legendary: true,
                     ..CopyExceptions::NONE
                 },
-            }],
+            )],
         },
     ]),
     ..CardRules::EMPTY
@@ -259,16 +241,7 @@ fn only_actual_exiled_targets_form_one_delayed_copy_cohort() {
 fn other_artifacts_copy_frozen_layer_one_values_until_cleanup() {
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(16))),
             &[Instruction::CopyTargetToOtherControlledArtifactsUntilEndOfTurn],
         ),
         ..CardRules::EMPTY

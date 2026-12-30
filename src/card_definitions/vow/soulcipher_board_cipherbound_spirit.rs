@@ -1,25 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
-        transforming_double_face: true,
         fixed_entry_counters: &[(CounterKind::Omen, 3)],
-        ..CardExtras::EMPTY
+        ..CardExtras::TRANSFORMING
     },
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 1, 0, 0, 0, 0],
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Blue])),
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 2,
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Any,
                 optional: false,
@@ -31,14 +19,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             public: false,
             maximum_mana_value: None,
         })],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureCardEntersYourGraveyard,
-        targets: TargetPlan::NONE,
-        program: &[
+    )],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CreatureCardEntersYourGraveyard,
+        &[
             Instruction::RemoveSourceCounterIfAny {
                 kind: CounterKind::Omen,
                 skip: 0,
@@ -51,6 +35,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::Skip(1),
             Instruction::TransformSource,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

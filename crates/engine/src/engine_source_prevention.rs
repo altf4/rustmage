@@ -96,45 +96,37 @@ pub(super) fn condition_refers_to_attachment(condition: TriggerCondition) -> boo
         })
         .any(|clause| match clause {
             TriggerCondition::When { guard, .. }
-            | TriggerCondition::InterveningIf { guard, .. }
-            | TriggerCondition::AtStep { guard, .. } => guard == StepGuard::AttachedControllerTurn,
+            | TriggerCondition::InterveningIf { guard, .. } => {
+                guard == StepGuard::AttachedControllerTurn
+            }
             _ => false,
         })
 }
 fn attached_instruction(instruction: &Instruction) -> bool {
+    if instruction.copies_subject(Subject::Attached) {
+        return true;
+    }
     match instruction {
-        Instruction::CreateNonlegendaryCopyTokens { subject, .. }
-        | Instruction::CreateCopyTokenForPlayer { subject, .. }
-        | Instruction::Prepare { subject }
+        Instruction::Prepare { subject }
         | Instruction::Unprepare { subject }
         | Instruction::ChooseGrantKeywords { subject, .. }
-        | Instruction::CreateCopyToken { subject, .. }
-        | Instruction::CreateTappedCopyToken { subject, .. }
-        | Instruction::CreateCopyTokensScaled { subject, .. }
         | Instruction::Suspect { subject }
         | Instruction::Unsuspect { subject }
         | Instruction::IfSubjectSuspected { subject, .. }
         | Instruction::CreateRole { subject, .. }
-        | Instruction::CreateCopyTokenWithExceptions { subject, .. }
-        | Instruction::CreateCopyTokenUntilNextEndStep { subject, .. }
-        | Instruction::CreateCounteredCopyToken { subject, .. }
         | Instruction::IfSubject { subject, .. }
         | Instruction::IfSubjectSubtype { subject, .. }
         | Instruction::IfSubjectColor { subject, .. }
         | Instruction::GainControl { subject, .. }
         | Instruction::Assimilate(subject)
         | Instruction::Connive { subject, .. }
-        | Instruction::ConniveScaled { subject, .. }
-        | Instruction::PutCountersScaled { subject, .. }
-        | Instruction::AnimateSubject { subject, .. }
+        | Instruction::ChangeForm { subject, .. }
         | Instruction::AddCharacteristics { subject, .. }
         | Instruction::SwitchPowerToughnessUntilEndOfTurn(subject)
         | Instruction::SetBaseStats { subject, .. }
         | Instruction::SetBaseStatsFromSource { subject }
         | Instruction::SetResolvedBaseStats { subject, .. }
         | Instruction::Grow { subject, .. }
-        | Instruction::GrowScaled { subject, .. }
-        | Instruction::GrowResolved { subject, .. }
         | Instruction::AddCreatureTypes { subject, .. }
         | Instruction::AddLegendaryCreatureTypes { subject, .. }
         | Instruction::AddBasicLandType { subject, .. }
@@ -144,18 +136,18 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         | Instruction::CannotBeBlockedByChosenColor(subject)
         | Instruction::CannotBeBlockedBySubtype { subject, .. }
         | Instruction::DoubleCounterKind { subject, .. }
+        | Instruction::DestroyPermanent { subject, .. }
+        | Instruction::PutSavedCounters { subject, .. }
         | Instruction::PutCounters { subject, .. }
         | Instruction::PutCountersMixed { subject, .. }
+        | Instruction::Tap(subject)
+        | Instruction::Untap(subject)
         | Instruction::MarkSaddled(subject)
         | Instruction::Explore(subject)
         | Instruction::GrantAllCreatureTypes(subject)
         | Instruction::RemoveAllCountersFrom(subject) => *subject == Subject::Attached,
         Instruction::CreateNonlegendaryEquippedCopyWithKeywords(_)
         | Instruction::FightAttached
-        | Instruction::PutXCountersOnAttachedPermanent(_)
-        | Instruction::DestroyAttached
-        | Instruction::TapAttached
-        | Instruction::UntapAttached
         | Instruction::AttachEquipmentToAttached { .. }
         | Instruction::SacrificeSourceIfAttachedCounters { .. }
         | Instruction::ExileAndCaptureAttachedCopy

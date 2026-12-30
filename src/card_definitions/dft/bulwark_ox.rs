@@ -3,41 +3,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksWhileSaddled,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        targets: one(TargetRule::CREATURE),
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                sacrifice: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantCounterBearingCreatures(
-                Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
-            )],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost::ZERO,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::BecomeSaddled { minimum: 1 }],
-            sorcery: true,
-            once_per_turn: false,
-        },
+        ActivatedAbility::untargeted(
+            ActivationCost::ZERO.with_self_sacrifice(),
+            &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[TargetPredicate::HasAnyCounter],
+                effect: BattlefieldGroupEffect::Grant(
+                    Keywords::HEXPROOF.union(Keywords::INDESTRUCTIBLE),
+                ),
+            }],
+        ),
+        ActivatedAbility::saddle::<1>(),
     ],
     ..CardRules::EMPTY
 };

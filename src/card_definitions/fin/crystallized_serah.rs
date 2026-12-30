@@ -10,7 +10,7 @@ const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, FIRST_LEGEND)],
+        fragments: &[StaticAbilityFragment::CostReduction(FIRST_LEGEND)],
     },
     StaticAbilityGroup {
         line: 1,
@@ -26,10 +26,5 @@ const GROUPS: &[StaticAbilityGroup] = &[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        cost_reductions: &[FIRST_LEGEND],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

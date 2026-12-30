@@ -1,13 +1,5 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
-const CREATURES: BattlefieldFilter = BattlefieldFilter {
-    kinds: 1,
-    relation: -1,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const CREATURES: BattlefieldFilter = BattlefieldFilter::CREATURE;
 const GROUP: &[BattlefieldFilter] = &[
     CREATURES,
     BattlefieldFilter {
@@ -20,31 +12,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::RemovePermanentGroupKeywords {
-                filters: GROUP,
-                keywords: Keywords::INDESTRUCTIBLE,
-            },
-            Instruction::MoveBattlefield {
-                filters: GROUP,
-                exile: false,
-            },
+            Instruction::affect_group(
+                BattlefieldGroup::Matching(GROUP),
+                BattlefieldGroupEffect::RemoveKeywords(Keywords::INDESTRUCTIBLE),
+            ),
+            Instruction::affect_group(
+                BattlefieldGroup::Matching(GROUP),
+                BattlefieldGroupEffect::Destroy,
+            ),
         ],
     ),
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: true,
-        origin: ActivationOrigin::Hand,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            discard: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::cycling(generic(2))],
     ..CardRules::EMPTY
 };

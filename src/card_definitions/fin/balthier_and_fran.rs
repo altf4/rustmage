@@ -5,13 +5,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Vehicle",
-                keywords: Keywords::REACH.union(Keywords::VIGILANCE),
-            },
-            StaticAbilityFragment::ControlledCreatureScaling {
-                subtype: Some("Vehicle"),
-                value: StatValue::Fixed(1),
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter::YOURS.with_subtype("Vehicle"),
+                Keywords::REACH.union(Keywords::VIGILANCE),
+            )),
+            StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[CreatureFilter::YOURS.with_subtype("Vehicle")],
                 stats: Stats {
                     power: 1,
                     toughness: 1,
@@ -19,22 +18,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::FirstCombatPhase,
             event: &TriggerCondition::CrewedVehicleAttacks,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [0, 0, 0, 1, 1, 0],
-                    generic: 1,
-                },
-                skip: 1,
-            },
+        &[
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost::with_symbols(
+                    1,
+                    &[ChoiceColor::Red, ChoiceColor::Green],
+                ))],
+                1,
+            ),
             Instruction::AdditionalCombat,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

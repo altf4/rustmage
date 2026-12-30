@@ -2,17 +2,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: Card(5303),
-            amount: 1,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(Card(5303), 1)],
     ),
     extras: &CardExtras {
-        harmonize_cost: Some(ManaCost {
-            generic: 5,
-            colored: [0, 1, 0, 1, 1, 0],
-        }),
+        harmonize_cost: Some(ManaCost::with_symbols(
+            5,
+            &[ChoiceColor::Blue, ChoiceColor::Red, ChoiceColor::Green],
+        )),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

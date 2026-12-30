@@ -154,16 +154,7 @@ fn loyalty_copy_retargets(audit: &mut Audit) {
 fn order_copies_of_resolution_casts(audit: &mut Audit) {
     const SOURCE: &str = "Red Sun's Twilight";
     const fn graveyard_spell(kinds: u8) -> TargetRule {
-        TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }
+        TargetRule::in_your_graveyard(kinds as u16)
     }
     const fn role(base: &'static TargetRule) -> TargetSpec {
         TargetSpec {
@@ -193,10 +184,7 @@ fn order_copies_of_resolution_casts(audit: &mut Audit) {
         },
         ..CardRules::EMPTY
     };
-    const MILL: CardRules = spell(&[Instruction::Mill(
-        PlayerSet::Controller,
-        MillAmount::Fixed(2),
-    )]);
+    const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 2)]);
     let mut t = Deal::new(&[SOURCE, "Opt"])
         .top(&["Shock", "Divination"])
         .rules(SOURCE, &FINALE)
@@ -229,21 +217,15 @@ fn order_copies_of_resolution_casts(audit: &mut Audit) {
 fn sacrifice_or_life(audit: &mut Audit) {
     const EFFECT: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            &[Instruction::Destroy],
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+            &[Instruction::DESTROY],
         ),
         extras: &CardExtras {
             additional_cost: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificeOrLife(5),
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
                     kinds: 1 | 32,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    ..SacrificeFilter::ANY
                 },
             }),
             ..CardExtras::EMPTY

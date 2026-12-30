@@ -14,22 +14,13 @@ const ATTACKER: CardRules = CardRules {
                     SearchFilter::Nonland,
                 ),
                 players: PlayerSet::EventPlayer,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Source,
-                amount: AmountValue::RememberedCount,
+                amount: AmountValue::MovedCount,
                 power: 1,
                 toughness: 0,
             },
@@ -124,18 +115,11 @@ const COUNTS_DEFENDER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksDefendingPlayer,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrowScaled {
+        program: &[Instruction::Grow {
             subject: Subject::Source,
-            amount: AmountValue::EventPlayerStat(StatValue::Count(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: true,
-            })),
+            amount: AmountValue::EventPlayerStat(StatValue::Count(CountFilter::in_your_graveyard(
+                1,
+            ))),
             power: 1,
             toughness: 0,
         }],

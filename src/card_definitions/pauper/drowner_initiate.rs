@@ -5,22 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::Any,
             filter: CastFilter::Colors {
                 filter: &CastFilter::Any,
-                mask: 2,
+                mask: colors::BLUE,
             },
             ordinal: None,
         },
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        targets: one(TargetRule::PLAYER),
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
-                    generic: 1,
-                    colored: [0, 0, 0, 0, 0, 0],
-                },
-                skip: 1,
-            },
-            Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(2)),
+            Instruction::may_pay_generic::<1>(1),
+            Instruction::mill(PlayerSet::Targeted, 2),
         ],
     }],
     ..CardRules::EMPTY

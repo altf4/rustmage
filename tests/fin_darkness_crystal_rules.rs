@@ -237,10 +237,6 @@ fn a_payment_preview_uses_one_replacement_and_preserves_life_results() {
     const EXTRA_GAIN: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         static_groups: ADD_LIFE,
-        extras: &CardExtras {
-            static_ability_groups: ADD_LIFE,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules =
@@ -264,16 +260,7 @@ fn a_payment_preview_uses_one_replacement_and_preserves_life_results() {
             source,
             AdditionalCost {
                 kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 16,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ARTIFACT,
             },
         )),
         source: None,

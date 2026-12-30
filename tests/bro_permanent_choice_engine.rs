@@ -4,16 +4,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const ANY: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANY: SacrificeFilter = SacrificeFilter::ANY;
 const KEEP_LANDS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -24,7 +15,7 @@ const KEEP_LANDS: CardRules = CardRules {
                 },
                 players: PlayerSet::Each,
                 filter: SacrificeFilter { kinds: 2, ..ANY },
-                amount: 6,
+                amount: AmountValue::Fixed(6),
                 optional_skip: None,
             },
             Instruction::DestroyPermanentsExceptRemembered,
@@ -34,15 +25,13 @@ const KEEP_LANDS: CardRules = CardRules {
 };
 const BOUNCE_SHUFFLE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnToHand,
                 players: PlayerSet::Targeted,
                 filter: ANY,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::ShuffleControlledNonlandsIntoOwnersLibraries(PlayerSet::Targeted),
@@ -59,7 +48,7 @@ const ON_EXILE: CardRules = CardRules {
             ..DepartureRule::ANY
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };

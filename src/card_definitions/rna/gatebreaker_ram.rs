@@ -1,21 +1,8 @@
 const GATES: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Gate"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 });
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: GATES,
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+const BONUS: ScalingModifier = ScalingModifier::source(GATES, 1, 1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -23,23 +10,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::AtLeast {
-                    value: &GATES,
-                    minimum: 2,
-                },
-                keywords: Keywords::VIGILANCE.union(Keywords::TRAMPLE),
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::VIGILANCE.union(Keywords::TRAMPLE)).when(
+                    StatValue::AtLeast {
+                        value: &GATES,
+                        minimum: 2,
+                    },
+                ),
+            )],
         },
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(0, BONUS)],
+            fragments: &[StaticAbilityFragment::ScalingModifier(BONUS)],
         },
     ],
-    extras: &CardExtras {
-        scaling_modifiers: &[BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

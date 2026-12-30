@@ -11,11 +11,11 @@ use rustmage_core::engine::*;
 
 const TWO: Mana = [0, 0, 0, 0, 0, 2];
 const BLUE: Mana = [0, 3, 0, 0, 0, 0];
-const COUNTER: &[Instruction] = &[Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-}];
+const COUNTER: &[Instruction] = &[Instruction::put_counters(
+    Subject::Source,
+    CounterKind::PlusOne,
+    1,
+)];
 const fn ability(cost: ActivationCost, program: &'static [Instruction]) -> ActivatedAbility {
     ActivatedAbility {
         exhaust: false,
@@ -37,10 +37,6 @@ const TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const TAX: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: TAX_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: TAX_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const SOURCE: CardRules = CardRules {
@@ -126,10 +122,6 @@ fn increase_precedes_reduction_and_the_raw_alternative_receipt_survives_owned_br
     const REDUCER: CardRules = CardRules {
         effect: Effect::Creature(2, 1),
         static_groups: REDUCTIONS,
-        extras: &CardExtras {
-            static_ability_groups: REDUCTIONS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const ALTERNATIVES: CardRules = CardRules {
@@ -221,7 +213,7 @@ fn x_is_added_with_the_increase_before_a_counter_based_reduction_saturates() {
             ActivationCost::ZERO,
             &[
                 Instruction::ActivationX,
-                Instruction::PutCountersScaled {
+                Instruction::PutCounters {
                     subject: Subject::Source,
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::ChosenX,
@@ -261,10 +253,7 @@ fn hand_and_graveyard_activations_use_owner_authority_and_their_own_source_name(
                 discard: true,
                 ..ActivationCost::ZERO
             },
-            ..ability(
-                ActivationCost::ZERO,
-                &[Instruction::Draw(PlayerSet::Controller, 1)],
-            )
+            ..ability(ActivationCost::ZERO, &[Instruction::draw(1)])
         }],
         ..SOURCE
     };
@@ -275,10 +264,7 @@ fn hand_and_graveyard_activations_use_owner_authority_and_their_own_source_name(
                 exile_self: true,
                 ..ActivationCost::ZERO
             },
-            ..ability(
-                ActivationCost::ZERO,
-                &[Instruction::Draw(PlayerSet::Controller, 1)],
-            )
+            ..ability(ActivationCost::ZERO, &[Instruction::draw(1)])
         }],
         ..SOURCE
     };
@@ -339,7 +325,8 @@ fn a_granted_mana_packet_keeps_quality_and_cost_after_its_provider_leaves_while_
     const GRANTS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::AttachmentMana(
+        fragments: &[StaticAbilityFragment::attached_mana(
+            0,
             ManaProduction::Tagged {
                 production: &ManaProduction::Fixed([8, 0, 0, 0, 0, 0]),
                 quality: &ManaQuality {
@@ -350,19 +337,9 @@ fn a_granted_mana_packet_keeps_quality_and_cost_after_its_provider_leaves_while_
             },
         )],
     }];
-    const AURA: AuraSpec = AuraSpec {
-        kinds: 1,
-        relation: 0,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    };
+    const AURA: AuraSpec = AuraSpec::YOUR_CREATURE;
     const GRANTOR: CardRules = CardRules {
-        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
         aura: Some(AURA),
         static_groups: GRANTS,
         activated: &[ability(
@@ -372,10 +349,6 @@ fn a_granted_mana_packet_keeps_quality_and_cost_after_its_provider_leaves_while_
             },
             &[Instruction::AddMana(ManaProduction::Fixed(TWO))],
         )],
-        extras: &CardExtras {
-            static_ability_groups: GRANTS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[
@@ -441,10 +414,6 @@ fn borrowed_mana_uses_the_borrowers_name_and_preserves_donor_slot_identity() {
     }];
     const BORROWER: CardRules = CardRules {
         static_groups: BORROW,
-        extras: &CardExtras {
-            static_ability_groups: BORROW,
-            ..CardExtras::EMPTY
-        },
         ..PLAIN
     };
     const DONOR: CardRules = CardRules {
@@ -655,10 +624,6 @@ fn source_max_speed_graveyard_mana_pays_the_tax_atomically_and_keeps_owner_autho
                 &[Instruction::AddMana(ManaProduction::Fixed(BLUE))],
             )
         }],
-        extras: &CardExtras {
-            static_ability_groups: MAX,
-            ..CardExtras::EMPTY
-        },
         ..PLAIN
     };
     let _scope = fixture_rules::activate(&[
@@ -707,14 +672,14 @@ fn tax_total_locks_after_the_last_target_before_mana_removes_its_provider() {
     };
     const TARGET_SOURCE: CardRules = CardRules {
         activated: &[ActivatedAbility {
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             ..ability(
                 ActivationCost::ZERO,
-                &[Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                }],
+                &[Instruction::put_counters(
+                    Subject::Targets,
+                    CounterKind::PlusOne,
+                    1,
+                )],
             )
         }],
         ..PLAIN
@@ -804,7 +769,7 @@ fn a_split_source_in_hand_matches_either_structured_rules_name() {
                     discard: true,
                     ..ActivationCost::ZERO
                 },
-                &[Instruction::Draw(PlayerSet::Controller, 1)],
+                &[Instruction::draw(1)],
             )
         }],
         ..CardRules::EMPTY
@@ -911,14 +876,8 @@ fn a_copied_vehicle_leaving_before_tax_payment_keeps_its_exact_departure_subtype
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::Sacrifice,
                     filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
                         kinds: 16,
-                        nonland: false,
-                        other: true,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
+                        ..SacrificeFilter::OTHER_CREATURE
                     },
                 }),
                 ..ActivationCost::ZERO

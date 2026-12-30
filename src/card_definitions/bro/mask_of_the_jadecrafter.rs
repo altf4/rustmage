@@ -2,33 +2,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                generic: 0,
-                colored: [0, 0, 0, 0, 0, 0],
-                mana_component: true,
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ActivationX,
-                Instruction::CreateSizedToken {
-                    token: Card::from_catalogue_id(6971),
-                    size: AmountValue::ChosenX,
-                },
-            ],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana_and_tap(ManaCost::ZERO).with_self_sacrifice(),
+                &[
+                    Instruction::ActivationX,
+                    Instruction::CreateSizedToken {
+                        token: Card::from_catalogue_id(6971),
+                        size: AmountValue::ChosenX,
+                    },
+                ],
+            )
         },
-        ActivatedAbility::unearth(ManaCost {
-            generic: 2,
-            colored: [0, 0, 0, 0, 1, 0],
-        }),
+        ActivatedAbility::unearth(ManaCost::with_symbols(2, &[ChoiceColor::Green])),
     ],
     ..CardRules::EMPTY
 };

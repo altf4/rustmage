@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -18,10 +18,10 @@ const BLOCKER_GEAR: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::BlockingSource,
         })),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,
@@ -31,29 +31,15 @@ const BLOCKER_GEAR: CardRules = CardRules {
             tap_attachment: false,
         }],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
 const END_STEP_EQUIPMENT: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        }),
+        condition: TriggerCondition::Granted(&TriggerCondition::YOUR_END_STEP),
         targets: TargetPlan::NONE,
-        program: &[Instruction::TapSource],
+        program: &[Instruction::Tap(Subject::Source)],
     }],
     static_groups: &[
         StaticAbilityGroup {
@@ -61,10 +47,7 @@ const END_STEP_EQUIPMENT: CardRules = CardRules {
             first_layer: AbilityLayer::Ability,
             fragments: &[
                 StaticAbilityFragment::AttachmentTrigger(0),
-                StaticAbilityFragment::AttachmentStats(Stats {
-                    power: 3,
-                    toughness: 3,
-                }),
+                StaticAbilityFragment::attachment_stats(3, 3),
             ],
         },
         StaticAbilityGroup {
@@ -75,16 +58,6 @@ const END_STEP_EQUIPMENT: CardRules = CardRules {
             )],
         },
     ],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 3,
-                toughness: 3,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

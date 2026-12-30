@@ -1,15 +1,6 @@
 // Direct typed behavior from complete pinned Oracle and XMage sources.
 const LANDS: StatExpr = StatExpr {
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 2,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: false,
-    }),
+    value: StatValue::CONTROLLER_LANDS,
     multiplier: 1,
     offset: 0,
 };
@@ -26,56 +17,31 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
     }],
     extras: &CardExtras {
         meld_face: true,
-        dynamic_stats: Some(STATS),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnOwnedGraveyardLandsTapped],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            mana_component: true,
-            generic: 3,
-            colored: [0, 0, 0, 0, 1, 0],
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        program: &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 4,
-            },
-            Instruction::AnimateTargets(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
-                base: Some((0, 0)),
-                keywords: Keywords::HASTE,
-                duration: AnimationDuration::Permanent,
-            }),
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::ReturnOwnedGraveyardLandsTapped,
+    ])],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Green])),
+        one(TargetRule::your_permanent(LAND_KIND)),
+        &[
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 4),
+            Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
+                    base: Some((0, 0)),
+                    keywords: Keywords::HASTE,
+                    ..AnimationSpec::PERMANENT
+                },
+            ),
         ],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }],
+    )],
     deck_limit: None,
     ..CardRules::EMPTY
 };

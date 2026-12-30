@@ -10,8 +10,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ControlledCreatureScaling {
-                subtype: None,
+            fragments: &[StaticAbilityFragment::CreatureGroupScaling {
+                filters: &[CreatureFilter::YOURS],
                 value: StatValue::ControllerLifeAboveStarting { minimum: 7 },
                 stats: Stats {
                     power: 2,

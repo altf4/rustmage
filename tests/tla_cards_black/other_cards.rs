@@ -2,39 +2,41 @@ use super::*;
 
 #[test]
 fn azula_always_lies_has_independent_targets_when_both_modes_are_chosen() {
-    let p = Player::P0;
-    let mut game = scenario(p);
-    let spell = put(&mut game, p, "Azula Always Lies", Zone::Hand);
-    let victim = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
-    let own = put(&mut game, p, "Bear Cub", Zone::Battlefield);
-    for mode in 0..3 {
-        let mut branch = game.clone();
-        act(&mut branch, Action::AnnounceCast { card: spell });
-        act(&mut branch, Action::ChooseMode { mode });
-        if mode != 1 {
-            act(&mut branch, target(victim));
+    for name in ["Azula Always Lies", "Subtle Strike"] {
+        let p = Player::P0;
+        let mut game = scenario(p);
+        let spell = put(&mut game, p, name, Zone::Hand);
+        let victim = put(&mut game, p.other(), "Hill Giant", Zone::Battlefield);
+        let own = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+        for mode in 0..3 {
+            let mut branch = game.clone();
+            act(&mut branch, Action::AnnounceCast { card: spell });
+            act(&mut branch, Action::ChooseMode { mode });
+            if mode != 1 {
+                act(&mut branch, target(victim));
+            }
+            if mode != 0 {
+                act(&mut branch, target(own));
+            }
+            pay(&mut branch);
+            if mode == 2 {
+                let mut stale = branch.clone();
+                stale.move_object(victim, Zone::Exile);
+                settle(&mut stale);
+                assert_eq!(stale.counter_count(own, CounterKind::PlusOne), 1);
+            }
+            settle(&mut branch);
+            assert_eq!(
+                stats(&branch, victim),
+                if mode == 1 { (3, 3) } else { (2, 2) }
+            );
+            assert_eq!(
+                branch.counter_count(own, CounterKind::PlusOne),
+                u64::from(mode != 0)
+            );
+            branch.finish_cleanup();
+            assert_eq!(stats(&branch, victim), (3, 3));
         }
-        if mode != 0 {
-            act(&mut branch, target(own));
-        }
-        pay(&mut branch);
-        if mode == 2 {
-            let mut stale = branch.clone();
-            stale.move_object(victim, Zone::Exile);
-            settle(&mut stale);
-            assert_eq!(stale.counter_count(own, CounterKind::PlusOne), 1);
-        }
-        settle(&mut branch);
-        assert_eq!(
-            stats(&branch, victim),
-            if mode == 1 { (3, 3) } else { (2, 2) }
-        );
-        assert_eq!(
-            branch.counter_count(own, CounterKind::PlusOne),
-            u64::from(mode != 0)
-        );
-        branch.finish_cleanup();
-        assert_eq!(stats(&branch, victim), (3, 3));
     }
 }
 

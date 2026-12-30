@@ -3,27 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(object(32)),
-        program: &[Instruction::Destroy],
+        targets: one(TargetRule::ENCHANTMENT),
+        program: &[Instruction::DESTROY],
     }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(object(0)),
-        program: &[Instruction::SetColors {
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::WHITE),
+        one(TargetRule::PERMANENT),
+        &[Instruction::SetColors {
             subject: Subject::Targets,
-            colors: ColorValue::Fixed(1),
+            colors: ColorValue::Fixed(colors::WHITE),
             duration: AnimationDuration::EndOfTurn,
         }],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

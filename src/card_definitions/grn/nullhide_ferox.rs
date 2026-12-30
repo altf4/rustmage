@@ -9,22 +9,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::BattlefieldAnyPlayer,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 0, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::RemoveAbilities {
-            subject: Subject::Source,
-            duration: AnimationDuration::EndOfTurn,
-        }],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(2)),
+            &[Instruction::RemoveAbilities {
+                subject: Subject::Source,
+                duration: AnimationDuration::EndOfTurn,
+            }],
+        )
     }],
     extras: &CardExtras {
         zone_replacement: Some(ZoneReplacementRule::OpponentDiscardToBattlefield),

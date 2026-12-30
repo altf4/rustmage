@@ -6,52 +6,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 0,
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::KeywordGrant(
-                0,
-                KeywordGrant {
-                    condition: None,
-                    requires_life_gain: false,
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
-                    source_only: true,
-                    own_turn: true,
-                    keywords: Keywords::FIRST_STRIKE,
-                },
+                KeywordGrant::source(Keywords::FIRST_STRIKE).during_your_turn(),
             )],
         },
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::CounterKeywordOwnTurn(
-                CounterKind::PlusOne,
-                Keywords::FIRST_STRIKE,
-            )],
+            fragments: &[StaticAbilityFragment::CounterKeywords(CounterGrant {
+                own_turn: true,
+                ..CounterGrant::plus_one(Keywords::FIRST_STRIKE)
+            })],
         },
     ],
-    extras: &CardExtras {
-        keyword_grants: &[KeywordGrant {
-            condition: None,
-            requires_life_gain: false,
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
-            source_only: true,
-            own_turn: true,
-            keywords: Keywords::FIRST_STRIKE,
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

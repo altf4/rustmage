@@ -12,8 +12,8 @@ const HISTORY_SCALER: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ControlledCreatureScaling {
-            subtype: None,
+        fragments: &[StaticAbilityFragment::CreatureGroupScaling {
+            filters: &[CreatureFilter::YOURS],
             value: StatValue::CreatureEntriesThisTurn { other: false },
             stats: Stats {
                 power: 1,
@@ -53,7 +53,7 @@ const ENTER_TAP: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrBecomesTapped,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -231,7 +231,7 @@ fn temporary_toughness_assignment_uses_even_lower_toughness_and_can_be_removed()
     };
     const GRANT: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::COMBAT_DAMAGE_BY_TOUGHNESS,
@@ -241,7 +241,7 @@ fn temporary_toughness_assignment_uses_even_lower_toughness_and_can_be_removed()
     };
     const REMOVE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
         ),
         ..CardRules::EMPTY
@@ -337,7 +337,7 @@ fn combined_entry_and_tap_trigger_has_one_identity_and_requires_an_actual_tap() 
     assert_eq!(g.state.players[0].life, life + 2);
 }
 
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const PROTECTED: CardRules = CardRules {
     effect: Effect::Creature(10, 10),
     keywords: Keywords::PROTECTION_OPPONENTS,
@@ -349,7 +349,7 @@ const OWN_COLORS: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const DAMAGE: CardRules = CardRules {
-    effect: Effect::Spell(CREATURE, &[Instruction::Damage(2)]),
+    effect: Effect::Spell(CREATURE, &[Instruction::damage(2)]),
     ..CardRules::EMPTY
 };
 const TAPPED_PROVIDER: CardRules = CardRules {
@@ -369,10 +369,9 @@ const UNTAPPED: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::SourceUntapped,
-            keywords: Keywords::HEXPROOF,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::HEXPROOF).when(StatValue::SourceUntapped),
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -589,7 +588,7 @@ fn own_color_hexproof_uses_live_color_intersection_including_colorless_and_frien
             for (spell, allowed) in [(green, green_allowed), (red, red_allowed)] {
                 assert_eq!(
                     g.cast_target_matches(
-                        TargetRule::Creature,
+                        TargetRule::CREATURE,
                         p,
                         g.object_ref(spell),
                         g.state.objects[spell as usize].card,

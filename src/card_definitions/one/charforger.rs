@@ -1,49 +1,25 @@
-use rustmage_core::engine::Zone;
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5343),
-                amount: 1,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                kinds: 1 | 16,
-                relation: CastRelation::You,
-                subject: DepartureSubject::Other,
-                destinations: &[Zone::Graveyard],
-                ..DepartureRule::ANY
-            }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Oil,
-                amount: 1,
-            }],
-        },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card(5343), 1)]),
+        TriggeredAbility::on_departure(
+            DepartureRule {
+                kinds: CREATURE_KIND | ARTIFACT_KIND,
+                ..DepartureRule::YOUR_OTHER_PERMANENT_DIES
+            },
+            &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::Oil,
+                1,
+            )],
+        ),
     ],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             remove: Some((Some(CounterKind::Oil), 3)),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlay {
-            amount: 1,
-            next_turn: false,
-        }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+        &[Instruction::exile_and_play_this_turn(1)],
+    )],
     ..CardRules::EMPTY
 };

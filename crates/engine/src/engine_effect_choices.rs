@@ -1,6 +1,6 @@
 //! Owned non-targeted effect choices and private resolution-cost payments.
 use super::*;
-use crate::cards::TransformationFilter;
+use crate::cards::{DiscardCount, SacrificeValue, TransformationFilter};
 use ability_world::CharacteristicWorld;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -73,7 +73,49 @@ pub(super) struct EffectChoice {
     pub blight_copy_attacking: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl SpellView {
+    /// Keep a previously determined payer or chooser even on a copy
+    /// with a different controller. Do not change who controls the effect.
+    pub(super) fn player_set_for(&self, player: Player) -> PlayerSet {
+        if player == self.controller {
+            PlayerSet::Controller
+        } else {
+            PlayerSet::Opponent
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EffectChoice {
+    fn new(source: ObjectRef, kind: EffectChoiceKind, amount: u32) -> Self {
+        Self {
+            kind,
+            amount,
+            source,
+            filter: SacrificeFilter::ANY,
+            required: [0; 2],
+            selected: Default::default(),
+            skip_to: None,
+            variable_discard: None,
+            discarded: None,
+            greatest_value: [None; 2],
+            negative_power_totals: [0; 2],
+            discard_mana_value_life: None,
+            hand_defender: None,
+            entry_life_bonus: None,
+            hand_entry_filter: None,
+            equipment_recipient: None,
+            blight_copy_attacking: false,
+        }
+    }
+
+    fn for_item(item: &SpellView, kind: EffectChoiceKind, amount: u32) -> Self {
+        let source = item
+            .source
+            .or_rollback("effect choice requires object source");
+        Self::new(source.object, kind, amount)
+    }
+
     pub fn bytes(&self) -> usize {
         std::mem::size_of::<Self>()
             + (self
@@ -166,23 +208,9 @@ impl Game {
             .or_rollback("object-backed color choice")
             .object;
         self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
-            variable_discard: None,
-            discarded: None,
-            kind: EffectChoiceKind::ColorCounter { color, subtype },
-            filter: evidence::cost(0).filter,
-            amount: 1,
-            source,
             required,
             selected: selected.map(Into::into),
-            skip_to: None,
-            greatest_value: [None; 2],
-            negative_power_totals: [0; 2],
-            discard_mana_value_life: None,
-            hand_defender: None,
-            entry_life_bonus: None,
-            hand_entry_filter: None,
-            equipment_recipient: None,
-            blight_copy_attacking: false,
+            ..EffectChoice::new(source, EffectChoiceKind::ColorCounter { color, subtype }, 1)
         }));
         self.state.pending = Pending::EffectChoice { player };
     }
@@ -190,26 +218,8 @@ impl Game {
         let mut required = [0; 2];
         required[payer.index()] = 1;
         self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
-            variable_discard: None,
-            discarded: None,
-            kind: EffectChoiceKind::Discard,
-            filter: evidence::cost(0).filter,
-            amount: 1,
-            source: item
-                .source
-                .or_rollback("effect choice requires object source")
-                .object,
             required,
-            selected: Default::default(),
-            skip_to: None,
-            greatest_value: [None; 2],
-            negative_power_totals: [0; 2],
-            discard_mana_value_life: None,
-            hand_defender: None,
-            entry_life_bonus: None,
-            hand_entry_filter: None,
-            equipment_recipient: None,
-            blight_copy_attacking: false,
+            ..EffectChoice::for_item(item, EffectChoiceKind::Discard, 1)
         }));
     }
     pub(super) fn start_resolution_counter_payment(
@@ -239,26 +249,10 @@ impl Game {
         let mut required = [0; 2];
         required[item.controller.index()] = 1;
         self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
-            variable_discard: None,
-            discarded: None,
-            kind,
             filter: Self::creature_counter_spec(1).filter,
-            amount: 1,
-            source: item
-                .source
-                .or_rollback("effect choice requires object source")
-                .object,
             required,
-            selected: Default::default(),
             skip_to,
-            greatest_value: [None; 2],
-            negative_power_totals: [0; 2],
-            discard_mana_value_life: None,
-            hand_defender: None,
-            entry_life_bonus: None,
-            hand_entry_filter: None,
-            equipment_recipient: None,
-            blight_copy_attacking: false,
+            ..EffectChoice::for_item(item, kind, 1)
         }));
         self.state.pending = Pending::EffectChoice {
             player: item.controller,
@@ -288,7 +282,7 @@ impl Game {
                 available,
             },
             PlayerSet::Each,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             None,
         )
@@ -1754,26 +1748,8 @@ impl Game {
                 | EffectChoiceKind::ReturnToHand
         ));
         let mut choice = EffectChoice {
-            variable_discard: None,
-            discarded: None,
-            kind,
             filter,
-            amount: 0,
-            source: item
-                .source
-                .or_rollback("effect choice requires object source")
-                .object,
-            required: [0; 2],
-            selected: Default::default(),
-            skip_to: None,
-            greatest_value: [None; 2],
-            negative_power_totals: [0; 2],
-            discard_mana_value_life: None,
-            hand_defender: None,
-            entry_life_bonus: None,
-            hand_entry_filter: None,
-            equipment_recipient: None,
-            blight_copy_attacking: false,
+            ..EffectChoice::for_item(item, kind, 0)
         };
         // Freeze all quotas before choices or replacements can move anything.
         for player in self.program_players(players, item) {
@@ -1811,37 +1787,20 @@ impl Game {
         self.state.active_resolution_mut().choice = Some(Box::new(choice));
         self.advance_effect_choice()
     }
-    pub(super) fn start_discard_any_draw(
+    pub(super) fn start_discard_then_draw(
         &mut self,
         item: &SpellView,
         players: PlayerSet,
+        count: DiscardCount,
         bonus: u16,
-        required_all: bool,
-        limit: Option<usize>,
     ) -> bool {
         let participants = self.discard_participants(players, item);
-        if required_all {
-            let ids: Vec<_> = self
-                .state
-                .objects
-                .iter()
-                .enumerate()
-                .filter(|(_, o)| {
-                    o.zone == Zone::Hand && o.is_card() && participants[o.owner.index()]
-                })
-                .map(|(id, _)| id as CardId)
-                .collect();
-            self.discard_batch_with_after(
-                &ids,
-                None,
-                Some(item.controller),
-                Some(discard_events::DiscardAfter::DrawActual {
-                    players: participants,
-                    bonus,
-                }),
-            );
-            return false;
-        }
+        let limit = match count {
+            DiscardCount::Any => None,
+            DiscardCount::UpTo(value) => {
+                Some(usize::try_from(self.item_amount(value, item)).unwrap_or(usize::MAX))
+            }
+        };
         self.start_variable_discard(item, participants, Some(bonus), limit)
     }
 
@@ -1870,31 +1829,18 @@ impl Game {
     ) -> bool {
         let pc = self.state.active_resolution().pc;
         self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
-            discarded: None,
             variable_discard: Some(VariableDiscardChoice {
                 players: participants,
                 finished: [false; 2],
                 draw_bonus,
                 limit,
             }),
-            kind: EffectChoiceKind::Discard,
-            filter: evidence::cost(0).filter,
-            amount: 0,
-            source: item
-                .source
-                .or_rollback("effect choice requires object source")
-                .object,
-            required: [0; 2],
-            selected: Default::default(),
             skip_to: Some(pc),
-            greatest_value: [None; 2],
-            negative_power_totals: [0; 2],
-            discard_mana_value_life: None,
-            hand_defender: None,
-            entry_life_bonus: None,
-            hand_entry_filter: None,
-            equipment_recipient: None,
-            blight_copy_attacking: false,
+            ..EffectChoice::for_item(
+                item,
+                EffectChoiceKind::Discard,
+                u32::try_from(limit.unwrap_or(0)).unwrap_or(u32::MAX),
+            )
         }));
         self.advance_effect_choice()
     }
@@ -1904,8 +1850,7 @@ impl Game {
         players: PlayerSet,
     ) -> bool {
         self.state.active_resolution_mut().sacrificed_power = None;
-        let mut filter = evidence::cost(0).filter;
-        filter.kinds = 1;
+        let filter = SacrificeFilter::CREATURE;
         self.start_effect_choice_inner(
             item,
             EffectChoiceKind::Sacrifice,
@@ -1965,14 +1910,10 @@ impl Game {
             return self.start_effect_choice(
                 &item,
                 EffectChoiceKind::SacrificeOrDiscard { nonland: false },
-                if payer == item.controller {
-                    PlayerSet::Controller
-                } else {
-                    PlayerSet::Opponent
-                },
+                item.player_set_for(payer),
                 SacrificeFilter {
                     nonland: true,
-                    ..evidence::cost(0).filter
+                    ..SacrificeFilter::ANY
                 },
                 1,
                 Some(0),
@@ -1980,32 +1921,15 @@ impl Game {
         }
     }
 
-    pub(super) fn start_each_player_creature_sacrifice(
-        &mut self,
-        item: &SpellView,
-        amount: u16,
-    ) -> bool {
-        let mut filter = evidence::cost(0).filter;
-        filter.kinds = 1;
-        self.start_effect_choice(
-            item,
-            EffectChoiceKind::Sacrifice,
-            PlayerSet::Each,
-            filter,
-            amount,
-            None,
-        )
-    }
-
     pub(super) fn start_mandatory_graveyard_exile(
         &mut self,
         item: &SpellView,
         amount: u16,
-        kinds: u8,
+        kinds: u16,
     ) -> bool {
         let filter = SacrificeFilter {
             kinds,
-            ..evidence::cost(0).filter
+            ..SacrificeFilter::ANY
         };
         let eligible = self
             .state
@@ -2016,7 +1940,7 @@ impl Game {
                 card.zone == Zone::Graveyard
                     && card.owner == item.controller
                     && card.is_card()
-                    && (kinds == 0 || self.current_kinds(*id as CardId) & u16::from(kinds) != 0)
+                    && (kinds == 0 || self.current_kinds(*id as CardId) & kinds != 0)
                     && !ability_world::CharacteristicWorld::graveyard_exile_prohibited(
                         self,
                         *id as CardId,
@@ -2060,7 +1984,7 @@ impl Game {
             item,
             EffectChoiceKind::CopyCastSpellToOtherCreature,
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             None,
         )
@@ -2099,7 +2023,7 @@ impl Game {
                 item,
                 EffectChoiceKind::ExileFromHandGraveyardOrControlledPermanent,
                 PlayerSet::Controller,
-                evidence::cost(0).filter,
+                SacrificeFilter::ANY,
                 amount,
                 None,
                 false,
@@ -2126,7 +2050,7 @@ impl Game {
             item,
             EffectChoiceKind::OrderOwnGraveyardTargetsOnTop,
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             u32::try_from(cards.len()).capacity("graveyard ordering count exhausted"),
             None,
             false,
@@ -2143,51 +2067,57 @@ impl Game {
             item,
             EffectChoiceKind::OrderTransformations(filter),
             PlayerSet::Each,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             u32::MAX,
             None,
             false,
             None,
         )
     }
-    pub(super) fn start_counter_distribution(
+    pub(super) fn start_program_choice(
         &mut self,
         item: &SpellView,
-        amount: u32,
         kind: EffectChoiceKind,
-        allow_zero: bool,
-    ) -> bool {
-        amount != 0
-            && self.start_effect_choice_inner(
-                item,
-                kind,
-                PlayerSet::Controller,
-                evidence::cost(0).filter,
-                amount,
-                allow_zero.then_some(0),
-                false,
-                None,
-            )
-    }
-
-    pub(super) fn start_scaled_sacrifice(
-        &mut self,
-        item: &SpellView,
         players: PlayerSet,
         filter: SacrificeFilter,
         amount: AmountValue,
-        remember_count: bool,
+        optional_skip: Option<usize>,
     ) -> bool {
-        let count = u32::try_from(self.item_amount(amount, item)).unwrap_or(u32::MAX);
-        let kind = if remember_count {
+        let amount = self.item_amount(amount, item);
+        if kind == EffectChoiceKind::SacrificeAndCount {
+            // A zero count or no eligible sacrifices still produces a result.
             self.state.active_resolution_mut().moved_count = Some(0);
-            EffectChoiceKind::SacrificeAndCount
-        } else {
-            EffectChoiceKind::Sacrifice
+        }
+        let count = match kind {
+            // Sacrifice as many as possible. No board can supply more than u32::MAX.
+            EffectChoiceKind::Sacrifice | EffectChoiceKind::SacrificeAndCount => {
+                u32::try_from(amount).unwrap_or(u32::MAX)
+            }
+            _ => u32::try_from(amount).capacity("object choice quantity exhausted"),
         };
-        count != 0
-            && self.start_effect_choice_inner(item, kind, players, filter, count, None, false, None)
+        // Other kinds can use a zero amount to request an unbounded choice.
+        if count == 0
+            && matches!(
+                kind,
+                EffectChoiceKind::Sacrifice
+                    | EffectChoiceKind::SacrificeAndCount
+                    | EffectChoiceKind::CounterDistribution { .. }
+            )
+        {
+            return false;
+        }
+        self.start_effect_choice_inner(
+            item,
+            kind,
+            players,
+            filter,
+            count,
+            optional_skip,
+            false,
+            None,
+        )
     }
+
     pub(super) fn start_filtered_hand_entry(
         &mut self,
         item: &SpellView,
@@ -2203,7 +2133,7 @@ impl Game {
             item,
             EffectChoiceKind::HandPermanent { maximum, tapped },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             Some(0),
             false,
@@ -2231,7 +2161,7 @@ impl Game {
                 maximum_total_stats,
             },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             Some(0),
             false,
@@ -2243,7 +2173,7 @@ impl Game {
             item,
             EffectChoiceKind::HandCreature,
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             Some(0),
             false,
@@ -2256,7 +2186,7 @@ impl Game {
                 item,
                 EffectChoiceKind::HandCreatures { maximum },
                 PlayerSet::Controller,
-                evidence::cost(0).filter,
+                SacrificeFilter::ANY,
                 0,
                 None,
                 false,
@@ -2379,7 +2309,7 @@ impl Game {
             item,
             EffectChoiceKind::HandPermanent { maximum, tapped },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             Some(0),
             false,
@@ -2398,7 +2328,7 @@ impl Game {
             PlayerSet::Controller,
             SacrificeFilter {
                 subtype,
-                ..evidence::cost(0).filter
+                ..SacrificeFilter::ANY
             },
             1,
             Some(0),
@@ -2411,7 +2341,7 @@ impl Game {
             item,
             EffectChoiceKind::HandLand { tapped },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             Some(skip),
             false,
@@ -2428,7 +2358,7 @@ impl Game {
         }
     }
     pub(super) fn start_graveyard_aura_return(&mut self, item: &SpellView) -> bool {
-        let mut filter = evidence::cost(0).filter;
+        let mut filter = SacrificeFilter::ANY;
         filter.subtype = Some("Aura");
         self.start_graveyard_return_with_filter(item, 32, u32::MAX, u64::MAX, true, filter)
     }
@@ -2456,7 +2386,7 @@ impl Game {
             maximum,
             mana_budget,
             optional,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
         )
     }
 
@@ -2472,7 +2402,7 @@ impl Game {
             .or_rollback("active resolution")
             .chosen_creature_type
             .or_rollback("preceding creature-type choice");
-        let mut filter = evidence::cost(0).filter;
+        let mut filter = SacrificeFilter::ANY;
         filter.subtype = Some(chosen.name());
         self.start_graveyard_return_with_filter(item, 1, maximum, u64::MAX, true, filter)
     }
@@ -2550,7 +2480,7 @@ impl Game {
                 item,
                 EffectChoiceKind::GraveyardPermanentFromEachPlayer { kinds },
                 PlayerSet::Controller,
-                evidence::cost(0).filter,
+                SacrificeFilter::ANY,
                 amount,
                 None,
                 false,
@@ -2685,7 +2615,7 @@ impl Game {
                 item,
                 EffectChoiceKind::TargetGraveyardPermanentToBattlefield { maximum_mana_value },
                 PlayerSet::Controller,
-                evidence::cost(0).filter,
+                SacrificeFilter::ANY,
                 1,
                 Some(0),
                 false,
@@ -2871,7 +2801,7 @@ impl Game {
             item,
             EffectChoiceKind::LandCards { maximum: 1, tapped },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             (!self.graveyard_land_return_required()).then_some(0),
         )
@@ -2890,7 +2820,7 @@ impl Game {
             item,
             EffectChoiceKind::LandCards { maximum, tapped },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             0,
             Some(0),
             false,
@@ -2918,23 +2848,9 @@ impl Game {
             .object;
         let pc = self.state.active_resolution().pc;
         self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
-            variable_discard: None,
             discarded: Some(objects.into_boxed_slice()),
-            kind: EffectChoiceKind::DiscardedLand { tapped },
-            filter: evidence::cost(0).filter,
-            amount: 1,
-            source,
-            required: [0; 2],
-            selected: Default::default(),
             skip_to: Some(pc),
-            greatest_value: [None; 2],
-            negative_power_totals: [0; 2],
-            discard_mana_value_life: None,
-            hand_defender: None,
-            entry_life_bonus: None,
-            hand_entry_filter: None,
-            equipment_recipient: None,
-            blight_copy_attacking: false,
+            ..EffectChoice::new(source, EffectChoiceKind::DiscardedLand { tapped }, 1)
         }));
         self.state.pending = Pending::EffectChoice { player };
     }
@@ -3052,16 +2968,6 @@ impl Game {
         let reference = self.object_ref(id);
         let player = item.controller;
         self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
-            variable_discard: None,
-            discarded: None,
-            kind: EffectChoiceKind::TargetAttackingReturn { counter },
-            filter: evidence::cost(0).filter,
-            amount: 1,
-            source: item
-                .source
-                .or_rollback("effect choice requires object source")
-                .object,
-            required: [0; 2],
             selected: std::array::from_fn(|i| {
                 if i == player.index() {
                     vec![reference].into()
@@ -3069,15 +2975,7 @@ impl Game {
                     Default::default()
                 }
             }),
-            skip_to: None,
-            greatest_value: [None; 2],
-            negative_power_totals: [0; 2],
-            discard_mana_value_life: None,
-            hand_defender: None,
-            entry_life_bonus: None,
-            hand_entry_filter: None,
-            equipment_recipient: None,
-            blight_copy_attacking: false,
+            ..EffectChoice::for_item(item, EffectChoiceKind::TargetAttackingReturn { counter }, 1)
         }));
         self.advance_target_attacking_return()
     }
@@ -3177,7 +3075,7 @@ impl Game {
             item,
             EffectChoiceKind::Discard,
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             1,
             None,
             false,
@@ -3340,10 +3238,10 @@ impl Game {
         }
         let source = if matches!(
             resolution.program.get(pc.saturating_sub(1)),
-            Some(
-                Instruction::MaySacrificeForGrantedReflexive { .. }
-                    | Instruction::MaySacrificeAttachmentGrantor { .. }
-            )
+            Some(Instruction::MaySacrifice {
+                relative_to_grantor: true,
+                ..
+            })
         ) {
             let Some(grant) = item
                 .attachment_trigger
@@ -3360,23 +3258,10 @@ impl Game {
                 .object
         };
         let mut choice = EffectChoice {
-            variable_discard: None,
-            discarded: None,
-            kind,
             filter,
-            amount,
             discard_mana_value_life,
-            hand_defender: None,
-            entry_life_bonus: None,
-            hand_entry_filter: None,
-            equipment_recipient: None,
-            blight_copy_attacking: false,
-            source,
-            required: [0; 2],
-            selected: Default::default(),
-            greatest_value: [None; 2],
-            negative_power_totals: [0; 2],
             skip_to: optional_skip.map(|skip| pc.checked_add(skip).or_rollback("program offset")),
+            ..EffectChoice::new(source, kind, amount)
         };
         if choice
             .skip_to
@@ -3433,7 +3318,7 @@ impl Game {
         // restriction makes eligibility private, so retain its phase and quota.
         let private_optional_discard = kind == EffectChoiceKind::Discard
             && optional_skip.is_some()
-            && filter != evidence::cost(0).filter;
+            && filter != SacrificeFilter::ANY;
         let mut prohibited = false;
         for player in self.program_players(players, item) {
             if discard_events::is_discard_or_sacrifice(kind)
@@ -4995,88 +4880,60 @@ impl Game {
             }
             return false;
         }
-        if matches!(
-            instruction,
-            Some(Instruction::MaySacrificeAttachmentGrantor { .. })
-        ) {
-            let player = resolution.item.controller;
-            let paid = choice.selected[player.index()]
-                .first()
-                .is_some_and(|&object| {
-                    object == choice.source
-                        && self.object_ref(object.card) == object
-                        && self.sacrifice_cost_batch_atomic(&[(player, object.card)])
-                });
-            if !paid {
-                self.state.active_resolution_mut().pc =
-                    choice.skip_to.or_rollback("optional grantor cost");
-            }
-            return false;
-        }
-        if let Some(
-            Instruction::MaySacrificeReflexive { ability, .. }
-            | Instruction::MaySacrificeForGrantedReflexive { ability, .. },
-        ) = instruction.copied()
-        {
-            let controller = resolution.item.controller;
-            if let Some(&object) = choice.selected[controller.index()].first()
-                && self.object_ref(object.card) == object
-                && self
-                    .sacrifice_cost_batch_outcome(&[(controller, object.card)])
-                    .is_some_and(|receipt| receipt.count != 0)
-            {
-                // Sacrificing the source can update its last known information
-                // before the separate reflexive trigger takes its own targets.
-                let item = self.state.active_resolution().item.clone();
-                self.queue_reflexive_objects(&item, ability, item.reflexive_action_objects());
-            }
-            return false;
-        }
-        if matches!(
-            instruction,
-            Some(Instruction::MaySacrificeForManaValue { .. })
-        ) {
-            let player = resolution.item.controller;
-            let receipt = choice.selected[player.index()]
-                .first()
-                .copied()
-                .filter(|object| self.object_ref(object.card) == *object)
-                .and_then(|object| {
-                    let mana_value = self.object_mana_value(object.card);
-                    // CR 118.11–12: a replaced sacrifice still pays this cost.
-                    self.sacrifice_cost_batch_outcome(&[(player, object.card)])
-                        .map(|_| mana_value)
-                });
-            let resolution = self.state.active_resolution_mut();
-            resolution.sacrificed_mana_value = receipt;
-            if receipt.is_none() {
-                resolution.pc = choice.skip_to.or_rollback("skip to");
-            }
-            return false;
-        }
         match instruction.copied() {
-            Some(
-                Instruction::MaySacrificeRememberCardTypes { .. }
-                | Instruction::MaySacrificeMatchingTargetCardType { .. },
-            ) => {
-                let remember = matches!(
-                    instruction,
-                    Some(Instruction::MaySacrificeRememberCardTypes { .. })
-                );
+            Some(Instruction::MaySacrifice { remember, .. }) => {
                 let player = resolution.item.controller;
-                let card_types = choice.selected[player.index()]
-                    .first()
-                    .and_then(|&object| self.paid_sacrifice_card_types(player, object));
-                let resolution = self.state.active_resolution_mut();
-                match card_types {
-                    Some(kinds) if remember => {
-                        resolution
+                let reflexive = matches!(
+                    resolution.program.get(resolution.pc),
+                    Some(Instruction::Reflexive { .. })
+                );
+                let selected = choice.selected[player.index()].first().copied();
+                let paid = selected.and_then(|object| self.paid_sacrifice(player, object));
+                let active = self.state.active_resolution_mut();
+                let Some(event) = paid else {
+                    active.pc = choice.skip_to.or_rollback("optional sacrifice cost");
+                    return false;
+                };
+                let before = &event.before;
+                match remember {
+                    SacrificeValue::None => {}
+                    SacrificeValue::ManaValue => {
+                        active.sacrificed_mana_value = Some(before.source_mana_value)
+                    }
+                    SacrificeValue::CardTypes => {
+                        active
                             .facts
                             .get_or_insert_with(Default::default)
-                            .sacrificed_card_types = Some(kinds);
+                            .sacrificed_card_types = Some(before.kinds);
                     }
-                    None => resolution.pc = choice.skip_to.or_rollback("optional sacrifice"),
-                    _ => {}
+                    SacrificeValue::Power { double_for } => {
+                        let power = if double_for.is_some_and(|subtype| before.has_subtype(subtype))
+                        {
+                            before
+                                .power
+                                .checked_mul(2)
+                                .capacity("sacrificed power exhausted")
+                        } else {
+                            before.power
+                        };
+                        if reflexive {
+                            active.item.sacrificed_power = Some(Box::new(power));
+                        } else {
+                            active.sacrificed_power = Some(Box::new(power));
+                        }
+                    }
+                }
+                return false;
+            }
+            Some(Instruction::MaySacrificeMatchingTargetCardType { .. }) => {
+                let player = resolution.item.controller;
+                if choice.selected[player.index()]
+                    .first()
+                    .and_then(|&object| self.paid_sacrifice(player, object))
+                    .is_none()
+                {
+                    self.state.active_resolution_mut().pc =
+                        choice.skip_to.or_rollback("optional sacrifice");
                 }
                 return false;
             }
@@ -5084,7 +4941,7 @@ impl Game {
                 let player = resolution.item.controller.other();
                 if choice.selected[player.index()]
                     .first()
-                    .and_then(|&object| self.paid_sacrifice_card_types(player, object))
+                    .and_then(|&object| self.paid_sacrifice(player, object))
                     .is_some()
                 {
                     let resolution = self.state.active_resolution_mut();
@@ -5108,13 +4965,7 @@ impl Game {
             .or_rollback("active resolution")
             .program
             .get(self.state.active_resolution().pc.saturating_sub(1))
-            .is_some_and(|i| {
-                matches!(
-                    i,
-                    Instruction::CounterRelatedUnlessSacrifice(_)
-                        | Instruction::CounterRelatedUnlessSacrificeSubtype(_)
-                )
-            });
+            .is_some_and(|i| matches!(i, Instruction::CounterRelatedUnlessSacrifice { .. }));
         if ward {
             let valid = choice.selected.iter().enumerate().all(|(seat, rows)| {
                 let player = if seat == 0 { Player::P0 } else { Player::P1 };
@@ -5368,9 +5219,7 @@ impl Game {
                 matches!(choice.kind, EffectChoiceKind::Blight(_)),
                 replacements::ResumeMode::Program,
             );
-        } else if let kind @ (EffectChoiceKind::AmassGoblins(_)
-        | EffectChoiceKind::AmassArmy { .. }) = choice.kind.payment_kind()
-        {
+        } else if let kind @ EffectChoiceKind::AmassArmy { .. } = choice.kind.payment_kind() {
             let item = self.state.active_resolution().item.clone();
             // The owned selection seat is the amassing player. The resolving
             // ability retains its original controller, which can be another player.
@@ -5665,14 +5514,8 @@ impl Game {
                     .or_rollback("active resolution")
                     .program
                     .iter()
-                    .any(|i| {
-                        matches!(
-                            i,
-                            Instruction::PutCountersScaled {
-                                amount: AmountValue::SacrificedPower,
-                                ..
-                            }
-                        )
+                    .any(|instruction| {
+                        instruction.reads_amount(|value| value == AmountValue::SacrificedPower)
                     })
                 {
                     // Capture before ANY selected permanent leaves (including lords),
@@ -5701,43 +5544,12 @@ impl Game {
                     self.state.active_resolution_mut().item.sacrificed_toughness =
                         Some(Box::new(toughness));
                 }
-                let reflexive_power = self
-                    .state
-                    .resolving
-                    .as_ref()
-                    .or_rollback("active resolution")
-                    .program
-                    .iter()
-                    .find_map(|instruction| match instruction {
-                        Instruction::ReflexiveSacrificedPower { .. } => Some(None),
-                        Instruction::ReflexiveSacrificedPowerWithSubtypeBonus {
-                            subtype, ..
-                        } => Some(Some(*subtype)),
-                        _ => None,
-                    })
-                    .map(|bonus| {
-                        assert_eq!(sacrifices.len(), 1, "one sacrifice for reflexive power");
-                        let id = sacrifices[0].1;
-                        let power = self.stats(id).power;
-                        let amount = if bonus.is_some_and(|subtype| self.has_subtype(id, subtype)) {
-                            power.checked_mul(2).capacity("sacrificed power exhausted")
-                        } else {
-                            power
-                        };
-                        (self.object_ref(id), amount)
-                    });
                 self.sacrifice_batch(&sacrifices);
                 if remembers_controller_sacrifice {
                     let succeeded = controller_subject.is_some_and(|object| {
                         self.object_ref(object.card) != object || !self.on_battlefield(object.card)
                     });
                     self.state.active_resolution_mut().moved_count = Some(u64::from(succeeded));
-                }
-                if let Some((object, power)) = reflexive_power
-                    && (!self.on_battlefield(object.card) || self.object_ref(object.card) != object)
-                {
-                    self.state.active_resolution_mut().item.sacrificed_power =
-                        Some(Box::new(power));
                 }
             }
         }
@@ -6003,16 +5815,25 @@ impl Game {
         }
     }
 
-    fn paid_sacrifice_card_types(&mut self, player: Player, object: ObjectRef) -> Option<u16> {
+    pub(super) fn paid_sacrifice(
+        &mut self,
+        player: Player,
+        object: ObjectRef,
+    ) -> Option<ZoneChange> {
         if self.object_ref(object.card) != object {
             return None;
         }
-        // Under CR 118.11–12 a replacement may change or prevent the movement
-        // without undoing a legally chosen and committed resolution cost.
-        self.sacrifice_cost_batch_events(&[(player, object.card)])?
-            .into_iter()
-            .next()
-            .map(|event| event.before.kinds)
+        // “If you do” checks payment (CR 118.12). “When you do” needs the
+        // actual sacrifice (CR 603.12), even if a replacement changes its destination.
+        let event = self
+            .sacrifice_cost_batch_events(&[(player, object.card)])?
+            .pop()?;
+        let resolution = self.state.active_resolution();
+        let reflexive = matches!(
+            resolution.program.get(resolution.pc),
+            Some(Instruction::Reflexive { .. })
+        );
+        (!reflexive || event.sacrificed_by.is_some()).then_some(event)
     }
 
     pub(super) fn decline_effect_payment(&mut self) {
@@ -6104,8 +5925,7 @@ impl Game {
             .is_some_and(|instruction| {
                 matches!(
                     instruction,
-                    Instruction::CounterRelatedUnlessSacrifice(_)
-                        | Instruction::CounterRelatedUnlessSacrificeSubtype(_)
+                    Instruction::CounterRelatedUnlessSacrifice { .. }
                 )
             })
             .then_some(resolution.item.related_stack)
@@ -6243,7 +6063,7 @@ impl Game {
                 remember_exiles,
             },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             0,
             None,
         )
@@ -6277,7 +6097,7 @@ impl Game {
                 hand_exile_token,
             },
             PlayerSet::Controller,
-            evidence::cost(0).filter,
+            SacrificeFilter::ANY,
             0,
             None,
         )
@@ -6536,24 +6356,9 @@ impl Game {
                     && self.is_creature(id as CardId)
             }))
         });
-        self.state.active_resolution_mut().choice = Some(Box::new(effect_choices::EffectChoice {
-            kind: EffectChoiceKind::KeepSharedCreatureTypes,
-            filter: evidence::cost(0).filter,
-            amount: 1,
-            source: item.source.or_rollback("choice source").object,
+        self.state.active_resolution_mut().choice = Some(Box::new(EffectChoice {
             required,
-            selected: Default::default(),
-            skip_to: None,
-            greatest_value: [None; 2],
-            negative_power_totals: [0; 2],
-            discard_mana_value_life: None,
-            hand_defender: None,
-            entry_life_bonus: None,
-            hand_entry_filter: None,
-            equipment_recipient: None,
-            blight_copy_attacking: false,
-            variable_discard: None,
-            discarded: None,
+            ..EffectChoice::for_item(item, EffectChoiceKind::KeepSharedCreatureTypes, 1)
         }));
         self.advance_keep_shared_types()
     }

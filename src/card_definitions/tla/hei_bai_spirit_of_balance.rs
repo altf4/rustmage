@@ -1,30 +1,13 @@
-const OFFER: TriggeredAbility = TriggeredAbility {
-    condition: TriggerCondition::SelfEnters,
-    targets: TargetPlan::NONE,
-    program: &[
-        Instruction::ChooseObjects {
-            kind: EffectChoiceKind::Sacrifice,
-            players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                artifact_enchantment_or_token: false,
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1 | 16,
-                nonland: false,
-                other: true,
-                tokens: None,
-                subtype: None,
-            },
-            amount: 1,
-            optional_skip: Some(1),
+const OFFER: TriggeredAbility = TriggeredAbility::enters(&[
+    Instruction::may_sacrifice(
+        SacrificeFilter {
+            kinds: CREATURE_KIND | ARTIFACT_KIND,
+            ..SacrificeFilter::OTHER_CREATURE
         },
-        Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 2,
-        },
-    ],
-};
+        1,
+    ),
+    Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
+]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
@@ -39,20 +22,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: DepartureSubject::SelfOnly,
                 ..DepartureRule::ANY
             }),
-            targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::PutEventCountersOnTargets],
+            targets: one(TargetRule::YOUR_CREATURE),
+            program: &[Instruction::PutSavedCounters {
+                from: TriggerObject::Event,
+                subject: Subject::Targets,
+            }],
         },
     ],
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [1, 0, 1, 0, 0, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [2, 0, 0, 0, 0, 0],
-                generic: 2,
-            },
+            ManaCost::with_symbols(2, &[ChoiceColor::White, ChoiceColor::Black]),
+            ManaCost::with_symbols(2, &[ChoiceColor::White; 2]),
         ],
         ..CardExtras::EMPTY
     },

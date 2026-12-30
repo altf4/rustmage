@@ -5,12 +5,7 @@ use rustmage_core::{cards::*, engine::*};
 const DEPLOY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[Instruction::PutHandFilteredUpTo {
             filter: SearchFilter::Artifact,
@@ -22,9 +17,14 @@ const DEPLOY: CardRules = CardRules {
 const COHORT: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledSubtypeCombatDamagePlayerCohort(&["Ninja", "Rogue"]),
+        condition: TriggerCondition::PlayerDamaged {
+            subject: DamageSubject::ControlledSubtypes(&["Ninja", "Rogue"]),
+            combat_only: true,
+            opponent_only: false,
+            one_or_more: true,
+        },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

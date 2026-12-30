@@ -1,28 +1,27 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::LandEntersYou,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ExileTopLibraryRememberLinked {
+        TriggeredAbility::untargeted(
+            TriggerCondition::LANDFALL,
+            &[
+                Instruction::ExileTopLibrary {
                     players: PlayerSet::Controller,
                     amount: AmountValue::Fixed(1),
+                    result: LibraryExile::Link,
                 },
-                Instruction::GrantRememberedExilePlayWhileExiled,
+                Instruction::GrantExiled(ExileGrant::play(ExileWindow::WhileExiled)),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStepWithLinkedExile {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::AtStepWithLinkedExile {
                 step: TriggerStep::End,
                 relation: CastRelation::You,
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::ReturnLinkedExileToGraveyardRememberCount,
-                Instruction::DamagePlayersScaled(PlayerSet::Opponent, AmountValue::MovedCount),
+                Instruction::DamagePlayers(PlayerSet::Opponent, AmountValue::MovedCount),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

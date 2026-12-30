@@ -64,10 +64,9 @@ impl ManaOutput {
         controller: Player,
         quality: Option<mana_lots::Quality>,
     ) -> Self {
-        let recipe = if recipe.chosen_color_amount().is_some() {
-            recipe.in_world(world, instance.source.card)
-        } else {
-            recipe.base()
+        let recipe = match recipe.base() {
+            base @ ManaProduction::ChosenColor(_) => base.in_world(world, instance.source.card),
+            base => base,
         };
         let choice = match recipe {
             ManaProduction::Devotion | ManaProduction::ColorAmounts(_) if selected == [0; 6] => {

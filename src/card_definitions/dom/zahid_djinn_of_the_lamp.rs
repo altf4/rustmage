@@ -6,21 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::SelfAlternativeManaAndTapPermanents {
-            mana: ManaCost {
-                colored: [0, 1, 0, 0, 0, 0],
-                generic: 3,
-            },
+            mana: ManaCost::with_symbols(3, &[ChoiceColor::Blue]),
             count: 1,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 16,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::ARTIFACT,
         }],
     }],
     ..CardRules::EMPTY

@@ -3,30 +3,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::TRAMPLE.union(Keywords::HASTE),
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Hand,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 0, 1, 0, 0],
-            mana_component: true,
-            discard: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Creature),
-        program: &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 3,
-                toughness: 1,
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                discard: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red]))
             },
-            Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::TRAMPLE,
-            },
-        ],
-        guard: ActivationGuard::Always,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
+            one(TargetRule::CREATURE),
+            &[
+                Instruction::grow(Subject::Targets, 3, 1),
+                Instruction::GrantKeywords {
+                    subject: Subject::Targets,
+                    keywords: Keywords::TRAMPLE,
+                },
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

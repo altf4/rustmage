@@ -1,28 +1,16 @@
-const VILLAINS: StaticModifier = StaticModifier {
-    own_turn: false,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: true,
-        subtype: Some("Villain"),
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 8),
     static_groups: &[
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::StaticModifier(0, VILLAINS)],
+            fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Villain")],
+                stats: Stats {
+                    power: 2,
+                    toughness: 2,
+                },
+            }],
         },
         StaticAbilityGroup {
             line: 1,
@@ -30,25 +18,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::MaximumHandSize(8)],
         },
     ],
-    extras: &CardExtras {
-        static_modifiers: &[VILLAINS],
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Threshold {
-                value: StepValue::Hand,
-                minimum: None,
-                maximum: Some(7),
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::at_most(StatValue::ControllerHandSize, 7),
+            event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DrawScaled(
+        &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::ControllerHandDeficit(8),
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

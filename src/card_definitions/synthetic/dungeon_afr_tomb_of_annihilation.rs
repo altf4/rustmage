@@ -1,12 +1,6 @@
 const PERMANENTS: SacrificeFilter = SacrificeFilter {
-    kinds: 1 | 2 | 16,
-    keywords: Keywords::NONE,
-    source_only: false,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
+    kinds: CREATURE_KIND | LAND_KIND | ARTIFACT_KIND,
+    ..SacrificeFilter::ANY
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -39,55 +33,49 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[
         // Trapped Entry
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::Each, 1)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::DungeonRoom,
+            &[Instruction::LoseLife(
+                PlayerSet::Each,
+                AmountValue::Fixed(1),
+            )],
+        ),
         // Veils of Fear
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::MayDiscardOrLoseLife {
+        TriggeredAbility::untargeted(
+            TriggerCondition::DungeonRoom,
+            &[Instruction::MayDiscardOrLoseLife {
                 players: PlayerSet::Each,
                 amount: 2,
             }],
-        },
+        ),
         // Oubliette
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Discard(PlayerSet::Controller, 1),
+        TriggeredAbility::untargeted(
+            TriggerCondition::DungeonRoom,
+            &[
+                Instruction::discard(1),
                 Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::SacrificeDistinctCardTypes(PERMANENTS.kinds as u16),
-                    amount: 3,
+                    kind: EffectChoiceKind::SacrificeDistinctCardTypes(PERMANENTS.kinds),
+                    amount: AmountValue::Fixed(3),
                     players: PlayerSet::Controller,
                     filter: PERMANENTS,
                     optional_skip: None,
                 },
             ],
-        },
+        ),
         // Sandfall Cell
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::MaySacrificeOrLoseLife {
+        TriggeredAbility::untargeted(
+            TriggerCondition::DungeonRoom,
+            &[Instruction::MaySacrificeOrLoseLife {
                 players: PlayerSet::Each,
                 filter: PERMANENTS,
                 life: 2,
             }],
-        },
+        ),
         // Cradle of the Death God
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(8683),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::DungeonRoom,
+            &[Instruction::create_tokens(Card::from_catalogue_id(8683), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

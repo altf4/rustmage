@@ -3,16 +3,7 @@ use rustmage::AdditionalCostRoute;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const ANY: SacrificeFilter = SacrificeFilter {
-    kinds: 0,
-    keywords: Keywords::NONE,
-    source_only: false,
-    nonland: false,
-    other: false,
-    tokens: None,
-    subtype: None,
-    artifact_enchantment_or_token: false,
-};
+const ANY: SacrificeFilter = SacrificeFilter::ANY;
 const CREATURE_FEE: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     extras: &CardExtras {
@@ -39,26 +30,21 @@ const NAMED_COST: CardRules = CardRules {
                 },
                 players: PlayerSet::Controller,
                 filter: ANY,
-                amount: 4,
+                amount: AmountValue::Fixed(4),
                 optional_skip: Some(1),
             },
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::AllOf(&[
-                    SearchFilter::Creature,
-                    SearchFilter::Subtype("Dragon"),
-                ]),
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: false,
-                reveal: false,
-            }),
+            Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::AllOf(&[SearchFilter::Creature, SearchFilter::Subtype("Dragon")]),
+                1,
+                false,
+            )),
         ],
     ),
     ..CardRules::EMPTY
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,

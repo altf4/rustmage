@@ -348,6 +348,58 @@ fn actual_treasure_units_buff_only_the_dealer_before_the_hunt_deals_damage() {
 }
 
 #[test]
+fn attaching_at_instant_speed_does_not_spend_bruenors_first_equip() {
+    let p = Player::P0;
+    for (name, color) in [
+        ("Healer's Headdress", 0),
+        ("Sparring Collar", 3),
+        ("Horned Helm", 4),
+    ] {
+        let mut g = scenario(p);
+        let bruenor = put(&mut g, p, "Bruenor Battlehammer", Zone::Battlefield);
+        let other = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+        let gear = put(&mut g, p, name, Zone::Battlefield);
+        let attach = Action::AnnounceActivate {
+            card: gear,
+            ability: 1,
+            counter_payment: Counters::default(),
+        };
+        g.state.players[p.index()].mana = [0; 6];
+        reject(&mut g, attach.clone());
+        g.state.players[p.index()].mana[color] = 2;
+        take(&mut g, attach);
+        take(&mut g, target(other));
+        pay(&mut g);
+        finish_resolution(&mut g);
+        assert_eq!(
+            g.object_view(gear).attached_to,
+            Some(g.object_ref(other)),
+            "{name}"
+        );
+        assert_eq!(g.state.players[p.index()].mana, [0; 6]);
+
+        take(&mut g, activate(gear));
+        let cost = g
+            .observe(p)
+            .cost_choices
+            .iter()
+            .find(|c| c.activation_route == Some(ActivationCostRoute::FirstEquipZero))
+            .expect("the first equip is still free")
+            .index;
+        take(&mut g, Action::ChooseActivationCost { cost });
+        take(&mut g, target(bruenor));
+        pay(&mut g);
+        finish_resolution(&mut g);
+        assert_eq!(
+            g.object_view(gear).attached_to,
+            Some(g.object_ref(bruenor)),
+            "{name}"
+        );
+        reject(&mut g, activate(gear));
+    }
+}
+
+#[test]
 fn an_equipment_can_move_its_reach_and_stats_and_only_the_first_equip_is_free() {
     let p = Player::P1;
     let mut root = scenario(p);

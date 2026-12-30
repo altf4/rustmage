@@ -585,6 +585,21 @@ fn kicked_slinn_bounces_only_nonexempt_creatures_and_hallar_counts_once() {
     let slinn = put(&mut game, P, "Slinn Voda, the Rising Deep", Zone::Hand);
     game.state.players[P.index()].mana = [0, 9, 0, 0, 0, 9];
     kick(&mut game, slinn, true, None);
+    // The damage uses the count at departure, even when the first instruction
+    // can no longer add a counter to the original source.
+    let mut bounced = game.clone();
+    reach(&mut bounced, |g| {
+        g.state.stack.len() == 2 && g.state.pending == Pending::Priority
+    });
+    bounced.add_counter(hallar, CounterKind::PlusOne, 2);
+    bounced.add_counter(hallar, CounterKind::Stun, 1);
+    let unsummon = put(&mut bounced, P, "Unsummon", Zone::Hand);
+    bounced.state.players[P.index()].mana = [0, 1, 0, 0, 0, 0];
+    cast(&mut bounced, unsummon, Some(Target::Card(hallar)));
+    settle(&mut bounced);
+    assert_eq!(bounced.object_view(hallar).zone, Zone::Hand);
+    assert_eq!(bounced.state.players[O.index()].life, 18);
+
     settle(&mut game);
     assert_eq!(game.state.players[O.index()].life, 19);
     assert_eq!(game.object_view(hallar).zone, Zone::Hand);

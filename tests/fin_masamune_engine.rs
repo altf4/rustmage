@@ -1,7 +1,7 @@
 //! Attacking-only equipment rules and causal death trigger multiplicity.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const BLADE: CardRules = CardRules {
@@ -24,27 +24,12 @@ const BLADE: CardRules = CardRules {
             }],
         },
     ],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const CREATURE_DEATH: TriggeredAbility = TriggeredAbility {
-    condition: TriggerCondition::CreatureDies {
-        relation: CastRelation::Any,
-        other: false,
-        nontoken: false,
-        subtype: None,
-    },
+    condition: TriggerCondition::BattlefieldDeparture(DepartureRule::CREATURE_DIES),
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    program: &[Instruction::gain_life(1)],
 };
 const BEARER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -53,16 +38,7 @@ const BEARER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Sacrificed {
                 own_turn: false,
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::OTHER_CREATURE,
             },
             ..CREATURE_DEATH
         },
@@ -199,11 +175,10 @@ const DEATH_OR_ARRIVAL: CardRules = CardRules {
         BEARER.triggers[1],
         BEARER.triggers[2],
         TriggeredAbility {
-            condition: TriggerCondition::PermanentDiesBatch {
+            condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
                 kinds: 1 | 16,
-                relation: CastRelation::Any,
-                other: false,
-            },
+                ..DepartureRule::DIES
+            }),
             ..CREATURE_DEATH
         },
         TriggeredAbility {

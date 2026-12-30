@@ -51,7 +51,7 @@ const RULES: CardRules = CardRules {
             ActivationGuard::OncePerIncarnation(&ActivationGuard::SourceHasColor(
                 ChoiceColor::Blue,
             )),
-            &[Instruction::Draw(PlayerSet::Controller, 3)],
+            &[Instruction::draw(3)],
         ),
     ],
     ..CardRules::EMPTY

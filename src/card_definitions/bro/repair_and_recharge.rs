@@ -1,22 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 112,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::in_your_graveyard(
+            ARTIFACT_KIND | ENCHANTMENT_KIND | PLANESWALKER_KIND,
+        )),
         &[
-            Instruction::ReturnToBattlefield,
-            Instruction::CreateTokens {
-                token: Card(6972),
-                amount: 1,
-                tapped: true,
-            },
+            Instruction::return_targets(ReturnSpec::OWNER),
+            Instruction::create_tapped_tokens(Card(6972), 1),
         ],
     ),
 

@@ -17,10 +17,13 @@ fn flame_burst_counts_only_firecats_still_in_either_graveyard() {
     const FLAME_BURST: CardRules = CardRules {
         effect: Effect::Spell(
             one(TargetRule::Any),
-            &[Instruction::DamageScaled(AmountValue::Sum(&[
-                AmountValue::Fixed(2),
-                AmountValue::Stat(StatValue::GraveyardCopiesForSpell("Flame Burst")),
-            ]))],
+            &[Instruction::Damage {
+                amount: AmountValue::Sum(&[
+                    AmountValue::Fixed(2),
+                    AmountValue::Stat(StatValue::GraveyardCopiesForSpell("Flame Burst")),
+                ]),
+                mode: DamageMode::Normal,
+            }],
         ),
         ..CardRules::EMPTY
     };
@@ -50,8 +53,8 @@ fn flame_burst_counts_only_firecats_still_in_either_graveyard() {
 fn farmhand_searches_then_counts_for_muscle_burst() {
     const MUSCLE_BURST: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Creature),
-            &[Instruction::GrowScaled {
+            one(TargetRule::CREATURE),
+            &[Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::Sum(&[
                     AmountValue::Fixed(3),

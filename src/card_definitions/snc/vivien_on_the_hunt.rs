@@ -1,20 +1,3 @@
-const fn loyalty(amount: i32, program: &'static [Instruction]) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: true,
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -22,34 +5,28 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             2,
+            TargetPlan::NONE,
             &[
-                Instruction::MaySacrificeForManaValue {
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                    skip: 1,
-                },
+                Instruction::may_sacrifice_remembering(
+                    SacrificeFilter::CREATURE,
+                    SacrificeValue::ManaValue,
+                    1,
+                ),
                 Instruction::SearchSacrificedManaValue {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     increment: 1,
                 },
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
+            TargetPlan::NONE,
             &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(5)),
+                Instruction::mill(PlayerSet::Controller, 5),
                 Instruction::SelectMilled(MilledSelectionSpec {
-                    filter: MilledFilter::Kinds(1),
+                    filter: MilledFilter::Kinds(CREATURE_KIND),
                     count: MilledCount::Range {
                         minimum: 0,
                         maximum: 5,
@@ -58,13 +35,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -1,
-            &[Instruction::CreateTokens {
-                token: Card(7239),
-                amount: 1,
-                tapped: false,
-            }],
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card(7239), 1)],
         ),
     ],
     ..CardRules::EMPTY

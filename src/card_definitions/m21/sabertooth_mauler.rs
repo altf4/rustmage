@@ -1,27 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            guard: StepGuard::Expression {
-                value: StatValue::CreaturesDiedThisTurn,
-                minimum: Some(1),
-                maximum: None,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            event: &TriggerCondition::YOUR_END_STEP,
+            guard: StepGuard::at_least(StatValue::CreaturesDiedThisTurn, 1),
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
-            Instruction::UntapSource,
+        &[
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+            Instruction::Untap(Subject::Source),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -1,7 +1,7 @@
 const fn controlled_other(subtype: &'static str) -> CountFilter {
     CountFilter {
         zone: CountZone::Battlefield,
-        relation: 0,
+        relation: CastRelation::You,
         kind: 0,
         exclude: 0,
         subtype: Some(subtype),
@@ -20,13 +20,9 @@ const ANIMALS: AmountValue = AmountValue::Stat(StatValue::CountUnion(&[
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     keywords: Keywords::MENACE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::LoseLifeScaled(PlayerSet::Opponent, ANIMALS),
-            Instruction::GainLifeScaled(PlayerSet::Controller, ANIMALS),
-        ],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::LoseLife(PlayerSet::Opponent, ANIMALS),
+        Instruction::GainLife(PlayerSet::Controller, ANIMALS),
+    ])],
     ..CardRules::EMPTY
 };

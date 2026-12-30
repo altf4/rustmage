@@ -9,16 +9,7 @@ use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
 const TAX: NonZeroU32 = NonZeroU32::new(1).unwrap();
-const ANY_CARD: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANY_CARD: SacrificeFilter = SacrificeFilter::ANY;
 const TAXED_CHOICE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
@@ -28,7 +19,7 @@ const TAXED_CHOICE: CardRules = CardRules {
             kind: EffectChoiceKind::ExileFromHandWithPlaySurcharge(TAX),
             players: PlayerSet::Opponent,
             filter: ANY_CARD,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }],
     }],
@@ -36,30 +27,28 @@ const TAXED_CHOICE: CardRules = CardRules {
 };
 const TARGETED_CHOICE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::ExileFromHand,
             players: PlayerSet::Targeted,
             filter: ANY_CARD,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }],
     ),
     ..CardRules::EMPTY
 };
 const DRAW: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     ..CardRules::EMPTY
 };
 const SUBTYPE_PLAY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::ExileTopPlayWhileControlSubtype("Kavu")],
+        &[Instruction::exile_for_play(
+            AmountValue::Fixed(1),
+            ExileWindow::WhileControlling("Kavu"),
+        )],
     ),
     ..CardRules::EMPTY
 };

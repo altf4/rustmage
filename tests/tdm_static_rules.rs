@@ -8,11 +8,11 @@ use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::engine::*;
 
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const MANA: &[Instruction] = &[Instruction::AddMana(ManaProduction::Fixed([
     0, 0, 0, 0, 0, 1,
 ]))];
-const LIFE: &[Instruction] = &[Instruction::GainLife(PlayerSet::Controller, 3)];
+const LIFE: &[Instruction] = &[Instruction::gain_life(3)];
 const fn ability(
     cost: ActivationCost,
     origin: ActivationOrigin,
@@ -117,21 +117,10 @@ const EQUIPMENT_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const EQUIPMENT: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: EQUIPMENT_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: EQUIPMENT_GROUPS,
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::HEXPROOF_MONOCOLORED,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const BOLT: CardRules = CardRules {
-    effect: Effect::Spell(CREATURE, &[Instruction::Damage(1)]),
+    effect: Effect::Spell(CREATURE, &[Instruction::damage(1)]),
     ..CardRules::EMPTY
 };
 const BLANK: CardRules = CardRules {
@@ -141,33 +130,22 @@ const BLANK: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
-const GRANT: KeywordGrant = KeywordGrant {
-    condition: Some(StatValue::ControllerEndStep),
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
+const GRANT: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Warrior"),
-        keyword: Keywords::NONE,
-        attacking: false,
         tokens: Some(true),
-        artifact: false,
+        ..CreatureFilter::YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::CANT_BE_SACRIFICED,
-};
+    Keywords::CANT_BE_SACRIFICED,
+)
+.when(StatValue::ControllerEndStep);
 const ZURGO: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, GRANT)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(GRANT)],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[GRANT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const ZURGO_FUEL: CardRules = CardRules {
@@ -259,7 +237,13 @@ const ASCEND: CardRules = CardRules {
         },
         ActivationOrigin::Battlefield,
         ActivationGuard::Always,
-        &[Instruction::ChangeSourceCreatureForm(SUBTYPE)],
+        &[Instruction::ChangeForm {
+            subject: Subject::Source,
+            mode: AnimationTypeMode::PreserveCardTypes,
+            spec: &SUBTYPE,
+            colors: None,
+            base_size: None,
+        }],
     )],
     ..CardRules::EMPTY
 };
@@ -542,7 +526,7 @@ fn equipped_hexproof_blocks_only_opposing_exactly_one_color_sources_with_live_co
                 paint(&mut g, source, colors);
                 assert_eq!(
                     g.activation_target_matches(
-                        TargetRule::Creature,
+                        TargetRule::CREATURE,
                         owner,
                         g.object_ref(source),
                         Target::Card(target)
@@ -572,7 +556,7 @@ fn hexproof_checks_selected_omen_face_and_resolved_ability_source_lki() {
         effect: Effect::Creature(2, 2),
         activated: &[ActivatedAbility {
             targets: CREATURE,
-            program: &[Instruction::Damage(1)],
+            program: &[Instruction::damage(1)],
             ..ability(
                 ActivationCost::ZERO,
                 ActivationOrigin::Battlefield,
@@ -1193,15 +1177,7 @@ fn windcrag_does_not_duplicate_independent_attack_callback_after_its_source_leav
 
 #[test]
 fn windcrag_temporary_grant_still_obeys_a_printed_once_per_turn_trigger_limit() {
-    const FILTER: CreatureFilter = CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    };
+    const FILTER: CreatureFilter = CreatureFilter::YOURS;
     const LIMITED: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
@@ -1241,15 +1217,7 @@ fn windcrag_temporary_grant_still_obeys_a_printed_once_per_turn_trigger_limit() 
 
 #[test]
 fn independent_native_once_per_turn_grants_keep_separate_acquisitions_and_owned_trigger_history() {
-    const FILTER: CreatureFilter = CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    };
+    const FILTER: CreatureFilter = CreatureFilter::YOURS;
     const LIMITED: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
@@ -1390,15 +1358,7 @@ fn independent_native_evolved_trigger_grants_keep_prior_acquired_abilities() {
 
 #[test]
 fn independent_native_granted_and_printed_abilities_at_the_same_index_do_not_share_history() {
-    const FILTER: CreatureFilter = CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    };
+    const FILTER: CreatureFilter = CreatureFilter::YOURS;
     const GRANT: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,

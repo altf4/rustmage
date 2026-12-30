@@ -2,42 +2,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::Sacrifice,
-            players: PlayerSet::Each,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 13,
-            optional_skip: None,
-        }],
+        &[Instruction::sacrifice(
+            PlayerSet::Each,
+            SacrificeFilter::CREATURE,
+            13,
+        )],
     ),
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 0,
-        }],
-        cost_alternative_guard: Some(StepGuard::Expression {
-            value: StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 2,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            }),
-            minimum: Some(13),
-            maximum: None,
-        }),
+        cost_alternatives: &[ManaCost::BLACK],
+        cost_alternative_guard: Some(StepGuard::at_least(
+            StatValue::Count(CountFilter::battlefield(CastRelation::Any, CREATURE_KIND)),
+            13,
+        )),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -1,53 +1,32 @@
-const RETURN_WITH_FINALITY: Instruction = Instruction::ReturnDeathCardWithCounters {
-    under_controller: true,
-    tapped: false,
-    counter: CounterKind::Finality,
-    amount: 1,
-};
+const RETURN_WITH_FINALITY: Instruction =
+    Instruction::ReturnFromDeath(ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeScaled {
-                players: PlayerSet::Each,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+        TriggeredAbility::enters(&[Instruction::ChooseObjects {
+            kind: EffectChoiceKind::Sacrifice,
+            players: PlayerSet::Each,
+            filter: SacrificeFilter::CREATURE,
+            amount: AmountValue::ChosenX,
+            optional_skip: None,
+        }]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::ReturnDeath(ReturnDeathFilter::Creature(CastRelation::You)),
+            &[Instruction::may_pay_life(3, 1), RETURN_WITH_FINALITY],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::ReturnDeath(ReturnDeathFilter::Creature(CastRelation::Opponent)),
+            &[
+                Instruction::MayPayLife {
+                    payer: LifePayer::EventPlayer,
+                    amount: AmountValue::Fixed(3),
+                    skip: 1,
                 },
-                amount: AmountValue::ChosenX,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::ReturnDeath(ReturnDeathFilter::Creature(
-                CastRelation::You,
-            )),
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayControllerLife { amount: 3, skip: 2 },
-                Instruction::LoseLife(PlayerSet::Controller, 3),
-                RETURN_WITH_FINALITY,
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::ReturnDeath(ReturnDeathFilter::Creature(
-                CastRelation::Opponent,
-            )),
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayEventPlayerLife { amount: 3, skip: 1 },
                 Instruction::Skip(1),
                 RETURN_WITH_FINALITY,
             ],
-        },
+        ),
     ],
     extras: &CardExtras {
         x_symbols: 2,

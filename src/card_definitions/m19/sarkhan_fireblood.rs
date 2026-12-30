@@ -1,24 +1,4 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const fn loyalty(
-    change: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(change),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        cycling: false,
-        exhaust: false,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -27,30 +7,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(1, TargetPlan::NONE, &[Instruction::DiscardUpToOneDraw]),
-        loyalty(
+        ActivatedAbility::loyalty(1, TargetPlan::NONE, &Instruction::may_discard_to_draw(1, 1)),
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::NONE,
             &[Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::Combination {
-                    mask: 31,
+                    mask: colors::ALL,
                     amount: 2,
                 },
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::SpellSubtypeAny(&["Dragon"]),
-                    spell_bonus: ManaSpellBonus::None,
-                    retention: ManaRetention::Step,
-                },
+                quality: &ManaQuality::restricted(ManaRestriction::SpellSubtypeAny(&["Dragon"])),
             })],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -7,
             TargetPlan::NONE,
-            &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5288),
-                amount: 4,
-                tapped: false,
-            }],
+            &[Instruction::create_tokens(Card::from_catalogue_id(5288), 4)],
         ),
     ],
     ..CardRules::EMPTY

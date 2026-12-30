@@ -8,18 +8,13 @@ const BASE: BaseStatSetter = BaseStatSetter {
         minimum: 10,
     }),
 };
-const CREATURE: TargetPlan = one(TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
+const CREATURE: TargetPlan = one(TargetRule::Object(ObjectTarget {
+    kinds: CREATURE_KIND,
     max_mana: 4,
-});
-const RETURN: &[Instruction] = &[Instruction::ReturnToBattlefieldWithCounter(
-    CounterKind::Finality,
+    ..ObjectTarget::YOUR_GRAVEYARD
+}));
+const RETURN: &[Instruction] = &[Instruction::return_targets(
+    ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
 )];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -35,13 +30,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subtypes: &[],
                 keywords: Keywords::FLYING,
             },
-            StaticAbilityFragment::BaseStatSetter(0, BASE),
+            StaticAbilityFragment::BaseStatSetter(BASE),
         ],
     }],
-    extras: &CardExtras {
-        base_stat_setter: Some(BASE),
-        ..CardExtras::EMPTY
-    },
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
@@ -49,45 +40,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             program: RETURN,
         },
         TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            },
+            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
             targets: CREATURE,
             program: RETURN,
         },
     ],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: true,
-        once_per_turn: false,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::TapPermanents(1),
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
-            subject: Subject::Source,
-            kind: CounterKind::Charge,
-            amount: AmountValue::TappedCostCreaturePower,
-        }],
-    }],
+    activated: &[ActivatedAbility::STATION],
     ..CardRules::EMPTY
 };

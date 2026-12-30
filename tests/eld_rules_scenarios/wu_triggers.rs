@@ -1,6 +1,6 @@
 use crate::eld::branch;
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 fn order_triggers(g: &mut Game) {
@@ -28,7 +28,7 @@ const EQUIPMENT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::AttachedDealtCombatDamageToCreature,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -107,12 +107,12 @@ const GRAVE_OBSERVER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::CreatureCardLeavesYourGraveyard,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::CardsLeaveGraveyard,
+            condition: TriggerCondition::CardsLeaveGraveyard(0),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
     ],
     ..CardRules::EMPTY
@@ -152,14 +152,10 @@ const SILENCE: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::EntryTriggerSuppression(0, 1),
+            StaticAbilityFragment::EntryTriggerSuppression(1),
             StaticAbilityFragment::CreatureDeathTriggerSuppression,
         ],
     }],
-    extras: &CardExtras {
-        entry_trigger_suppression: 1,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const ECHO: CardRules = CardRules {
@@ -168,29 +164,23 @@ const ECHO: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEntersOrDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfLeaves,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Sacrificed {
                 own_turn: false,
                 filter: SacrificeFilter {
-                    kinds: 1,
-                    keywords: Keywords::NONE,
                     source_only: true,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    ..SacrificeFilter::CREATURE
                 },
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+            program: &[Instruction::gain_life(4)],
         },
     ],
     ..CardRules::EMPTY
@@ -200,7 +190,7 @@ const ARRIVALS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CreatureCardEntersYourGraveyard,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 8)],
+        program: &[Instruction::gain_life(8)],
     }],
     ..CardRules::EMPTY
 };
@@ -258,16 +248,15 @@ const MIXED: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule::ANY),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::PermanentDiesBatch {
+            condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
                 kinds: 16,
-                relation: CastRelation::Any,
-                other: false,
-            },
+                ..DepartureRule::DIES
+            }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
     ],
     ..CardRules::EMPTY

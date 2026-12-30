@@ -1,7 +1,4 @@
-const ALTERNATIVE: ManaCost = ManaCost {
-    generic: 3,
-    colored: [0, 0, 0, 0, 1, 0],
-};
+const ALTERNATIVE: ManaCost = ManaCost::with_symbols(3, &[ChoiceColor::Green]);
 const fn deploy(to_opponent: bool, amount: u16) -> Instruction {
     Instruction::ChooseObjects {
         kind: EffectChoiceKind::DeployRevealedSearchResult {
@@ -9,17 +6,8 @@ const fn deploy(to_opponent: bool, amount: u16) -> Instruction {
             tapped: true,
         },
         players: PlayerSet::Controller,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 2,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
-        amount,
+        filter: SacrificeFilter::LAND,
+        amount: AmountValue::Fixed(amount),
         optional_skip: None,
     }
 }

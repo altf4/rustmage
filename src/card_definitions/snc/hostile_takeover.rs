@@ -1,19 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            },
-            TargetSpec {
-                rule: TargetRule::Grouped {
-                    base: &TargetRule::Creature,
+            TargetSpec::up_to(1, TargetRule::CREATURE),
+            TargetSpec::up_to(
+                1,
+                TargetRule::Grouped {
+                    base: &TargetRule::CREATURE,
                     constraint: TargetGroupConstraint::OtherThanGroup(0),
                 },
-                min: 0,
-                max: 1,
-            },
+            ),
         ]),
         &[
             Instruction::SetBaseStats {
@@ -27,19 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 power: Some(4),
                 toughness: Some(4),
             },
-            Instruction::DamageBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                players: None,
-                amount: 3,
-            },
+            Instruction::damage_group(BattlefieldGroup::CREATURES, AmountValue::Fixed(3)),
         ],
     ),
     ..CardRules::EMPTY

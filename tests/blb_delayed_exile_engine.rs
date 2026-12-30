@@ -8,27 +8,17 @@ const CHOOSE_THEN_RETURN: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_END_STEP,
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileControlledPermanentsRemember,
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1 | 16,
-                        nonland: false,
-                        other: false,
                         tokens: Some(false),
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
+                        ..SacrificeFilter::ARTIFACT_OR_CREATURE
                     },
-                    amount: 0,
+                    amount: AmountValue::Fixed(0),
                     optional_skip: None,
                 },
                 Instruction::ScheduleStepWithExiledResult {
@@ -133,16 +123,20 @@ fn chosen_exile_batch_returns_on_the_controllers_upkeep_under_each_owner() {
 }
 
 const EXILE: &[Instruction] = &[
-    Instruction::ExileTopLibraryRemember {
+    Instruction::ExileTopLibrary {
         players: PlayerSet::Controller,
-        amount: AmountValue::ControlledCreaturePowerCount { minimum: 4 },
+        amount: AmountValue::Stat(StatValue::ControlledCreaturePowerAtLeast {
+            minimum: 4,
+            other: false,
+        }),
+        result: LibraryExile::Remember,
     },
     Instruction::ScheduleStepWithExiledResult {
         step: TriggerStep::End,
         relation: CastRelation::You,
         ability: 1,
     },
-    Instruction::GrantExiledResultPlayUntilNextEndStep,
+    Instruction::GrantExiled(ExileGrant::play(ExileWindow::UntilNextEndStep)),
 ];
 const HAWK: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
@@ -156,7 +150,7 @@ const HAWK: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayersScaled(
+            program: &[Instruction::DamagePlayers(
                 PlayerSet::Opponent,
                 AmountValue::Multiple {
                     value: &AmountValue::DelayedExiledCardCount,

@@ -1,13 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::ManaValueExactly {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             amount: AmountValue::ChosenX,
             value: None,
         }),
         &[
-            Instruction::ReturnToHand,
-            Instruction::CreateTokensScaled {
+            Instruction::RETURN_TO_HAND,
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card::from_catalogue_id(5286),
                 amount: AmountValue::ChosenX,
                 tapped: false,

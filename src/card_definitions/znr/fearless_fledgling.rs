@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LandEntersYou,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::PutCountersScaled {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LANDFALL,
+        &[
+            Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::Fixed(1),
@@ -14,6 +13,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::FLYING,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

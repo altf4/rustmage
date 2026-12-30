@@ -17,10 +17,6 @@ const FREE_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const FILTERED_FREE: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: FREE_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: FREE_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const FREE_ANY_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -29,10 +25,6 @@ const FREE_ANY_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 const FREE_ANY: CardRules = CardRules {
     static_groups: FREE_ANY_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: FREE_ANY_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..FILTERED_FREE
 };
 fn free(card: CardId) -> Action {
@@ -82,8 +74,8 @@ const EQUIP: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-        program: &[Instruction::AttachSource],
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
+        program: &[Instruction::Equip(EquipMode::Standard)],
         sorcery: true,
         once_per_turn: false,
     }],
@@ -94,13 +86,13 @@ const EQUIP: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const DRAGON_RULE: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Creature,
+    base: &TargetRule::CREATURE,
     predicate: &TargetPredicate::Subtype("Dragon"),
 };
 const PREY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::Destroy],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::DESTROY],
     ),
     extras: &CardExtras {
         target_cost_increase: Some(&TargetSpellIncrease {
@@ -124,7 +116,7 @@ const X_LIFE: CardRules = CardRules {
         program: &[
             Instruction::ActivationX,
             Instruction::ActivationLifeX,
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::ChosenX),
         ],
         ..EQUIP.activated[0]
     }],
@@ -141,18 +133,14 @@ const X_TARGETS: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: 0,
         }),
         program: &[
             Instruction::ActivationX,
             Instruction::TargetsExactlyX,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
         ],
         ..EQUIP.activated[0]
     }],
@@ -555,7 +543,7 @@ fn exact_x_binds_a_zero_placeholder_and_respects_an_explicit_target_limit() {
     const CAPPED: CardRules = CardRules {
         activated: &[ActivatedAbility {
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 0,
                 max: 1,
             }),
@@ -769,10 +757,6 @@ fn target_color_reduction_keeps_named_tax_wide_until_the_final_payable_total() {
     const TAX: CardRules = CardRules {
         effect: Effect::Permanent,
         static_groups: TAX_GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: TAX_GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[
@@ -826,10 +810,6 @@ fn target_color_and_named_tax_total_remains_locked_when_the_tax_provider_funds_i
     const TAX_MANA: CardRules = CardRules {
         effect: Effect::Creature(1, 1),
         static_groups: GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: GROUPS,
-            ..CardExtras::EMPTY
-        },
         activated: &[ActivatedAbility {
             cost: ActivationCost {
                 tap: true,
@@ -898,7 +878,7 @@ const BEHOLD_SPELL: CardRules = CardRules {
                 beheld: true,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::gain_life(4),
         ],
     ),
     extras: &CardExtras {
@@ -1277,10 +1257,6 @@ fn behold_and_granted_delve_share_the_ordered_mana_and_witness_frame() {
     const PROVIDER: CardRules = CardRules {
         effect: Effect::Permanent,
         static_groups: GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[
@@ -1457,7 +1433,7 @@ const MAY_BEHOLD: CardRules = CardRules {
                 subtype: "Dragon",
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::gain_life(4),
         ],
     }],
     ..CardRules::EMPTY
@@ -1639,10 +1615,6 @@ fn filtered_free_cost_requires_separate_exact_graveyard_exile_or_library_permiss
     }];
     const TOP: CardRules = CardRules {
         static_groups: TOP_GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: TOP_GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..FILTERED_FREE
     };
     let _scope = fixture_rules::activate(&[
@@ -1741,29 +1713,16 @@ fn free_cost_retains_taxes_mandatory_additional_costs_and_zero_printed_x() {
     }];
     const TAX: CardRules = CardRules {
         static_groups: TAX_GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: TAX_GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..FILTERED_FREE
     };
     const SAC: AdditionalCost = AdditionalCost {
         kind: EffectChoiceKind::Sacrifice,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 1,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
+        filter: SacrificeFilter::CREATURE,
     };
     const X: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::GainLifeScaled(
+            &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::ChosenX,
             )],
@@ -1809,16 +1768,7 @@ fn free_cost_retains_taxes_mandatory_additional_costs_and_zero_printed_x() {
 fn filtered_free_graveyard_route_preserves_its_life_and_sacrifice_costs_independently() {
     const SAC: AdditionalCost = AdditionalCost {
         kind: EffectChoiceKind::Sacrifice,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 16,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
+        filter: SacrificeFilter::ARTIFACT,
     };
     const ORIGIN_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         fragments: &[
@@ -1832,10 +1782,6 @@ fn filtered_free_graveyard_route_preserves_its_life_and_sacrifice_costs_independ
     const ORIGIN: CardRules = CardRules {
         effect: Effect::Creature(5, 5),
         static_groups: ORIGIN_GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: ORIGIN_GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[
@@ -1892,10 +1838,6 @@ fn filtered_free_graveyard_routes_pay_counter_cost_or_exact_permanent_type_allow
     }];
     const TYPES: CardRules = CardRules {
         static_groups: TYPES_GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: TYPES_GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..FILTERED_FREE
     };
     let _scope = fixture_rules::activate(&[
@@ -1960,10 +1902,7 @@ fn filtered_free_cost_can_replace_paid_resolution_cost_but_not_a_required_altern
     const EXILE: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[
-                Instruction::ExileTopMayCastPaid,
-                Instruction::GainLife(PlayerSet::Controller, 1),
-            ],
+            &[Instruction::ExileTopMayCastPaid, Instruction::gain_life(1)],
         ),
         ..CardRules::EMPTY
     };
@@ -1972,10 +1911,10 @@ fn filtered_free_cost_can_replace_paid_resolution_cost_but_not_a_required_altern
             TargetPlan::NONE,
             &[
                 Instruction::CastGraveyard {
-                    kinds: u8::MAX,
+                    kinds: 0,
                     exile_instants_sorceries: false,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
         ),
         ..CardRules::EMPTY
@@ -2134,10 +2073,6 @@ fn free_alternative_stays_locked_when_its_provider_is_the_required_sacrificed_ma
     }];
     const TAX: CardRules = CardRules {
         static_groups: TAX_GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: TAX_GROUPS,
-            ..CardExtras::EMPTY
-        },
         ..FILTERED_FREE
     };
     const PRODUCER: CardRules = CardRules {

@@ -1,6 +1,6 @@
 // Typed rules from the pinned Oracle and XMage sources.
 const PERMANENT_COUNTERS: ReplacementSpec = ReplacementSpec::Counters {
-    filter: ReplacementFilter::PermanentWithAnyKinds(1 | 16),
+    filter: ReplacementFilter::PermanentWithAnyKinds(CREATURE_KIND | ARTIFACT_KIND),
     kind: None,
     effects_only: false,
     factor: 1,
@@ -22,9 +22,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::Replacement(1, PLAYER_COUNTERS)],
         },
     ],
-    extras: &CardExtras {
-        replacement_effects: &[PERMANENT_COUNTERS, PLAYER_COUNTERS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

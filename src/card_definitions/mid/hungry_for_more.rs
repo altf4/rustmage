@@ -3,16 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::CreateTokensThenCleanup {
             token: Card::from_catalogue_id(8117),
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             attacking: false,
             cleanup: rustmage_core::engine::temporary_tokens::TokenCleanup::NextEndStepSacrifice,
         }],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            generic: 1,
-            colored: [0, 0, 1, 1, 0, 0],
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(
+            1,
+            &[ChoiceColor::Black, ChoiceColor::Red],
+        )),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

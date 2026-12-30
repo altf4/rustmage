@@ -3,12 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Attacking,
         }),
-        program: &[Instruction::GrowResolved {
+        program: &[Instruction::Grow {
             subject: Subject::Targets,
-            value: ResolvedStatValue::SourcePower,
+            amount: AmountValue::SourcePower,
             power: 1,
             toughness: 0,
         }],

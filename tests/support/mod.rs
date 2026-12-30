@@ -4,6 +4,18 @@
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
+/// Prevent one exact object's movement for the duration of a scenario branch.
+pub(crate) fn with_prevented_zone_move(object: ObjectRef, run: impl FnOnce()) {
+    struct Restore(Option<ObjectRef>);
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            zone_replacements::TEST_PREVENT_ZONE_MOVE.set(self.0);
+        }
+    }
+    let _restore = Restore(zone_replacements::TEST_PREVENT_ZONE_MOVE.replace(Some(object)));
+    run();
+}
+
 /// Inspect the payment world after one real entry transaction. Scenarios
 /// supply every player decision explicitly. Never search future entries.
 pub(crate) trait AfterEntries {

@@ -1,42 +1,22 @@
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Any),
-            program: &[
+        ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(ManaCost::ZERO),
+            one(TargetRule::Any),
+            &[
                 Instruction::ActivationXWithSourceCounters {
                     kind: CounterKind::PlusOne,
                 },
-                Instruction::DamageScaled(AmountValue::ChosenX),
+                Instruction::damage_amount(AmountValue::ChosenX),
             ],
-            ..ABILITY
-        },
+        ),
         ActivatedAbility {
             origin: ActivationOrigin::Graveyard,
-            cost: ActivationCost {
-                colored: [1, 1, 1, 1, 1, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
-            ..ABILITY
+            ..ActivatedAbility::untargeted(
+                ActivationCost::mana(ManaCost::with_symbols(0, &ChoiceColor::ALL)),
+                &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
+            )
         },
     ],
     extras: &CardExtras {

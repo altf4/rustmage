@@ -4,27 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[
-            Instruction::MayPayCostsFor {
-                players: PlayerSet::Targeted,
+            Instruction::MayPayCosts {
+                payer: PlayerSet::Targeted,
                 costs: &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
-                        cost: AdditionalCost {
-                            kind: EffectChoiceKind::Sacrifice,
-                            filter: SacrificeFilter {
-                                keywords: Keywords::NONE,
-                                source_only: false,
-                                kinds: 1,
-                                nonland: false,
-                                other: false,
-                                tokens: None,
-                                artifact_enchantment_or_token: false,
-                                subtype: None,
-                            },
-                        },
+                        cost: AdditionalCost::sacrifice(SacrificeFilter::CREATURE),
                         count: 1,
                     }),
                     ..ResolutionCost::FREE
@@ -32,7 +18,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(1),
-            Instruction::Damage(5),
+            Instruction::damage(5),
         ],
     }],
     ..CardRules::EMPTY

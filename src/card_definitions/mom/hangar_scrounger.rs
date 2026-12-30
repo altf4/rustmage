@@ -3,24 +3,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Backup,
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::GrantBackupAbilities(BackupGrants {
                     triggers: &[1],
                     ..BackupGrants::NONE
                 }),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfBecomesTapped,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DiscardUpToOneDraw],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfBecomesTapped,
+            &Instruction::may_discard_to_draw(1, 1),
+        ),
     ],
     ..CardRules::EMPTY
 };

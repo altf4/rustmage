@@ -13,21 +13,16 @@ const BONUS: Stats = Stats {
     toughness: 1,
 };
 const GRANTED: Keywords = Keywords::DOUBLE_STRIKE.union(Keywords::TRAMPLE);
-const BEARER: TargetPlan = one(TargetRule::creature_you_control());
+const BEARER: TargetPlan = one(TargetRule::YOUR_CREATURE);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     keywords: Keywords::FLASH,
     static_groups: &[
         StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLASH)],
-        },
-        StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(0, DISCOUNT)],
+            fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
         },
         StaticAbilityGroup {
             line: 3,
@@ -38,33 +33,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
     ],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: GRANTED,
-        }),
-        cost_reductions: &[DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: BEARER,
         program: &[Instruction::AttachSource],
     }],
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
         sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: BEARER,
-        program: &[Instruction::AttachSource],
+        ..ActivatedAbility::battlefield(
+            ActivationCost::mana(generic(3)),
+            BEARER,
+            &[Instruction::Equip(EquipMode::Standard)],
+        )
     }],
     ..CardRules::EMPTY
 };

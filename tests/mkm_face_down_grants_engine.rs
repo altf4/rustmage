@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const GRANT: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -33,10 +33,6 @@ const GRANTER: CardRules = CardRules {
         once_per_turn: false,
     }],
     static_groups: GRANT,
-    extras: &CardExtras {
-        static_ability_groups: GRANT,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -49,7 +45,7 @@ const CLOAK: CardRules = CardRules {
 };
 const REMOVE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
     ),
     ..CardRules::EMPTY
@@ -175,10 +171,6 @@ const WATCHDOG_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const WATCHDOG: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     static_groups: WATCHDOG_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: WATCHDOG_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

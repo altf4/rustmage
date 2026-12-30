@@ -7,12 +7,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             "Cleric", "Rogue", "Warrior", "Wizard",
         ])],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfKicked,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfKicked,
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 6,
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::SharesSourceCreatureType,
                 optional: true,
@@ -24,12 +22,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             public: true,
             maximum_mana_value: None,
         })],
-    }],
+    )],
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            generic: 3,
-            ..ManaCost::ZERO
-        }),
+        kicker_cost: Some(generic(3)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

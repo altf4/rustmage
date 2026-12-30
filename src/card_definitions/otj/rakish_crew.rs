@@ -2,23 +2,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5612),
-                amount: 1,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::ControlledPermanentWithSubtypeDiesAny(OUTLAW_SUBTYPES),
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::LoseLife(PlayerSet::Opponent, 1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
-            ],
-        },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card(5612), 1)]),
+        TriggeredAbility::on_departure(
+            DepartureRule {
+                subtypes: OUTLAW_SUBTYPES,
+                ..DepartureRule::YOUR_PERMANENT_DIES
+            },
+            &[Instruction::lose_and_gain_life(1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -1,10 +1,7 @@
 const MESMERIZE: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::Chapter { number: 1 },
-    targets: one(TargetRule::Creature),
-    program: &[Instruction::GrantKeywords {
-        subject: Subject::Targets,
-        keywords: Keywords::CANT_BE_BLOCKED,
-    }],
+    targets: one(TargetRule::CREATURE),
+    program: &[Instruction::cannot_be_blocked(Subject::Targets)],
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -15,25 +12,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::Chapter { number: 2 },
             ..MESMERIZE
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::TapPermanentGroup(&[BattlefieldFilter {
-                    kinds: 2,
-                    relation: 1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
+                Instruction::affect_group(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Opponent,
+                        kinds: LAND_KIND,
+                    },
+                    BattlefieldGroupEffect::Tap,
+                ),
                 Instruction::ExileBattlefieldSourceReturn {
                     transformed: false,
                     under_owner: false,
                 },
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

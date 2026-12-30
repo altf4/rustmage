@@ -1,37 +1,25 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
-            SpellMode {
-                text: "Cloak a card from your hand.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::CloakFromHand],
-            },
-            SpellMode {
-                text: "Put a +1/+1 counter on each colorless creature you control.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::PutPermanentCountersWithColors {
-                    filters: &[BattlefieldFilter {
-                        relation: 0,
-                        kinds: 1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    colors: 0,
-                    kind: CounterKind::PlusOne,
-                    amount: AmountValue::Fixed(1),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        &[Instruction::modal(&[
+            SpellMode::untargeted(
+                "Cloak a card from your hand.",
+                &[Instruction::CloakFromHand],
+            ),
+            SpellMode::untargeted(
+                "Put a +1/+1 counter on each colorless creature you control.",
+                &[Instruction::AffectBattlefieldGroup {
+                    group: BattlefieldGroup::YOUR_CREATURES,
+                    predicates: &[TargetPredicate::ColorCount(ColorCount::Exactly(0))],
+                    effect: BattlefieldGroupEffect::AddCounters {
+                        kind: CounterKind::PlusOne,
+                        amount: AmountValue::Fixed(1),
+                        remember: false,
+                    },
                 }],
-            },
+            ),
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

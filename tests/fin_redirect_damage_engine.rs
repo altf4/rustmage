@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const REDIRECT: ReplacementSpec = ReplacementSpec::RedirectControlledDamageToSource;
@@ -18,18 +18,14 @@ const TURTLE: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
         },
     ],
-    extras: &CardExtras {
-        replacement_effects: &[REDIRECT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const TWO_HITS: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::DamageWithController {
             damage: 2,
-            controller_damage: 3,
+            controller_damage: AmountValue::Fixed(3),
         }],
     ),
     keywords: Keywords::LIFELINK,
@@ -37,17 +33,17 @@ const TWO_HITS: CardRules = CardRules {
 };
 const UNPREVENTABLE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::DamageCannotBePreventedThisTurn,
-            Instruction::Damage(2),
+            Instruction::damage(2),
         ],
     ),
     ..CardRules::EMPTY
 };
 const BLANK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
     ),
     ..CardRules::EMPTY
@@ -55,7 +51,7 @@ const BLANK: CardRules = CardRules {
 const TOUCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        &[Instruction::Damage(2)],
+        &[Instruction::damage(2)],
     ),
     keywords: Keywords::DEATHTOUCH,
     ..CardRules::EMPTY

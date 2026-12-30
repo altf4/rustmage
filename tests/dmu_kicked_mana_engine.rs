@@ -45,7 +45,7 @@ const MANA_SOURCE: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
             ..ACTIVATION
         },
     ],
@@ -84,16 +84,10 @@ const INDEPENDENT: CardRules = CardRules {
 
 const PAID_OFFER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+            1,
+            TargetRelation::Any,
+        ))),
         &[Instruction::ExileTargetCopyCastPaid],
     ),
     ..CardRules::EMPTY

@@ -20,7 +20,7 @@ const HASTE: CardRules = CardRules {
 
 const ATTACKING_EQUIPPED: TargetRule = TargetRule::Filtered {
     base: &TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::Attacking,
     },
     predicate: &TargetPredicate::Equipped,
@@ -29,11 +29,7 @@ const ATTACKING_EQUIPPED: TargetRule = TargetRule::Filtered {
 const SHOPKEEP: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttackDeclared {
-            minimum: 1,
-            power_min: None,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YouAttack,
         targets: TargetPlan::Single(TargetSpec::one(ATTACKING_EQUIPPED)),
         program: &[Instruction::GrantKeywords {
             subject: Subject::Targets,

@@ -2,16 +2,7 @@ const AFFINITY: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Stat {
-        value: StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 32,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: false,
-        }),
+        value: StatValue::Count(CountFilter::controlled(ENCHANTMENT_KIND)),
         factor: 1,
     },
     turn: CostTurn::Any,
@@ -24,11 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, AFFINITY)],
+        fragments: &[StaticAbilityFragment::CostReduction(AFFINITY)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[AFFINITY],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

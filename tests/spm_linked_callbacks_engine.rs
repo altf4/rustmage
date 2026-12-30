@@ -25,8 +25,11 @@ const FOES: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayExileTop { skip: 1 },
-            Instruction::ExileTopPlayUntilSourceExilesAnother,
+            Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),
+            Instruction::exile_for_play(
+                AmountValue::Fixed(1),
+                ExileWindow::UntilSourceExilesAnother,
+            ),
         ],
     }],
     ..CardRules::EMPTY
@@ -79,19 +82,14 @@ const SPOT: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Creature),
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Graveyard,
+                TargetSpec::one(TargetRule::CREATURE),
+                TargetSpec::one(TargetRule::Object(ObjectTarget {
                     kinds: 1,
-                    relation: -1,
-                    other: false,
                     nonland: true,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                    ..ObjectTarget::GRAVEYARD
+                })),
             ]),
-            program: &[Instruction::ExileAllTargetsLinkedToSource],
+            program: &[Instruction::all_targets(TargetMove::ExileLinked)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
@@ -153,7 +151,7 @@ fn death_cost_uses_the_exact_graveyard_card_and_returns_both_linked_groups() {
 const HIDE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: 3,
         }]),
@@ -211,7 +209,7 @@ const NAMED_CALLBACK: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DelayedTargetEvent,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -282,13 +280,8 @@ const IMPOSTOR: CardRules = CardRules {
         condition: TriggerCondition::PlayerDamaged {
             subject: DamageSubject::Creatures {
                 filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
                     tokens: Some(false),
-                    artifact: false,
+                    ..CreatureFilter::YOURS
                 },
                 qualification: DamageQualification::Any,
             },
@@ -297,10 +290,14 @@ const IMPOSTOR: CardRules = CardRules {
             one_or_more: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateNonlegendaryCopyTokens {
-            subject: Subject::Entering,
-            amount: 1,
-        }],
+        program: &[Instruction::copy_tokens_with(
+            Subject::Entering,
+            1,
+            CopyExceptions {
+                remove_legendary: true,
+                ..CopyExceptions::NONE
+            },
+        )],
     }],
     ..CardRules::EMPTY
 };

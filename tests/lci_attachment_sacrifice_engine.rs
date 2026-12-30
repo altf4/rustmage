@@ -5,26 +5,8 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const ANY_PERMANENT: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
-const CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 2,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const ANY_PERMANENT: SacrificeFilter = SacrificeFilter::ANY;
+const CREATURE: TargetRule = TargetRule::OPPOSING_CREATURE;
 const TORCH: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -34,20 +16,23 @@ const TORCH: CardRules = CardRules {
     }],
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::GrantedAttacks,
+            condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
             targets: TargetPlan::NONE,
-            program: &[Instruction::MaySacrificeForGrantedReflexive {
-                filter: SacrificeFilter {
-                    source_only: true,
-                    ..ANY_PERMANENT
-                },
-                ability: 1,
-            }],
+            program: &[
+                Instruction::may_sacrifice_for_grant(
+                    SacrificeFilter {
+                        source_only: true,
+                        ..ANY_PERMANENT
+                    },
+                    1,
+                ),
+                Instruction::Reflexive { ability: 1 },
+            ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-            program: &[Instruction::Damage(2)],
+            program: &[Instruction::damage(2)],
         },
     ],
     ..CardRules::EMPTY
@@ -72,30 +57,29 @@ const BLUNDERBUSS: CardRules = CardRules {
     ],
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::GrantedAttacks,
+            condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
             targets: TargetPlan::NONE,
-            program: &[Instruction::MaySacrificeForGrantedReflexive {
-                filter: SacrificeFilter {
-                    kinds: 16,
-                    other: true,
-                    ..ANY_PERMANENT
-                },
-                ability: 1,
-            }],
+            program: &[
+                Instruction::may_sacrifice_for_grant(
+                    SacrificeFilter {
+                        kinds: 16,
+                        other: true,
+                        ..ANY_PERMANENT
+                    },
+                    1,
+                ),
+                Instruction::Reflexive { ability: 1 },
+            ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec::one(CREATURE)),
-            program: &[Instruction::DamageScaled(AmountValue::SourcePower)],
+            program: &[Instruction::Damage {
+                amount: AmountValue::SourcePower,
+                mode: DamageMode::Normal,
+            }],
         },
     ],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const LIFELINK_ARTIFACT: CardRules = CardRules {
@@ -114,19 +98,22 @@ const SACRIFICE_ANOTHER_CREATURE: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::MaySacrificeReflexive {
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    other: true,
-                    ..ANY_PERMANENT
-                },
-                ability: 1,
-            }],
+            program: &[
+                Instruction::may_sacrifice(
+                    SacrificeFilter {
+                        kinds: 1,
+                        other: true,
+                        ..ANY_PERMANENT
+                    },
+                    1,
+                ),
+                Instruction::Reflexive { ability: 1 },
+            ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec::one(CREATURE)),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
     ],
     ..CardRules::EMPTY
@@ -140,13 +127,16 @@ const SACRIFICE_VAMPIRE: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::MaySacrificeReflexive {
-            filter: SacrificeFilter {
-                subtype: Some("Vampire"),
-                ..ANY_PERMANENT
-            },
-            ability: 0,
-        }],
+        program: &[
+            Instruction::may_sacrifice(
+                SacrificeFilter {
+                    subtype: Some("Vampire"),
+                    ..ANY_PERMANENT
+                },
+                1,
+            ),
+            Instruction::Reflexive { ability: 0 },
+        ],
         sorcery: true,
         once_per_turn: false,
         exhaust: false,
@@ -156,10 +146,7 @@ const SACRIFICE_VAMPIRE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[
-            Instruction::Damage(3),
-            Instruction::GainLife(PlayerSet::Controller, 3),
-        ],
+        program: &[Instruction::damage(3), Instruction::gain_life(3)],
     }],
     extras: &CardExtras {
         starting_loyalty: 4,

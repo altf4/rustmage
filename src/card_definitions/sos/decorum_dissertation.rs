@@ -1,19 +1,16 @@
 // Direct typed Oracle behavior; official CR702.192 supplies the pinned XMage paradigm TODO.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        one(TargetRule::PLAYER),
         &[
-            Instruction::Draw(PlayerSet::Targeted, 2),
-            Instruction::LoseLife(PlayerSet::Targeted, 2),
+            Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(2)),
+            Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(2)),
             Instruction::Paradigm { ability: 0 },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CastParadigmCopy],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::CastParadigmCopy],
+    )],
     ..CardRules::EMPTY
 };

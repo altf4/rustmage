@@ -6,16 +6,11 @@ use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::engine::zone_replacements;
 use rustmage_core::{cards::*, engine::*};
 
-const TARGET: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
+const TARGET: TargetRule = TargetRule::Object(ObjectTarget {
     kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
     max_mana: 3,
-};
+    ..ObjectTarget::YOUR_GRAVEYARD
+});
 const EXILE_COPY: CardRules = CardRules {
     effect: Effect::Spell(
         one(TARGET),
@@ -30,9 +25,9 @@ const EXILE_COPY: CardRules = CardRules {
 const LEAVE_WITNESS: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CardsLeaveGraveyard,
+        condition: TriggerCondition::CardsLeaveGraveyard(0),
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseOpponentGainSame(AmountValue::Fixed(1))],
+        program: &[Instruction::lose_and_gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

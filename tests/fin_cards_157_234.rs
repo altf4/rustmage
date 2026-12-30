@@ -65,6 +65,12 @@ fn nibelheim_uses_the_creatures_lifelink_and_graveyard_cast_is_the_only_wheel() 
         } else {
             cast(&mut game, spell, Some(target));
         }
+        if flashback {
+            passes(&mut game);
+            for card in [extra, other_extra] {
+                act(&mut game, Action::Discard { card });
+            }
+        }
         settle(&mut game);
         assert_eq!(game.object_view(caster).damage, 0);
         for id in [own, foe] {
@@ -1922,10 +1928,10 @@ fn seymour_draws_and_grows_only_after_its_controllers_upkeep_life_payment() {
     let source = put(&mut game, player, "Seymour Flux", Zone::Battlefield);
     game.begin_step(Step::Upkeep);
     game.give_priority();
-    let accept = Action::ChooseOptional { accept: true };
+    let accept = Action::PayResolutionLife;
     reach_action(&mut game, &accept);
     let mut declined = game.clone();
-    act(&mut declined, Action::ChooseOptional { accept: false });
+    act(&mut declined, Action::DeclineResolutionLife);
     assert_eq!(declined.hand_count(player), 0);
     assert_eq!(declined.state.players[player.index()].life, 20);
     assert_eq!(declined.counter_count(source, CounterKind::PlusOne), 0);

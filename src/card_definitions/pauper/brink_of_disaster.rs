@@ -1,22 +1,13 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(3))),
+    effect: Effect::Aura(one(object(CREATURE_KIND | LAND_KIND))),
     aura: Some(AuraSpec {
-        kinds: 3,
-        relation: -1,
-        bonus: BONUS,
+        kinds: CREATURE_KIND | LAND_KIND,
+        relation: CastRelation::Any,
     }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedPermanentBecomesTapped,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyEventPermanent],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::AttachedPermanentBecomesTapped,
+        &[Instruction::destroy_permanent(Subject::Event)],
+    )],
 
     ..CardRules::EMPTY
 };

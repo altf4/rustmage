@@ -1,13 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Untap,
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 3,
-                toughness: 3,
-            },
+            Instruction::Untap(Subject::Targets),
+            Instruction::grow(Subject::Targets, 3, 3),
         ],
     ),
     ..CardRules::EMPTY

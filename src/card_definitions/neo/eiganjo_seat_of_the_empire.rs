@@ -1,41 +1,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                1, 0, 0, 0, 0, 0,
-            ]))],
-        },
+        ActivatedAbility::TAP_WHITE,
         ActivatedAbility {
             origin: ActivationOrigin::Hand,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-            sorcery: false,
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
-                colored: [1, 0, 0, 0, 0, 0],
-                discard: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
-                predicate: &TargetPredicate::AttackingOrBlocking,
-            }),
-            program: &[Instruction::Damage(4)],
+            ..ActivatedAbility::battlefield(
+                ActivationCost {
+                    discard: true,
+                    ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::White]))
+                },
+                one(TargetRule::Filtered {
+                    base: &TargetRule::CREATURE,
+                    predicate: &TargetPredicate::AttackingOrBlocking,
+                }),
+                &[Instruction::damage(4)],
+            )
         },
     ],
     extras: &CardExtras {

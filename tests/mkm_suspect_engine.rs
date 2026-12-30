@@ -5,20 +5,10 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const CREATURE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const ATTACHED_PROHIBITION: CardRules = CardRules {
     effect: Effect::Aura(CREATURE_TARGET),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
@@ -45,7 +35,7 @@ const SUSPECT: CardRules = CardRules {
 const SUSPECTED_TARGET: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Suspected,
         })),
         &[
@@ -53,7 +43,7 @@ const SUSPECTED_TARGET: CardRules = CardRules {
                 subject: Subject::Targets,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
             Instruction::Unsuspect {
                 subject: Subject::Targets,
             },
@@ -62,16 +52,7 @@ const SUSPECTED_TARGET: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const OTHER_CREATURE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: true,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const OTHER_CREATURE: SacrificeFilter = SacrificeFilter::OTHER_CREATURE;
 const SACRIFICE: ActivatedAbility = ActivatedAbility {
     exhaust: false,
     guard: ActivationGuard::Always,
@@ -88,9 +69,9 @@ const SACRIFICE: ActivatedAbility = ActivatedAbility {
     },
     targets: TargetPlan::NONE,
     program: &[
-        Instruction::GainLife(PlayerSet::Controller, 1),
+        Instruction::gain_life(1),
         Instruction::IfSacrificedSuspected { skip: 1 },
-        Instruction::GainLife(PlayerSet::Controller, 1),
+        Instruction::gain_life(1),
     ],
     sorcery: false,
     once_per_turn: false,
@@ -119,9 +100,9 @@ const SACRIFICE_OBSERVER: CardRules = CardRules {
 const ATTACK_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledSuspectedCreaturesAttack,
+        condition: TriggerCondition::attack_with(1, AttackerFilter::Suspected),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -144,7 +125,7 @@ const ENTRY_OBSERVER: CardRules = CardRules {
             kind: EffectChoiceKind::TransferSuspectToEventCreature,
             players: PlayerSet::Controller,
             filter: OTHER_CREATURE,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: Some(0),
         }],
     }],
@@ -154,11 +135,7 @@ const DETECTIVE: Card = Card::from_catalogue_id(5329);
 const CREATE_PAIR: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: DETECTIVE,
-            amount: 2,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(DETECTIVE, 2)],
     ),
     ..CardRules::EMPTY
 };
@@ -184,7 +161,7 @@ const TOKEN_OBSERVER: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

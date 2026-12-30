@@ -1,17 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(2)),
+        one(TargetRule::LAND),
         &[
-            Instruction::Destroy,
-            Instruction::MayTargetController { skip: 1 },
-            Instruction::SearchTargetController(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            }),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::DESTROY,
+            Instruction::may_for(PlayerSet::TargetController, 1),
+            Instruction::SearchFor {
+                player: PlayerSet::TargetController,
+                required: false,
+                spec: SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true),
+            },
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

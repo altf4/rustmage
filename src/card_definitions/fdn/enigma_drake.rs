@@ -1,98 +1,17 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 4),
-    triggers: &[],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
     keywords: Keywords::FLYING,
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLYING)],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Cda,
-            fragments: &[StaticAbilityFragment::DynamicStats(
-                0,
-                DynamicStats {
-                    power: Some(StatExpr {
-                        value: StatValue::Count(CountFilter {
-                            zone: CountZone::Graveyard,
-                            relation: 0,
-                            kind: 12,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: true,
-                        }),
-                        multiplier: 1,
-                        offset: 0,
-                    }),
-                    toughness: None,
-                },
-            )],
-        },
-    ],
-    extras: &CardExtras {
-        static_ability_groups: &[
-            StaticAbilityGroup {
-                line: 0,
-                first_layer: AbilityLayer::Ability,
-                fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLYING)],
-            },
-            StaticAbilityGroup {
-                line: 1,
-                first_layer: AbilityLayer::Cda,
-                fragments: &[StaticAbilityFragment::DynamicStats(
-                    0,
-                    DynamicStats {
-                        power: Some(StatExpr {
-                            value: StatValue::Count(CountFilter {
-                                zone: CountZone::Graveyard,
-                                relation: 0,
-                                kind: 12,
-                                exclude: 0,
-                                subtype: None,
-                                basic: false,
-                                other: false,
-                                cards_only: true,
-                            }),
-                            multiplier: 1,
-                            offset: 0,
-                        }),
-                        toughness: None,
-                    },
-                )],
-            },
-        ],
-        dynamic_stats: Some(DynamicStats {
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Cda,
+        fragments: &[StaticAbilityFragment::DynamicStats(DynamicStats {
             power: Some(StatExpr {
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 12,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                }),
+                value: StatValue::Count(CountFilter::in_your_graveyard(INSTANT_OR_SORCERY)),
                 multiplier: 1,
                 offset: 0,
             }),
             toughness: None,
-        }),
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };

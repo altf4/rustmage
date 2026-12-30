@@ -8,21 +8,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty: 0,
         lore: 0,
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDies {
-            relation: CastRelation::You,
-            other: true,
-            nontoken: false,
-            subtype: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Surveil(1),
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::YOUR_OTHER_CREATURE_DIES,
+        &[
+            Instruction::surveil(1),
             Instruction::RemoveSourceCounterIfAny {
                 kind: CounterKind::MinusOne,
                 skip: 0,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

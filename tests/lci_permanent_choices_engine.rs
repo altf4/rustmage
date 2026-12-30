@@ -2,19 +2,10 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const ANY: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANY: SacrificeFilter = SacrificeFilter::ANY;
 const COPY: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     activated: &[ActivatedAbility {
@@ -35,7 +26,7 @@ const COPY: CardRules = CardRules {
                     other: true,
                     ..ANY
                 },
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(1),
             },
             Instruction::CopySourceFromRememberedPermanent,
@@ -60,12 +51,12 @@ const CHOOSE_CAVE: Instruction = Instruction::ChooseObjects {
         subtype: Some("Cave"),
         ..ANY
     },
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     optional_skip: None,
 };
 const COUNTERS: Instruction = Instruction::PutRememberedPermanentCounters {
     kind: CounterKind::PlusOne,
-    amount: 3,
+    amount: AmountValue::Fixed(3),
 };
 const ANIMATE: Instruction = Instruction::AnimateRememberedPermanents(AnimationSpec {
     artifact: false,
@@ -102,10 +93,6 @@ const CREATURE_DOUBLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const PAYMENT: CardRules = CardRules {
@@ -116,30 +103,21 @@ const PAYMENT: CardRules = CardRules {
                 kind: EffectChoiceKind::SacrificeOrDiscard { nonland: false },
                 players: PlayerSet::Opponent,
                 filter: ANY,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(1),
             },
             Instruction::Skip(1),
-            Instruction::DamagePlayers(PlayerSet::Opponent, 3),
+            Instruction::damage_players(PlayerSet::Opponent, 3),
         ],
     ),
     ..CardRules::EMPTY
 };
 const SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::opposing_permanent(2))),
         &[
             Instruction::DestroyLandThenControllerMaySearch,
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY

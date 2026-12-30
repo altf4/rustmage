@@ -43,13 +43,25 @@ fn walk_with_the_ancestors_returns_before_discover_and_allows_no_target() {
     let mut game = scenario(player);
     let land = put(&mut game, player, "Island", Zone::Graveyard);
     let instant = put(&mut game, player, "Opt", Zone::Graveyard);
+    let battle = put(&mut game, player, "Invasion of Gobakhan", Zone::Graveyard);
+    let kindred_spell = put(&mut game, player, "Tarfire", Zone::Graveyard);
+    let kindred_permanent = put(&mut game, player, "Boggart Mischief", Zone::Graveyard);
     let enemy = put(&mut game, player.other(), "Forest", Zone::Graveyard);
     let found = put(&mut game, player, "Galvanic Giant", Zone::Library);
     let expensive = put(&mut game, player, "Gigantosaurus", Zone::Library);
     let spell = candidate(&mut game, player, "Walk with the Ancestors");
     act(&mut game, Action::AnnounceCast { card: spell });
-    reject(&mut game, target(instant));
-    reject(&mut game, target(enemy));
+    for id in [instant, kindred_spell, enemy] {
+        reject(&mut game, target(id));
+    }
+    for id in [battle, kindred_permanent] {
+        let mut branch = game.clone();
+        act(&mut branch, target(id));
+        finish_targets(&mut branch);
+        pay(&mut branch);
+        discover(&mut branch, player);
+        assert_eq!(branch.object_view(id).zone, Zone::Hand);
+    }
 
     let mut none = game.clone();
     finish_targets(&mut none);
@@ -150,20 +162,18 @@ fn skullcap_snail_leaves_the_exile_choice_private_and_mandatory() {
     }
     settle(&mut empty);
     assert_eq!(empty.hand_count(opponent), 0);
-    assert!(empty.observe(opponent).hand_choice.is_none());
+    assert!(empty.observe(opponent).effect_choice.is_none());
 
-    advance(&mut game, |g| g.observe(opponent).hand_choice.is_some());
+    advance(&mut game, |g| g.observe(opponent).effect_choice.is_some());
     assert_eq!(stats(&game, snail), (1, 1));
     assert_eq!(game.actor(), Some(opponent));
-    assert!(game.observe(player).hand_choice.is_none());
-    assert!(!game.observe(opponent).hand_choice.unwrap().optional);
-    reject(&mut game, Action::ChooseHandCard { object: None });
+    assert!(game.observe(player).effect_choice.is_none());
+    assert!(!game.observe(opponent).effect_choice.unwrap().optional);
+    reject(&mut game, Action::DeclineEffectPayment);
     let land_ref = game.object_ref(land);
     act(
         &mut game,
-        Action::ChooseHandCard {
-            object: Some(land_ref),
-        },
+        Action::SelectResolutionExile { object: land_ref },
     );
     settle(&mut game);
     assert_eq!(game.object_view(land).zone, Zone::Exile);

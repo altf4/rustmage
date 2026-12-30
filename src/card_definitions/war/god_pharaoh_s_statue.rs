@@ -8,14 +8,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             generic: 2,
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::Opponent, 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[Instruction::LoseLife(
+            PlayerSet::Opponent,
+            AmountValue::Fixed(1),
+        )],
+    )],
     ..CardRules::EMPTY
 };

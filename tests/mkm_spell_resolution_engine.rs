@@ -8,16 +8,7 @@ use rustmage_core::{cards::*, engine::*};
 const MULTIPLE_TARGET_COPIES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::permanent(0, TargetRelation::Any),
             min: 0,
             max: usize::MAX,
         }),
@@ -38,27 +29,24 @@ const FORK: Instruction = Instruction::CopyTargetSpell {
     retarget: true,
     exceptions: CopyExceptions::NONE,
 };
-const CREATURE_COPY: Instruction = Instruction::CreateCopyToken {
-    subject: Subject::Targets,
-    amount: 1,
-};
+const CREATURE_COPY: Instruction = Instruction::copy_tokens(Subject::Targets, 1);
 const GRAVEYARD_MODES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Copy a spell",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
             program: &[FORK],
         },
         SpellMode {
             text: "Copy a creature",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             program: &[CREATURE_COPY],
         },
         SpellMode {
             text: "Both",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Spell),
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::SPELL),
+                TargetSpec::one(TargetRule::CREATURE),
             ]),
             program: &[FORK, Instruction::SelectGroup(1), CREATURE_COPY],
         },
@@ -68,16 +56,7 @@ const GRAVEYARD_MODES: CardRules = CardRules {
         cast_mode_requirements: &[(
             2,
             StatValue::AtLeast {
-                value: &StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 1,
-                    kind: 0,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                }),
+                value: &StatValue::Count(CountFilter::graveyard(CastRelation::Opponent, 0)),
                 minimum: 8,
             },
         )],
@@ -88,7 +67,7 @@ const GRAVEYARD_MODES: CardRules = CardRules {
 };
 const TARGETED_FORK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[FORK],
     ),
     ..CardRules::EMPTY
@@ -98,7 +77,7 @@ const MIXED_GRAVEYARD_ENTRIES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Mill(PlayerSet::Each, MillAmount::Fixed(10)),
+            Instruction::mill(PlayerSet::Each, 10),
             Instruction::ChooseGraveyardReturnFromEach { kinds: 1 | 64 },
             Instruction::AddControlledCreatureTypes(&["Phyrexian"]),
         ],
@@ -295,10 +274,13 @@ const PRIVATE_SUBTYPE_REVEAL: CardRules = CardRules {
                 base: &TargetRule::Any,
                 predicate: &TargetPredicate::OtherThanSource,
             })),
-            program: &[Instruction::DamageScaled(AmountValue::Sum(&[
-                AmountValue::Fixed(2),
-                AmountValue::ReflexiveSubjectCount,
-            ]))],
+            program: &[Instruction::Damage {
+                amount: AmountValue::Sum(&[
+                    AmountValue::Fixed(2),
+                    AmountValue::ReflexiveSubjectCount,
+                ]),
+                mode: DamageMode::Normal,
+            }],
         },
     ],
     ..CardRules::EMPTY
@@ -482,7 +464,7 @@ fn opponent_graveyard_modes_lock_at_cast_and_the_spell_remains_a_legal_copy_targ
 fn copied_cohort_keeps_noncopiable_haste_when_its_delayed_sacrifice_is_countered() {
     const HASTY_COHORT: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
                 Instruction::CreateTargetCopiesWithPermanentKeywordsAndDelayedSacrifice {
                     amount: 5,
@@ -647,13 +629,13 @@ const DISCARD_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::draw(2),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::Stat(StatValue::ControllerHandSize),
                 minimum: 2,
                 skip: 2,
             },
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::DiscardExactlyReflexiveManaValue {
                 amount: 2,
                 ability: 0,
@@ -663,10 +645,15 @@ const DISCARD_DAMAGE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayerPermanents {
-            players: PlayerSet::Each,
-            kinds: 1,
-            amount: AmountValue::DiscardedCardManaValue,
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::CREATURES,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::DiscardedCardManaValue,
+                players: GroupDamagePlayers::None,
+                target_amount: 0,
+                exile_if_dies: None,
+            },
         }],
     }],
     ..CardRules::EMPTY
@@ -824,24 +811,18 @@ fn live_target_colors_branch_on_current_creature_or_planeswalker_characteristics
     const GREEN: u8 = 1 << 4;
     const DAMAGE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+                1 | PLANESWALKER_KIND,
+                TargetRelation::Any,
+            ))),
             &[
                 Instruction::IfLiveTarget {
                     predicate: LiveTargetPredicate::Colors(BLUE | GREEN),
                     skip: 2,
                 },
-                Instruction::Damage(3),
+                Instruction::damage(3),
                 Instruction::Skip(1),
-                Instruction::Damage(1),
+                Instruction::damage(1),
             ],
         ),
         ..CardRules::EMPTY
@@ -886,10 +867,10 @@ fn live_battle_protector_branches_on_the_ability_controller_and_current_protecto
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-                base: &TargetRule::Any,
-                predicate: &TargetPredicate::Kinds(BATTLE_KIND),
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+                BATTLE_KIND,
+                TargetRelation::Any,
+            ))),
             program: &[
                 Instruction::IfLiveTarget {
                     predicate: LiveTargetPredicate::BattleProtectedByOpponent,
@@ -898,14 +879,10 @@ fn live_battle_protector_branches_on_the_ability_controller_and_current_protecto
                 Instruction::RemoveCountersOfKind {
                     subject: Subject::Targets,
                     kind: CounterKind::Defense,
-                    amount: 3,
+                    amount: AmountValue::Fixed(3),
                 },
                 Instruction::Skip(1),
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Defense,
-                    amount: 2,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::Defense, 2),
             ],
             sorcery: true,
             once_per_turn: false,
@@ -955,7 +932,7 @@ fn an_enters_trigger_can_destroy_one_legendary_group_or_both_in_order() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Modal(&[
+            program: &[Instruction::modal(&[
                 SpellMode {
                     text: "Legendary group",
                     targets: TargetPlan::NONE,
@@ -980,11 +957,10 @@ fn an_enters_trigger_can_destroy_one_legendary_group_or_both_in_order() {
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
-                kinds: 1,
-                other: true,
-                keywords: Keywords::INDESTRUCTIBLE,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter::OTHER_YOURS,
+                Keywords::INDESTRUCTIBLE,
+            ))],
         }],
         ..CardRules::EMPTY
     };
@@ -1040,20 +1016,11 @@ fn private_hand_bottom_counts_actual_moves_before_the_draw() {
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::BottomHandRememberCount,
                     players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                    amount: 0,
+                    filter: SacrificeFilter::ANY,
+                    amount: AmountValue::Fixed(0),
                     optional_skip: None,
                 },
-                Instruction::DrawScaled(
+                Instruction::Draw(
                     PlayerSet::Controller,
                     AmountValue::Sum(&[AmountValue::MovedCount, AmountValue::Fixed(1)]),
                 ),

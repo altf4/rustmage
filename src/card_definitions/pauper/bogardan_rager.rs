@@ -3,12 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLASH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 4,
-            toughness: 0,
-        }],
+        targets: one(TargetRule::CREATURE),
+        program: &[Instruction::grow(Subject::Targets, 4, 0)],
     }],
     ..CardRules::EMPTY
 };

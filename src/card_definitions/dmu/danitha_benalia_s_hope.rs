@@ -3,10 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FIRST_STRIKE
         .union(Keywords::VIGILANCE)
         .union(Keywords::LIFELINK),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::MayDeployAttachmentToSource],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::MayDeployAttachmentToSource,
+    ])],
     ..CardRules::EMPTY
 };

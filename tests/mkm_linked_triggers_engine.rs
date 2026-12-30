@@ -14,7 +14,7 @@ const CAST_KEYWORDS: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "Give that spell deathtouch and lifelink.",
                 targets: TargetPlan::NONE,
@@ -25,7 +25,7 @@ const CAST_KEYWORDS: CardRules = CardRules {
             SpellMode {
                 text: "Gain 1 life.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                program: &[Instruction::gain_life(1)],
             },
         ])],
     }],
@@ -67,14 +67,8 @@ const SACRIFICE_OBSERVER: CardRules = CardRules {
             event: &TriggerCondition::Sacrificed {
                 own_turn: false,
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
                     subtype: Some("Equipment"),
+                    ..SacrificeFilter::ANY
                 },
             },
         },
@@ -109,10 +103,10 @@ fn the_graveyard_observer_follows_actual_own_sacrifices_and_exact_identity() {
 const EXILE_ALL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::CREATURE),
         ]),
-        &[Instruction::ExileAllTargets],
+        &[Instruction::all_targets(TargetMove::Exile)],
     ),
     ..CardRules::EMPTY
 };
@@ -147,7 +141,7 @@ const COPY_LINKED: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::MayCopyLinkedExiledCreatureUntilEndOfTurn,
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
         sorcery: false,
         once_per_turn: false,

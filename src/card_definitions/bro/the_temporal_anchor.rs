@@ -6,20 +6,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::PlayLinkedExileOnOwnTurn],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::ScryToBottom,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileLibraryBottomForScryLinked],
-        },
+        TriggeredAbility::untargeted(TriggerCondition::YOUR_UPKEEP, &[Instruction::scry(2)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::ScryToBottom,
+            &[Instruction::ExileLibraryBottomForScryLinked],
+        ),
     ],
     ..CardRules::EMPTY
 };

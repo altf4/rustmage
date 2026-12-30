@@ -24,7 +24,10 @@ const EQUIPMENT: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Any),
-        program: &[Instruction::EventObjectDamageTargets(3)],
+        program: &[Instruction::DamageByObject {
+            actor: DamageActor::Event(AmountValue::Fixed(3)),
+            players: None,
+        }],
         sorcery: false,
         once_per_turn: false,
     }],

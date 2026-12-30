@@ -1,14 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: object(19),
-            min: 0,
-            max: usize::MAX,
-        }),
+        TargetPlan::up_to(
+            usize::MAX,
+            object(CREATURE_KIND | LAND_KIND | ARTIFACT_KIND),
+        ),
         &[
             Instruction::TargetsExactlyX,
-            Instruction::Tap,
-            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::Tap(Subject::Targets),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::ChosenX),
         ],
     ),
     extras: &CardExtras {

@@ -17,16 +17,7 @@ const KAYA: CardRules = CardRules {
             loyalty: Some(-3),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 32,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::permanent(1 | 32, TargetRelation::Any)),
         program: &[
             Instruction::ExileTargetRememberSpiritCopy,
             Instruction::CreateRememberedCopies,
@@ -47,12 +38,10 @@ const RETURNING_CREATURE: CardRules = CardRules {
 const KINZU: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDies {
-            relation: CastRelation::You,
-            other: true,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
             nontoken: true,
-            subtype: None,
-        },
+            ..DepartureRule::YOUR_OTHER_CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[Instruction::MayPayLifeExileDeathAndCopy {
             life: 2,
@@ -69,15 +58,7 @@ const CLONE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::YOUR_CREATURE],
             optional: true,
         }),
         ..CardExtras::EMPTY

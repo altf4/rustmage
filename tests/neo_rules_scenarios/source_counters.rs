@@ -21,7 +21,7 @@ const DRAW_AND_CREATE: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Charge),
                 minimum: 1,
@@ -48,8 +48,11 @@ const INHERIT_COUNTERS: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDiesWithCounters,
-        targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::PutEventCountersOnTargets],
+        targets: one(TargetRule::YOUR_CREATURE),
+        program: &[Instruction::PutSavedCounters {
+            from: TriggerObject::Event,
+            subject: Subject::Targets,
+        }],
     }],
     ..CardRules::EMPTY
 };

@@ -1,7 +1,7 @@
 //! A creation replacement changes quantities of matching recipes in the same event.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -20,10 +20,6 @@ const TRIPLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, TRIPLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[TRIPLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const ADD: ReplacementSpec = ReplacementSpec::AddToken(SPIRIT);
@@ -34,10 +30,6 @@ const ADDER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, ADD)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ADD],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -65,34 +57,18 @@ const MIXED: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const SINGLE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: SPIRIT,
-            amount: 1,
-            tapped: false,
-        }],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::create_tokens(SPIRIT, 1)]),
     ..CardRules::EMPTY
 };
-const ARTIFACT_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 16,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const ARTIFACT_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+    16,
+    TargetRelation::Any,
+)));
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
         ARTIFACT_TARGET,
         &[
-            Instruction::CreateCopyToken {
-                subject: Subject::Targets,
-                amount: 1,
-            },
+            Instruction::copy_tokens(Subject::Targets, 1),
             Instruction::CreateCounteredCopyToken {
                 subject: Subject::Targets,
                 exceptions: CopyExceptions::GOLEM,

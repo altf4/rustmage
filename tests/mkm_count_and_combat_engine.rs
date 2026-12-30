@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 #[test]
@@ -50,14 +50,10 @@ const EVASION: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const WATCHER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: EVASION,
-    extras: &CardExtras {
-        static_ability_groups: EVASION,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::PlayerAttacksWithAtLeast(2),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -91,16 +87,20 @@ fn nameless_blockers_are_ineligible_and_an_opposing_declaration_triggers_the_obs
 
 const TOUGHNESS_DISCOUNT: CardRules = CardRules {
     effect: Effect::Spell(TargetPlan::NONE, &[]),
-    extras: &CardExtras {
-        cost_reductions: &[SpellReduction {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
-            amount: SpellReductionAmount::TotalControlledCreatureToughness,
+            amount: SpellReductionAmount::Stat {
+                value: StatValue::ControlledTotalCreatureToughness,
+                factor: 1,
+            },
             turn: CostTurn::Any,
             guard: StepGuard::Always,
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };
 
@@ -131,18 +131,10 @@ fn total_toughness_discount_counts_every_controlled_creature_at_announcement() {
 const LOW_POWER_GRANT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GrantCreaturesWithPowerAtMost {
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
-            maximum: 2,
-            keywords: Keywords::DEATHTOUCH.union(Keywords::LIFELINK),
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::PowerAtMost(2)],
+            effect: BattlefieldGroupEffect::Grant(Keywords::DEATHTOUCH.union(Keywords::LIFELINK)),
         }],
     ),
     ..CardRules::EMPTY

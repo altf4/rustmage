@@ -1,19 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
-        &[Instruction::GrowScaled {
+        one(TargetRule::CREATURE),
+        &[Instruction::Grow {
             subject: Subject::Targets,
             power: 1,
             toughness: 0,
             amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Mountain"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             })),
         }],
     ),
@@ -23,19 +17,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::SelfAlternativeWithPayment {
             mana: ManaCost::ZERO,
             guard: &StepGuard::Always,
-            payment: &AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 2,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: Some("Mountain"),
-                },
-            },
+            payment: &AdditionalCost::sacrifice(SacrificeFilter {
+                subtype: Some("Mountain"),
+                ..SacrificeFilter::LAND
+            }),
         }],
     }],
     ..CardRules::EMPTY

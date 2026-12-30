@@ -4,25 +4,20 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const ALL_CREATURES: BattlefieldFilter = BattlefieldFilter {
-    kinds: 1,
-    relation: -1,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::DamageBattlefieldExceptSubtypeScaled {
-                filters: &[ALL_CREATURES],
-                excluded_subtype: "Dragon",
-                amount: AmountValue::ExiledCostManaValue,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::CREATURES,
+                predicates: &[TargetPredicate::WithoutSubtype("Dragon")],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::ExiledCostManaValue,
+                    players: GroupDamagePlayers::None,
+                    target_amount: 0,
+                    exile_if_dies: Some(DamageExile::Creatures),
+                },
             },
-            Instruction::ExileDamagedIfDiesThisTurn,
             Instruction::ExileResolvingSpell,
         ],
     ),
@@ -31,13 +26,7 @@ const SWEEP: CardRules = CardRules {
             kind: EffectChoiceKind::ExileGraveyardRememberManaValue,
             filter: SacrificeFilter {
                 kinds: 4 | 8,
-                source_only: false,
-                other: false,
-                tokens: None,
-                nonland: false,
-                keywords: Keywords::NONE,
-                subtype: None,
-                artifact_enchantment_or_token: false,
+                ..SacrificeFilter::ANY
             },
         }),
         ..CardExtras::EMPTY
@@ -46,7 +35,7 @@ const SWEEP: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -57,7 +46,7 @@ const COPY: CardRules = CardRules {
 };
 const SPLIT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::DamageTargetExcessToController(5)],
     ),
     ..CardRules::EMPTY

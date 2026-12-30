@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Counter target blue spell.",
             targets: one(TargetRule::SpellCharacteristics {
-                colors: 2,
+                colors: colors::BLUE,
                 min_mana: 0,
                 max_mana: u64::MAX,
             }),
@@ -12,10 +12,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Destroy target blue permanent.",
             targets: one(TargetRule::Filtered {
-                base: &object(0),
-                predicate: &TargetPredicate::Colors(2),
+                base: &TargetRule::PERMANENT,
+                predicate: &TargetPredicate::Colors(colors::BLUE),
             }),
-            program: &[Instruction::Destroy],
+            program: &[Instruction::DESTROY],
         },
     ]),
     ..CardRules::EMPTY

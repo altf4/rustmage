@@ -3,33 +3,35 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersOrAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ExileTopLibraryRemember {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersOrAttacks,
+            &[
+                Instruction::ExileTopLibrary {
                     players: PlayerSet::Controller,
-                    amount: AmountValue::ControlledCreaturePowerCount { minimum: 4 },
+                    amount: AmountValue::Stat(StatValue::ControlledCreaturePowerAtLeast {
+                        minimum: 4,
+                        other: false,
+                    }),
+                    result: LibraryExile::Remember,
                 },
                 Instruction::ScheduleStepWithExiledResult {
                     step: TriggerStep::End,
                     relation: CastRelation::You,
                     ability: 1,
                 },
-                Instruction::GrantExiledResultPlayUntilNextEndStep,
+                Instruction::GrantExiled(ExileGrant::play(ExileWindow::UntilNextEndStep)),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayersScaled(
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::DamagePlayers(
                 PlayerSet::Opponent,
                 AmountValue::Multiple {
                     value: &AmountValue::DelayedExiledCardCount,
                     factor: 2,
                 },
             )],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

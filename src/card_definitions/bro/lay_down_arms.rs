@@ -1,22 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::ManaValueAtMost {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 2,
-                exclude: 0,
                 subtype: Some("Plains"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(LAND_KIND)
             })),
             maximum: None,
         }),
         &[
-            Instruction::Exile,
-            Instruction::GainLife(PlayerSet::TargetController, 3),
+            Instruction::EXILE,
+            Instruction::GainLife(PlayerSet::TargetController, AmountValue::Fixed(3)),
         ],
     ),
 

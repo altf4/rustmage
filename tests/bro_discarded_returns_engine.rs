@@ -8,8 +8,12 @@ const WHEEL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::DiscardHandRememberCards(PlayerSet::Controller),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::Discard {
+                players: PlayerSet::Controller,
+                amount: DiscardAmount::Hand,
+                remember: Some(DiscardResult::Cards),
+            },
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
             Instruction::ReturnDiscardedByManaValue {
                 kinds: 1 | 16,
                 minimum: 1,
@@ -46,6 +50,11 @@ fn discarded_artifacts_and_creatures_can_return_from_the_graveyard_or_replacemen
         cast(&mut game, spell, None);
         act(&mut game, Action::Pass);
         act(&mut game, Action::Pass);
+        for card in [land, three, instant, duplicate, artifact, two] {
+            assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+            assert_eq!(game.object_view(land).zone, Zone::Hand);
+            act(&mut game, Action::Discard { card });
+        }
         assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 6);
         for id in [artifact, two, duplicate, three, instant, land] {
             assert_eq!(game.object_view(id).zone, zone);

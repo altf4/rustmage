@@ -347,9 +347,7 @@ impl Game {
             && self.state.objects[source.card as usize].controller == actor
             && self
                 .definition(source.card)
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
+                .static_fragments()
                 .any(accepts_loyalty)
             && self.fragment_available(source.card, accepts_loyalty)
     }
@@ -631,21 +629,14 @@ impl Game {
             assert!(can_remove_crew_loyalty(self, item.controller, walker));
             self.pay_counters(walker.card, &Counters::of(CounterKind::Loyalty, 1));
         }
-        let vehicle = item.source.or_rollback("Crew has an object source").object;
-        let history = &mut self.crew_history_mut(vehicle).contributors;
+        let source = item.source.or_rollback("Crew has an object source");
+        let history = &mut self.crew_history_mut(source.object).contributors;
         crew_participants::remember_paid_contributors(history, &context.contributors);
-        self.tap_objects_as(
+        self.tap_crew_saddle_participants(
             item.controller,
-            &context
-                .contributors
-                .iter()
-                .map(|r| r.card)
-                .collect::<Vec<_>>(),
-        );
-        let participants = self.capture_crew_saddle_participants(&context.contributors);
-        self.queue_crew_saddle_participant_triggers(
-            participants,
-            item.source.or_rollback("Crew has an object source").object,
+            source,
+            &context.contributors,
+            "Vehicle",
         );
         item.crew = Some(Box::new(context));
         self.state.priority = item.controller;

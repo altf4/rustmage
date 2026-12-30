@@ -2,21 +2,16 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const RETURN: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
+        TargetPlan::Single(TargetSpec::one(TargetRule::Object(ObjectTarget {
             kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
             max_mana: 3,
-        })),
+            ..ObjectTarget::YOUR_GRAVEYARD
+        }))),
         &[
             Instruction::CaptureEntryResult,
             Instruction::ReturnToBattlefieldThenCounters(&[(CounterKind::Flying, 1)]),
@@ -37,14 +32,10 @@ const TAP_OPPOSING_ENTRY: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::OpponentEntryTapped(0, 1),
+            StaticAbilityFragment::OpponentEntryTapped(1),
             StaticAbilityFragment::OpponentNonbasicLandsEnterTapped,
         ],
     }],
-    extras: &CardExtras {
-        opponent_entry_tapped: 1,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -122,10 +113,9 @@ fn source_keeps_entry_turn_hexproof_after_a_change_of_controller() {
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::SourceEnteredThisTurn,
-                keywords: Keywords::HEXPROOF,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::HEXPROOF).when(StatValue::SourceEnteredThisTurn),
+            )],
         }],
         ..CardRules::EMPTY
     };

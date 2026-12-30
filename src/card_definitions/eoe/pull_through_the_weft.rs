@@ -1,45 +1,20 @@
-const YOUR_GRAVEYARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: true,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec {
-                rule: TargetRule::Filtered {
-                    base: &YOUR_GRAVEYARD,
-                    predicate: &TargetPredicate::Permanent,
-                },
-                min: 0,
-                max: 2,
-            },
-            TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 2,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 2,
-            },
+            TargetSpec::up_to(
+                2,
+                TargetRule::Object(ObjectTarget {
+                    kinds: PERMANENT_KINDS,
+                    nonland: true,
+                    ..ObjectTarget::YOUR_GRAVEYARD
+                }),
+            ),
+            TargetSpec::up_to(2, TargetRule::in_your_graveyard(LAND_KIND)),
         ]),
         &[
-            Instruction::SelectGroup(0),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::SelectGroup(1),
-            Instruction::ReturnToBattlefieldTapped,
+            Instruction::return_targets(ReturnSpec::OWNER.tapped()),
         ],
     ),
     ..CardRules::EMPTY

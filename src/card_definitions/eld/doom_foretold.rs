@@ -1,28 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::RememberCount(AmountValue::Fixed(0)),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EACH_UPKEEP,
+        &[
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::SacrificeAndCount,
                 players: PlayerSet::Active,
                 filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
                     nonland: true,
-                    source_only: false,
-                    other: false,
-                    subtype: None,
                     tokens: Some(false),
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::IfAmountAtLeast {
@@ -31,17 +20,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 1,
             },
             Instruction::Skip(6),
-            Instruction::Discard(PlayerSet::Active, 1),
-            Instruction::LoseLife(PlayerSet::Active, 2),
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::GainLife(PlayerSet::Controller, 2),
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5259),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::discard_from(PlayerSet::Active, AmountValue::Fixed(1)),
+            Instruction::LoseLife(PlayerSet::Active, AmountValue::Fixed(2)),
+            Instruction::draw(1),
+            Instruction::gain_life(2),
+            Instruction::create_tokens(Card::from_catalogue_id(5259), 1),
             Instruction::SacrificeSource,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

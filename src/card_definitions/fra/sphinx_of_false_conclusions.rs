@@ -3,22 +3,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 2),
     keywords: Keywords::FLASH.union(Keywords::FLYING),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::Discard(PlayerSet::Controller, 1),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfNontokenDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateCopyToken {
-                subject: Subject::Source,
-                amount: 1,
-            }],
-        },
+        TriggeredAbility::attacks(&[Instruction::draw(1), Instruction::discard(1)]),
+        TriggeredAbility::on_departure(
+            DepartureRule {
+                subject: DepartureSubject::SelfOnly,
+                nontoken: true,
+                ..DepartureRule::DIES
+            },
+            &[Instruction::copy_tokens(Subject::Source, 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

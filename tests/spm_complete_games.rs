@@ -181,8 +181,7 @@ fn verify_pairings(
             let mut trace = Vec::new();
             let mut seen_stack = BTreeSet::new();
             let mut mechanics = BTreeSet::new();
-            let mut rejected = BTreeSet::new();
-            let mut pending_attack = None;
+            let mut attacks = policy::AttackAttempts::default();
             let mut proved = false;
             let mut casts = 0usize;
             let mut seek_back_face = run.prefer_back_face;
@@ -235,9 +234,6 @@ fn verify_pairings(
                     .iter()
                     .enumerate()
                     .filter(|(_, action)| match action {
-                        Action::Attack { card } | Action::AttackPlaneswalker { card, .. } => {
-                            !rejected.contains(card)
-                        }
                         // In the designated modal-face replay, hold the front
                         // until its alternative can be announced with normal mana.
                         Action::AnnounceCast { card } | Action::Cast { card, .. }
@@ -258,24 +254,15 @@ fn verify_pairings(
                         seek_back_face && matches!(action, Action::AnnounceBack { .. })
                     })
                     .unwrap_or_else(|| {
-                        policy::smoke_index_from_observation(&observation, &offered)
+                        attacks.smoke_index_from_observation(&observation, &offered)
                     });
                 let (index, action) = &eligible[selected];
                 assert!(
                     !matches!(action, Action::Concede),
                     "{label} attempted concession"
                 );
+                attacks.record(action, &actions);
                 match action {
-                    Action::Attack { card } | Action::AttackPlaneswalker { card, .. } => {
-                        pending_attack = Some(*card);
-                    }
-                    Action::CancelAttackDeclaration => {
-                        rejected.extend(pending_attack.take());
-                    }
-                    Action::FinishAttackers => {
-                        rejected.clear();
-                        pending_attack = None;
-                    }
                     Action::ChooseEntryRiot { .. } => {
                         mechanics.insert("riot entry choice");
                     }

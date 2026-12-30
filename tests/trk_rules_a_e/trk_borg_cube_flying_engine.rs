@@ -2,7 +2,7 @@
 use crate::support::*;
 
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
@@ -33,78 +33,49 @@ const CUBE_RULE: CardRules = CardRules {
                     subtypes: &[],
                     keywords: Keywords::NONE,
                 },
-                StaticAbilityFragment::BaseStatSetter(0, BASE),
+                StaticAbilityFragment::BaseStatSetter(BASE),
             ],
         },
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[
-                StaticAbilityFragment::ControlledPermanentAllKindsKeywordsAtSourceCounters {
-                    kinds: 1 | 16,
-                    kind: CounterKind::Charge,
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::matching(
+                    CreatureFilter {
+                        required_kinds: 16,
+                        ..CreatureFilter::YOURS
+                    },
+                    Keywords::FLYING,
+                )
+                .when(StatValue::AtLeast {
+                    value: &StatValue::SourceCounters(CounterKind::Charge),
                     minimum: 12,
-                    keywords: Keywords::FLYING,
-                },
-            ],
+                }),
+            )],
         },
     ],
     // Retain the source in speculative funding worlds for a real mana action.
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddMana(ManaProduction::any_color(1))],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
-    extras: &CardExtras {
-        base_stat_setter: Some(BASE),
-        ..CardExtras::EMPTY
-    },
+    activated: &[ActivatedAbility::TAP_ANY_COLOR],
     ..CardRules::EMPTY
 };
 const ADD_CHARGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Charge,
-            amount: 1,
-        }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(16))),
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Charge,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };
 const REMOVE_CHARGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        &[Instruction::RemoveCounter {
+        TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(16))),
+        &[Instruction::RemoveCountersOfKind {
             subject: Subject::Targets,
             kind: CounterKind::Charge,
+            amount: AmountValue::Fixed(1),
         }],
     ),
     ..CardRules::EMPTY

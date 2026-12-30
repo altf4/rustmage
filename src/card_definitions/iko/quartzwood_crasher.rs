@@ -1,17 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     keywords: Keywords::TRAMPLE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::PlayerDamaged {
             subject: DamageSubject::Creatures {
                 filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
                     keyword: Keywords::TRAMPLE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
+                    ..CreatureFilter::YOURS
                 },
                 qualification: DamageQualification::Any,
             },
@@ -19,11 +14,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             opponent_only: false,
             one_or_more: true,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateSizedToken {
+        &[Instruction::CreateSizedToken {
             token: Card::from_catalogue_id(10089),
             size: AmountValue::DamageEventAmount,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

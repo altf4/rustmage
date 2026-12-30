@@ -1,44 +1,20 @@
 const BONUSES: &[ScalingModifier] = &[
-    ScalingModifier {
-        subject: Subject::Source,
-        value: StatValue::HasColor {
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            },
+    ScalingModifier::source(
+        StatValue::HasColor {
+            filter: CountFilter::controlled(CREATURE_KIND),
             color: ChoiceColor::White,
         },
-        stats: Stats {
-            power: 1,
-            toughness: 1,
-        },
-    },
-    ScalingModifier {
-        subject: Subject::Source,
-        value: StatValue::HasColor {
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            },
+        1,
+        1,
+    ),
+    ScalingModifier::source(
+        StatValue::HasColor {
+            filter: CountFilter::controlled(CREATURE_KIND),
             color: ChoiceColor::Blue,
         },
-        stats: Stats {
-            power: 1,
-            toughness: 1,
-        },
-    },
+        1,
+        1,
+    ),
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
@@ -47,17 +23,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(0, BONUSES[0])],
+            fragments: &[StaticAbilityFragment::ScalingModifier(BONUSES[0])],
         },
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(1, BONUSES[1])],
+            fragments: &[StaticAbilityFragment::ScalingModifier(BONUSES[1])],
         },
     ],
-    extras: &CardExtras {
-        scaling_modifiers: BONUSES,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

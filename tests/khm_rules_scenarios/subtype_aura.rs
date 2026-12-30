@@ -5,28 +5,12 @@ use rustmage_core::{cards::*, engine::*};
 
 const GIANT: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Filtered {
-        base: &TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+        base: &TargetRule::your_permanent(0),
         predicate: &TargetPredicate::Subtype("Giant"),
     })),
     aura: Some(AuraSpec {
         kinds: 0,
-        relation: 0,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
+        relation: CastRelation::You,
     }),
     extras: &CardExtras {
         aura_kind_or_subtype: Some("Giant"),
@@ -37,17 +21,8 @@ const GIANT: CardRules = CardRules {
 
 const RETURN: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 32,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        &[Instruction::ReturnToBattlefield],
+        one(TargetRule::in_your_graveyard(32)),
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };

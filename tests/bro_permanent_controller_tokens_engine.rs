@@ -8,23 +8,19 @@ const CREATE_AND_SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::CreateTokensFor {
+            Instruction::CreateTokens {
                 players: PlayerSet::ControllingAnyKind(16 | 32),
                 token: BEAR,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 tapped: false,
             },
-            Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Each,
                     kinds: 16 | 32,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                exile: false,
+                },
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Destroy,
             },
         ],
     ),
@@ -77,30 +73,33 @@ fn life_and_damage_follow_the_departed_creatures_last_controller() {
     const fn removal(effect: &'static [Instruction]) -> CardRules {
         CardRules {
             effect: Effect::Spell(
-                TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+                TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
                 effect,
             ),
             ..CardRules::EMPTY
         }
     }
-    const GAIN: CardRules = removal(&[Instruction::Exile, Instruction::GainLife(PLAYER, 3)]);
-    const GAIN_POWER: CardRules = removal(&[
-        Instruction::Exile,
-        Instruction::GainLifeScaled(PLAYER, POWER),
+    const GAIN: CardRules = removal(&[
+        Instruction::EXILE,
+        Instruction::GainLife(PLAYER, AmountValue::Fixed(3)),
     ]);
-    const LOSS: CardRules = removal(&[Instruction::Exile, Instruction::LoseLife(PLAYER, 3)]);
-    const LOSS_POWER: CardRules = removal(&[
-        Instruction::Exile,
-        Instruction::LoseLifeScaled(PLAYER, POWER),
+    const GAIN_POWER: CardRules =
+        removal(&[Instruction::EXILE, Instruction::GainLife(PLAYER, POWER)]);
+    const LOSS: CardRules = removal(&[
+        Instruction::EXILE,
+        Instruction::LoseLife(PLAYER, AmountValue::Fixed(3)),
     ]);
-    const DAMAGE: CardRules = removal(&[Instruction::Exile, Instruction::DamagePlayers(PLAYER, 3)]);
+    const LOSS_POWER: CardRules =
+        removal(&[Instruction::EXILE, Instruction::LoseLife(PLAYER, POWER)]);
+    const DAMAGE: CardRules =
+        removal(&[Instruction::EXILE, Instruction::damage_players(PLAYER, 3)]);
     const DAMAGE_POWER: CardRules = removal(&[
-        Instruction::Exile,
-        Instruction::DamagePlayersScaled(PLAYER, POWER),
+        Instruction::EXILE,
+        Instruction::DamagePlayers(PLAYER, POWER),
     ]);
     const NESTED: CardRules = removal(&[
-        Instruction::Exile,
-        Instruction::GainLifeScaled(PLAYER, AmountValue::Sum(&[AmountValue::Fixed(1), POWER])),
+        Instruction::EXILE,
+        Instruction::GainLife(PLAYER, AmountValue::Sum(&[AmountValue::Fixed(1), POWER])),
     ]);
     let p = Player::P1;
     for (rules, expected) in [
@@ -130,23 +129,17 @@ fn additional_sacrifice_freezes_power_for_target_and_player_damage() {
     use rustmage_core::cards::authored::CardExtras;
     const COST: AdditionalCost = AdditionalCost {
         kind: EffectChoiceKind::Sacrifice,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 1,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
+        filter: SacrificeFilter::CREATURE,
     };
     const NESTED: AmountValue =
         AmountValue::Sum(&[AmountValue::Fixed(1), AmountValue::SacrificeCostPower]);
     const TARGETED: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-            &[Instruction::DamageScaled(NESTED)],
+            &[Instruction::Damage {
+                amount: NESTED,
+                mode: DamageMode::Normal,
+            }],
         ),
         extras: &CardExtras {
             additional_cost: Some(COST),
@@ -157,10 +150,7 @@ fn additional_sacrifice_freezes_power_for_target_and_player_damage() {
     const PLAYERS: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::DamagePlayersScaled(
-                PlayerSet::Opponent,
-                NESTED,
-            )],
+            &[Instruction::DamagePlayers(PlayerSet::Opponent, NESTED)],
         ),
         ..TARGETED
     };
@@ -199,8 +189,11 @@ fn targeted_damage_reads_nested_target_power() {
         AmountValue::Sum(&[AmountValue::Fixed(1), AmountValue::TargetCreaturePower]);
     const RULES: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            &[Instruction::DamageScaled(POWER)],
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+            &[Instruction::Damage {
+                amount: POWER,
+                mode: DamageMode::Normal,
+            }],
         ),
         ..CardRules::EMPTY
     };

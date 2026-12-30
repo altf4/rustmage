@@ -5,20 +5,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         has_improvise: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 16,
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
+            kinds: ARTIFACT_KIND,
             relation: CastRelation::You,
-            nontoken: true,
             destinations: &[rustmage_card_types::engine::Zone::Graveyard],
+            nontoken: true,
             ..DepartureRule::ANY
-        }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5487),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+        },
+        &[Instruction::create_tokens(Card::from_catalogue_id(5487), 1)],
+    )],
     ..CardRules::EMPTY
 };

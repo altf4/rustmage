@@ -4,19 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            targets: one(TargetRule::PLAYER),
             program: &[
                 Instruction::ExileTargetHandFaceDownLinked,
-                Instruction::DrawScaled(PlayerSet::Targeted, AmountValue::MovedCount),
+                Instruction::Draw(PlayerSet::Targeted, AmountValue::MovedCount),
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnLinkedExileToHand],
-        },
+        TriggeredAbility::dies(&[Instruction::ReturnLinkedExileToHand]),
     ],
     ..CardRules::EMPTY
 };

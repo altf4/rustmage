@@ -2,14 +2,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     keywords: Keywords::FLYING,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[
                 Instruction::RemoveSourceCounterIfAny {
                     kind: CounterKind::Oil,
                     skip: 0,
@@ -22,17 +17,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::Skip(1),
                 Instruction::LoseGame(PlayerSet::Controller),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
-                relation: CastRelation::Opponent,
-                other: false,
-                nontoken: false,
-                subtype: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::Opponent, 2)],
-        },
+        ),
+        TriggeredAbility::on_departure(
+            DepartureRule::OPPOSING_CREATURE_DIES,
+            &[Instruction::LoseLife(
+                PlayerSet::Opponent,
+                AmountValue::Fixed(2),
+            )],
+        ),
     ],
     extras: &CardExtras {
         fixed_entry_counters: &[(CounterKind::Oil, 4)],

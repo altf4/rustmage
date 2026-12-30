@@ -1,19 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        one(TargetRule::OPPONENT),
         &[
-            Instruction::TargetPlayerExilesHandCard,
+            Instruction::exile_from_hand(PlayerSet::Targeted, 1),
             Instruction::IfCastFromGraveyard { skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 4,
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(4, &[ChoiceColor::Black])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -27,10 +27,7 @@ const OBSERVER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDiscardedByOpponentEffect,
             targets: one(object(0)),
-            program: &[Instruction::CreateCopyToken {
-                subject: Subject::Targets,
-                amount: 1,
-            }],
+            program: &[Instruction::copy_tokens(Subject::Targets, 1)],
         },
     ],
     ..CardRules::EMPTY
@@ -42,7 +39,7 @@ const MULTIPLE: CardRules = CardRules {
             min: 4,
             max: 4,
         }),
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        &[Instruction::gain_life(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -146,7 +143,7 @@ fn a_cast_can_offer_multiple_other_controlled_permanents_with_one_untargeted_cop
 fn resolution_uses_retargeted_or_departed_spells_final_group_and_rechecks_live_permanents() {
     const SHIELD: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::PROTECTION_EVERYTHING,
@@ -156,7 +153,7 @@ fn resolution_uses_retargeted_or_departed_spells_final_group_and_rechecks_live_p
     };
     const BLINK: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[Instruction::BlinkImmediately {
                 counter: None,
                 tapped: false,
@@ -166,7 +163,7 @@ fn resolution_uses_retargeted_or_departed_spells_final_group_and_rechecks_live_p
     };
     const STEAL: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[Instruction::GainControlUntilEndTurn],
         ),
         ..CardRules::EMPTY
@@ -275,10 +272,7 @@ fn an_opponents_discard_effect_copies_any_target_permanent_but_own_discard_does_
         ..CardRules::EMPTY
     };
     const OWN: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::Discard(PlayerSet::Controller, 1)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::discard(1)]),
         ..CardRules::EMPTY
     };
     let p = Player::P0;

@@ -23,17 +23,12 @@ const GRANT: ActivatedAbility = ActivatedAbility {
     cycling: false,
 };
 const EQUIP: ActivatedAbility = ActivatedAbility {
-    targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-    program: &[Instruction::AttachSource],
+    targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
+    program: &[Instruction::Equip(EquipMode::Standard)],
     sorcery: true,
     ..GRANT
 };
-const ATTACHED: TriggerCondition = TriggerCondition::PlayerDamaged {
-    subject: DamageSubject::Attached,
-    combat_only: true,
-    opponent_only: false,
-    one_or_more: false,
-};
+const ATTACHED: TriggerCondition = TriggerCondition::ATTACHED_COMBAT_DAMAGE_TO_PLAYER;
 const LOSS: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::Granted(&ATTACHED),
     targets: TargetPlan::NONE,
@@ -45,17 +40,10 @@ const GEAR: CardRules = CardRules {
     triggers: &[LOSS],
     ..CardRules::EMPTY
 };
-const ALTERNATE: CardRules = CardRules {
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::AttachedDealtCombatDamageToPlayer),
-        ..LOSS
-    }],
-    ..GEAR
-};
 const PRINTED: CardRules = CardRules {
     activated: &[EQUIP],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedDealtCombatDamageToPlayer,
+        condition: TriggerCondition::ATTACHED_COMBAT_DAMAGE_TO_PLAYER,
         ..LOSS
     }],
     ..GEAR
@@ -152,68 +140,121 @@ fn combat(game: &mut Game, attackers: &[CardId], block: Option<(CardId, CardId)>
 }
 
 #[test]
+fn combat_damage_to_a_player_identifies_the_same_dealer_on_the_creature_and_its_equipment() {
+    let player = Player::P0;
+    for (creature, equipment, amount) in [
+        ("Bloodcrazed Neonate", "Goldvein Pick", 3),
+        ("Stromkirk Noble", "Prying Blade", 2),
+    ] {
+        let mut game = scenario(player);
+        let bearer = put(&mut game, player, creature, Zone::Battlefield);
+        let gear = put(&mut game, player, equipment, Zone::Battlefield);
+        activate(&mut game, gear, 0, Some(bearer));
+        combat(&mut game, &[bearer], None);
+        let dealer = game.object_ref(bearer);
+        for viewer in [player, player.other()] {
+            let view = game.observe(viewer);
+            assert_eq!(view.stack.len(), 2);
+            for object in [dealer, game.object_ref(gear)] {
+                let packet = view
+                    .stack
+                    .iter()
+                    .find(|item| item.source().unwrap().object == object)
+                    .unwrap();
+                assert_eq!(
+                    packet.damage_event,
+                    Some(DamageTriggerView {
+                        dealer: Some(dealer),
+                        player: player.other(),
+                        amount,
+                        combat: true
+                    })
+                );
+                assert_eq!(
+                    packet.creature_combat_event.as_deref(),
+                    Some(&CreatureCombatEventView { dealer, amount })
+                );
+                assert_eq!(packet.event_player, Some(player.other()));
+            }
+        }
+        settle(&mut game);
+        assert_eq!(game.counter_count(bearer, CounterKind::PlusOne), 1);
+        assert_eq!(
+            game.state
+                .objects
+                .iter()
+                .enumerate()
+                .filter(|(id, object)| object.zone == Zone::Battlefield
+                    && object.controller == player
+                    && object.is_token()
+                    && game.has_subtype(*id as CardId, "Treasure"))
+                .count(),
+            1
+        );
+    }
+}
+
+#[test]
 fn each_resolved_grant_observes_the_current_bearer_and_remembers_the_player_even_if_the_equipment_leaves()
  {
     let gear = Card::from_name("Short Bow").unwrap();
-    for rules in [&GEAR, &ALTERNATE] {
-        let _fixture = fixture_rules::activate(&[(gear, rules)]);
-        for attacker in [Player::P0, Player::P1] {
-            let defending = attacker.other();
-            let mut root = scenario(attacker);
-            let bearer = spawn(&mut root, attacker, Card::GrizzlyBears, Zone::Battlefield);
-            let equipment = spawn(&mut root, attacker, gear, Zone::Battlefield);
-            activate(&mut root, equipment, 1, Some(bearer));
-            let answer = put(&mut root, attacker, "Disenchant", Zone::Hand);
-            let source = root.object_ref(equipment);
-            let dealer = root.object_ref(bearer);
-            for controller in [attacker, defending] {
-                let mut base = root.clone();
-                if controller != attacker {
-                    base.record_control(source, controller, None);
+    let _fixture = fixture_rules::activate(&[(gear, &GEAR)]);
+    for attacker in [Player::P0, Player::P1] {
+        let defending = attacker.other();
+        let mut root = scenario(attacker);
+        let bearer = spawn(&mut root, attacker, Card::GrizzlyBears, Zone::Battlefield);
+        let equipment = spawn(&mut root, attacker, gear, Zone::Battlefield);
+        activate(&mut root, equipment, 1, Some(bearer));
+        let answer = put(&mut root, attacker, "Disenchant", Zone::Hand);
+        let source = root.object_ref(equipment);
+        let dealer = root.object_ref(bearer);
+        for controller in [attacker, defending] {
+            let mut base = root.clone();
+            if controller != attacker {
+                base.record_control(source, controller, None);
+            }
+            for copies in 0..=2 {
+                let mut game = base.clone();
+                for _ in 0..copies {
+                    activate(&mut game, equipment, 0, None);
                 }
-                for copies in 0..=2 {
-                    let mut game = base.clone();
-                    for _ in 0..copies {
-                        activate(&mut game, equipment, 0, None);
+                combat(&mut game, &[bearer], None);
+                let expected = DamageTriggerView {
+                    dealer: Some(dealer),
+                    player: defending,
+                    amount: 2,
+                    combat: true,
+                };
+                for viewer in [attacker, defending] {
+                    let public = game.observe(viewer);
+                    assert_eq!(public.stack.len(), copies);
+                    assert_eq!(public.players[defending.index()].life, 18);
+                    let mut origins = std::collections::BTreeSet::new();
+                    for packet in &public.stack {
+                        assert_eq!(packet.source().unwrap().object, source);
+                        assert_eq!(packet.controller, controller);
+                        assert_eq!(packet.damage_event, Some(expected));
+                        let grant = packet.attachment_trigger.as_deref().unwrap();
+                        assert_eq!((grant.recipient, grant.grantor), (source, source));
+                        assert!(origins.insert(grant.origin.unwrap()));
                     }
-                    combat(&mut game, &[bearer], None);
-                    let expected = DamageTriggerView {
-                        dealer: Some(dealer),
-                        player: defending,
-                        amount: 2,
-                        combat: true,
-                    };
-                    for viewer in [attacker, defending] {
-                        let public = game.observe(viewer);
-                        assert_eq!(public.stack.len(), copies);
-                        assert_eq!(public.players[defending.index()].life, 18);
-                        let mut origins = std::collections::BTreeSet::new();
-                        for packet in &public.stack {
-                            assert_eq!(packet.source().unwrap().object, source);
-                            assert_eq!(packet.controller, controller);
-                            assert_eq!(packet.damage_event, Some(expected));
-                            let grant = packet.attachment_trigger.as_deref().unwrap();
-                            assert_eq!((grant.recipient, grant.grantor), (source, source));
-                            assert!(origins.insert(grant.origin.unwrap()));
-                        }
-                    }
-                    if copies == 0 {
-                        assert!(game.outcome().is_none());
-                        continue;
-                    }
-                    // The attacker pays for a real response during combat.
-                    game.state.players[attacker.index()].mana = [1, 0, 0, 0, 0, 1];
-                    cast(&mut game, answer, Some(Target::Card(equipment)));
-                    passes(&mut game);
-                    assert_eq!(game.object_view(equipment).zone, Zone::Graveyard);
-                    assert_eq!(
-                        game.observe(defending).stack.last().unwrap().damage_event,
-                        Some(expected)
-                    );
-                    act(&mut game, Action::Pass);
-                    compare_action(&mut game, Action::Pass);
-                    assert_eq!(game.outcome(), Some(Outcome::Winner(attacker)));
                 }
+                if copies == 0 {
+                    assert!(game.outcome().is_none());
+                    continue;
+                }
+                // The attacker pays for a real response during combat.
+                game.state.players[attacker.index()].mana = [1, 0, 0, 0, 0, 1];
+                cast(&mut game, answer, Some(Target::Card(equipment)));
+                passes(&mut game);
+                assert_eq!(game.object_view(equipment).zone, Zone::Graveyard);
+                assert_eq!(
+                    game.observe(defending).stack.last().unwrap().damage_event,
+                    Some(expected)
+                );
+                act(&mut game, Action::Pass);
+                compare_action(&mut game, Action::Pass);
+                assert_eq!(game.outcome(), Some(Outcome::Winner(attacker)));
             }
         }
     }
@@ -323,14 +364,17 @@ fn independent_spell_grants_work_after_their_sources_leave_with_no_printed_damag
     const EXTERNAL: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(
-                TargetRule::another_nonland_permanent_you_control(),
+                TargetRule::OTHER_NONLAND_PERMANENT_YOU_CONTROL,
             )),
             &[Instruction::GrantTargetTriggerUntilEndOfTurn(0)],
         ),
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::Granted(&ATTACHED),
             targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::DamagedPlayer, 2)],
+            program: &[Instruction::LoseLife(
+                PlayerSet::DamagedPlayer,
+                AmountValue::Fixed(2),
+            )],
         }],
         ..CardRules::EMPTY
     };
@@ -391,7 +435,10 @@ fn a_bearers_timed_trigger_does_not_turn_the_equipment_template_into_a_second_gr
             one_or_more: false,
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::DamagedPlayer, 1)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::DamagedPlayer,
+            AmountValue::Fixed(1),
+        )],
     };
     const TEMPORARY: CardRules = CardRules {
         triggers: &[BEARER],

@@ -1,24 +1,4 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const fn loyalty(
-    change: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(change),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        cycling: false,
-        exhaust: false,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -27,40 +7,33 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::NONE,
             &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+                Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::MilledSubtypeCount("Zombie"),
                     minimum: 1,
-                    skip: 2,
+                    skip: 1,
                 },
-                Instruction::LoseLife(PlayerSet::Opponent, 2),
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::lose_and_gain_life(2),
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -2,
-            one(TargetRule::Creature),
-            &[Instruction::GrowScaled {
+            one(TargetRule::CREATURE),
+            &[Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
                     subtype: Some("Zombie"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 })),
                 power: -1,
                 toughness: -1,
             }],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -3,
             TargetPlan::NONE,
             &[Instruction::GrantOwnGraveyardSpellSubtypeCastThisTurn(

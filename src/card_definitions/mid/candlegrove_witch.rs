@@ -1,23 +1,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            guard: StepGuard::Expression {
-                value: StatValue::DistinctControlledCreaturePowers,
-                minimum: Some(3),
-                maximum: None,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+            guard: StepGuard::at_least(StatValue::DistinctControlledCreaturePowers, 3),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrantKeywords {
+        &[Instruction::GrantKeywords {
             subject: Subject::Source,
             keywords: Keywords::FLYING,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

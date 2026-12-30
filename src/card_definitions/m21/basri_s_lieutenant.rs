@@ -4,25 +4,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            targets: one(TargetRule::YOUR_CREATURE),
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                1,
+            )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::CreatureDiesWithCounter {
-                relation: CastRelation::You,
-                kind: CounterKind::PlusOne,
+        TriggeredAbility::on_departure(
+            DepartureRule {
+                counters: DepartureCounters::Kind(CounterKind::PlusOne),
+                ..DepartureRule::SELF_OR_YOUR_CREATURE_DIES
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5259),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+            &[Instruction::create_tokens(Card(5259), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

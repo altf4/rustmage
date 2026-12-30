@@ -1,24 +1,17 @@
-const BONUSES: &[ScalingModifier] = &[ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::AtLeast {
-        value: &StatValue::GraveyardCards,
+const BONUSES: &[ScalingModifier] = &[ScalingModifier::source(
+    StatValue::AtLeast {
+        value: &StatValue::GRAVEYARD_CARDS,
         minimum: 7,
     },
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-}];
+    2,
+    2,
+)];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, BONUSES[0])],
+        fragments: &[StaticAbilityFragment::ScalingModifier(BONUSES[0])],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: BONUSES,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

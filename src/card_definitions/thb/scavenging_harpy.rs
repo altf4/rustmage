@@ -3,17 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: 1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        program: &[Instruction::ExileGraveTargets],
+        targets: one(TargetRule::graveyard(0, TargetRelation::Opponent)),
+        program: &[Instruction::EXILE],
     }],
     ..CardRules::EMPTY
 };

@@ -3,26 +3,18 @@ const REDUCTION: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Fixed(2),
     turn: CostTurn::Any,
-    guard: StepGuard::Threshold {
-        value: StepValue::Life,
-        minimum: None,
-        maximum: Some(5),
-    },
+    guard: StepGuard::at_most(StatValue::ControllerLife, 5),
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(1 | 64)),
+        one(TargetRule::CREATURE_OR_PLANESWALKER),
         &[Instruction::ExileTargetAndSearchItsController],
     ),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

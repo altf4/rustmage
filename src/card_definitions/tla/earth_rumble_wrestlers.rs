@@ -1,27 +1,11 @@
 const LAND_OR_ENTRY: StatValue = StatValue::AtLeast {
     value: &StatValue::Sum(&[
-        StatValue::CountAllKinds(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 1 | 2,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: false,
-        }),
+        StatValue::CountAllKinds(CountFilter::controlled(CREATURE_KIND | LAND_KIND)),
         StatValue::LandsEnteredThisTurn,
     ]),
     minimum: 1,
 };
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: LAND_OR_ENTRY,
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const BONUS: ScalingModifier = ScalingModifier::source(LAND_OR_ENTRY, 1, 0);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
@@ -30,19 +14,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: LAND_OR_ENTRY,
-                keywords: Keywords::TRAMPLE,
-            },
-            StaticAbilityFragment::ScalingModifier(0, BONUS),
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::TRAMPLE).when(LAND_OR_ENTRY),
+            ),
+            StaticAbilityFragment::ScalingModifier(BONUS),
         ],
     }],
     extras: &CardExtras {
-        scaling_modifiers: &[BONUS],
-        cost_alternatives: &[ManaCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 3,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(3, &[ChoiceColor::Red])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

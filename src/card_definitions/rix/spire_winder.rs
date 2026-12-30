@@ -1,12 +1,5 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const GROWTH: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::HasCitysBlessing,
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+const GROWTH: ScalingModifier = ScalingModifier::source(StatValue::HasCitysBlessing, 1, 1);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::FLYING,
@@ -19,12 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(0, GROWTH)],
+            fragments: &[StaticAbilityFragment::ScalingModifier(GROWTH)],
         },
     ],
-    extras: &CardExtras {
-        scaling_modifiers: &[GROWTH],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

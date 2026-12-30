@@ -1,10 +1,10 @@
 //! Exact attachment-trigger copies, with ordinary target and token choices.
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const COPY_TARGET: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::creature_you_control(),
+    base: &TargetRule::YOUR_CREATURE,
     predicate: &TargetPredicate::OtherThanAttachmentEventRecipient,
 };
 const HERO: Card = Card(5328);
@@ -20,7 +20,7 @@ const BLADE: CardRules = CardRules {
             condition: TriggerCondition::SelfBecomesAttachedToCreature,
             targets: TargetPlan::Single(TargetSpec::one(COPY_TARGET)),
             program: &[
-                Instruction::MayIfAttachmentEventLive { skip: 1 },
+                Instruction::may_if(OptionalCondition::AttachmentEventLive, 1),
                 Instruction::CopyTargetUntilAttachmentEnds,
             ],
         },
@@ -37,19 +37,9 @@ const BLADE: CardRules = CardRules {
             mana_component: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-        program: &[Instruction::AttachSource],
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
+        program: &[Instruction::Equip(EquipMode::Standard)],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

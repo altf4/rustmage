@@ -14,12 +14,12 @@ const ORIGINS: CardRules = CardRules {
                 &TriggerCondition::SpellCastOrLandPlayed,
             ),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::CastFromExile(&TriggerCondition::SpellCastOrLandPlayed),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -27,17 +27,8 @@ const ORIGINS: CardRules = CardRules {
 
 const LAND_RETURN: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        &[Instruction::ReturnToBattlefield],
+        TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(2))),
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };
@@ -67,11 +58,11 @@ const COMBAT_COPY: CardRules = CardRules {
     keywords: Keywords::HASTE,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::SourceOr(
-                &EntryPredicate::Kinds(32),
+            condition: TriggerCondition::enters_you(EntryPredicate::SourceOr(
+                &EntryPredicate::kinds(32),
             )),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::PlayerDamaged {
@@ -345,17 +336,14 @@ const COMBAT_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::ControlledSubtypeAttackAtLeast {
-                subtype: "Bird",
-                minimum: 2,
-            },
+            condition: TriggerCondition::attack_with(2, AttackerFilter::Subtype("Bird")),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         },
         TriggeredAbility {
             condition: TriggerCondition::ControlledCreatureAttacksWithKeyword(Keywords::FLYING),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -390,7 +378,7 @@ const CAST_VALUE_OBSERVER: CardRules = CardRules {
             event: &TriggerCondition::SelfAttacks,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
@@ -435,10 +423,10 @@ const DAMAGE_OBSERVER: CardRules = CardRules {
         cycling: false,
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost::ZERO,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         program: &[Instruction::DamageWithController {
             damage: 2,
-            controller_damage: 2,
+            controller_damage: AmountValue::Fixed(2),
         }],
         sorcery: false,
         once_per_turn: false,
@@ -446,7 +434,7 @@ const DAMAGE_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SourceDealtDamageAtLeast(4),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -513,7 +501,7 @@ const OPPONENT_LOSS_OBSERVER: CardRules = CardRules {
             amount: 1,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -581,20 +569,23 @@ const GROUP_PLAY: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_END_STEP,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ExileEachTopPlayUntilControllersNextEndStep],
+            program: &[Instruction::ExileTopLibrary {
+                players: PlayerSet::Each,
+                amount: AmountValue::Fixed(1),
+                result: LibraryExile::Grant(ExileGrant {
+                    recipient: ExileRecipient::Owner,
+                    ..ExileGrant::play(ExileWindow::UntilNextEndStep)
+                }),
+            }],
         },
         TriggeredAbility {
             condition: TriggerCondition::CastFromExile(&TriggerCondition::SpellCastOrLandPlayedBy(
                 CastRelation::Any,
             )),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -674,15 +665,7 @@ const RECENT_DEALER_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::PlayerDamaged {
             subject: DamageSubject::Creatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                filter: CreatureFilter::YOURS,
                 qualification: DamageQualification::EnteredBattlefieldThisTurn,
             },
             combat_only: true,
@@ -690,7 +673,7 @@ const RECENT_DEALER_OBSERVER: CardRules = CardRules {
             one_or_more: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };

@@ -18,30 +18,16 @@ const WARD_AND_DRAW: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::Ward),
             targets: TargetPlan::NONE,
-            program: &[Instruction::CounterUnlessPay {
-                cost: ManaCost {
-                    generic: 4,
-                    ..ManaCost::ZERO
-                },
-                subject: CounterSubject::Related,
-                exile: false,
-                unpaid_skip: 0,
-            }],
+            program: &[Instruction::counter_unless_pay::<4>(
+                CounterSubject::Related,
+            )],
         },
         TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            },
+            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::DrawToHandSize {
-                    players: PlayerSet::Controller,
-                    size: 3,
-                },
+                Instruction::draw(1),
+                Instruction::Draw(PlayerSet::Controller, AmountValue::ControllerHandDeficit(3)),
             ],
         },
     ],
@@ -50,17 +36,13 @@ const WARD_AND_DRAW: CardRules = CardRules {
 const ATTACK_REWARD: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttackDeclared {
-            minimum: 1,
-            power_min: None,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YouAttack,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Attacking,
         })),
         program: &[
-            Instruction::GrowScaled {
+            Instruction::Grow {
                 subject: Subject::Targets,
                 amount: AmountValue::TargetPermanentStat {
                     group: 0,
@@ -208,7 +190,7 @@ const COLD_ENTRY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: 1,
         }),
@@ -225,7 +207,7 @@ const TAPPED_COHORT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreaturesBecomeTapped,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };

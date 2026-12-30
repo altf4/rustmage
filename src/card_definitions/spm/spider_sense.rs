@@ -2,19 +2,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Union(&[
-            TargetRule::SpellKinds {
-                kinds: 12,
-                excluded: 0,
+            TargetRule::spell(INSTANT_OR_SORCERY),
+            TargetRule::Ability {
+                controller: CastRelation::Any,
+                triggered_only: true,
             },
-            TargetRule::TriggeredAbility { relation: -1 },
         ])),
         &[Instruction::Counter],
     ),
     extras: &CardExtras {
-        web_slinging_cost: Some(ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 0,
-        }),
+        web_slinging_cost: Some(ManaCost::BLUE),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

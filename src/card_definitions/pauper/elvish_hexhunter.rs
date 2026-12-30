@@ -1,32 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 0,
-        }],
+        cost_alternatives: &[ManaCost::WHITE],
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
-            tap: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
+            alternatives: &[ManaCost::WHITE],
             sacrifice: true,
-            alternatives: &[ManaCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 0,
-            }],
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana_and_tap(ManaCost::GREEN)
         },
-        targets: one(object(32)),
-        program: &[Instruction::Destroy],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        one(TargetRule::ENCHANTMENT),
+        &[Instruction::DESTROY],
+    )],
     ..CardRules::EMPTY
 };

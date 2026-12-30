@@ -1,6 +1,6 @@
 const BASE: LiveStaticEffect = LiveStaticEffect {
     recipients: LiveStatRecipients::Creatures {
-        relation: 0,
+        relation: CastRelation::You,
         other: true,
         enchanted_by_controller: false,
     },

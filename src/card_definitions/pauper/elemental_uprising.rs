@@ -1,23 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::your_permanent(LAND_KIND)),
         &[
-            Instruction::AnimateTargets(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
-                base: Some((4, 4)),
-                keywords: Keywords::HASTE,
-                duration: AnimationDuration::EndOfTurn,
-            }),
+            Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    creature_types: AnimationCreatureTypes::Additional(&["Elemental"]),
+                    base: Some((4, 4)),
+                    keywords: Keywords::HASTE,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
+                },
+            ),
             Instruction::RequireSubjectBlocked {
                 subject: Subject::Targets,
             },

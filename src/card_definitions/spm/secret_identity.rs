@@ -3,25 +3,35 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Conceal — Until end of turn, target creature you control becomes a Citizen with base power and toughness 1/1 and gains hexproof.",
-            targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::ChangeTargetCreatureForm(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Named(&["Citizen"]),
-                base: Some((1, 1)),
-                keywords: Keywords::HEXPROOF,
-                duration: AnimationDuration::EndOfTurn,
-            })],
+            targets: one(TargetRule::YOUR_CREATURE),
+            program: &[Instruction::ChangeForm {
+                subject: Subject::Targets,
+                mode: AnimationTypeMode::PreserveCardTypes,
+                spec: &AnimationSpec {
+                    creature_types: AnimationCreatureTypes::Named(&["Citizen"]),
+                    base: Some((1, 1)),
+                    keywords: Keywords::HEXPROOF,
+                    ..AnimationSpec::UNTIL_END_OF_TURN
+                },
+                colors: None,
+                base_size: None,
+            }],
         },
         SpellMode {
             text: "Reveal — Until end of turn, target creature you control becomes a Hero with base power and toughness 3/4 and gains flying and vigilance.",
-            targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::ChangeTargetCreatureForm(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Named(&["Hero"]),
-                base: Some((3, 4)),
-                keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
-                duration: AnimationDuration::EndOfTurn,
-            })],
+            targets: one(TargetRule::YOUR_CREATURE),
+            program: &[Instruction::ChangeForm {
+                subject: Subject::Targets,
+                mode: AnimationTypeMode::PreserveCardTypes,
+                spec: &AnimationSpec {
+                    creature_types: AnimationCreatureTypes::Named(&["Hero"]),
+                    base: Some((3, 4)),
+                    keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
+                    ..AnimationSpec::UNTIL_END_OF_TURN
+                },
+                colors: None,
+                base_size: None,
+            }],
         },
     ]),
     ..CardRules::EMPTY

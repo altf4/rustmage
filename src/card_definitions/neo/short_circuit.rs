@@ -1,16 +1,9 @@
 const AURA: AuraSpec = AuraSpec {
-    kinds: 1 | 16,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
+    kinds: CREATURE_KIND | ARTIFACT_KIND,
+    relation: CastRelation::Any,
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(1 | 16))),
+    effect: Effect::Aura(one(TargetRule::ARTIFACT_OR_CREATURE)),
     aura: Some(AURA),
     keywords: Keywords::FLASH,
     static_groups: &[StaticAbilityGroup {
@@ -33,9 +26,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     }],
-    extras: &CardExtras {
-        aura: Some(AURA),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

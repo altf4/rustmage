@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
 use rustmage_core::{cards::*, engine::*};
 
@@ -12,11 +12,7 @@ const EXCESS: TriggeredAbility = TriggeredAbility {
         relation: CastRelation::Opponent,
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::CreateTokens {
-        token: TREASURE,
-        amount: 1,
-        tapped: false,
-    }],
+    program: &[Instruction::create_tokens(TREASURE, 1)],
 };
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -27,32 +23,29 @@ const CREATURE_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     ..OBSERVER
 };
-const ALL_CREATURES: BattlefieldFilter = BattlefieldFilter {
-    kinds: 1,
-    relation: -1,
-    nonland: false,
-    tapped: None,
-    without: Keywords::NONE,
-    subtype: None,
-    max_mana: u32::MAX,
-};
+const ALL_CREATURES: BattlefieldFilter = BattlefieldFilter::CREATURE;
 const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DamageBattlefield {
-            filters: &[ALL_CREATURES],
-            players: None,
-            amount: 3,
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::CREATURES,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(3),
+                players: GroupDamagePlayers::None,
+                target_amount: 0,
+                exile_if_dies: None,
+            },
         }],
     ),
     ..CardRules::EMPTY
 };
 const POWER_HITS: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::PermanentsDealPowerDamage {
             filters: &[BattlefieldFilter {
-                relation: 0,
+                relation: CastRelation::You,
                 subtype: Some("Bear"),
                 ..ALL_CREATURES
             }],
@@ -69,10 +62,6 @@ const REDIRECTOR: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REDIRECT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const WITHER: CardRules = CardRules {

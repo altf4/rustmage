@@ -8,26 +8,15 @@ use rustmage_core::{cards::*, engine::*};
 const SPLITTER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Main1,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_FIRST_MAIN,
         targets: TargetPlan::NONE,
-        program: &[Instruction::AddManaSplitScaled {
-            first: ChoiceColor::Red,
-            second: ChoiceColor::Green,
-            amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
+        program: &[Instruction::add_mana(
+            ManaUnit::Split(ChoiceColor::Red, ChoiceColor::Green),
+            AmountValue::Stat(StatValue::Count(CountFilter {
                 subtype: Some("Raccoon"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             })),
-        }],
+        )],
     }],
     ..CardRules::EMPTY
 };

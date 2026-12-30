@@ -270,7 +270,8 @@ fn stensia_uprising_counts_after_its_human_enters_and_targets_only_after_sacrifi
         pass_pair(&mut g);
         assert_eq!(tokens(&g, p, Card::from_catalogue_id(7804)).len(), 1);
         if lands == 11 {
-            act(&mut g, Action::ChooseOptional { accept: true });
+            let object = g.object_ref(enchantment);
+            act(&mut g, Action::Sacrifice { object });
             choose_target(&mut g, Target::Player(p.other()));
             settle(&mut g);
             assert_eq!(life_total(&g, p.other()), 13);

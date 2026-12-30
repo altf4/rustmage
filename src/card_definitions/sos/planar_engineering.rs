@@ -3,23 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    artifact_enchantment_or_token: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 2,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    subtype: None,
-                },
-                amount: 2,
-                optional_skip: None,
-            },
-            Instruction::Search(SearchSpec {
+            Instruction::sacrifice(PlayerSet::Controller, SacrificeFilter::LAND, 2),
+            Instruction::search(SearchSpec {
                 filter: SearchFilter::BasicLand,
                 maximum: 4,
                 destination: SearchDestination::Battlefield,

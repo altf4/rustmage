@@ -1,27 +1,16 @@
-const EVOKE: ManaCost = ManaCost {
-    generic: 3,
-    colored: [0, 0, 1, 0, 0, 0],
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            program: &[Instruction::Discard(PlayerSet::Targeted, 2)],
+            targets: one(TargetRule::PLAYER),
+            program: &[Instruction::discard_from(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(2),
+            )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEvokedEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeSourceByController],
-        },
+        TriggeredAbility::EVOKE_SACRIFICE,
     ],
-    extras: &CardExtras {
-        evoke_costs: &[EVOKE],
-        cost_alternatives: &[EVOKE],
-        ..CardExtras::EMPTY
-    },
+    extras: &CardExtras::evoke(&[ManaCost::with_symbols(3, &[ChoiceColor::Black])]),
     ..CardRules::EMPTY
 };

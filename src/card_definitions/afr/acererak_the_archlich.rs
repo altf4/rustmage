@@ -1,17 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 event: &TriggerCondition::SelfEnters,
-                guard: StepGuard::Expression {
-                    value: StatValue::DungeonsCompleted(Some(Card::from_catalogue_id(8695))),
-                    minimum: None,
-                    maximum: Some(0),
-                },
+                guard: StepGuard::at_most(
+                    StatValue::DungeonsCompleted(Some(Card::from_catalogue_id(8695))),
+                    0,
+                ),
             },
-            targets: TargetPlan::NONE,
-            program: &[
+            &[
                 Instruction::ReturnSourceToHand(TargetZone::Battlefield),
                 Instruction::VentureIntoDungeon(&[
                     Card::from_catalogue_id(8693),
@@ -19,35 +17,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     Card::from_catalogue_id(8695),
                 ]),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter {
-                        kinds: 1,
-                        other: false,
-                        subtype: None,
-                        source_only: false,
-                        nonland: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        keywords: Keywords::NONE,
-                    },
-                    players: PlayerSet::Opponent,
-                    amount: 1,
-                    optional_skip: Some(1),
-                },
-                Instruction::Skip(1),
-                Instruction::CreateTokens {
-                    token: Card::from_catalogue_id(5258),
-                    amount: 1,
-                    tapped: false,
-                },
-            ],
-        },
+        ),
+        TriggeredAbility::attacks(&[
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::Sacrifice,
+                filter: SacrificeFilter::CREATURE,
+                players: PlayerSet::Opponent,
+                amount: AmountValue::Fixed(1),
+                optional_skip: Some(1),
+            },
+            Instruction::Skip(1),
+            Instruction::create_tokens(Card::from_catalogue_id(5258), 1),
+        ]),
     ],
 
     ..CardRules::EMPTY

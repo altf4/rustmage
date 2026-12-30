@@ -3,32 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Graveyard,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [0, 1, 0, 0, 0, 0],
-            mana_component: true,
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::DiscardCards(printed_nonzero!(2)),
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToBattlefield { tapped: true }],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::DiscardCards(printed_nonzero!(2)),
+                    filter: SacrificeFilter::ANY,
+                }),
+                ..ActivationCost::mana(ManaCost::with_symbols(2, &[ChoiceColor::Blue]))
+            },
+            &[Instruction::ReturnSource(ReturnSpec::OWNER.tapped())],
+        )
     }],
     ..CardRules::EMPTY
 };

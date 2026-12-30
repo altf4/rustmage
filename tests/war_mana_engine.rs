@@ -75,13 +75,13 @@ const JIANG: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledCounteredCreatureTapMana {
-            counter: Some(CounterKind::PlusOne),
-            production: ManaProduction::Choice {
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::ControlledCreaturesWithCounter(Some(CounterKind::PlusOne)),
+            ManaProduction::Choice {
                 mask: 31,
                 amount: 1,
             },
-        }],
+        )],
     }],
     ..CardRules::EMPTY
 };

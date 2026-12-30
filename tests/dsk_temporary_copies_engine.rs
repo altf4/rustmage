@@ -21,7 +21,7 @@ const COPY_ABILITY: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::creature_you_control(),
+            base: &TargetRule::YOUR_CREATURE,
             predicate: &TargetPredicate::Nonlegendary,
         }),
         // The preexisting Food subtype lets this exercise the engine independently.
@@ -34,13 +34,9 @@ const COPY_ABILITY: CardRules = CardRules {
 const END_TRIGGER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::EACH_END_STEP,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 7)],
+        program: &[Instruction::gain_life(7)],
     }],
     ..CardRules::EMPTY
 };
@@ -346,10 +342,10 @@ fn a_prevented_exile_still_supplies_the_copy_with_no_object_to_return() {
 const ENTRANT_COPY: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SubtypeEntersYou("Dragon"),
+        condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Dragon"])),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::CopyEnteringOnSourceUntilEndKeepingName,
         ],
     }],
@@ -390,14 +386,10 @@ fn optional_copy_keeps_the_source_name_counters_and_incarnation_after_the_entran
 const TOP_COPY: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::RevealTopCopyCreatureOnSourceUntilEnd(Keywords::FLYING),
         ],
     }],

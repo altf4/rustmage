@@ -374,14 +374,7 @@ pub(super) fn face_parent(card: Card) -> Option<Card> { (catalogue().face_parent
 pub(super) fn physical_identity(card: Card) -> Option<&'static str> { (catalogue().physical_identity)(card) }
 pub(super) fn token_info(card: Card) -> Option<&'static TokenInfo> { (catalogue().token_info)(card) }
 pub(super) fn emblem_info(card: Card) -> Option<&'static EmblemInfo> { (catalogue().emblem_info)(card) }
-pub(super) fn static_modifiers(card: Card) -> &'static [StaticModifier] { super::authored::extras(card).static_modifiers }
-pub(super) fn equipment(card: Card) -> Option<EquipmentSpec> { super::authored::extras(card).equipment }
-pub(super) fn aura(card: Card) -> Option<AuraSpec> { super::authored::extras(card).aura }
-pub(super) fn static_ability_groups(card: Card) -> &'static [StaticAbilityGroup] { super::authored::extras(card).static_ability_groups }
 pub(super) fn live_static_effects(card: Card) -> &'static [LiveStaticEffect] { super::authored::extras(card).live_static_effects }
-pub(super) fn tiered_costs(card: Card) -> Option<&'static [ManaCost]> { super::authored::extras(card).tiered_costs }
-pub(super) fn base_stat_setter(card: Card) -> Option<BaseStatSetter> { super::authored::extras(card).base_stat_setter }
-pub(super) fn combat_restriction(card: Card) -> Option<CombatRestriction> { super::authored::extras(card).combat_restriction }
 pub(super) fn role(card: Card) -> Option<RoleKind> { super::authored::extras(card).role }
 pub(super) fn plot_cost(card: Card) -> Option<ManaCost> { super::authored::extras(card).plot_cost }
 pub(super) fn adventure_identity(card: Card) -> Option<&'static str> { super::authored::extras(card).adventure_identity }
@@ -391,15 +384,6 @@ pub(super) fn omen_spell(card: Card) -> Option<Card> { super::authored::extras(c
 pub(super) fn omen_parent(card: Card) -> Option<Card> { super::authored::extras(card).omen_parent }
 pub(super) fn warp_cost(card: Card) -> Option<ManaCost> { super::authored::extras(card).warp_cost }
 pub(super) fn vehicle_stats(card: Card) -> Option<Stats> { super::authored::extras(card).vehicle_stats }
-pub(super) fn replacement_effects(card: Card) -> &'static [ReplacementSpec] { super::authored::extras(card).replacement_effects }
-pub(super) fn attached_subtype(card: Card) -> Option<&'static str> { super::authored::extras(card).attached_subtype }
-pub(super) fn attached_turn_keywords(card: Card) -> Keywords { super::authored::extras(card).attached_turn_keywords }
-pub(super) fn dynamic_stats(card: Card) -> Option<DynamicStats> { super::authored::extras(card).dynamic_stats }
-pub(super) fn scaling_modifiers(card: Card) -> &'static [ScalingModifier] { super::authored::extras(card).scaling_modifiers }
-pub(super) fn entry_trigger_suppression(card: Card) -> u16 { super::authored::extras(card).entry_trigger_suppression }
-pub(super) fn controlled_entry_untapped(card: Card) -> u16 { super::authored::extras(card).controlled_entry_untapped }
-pub(super) fn opponent_entry_tapped(card: Card) -> u16 { super::authored::extras(card).opponent_entry_tapped }
-pub(super) fn keyword_grants(card: Card) -> &'static [KeywordGrant] { super::authored::extras(card).keyword_grants }
 pub(super) fn additional_cost(card: Card) -> Option<AdditionalCost> { super::authored::extras(card).additional_cost }
 pub(super) fn collect_evidence(card: Card) -> Option<(u16, u32)> { super::authored::extras(card).collect_evidence }
 pub(super) fn bargain_reduction(card: Card) -> Option<u32> { super::authored::extras(card).bargain_reduction }
@@ -408,21 +392,15 @@ pub(super) fn x_entry_counters(card: Card) -> bool { super::authored::extras(car
 pub(super) fn kicker_cost(card: Card) -> Option<ManaCost> { super::authored::extras(card).kicker_cost }
 pub(super) fn gift(card: Card) -> Option<GiftSpec> { super::authored::extras(card).gift }
 pub(super) fn kicked_entry_counters(card: Card) -> u16 { super::authored::extras(card).kicked_entry_counters }
-pub(super) fn counter_keyword_grants(card: Card) -> &'static [(CounterKind, Keywords)] { super::authored::extras(card).counter_keyword_grants }
 pub(super) fn offspring_cost(card: Card) -> Option<ManaCost> { super::authored::extras(card).offspring_cost }
 pub(super) fn offspring_copy(card: Card) -> Option<Card> { super::authored::extras(card).offspring_copy }
 pub(super) fn flashback_cost(card: Card) -> Option<ManaCost> { super::authored::extras(card).flashback_cost }
-pub(super) fn target_cost_reduction(card: Card) -> Option<&'static TargetSpellReduction> { super::authored::extras(card).target_cost_reduction }
-pub(super) fn cast_timing_grants(card: Card) -> &'static [CastFilter] { super::authored::extras(card).cast_timing_grants }
-pub(super) fn cost_reductions(card: Card) -> &'static [SpellReduction] { super::authored::extras(card).cost_reductions }
 pub(super) fn cost_alternatives(card: Card) -> &'static [ManaCost] { super::authored::extras(card).cost_alternatives }
 pub(super) fn entry_counter_rules(card: Card) -> &'static [EntryCounterRule] { super::authored::extras(card).entry_counter_rules }
 pub(super) fn starting_loyalty(card: Card) -> u64 { super::authored::extras(card).starting_loyalty }
 pub(super) fn exhaust_mask(card: Card) -> u64 { super::authored::extras(card).exhaust_mask }
 pub(super) fn has_convoke(card: Card) -> bool { super::authored::extras(card).has_convoke }
-pub(super) fn static_cast_restriction(card: Card) -> u8 { super::authored::extras(card).static_cast_restriction }
 pub(super) fn uncounterable(card: Card) -> bool { super::authored::extras(card).uncounterable }
-pub(super) fn enchanted_modifiers(card: Card) -> &'static [EnchantedModifier] { super::authored::extras(card).enchanted_modifiers }
 pub(super) fn flash_surcharge(card: Card) -> Option<ManaCost> { super::authored::extras(card).flash_surcharge }
 pub(super) fn cost_alternative_guard(card: Card) -> Option<StepGuard> { super::authored::extras(card).cost_alternative_guard }
 pub(super) fn mana_alternative_replaces_additional(card: Card) -> bool { super::authored::extras(card).mana_alternative_replaces_additional }

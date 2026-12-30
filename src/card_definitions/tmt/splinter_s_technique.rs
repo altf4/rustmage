@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SearchRequired(SearchSpec {
+        &[Instruction::search_required(SearchSpec {
             filter: SearchFilter::Any,
             maximum: 1,
             destination: SearchDestination::Hand,
@@ -11,10 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })],
     ),
     extras: &CardExtras {
-        sneak_costs: &[ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 1,
-        }],
+        sneak_costs: &[ManaCost::with_symbols(1, &[ChoiceColor::Black])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

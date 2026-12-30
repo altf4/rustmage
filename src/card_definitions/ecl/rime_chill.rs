@@ -3,16 +3,7 @@ const VIVID: SpellReduction = SpellReduction {
     source_only: true,
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Stat {
-        value: StatValue::Colors(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 0,
-            exclude: 0,
-            subtype: None,
-            basic: false,
-            other: false,
-            cards_only: false,
-        }),
+        value: StatValue::Colors(CountFilter::controlled(0)),
         factor: 1,
     },
     turn: CostTurn::Any,
@@ -21,30 +12,17 @@ const VIVID: SpellReduction = SpellReduction {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, VIVID)],
+    fragments: &[StaticAbilityFragment::CostReduction(VIVID)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 2,
-        }),
+        TargetPlan::up_to(2, TargetRule::CREATURE),
         &[
-            Instruction::Tap,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::Stun,
-                amount: 1,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::Tap(Subject::Targets),
+            Instruction::put_counters(Subject::Targets, CounterKind::Stun, 1),
+            Instruction::draw(1),
         ],
     ),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        cost_reductions: &[VIVID],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

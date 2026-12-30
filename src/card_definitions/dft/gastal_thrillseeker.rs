@@ -8,13 +8,14 @@ const GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::AtLeast {
-                value: &StatValue::ControllerSpeed,
-                minimum: 4,
-            },
-            keywords: Keywords::DEATHTOUCH.union(Keywords::HASTE),
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::DEATHTOUCH.union(Keywords::HASTE)).when(
+                StatValue::AtLeast {
+                    value: &StatValue::ControllerSpeed,
+                    minimum: 4,
+                },
+            ),
+        )],
     },
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -22,17 +23,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
-        program: &[
-            Instruction::Damage(1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
-        ],
+        targets: one(TargetRule::OPPONENT),
+        program: &[Instruction::damage(1), Instruction::gain_life(1)],
     }],
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

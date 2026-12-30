@@ -5,27 +5,19 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const DEALT_TO_PLAYER: TriggerCondition = TriggerCondition::PlayerDamaged {
-    subject: DamageSubject::Source,
-    combat_only: true,
-    opponent_only: false,
-    one_or_more: false,
-};
+const DEALT_TO_PLAYER: TriggerCondition = TriggerCondition::COMBAT_DAMAGE_TO_PLAYER;
 
-const PRIVATE_LOOK: &[Instruction] = &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-    spec: LibrarySelectionSpec {
-        look: 0,
-        count: LibrarySelectionCount::Fixed(1),
-        filter: LibrarySelectionFilter::Any,
-        optional: false,
-        reveal: false,
-        remainder: LibraryRemainder::Graveyard,
-    },
-    look: LibraryLook::Amount(AmountValue::DamageEventAmount),
-    destination: LibraryPickDestination::Hand,
-    public: false,
-    maximum_mana_value: None,
-})];
+const PRIVATE_LOOK: &[Instruction] =
+    &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+        LibraryLook::Amount(AmountValue::DamageEventAmount),
+        LibrarySelectionSpec {
+            count: LibrarySelectionCount::Fixed(1),
+            filter: LibrarySelectionFilter::Any,
+            optional: false,
+            reveal: false,
+            remainder: LibraryRemainder::Graveyard,
+        },
+    ))];
 
 const GRAVE_GRANT: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -39,7 +31,7 @@ const GRAVE_GRANT: CardRules = CardRules {
             exile_self: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         program: &[Instruction::GrantTargetPermanentTrigger(0)],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Graveyard,

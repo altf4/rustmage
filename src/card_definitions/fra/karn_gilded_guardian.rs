@@ -1,169 +1,118 @@
 // Authored from pinned Oracle and full XMage card and color-count helper; awaiting tests.
 const OTHER_ARTIFACTS: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 16,
-    exclude: 0,
-    subtype: None,
-    basic: false,
     other: true,
-    cards_only: false,
+    ..CountFilter::controlled(ARTIFACT_KIND)
 };
-const INTRINSIC: &[StaticAbilityGroup] = &[StaticAbilityGroup {
-    line: 0,
-    first_layer: AbilityLayer::Ability,
-    fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-        Keywords::VIGILANCE.union(Keywords::TRAMPLE),
-    )],
-}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DrawScaled(
-            PlayerSet::Controller,
-            AmountValue::Stat(StatValue::Colors(OTHER_ARTIFACTS)),
-        )],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
+    triggers: &[TriggeredAbility::enters(&[Instruction::Draw(
+        PlayerSet::Controller,
+        AmountValue::Stat(StatValue::Colors(OTHER_ARTIFACTS)),
+    )])],
     keywords: Keywords::VIGILANCE.union(Keywords::TRAMPLE),
-    static_groups: INTRINSIC,
     extras: &CardExtras {
-        static_ability_groups: INTRINSIC,
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                generic: 8,
-            },
-            ManaCost {
-                colored: [0, 0, 0, 1, 0, 0],
-                generic: 8,
-            },
-            ManaCost {
-                colored: [0, 0, 0, 1, 1, 0],
-                generic: 6,
-            },
-            ManaCost {
-                colored: [0, 0, 1, 0, 0, 0],
-                generic: 8,
-            },
-            ManaCost {
-                colored: [0, 0, 1, 0, 1, 0],
-                generic: 6,
-            },
-            ManaCost {
-                colored: [0, 0, 1, 1, 0, 0],
-                generic: 6,
-            },
-            ManaCost {
-                colored: [0, 0, 1, 1, 1, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [0, 1, 0, 0, 0, 0],
-                generic: 8,
-            },
-            ManaCost {
-                colored: [0, 1, 0, 0, 1, 0],
-                generic: 6,
-            },
-            ManaCost {
-                colored: [0, 1, 0, 1, 0, 0],
-                generic: 6,
-            },
-            ManaCost {
-                colored: [0, 1, 0, 1, 1, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [0, 1, 1, 0, 0, 0],
-                generic: 6,
-            },
-            ManaCost {
-                colored: [0, 1, 1, 0, 1, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [0, 1, 1, 1, 0, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [0, 1, 1, 1, 1, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [1, 0, 0, 0, 0, 0],
-                generic: 8,
-            },
-            ManaCost {
-                colored: [1, 0, 0, 0, 1, 0],
-                generic: 6,
-            },
-            ManaCost {
-                colored: [1, 0, 0, 1, 0, 0],
-                generic: 6,
-            },
-            ManaCost {
-                colored: [1, 0, 0, 1, 1, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [1, 0, 1, 0, 0, 0],
-                generic: 6,
-            },
-            ManaCost {
-                colored: [1, 0, 1, 0, 1, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [1, 0, 1, 1, 0, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [1, 0, 1, 1, 1, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [1, 1, 0, 0, 0, 0],
-                generic: 6,
-            },
-            ManaCost {
-                colored: [1, 1, 0, 0, 1, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [1, 1, 0, 1, 0, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [1, 1, 0, 1, 1, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [1, 1, 1, 0, 0, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [1, 1, 1, 0, 1, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [1, 1, 1, 1, 0, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [1, 1, 1, 1, 1, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(8, &[ChoiceColor::Green]),
+            ManaCost::with_symbols(8, &[ChoiceColor::Red]),
+            ManaCost::with_symbols(6, &[ChoiceColor::Red, ChoiceColor::Green]),
+            ManaCost::with_symbols(8, &[ChoiceColor::Black]),
+            ManaCost::with_symbols(6, &[ChoiceColor::Black, ChoiceColor::Green]),
+            ManaCost::with_symbols(6, &[ChoiceColor::Black, ChoiceColor::Red]),
+            ManaCost::with_symbols(
+                4,
+                &[ChoiceColor::Black, ChoiceColor::Red, ChoiceColor::Green],
+            ),
+            ManaCost::with_symbols(8, &[ChoiceColor::Blue]),
+            ManaCost::with_symbols(6, &[ChoiceColor::Blue, ChoiceColor::Green]),
+            ManaCost::with_symbols(6, &[ChoiceColor::Blue, ChoiceColor::Red]),
+            ManaCost::with_symbols(
+                4,
+                &[ChoiceColor::Blue, ChoiceColor::Red, ChoiceColor::Green],
+            ),
+            ManaCost::with_symbols(6, &[ChoiceColor::Blue, ChoiceColor::Black]),
+            ManaCost::with_symbols(
+                4,
+                &[ChoiceColor::Blue, ChoiceColor::Black, ChoiceColor::Green],
+            ),
+            ManaCost::with_symbols(
+                4,
+                &[ChoiceColor::Blue, ChoiceColor::Black, ChoiceColor::Red],
+            ),
+            ManaCost::with_symbols(
+                2,
+                &[
+                    ChoiceColor::Blue,
+                    ChoiceColor::Black,
+                    ChoiceColor::Red,
+                    ChoiceColor::Green,
+                ],
+            ),
+            ManaCost::with_symbols(8, &[ChoiceColor::White]),
+            ManaCost::with_symbols(6, &[ChoiceColor::White, ChoiceColor::Green]),
+            ManaCost::with_symbols(6, &[ChoiceColor::White, ChoiceColor::Red]),
+            ManaCost::with_symbols(
+                4,
+                &[ChoiceColor::White, ChoiceColor::Red, ChoiceColor::Green],
+            ),
+            ManaCost::with_symbols(6, &[ChoiceColor::White, ChoiceColor::Black]),
+            ManaCost::with_symbols(
+                4,
+                &[ChoiceColor::White, ChoiceColor::Black, ChoiceColor::Green],
+            ),
+            ManaCost::with_symbols(
+                4,
+                &[ChoiceColor::White, ChoiceColor::Black, ChoiceColor::Red],
+            ),
+            ManaCost::with_symbols(
+                2,
+                &[
+                    ChoiceColor::White,
+                    ChoiceColor::Black,
+                    ChoiceColor::Red,
+                    ChoiceColor::Green,
+                ],
+            ),
+            ManaCost::with_symbols(6, &[ChoiceColor::White, ChoiceColor::Blue]),
+            ManaCost::with_symbols(
+                4,
+                &[ChoiceColor::White, ChoiceColor::Blue, ChoiceColor::Green],
+            ),
+            ManaCost::with_symbols(
+                4,
+                &[ChoiceColor::White, ChoiceColor::Blue, ChoiceColor::Red],
+            ),
+            ManaCost::with_symbols(
+                2,
+                &[
+                    ChoiceColor::White,
+                    ChoiceColor::Blue,
+                    ChoiceColor::Red,
+                    ChoiceColor::Green,
+                ],
+            ),
+            ManaCost::with_symbols(
+                4,
+                &[ChoiceColor::White, ChoiceColor::Blue, ChoiceColor::Black],
+            ),
+            ManaCost::with_symbols(
+                2,
+                &[
+                    ChoiceColor::White,
+                    ChoiceColor::Blue,
+                    ChoiceColor::Black,
+                    ChoiceColor::Green,
+                ],
+            ),
+            ManaCost::with_symbols(
+                2,
+                &[
+                    ChoiceColor::White,
+                    ChoiceColor::Blue,
+                    ChoiceColor::Black,
+                    ChoiceColor::Red,
+                ],
+            ),
+            ManaCost::with_symbols(0, &ChoiceColor::ALL),
         ],
         ..CardExtras::EMPTY
     },

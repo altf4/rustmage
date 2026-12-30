@@ -20,7 +20,7 @@ fn life_loss_mixed_exile(audit: &mut Audit) {
         }],
         ..CardRules::EMPTY
     };
-    const LOSS: CardRules = spell(&[Instruction::LoseLife(PlayerSet::Controller, 3)]);
+    const LOSS: CardRules = spell(&[Instruction::lose_life(3)]);
     let mut t = Deal::new(&["Hill Giant", "Opt", "Shock", "Murder"])
         .rules("Hill Giant", &OBSERVER)
         .rules("Opt", &LOSS)
@@ -52,7 +52,7 @@ fn life_loss_mixed_exile(audit: &mut Audit) {
 }
 
 pub(super) fn exercise_search(audit: &mut Audit) {
-    const SPLIT: CardRules = spell(&[Instruction::SearchRequired(SearchSpec {
+    const SPLIT: CardRules = spell(&[Instruction::search_required(SearchSpec {
         filter: SearchFilter::Any,
         maximum: 2,
         destination: SearchDestination::ControllerChosenHandRestGraveyard,
@@ -112,22 +112,13 @@ fn choose_opposing_permanents_for_counters(audit: &mut Audit) {
         Instruction::ChooseObjects {
             kind: EffectChoiceKind::RememberOpposingPermanentsWithoutKinds(32),
             players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 4,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(4),
             optional_skip: None,
         },
         Instruction::PutRememberedPermanentCounters {
             kind: CounterKind::Aim,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
         },
     ]);
     let mut t = Deal::new(&["Opt", "Grizzly Bears"])
@@ -244,14 +235,8 @@ pub(super) fn exercise_nested_sacrifice_mana(audit: &mut Audit) {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::Sacrifice,
                     filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
                         subtype: Some("Goblin"),
+                        ..SacrificeFilter::ANY
                     },
                 }),
                 ..ActivationCost::ZERO

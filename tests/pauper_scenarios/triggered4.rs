@@ -528,6 +528,31 @@ fn sengir_creatures_remember_damage_to_the_dying_blocker() {
 }
 
 #[test]
+fn optional_untaps_skip_an_untapped_or_departed_source() {
+    for (name, spell) in [
+        ("Nettle Sentinel", "Bear Cub"),
+        ("Battered Golem", "Ornithopter"),
+    ] {
+        let mut g = scenario(P);
+        let source = put(&mut g, P, name, Zone::Battlefield);
+        cast_by(&mut g, P, spell);
+        if name == "Battered Golem" {
+            pass_pair(&mut g);
+        }
+        assert!(matches!(
+            g.state.stack.last().unwrap().kind,
+            StackKind::TriggeredAbility { .. }
+        ));
+        let mut gone = g.clone();
+        gone.move_object(source, Zone::Graveyard);
+        resolve(&mut gone);
+        assert_eq!(gone.object_view(source).zone, Zone::Graveyard);
+        resolve(&mut g);
+        assert!(!g.object_view(source).tapped);
+    }
+}
+
+#[test]
 fn untap_restrictions_still_allow_triggered_untaps() {
     for name in [
         "Brass Gnat",

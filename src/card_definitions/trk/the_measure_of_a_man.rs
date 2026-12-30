@@ -1,15 +1,6 @@
 // Oracle and official Star Trek release notes reviewed; XMage class absent at the pinned revision.
 const NONTOKEN_ARTIFACT_OR_CREATURE: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 1 | 16,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    base: &TargetRule::ARTIFACT_OR_CREATURE,
     predicate: &TargetPredicate::Nontoken,
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -17,30 +8,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: NONTOKEN_ARTIFACT_OR_CREATURE,
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::ExileTargetsLinkedToSource],
+            targets: TargetPlan::up_to(1, NONTOKEN_ARTIFACT_OR_CREATURE),
+            program: &[Instruction::EXILE_LINKED],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5296),
-                amount: 1,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::create_tokens(Card(5296), 1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::ReturnLinkedExileToBattlefield,
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::gain_life(2),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

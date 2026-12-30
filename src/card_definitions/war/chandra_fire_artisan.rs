@@ -1,24 +1,5 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const fn loyalty(
-    change: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(change),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        cycling: false,
-        exhaust: false,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
+
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -26,32 +7,26 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::NONE,
-            &[Instruction::ExileTopPlay {
-                amount: 1,
-                next_turn: false,
-            }],
+            &[Instruction::exile_and_play_this_turn(1)],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -7,
             TargetPlan::NONE,
-            &[Instruction::ExileTopPlay {
-                amount: 7,
-                next_turn: false,
-            }],
+            &[Instruction::exile_and_play_this_turn(7)],
         ),
     ],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfLoyaltyCountersRemoved,
         targets: one(TargetRule::Union(&[
-            TargetRule::Player {
-                opponent_only: true,
-            },
-            object(PLANESWALKER_KIND as u8),
+            TargetRule::OPPONENT,
+            TargetRule::PLANESWALKER,
         ])),
-        program: &[Instruction::DamageScaled(AmountValue::CounterRemovalAmount)],
+        program: &[Instruction::damage_amount(
+            AmountValue::CounterRemovalAmount,
+        )],
     }],
     ..CardRules::EMPTY
 };

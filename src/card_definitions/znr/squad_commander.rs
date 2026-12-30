@@ -1,35 +1,27 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensScaled {
-                token: Card(9597),
-                amount: AmountValue::Stat(StatValue::PartySize),
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Expression {
-                    value: StatValue::PartySize,
-                    minimum: Some(4),
-                    maximum: None,
-                },
+        TriggeredAbility::enters(&[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
+            token: Card(9597),
+            amount: AmountValue::Stat(StatValue::PartySize),
+            tapped: false,
+        }]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                guard: StepGuard::at_least(StatValue::PartySize, 4),
+                event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GrowPlayerCreatures {
-                    players: PlayerSet::Controller,
+            &[Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::Modify {
                     power: 1,
                     toughness: 0,
+                    amount: AmountValue::Fixed(1),
+                    keywords: Keywords::INDESTRUCTIBLE,
                 },
-                Instruction::GrantControlledCreaturesThisTurn(Keywords::INDESTRUCTIBLE),
-            ],
-        },
+            )],
+        ),
     ],
     ..CardRules::EMPTY
 };

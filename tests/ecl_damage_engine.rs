@@ -13,28 +13,19 @@ const TANK: CardRules = CardRules {
     effect: Effect::Creature(10, 10),
     ..CardRules::EMPTY
 };
-const CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const CREATURE: TargetRule = TargetRule::CREATURE;
 const DEATH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::Single(TargetSpec::one(CREATURE)),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
     }],
     ..BODY
 };
 const KILL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(CREATURE)),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     ..CardRules::EMPTY
 };
@@ -45,7 +36,6 @@ const BARRIER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::CounterProhibition(1)],
     }],
-    extras: &CardExtras::EMPTY,
     ..CardRules::EMPTY
 };
 fn card(name: &str) -> Card {
@@ -283,7 +273,7 @@ const COUNTER_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CountersPlacedOnRecipientByYou,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::CounterPlacementAmount,
         )],
@@ -326,10 +316,6 @@ fn toxic_aggregates_a_recipient_and_restores_before_replacement_order() {
                 toxic_replacement(1, 1),
             )],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[toxic_replacement(1, 1)],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const DOUBLE: CardRules = CardRules {
@@ -342,10 +328,6 @@ fn toxic_aggregates_a_recipient_and_restores_before_replacement_order() {
                 toxic_replacement(2, 0),
             )],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[toxic_replacement(2, 0)],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope = fixture_rules::activate(&[
@@ -448,17 +430,7 @@ fn toxic_aggregates_a_recipient_and_restores_before_replacement_order() {
 
 #[test]
 fn toxic_adds_temporary_and_attached_instances_in_ability_timestamp_order() {
-    const AURA: AuraSpec = AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    };
+    const AURA: AuraSpec = AuraSpec::CREATURE;
     const TOXIC_AURA: CardRules = CardRules {
         effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(CREATURE))),
         aura: Some(AURA),
@@ -626,15 +598,7 @@ const ROTPRIEST: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::PlayerDamaged {
             subject: DamageSubject::Creatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                filter: CreatureFilter::YOURS,
                 qualification: DamageQualification::Toxic,
             },
             combat_only: true,
@@ -654,16 +618,7 @@ const ROTPRIEST: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::YOUR_CREATURE,
             predicate: &TargetPredicate::HasToxic,
         })),
         program: &[Instruction::GrantKeywords {
@@ -686,11 +641,7 @@ const SINGER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OtherControlledToxicCreatureAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Entering,
-            power: 1,
-            toughness: 1,
-        }],
+        program: &[Instruction::grow(Subject::Entering, 1, 1)],
     }],
     ..CardRules::EMPTY
 };

@@ -1,7 +1,7 @@
 //! Shared gameplay routes used by the GRN Boros cards.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
@@ -18,10 +18,6 @@ const REPLACE_CREATURE_RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REPLACE_CREATURE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REPLACE_CREATURE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const MIXED_TOKENS: CardRules = CardRules {
@@ -43,14 +39,7 @@ const MIXED_TOKENS: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const FIXED_CREATURE_TOKENS: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: SPIRIT,
-            amount: 1,
-            tapped: false,
-        }],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::create_tokens(SPIRIT, 1)]),
     ..CardRules::EMPTY
 };
 
@@ -229,17 +218,10 @@ const EXTRA_TURN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GrantCreaturesForIncarnation {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                keywords: Keywords::INDESTRUCTIBLE,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::GrantForIncarnation(Keywords::INDESTRUCTIBLE),
             },
             Instruction::ExtraTurnWithEndTrigger(0),
         ],
@@ -292,16 +274,7 @@ fn extra_turn_callback_preserves_prevention_and_grants_to_the_resolved_creature_
     assert_eq!(game.outcome(), Some(Outcome::Winner(P.other())));
 }
 
-const CREATURE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const CREATURE_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 
 const BLOCK_PROHIBITION: CardRules = CardRules {
     effect: Effect::Spell(
@@ -349,11 +322,7 @@ const GOBLIN: Card = Card::from_catalogue_id(5324);
 const BEGIN_COMBAT_TOKENS: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateTokensWithKeywordsAttackThisCombat {
             token: GOBLIN,
@@ -468,10 +437,6 @@ const REPLACE_ARTIFACT_RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REPLACE_ARTIFACT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REPLACE_ARTIFACT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

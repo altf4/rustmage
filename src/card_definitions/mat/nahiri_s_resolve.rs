@@ -4,14 +4,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ControlledPermanentKeywords {
-                kinds: 1,
-                other: false,
-                keywords: Keywords::HASTE,
-            },
-            StaticAbilityFragment::ControlledCreatureKindBonus {
-                other: false,
-                kinds: 1,
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter::YOURS,
+                Keywords::HASTE,
+            )),
+            StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[CreatureFilter::YOURS],
                 stats: Stats {
                     power: 1,
                     toughness: 0,
@@ -20,28 +18,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ExileControlledPermanentsRemember,
                     players: PlayerSet::Controller,
                     filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1 | 16,
-                        nonland: false,
-                        other: false,
                         tokens: Some(false),
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
+                        ..SacrificeFilter::ARTIFACT_OR_CREATURE
                     },
-                    amount: 0,
+                    amount: AmountValue::Fixed(0),
                     optional_skip: None,
                 },
                 Instruction::ScheduleStepWithExiledResult {
@@ -50,12 +37,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ability: 1,
                 },
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnDelayedExiledPermanentsToOwners],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::ReturnDelayedExiledPermanentsToOwners],
+        ),
     ],
     ..CardRules::EMPTY
 };

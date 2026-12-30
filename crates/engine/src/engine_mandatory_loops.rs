@@ -12,16 +12,17 @@ fn pure_exiler(card: Card) -> bool {
         && triggers[0].condition == TriggerCondition::SelfEnters
         && matches!(
             triggers[0].program,
-            [Instruction::ExileUntilSourceLeaves]
-                | [Instruction::ExileBattlefieldUntilSourceLeaves { .. }]
+            [Instruction::ExileUntilSourceLeaves(
+                crate::cards::ExileFollowUp::None
+            )] | [Instruction::ExileBattlefieldUntilSourceLeaves { .. }]
         )
         && matches!(
             triggers[0].targets,
             TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
+                rule: TargetRule::Object(ObjectTarget {
                     zone: TargetZone::Battlefield,
                     ..
-                },
+                }),
                 min: 1,
                 max: 1
             }) | TargetPlan::Single(TargetSpec {
@@ -49,26 +50,25 @@ fn pure_exiler(card: Card) -> bool {
                     .is_none_or(|cost| cost.kind == EffectChoiceKind::DiscardLegendary)
                 && matches!(
                     ability.program,
-                    [Instruction::Draw(PlayerSet::Controller, 1)]
-                        | [Instruction::PutCounters {
-                            subject: Subject::Targets,
-                            kind: CounterKind::PlusOne,
-                            amount: 1
-                        }]
-                        | [
-                            Instruction::LinkedExileToGraveyardTokens { .. },
-                            Instruction::SacrificeSource
-                        ]
+                    [Instruction::Draw(
+                        PlayerSet::Controller,
+                        AmountValue::Fixed(1)
+                    )] | [Instruction::PutCounters {
+                        subject: Subject::Targets,
+                        kind: CounterKind::PlusOne,
+                        amount: AmountValue::Fixed(1)
+                    }] | [
+                        Instruction::LinkedExileToGraveyardTokens { .. },
+                        Instruction::SacrificeSource
+                    ]
                 )
         })
-        && card.static_ability_groups().iter().all(|group| {
-            group.fragments.iter().all(|fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::StartYourEngines
-                        | StaticAbilityFragment::SourceMaxSpeedActivation(_)
-                )
-            })
+        && card.static_fragments().all(|fragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::StartYourEngines
+                    | StaticAbilityFragment::SourceMaxSpeedActivation(_)
+            )
         })
 }
 
@@ -213,7 +213,12 @@ impl Game {
         if !announcement.trigger
             || !matches!(
                 announcement.item.program(),
-                Some((_, [Instruction::ExileUntilSourceLeaves]))
+                Some((
+                    _,
+                    [Instruction::ExileUntilSourceLeaves(
+                        crate::cards::ExileFollowUp::None
+                    )]
+                ))
             )
         {
             return false;
@@ -254,7 +259,7 @@ impl Game {
                     || o.card
                         .cost_alternative_guard()
                         .is_some_and(|g| g != StepGuard::Always)
-                    || o.card.cost_reductions().iter().any(|reduction| {
+                    || o.card.cost_reductions().any(|reduction| {
                         reduction.guard != StepGuard::Always
                             || matches!(
                                 reduction.amount,

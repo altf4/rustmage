@@ -7,56 +7,24 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::When {
-            guard: StepGuard::Expression {
-                value: StatValue::ControllerSpeed,
-                minimum: Some(4),
-                maximum: None,
-            },
-            event: &TriggerCondition::CreatureDies {
-                relation: CastRelation::You,
-                other: false,
-                nontoken: true,
-                subtype: None,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::When {
+            guard: StepGuard::at_least(StatValue::ControllerSpeed, 4),
+            event: &TriggerCondition::BattlefieldDeparture(
+                DepartureRule::YOUR_CREATURE_DIES.nontoken(),
+            ),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5258),
-            amount: 1,
-            tapped: true,
-        }],
-    }],
+        &[Instruction::create_tapped_tokens(Card(5258), 1)],
+    )],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-            }),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Surveil(1)],
-        sorcery: false,
         once_per_turn: true,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost::sacrifice(SacrificeFilter::OTHER_CREATURE)),
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::surveil(1)],
+        )
     }],
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

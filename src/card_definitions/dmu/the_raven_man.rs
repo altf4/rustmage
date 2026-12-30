@@ -1,37 +1,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::AnyPlayerDiscardedThisTurn,
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::Any,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::EACH_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(6976),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(6976), 1)],
+    )],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 3,
-            tap: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Discard(PlayerSet::Opponent, 1)],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
         sorcery: true,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(3, &[ChoiceColor::Black])),
+            &[Instruction::discard_from(
+                PlayerSet::Opponent,
+                AmountValue::Fixed(1),
+            )],
+        )
     }],
     ..CardRules::EMPTY
 };

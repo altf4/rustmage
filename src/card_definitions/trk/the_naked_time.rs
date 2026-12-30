@@ -3,64 +3,40 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::AllOf(&[
-                    SearchFilter::BasicLand,
-                    SearchFilter::Subtype("Mountain"),
-                ]),
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            })],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleTurnTrigger {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::AllOf(&[SearchFilter::BasicLand, SearchFilter::Subtype("Mountain")]),
+                1,
+                true,
+            ))],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::ScheduleTurnTrigger {
                 event: TurnCallbackEvent::CreatureEntry,
                 ability: 3,
                 once: false,
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 2,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
-                optional_skip: None,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::DelayedTargetEvent,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Entering,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::sacrifice(
+                PlayerSet::Controller,
+                SacrificeFilter::LAND,
+                1,
+            )],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::DelayedTargetEvent,
+            &[
+                Instruction::put_counters(Subject::Entering, CounterKind::PlusOne, 1),
                 Instruction::GrantKeywords {
                     subject: Subject::Entering,
                     keywords: Keywords::HASTE,
                 },
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

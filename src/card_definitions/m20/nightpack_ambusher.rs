@@ -6,24 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
             filters: &[
-                CreatureFilter {
-                    relation: 0,
-                    other: true,
-                    subtype: Some("Wolf"),
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                CreatureFilter {
-                    relation: 0,
-                    other: true,
-                    subtype: Some("Werewolf"),
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                CreatureFilter::OTHER_YOURS.with_subtype("Wolf"),
+                CreatureFilter::OTHER_YOURS.with_subtype("Werewolf"),
             ],
             stats: Stats {
                 power: 1,
@@ -31,22 +15,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Threshold {
-                value: StepValue::SpellsCast,
-                minimum: None,
-                maximum: Some(0),
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::at_most(StatValue::SpellsCastThisTurn, 0),
+            event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5412),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(5412), 1)],
+    )],
     ..CardRules::EMPTY
 };

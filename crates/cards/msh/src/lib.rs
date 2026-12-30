@@ -297,6 +297,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/msh/bruce_banner_the_incredible_hulk.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(!RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_0579 {
 use crate::cards::*;
@@ -815,6 +816,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/msh/jennifer_walters_the_sensational_she_hulk.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(!RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_2274 {
 use crate::cards::*;
@@ -878,6 +880,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/msh/king_t_challa_black_panther_hope_enduring.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(!RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_2362 {
 use crate::cards::*;
@@ -1032,6 +1035,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/msh/monica_rambeau_photon_living_light.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(!RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_2840 {
 use crate::cards::*;
@@ -1690,6 +1694,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/msh/tony_stark_the_invincible_iron_man.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(!RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_4632 {
 use crate::cards::*;

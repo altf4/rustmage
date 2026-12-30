@@ -1,24 +1,4 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
-const fn loyalty(
-    change: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(change),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        cycling: false,
-        exhaust: false,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -27,47 +7,35 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             2,
             TargetPlan::NONE,
-            &[Instruction::DamageBattlefieldAndTargets {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                players: Some(PlayerSet::Opponent),
-                amount: 1,
-                target_amount: 0,
-            }],
+            &[Instruction::affect_group(
+                BattlefieldGroup::OPPOSING_CREATURES,
+                BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(1),
+                    players: GroupDamagePlayers::AfterPermanents(PlayerSet::Opponent),
+                    target_amount: 0,
+                    exile_if_dies: None,
+                },
+            )],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -3,
             one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: false,
-                },
-                object(PLANESWALKER_KIND as u8),
+                TargetRule::PLAYER,
+                TargetRule::PLANESWALKER,
             ])),
-            &[Instruction::Damage(4)],
+            &[Instruction::damage(4)],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -9,
             TargetPlan::NONE,
-            &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::AllOf(&[
-                    SearchFilter::Creature,
-                    SearchFilter::Subtype("Dragon"),
-                ]),
-                maximum: u64::MAX,
-                destination: SearchDestination::Battlefield,
-                tapped: false,
-                reveal: false,
-            })],
+            &[Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::AllOf(&[SearchFilter::Creature, SearchFilter::Subtype("Dragon")]),
+                u64::MAX,
+                false,
+            ))],
         ),
     ],
     ..CardRules::EMPTY

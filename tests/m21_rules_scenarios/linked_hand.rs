@@ -10,9 +10,7 @@ const FREEBOOTER: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[
             Instruction::RevealTargetHandExileExceptKindsUntilSourceLeaves { excluded: 1 | 2 },
         ],

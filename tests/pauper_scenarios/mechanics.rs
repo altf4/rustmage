@@ -5,10 +5,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const DRAW: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 2)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(2)]),
     ..CardRules::EMPTY
 };
 
@@ -164,9 +161,9 @@ fn creature_tokens_trigger_per_object_but_treasures_do_not() {
     const OBSERVER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::CreatureToken),
+            condition: TriggerCondition::enters_you(EntryPredicate::CREATURE_TOKEN),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -188,12 +185,12 @@ fn excluded_characteristics_check_the_live_creature() {
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
                 base: &TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::Nonsnow,
                 },
                 predicate: &TargetPredicate::WithoutColors(4),
             })),
-            &[Instruction::Destroy],
+            &[Instruction::DESTROY],
         ),
         ..CardRules::EMPTY
     };
@@ -230,8 +227,11 @@ fn stack_filters_distinguish_targeted_players_and_creatures() {
             ..CardRules::EMPTY
         }
     }
-    const CREATURE: CardRules = counter(TargetRule::SpellTargetsCreature);
-    const PLAYER: CardRules = counter(TargetRule::SpellTargetsPlayer);
+    const CREATURE: CardRules = counter(TargetRule::SpellTargetsPermanent {
+        controller: CastRelation::Any,
+        kinds: 1,
+    });
+    const PLAYER: CardRules = counter(TargetRule::SpellTargetsPlayer(CastRelation::Any));
     let _guard = fixture_rules::activate(&[
         (Card::from_name("Cancel").unwrap(), &CREATURE),
         (Card::from_name("Negate").unwrap(), &PLAYER),
@@ -270,7 +270,10 @@ fn stack_filters_distinguish_targeted_players_and_creatures() {
 fn controlled_creature_spell_filter_rechecks_the_bound_object() {
     const COUNTER: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::SpellTargetsControlledCreature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::SpellTargetsPermanent {
+                controller: CastRelation::You,
+                kinds: 1,
+            })),
             &[Instruction::Counter],
         ),
         ..CardRules::EMPTY
@@ -298,7 +301,7 @@ fn controlled_creature_spell_filter_rechecks_the_bound_object() {
 fn attack_lock_leaves_blocking_alone_and_expires_at_cleanup() {
     const LOCK: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::PreventTargetAttackThisTurn],
         ),
         ..CardRules::EMPTY

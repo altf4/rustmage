@@ -20,11 +20,7 @@ const STASH_SOURCE: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 1, 0, 0])),
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::Stash,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Source, CounterKind::Stash, 1),
             ],
         },
         ActivatedAbility {

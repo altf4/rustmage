@@ -12,7 +12,7 @@ const PAYMENT_OBSERVER: CardRules = CardRules {
             ordinal: None,
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -25,7 +25,7 @@ const POWER_OBSERVER: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -57,6 +57,31 @@ fn spent_mana_strictly_exceeds_current_or_last_known_power_at_both_checks() {
         }
         settle(&mut branch);
         assert_eq!(branch.state.players[player.index()].life, expected);
+    }
+}
+
+#[test]
+fn increment_checks_mana_spent_against_either_stat_on_cast_and_resolution() {
+    let player = Player::P0;
+    // Spend two mana. A 1/2 or 2/1 qualifies. A 2/2 does not.
+    for (power, toughness, triggers) in [(1, 2, true), (2, 1, true), (2, 2, false)] {
+        let mut game = scenario(player);
+        let source = put(&mut game, player, "Topiary Lecturer", Zone::Battlefield);
+        let growth = &mut game.state.objects[source as usize].growth;
+        growth.power = power - 1;
+        growth.toughness = toughness - 2;
+        let bears = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+        cast(&mut game, bears, None);
+        assert_eq!(game.state.stack.len(), 1 + usize::from(triggers));
+        let mut larger = game.clone();
+        larger.add_counter(source, CounterKind::PlusOne, 1);
+        settle(&mut larger);
+        assert_eq!(larger.counter_count(source, CounterKind::PlusOne), 1);
+        settle(&mut game);
+        assert_eq!(
+            game.counter_count(source, CounterKind::PlusOne),
+            u64::from(triggers)
+        );
     }
 }
 

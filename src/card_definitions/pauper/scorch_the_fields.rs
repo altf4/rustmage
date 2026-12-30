@@ -1,21 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(2)),
+        one(TargetRule::LAND),
         &[
-            Instruction::Destroy,
-            Instruction::DamageBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
+            Instruction::DESTROY,
+            Instruction::damage_group(
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     subtype: Some("Human"),
-                    max_mana: u32::MAX,
-                }],
-                players: None,
-                amount: 1,
-            },
+                    ..BattlefieldFilter::CREATURE
+                }]),
+                AmountValue::Fixed(1),
+            ),
         ],
     ),
     ..CardRules::EMPTY

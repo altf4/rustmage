@@ -8,7 +8,7 @@ use rustmage_core::{cards::*, engine::*};
 const DEPARTURES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GainLifeScaled(
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::Stat(StatValue::ControlledCreatureDeparturesThisTurn),
         )],

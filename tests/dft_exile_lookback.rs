@@ -13,7 +13,7 @@ const GLOBAL: CardRules = CardRules {
             guard: StepGuard::YourTurn,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 7)],
+        program: &[Instruction::gain_life(7)],
     }],
     ..CardRules::EMPTY
 };
@@ -22,7 +22,7 @@ const CONTROLLED: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreaturesOrGraveyardCardsExiled,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 7)],
+        program: &[Instruction::gain_life(7)],
     }],
     ..CardRules::EMPTY
 };
@@ -221,12 +221,7 @@ const SOURCE_EXILE: CardRules = CardRules {
             },
             Instruction::ExileSourceAndBattlefieldGroup(&[BattlefieldFilter {
                 kinds: 1 | 16,
-                relation: 1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
+                ..BattlefieldFilter::OPPONENTS
             }]),
         ],
         sorcery: false,

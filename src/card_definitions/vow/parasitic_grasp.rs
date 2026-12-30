@@ -1,26 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+        one(TargetRule::Filtered {
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Subtype("Human"),
-        })),
-        &[
-            Instruction::Damage(3),
-            Instruction::GainLife(PlayerSet::Controller, 3),
-        ],
+        }),
+        &[Instruction::damage(3), Instruction::gain_life(3)],
     ),
     extras: &CardExtras {
         cleave: Some(&CleaveSpec {
-            mana: ManaCost {
-                generic: 1,
-                colored: [0, 0, 2, 0, 0, 0],
-            },
+            mana: ManaCost::with_symbols(1, &[ChoiceColor::Black; 2]),
             x_symbols: 0,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[
-                Instruction::Damage(3),
-                Instruction::GainLife(PlayerSet::Controller, 3),
-            ],
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::damage(3), Instruction::gain_life(3)],
         }),
         ..CardExtras::EMPTY
     },

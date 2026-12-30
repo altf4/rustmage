@@ -26,13 +26,16 @@ const PERMANENT_FORM: CardRules = CardRules {
                 subject: Subject::Source,
                 duration: AnimationDuration::Permanent,
             },
-            Instruction::AnimateSource(AnimationSpec {
-                artifact: true,
-                creature_types: AnimationCreatureTypes::Named(&["Phyrexian", "Construct"]),
-                base: Some((9, 9)),
-                keywords: Keywords::INDESTRUCTIBLE,
-                duration: AnimationDuration::Permanent,
-            }),
+            Instruction::animate(
+                Subject::Source,
+                &AnimationSpec {
+                    artifact: true,
+                    creature_types: AnimationCreatureTypes::Named(&["Phyrexian", "Construct"]),
+                    base: Some((9, 9)),
+                    keywords: Keywords::INDESTRUCTIBLE,
+                    duration: AnimationDuration::Permanent,
+                },
+            ),
             Instruction::GrantToxic {
                 subject: Subject::Source,
                 amount: 9,

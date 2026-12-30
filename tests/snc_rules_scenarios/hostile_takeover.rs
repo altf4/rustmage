@@ -7,13 +7,13 @@ const TAKEOVER: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 0,
                 max: 1,
             },
             TargetSpec {
                 rule: TargetRule::Grouped {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     constraint: TargetGroupConstraint::OtherThanGroup(0),
                 },
                 min: 0,
@@ -32,18 +32,15 @@ const TAKEOVER: CardRules = CardRules {
                 power: Some(4),
                 toughness: Some(4),
             },
-            Instruction::DamageBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                players: None,
-                amount: 3,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(3),
+                    players: GroupDamagePlayers::None,
+                    target_amount: 0,
+                    exile_if_dies: None,
+                },
             },
         ],
     ),

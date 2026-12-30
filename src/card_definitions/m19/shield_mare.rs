@@ -6,19 +6,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::CannotBeBlockedByCreaturesOfColor(8)],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfTargeted {
+        TriggeredAbility::enters(&[Instruction::gain_life(3)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfTargeted {
                 relation: CastRelation::Opponent,
                 spells_only: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
-        },
+            &[Instruction::gain_life(3)],
+        ),
     ],
     ..CardRules::EMPTY
 };

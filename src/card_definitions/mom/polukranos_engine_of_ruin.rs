@@ -5,10 +5,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     deck_limit: None,
     keywords: Keywords::REACH.union(Keywords::LIFELINK),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfOrOtherControlledNontokenSubtypeDies("Hydra"),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokenBatch(&[
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule {
+            subtypes: &["Hydra"],
+            subject: DepartureSubject::SelfOrOtherMatching,
+            nontoken: true,
+            ..DepartureRule::YOUR_PERMANENT_DIES
+        },
+        &[Instruction::CreateTokenBatch(&[
             TokenGroupView {
                 token: Card::from_catalogue_id(6076),
                 amount: 1,
@@ -20,6 +24,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 tapped: false,
             },
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

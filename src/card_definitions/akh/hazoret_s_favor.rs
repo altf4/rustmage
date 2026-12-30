@@ -3,19 +3,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: one(TargetRule::creature_you_control()),
+            condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[
-                Instruction::May { skip: 3 },
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 2,
-                    toughness: 0,
-                },
+                Instruction::may(3),
+                Instruction::grow(Subject::Targets, 2, 0),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::HASTE,
@@ -23,11 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::ScheduleNextEndStepWithTargets { ability: 1 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeDelayedBattlefieldObjectsAtMostManaValue(u64::MAX)],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::SacrificeDelayedBattlefieldObjectsAtMostManaValue(u64::MAX)],
+        ),
     ],
     ..CardRules::EMPTY
 };

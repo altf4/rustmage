@@ -1,45 +1,20 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    once_per_turn: false,
-    cycling: false,
-    exhaust: false,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Filtered {
-                base: &object(16),
-                predicate: &TargetPredicate::OtherThanSource,
-            }),
-            program: &[Instruction::Untap],
-            ..ACTIVATION
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::CANT_BE_BLOCKED,
-            }],
-            ..ACTIVATION
-        },
+        ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(generic(1)),
+            one(TargetRule::Object(ObjectTarget {
+                kinds: ARTIFACT_KIND,
+                other: true,
+                ..ObjectTarget::ANY
+            })),
+            &[Instruction::Untap(Subject::Targets)],
+        ),
+        ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(generic(3)),
+            one(TargetRule::CREATURE),
+            &[Instruction::cannot_be_blocked(Subject::Targets)],
+        ),
     ],
     ..CardRules::EMPTY
 };

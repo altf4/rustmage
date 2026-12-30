@@ -1,45 +1,23 @@
-const TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const TARGET: TargetPlan = one(TargetRule::CREATURE);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Aura(TARGET),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 3,
         first_layer: AbilityLayer::Control,
         fragments: &[StaticAbilityFragment::ControlAttached],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfGiftEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GiveGift],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::TapAttached,
-                Instruction::IfGift {
-                    promised: false,
-                    skip: 1,
-                },
-                Instruction::PutCounters {
-                    subject: Subject::Attached,
-                    kind: CounterKind::Stun,
-                    amount: 3,
-                },
-            ],
-        },
+        TriggeredAbility::untargeted(TriggerCondition::SelfGiftEnters, &[Instruction::GiveGift]),
+        TriggeredAbility::enters(&[
+            Instruction::Tap(Subject::Attached),
+            Instruction::IfGift {
+                promised: false,
+                skip: 1,
+            },
+            Instruction::put_counters(Subject::Attached, CounterKind::Stun, 3),
+        ]),
     ],
     extras: &CardExtras {
         gift: Some(GiftSpec {

@@ -7,34 +7,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             1 << ChoiceColor::Green.index(),
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SourceDealtDamageToOpponent,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayDraw { skip: 2 },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::Discard(PlayerSet::Controller, 1),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DAMAGE_TO_OPPONENT,
+        &[
+            Instruction::may(2),
+            Instruction::draw(1),
+            Instruction::discard(1),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 1, 0, 0, 0, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 2,
-            toughness: -2,
-        }],
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-    }],
+    )],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Blue])),
+        &[Instruction::grow(Subject::Source, 2, -2)],
+    )],
     ..CardRules::EMPTY
 };

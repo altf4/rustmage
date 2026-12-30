@@ -1,19 +1,10 @@
-const ATTACKERS: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    source_only: false,
-    own_turn: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
+const ATTACKERS: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         attacking: true,
-        tokens: None,
-        artifact: false,
+        ..CreatureFilter::YOURS
     },
-    keywords: Keywords::DOUBLE_STRIKE,
-};
+    Keywords::DOUBLE_STRIKE,
+);
 const fn hybrid(red: u32) -> ManaCost {
     ManaCost {
         generic: 0,
@@ -25,10 +16,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, ATTACKERS)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(ATTACKERS)],
     }],
     extras: &CardExtras {
-        keyword_grants: &[ATTACKERS],
         cost_alternatives: &[hybrid(1), hybrid(2), hybrid(3), hybrid(4)],
         ..CardExtras::EMPTY
     },

@@ -51,16 +51,11 @@ const DAY_POWER: DynamicStats = DynamicStats {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Cda,
-    fragments: &[StaticAbilityFragment::DynamicStats(0, DAY_POWER)],
+    fragments: &[StaticAbilityFragment::DynamicStats(DAY_POWER)],
 }];
 const DRUID: CardRules = CardRules {
     effect: Effect::Creature(0, 3),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        dynamic_stats: Some(DAY_POWER),
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         program: &[Instruction::AddMana(ManaProduction::TapSourcePowerChoice {
             mask: 2,
@@ -217,18 +212,8 @@ fn check_night_mana(copy: bool) {
         ..CardRules::EMPTY
     };
     const BLANK: CardRules = CardRules {
-        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-        aura: Some(AuraSpec {
-            kinds: 1,
-            relation: -1,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            },
-        }),
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+        aura: Some(AuraSpec::CREATURE),
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,

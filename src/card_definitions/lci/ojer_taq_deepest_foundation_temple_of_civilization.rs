@@ -1,6 +1,6 @@
 // The creation event multiplies only the recipes that have creature characteristics.
 const TRIPLE_CREATURES: ReplacementSpec = ReplacementSpec::MultiplyTokens {
-    kinds: 1,
+    kinds: CREATURE_KIND,
     factor: 3,
 };
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -13,16 +13,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     keywords: Keywords::VIGILANCE,
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnDepartedSourceTransformedTapped { counters: &[] }],
-    }],
-    extras: &CardExtras {
-        transforming_double_face: true,
-        static_ability_groups: GROUPS,
-        replacement_effects: &[TRIPLE_CREATURES],
-        ..CardExtras::EMPTY
-    },
+    triggers: &[TriggeredAbility::dies(&[
+        Instruction::ReturnDepartedSourceTransformedTapped { counters: &[] },
+    ])],
+    extras: &CardExtras::TRANSFORMING,
     ..CardRules::EMPTY
 };

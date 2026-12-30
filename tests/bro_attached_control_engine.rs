@@ -1,6 +1,6 @@
 //! Aura control and recipient control can change separately after a legal attachment.
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const RESTRICTION: CombatRestriction = CombatRestriction {
@@ -27,30 +27,13 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
                 keywords: Keywords::NONE,
             },
         },
-        StaticAbilityFragment::CombatRestriction(0, RESTRICTION),
+        StaticAbilityFragment::CombatRestriction(RESTRICTION),
     ],
 }];
-const ENCHANT: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
-};
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(ENCHANT),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        aura: Some(ENCHANT),
-        static_ability_groups: GROUPS,
-        combat_restriction: Some(RESTRICTION),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 #[test]

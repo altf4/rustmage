@@ -5,16 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const NO_FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const NO_FILTER: SacrificeFilter = SacrificeFilter::ANY;
 const ANIMATOR: CardRules = CardRules {
     effect: Effect::Creature(0, 3),
     static_groups: &[StaticAbilityGroup {
@@ -38,16 +29,7 @@ const ANIMATOR: CardRules = CardRules {
             }),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(2))),
         program: &[Instruction::AnimateTargetsWhileSourceTapped {
             creature_types: &["Plant", "Boar"],
             colors: 1 << 4,
@@ -73,8 +55,8 @@ const LOCKED: CardRules = CardRules {
 };
 const UNTAP: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::Untap],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::Untap(Subject::Targets)],
     ),
     ..CardRules::EMPTY
 };
@@ -83,7 +65,7 @@ const CALENDAR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OwnUntapStepUntaps,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::Time,
             amount: AmountValue::UntapStepCount,

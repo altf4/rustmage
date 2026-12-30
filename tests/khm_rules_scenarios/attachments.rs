@@ -6,13 +6,6 @@ use rustmage_core::engine::characteristic_query::CharacteristicQuery;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::{cards::*, engine::*};
 
-const EMPTY_BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 const FLYING_BONUS: EquipmentSpec = EquipmentSpec {
     stats: Stats {
         power: 1,
@@ -22,8 +15,7 @@ const FLYING_BONUS: EquipmentSpec = EquipmentSpec {
 };
 const ENCHANT: AuraSpec = AuraSpec {
     kinds: 0,
-    relation: -1,
-    bonus: EMPTY_BONUS,
+    relation: CastRelation::Any,
 };
 const fn aura(groups: &'static [StaticAbilityGroup]) -> CardRules {
     CardRules {
@@ -72,8 +64,8 @@ const EQUIP: ActivatedAbility = ActivatedAbility {
         mana_component: true,
         ..ActivationCost::ZERO
     },
-    targets: one(TargetRule::creature_you_control()),
-    program: &[Instruction::AttachSource],
+    targets: one(TargetRule::YOUR_CREATURE),
+    program: &[Instruction::Equip(EquipMode::Standard)],
     sorcery: true,
     once_per_turn: false,
 };
@@ -91,32 +83,18 @@ const WINGS: CardRules = CardRules {
         fragments: &[
             StaticAbilityFragment::AttachedSubtype("Bird"),
             StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING),
-            StaticAbilityFragment::AttachmentStats(Stats {
-                power: 1,
-                toughness: 0,
-            }),
+            StaticAbilityFragment::attachment_stats(1, 0),
         ],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 1,
-                toughness: 0,
-            },
-            keywords: Keywords::FLYING,
-        }),
-        attached_subtype: Some("Bird"),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const BLOCKED: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::EquippedCreatureBecomesBlocked,
     targets: TargetPlan::NONE,
-    program: &[Instruction::EventObjectDamagePlayers(
-        PlayerSet::EventPlayer,
-        1,
-    )],
+    program: &[Instruction::DamageByObject {
+        actor: DamageActor::Event(AmountValue::Fixed(1)),
+        players: Some(PlayerSet::EventPlayer),
+    }],
 };
 const HELM: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -472,7 +450,7 @@ const BASE_POWER: LiveStaticEffect = LiveStaticEffect {
     cannot_block_subtype: None,
 };
 const UPKEEP_AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     aura: Some(AuraSpec {
         kinds: 1,
         ..ENCHANT
@@ -494,32 +472,19 @@ const UPKEEP_AURA: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        }),
+        condition: TriggerCondition::Granted(&TriggerCondition::YOUR_UPKEEP),
         targets: TargetPlan::NONE,
         program: &[Instruction::MaySacrificeOrLoseLife {
             players: PlayerSet::Controller,
             life: 1,
-            filter: SacrificeFilter {
-                source_only: true,
-                keywords: Keywords::NONE,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::SOURCE,
         }],
     }],
     ..CardRules::EMPTY
 };
 const SET_BASE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::SetBaseStatsPermanent {
             subject: Subject::Targets,
             power: Some(5),
@@ -562,12 +527,9 @@ const ATTACHMENT_OBSERVER: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
-            relation: CastRelation::You,
             subject: DepartureSubject::EnchantedOrEquipped { other: true },
             nontoken: true,
-            destinations: &[Zone::Graveyard],
-            ..DepartureRule::ANY
+            ..DepartureRule::YOUR_CREATURE_DIES
         }),
         targets: TargetPlan::NONE,
         program: &[Instruction::ReturnEventCardToHand],
@@ -581,7 +543,7 @@ const HOST_DEPARTURE_AURA: CardRules = CardRules {
             ..DepartureRule::ANY
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..aura(&[])
 };
@@ -592,7 +554,9 @@ const SWEEP: CardRules = CardRules {
             min: 1,
             max: 8,
         }),
-        &[Instruction::DestroyAllTargets],
+        &[Instruction::all_targets(TargetMove::Destroy {
+            regenerate: true,
+        })],
     ),
     ..CardRules::EMPTY
 };
@@ -604,16 +568,15 @@ const OBSERVE_TAP: CardRules = CardRules {
             event: &TriggerCondition::SelfBecomesTapped,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::DrakeToken,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(Card::DrakeToken, 1)],
     }],
     ..CardRules::EMPTY
 };
 const TAP: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Tap]),
+    effect: Effect::Spell(
+        one(TargetRule::CREATURE),
+        &[Instruction::Tap(Subject::Targets)],
+    ),
     ..CardRules::EMPTY
 };
 
@@ -886,14 +849,8 @@ fn a_tap_trigger_rechecks_live_attachments_and_uses_the_departing_incarnations_l
 
 const fn count_controlled(subtype: &'static str) -> AmountValue {
     AmountValue::Stat(StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
         subtype: Some(subtype),
-        other: false,
-        basic: false,
-        cards_only: false,
+        ..CountFilter::controlled(0)
     }))
 }
 const EQUIP_ENTRANTS: CardRules = CardRules {
@@ -919,13 +876,8 @@ const EQUIP_SUBTYPE: CardRules = CardRules {
         &[
             Instruction::AnimatePermanentGroup {
                 filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
                     subtype: Some("Vehicle"),
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 }],
                 spec: AnimationSpec {
                     artifact: true,
@@ -1101,14 +1053,10 @@ const ATTACHMENT_TARGET: TargetRule = TargetRule::Filtered {
 const MOVE_ATTACHMENT: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::EACH_BEGINNING_OF_COMBAT,
         targets: TargetPlan::Groups(&[
             TargetSpec::one(ATTACHMENT_TARGET),
-            TargetSpec::one(TargetRule::creature_you_control()),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
         ]),
         program: &[Instruction::MayMoveAttachmentByGroups {
             attachment: 0,
@@ -1121,7 +1069,7 @@ const OBSERVED_AURA: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBecomesAttachedToCreature,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..RUNE
 };

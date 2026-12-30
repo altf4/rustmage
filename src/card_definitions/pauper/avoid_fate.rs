@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::SpellTypes {
-            kinds: 8,
+            kinds: INSTANT_KIND,
             subtypes: &["Aura"],
             excluded_subtypes: &[],
             targets_controlled_permanent: true,

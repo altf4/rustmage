@@ -7,7 +7,7 @@ use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::engine::*;
 
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const fn ability(
     cost: ActivationCost,
     targets: TargetPlan,
@@ -45,7 +45,7 @@ const ALL_COLORS: Keywords = Keywords::PROTECTION_WHITE
     .union(Keywords::PROTECTION_RED)
     .union(Keywords::PROTECTION_GREEN);
 const DAMAGE_SPELL: CardRules = CardRules {
-    effect: Effect::Spell(CREATURE, &[Instruction::Damage(2)]),
+    effect: Effect::Spell(CREATURE, &[Instruction::damage(2)]),
     ..CardRules::EMPTY
 };
 const SOURCE: CardRules = CardRules {
@@ -57,7 +57,7 @@ const SOURCE: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         CREATURE,
-        &[Instruction::Damage(2)],
+        &[Instruction::damage(2)],
     )],
     ..CardRules::EMPTY
 };
@@ -74,17 +74,7 @@ const DECAYED: CardRules = protected(Keywords::DECAYED);
 const ALL_PROTECTED: CardRules = protected(ALL_COLORS.union(Keywords::DECAYED));
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(CREATURE),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     ..CardRules::EMPTY
 };
 const COUNTER_MANA: CardRules = CardRules {
@@ -122,11 +112,10 @@ const PROTECTION_PROVIDER: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
-            kinds: 1,
-            other: false,
-            keywords: Keywords::PROTECTION_GREEN,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter::YOURS,
+            Keywords::PROTECTION_GREEN,
+        ))],
     }],
     ..CardRules::EMPTY
 };
@@ -225,7 +214,7 @@ fn colored_protection_targeting_checks_all_five_colors_for_both_controllers_befo
                     let source = put(&mut g, p, name, Zone::Hand);
                     assert_eq!(
                         g.cast_target_matches(
-                            TargetRule::Creature,
+                            TargetRule::CREATURE,
                             p,
                             g.object_ref(source),
                             Card::from_name(name).unwrap(),
@@ -337,7 +326,7 @@ fn ability_targeting_rechecks_current_source_color_and_uses_exact_departure_lki_
     let recipient = put(&mut g, Player::P1, "Hill Giant", Zone::Battlefield);
     paint(&mut g, source, 2 | 4); // any matching component of a multicolor source is enough
     assert!(!g.activation_target_matches(
-        TargetRule::Creature,
+        TargetRule::CREATURE,
         Player::P0,
         g.object_ref(source),
         Target::Card(recipient)
@@ -800,7 +789,7 @@ fn delayed_attack_and_end_combat_packets_are_counterable_and_owned_raw_index_res
  {
     const COUNTER: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
             &[Instruction::Counter],
         ),
         ..CardRules::EMPTY
@@ -905,7 +894,7 @@ fn keyword_widening_retains_old_numeric_wire_values_and_records_hot_layout() {
 fn printed_decayed_and_keyword_counter_are_independent_counterable_attack_abilities() {
     const COUNTER: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
             &[Instruction::Counter],
         ),
         ..CardRules::EMPTY
@@ -948,10 +937,13 @@ fn decayed_multiplicity_counts_only_instances_surviving_layer_six_provider_and_r
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledSubtypeKeywords {
-                subtype: "Bear",
-                keywords: Keywords::DECAYED,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                CreatureFilter {
+                    subtype: Some("Bear"),
+                    ..CreatureFilter::YOURS
+                },
+                Keywords::DECAYED,
+            ))],
         }],
         ..CardRules::EMPTY
     };
@@ -1010,17 +1002,10 @@ fn distinct_resolution_and_copiable_decayed_instances_follow_keyword_removal_and
     const REMOVE: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::RemovePermanentGroupKeywords {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                keywords: Keywords::DECAYED,
+            &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::RemoveKeywords(Keywords::DECAYED),
             }],
         ),
         ..CardRules::EMPTY

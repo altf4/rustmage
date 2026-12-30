@@ -5,20 +5,9 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const ANY: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANY: SacrificeFilter = SacrificeFilter::ANY;
 const ARTIFACTS: SacrificeFilter = SacrificeFilter { kinds: 16, ..ANY };
-const PLAYER: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-}));
+const PLAYER: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER));
 const fn ability(
     cost: ActivationCost,
     targets: TargetPlan,
@@ -48,12 +37,14 @@ const LOTUS: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         PLAYER,
-        &[Instruction::AddManaChosenScaled {
+        &[Instruction::AddManaScaled {
             players: PlayerSet::Targeted,
+            unit: ManaUnit::AnyColor,
             amount: AmountValue::Multiple {
                 value: &AmountValue::PaidAdditionalCostCount,
                 factor: 3,
             },
+            quality: &ManaQuality::ORDINARY,
         }],
     )],
     ..CardRules::EMPTY
@@ -75,7 +66,7 @@ const WINTER: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             TargetPlan::NONE,
-            &[Instruction::GainLifeScaled(
+            &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::PaidAdditionalCostSelectionCount,
             )],
@@ -103,7 +94,7 @@ const UNION: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
+        &[Instruction::draw(1)],
     )],
     ..CardRules::EMPTY
 };
@@ -121,7 +112,7 @@ const TAP_UNION: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        &[Instruction::gain_life(1)],
     )],
     ..CardRules::EMPTY
 };
@@ -158,21 +149,17 @@ const EXILE_BLOCKER_MANA: CardRules = CardRules {
             0, 1, 1, 0, 0, 2,
         ]))],
     )],
-    extras: &CardExtras {
-        static_ability_groups: BLOCK_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const SIDESWIPE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::CreatureOrVehicle {
-            relation: -1,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CreatureOrVehicle(
+            CastRelation::Any,
+        ))),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::IfSacrificedVehicle { skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     extras: &CardExtras {
@@ -188,8 +175,8 @@ const COPIER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     activated: &[ability(
         ActivationCost::ZERO,
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
+        &[Instruction::COPY_TARGET_ABILITY],
     )],
     ..CardRules::EMPTY
 };
@@ -730,7 +717,7 @@ fn a_departing_source_cannot_pay_a_second_distinct_departure_cost() {
                 ..ActivationCost::ZERO
             },
             TargetPlan::NONE,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            &[Instruction::gain_life(1)],
         )],
         ..CardRules::EMPTY
     };

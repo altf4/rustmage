@@ -6,7 +6,6 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const SLOTS: LibrarySelectionSpec = LibrarySelectionSpec {
-    look: 4,
     count: LibrarySelectionCount::DistinctCardTypes(1 | 2),
     filter: LibrarySelectionFilter::Any,
     optional: true,
@@ -16,7 +15,7 @@ const SLOTS: LibrarySelectionSpec = LibrarySelectionSpec {
 const REVEAL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: SLOTS,
             look: LibraryLook::Fixed(4),
             destination: LibraryPickDestination::Hand,
@@ -29,7 +28,7 @@ const REVEAL: CardRules = CardRules {
 const MULTITYPE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
                 count: LibrarySelectionCount::DistinctCardTypes(1 | 16),
                 remainder: LibraryRemainder::BottomRandom,
@@ -47,21 +46,25 @@ const SURVEIL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::SurveilRememberTop(2),
+            Instruction::ArrangeLibrary {
+                player: PlayerSet::Controller,
+                operation: LibraryArrangement::RememberSurveilKept,
+                amount: AmountValue::Fixed(2),
+            },
             Instruction::IfAmountAtLeast {
-                value: AmountValue::RememberedCount,
+                value: AmountValue::MovedCount,
                 minimum: 1,
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::LoseLife(PlayerSet::Controller, 3),
+            Instruction::draw(1),
+            Instruction::lose_life(3),
             Instruction::IfAmountAtLeast {
-                value: AmountValue::RememberedCount,
+                value: AmountValue::MovedCount,
                 minimum: 2,
                 skip: 2,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::LoseLife(PlayerSet::Controller, 3),
+            Instruction::draw(1),
+            Instruction::lose_life(3),
         ],
     ),
     ..CardRules::EMPTY
@@ -70,37 +73,38 @@ const EXILE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(2),
+                result: LibraryExile::Remember,
             },
-            Instruction::GrantExiledResultPlay { next_turn: false },
+            Instruction::GrantExiled(ExileGrant::play(ExileWindow::ThisTurn)),
             Instruction::IfExiledLibraryCard {
                 land: true,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
             Instruction::IfExiledLibraryCard {
                 land: false,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 4),
+            Instruction::gain_life(4),
         ],
     ),
     ..CardRules::EMPTY
 };
 const BOUNCE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::RememberTargetTapped,
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::IfAmountAtLeast {
-                value: AmountValue::RememberedCount,
+                value: AmountValue::MovedCount,
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
     ),
     ..CardRules::EMPTY
@@ -289,14 +293,16 @@ fn private_library_picks_commit_hand_then_graveyard_then_bottom() {
     const PICK: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::SelectLibrary(LibrarySelectionSpec {
-                look: 3,
-                count: LibrarySelectionCount::Fixed(1),
-                filter: LibrarySelectionFilter::Any,
-                optional: false,
-                reveal: false,
-                remainder: LibraryRemainder::OneToGraveyardThenLastToBottom,
-            })],
+            &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(3),
+                LibrarySelectionSpec {
+                    count: LibrarySelectionCount::Fixed(1),
+                    filter: LibrarySelectionFilter::Any,
+                    optional: false,
+                    reveal: false,
+                    remainder: LibraryRemainder::OneToGraveyardThenLastToBottom,
+                },
+            ))],
         ),
         ..CardRules::EMPTY
     };

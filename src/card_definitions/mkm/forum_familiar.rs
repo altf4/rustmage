@@ -3,30 +3,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfTurnedFaceUp,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 0,
+        targets: one(TargetRule::Object(ObjectTarget {
             other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+            ..ObjectTarget::YOURS
+        })),
         program: &[
-            Instruction::ReturnToHand,
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::RETURN_TO_HAND,
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],
     extras: &CardExtras {
-        disguise: Some(DisguiseSpec::fixed(ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 1,
-        })),
+        disguise: Some(DisguiseSpec::fixed(ManaCost::with_symbols(
+            1,
+            &[ChoiceColor::White],
+        ))),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

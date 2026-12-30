@@ -95,6 +95,28 @@ fn thunderhulk_enters_with_counters_and_attack_samples_departed_power() {
     let mut game = scenario(p);
     let source = candidate(&mut game, p, "Threefold Thunderhulk", Zone::Hand);
     cast(&mut game, source, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    // Its trigger reads power when it resolves, or the last power if
+    // Thunderhulk left play. It can sacrifice another artifact in response.
+    let mut boosted = game.clone();
+    let artifact = put(&mut boosted, p, "Short Bow", Zone::Battlefield);
+    act(&mut boosted, activate(source));
+    let object = boosted.object_ref(artifact);
+    act(&mut boosted, Action::ChooseAdditionalCost { object });
+    pay(&mut boosted);
+    act(&mut boosted, Action::Pass);
+    act(&mut boosted, Action::Pass);
+    assert_eq!(stats(&boosted, source), (4, 4));
+    let mut departed = boosted.clone();
+    let bounce = put(&mut departed, p, "Unsummon", Zone::Hand);
+    cast(&mut departed, bounce, Some(Target::Card(source)));
+    settle(&mut departed);
+    assert_eq!(departed.object_view(source).zone, Zone::Hand);
+    assert_eq!(token_count(&departed, p, Card(5267)), 4);
+    settle(&mut boosted);
+    assert_eq!(token_count(&boosted, p, Card(5267)), 4);
+
     settle(&mut game);
     assert_eq!(game.counter_count(source, CounterKind::PlusOne), 3);
     assert_eq!(token_count(&game, p, Card(5267)), 3);

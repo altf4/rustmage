@@ -9,14 +9,13 @@ use rustmage_core::{cards::*, engine::*};
 const END_EXILE: TriggerCondition = TriggerCondition::AtStep {
     step: TriggerStep::EndCombat,
     relation: CastRelation::Any,
-    guard: StepGuard::Always,
 };
 const ATTACK: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
             program: &[
                 Instruction::RollDice(DiceRollSpec::D20),
                 Instruction::CreateTargetCopyTappedAttackingWithTrigger {
@@ -42,11 +41,8 @@ const ATTACK: CardRules = CardRules {
 
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };
@@ -61,14 +57,8 @@ const BOOK: CardRules = CardRules {
                     "Prophetic Prism",
                 ]),
                 filter: SacrificeFilter {
-                    other: true,
                     kinds: 16,
-                    keywords: Keywords::NONE,
-                    nonland: false,
-                    tokens: None,
-                    subtype: None,
-                    source_only: false,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::OTHER_CREATURE
                 },
             }),
             ..ActivationCost::ZERO
@@ -85,13 +75,9 @@ const BOOK: CardRules = CardRules {
         exhaust: false,
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -101,16 +87,12 @@ const EYE: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_UPKEEP,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         },
     ],
     ..CardRules::EMPTY
@@ -118,13 +100,9 @@ const EYE: CardRules = CardRules {
 const HAND: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+        program: &[Instruction::gain_life(5)],
     }],
     ..CardRules::EMPTY
 };
@@ -141,7 +119,7 @@ const IMPOSTOR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 7)],
+        program: &[Instruction::gain_life(7)],
     }],
     ..CardRules::EMPTY
 };
@@ -198,14 +176,13 @@ const fn book_trigger(
     program: &'static [Instruction],
 ) -> TriggeredAbility {
     TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value,
                 minimum: Some(minimum),
                 maximum: None,
             },
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
         program,
@@ -221,11 +198,7 @@ fn the_two_books_check_gross_life_lost_and_gained_separately_at_the_controllers_
         triggers: &[book_trigger(
             StatValue::GrossLifeLostThisTurn,
             2,
-            &[Instruction::CreateTokens {
-                token: ZOMBIE,
-                amount: 1,
-                tapped: false,
-            }],
+            &[Instruction::create_tokens(ZOMBIE, 1)],
         )],
         ..CardRules::EMPTY
     };
@@ -234,26 +207,16 @@ fn the_two_books_check_gross_life_lost_and_gained_separately_at_the_controllers_
         triggers: &[book_trigger(
             StatValue::LifeGainedThisTurn,
             3,
-            &[Instruction::CreateTokens {
-                token: ANGEL,
-                amount: 1,
-                tapped: false,
-            }],
+            &[Instruction::create_tokens(ANGEL, 1)],
         )],
         ..CardRules::EMPTY
     };
     const LOSE: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::LoseLife(PlayerSet::Controller, 1)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::lose_life(1)]),
         ..CardRules::EMPTY
     };
     const GAIN: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[
@@ -749,13 +712,13 @@ const REGULATOR: CardRules = CardRules {
         condition: TriggerCondition::LoyaltyAbilityActivatedOfPlaneswalkerSubtype("Chandra"),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     generic: 1,
                     colored: [0; 6],
-                },
-                skip: 1,
-            },
+                })],
+                1,
+            ),
             Instruction::CopyCapturedActivatedAbility,
         ],
     }],
@@ -778,7 +741,7 @@ const NEXT_COPY: CardRules = CardRules {
 fn paid_loyalty_copy_keeps_final_targets_and_x_after_countering_the_original() {
     const COUNTER_ABILITY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
             &[Instruction::Counter],
         ),
         ..CardRules::EMPTY

@@ -5,61 +5,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 1,
         first_layer: AbilityLayer::Type,
         fragments: &[StaticAbilityFragment::SourceNoncreatureBelowDevotion {
-            colors: 4,
+            colors: colors::BLACK,
             minimum: 5,
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDies {
-            relation: CastRelation::You,
-            other: true,
-            nontoken: false,
-            subtype: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayPayControllerLifeScaled {
-                amount: AmountValue::Fixed(2),
-                skip: 1,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
-    }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 0, 1, 0, 0, 0],
-            mana_component: true,
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::YOUR_OTHER_CREATURE_DIES,
+        &[Instruction::may_pay_life(2, 1), Instruction::draw(1)],
+    )],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::FilteredCost {
                     action: CostAction::Sacrifice,
-                    any: &[CostMatch::OtherKinds(1)],
+                    any: &[CostMatch::OtherKinds(CREATURE_KIND)],
                 },
-                filter: SacrificeFilter {
-                    kinds: 1,
-                    keywords: Keywords::NONE,
-                    other: true,
-                    source_only: false,
-                    nonland: false,
-                    tokens: None,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
-                },
+                filter: SacrificeFilter::OTHER_CREATURE,
             }),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
         },
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: -2,
-            toughness: -1,
-        }],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }],
+        one(TargetRule::CREATURE),
+        &[Instruction::grow(Subject::Targets, -2, -1)],
+    )],
     ..CardRules::EMPTY
 };

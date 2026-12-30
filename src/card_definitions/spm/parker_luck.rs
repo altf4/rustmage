@@ -1,18 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Player {
-                opponent_only: false,
-            },
-            min: 2,
-            max: 2,
-        }),
+        condition: TriggerCondition::YOUR_END_STEP,
+        targets: TargetPlan::exactly(2, TargetRule::PLAYER),
         program: &[Instruction::RevealTargetTopsToHandLoseOtherManaValue],
     }],
     ..CardRules::EMPTY

@@ -3,32 +3,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::CreateTokens {
-                token: Card::SosSpiritToken,
-                amount: 2,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::SosSpiritToken, 2),
             Instruction::IfCastFromNonHand { skip: 1 },
-            Instruction::PutPermanentCountersScaled {
-                filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
+            Instruction::put_group_counters(
+                BattlefieldGroup::Matching(&[BattlefieldFilter {
                     subtype: Some("Spirit"),
-                    max_mana: u32::MAX,
-                }],
-                kind: CounterKind::PlusOne,
-                amount: AmountValue::Fixed(1),
-            },
+                    ..BattlefieldFilter::YOURS
+                }]),
+                CounterKind::PlusOne,
+                1,
+            ),
         ],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            colored: [2, 0, 0, 0, 0, 0],
-            generic: 4,
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(4, &[ChoiceColor::White; 2])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

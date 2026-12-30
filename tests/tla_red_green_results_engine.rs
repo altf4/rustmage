@@ -16,8 +16,6 @@ const FIREPOWER: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: FIRE_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: FIRE_GROUPS,
-        replacement_effects: &[FIRE_BONUS],
         x_symbols: 1,
         entry_counter_rules: &[EntryCounterRule {
             guard: StepGuard::Always,
@@ -30,7 +28,7 @@ const FIREPOWER: CardRules = CardRules {
 const ZERO_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        &[Instruction::Damage(0)],
+        &[Instruction::damage(0)],
     ),
     ..CardRules::EMPTY
 };
@@ -54,10 +52,7 @@ const LESSON_COPY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedSpellCastSubtype("Lesson"),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::One,
-            retarget: true,
-        }],
+        program: &[Instruction::COPY_SPELL],
     }],
     ..CardRules::EMPTY
 };
@@ -69,14 +64,14 @@ const MILL: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
-            Instruction::RecoverMilled(RecoveryFilter::Land),
+            Instruction::mill(PlayerSet::Controller, 1),
+            Instruction::may_recover_milled(MilledFilter::Land),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::MilledSubtypeCount("Lesson"),
                 minimum: 1,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::gain_life(2),
         ],
         ..ABILITY
     }],
@@ -88,15 +83,16 @@ const FOOD_SEARCH: CardRules = CardRules {
         condition: TriggerCondition::FoodsSacrificed,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 3 },
-            Instruction::SearchWithoutShuffle(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            }),
-            Instruction::PutSourceOnLibraryBottom,
+            Instruction::may(3),
+            Instruction::SearchWithoutShuffle(SearchSpec::to_battlefield(
+                SearchFilter::BasicLand,
+                1,
+                true,
+            )),
+            Instruction::PutSourceInLibrary {
+                origin: Zone::Battlefield,
+                position: LibraryPosition::Bottom,
+            },
             Instruction::ShuffleAfterSearches,
         ],
     }],
@@ -107,14 +103,8 @@ const EXILE_AND_CAST: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::ExileUntilNonlandCastBelowOrHand(
             AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 2,
-                exclude: 0,
                 subtype: Some("Mountain"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(2)
             })),
         )],
     ),

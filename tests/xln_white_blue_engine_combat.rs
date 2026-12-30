@@ -14,7 +14,7 @@ const PLAYER_COHORT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -78,11 +78,7 @@ const NONTOKEN_ATTACK: CardRules = CardRules {
             CreatureType::printed("Vampire"),
         ),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
-            token: VAMPIRE_TOKEN,
-            amount: AmountValue::Fixed(1),
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(VAMPIRE_TOKEN, 1)],
     }],
     ..CardRules::EMPTY
 };
@@ -202,10 +198,13 @@ const COMBAT_DAMAGE_BY_TOUGHNESS: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::CombatOpponentOfSource,
         })),
-        program: &[Instruction::DamageScaled(AmountValue::SourceToughness)],
+        program: &[Instruction::Damage {
+            amount: AmountValue::SourceToughness,
+            mode: DamageMode::Normal,
+        }],
         cycling: false,
         sorcery: false,
         exhaust: false,

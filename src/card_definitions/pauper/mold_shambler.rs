@@ -3,25 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfKicked,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            predicate: &TargetPredicate::WithoutKinds(1),
+            base: &TargetRule::PERMANENT,
+            predicate: &TargetPredicate::WithoutKinds(CREATURE_KIND),
         }),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            generic: 1,
-            colored: [0, 0, 0, 0, 1, 0],
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::Green])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

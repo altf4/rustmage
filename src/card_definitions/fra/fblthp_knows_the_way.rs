@@ -10,27 +10,20 @@ const DOMAIN: DynamicStats = DynamicStats {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Cda,
-    fragments: &[StaticAbilityFragment::DynamicStats(0, DOMAIN)],
+    fragments: &[StaticAbilityFragment::DynamicStats(DOMAIN)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 2),
     static_groups: GROUPS,
     extras: &CardExtras {
         x_symbols: 1,
-        static_ability_groups: GROUPS,
-        dynamic_stats: Some(DOMAIN),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SearchDifferentNamesChosenX(SearchSpec {
-            filter: SearchFilter::BasicLand,
-            maximum: 0,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: true,
-        })],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::SearchDifferentNamesChosenX(SearchSpec::reveal_to_hand(
+            SearchFilter::BasicLand,
+            0,
+        )),
+    ])],
     ..CardRules::EMPTY
 };

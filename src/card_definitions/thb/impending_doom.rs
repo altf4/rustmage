@@ -4,15 +4,8 @@ const BONUS: Stats = Stats {
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Modify,
@@ -21,10 +14,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::AttachedCreatureAttacksEachCombat,
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedCreatureDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::EventPlayer, 3)],
-    }],
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::ENCHANTED_PERMANENT_DIES,
+        &[Instruction::damage_players(PlayerSet::EventPlayer, 3)],
+    )],
     ..CardRules::EMPTY
 };

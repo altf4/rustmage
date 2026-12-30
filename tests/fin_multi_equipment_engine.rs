@@ -6,12 +6,8 @@ use rustmage_core::{cards::*, engine::*};
 const SOURCE: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         program: &[Instruction::MayAttachAnyControlledEquipment { recipient: 0 }],
     }],
     ..CardRules::EMPTY
@@ -23,10 +19,10 @@ const RECIPIENT: CardRules = CardRules {
 };
 const TEMPORARY_ATTACHMENT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::GainControlUntilEndTurn,
-            Instruction::Untap,
+            Instruction::Untap(Subject::Targets),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,
@@ -48,7 +44,7 @@ const ENTRY_ATTACHMENT: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         program: &[
             Instruction::MayAttachSource {
                 recipient: 0,
@@ -65,9 +61,9 @@ const ENTRY_ATTACHMENT: CardRules = CardRules {
 };
 const DAMAGE_THEN_DESTROY_EQUIPMENT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
-            Instruction::Damage(6),
+            Instruction::damage(6),
             Instruction::MayDestroyAttachedEquipment { recipient: 0 },
         ],
     ),

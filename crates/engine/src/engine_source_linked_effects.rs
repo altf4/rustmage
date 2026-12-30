@@ -62,8 +62,6 @@ pub enum SourceLinkedEffectKind {
     CombatLockUntilNextTurn,
     /// Only attacking is prohibited until the resolving controller's next turn.
     AttackLockUntilNextTurn,
-    /// The exact recipient cannot block until cleanup, independent of the source.
-    BlockLockUntilCleanup,
     CombatLockUntilCleanup,
     AttackLockUntilCleanup,
     /// Exact player-qualified attack requirement until the captured controller's next turn.
@@ -167,7 +165,6 @@ impl SourceLinkedEffectKind {
                 | Self::AttackLockUntilNextTurn
                 | Self::CombatLockUntilCleanup
                 | Self::AttackLockUntilCleanup
-                | Self::BlockLockUntilCleanup
                 | Self::AttackPlayerUntilNextTurn
         )
     }
@@ -433,7 +430,7 @@ impl Game {
         {
             self.captured_entry_result().into_iter().collect()
         } else {
-            self.keyword_subjects(item, Subject::Targets)
+            self.permanent_subjects(item, Subject::Targets)
                 .into_iter()
                 .filter(|&id| {
                     self.on_battlefield(id)
@@ -444,32 +441,6 @@ impl Game {
                 .collect()
         };
         self.install_source_linked_effects(source.object, item.controller, kind, recipients);
-    }
-
-    pub(super) fn prevent_damaged_creatures_blocking(&mut self, item: &SpellView) {
-        let Some(source) = item.source else { return };
-        let recipients = self
-            .state
-            .resolving
-            .as_mut()
-            .and_then(|resolution| resolution.facts.as_mut())
-            .and_then(|facts| facts.damage.as_mut())
-            .and_then(|damage| damage.permanents.take())
-            .unwrap_or_default();
-        let recipients = recipients
-            .into_iter()
-            .filter(|object| {
-                self.object_ref(object.card) == *object
-                    && self.on_battlefield(object.card)
-                    && self.is_creature(object.card)
-            })
-            .collect();
-        self.install_source_linked_effects(
-            source.object,
-            item.controller,
-            SourceLinkedEffectKind::BlockLockUntilCleanup,
-            recipients,
-        );
     }
 
     fn install_source_linked_effects(
@@ -562,7 +533,7 @@ impl Game {
             return;
         }
         let recipients: Vec<_> = self
-            .keyword_subjects(item, Subject::Targets)
+            .permanent_subjects(item, Subject::Targets)
             .into_iter()
             .filter(|&id| self.on_battlefield(id) && self.current_kinds(id) & 2 != 0)
             .map(|id| self.object_ref(id))
@@ -584,39 +555,13 @@ impl Game {
                     timestamp,
                 });
         }
-        if self.object_ref(source.card) == source
-            && self.state.objects[source.card as usize].zone == Zone::Exile
-        {
-            let index = self
-                .state
-                .exile_permissions
-                .partition_point(|row| row.object.card < source.card);
-            self.state.exile_permissions.insert(
-                index,
-                ExilePlayPermission {
-                    source: None,
-                    object: source,
-                    player: item.controller,
-                    expiry: ExilePlayExpiry::WhileExiled,
-                    spend_any_mana: false,
-                    spend_any_color: false,
-                    cast_only: true,
-                    land_only: false,
-                    exile_on_graveyard: false,
-                    bottom_on_graveyard: false,
-                    life_instead_of_mana: false,
-                    without_paying_mana_cost: false,
-                    free_cast_subtype: None,
-                    airbend: false,
-                    waterbend: false,
-                    requires_subtype: None,
-                    provider_kinds: None,
-                    spell_color_count: None,
-                    spell_color: None,
-                    spell_kinds: None,
-                    play_surcharge: None,
-                },
-            );
+        if let Some(permission) = self.grant_exile_play_permission_with_expiry(
+            item.controller,
+            source,
+            None,
+            ExilePlayExpiry::WhileExiled,
+        ) {
+            permission.cast_only = true;
         }
     }
     pub(super) fn expire_land_mana_on_exile_cast(&mut self, item: &SpellView) {
@@ -740,7 +685,7 @@ impl Game {
             return;
         };
         let recipients: Vec<_> = self
-            .keyword_subjects(item, Subject::Targets)
+            .permanent_subjects(item, Subject::Targets)
             .into_iter()
             .filter(|&id| self.on_battlefield(id))
             .map(|id| self.object_ref(id))
@@ -777,7 +722,6 @@ impl Game {
                 }
                 SourceLinkedEffectKind::CombatLockUntilCleanup
                 | SourceLinkedEffectKind::AttackLockUntilCleanup
-                | SourceLinkedEffectKind::BlockLockUntilCleanup
                 | SourceLinkedEffectKind::PreventActivationsUntilCleanup => false,
                 _ => true,
             });
@@ -792,7 +736,7 @@ impl Game {
     pub(super) fn prevent_target_activations_until_untapped(&mut self, item: &SpellView) {
         let Some(source) = item.source else { return };
         let recipients: Vec<_> = self
-            .keyword_subjects(item, Subject::Targets)
+            .permanent_subjects(item, Subject::Targets)
             .into_iter()
             .filter(|&id| self.on_battlefield(id) && self.state.objects[id as usize].tapped)
             .map(|id| self.object_ref(id))

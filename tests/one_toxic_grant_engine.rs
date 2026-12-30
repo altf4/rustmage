@@ -22,7 +22,7 @@ const GRANTOR: CardRules = CardRules {
 
 const TOXIC: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::GrantToxic {
             subject: Subject::Targets,
             amount: 1,
@@ -99,26 +99,14 @@ const NURSE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const fn creature_aura(power: i128, toughness: i128) -> AuraSpec {
-    AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats { power, toughness },
-            keywords: Keywords::NONE,
-        },
-    }
-}
 const MANTLE: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(creature_aura(2, 2)),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
     keywords: Keywords::FLASH,
     static_groups: &[StaticAbilityGroup {
         line: 3,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::AttachmentStats(
-            creature_aura(2, 2).bonus.stats,
-        )],
+        fragments: &[StaticAbilityFragment::attachment_stats(2, 2)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
@@ -134,60 +122,46 @@ const MANTLE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const CONVICTION: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(creature_aura(1, 1)),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
     keywords: Keywords::FLASH,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::AttachmentConditionalBonus {
-            condition: StatValue::AtLeast {
-                value: &StatValue::OpponentPoisonCounters,
-                minimum: 3,
-            },
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 1,
-                    toughness: 0,
+    static_groups: &[
+        StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Modify,
+            fragments: &[StaticAbilityFragment::attachment_stats(1, 1)],
+        },
+        StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::AttachmentConditionalBonus {
+                condition: StatValue::AtLeast {
+                    value: &StatValue::OpponentPoisonCounters,
+                    minimum: 3,
                 },
-                keywords: Keywords::FIRST_STRIKE,
-            },
-        }],
-    }],
+                bonus: EquipmentSpec {
+                    stats: Stats {
+                        power: 1,
+                        toughness: 0,
+                    },
+                    keywords: Keywords::FIRST_STRIKE,
+                },
+            }],
+        },
+    ],
     ..CardRules::EMPTY
 };
 
 const ZEALOT: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         program: &[
             Instruction::IfTargetHasToxic { skip: 2 },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Targets, 2, 2),
             Instruction::Skip(1),
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 1,
-                toughness: 1,
-            },
+            Instruction::grow(Subject::Targets, 1, 1),
         ],
     }],
     ..CardRules::EMPTY

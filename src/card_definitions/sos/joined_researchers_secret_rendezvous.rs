@@ -6,14 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         prepared_spell: Some(Card(5369)),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::Any,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: StepGuard::OpponentHasMoreCardsInHand,
+            event: &TriggerCondition::EACH_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PrepareSource],
-    }],
+        &[Instruction::PrepareSource],
+    )],
     ..CardRules::EMPTY
 };

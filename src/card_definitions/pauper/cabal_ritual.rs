@@ -3,25 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
-                        zone: CountZone::Graveyard,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: true,
-                    }),
-                    minimum: Some(7),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::GRAVEYARD_CARDS, 7),
                 skip: 2,
             },
-            Instruction::AddMana(ManaProduction::Fixed([0, 0, 5, 0, 0, 0])),
+            Instruction::AddMana(ManaProduction::colored(ChoiceColor::Black, 5)),
             Instruction::Skip(1),
-            Instruction::AddMana(ManaProduction::Fixed([0, 0, 3, 0, 0, 0])),
+            Instruction::AddMana(ManaProduction::colored(ChoiceColor::Black, 3)),
         ],
     ),
     ..CardRules::EMPTY

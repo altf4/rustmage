@@ -1,19 +1,3 @@
-const fn loyalty(cost: i32, program: &'static [Instruction]) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        once_per_turn: false,
-        sorcery: true,
-        cycling: false,
-        exhaust: false,
-        cost: ActivationCost {
-            loyalty: Some(cost),
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program,
-    }
-}
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -22,9 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::GrantOtherPlaneswalkersSourceLoyaltyAbilities],
     }],
     activated: &[
-        loyalty(2, &[Instruction::Scry(1)]),
-        loyalty(
+        ActivatedAbility::loyalty(2, TargetPlan::NONE, &[Instruction::scry(1)]),
+        ActivatedAbility::loyalty(
             0,
+            TargetPlan::NONE,
             &[
                 Instruction::SourceCounterCost {
                     kind: CounterKind::Loyalty,
@@ -37,12 +22,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -8,
+            TargetPlan::NONE,
             &[
                 Instruction::CaptureSearchResult,
                 Instruction::SearchSharingSourceColor {
-                    kinds: 4 | 8,
+                    kinds: INSTANT_OR_SORCERY,
                     destination: SearchDestination::Exile,
                 },
                 Instruction::CastExiledSearchResultFreeUpTo(u64::MAX),

@@ -11,10 +11,9 @@ const BLITZ_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Ability,
     fragments: &[
-        StaticAbilityFragment::SourceConditionalKeywords {
-            condition: StatValue::SourceBlitzed,
-            keywords: Keywords::HASTE,
-        },
+        StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::HASTE).when(StatValue::SourceBlitzed),
+        ),
         StaticAbilityFragment::SourceConditionalDeathTrigger {
             condition: StatValue::SourceBlitzed,
             ability: 0,
@@ -26,7 +25,7 @@ pub(super) const BLITZ: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     static_groups: BLITZ_GROUPS,
     extras: &CardExtras {
@@ -48,8 +47,9 @@ const BLITZ_FROM_GRAVEYARD: CardRules = CardRules {
 };
 const COUNTER_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::TriggeredAbility {
-            relation: -1,
+        TargetPlan::Single(TargetSpec::one(TargetRule::Ability {
+            controller: CastRelation::Any,
+            triggered_only: true,
         })),
         &[Instruction::Counter],
     ),
@@ -70,9 +70,10 @@ const ONE_PLAY: CardRules = CardRules {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(2),
+                result: LibraryExile::Remember,
             },
             Instruction::GrantRememberedExilePlayAllowanceUntilNextEndStep,
         ],
@@ -85,11 +86,15 @@ const COLOR_FILTERED_PLAY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(2),
+                result: LibraryExile::Remember,
             },
-            Instruction::GrantExiledResultSpellColorCount(THREE_COLORS),
+            Instruction::GrantExiled(ExileGrant {
+                access: ExileAccess::CastMatching(ExileCastColor::SpellColorCount(THREE_COLORS)),
+                ..ExileGrant::cast(ExileWindow::ThisTurn)
+            }),
             Instruction::AddMana(ManaProduction::Tagged {
                 production: &ManaProduction::Fixed(MANA.colored),
                 quality: &ManaQuality {

@@ -3,21 +3,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttackDeclared {
-            minimum: 1,
-            power_min: None,
-            guard: StepGuard::Threshold {
-                value: StepValue::TotalCreaturePower,
-                minimum: Some(8),
-                maximum: None,
-            },
+        condition: TriggerCondition::When {
+            guard: StepGuard::at_least(StatValue::ControlledTotalCreaturePower, 8),
+            event: &TriggerCondition::YouAttack,
         },
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        targets: one(TargetRule::CREATURE),
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

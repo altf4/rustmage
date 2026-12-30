@@ -7,18 +7,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::RetainManaColor(ChoiceColor::Red)],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::MayPayColoredUnitsReflexive {
-                ability: 1,
-                color: ChoiceColor::Red,
-            }],
-        },
+        TriggeredAbility::dies(&[Instruction::MayPayColoredUnitsReflexive {
+            ability: 1,
+            color: ChoiceColor::Red,
+        }]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Any),
-            program: &[Instruction::DamageScaled(AmountValue::ChosenX)],
+            program: &[Instruction::damage_amount(AmountValue::ChosenX)],
         },
     ],
     ..CardRules::EMPTY

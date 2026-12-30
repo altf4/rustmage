@@ -232,6 +232,9 @@ thread_local! {
 #[cfg(feature = "test-support")]
 thread_local! {
     static RELATION_READS: Cell<usize> = const { Cell::new(0) };
+    // Public object views read turn history independently of face-down,
+    // copy, and pending replacement relations.
+    static ENTRY_HISTORY_ROWS: Cell<usize> = const { Cell::new(0) };
     static LAND_NONMANA_ROWS: Cell<usize> = const { Cell::new(0) };
     static ENCHANTED_PLAYER_LAYER_ROWS: Cell<usize> = const { Cell::new(0) };
     static LAYER_SIX_DEPENDENCY_ROWS: Cell<usize> = const { Cell::new(0) };
@@ -256,6 +259,11 @@ pub(super) fn departure_observer_rows(_rows: usize) {
 pub(super) fn relation_reads(_rows: usize) {
     #[cfg(feature = "test-support")]
     RELATION_READS.set(RELATION_READS.get().saturating_add(_rows));
+}
+#[inline]
+pub(super) fn entry_history_rows(_rows: usize) {
+    #[cfg(feature = "test-support")]
+    ENTRY_HISTORY_ROWS.set(ENTRY_HISTORY_ROWS.get().saturating_add(_rows));
 }
 #[cfg(feature = "test-support")]
 pub(super) fn choice_check() {
@@ -323,6 +331,9 @@ impl Game {
     }
     pub fn take_relation_reads() -> usize {
         RELATION_READS.replace(0)
+    }
+    pub fn take_entry_history_rows() -> usize {
+        ENTRY_HISTORY_ROWS.replace(0)
     }
     pub fn take_choice_checks() -> usize {
         CHOICE_CHECKS.replace(0)

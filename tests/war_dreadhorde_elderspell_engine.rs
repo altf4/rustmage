@@ -2,29 +2,21 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::{
-    cards::{
-        authored::{CardExtras, CardRules},
-        *,
-    },
+    cards::{authored::CardRules, *},
     engine::*,
 };
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;
-const WALKER: u8 = PLANESWALKER_KIND as u8;
+const WALKER: u16 = PLANESWALKER_KIND;
 
-const fn targets(zone: TargetZone, kinds: u8) -> TargetPlan {
+const fn targets(zone: TargetZone, kinds: u16) -> TargetPlan {
     TargetPlan::Single(TargetSpec {
-        rule: TargetRule::Object {
+        rule: TargetRule::Object(ObjectTarget {
             zone,
-            relation: -1,
             kinds,
-            nonland: false,
-            other: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+            ..ObjectTarget::ANY
+        }),
         min: 0,
         max: usize::MAX,
     })
@@ -34,11 +26,11 @@ const COMMAND: CardRules = CardRules {
     effect: Effect::Spell(
         targets(TargetZone::Graveyard, 1 | WALKER),
         &[
-            Instruction::DamagePlayersScaled(
+            Instruction::DamagePlayers(
                 PlayerSet::Controller,
                 AmountValue::TargetCardsTotalManaValue(0),
             ),
-            Instruction::ReturnToBattlefieldUnderControl,
+            Instruction::return_targets(ReturnSpec::YOUR_CONTROL),
         ],
     ),
     ..CardRules::EMPTY
@@ -54,13 +46,7 @@ const ELDER: CardRules = CardRules {
             Instruction::ChooseControlledPermanentForCounters {
                 filter: SacrificeFilter {
                     kinds: WALKER,
-                    nonland: false,
-                    other: false,
-                    source_only: false,
-                    keywords: Keywords::NONE,
-                    tokens: None,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
                 kind: CounterKind::Loyalty,
                 amount: AmountValue::Multiple {
@@ -84,28 +70,14 @@ const PREVENTION: CardRules = CardRules {
 const REDIRECT: ReplacementSpec = ReplacementSpec::RedirectControllerDamageToEnchantedCreature;
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
-        TargetRule::creature_you_control(),
+        TargetRule::YOUR_CREATURE,
     ))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: 0,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::YOUR_CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REDIRECT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

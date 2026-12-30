@@ -1,18 +1,4 @@
-const EQUIP: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost {
-        generic: 3,
-        mana_component: true,
-        ..ActivationCost::ZERO
-    },
-    exhaust: false,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    sorcery: true,
-    once_per_turn: false,
-    targets: one(TargetRule::creature_you_control()),
-    program: &[Instruction::AttachSource],
-};
+const EQUIP: ActivatedAbility = ActivatedAbility::equip(generic(3));
 
 const BONUS: Stats = Stats {
     power: 1,
@@ -33,7 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..EQUIP.cost
             },
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::creature_you_control(),
+                base: &TargetRule::YOUR_CREATURE,
                 predicate: &TargetPredicate::Subtype("Detective"),
             }),
             ..EQUIP
@@ -41,13 +27,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         EQUIP,
     ],
     static_groups: STATIC,
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        }),
-        static_ability_groups: STATIC,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

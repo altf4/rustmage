@@ -10,11 +10,11 @@ const OBSERVER: CardRules = CardRules {
             guard: StepGuard::YourTurn,
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -28,42 +28,23 @@ const FACE_DOWN: CardRules = CardRules {
 const HAND: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::ChooseObjects {
-            kind: EffectChoiceKind::ExileFromHand,
-            players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 1,
-            optional_skip: None,
-        }],
+        &[Instruction::exile_from_hand(PlayerSet::Controller, 1)],
     ),
     ..CardRules::EMPTY
 };
 const COUNTER_EXILE: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Spell), &[Instruction::CounterExile]),
+    effect: Effect::Spell(one(TargetRule::SPELL), &[Instruction::CounterExile]),
     ..CardRules::EMPTY
 };
 const TOKEN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5324),
-            amount: 1,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(Card::from_catalogue_id(5324), 1)],
     ),
     ..CardRules::EMPTY
 };
 const EXILE: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Exile]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::EXILE]),
     ..CardRules::EMPTY
 };
 

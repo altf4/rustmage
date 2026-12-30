@@ -1,11 +1,18 @@
 //! Non-targeted battlefield sets, frozen before simultaneous movement or damage.
 use super::*;
-use crate::cards::CreaturePowerQualification;
 use crate::cards::{
-    AnimationSpec, ControlledPermanentCounterClause, ControlledPermanentFilter,
-    PermanentGroupCounters,
+    AnimationSpec, BattlefieldGroup, ControlledPermanentCounterClause, GroupDamagePlayers,
 };
 use ability_world::CharacteristicWorld;
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl DamageSource {
+    pub(super) fn with_damage_exile(mut self, scope: Option<crate::cards::DamageExile>) -> Self {
+        self.exile_damaged_if_dies_this_turn = scope.is_some();
+        self.exile_damaged_creatures_only = scope == Some(crate::cards::DamageExile::Creatures);
+        self
+    }
+}
 
 enum HandReturnCount {
     OpposingControllers(Player),
@@ -125,35 +132,6 @@ impl Game {
             );
         }
     }
-    pub(super) fn grant_permanent_group_keywords(
-        &mut self,
-        item: &SpellView,
-        filters: &[BattlefieldFilter],
-        keywords: Keywords,
-        exclude_source: bool,
-    ) {
-        let Some(source) = item.source else {
-            return;
-        };
-        let mut recipients = self.battlefield_group(item, filters);
-        if exclude_source {
-            recipients.retain(|&id| self.object_ref(id) != source.object);
-        }
-        self.grant_keyword_effects(&recipients, source.object, keywords);
-    }
-    pub(super) fn remove_permanent_group_keywords(
-        &mut self,
-        item: &SpellView,
-        filters: &[BattlefieldFilter],
-        keywords: Keywords,
-    ) {
-        let Some(source) = item.source else {
-            return;
-        };
-        let recipients = self.battlefield_group(item, filters);
-        self.remove_group_keywords(source.object, recipients, keywords, None);
-    }
-
     pub(super) fn remove_group_keywords(
         &mut self,
         source: ObjectRef,
@@ -205,230 +183,6 @@ impl Game {
                 });
         }
     }
-    pub(super) fn boost_controlled_permanents(
-        &mut self,
-        item: &SpellView,
-        filter: ControlledPermanentFilter,
-        power: Option<CreaturePowerQualification>,
-        stats: Stats,
-        keywords: Keywords,
-        trigger: Option<u16>,
-    ) {
-        let Some(source) = item.source else { return };
-        let threshold = power.map(|power| match power {
-            CreaturePowerQualification::AtLeast(minimum) => (i128::from(minimum), true),
-            CreaturePowerQualification::LessThanSource => (self.signed_source_power(item), false),
-        });
-        let query = threshold.map(|_| self.characteristic_query());
-        let recipients: Vec<_> = (0..self.state.objects.len())
-            .map(|id| id as CardId)
-            .filter(|&id| {
-                self.controlled_permanent_matches(id, item.controller, filter)
-                    && threshold
-                        .zip(query.as_ref())
-                        .is_none_or(|((power, at_least), query)| {
-                            let qualifies = query.stats(id).power >= power;
-                            qualifies == at_least
-                        })
-            })
-            .collect();
-        self.grant_keyword_effects(&recipients, source.object, keywords);
-        if let Some(trigger) = trigger
-            && !recipients.is_empty()
-        {
-            self.grant_temporary_ability_to(item, trigger, &recipients);
-        }
-        for id in recipients {
-            self.state.objects[id as usize].growth += stats;
-        }
-    }
-    pub(super) fn grow_permanent_group(
-        &mut self,
-        item: &SpellView,
-        filters: &[BattlefieldFilter],
-        colors: Option<u8>,
-        keywords: Keywords,
-        power: i32,
-        toughness: i32,
-    ) {
-        let mut recipients = self.battlefield_group(item, filters);
-        if keywords != Keywords::NONE {
-            let query = self.characteristic_query();
-            recipients.retain(|&id| query.keywords(id).intersects(keywords));
-        }
-        if let Some(colors) = colors {
-            let query = self.characteristic_query();
-            recipients
-                .retain(|&id| ability_world::CharacteristicWorld::colors(&query, id) & colors != 0);
-        }
-        for id in recipients {
-            self.state.objects[id as usize].growth += Stats {
-                power: i128::from(power),
-                toughness: i128::from(toughness),
-            };
-        }
-    }
-    pub(super) fn grow_named_controlled_creatures(
-        &mut self,
-        player: Player,
-        name: &'static str,
-        power: i32,
-        toughness: i32,
-    ) {
-        use ability_world::CharacteristicWorld;
-        let query = self.characteristic_query();
-        let recipients: Vec<_> = self
-            .state
-            .objects
-            .iter()
-            .enumerate()
-            .filter_map(|(index, object)| {
-                let id = index as CardId;
-                (object.zone == Zone::Battlefield
-                    && object.controller == player
-                    && query.kinds(id) & 1 != 0
-                    && crate::card_names::same_name(query.name(id), name))
-                .then_some(id)
-            })
-            .collect();
-        let growth = Stats {
-            power: i128::from(power),
-            toughness: i128::from(toughness),
-        };
-        for id in recipients {
-            self.state.objects[id as usize].growth += growth;
-        }
-    }
-
-    pub(super) fn grow_permanent_group_scaled(
-        &mut self,
-        item: &SpellView,
-        filters: &[BattlefieldFilter],
-        exclude_source: bool,
-        amount: AmountValue,
-    ) {
-        let amount = i128::try_from(self.item_amount(amount, item))
-            .capacity("permanent growth quantity exhausted");
-        let affected: Vec<_> = self
-            .battlefield_group(item, filters)
-            .into_iter()
-            .filter(|&id| {
-                !exclude_source
-                    || item
-                        .source
-                        .is_none_or(|source| self.object_ref(id) != source.object)
-            })
-            .collect();
-        for id in affected {
-            self.state.objects[id as usize].growth += Stats {
-                power: amount,
-                toughness: amount,
-            };
-        }
-    }
-    pub(super) fn grow_filtered_scaled(
-        &mut self,
-        item: &SpellView,
-        filter: CountFilter,
-        amount: AmountValue,
-        power: i32,
-        toughness: i32,
-    ) {
-        assert!(
-            filter.zone == CountZone::Battlefield,
-            "growth recipients are battlefield permanents"
-        );
-        let Some(source) = item.source else { return };
-        let amount = i128::try_from(self.item_amount(amount, item))
-            .capacity("filtered growth quantity exhausted");
-        let delta = Stats {
-            power: i128::from(power)
-                .checked_mul(amount)
-                .capacity("filtered power growth exhausted"),
-            toughness: i128::from(toughness)
-                .checked_mul(amount)
-                .capacity("filtered toughness growth exhausted"),
-        };
-        let affected: Vec<_> = self
-            .state
-            .objects
-            .iter()
-            .enumerate()
-            .filter(|(id, object)| {
-                Self::count_object_matches(
-                    filter,
-                    source.object,
-                    item.controller,
-                    *id as CardId,
-                    object,
-                    &|id| self.granted_subtypes(id),
-                    &|id, object| self.object_kinds(id, object),
-                )
-            })
-            .map(|(id, _)| self.object_ref(id as CardId))
-            .collect();
-        for recipient in affected {
-            self.state.objects[recipient.card as usize].growth += delta;
-        }
-    }
-    pub(super) fn put_permanent_counters_scaled(
-        &mut self,
-        item: &SpellView,
-        filters: &[BattlefieldFilter],
-        kind: CounterKind,
-        amount: AmountValue,
-        qualifies: impl Fn(&Self, CardId) -> bool,
-    ) {
-        let count = u64::try_from(self.item_amount(amount, item))
-            .capacity("group counter quantity exhausted");
-        if count == 0 {
-            return;
-        }
-        let affected = self
-            .battlefield_group(item, filters)
-            .into_iter()
-            .filter(|&id| qualifies(self, id))
-            .map(|id| (self.object_ref(id), Counters::of(kind, count)))
-            .collect();
-        self.effect_counters(affected, replacements::ResumeMode::Program);
-    }
-
-    pub(super) fn change_controlled_permanent_group_counters(
-        &mut self,
-        controller: Player,
-        filters: &[ControlledPermanentFilter],
-        effect: PermanentGroupCounters,
-        entered_this_turn: bool,
-    ) {
-        let changes = self
-            .state
-            .objects
-            .iter()
-            .enumerate()
-            .filter_map(|(id, _)| {
-                let id = id as CardId;
-                if (entered_this_turn && !self.entered_this_turn(self.object_ref(id)))
-                    || !filters
-                        .iter()
-                        .any(|&filter| self.controlled_permanent_matches(id, controller, filter))
-                {
-                    return None;
-                }
-                let counters = match effect {
-                    PermanentGroupCounters::Add { kind, amount } => {
-                        Counters::of(kind, u64::from(amount))
-                    }
-                    PermanentGroupCounters::DoubleEachKind => self.counter_amounts(id).to_owned(),
-                    PermanentGroupCounters::DoubleKind(kind) => {
-                        Counters::of(kind, self.counter_count(id, kind))
-                    }
-                };
-                Some((self.object_ref(id), counters))
-            })
-            .collect();
-        self.effect_counters(changes, replacements::ResumeMode::Program);
-    }
-
     pub(super) fn put_controlled_permanent_counter_batch(
         &mut self,
         controller: Player,
@@ -472,27 +226,84 @@ impl Game {
     ) -> bool {
         filter_matches_in_world(self, filter, actor, id)
     }
-    pub(super) fn creature_group_by_color(
+    pub(super) fn player_creature_recipients(
         &self,
+        players: PlayerSet,
         item: &SpellView,
-        filter: CreatureFilter,
-        color: crate::cards::ChoiceColor,
-        required: bool,
     ) -> Vec<CardId> {
-        let source = item
-            .source
-            .or_rollback("creature group has a source")
-            .object;
-        let color_mask = 1 << color.index();
-        let query = self.characteristic_query();
-        (0..self.state.objects.len())
-            .map(|id| id as CardId)
-            .filter(|&id| {
-                query.creature_matches(filter, item.controller, source, id)
-                    && (CharacteristicWorld::colors(&query, id) & color_mask != 0) == required
+        self.controlled_recipients(players, 1, item)
+    }
+
+    fn controlled_recipients(
+        &self,
+        players: PlayerSet,
+        kinds: u16,
+        item: &SpellView,
+    ) -> Vec<CardId> {
+        let mut selected = [false; 2];
+        for player in self.program_players(players, item) {
+            selected[player.index()] = true;
+        }
+        let query = std::cell::LazyCell::new(|| self.characteristic_query());
+        self.state
+            .objects
+            .iter()
+            .enumerate()
+            .filter_map(|(id, object)| {
+                let id = id as CardId;
+                (object.zone == Zone::Battlefield
+                    && selected[object.controller.index()]
+                    && (kinds == 0 || query.kinds(id) & kinds != 0))
+                    .then_some(id)
             })
             .collect()
     }
+
+    fn group_recipients(&self, group: BattlefieldGroup, item: &SpellView) -> Vec<CardId> {
+        match group {
+            BattlefieldGroup::Matching(filters) => self.battlefield_group(item, filters),
+            BattlefieldGroup::ControlledBy { players, kinds } => {
+                self.controlled_recipients(players, kinds, item)
+            }
+            BattlefieldGroup::ControlledPermanents(filters) => {
+                let query = self.characteristic_query();
+                (0..self.state.objects.len())
+                    .map(|id| id as CardId)
+                    .filter(|&id| {
+                        filters.iter().any(|&filter| {
+                            query.controlled_permanent_matches(id, item.controller, filter)
+                        })
+                    })
+                    .collect()
+            }
+            BattlefieldGroup::Creatures(filters) => {
+                let source = item
+                    .source
+                    .or_rollback("creature filter requires a source")
+                    .object;
+                let query = self.characteristic_query();
+                (0..self.state.objects.len())
+                    .map(|id| id as CardId)
+                    .filter(|&id| query.creature_matches_any(filters, item.controller, source, id))
+                    .collect()
+            }
+            BattlefieldGroup::YourCreaturesExceptTargets => {
+                let mut excluded = legality_work::table(false, self.state.objects.len());
+                for target in &item.targets {
+                    if let Some(object) = target.object
+                        && self.on_battlefield(object.card)
+                        && self.object_ref(object.card) == object
+                    {
+                        excluded[object.card as usize] = true;
+                    }
+                }
+                let mut recipients = self.player_creature_recipients(PlayerSet::Controller, item);
+                recipients.retain(|&id| !excluded[id as usize]);
+                recipients
+            }
+        }
+    }
+
     pub(super) fn battlefield_group(
         &self,
         item: &SpellView,
@@ -769,19 +580,10 @@ impl Game {
             .source
             .or_rollback("damage instruction requires a source");
         let mut facts = source.facts;
-        let exile_damaged_creatures_only = item.program().is_some_and(|(_, program)| {
-            program.contains(&Instruction::ExileDamagedCreatureIfDiesThisTurn)
-        });
-        let exile_damaged_if_dies_this_turn = exile_damaged_creatures_only
-            || item.program().is_some_and(|(_, program)| {
-                program.contains(&Instruction::ExileDamagedIfDiesThisTurn)
-            });
         if self.object_ref(source.id) == source.object
             && self.state.objects[source.id as usize].zone != Zone::PhasedOut
         {
             let mut dealer = self.damage_source(source.id);
-            dealer.exile_damaged_if_dies_this_turn = exile_damaged_if_dies_this_turn;
-            dealer.exile_damaged_creatures_only = exile_damaged_creatures_only;
             if item.kind == StackKind::Spell {
                 dealer.facts.source_mana_value = item.mana_value();
                 dealer.facts.odd_mana_value = ManaValueParity::Odd.matches(item.mana_value());
@@ -798,8 +600,8 @@ impl Game {
             facts.odd_mana_value = ManaValueParity::Odd.matches(last.mana_value);
         }
         DamageSource {
-            exile_damaged_if_dies_this_turn,
-            exile_damaged_creatures_only,
+            exile_damaged_if_dies_this_turn: false,
+            exile_damaged_creatures_only: false,
             facts,
             object: source.id,
             reference: source.object,
@@ -875,126 +677,183 @@ impl Game {
     pub(super) fn affect_battlefield_group(
         &mut self,
         item: &SpellView,
-        filters: &[BattlefieldFilter],
-        predicate: &'static crate::cards::TargetPredicate,
+        group: BattlefieldGroup,
+        predicates: &'static [TargetPredicate],
         effect: crate::cards::BattlefieldGroupEffect,
     ) {
         use crate::cards::BattlefieldGroupEffect::*;
-        let mut ids = self.battlefield_group(item, filters);
-        self.filter_permanent_group(item, &mut ids, predicate);
+        let mut ids = ability_evaluation::during_visit(self, || {
+            let mut ids = self.group_recipients(group, item);
+            if !predicates.is_empty() {
+                self.filter_permanent_group(item, &mut ids, predicates);
+            }
+            ids
+        });
+        let source = || item.source.or_rollback("battlefield group source").object;
         match effect {
-            Grow { power, toughness } => {
-                let stats = Stats {
-                    power: power.into(),
-                    toughness: toughness.into(),
-                };
+            Modify {
+                power,
+                toughness,
+                amount,
+                keywords,
+            } => {
+                let stats = Stats::scaled(power, toughness, self.item_amount(amount, item));
+                for &id in &ids {
+                    self.state.objects[id as usize].growth += stats;
+                }
+                if keywords != Keywords::NONE {
+                    self.grant_keyword_effects(&ids, source(), keywords);
+                }
+            }
+            Grant(keywords) => self.grant_keyword_effects(&ids, source(), keywords),
+            GrantForIncarnation(keywords) => {
+                self.grant_keyword_effects_for_incarnation(&ids, source(), keywords)
+            }
+            GrantUntilNextTurn(keywords) => {
+                self.grant_keywords_until_next_turn(&ids, source(), item.controller, keywords)
+            }
+            GrantAbilities(keywords) => self.grant_keyword_abilities(&ids, source(), keywords),
+            GrantAndRemember(keywords) => {
+                self.state.active_resolution_mut().remembered_objects =
+                    Some(ids.iter().map(|&id| self.object_ref(id)).collect());
+                self.grant_keyword_effects(&ids, source(), keywords);
+            }
+            GrantTrigger {
+                stats,
+                keywords,
+                ability,
+            } => {
+                self.grant_keyword_effects(&ids, source(), keywords);
+                if !ids.is_empty() {
+                    self.grant_temporary_ability_to(item, ability, &ids);
+                }
                 for id in ids {
                     self.state.objects[id as usize].growth += stats;
                 }
             }
-            Grant(keywords) => self.grant_keyword_effects(
-                &ids,
-                item.source.or_rollback("group source").object,
+            RemoveKeywords(keywords) => {
+                if let Some(source) = item.source {
+                    self.remove_group_keywords(source.object, ids, keywords, None);
+                }
+            }
+            RemoveCounters { kind, amount } => {
+                for id in ids {
+                    let removed = u64::from(amount).min(self.counter_count(id, kind));
+                    self.pay_counters(id, &Counters::of(kind, removed));
+                }
+            }
+            Tap | TapAndSkipNextUntap => {
+                self.tap_objects_as(item.controller, &ids);
+                if effect == TapAndSkipNextUntap {
+                    self.prevent_next_controller_untaps(ids);
+                }
+            }
+            Untap {
+                power,
+                toughness,
                 keywords,
-            ),
-            Tap => self.tap_objects_as(item.controller, &ids),
-            Damage(amount) | DamageAndPlayers { amount, .. } => {
-                let players = match effect {
-                    DamageAndPlayers { players, .. } => Some(players),
-                    _ => None,
+            } => {
+                let follow_up = power != 0 || toughness != 0 || keywords != Keywords::NONE;
+                let cohort = follow_up.then(|| {
+                    ids.iter()
+                        .map(|&id| self.object_ref(id))
+                        .collect::<Vec<_>>()
+                });
+                self.untap_objects(&ids, untap_rules::UntapCause::Effect);
+                if let Some(cohort) = cohort {
+                    let stats = Stats::scaled(power, toughness, 1);
+                    ids.clear();
+                    for object in cohort {
+                        let id = object.card;
+                        if self.on_battlefield(id) && self.object_ref(id) == object {
+                            self.state.objects[id as usize].growth += stats;
+                            ids.push(id);
+                        }
+                    }
+                    if keywords != Keywords::NONE {
+                        self.grant_keyword_effects(
+                            &ids,
+                            item.source.or_rollback("untap grant source").object,
+                            keywords,
+                        );
+                    }
+                }
+            }
+            Damage {
+                amount,
+                players,
+                target_amount,
+                exile_if_dies,
+            } => {
+                let amount = i128::try_from(self.item_amount(amount, item))
+                    .capacity("damage amount exhausted");
+                if amount == 0 && target_amount == 0 {
+                    return;
+                }
+                let (first, last) = match players {
+                    GroupDamagePlayers::None => (None, None),
+                    GroupDamagePlayers::BeforePermanents(set) => (Some(set), None),
+                    GroupDamagePlayers::AfterPermanents(set) => (None, Some(set)),
                 };
-                let group = ids.into_iter().map(Target::Card).chain(
-                    players
-                        .into_iter()
-                        .flat_map(|set| self.program_players(set, item).map(Target::Player)),
-                );
+                let player_targets = |set| self.program_players(set, item).map(Target::Player);
+                let group = first
+                    .into_iter()
+                    .flat_map(player_targets)
+                    .chain(ids.into_iter().map(Target::Card))
+                    .chain(last.into_iter().flat_map(player_targets));
+                let targets = item
+                    .targets
+                    .iter()
+                    .filter(|&&bound| self.same_target_object(bound))
+                    .map(|bound| bound.target)
+                    .filter(|target| matches!(target, Target::Card(_) | Target::Player(_)));
                 let events = Self::group_damage_events(
-                    self.program_damage_source(item),
+                    self.program_damage_source(item)
+                        .with_damage_exile(exile_if_dies),
                     group,
-                    i128::from(amount),
-                    std::iter::empty(),
-                    0,
+                    amount,
+                    targets,
+                    target_amount,
                 );
                 self.apply_damage_batch(&events);
             }
-            AddCounter(kind) => {
+            DoubleEachCounter | DoubleCounters(_) => {
                 let changes = ids
                     .into_iter()
-                    .map(|id| (self.object_ref(id), Counters::of(kind, 1)))
+                    .map(|id| {
+                        let counters = match effect {
+                            DoubleCounters(kind) => {
+                                Counters::of(kind, self.counter_count(id, kind))
+                            }
+                            _ => self.counter_amounts(id).to_owned(),
+                        };
+                        (self.object_ref(id), counters)
+                    })
                     .collect();
                 self.effect_counters(changes, replacements::ResumeMode::Program);
             }
-            Destroy => self.move_battlefield_ids(ids, false),
-        }
-    }
-
-    pub(super) fn damage_battlefield_group(
-        &mut self,
-        item: &SpellView,
-        filters: &[BattlefieldFilter],
-        players: Option<PlayerSet>,
-        amount: i128,
-        excluded_subtype: Option<&str>,
-        target_amount: Option<i32>,
-    ) {
-        let group = self
-            .battlefield_group(item, filters)
-            .into_iter()
-            .filter(|&id| excluded_subtype.is_none_or(|subtype| !self.has_subtype(id, subtype)))
-            .map(Target::Card)
-            .chain(
-                players
+            AddCounters {
+                kind,
+                amount,
+                remember,
+            } => {
+                let count = u64::try_from(self.item_amount(amount, item))
+                    .capacity("group counter quantity exhausted");
+                if remember {
+                    self.state.active_resolution_mut().remembered_objects = (!ids.is_empty())
+                        .then(|| ids.iter().map(|&id| self.object_ref(id)).collect());
+                }
+                if count == 0 {
+                    return;
+                }
+                let changes = ids
                     .into_iter()
-                    .flat_map(|set| self.program_players(set, item).map(Target::Player)),
-            );
-        let targets = item
-            .targets
-            .iter()
-            .filter(|&&bound| self.same_target_object(bound))
-            .map(|bound| bound.target)
-            .filter(|target| matches!(target, Target::Card(_) | Target::Player(_)));
-        let events = Self::group_damage_events(
-            self.program_damage_source(item),
-            group,
-            amount,
-            targets,
-            target_amount.unwrap_or(0),
-        );
-        self.apply_damage_batch(&events);
-    }
-
-    pub(super) fn damage_creatures_with_keyword(
-        &mut self,
-        item: &SpellView,
-        affected: [bool; 2],
-        keyword: Keywords,
-        amount: i128,
-    ) {
-        if amount <= 0 {
-            return;
+                    .map(|id| (self.object_ref(id), Counters::of(kind, count)))
+                    .collect();
+                self.effect_counters(changes, replacements::ResumeMode::Program);
+            }
+            Destroy | Exile => self.move_battlefield_ids(ids, effect == Exile),
         }
-        let query = self.characteristic_query();
-        let recipients = self
-            .state
-            .objects
-            .iter()
-            .enumerate()
-            .filter_map(|(index, object)| {
-                let id = index as CardId;
-                (object.zone == Zone::Battlefield
-                    && affected[object.controller.index()]
-                    && query.kinds(id) & 1 != 0
-                    && query.keywords(id).contains(keyword))
-                .then_some(Target::Card(id))
-            });
-        let events = Self::group_damage_events(
-            self.program_damage_source(item),
-            recipients,
-            amount,
-            std::iter::empty(),
-            0,
-        );
-        self.apply_damage_batch(&events);
     }
 
     pub(super) fn damage_other_creatures_of_target_controller(
@@ -1005,18 +864,14 @@ impl Game {
     ) {
         let Some(facts) = self.state.resolving.as_ref().and_then(|resolution| {
             resolution
-                .target_card_facts()
+                .target_facts()
                 .iter()
                 .find(|facts| facts.group == group)
         }) else {
             return;
         };
-        let target = facts.object;
-        let controller = if self.object_ref(target.card) == target {
-            self.state.objects[target.card as usize].controller
-        } else {
-            facts.controller
-        };
+        let Some(target) = facts.object else { return };
+        let controller = facts.current_or_last_controller(self);
         self.damage_permanents_matching(item, i128::from(amount), |game, id, object| {
             object.controller == controller && game.object_ref(id) != target && game.is_creature(id)
         });
@@ -1147,34 +1002,6 @@ impl Game {
         events
     }
 
-    pub(super) fn damage_each_creature_by_departure_mana_value(&mut self, item: &SpellView) {
-        let Some(amount) = item
-            .event_object
-            .as_ref()
-            .and_then(|event| event.facts.departure_mana_value())
-        else {
-            unreachable!("departure damage requires the saved battlefield mana value");
-        };
-        if amount == 0 {
-            return;
-        }
-        self.damage_battlefield_group(
-            item,
-            &[BattlefieldFilter {
-                kinds: 1,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            None,
-            i128::from(amount),
-            None,
-            None,
-        );
-    }
     pub(super) fn damage_creatures_except_controlled_tokens(
         &mut self,
         item: &SpellView,
@@ -1182,12 +1009,6 @@ impl Game {
     ) {
         self.damage_permanents_matching(item, amount, |game, id, object| {
             game.is_creature(id) && !(object.is_token() && object.controller == item.controller)
-        });
-    }
-
-    pub(super) fn damage_nontoken_creatures(&mut self, item: &SpellView, amount: i32) {
-        self.damage_permanents_matching(item, amount, |game, id, object| {
-            game.is_creature(id) && !object.is_token()
         });
     }
 
@@ -1200,21 +1021,6 @@ impl Game {
         self.damage_permanents_matching(item, amount, |game, id, _| {
             let kinds = game.current_kinds(id);
             kinds & 64 != 0 || (kinds & 1 != 0 && !game.has_subtype(id, subtype))
-        });
-    }
-
-    pub(super) fn damage_creatures_by_outlaw(
-        &mut self,
-        item: &SpellView,
-        outlaw: bool,
-        amount: i32,
-    ) {
-        self.damage_permanents_matching(item, amount, |game, id, _| {
-            game.is_creature(id)
-                && crate::cards::OUTLAW_SUBTYPES
-                    .iter()
-                    .any(|subtype| game.has_subtype(id, subtype))
-                    == outlaw
         });
     }
 
@@ -1313,7 +1119,7 @@ pub(super) fn filter_matches_in_world<W: ability_world::CharacteristicWorld + ?S
     let object = world.object(id);
     object.zone == Zone::Battlefield
         && (filter.kinds == 0 || world.kinds(id) & filter.kinds != 0)
-        && (filter.relation == -1 || (object.controller == actor) == (filter.relation == 0))
+        && filter.relation.matches(actor, object.controller)
         && (!filter.nonland || world.kinds(id) & 2 == 0)
         && filter.tapped.is_none_or(|tapped| object.tapped == tapped)
         && (filter.without == Keywords::NONE

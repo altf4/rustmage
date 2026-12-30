@@ -1,20 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Player {
-                opponent_only: false,
-            },
-            min: 2,
-            max: 2,
-        }),
+        condition: TriggerCondition::YOUR_UPKEEP,
+        targets: TargetPlan::exactly(2, TargetRule::PLAYER),
         program: &[
-            Instruction::MayExchangeTargetPlayersLifeTotals { group: 0, skip: 1 },
+            Instruction::may_if(OptionalCondition::ExchangePlayerLifeTotals(0), 1),
             Instruction::ExchangeTargetPlayersLifeTotals(0),
         ],
     }],

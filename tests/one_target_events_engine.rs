@@ -3,14 +3,12 @@ use crate::support::*;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
 const LISTENER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreatureTargetedBySpell,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[Instruction::AddPoison(PlayerSet::Targeted, 1)],
     }],
     ..CardRules::EMPTY
@@ -18,15 +16,12 @@ const LISTENER: CardRules = CardRules {
 const TWO_GROUPS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[CREATURE, CREATURE]),
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
+        &[Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };
 const BARGAIN: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     extras: &CardExtras {
         bargain_reduction: Some(1),
         bargain_targets: Some(TargetPlan::Single(CREATURE)),
@@ -36,7 +31,7 @@ const BARGAIN: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,
@@ -384,30 +379,16 @@ fn opposing_target_acquisitions_group_player_and_permanents_including_the_source
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::OpponentTargetsControllerOrPermanents,
             targets: TargetPlan::NONE,
-            program: &[Instruction::DamagePlayers(PlayerSet::EventPlayer, 2)],
+            program: &[Instruction::damage_players(PlayerSet::EventPlayer, 2)],
         }],
         ..CardRules::EMPTY
     };
     const ANY: TargetSpec = TargetSpec::one(TargetRule::Union(&[
-        TargetRule::Player {
-            opponent_only: false,
-        },
-        TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+        TargetRule::PLAYER,
+        TargetRule::permanent(0, TargetRelation::Any),
     ]));
     const PAIR: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::Groups(&[ANY, ANY]),
-            &[Instruction::Draw(PlayerSet::Controller, 1)],
-        ),
+        effect: Effect::Spell(TargetPlan::Groups(&[ANY, ANY]), &[Instruction::draw(1)]),
         ..CardRules::EMPTY
     };
     let card = Card::from_name("Opt").unwrap();

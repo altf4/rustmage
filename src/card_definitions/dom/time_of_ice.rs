@@ -1,18 +1,9 @@
 // Direct typed behavior from the paired Oracle and pinned XMage sources.
 const LOCK: &[Instruction] = &[
-    Instruction::Tap,
+    Instruction::Tap(Subject::Targets),
     Instruction::PreventTargetControllerUntapWhileSourceControlled,
 ];
-const OPPOSING_CREATURE: TargetPlan = one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const OPPOSING_CREATURE: TargetPlan = one(TargetRule::OPPOSING_CREATURE);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
@@ -26,23 +17,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: OPPOSING_CREATURE,
             program: LOCK,
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnBattlefield {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::ReturnBattlefield {
                 filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: -1,
-                    nonland: false,
                     tapped: Some(true),
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::CREATURE
                 }],
                 attacking: false,
                 players: None,
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

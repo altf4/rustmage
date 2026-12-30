@@ -2,38 +2,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Return target creature card from your graveyard to your hand.",
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::ReturnToHand],
+            targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "Return two target Pirate cards from your graveyard to your hand.",
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Graveyard,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+            targets: TargetPlan::exactly(
+                2,
+                TargetRule::Filtered {
+                    base: &TargetRule::in_your_graveyard(0),
                     predicate: &TargetPredicate::Subtype("Pirate"),
                 },
-                min: 2,
-                max: 2,
-            }),
-            program: &[Instruction::ReturnToHand],
+            ),
+            program: &[Instruction::RETURN_TO_HAND],
         },
     ]),
     ..CardRules::EMPTY

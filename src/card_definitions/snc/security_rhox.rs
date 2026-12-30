@@ -1,7 +1,4 @@
-const ALTERNATIVE: ManaCost = ManaCost {
-    colored: [0, 0, 0, 1, 1, 0],
-    generic: 0,
-};
+const ALTERNATIVE: ManaCost = ManaCost::with_symbols(0, &[ChoiceColor::Red, ChoiceColor::Green]);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),

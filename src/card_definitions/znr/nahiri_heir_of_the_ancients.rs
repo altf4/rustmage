@@ -1,24 +1,7 @@
 const EQUIPMENT: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Equipment"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 }));
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: true,
-    once_per_turn: false,
-    cycling: false,
-    exhaust: false,
-};
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -27,12 +10,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            program: &[
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[
                 Instruction::CreateTokensScaledRememberEntrants {
                     token: Card(9597),
                     amount: AmountValue::Fixed(1),
@@ -40,16 +21,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::MayAttachOneEquipmentToRememberedEntrant,
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 6,
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            TargetPlan::NONE,
+            &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(6),
+                LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::AnyOf(&[
                         LibrarySelectionFilter::Subtype("Warrior"),
@@ -59,24 +37,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     reveal: true,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::Fixed(6),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            })],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
-            targets: one(object(1 | 64)),
-            program: &[Instruction::DamageScaled(AmountValue::Sum(&[
+            ))],
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            one(TargetRule::CREATURE_OR_PLANESWALKER),
+            &[Instruction::damage_amount(AmountValue::Sum(&[
                 EQUIPMENT, EQUIPMENT,
             ]))],
-            ..LOYALTY
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

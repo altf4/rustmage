@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::ManaValueExactly {
-            base: &TargetRule::Spell,
+            base: &TargetRule::SPELL,
             amount: AmountValue::ChosenX,
             value: None,
         }),

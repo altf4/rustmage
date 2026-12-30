@@ -1,26 +1,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::SacrificeCreatureCost {
                         except_subtype: None,
                     },
                     players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        kinds: 1,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                    amount: 1,
+                    filter: SacrificeFilter::CREATURE,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: Some(2),
                 },
                 Instruction::IfAmountAtLeast {
@@ -30,27 +20,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::Reflexive { ability: 3 },
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Discard(PlayerSet::Each, 1)],
-        },
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::discard_from(
+                PlayerSet::Each,
+                AmountValue::Fixed(1),
+            )],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
             program: &[
                 Instruction::CaptureEntryResult,
-                Instruction::ReturnToBattlefield,
+                Instruction::return_targets(ReturnSpec::OWNER),
                 Instruction::PutEntryResultCountersIfKinds {
                     kinds: u16::MAX,
                     kind: CounterKind::PlusOne,
@@ -62,7 +45,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Any),
-            program: &[Instruction::Damage(3)],
+            program: &[Instruction::damage(3)],
         },
     ],
     ..CardRules::EMPTY

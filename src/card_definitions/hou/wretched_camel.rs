@@ -1,29 +1,16 @@
-const DESERTS: StepGuard = StepGuard::Expression {
-    value: StatValue::CountUnion(&[
+const DESERTS: StepGuard = StepGuard::at_least(
+    StatValue::CountUnion(&[
         CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 0,
-            exclude: 0,
             subtype: Some("Desert"),
-            basic: false,
-            other: false,
-            cards_only: false,
+            ..CountFilter::controlled(0)
         },
         CountFilter {
-            zone: CountZone::Graveyard,
-            relation: 0,
-            kind: 0,
-            exclude: 0,
             subtype: Some("Desert"),
-            basic: false,
-            other: false,
-            cards_only: true,
+            ..CountFilter::in_your_graveyard(0)
         },
     ]),
-    minimum: Some(1),
-    maximum: None,
-};
+    1,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
@@ -32,10 +19,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: DESERTS,
             event: &TriggerCondition::SelfDies,
         },
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
-        program: &[Instruction::Discard(PlayerSet::Targeted, 1)],
+        targets: one(TargetRule::PLAYER),
+        program: &[Instruction::discard_from(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(1),
+        )],
     }],
     ..CardRules::EMPTY
 };

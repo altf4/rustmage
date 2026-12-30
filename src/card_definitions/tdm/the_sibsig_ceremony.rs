@@ -9,27 +9,17 @@ const REDUCTION: SpellReduction = SpellReduction {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+    fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEntersYouIfCast,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::DestroyEntering,
-            Instruction::CreateTokens {
-                token: Card(5290),
-                amount: 1,
-                tapped: false,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CreatureEntersYouIfCast,
+        &[
+            Instruction::destroy_permanent(Subject::Entering),
+            Instruction::create_tokens(Card(5290), 1),
         ],
-    }],
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
+    )],
     ..CardRules::EMPTY
 };

@@ -1,19 +1,7 @@
-const DRAW: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    guard: ActivationGuard::Always,
-    cost: ActivationCost {
-        generic: 1,
-        mana_component: true,
-        sacrifice: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
+const DRAW: ActivatedAbility = ActivatedAbility::untargeted(
+    ActivationCost::mana(generic(1)).with_self_sacrifice(),
+    &[Instruction::draw(1)],
+);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
@@ -24,18 +12,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 colored: [1, 0, 0, 0, 0, 0],
                 ..DRAW.cost
             },
-            targets: one(TargetRule::creature_you_control()),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 2,
-                    toughness: 2,
-                },
+                Instruction::grow(Subject::Targets, 2, 2),
                 Instruction::GrantKeywords {
                     subject: Subject::Targets,
                     keywords: Keywords::FLYING,
                 },
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
             sorcery: true,
             ..DRAW

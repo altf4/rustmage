@@ -25,9 +25,9 @@ const TWO: CardRules = CardRules {
             TargetSpec::one(object(1 | 32)),
         ]),
         &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::SelectGroup(1),
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
         ],
     ),
     ..CardRules::EMPTY
@@ -99,7 +99,7 @@ const PLUS: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+    program: &[Instruction::gain_life(2)],
 };
 const WALKER: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -262,19 +262,12 @@ fn opposing_noncreature_tax_survives_cleanup_and_expires_at_the_resolving_player
 fn returned_permanents_allow_either_counter_after_successful_entry_only() {
     const BRING_BACK: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1 | 64,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(
+                1 | PLANESWALKER_KIND,
+            ))),
             &[
                 Instruction::CaptureEntryResult,
-                Instruction::ReturnToBattlefield,
+                Instruction::return_targets(ReturnSpec::OWNER),
                 Instruction::ChooseCounterKindForEntryResult(&[
                     CounterKind::PlusOne,
                     CounterKind::Loyalty,

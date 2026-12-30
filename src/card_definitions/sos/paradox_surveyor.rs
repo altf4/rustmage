@@ -2,32 +2,26 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::REACH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look: 0,
+    triggers: &[TriggeredAbility::enters(&[Instruction::SelectLibrary(
+        LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(5),
+            LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::AnyOf(&[
-                    LibrarySelectionFilter::Kinds(2),
+                    LibrarySelectionFilter::Kinds(LAND_KIND),
                     LibrarySelectionFilter::HasX,
                 ]),
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
-            look: LibraryLook::Fixed(5),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        })],
-    }],
+        ),
+    )])],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [0, 2, 0, 0, 1, 0],
-            generic: 0,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::Blue, ChoiceColor::Blue, ChoiceColor::Green],
+        )],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -12,7 +12,7 @@ const UNTAP: ActivatedAbility = ActivatedAbility {
         ..ActivationCost::ZERO
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::UntapSource],
+    program: &[Instruction::Untap(Subject::Source)],
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,
     exhaust: false,
@@ -21,18 +21,8 @@ const UNTAP: ActivatedAbility = ActivatedAbility {
     once_per_turn: false,
 };
 const NO_TAP: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,

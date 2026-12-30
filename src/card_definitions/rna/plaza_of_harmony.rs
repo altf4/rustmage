@@ -1,57 +1,26 @@
-const TAP: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    exhaust: false,
-    cycling: false,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEnters,
-            guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
+            guard: StepGuard::at_least(
+                StatValue::Count(CountFilter {
                     subtype: Some("Gate"),
-                    basic: false,
-                    other: false,
-                    cards_only: false,
+                    ..CountFilter::controlled(0)
                 }),
-                minimum: Some(2),
-                maximum: None,
-            },
+                2,
+            ),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
-    }],
+        &[Instruction::gain_life(3)],
+    )],
     activated: &[
-        ActivatedAbility {
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 1,
-            ]))],
-            ..TAP
-        },
-        ActivatedAbility {
-            program: &[Instruction::AddMana(
-                ManaProduction::ControlledLandManaTypes {
-                    gates_only: true,
-                    with_plus_one: None,
-                },
-            )],
-            ..TAP
-        },
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::tap(&[Instruction::AddMana(
+            ManaProduction::ControlledLandManaTypes {
+                gates_only: true,
+                with_plus_one: None,
+            },
+        )]),
     ],
     ..CardRules::EMPTY
 };

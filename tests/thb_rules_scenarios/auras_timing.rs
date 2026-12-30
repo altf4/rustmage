@@ -10,11 +10,7 @@ const OTHER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OtherControlledCreatureAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Entering,
-            power: 0,
-            toughness: 1,
-        }],
+        program: &[Instruction::grow(Subject::Entering, 0, 1)],
     }],
     ..CardRules::EMPTY
 };
@@ -22,7 +18,10 @@ const SWEEP: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::ControllingCreaturePowerAtLeast(4), 1),
+            Instruction::Draw(
+                PlayerSet::ControllingCreaturePowerAtLeast(4),
+                AmountValue::Fixed(1),
+            ),
             Instruction::DestroyCreaturesWithoutKinds(0),
         ],
     ),
@@ -35,14 +34,8 @@ const CONDITIONAL: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::SelfUntap(
             UntapRestriction::ControllerStepIf(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Bear"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             })),
         )],
     }],
@@ -50,12 +43,15 @@ const CONDITIONAL: CardRules = CardRules {
 };
 const FREEZE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
-        &[Instruction::TapNonlandsAndSkipNextUntap(
-            PlayerSet::Targeted,
-        )],
+        one(TargetRule::OPPONENT),
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::ControlledBy {
+                players: PlayerSet::Targeted,
+                kinds: 0,
+            },
+            predicates: &[TargetPredicate::WithoutKinds(2)],
+            effect: BattlefieldGroupEffect::TapAndSkipNextUntap,
+        }],
     ),
     ..CardRules::EMPTY
 };
@@ -64,16 +60,15 @@ const LOOK: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::RememberCount(AmountValue::Stat(StatValue::CONTROLLER_LANDS)),
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 0,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Any,
                     optional: true,
                     reveal: false,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::Amount(AmountValue::RememberedCount),
+                look: LibraryLook::Amount(AmountValue::MovedCount),
                 destination: LibraryPickDestination::Top,
                 public: false,
                 maximum_mana_value: None,

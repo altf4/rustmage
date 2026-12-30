@@ -26,23 +26,23 @@ const MOUNT: CardRules = CardRules {
                 guard: StepGuard::SourceSaddled,
                 skip: 2,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
             Instruction::Skip(1),
-            Instruction::LoseLife(PlayerSet::Controller, 4),
+            Instruction::lose_life(4),
         ],
     }],
     ..CardRules::EMPTY
 };
 const COUNTER_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY
 };
 const DESIGNATE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::MarkSaddled(Subject::Targets)],
     ),
     ..CardRules::EMPTY
@@ -251,10 +251,11 @@ const BLINK_RIDER: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacksWhileSaddled,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ScheduleStepThisTurn {
+            program: &[Instruction::ScheduleStep {
                 step: TriggerStep::EndCombat,
                 relation: CastRelation::Any,
                 ability: 1,
+                this_turn_only: true,
             }],
         },
         TriggeredAbility {
@@ -279,16 +280,11 @@ const RETURN_RIDERS: CardRules = CardRules {
 };
 const SACRIFICE_RIDER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ChooseSaddleRiders(SaddleRiderEffect::SacrificeOneForPower),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::SacrificedPower),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::SacrificedPower),
             Instruction::PutHandLands {
                 maximum: AmountValue::SacrificedPower,
                 tapped: true,
@@ -301,14 +297,14 @@ const TARGET_RIDER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacksWhileSaddled,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::SaddledSourceThisTurn,
         })),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..MOUNT
 };
@@ -330,7 +326,8 @@ const COUNT_CREW: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+        program: &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card(5302),
             amount: AmountValue::CrewContributorCount,
             tapped: false,

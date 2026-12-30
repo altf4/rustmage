@@ -4,7 +4,7 @@ use crate::eld::branch;
 use crate::support::*;
 use Player::{P0, P1};
 use rustmage_core::{
-    cards::authored::{CardExtras, CardRules, one},
+    cards::authored::{CardRules, one},
     cards::*,
     engine::*,
 };
@@ -18,10 +18,6 @@ const WARD: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REMOVE_ONE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REMOVE_ONE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const BYPASS: CardRules = CardRules {
@@ -116,12 +112,15 @@ fn recipient_color_checks_follow_redirection_and_only_positive_damage() {
         effect: Effect::Spell(
             one(TargetRule::Any),
             &[
-                Instruction::DamageRememberPermanents(4),
+                Instruction::Damage {
+                    amount: AmountValue::Fixed(4),
+                    mode: DamageMode::Record(DamageRecord::Permanents),
+                },
                 Instruction::IfDealtDamageToPermanentWithoutColor {
                     color: ChoiceColor::Red,
                     skip: 1,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
         ),
         ..CardRules::EMPTY
@@ -134,10 +133,6 @@ fn recipient_color_checks_follow_redirection_and_only_positive_damage() {
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[REDIRECT],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _rules =
@@ -178,7 +173,7 @@ fn damage_to_either_player_counts_from_the_exact_source_or_a_controlled_spell() 
                 one_or_more: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         }],
         ..CardRules::EMPTY
     };
@@ -224,7 +219,10 @@ fn seven_red_overrides_the_division_but_a_lower_payment_keeps_every_share() {
                 },
                 Instruction::DamageAllTargetsScaled(AmountValue::Fixed(7)),
                 Instruction::Skip(1),
-                Instruction::DamageDivided { total: 7 },
+                Instruction::DamageDivided {
+                    total: AmountValue::Fixed(7),
+                    remember_creatures: false,
+                },
             ],
         ),
         ..CardRules::EMPTY
@@ -241,15 +239,11 @@ fn seven_red_overrides_the_division_but_a_lower_payment_keeps_every_share() {
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, BONUS)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[BONUS],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Spell),
+            one(TargetRule::SPELL),
             &[Instruction::CopyTargetSpell {
                 group: 0,
                 retarget: false,
@@ -356,10 +350,6 @@ fn prevention_can_continue_at_zero_when_removal_is_not_a_condition() {
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, PREVENT)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[PREVENT],
-            ..CardExtras::EMPTY
-        },
         ..WARD
     };
     let _scope = fixture_rules::activate(&[(Card::HillGiant, &PERMANENT)]);

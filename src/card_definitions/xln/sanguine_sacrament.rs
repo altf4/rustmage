@@ -2,14 +2,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::Multiple {
                     value: &AmountValue::ChosenX,
                     factor: 2,
                 },
             ),
-            Instruction::PutSourceOnLibraryBottom,
+            Instruction::PutSourceInLibrary {
+                origin: crate::engine::Zone::Stack,
+                position: LibraryPosition::Bottom,
+            },
         ],
     ),
     extras: &CardExtras {

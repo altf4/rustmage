@@ -1,6 +1,6 @@
 //! Equipment and target-sensitive cost reductions in the actual payment window.
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const EQUIPMENT_SPELL_REDUCTION: SpellReduction = SpellReduction {
@@ -17,7 +17,6 @@ const ASPIRANT: CardRules = CardRules {
             line: 0,
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::CostReduction(
-                0,
                 EQUIPMENT_SPELL_REDUCTION,
             )],
         },
@@ -27,14 +26,10 @@ const ASPIRANT: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::EquipmentAbilityTargetReduction(1)],
         },
     ],
-    extras: &CardExtras {
-        cost_reductions: &[EQUIPMENT_SPELL_REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
-const CONTROLLED: TargetSpec = TargetSpec::one(TargetRule::creature_you_control());
+const CONTROLLED: TargetSpec = TargetSpec::one(TargetRule::YOUR_CREATURE);
 const BASE: ActivatedAbility = ActivatedAbility {
     guard: ActivationGuard::Always,
     origin: ActivationOrigin::Battlefield,
@@ -47,13 +42,6 @@ const BASE: ActivatedAbility = ActivatedAbility {
     program: &[],
 };
 const ONE: Mana = [0, 0, 0, 0, 0, 1];
-const EQUIPMENT: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 0,
-        toughness: 0,
-    },
-    keywords: Keywords::NONE,
-};
 const BOTH: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
@@ -63,8 +51,8 @@ const BOTH: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-            program: &[Instruction::Tap],
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+            program: &[Instruction::Tap(Subject::Targets)],
             ..BASE
         },
         ActivatedAbility {
@@ -75,7 +63,7 @@ const BOTH: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::Single(CONTROLLED),
-            program: &[Instruction::AttachSource],
+            program: &[Instruction::Equip(EquipMode::Standard)],
             sorcery: true,
             ..BASE
         },
@@ -88,10 +76,6 @@ const BOTH: CardRules = CardRules {
             ..BASE
         },
     ],
-    extras: &CardExtras {
-        equipment: Some(EQUIPMENT),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const WHIP: CardRules = CardRules {
@@ -111,9 +95,9 @@ const MULTI: CardRules = CardRules {
         },
         targets: TargetPlan::Groups(&[CONTROLLED, CONTROLLED]),
         program: &[
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
             Instruction::SelectGroup(1),
-            Instruction::Tap,
+            Instruction::Tap(Subject::Targets),
         ],
         ..BASE
     }],

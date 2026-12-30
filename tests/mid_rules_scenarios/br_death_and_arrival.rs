@@ -14,7 +14,10 @@ const fn drain(condition: TriggerCondition) -> TriggeredAbility {
     TriggeredAbility {
         condition,
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::Opponent, 1)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::Opponent,
+            AmountValue::Fixed(1),
+        )],
     }
 }
 const BOTH: CardRules = observer(&[drain(

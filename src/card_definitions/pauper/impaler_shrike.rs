@@ -1,14 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SourceCombatDamageToPlayer,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 2 },
-            Instruction::SacrificeSourceOrSkip { skip: 1 },
-            Instruction::Draw(PlayerSet::Controller, 3),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+        &[
+            Instruction::may_sacrifice(SacrificeFilter::SOURCE, 1),
+            Instruction::draw(3),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -6,32 +6,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             condition: TriggerCondition::CounterPlacedByYouOnControlledSubtypes {
                 subtypes: &["Goblin", "Orc", "Army"],
             },
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
-            program: &[Instruction::Damage(2)],
+            targets: one(TargetRule::OPPONENT),
+            program: &[Instruction::damage(2)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::OtherControlledPermanentWithSubtypeDies {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 subtypes: &["Goblin", "Orc", "Army"],
+                ..DepartureRule::YOUR_OTHER_PERMANENT_DIES
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileTopPlay {
-                amount: 1,
-                next_turn: true,
-            }],
-        },
+            &[Instruction::exile_and_play_through_next_turn(1)],
+        ),
     ],
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 0, 1, 1, 0, 0],
-                generic: 1,
-            },
-            ManaCost {
-                colored: [0, 0, 2, 0, 0, 0],
-                generic: 1,
-            },
+            ManaCost::with_symbols(1, &[ChoiceColor::Black, ChoiceColor::Red]),
+            ManaCost::with_symbols(1, &[ChoiceColor::Black; 2]),
         ],
         ..CardExtras::EMPTY
     },

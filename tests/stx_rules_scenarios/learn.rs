@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const LEARN: CardRules = CardRules {
@@ -15,10 +15,6 @@ const RETURN: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const RECURRING: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: RETURN,
-    extras: &CardExtras {
-        static_ability_groups: RETURN,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCast,
         targets: TargetPlan::NONE,
@@ -230,19 +226,14 @@ fn replacing_a_revealed_lessons_admission_preserves_knowledge_and_triggers_only_
     const PROVIDER: CardRules = CardRules {
         effect: Effect::Creature(3, 3),
         static_groups: GROUPS,
-        extras: &CardExtras {
-            replacement_effects: &[PREVENT, EXILE],
-            static_ability_groups: GROUPS,
-            ..CardExtras::EMPTY
-        },
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::CardsPutIntoExile,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Book,
-                amount: 1,
-            }],
+            program: &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::Book,
+                1,
+            )],
         }],
         ..CardRules::EMPTY
     };

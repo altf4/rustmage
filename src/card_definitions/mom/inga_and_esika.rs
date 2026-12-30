@@ -1,19 +1,4 @@
-const VIGILANCE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::VIGILANCE,
-};
+const VIGILANCE: KeywordGrant = KeywordGrant::matching(CreatureFilter::YOURS, Keywords::VIGILANCE);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
@@ -21,26 +6,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::KeywordGrant(0, VIGILANCE),
-            StaticAbilityFragment::ControlledPermanentTapMana {
-                kinds: 1,
-                production: ManaProduction::Tagged {
+            StaticAbilityFragment::KeywordGrant(VIGILANCE),
+            StaticAbilityFragment::tap_mana(
+                ManaRecipients::Controlled(CREATURE_KIND),
+                ManaProduction::Tagged {
                     production: &ManaProduction::any_color(1),
-                    quality: &ManaQuality {
-                        restriction: ManaRestriction::CreatureSpells,
-                        spell_bonus: ManaSpellBonus::None,
-                        retention: ManaRetention::Step,
-                    },
+                    quality: &ManaQuality::restricted(ManaRestriction::CreatureSpells),
                 },
-            },
+            ),
         ],
     }],
-    extras: &CardExtras {
-        keyword_grants: &[VIGILANCE],
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureManaSpent {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CreatureManaSpent {
             minimum: printed_nonzero!(3),
             event: &TriggerCondition::SpellCast {
                 relation: CastRelation::You,
@@ -48,8 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

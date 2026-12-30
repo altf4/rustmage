@@ -9,12 +9,7 @@ const REANIMATOR: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            },
+            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
             targets: TargetPlan::NONE,
             program: &[Instruction::PayXReflexive { ability: 1 }],
         },
@@ -22,21 +17,18 @@ const REANIMATOR: CardRules = CardRules {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec {
                 rule: TargetRule::Grouped {
-                    base: &TargetRule::DamagedPlayerObject {
-                        zone: TargetZone::Graveyard,
-                        kinds: 1,
-                    },
+                    base: &TargetRule::graveyard(1, TargetRelation::DamagedPlayer),
                     constraint: TargetGroupConstraint::TotalManaValueAtMostX,
                 },
                 min: 0,
                 max: usize::MAX,
             }),
-            program: &[Instruction::ReturnToBattlefieldUnderControl],
+            program: &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::AddCombatRed(2)],
+            program: &[Instruction::AddCombatRed(AmountValue::Fixed(2))],
         },
     ],
     ..CardRules::EMPTY
@@ -60,7 +52,7 @@ const COLORED_MODES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ModalUpToX {
+            program: &[Instruction::Modal {
                 modes: &[
                     SpellMode {
                         text: "Choose no modes",
@@ -69,24 +61,21 @@ const COLORED_MODES: CardRules = CardRules {
                     },
                     SpellMode {
                         text: "Destroy",
-                        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-                        program: &[Instruction::Destroy],
+                        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+                        program: &[Instruction::DESTROY],
                     },
                     SpellMode {
                         text: "Gain life",
                         targets: TargetPlan::NONE,
-                        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                        program: &[Instruction::gain_life(1)],
                     },
                     SpellMode {
                         text: "Destroy and gain life",
-                        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-                        program: &[
-                            Instruction::Destroy,
-                            Instruction::GainLife(PlayerSet::Controller, 1),
-                        ],
+                        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+                        program: &[Instruction::DESTROY, Instruction::gain_life(1)],
                     },
                 ],
-                counts: &[0, 1, 1, 2],
+                selection: ModeSelection::UpToX(&[0, 1, 1, 2]),
             }],
         },
     ],

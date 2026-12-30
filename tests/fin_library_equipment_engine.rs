@@ -12,7 +12,6 @@ const SOURCE: CardRules = CardRules {
             program: &[Instruction::SelectLibraryThenReflexiveEquipment {
                 effect: LibrarySelectionEffect {
                     spec: LibrarySelectionSpec {
-                        look: 6,
                         count: LibrarySelectionCount::All,
                         filter: LibrarySelectionFilter::Subtype("Equipment"),
                         optional: true,
@@ -39,23 +38,17 @@ const SOURCE: CardRules = CardRules {
 };
 const COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY
 };
 const BLINK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            16,
+            TargetRelation::Any,
+        ))),
         &[Instruction::BlinkImmediately {
             counter: None,
             tapped: false,

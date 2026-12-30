@@ -2,20 +2,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::UntapPlayerCreatures(PlayerSet::Controller),
-            Instruction::GrowCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::UNTAP,
+            ),
+            Instruction::grow_group(
+                BattlefieldGroup::Creatures(&[CreatureFilter {
                     keyword: Keywords::FLYING,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                power: 2,
-                toughness: 2,
-            },
+                    ..CreatureFilter::YOURS
+                }]),
+                2,
+                2,
+            ),
         ],
     ),
     ..CardRules::EMPTY

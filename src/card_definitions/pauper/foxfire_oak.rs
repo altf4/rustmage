@@ -1,37 +1,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 6),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 3, 0, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             alternatives: &[
-                ManaCost {
-                    colored: [0, 0, 0, 2, 1, 0],
-                    generic: 0,
-                },
-                ManaCost {
-                    colored: [0, 0, 0, 1, 2, 0],
-                    generic: 0,
-                },
-                ManaCost {
-                    colored: [0, 0, 0, 0, 3, 0],
-                    generic: 0,
-                },
+                ManaCost::with_symbols(
+                    0,
+                    &[ChoiceColor::Red, ChoiceColor::Red, ChoiceColor::Green],
+                ),
+                ManaCost::with_symbols(
+                    0,
+                    &[ChoiceColor::Red, ChoiceColor::Green, ChoiceColor::Green],
+                ),
+                ManaCost::with_symbols(0, &[ChoiceColor::Green; 3]),
             ],
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::with_symbols(0, &[ChoiceColor::Red; 3]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 3,
-            toughness: 0,
-        }],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[Instruction::grow(Subject::Source, 3, 0)],
+    )],
     ..CardRules::EMPTY
 };

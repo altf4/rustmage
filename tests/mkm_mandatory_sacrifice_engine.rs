@@ -5,21 +5,8 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const ARTIFACT: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 16,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
-const COUNTERS: Instruction = Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::PlusOne,
-    amount: 2,
-};
+const ARTIFACT: SacrificeFilter = SacrificeFilter::ARTIFACT;
+const COUNTERS: Instruction = Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2);
 
 const fn required_program(amount: u16) -> [Instruction; 4] {
     [
@@ -28,7 +15,7 @@ const fn required_program(amount: u16) -> [Instruction; 4] {
             kind: EffectChoiceKind::SacrificeAsCost,
             players: PlayerSet::Controller,
             filter: ARTIFACT,
-            amount,
+            amount: AmountValue::Fixed(amount),
             optional_skip: None,
         },
         Instruction::IfAmountAtLeast {
@@ -71,16 +58,7 @@ const OPTIONAL: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Controller,
-                filter: ARTIFACT,
-                amount: 1,
-                optional_skip: Some(1),
-            },
-            COUNTERS,
-        ],
+        program: &[Instruction::may_sacrifice(ARTIFACT, 1), COUNTERS],
     }],
     ..CardRules::EMPTY
 };

@@ -10,7 +10,7 @@ const TAP_BEARER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBecomesTapped,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -33,12 +33,12 @@ const DILEMMA: CardRules = CardRules {
         SpellMode {
             text: "Gain a life.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         SpellMode {
             text: "Gain two life.",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
     ]),
     ..CardRules::EMPTY
@@ -622,7 +622,7 @@ fn hive_mind_grants_paid_combat_draw_only_to_controlled_artifact_creatures() {
     });
     game.apply_damage_batch(&events);
     for _ in 0..24 {
-        if matches!(game.state.pending, Pending::EffectOptional { .. }) {
+        if matches!(game.state.pending, Pending::ResolutionLife { .. }) {
             break;
         }
         choose(&mut game, |a| {
@@ -630,13 +630,13 @@ fn hive_mind_grants_paid_combat_draw_only_to_controlled_artifact_creatures() {
         });
     }
     let mut declined = game.clone();
-    act(&mut declined, Action::ChooseOptional { accept: false });
+    act(&mut declined, Action::DeclineResolutionLife);
     settle(&mut declined);
     assert_eq!(
         declined.state.players[player.index()].cards_drawn_this_turn,
         0
     );
-    act(&mut game, Action::ChooseOptional { accept: true });
+    act(&mut game, Action::PayResolutionLife);
     settle(&mut game);
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
     assert_eq!(game.state.players[player.index()].life, 18);
@@ -716,21 +716,15 @@ fn gul_dukat_drains_each_opponent_for_life_already_lost_this_turn() {
 
 const ONE_CHARGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Charge,
-            amount: 1,
-        }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            0,
+            TargetRelation::Any,
+        ))),
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Charge,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };

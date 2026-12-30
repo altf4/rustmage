@@ -15,25 +15,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, DOMAIN_REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(DOMAIN_REDUCTION)],
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 1,
-            other: false,
+        targets: one(TargetRule::Object(ObjectTarget {
             nonland: true,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        program: &[Instruction::ExileUntilSourceLeaves],
+            ..ObjectTarget::OPPONENTS
+        })),
+        program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[DOMAIN_REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

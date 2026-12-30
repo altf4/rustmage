@@ -6,9 +6,8 @@ use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
 const REVEAL_AND_SELECT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 10,
                 count: LibrarySelectionCount::DistinctTwoColorPairs,
                 filter: LibrarySelectionFilter::Any,
                 optional: false,

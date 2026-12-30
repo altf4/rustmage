@@ -4,11 +4,9 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const BEAR_ENTRY: TriggeredAbility = TriggeredAbility {
-    condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::CreatureNamed(
-        "Grizzly Bears",
-    )),
+    condition: TriggerCondition::other_enters_you(EntryPredicate::CreatureNamed("Grizzly Bears")),
     targets: TargetPlan::NONE,
-    program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+    program: &[Instruction::draw(1)],
 };
 const BEAR_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -17,7 +15,7 @@ const BEAR_OBSERVER: CardRules = CardRules {
 };
 const ALIAS_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::CreatureNamed(
+        condition: TriggerCondition::other_enters_you(EntryPredicate::CreatureNamed(
             "Hargilde, Kindly Runechanter",
         )),
         ..BEAR_ENTRY
@@ -29,15 +27,7 @@ const COPY: CardRules = CardRules {
     keywords: Keywords::CHANGELING,
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::YOUR_CREATURE],
             optional: true,
         }),
         ..CardExtras::EMPTY

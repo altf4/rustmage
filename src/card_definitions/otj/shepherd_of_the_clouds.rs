@@ -1,41 +1,21 @@
-const OWN_PERMANENT_CARD: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds: 0,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: 3,
-    },
-    predicate: &TargetPredicate::Permanent,
-};
+const OWN_PERMANENT_CARD: TargetRule = TargetRule::Object(ObjectTarget {
+    kinds: PERMANENT_KINDS,
+    max_mana: 3,
+    ..ObjectTarget::YOUR_GRAVEYARD
+});
 
-const HAS_MOUNT: StepGuard = StepGuard::Expression {
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
+const HAS_MOUNT: StepGuard = StepGuard::at_least(
+    StatValue::Count(CountFilter {
         subtype: Some("Mount"),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::controlled(0)
     }),
-    minimum: Some(1),
-    maximum: None,
-};
+    1,
+);
 
 const KEYWORDS: Keywords = Keywords::FLYING.union(Keywords::VIGILANCE);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     keywords: KEYWORDS,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(KEYWORDS)],
-    }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(OWN_PERMANENT_CARD),
@@ -44,9 +24,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: HAS_MOUNT,
                 skip: 2,
             },
-            Instruction::ReturnToBattlefieldUnderControl,
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::Skip(1),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
         ],
     }],
     ..CardRules::EMPTY

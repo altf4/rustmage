@@ -4,14 +4,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::MENACE,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::EvolveSource {
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(1)),
+            &[Instruction::EvolveSource {
                 required: "Rogue",
                 types: &["Ferengi", "Scout"],
                 stats: Some(Stats {
@@ -21,21 +16,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::NONE,
                 ability: Some(0),
             }],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(3)),
+            &[
                 Instruction::IfSubjectSubtype {
                     subject: Subject::Source,
                     subtype: "Scout",
@@ -55,18 +39,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     SelfGrantedAbilityKind::AdditionalLandPlays(1),
                 ),
             ],
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+        ),
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::SelfBecomesTapped),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Surveil(2)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::SelfBecomesTapped),
+        &[Instruction::surveil(2)],
+    )],
     ..CardRules::EMPTY
 };

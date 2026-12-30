@@ -1,25 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CounterPlacedByYou {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CounterPlacedByYou {
             kind: CounterKind::PlusOne,
-            filter: CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            },
+            filter: CountFilter::controlled(CREATURE_KIND),
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::MayOncePerTurn { skip: 2 },
             Instruction::RecordOncePerTurn,
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::CounterPlacementAmount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::CounterPlacementAmount),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

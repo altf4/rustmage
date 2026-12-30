@@ -2,36 +2,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 5),
     keywords: Keywords::VIGILANCE,
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                Keywords::VIGILANCE,
-            )],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::StartYourEngines],
-        },
-    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::StartYourEngines],
+    }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
-            guard: StepGuard::Expression {
-                value: StatValue::ControllerSpeed,
-                minimum: Some(4),
-                maximum: None,
-            },
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            guard: StepGuard::at_least(StatValue::ControllerSpeed, 4),
+            event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CreatureOrVehicle {
-            relation: 0,
-        })),
+        targets: one(TargetRule::CreatureOrVehicle(CastRelation::You)),
         program: &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::DOUBLE_STRIKE,

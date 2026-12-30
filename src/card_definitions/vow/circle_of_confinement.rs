@@ -3,27 +3,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
+            targets: one(TargetRule::Object(ObjectTarget {
+                kinds: CREATURE_KIND,
                 max_mana: 3,
-            }),
-            program: &[Instruction::ExileUntilSourceLeaves],
+                ..ObjectTarget::OPPONENTS
+            })),
+            program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::Opponent,
                 filter: CastFilter::SubtypeNamedByTemporaryExile("Vampire"),
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
-        },
+            &[Instruction::gain_life(2)],
+        ),
     ],
     ..CardRules::EMPTY
 };

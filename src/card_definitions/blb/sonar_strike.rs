@@ -1,44 +1,29 @@
-const TAPPED_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: -1,
-    other: false,
-    nonland: false,
+const TAPPED_CREATURE: TargetRule = TargetRule::Object(ObjectTarget {
+    kinds: CREATURE_KIND,
     tapped: true,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+    ..ObjectTarget::ANY
+});
 const CONTROLS_BAT: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Bat"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 });
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
+        one(TargetRule::Union(&[
             TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::AttackingOrBlocking,
             },
             TAPPED_CREATURE,
-        ]))),
+        ])),
         &[
-            Instruction::Damage(4),
+            Instruction::damage(4),
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: CONTROLS_BAT,
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(CONTROLS_BAT, 1),
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
     ),
     ..CardRules::EMPTY

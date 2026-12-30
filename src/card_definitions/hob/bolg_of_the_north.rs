@@ -2,46 +2,31 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: true,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                    amount: 1,
-                    optional_skip: Some(1),
-                },
-                Instruction::ReflexiveSacrificedPower { ability: 1 },
-            ],
-        },
+        TriggeredAbility::enters(&[
+            Instruction::may_sacrifice_remembering(
+                SacrificeFilter::OTHER_CREATURE,
+                SacrificeValue::Power { double_for: None },
+                1,
+            ),
+            Instruction::Reflexive { ability: 1 },
+        ]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: -1,
-                other: true,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::OTHER_CREATURE),
             program: &[
-                Instruction::DamageForExcess(AmountValue::ReflexiveSacrificedPower),
-                Instruction::IfNoExcessDamage { skip: 2 },
-                Instruction::EnsureGoblinArmy,
-                Instruction::AmassExcessDamage,
+                Instruction::DamageForExcess(AmountValue::SacrificeCostPower),
+                Instruction::IfAmountAtLeast {
+                    value: AmountValue::ExcessDamage,
+                    minimum: 1,
+                    skip: 2,
+                },
+                Instruction::ensure_army(Card::GoblinArmyToken),
+                Instruction::Amass {
+                    player: PlayerSet::Controller,
+                    amount: AmountValue::ExcessDamage,
+                    subtype: &["Goblin"],
+                    remember: false,
+                },
             ],
         },
     ],

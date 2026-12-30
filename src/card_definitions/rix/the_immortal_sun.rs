@@ -17,14 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(0, DISCOUNT)],
+            fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
         },
         StaticAbilityGroup {
             line: 3,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ControlledCreatureKindBonus {
-                kinds: 1,
-                other: false,
+            fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+                filters: &[CreatureFilter::YOURS],
                 stats: Stats {
                     power: 1,
                     toughness: 1,
@@ -32,18 +31,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         },
     ],
-    extras: &CardExtras {
-        cost_reductions: &[DISCOUNT],
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::AtStep {
             step: TriggerStep::Draw,
             relation: CastRelation::You,
-            guard: StepGuard::Always,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

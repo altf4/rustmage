@@ -6,15 +6,14 @@ use rustmage_core::{cards::*, engine::*};
 const TAP_OPPOSING_LANDS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::TapPermanentGroup(&[BattlefieldFilter {
-            kinds: 2,
-            relation: 1,
-            nonland: false,
-            tapped: None,
-            without: Keywords::NONE,
-            subtype: None,
-            max_mana: u32::MAX,
-        }])],
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::ControlledBy {
+                players: PlayerSet::Opponent,
+                kinds: 2,
+            },
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Tap,
+        }],
     ),
     ..CardRules::EMPTY
 };
@@ -22,9 +21,9 @@ const TAP_OPPOSING_LANDS: CardRules = CardRules {
 const DOUBLE_ON_LANDFALL: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LandEntersYou,
+        condition: TriggerCondition::LANDFALL,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DoubleSourcePower],
+        program: &[Instruction::double_power(Subject::Source)],
     }],
     ..CardRules::EMPTY
 };

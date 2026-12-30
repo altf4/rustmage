@@ -11,41 +11,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::in_your_graveyard(0),
             predicate: &TargetPredicate::Historic,
         }),
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::ExileTargetsLinkedToSource,
-        ],
+        program: &[Instruction::may(1), Instruction::EXILE_LINKED],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 4,
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopLibraryRememberLinked {
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(generic(4)),
+        &[Instruction::ExileTopLibrary {
             players: PlayerSet::Controller,
             amount: AmountValue::Fixed(1),
+            result: LibraryExile::Link,
         }],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

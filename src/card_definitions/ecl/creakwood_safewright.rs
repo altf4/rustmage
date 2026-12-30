@@ -8,37 +8,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         loyalty: 0,
         lore: 0,
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::Expression {
-                value: StatValue::SourceCounters(CounterKind::MinusOne),
-                minimum: Some(1),
-                maximum: None,
-            },
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
-                        zone: CountZone::Graveyard,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::at_least(StatValue::SourceCounters(CounterKind::MinusOne), 1),
+            event: &TriggerCondition::InterveningIf {
+                guard: StepGuard::at_least(
+                    StatValue::Count(CountFilter {
                         subtype: Some("Elf"),
-                        basic: false,
-                        other: false,
-                        cards_only: true,
+                        ..CountFilter::in_your_graveyard(0)
                     }),
-                    minimum: Some(1),
-                    maximum: None,
-                },
+                    1,
+                ),
+                event: &TriggerCondition::YOUR_END_STEP,
             },
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::RemoveSourceCounterIfAny {
+        &[Instruction::RemoveSourceCounterIfAny {
             kind: CounterKind::MinusOne,
             skip: 0,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

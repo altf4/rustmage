@@ -1,7 +1,7 @@
 //! Shared target predicates, binding, and owned incremental announcements.
 use super::linear::IdSet;
 use super::*;
-use crate::cards::StaticAbilityFragment;
+use crate::cards::{StaticAbilityFragment, TargetMove};
 use ability_world::CharacteristicWorld;
 use std::cell::OnceCell;
 #[cfg(feature = "test-support")]
@@ -25,29 +25,18 @@ impl Game {
 fn stack_only_target_rule(mut rule: TargetRule) -> bool {
     loop {
         match rule {
-            TargetRule::Spell
-            | TargetRule::YourSpell
+            TargetRule::Spell { .. }
             | TargetRule::YourUncastSpell
             | TargetRule::SpellNotCastFromHand
             | TargetRule::SingleTargetStackObject
-            | TargetRule::Ability
-            | TargetRule::ActivatedOrTriggeredAbility { .. }
-            | TargetRule::YourAbility
-            | TargetRule::TriggeredAbility { .. }
-            | TargetRule::YourSpellKinds { .. }
+            | TargetRule::Ability { .. }
             | TargetRule::YourAbilityFromSourceKinds { .. }
             | TargetRule::LegendarySpell
             | TargetRule::CreatureOrLegendarySpell
-            | TargetRule::SpellTargetsYou
             | TargetRule::SpellOrAbilityTargetsYouOrControlledCreature
-            | TargetRule::SpellTargetsCreature
-            | TargetRule::SpellTargetsPlayer
-            | TargetRule::SpellTargetsControlledCreature
-            | TargetRule::SpellTargetsControlledArtifactOrCreature
-            | TargetRule::SpellTargetsControlledPermanent
+            | TargetRule::SpellTargetsPlayer(_)
+            | TargetRule::SpellTargetsPermanent { .. }
             | TargetRule::SpellTypes { .. }
-            | TargetRule::SpellKinds { .. }
-            | TargetRule::SpellKindsControlled { .. }
             | TargetRule::SpellCharacteristics { .. } => return true,
             TargetRule::Filtered { base, .. }
             | TargetRule::Grouped { base, .. }
@@ -80,18 +69,15 @@ pub(super) fn can_target_opposing_permanent(spec: TargetSpec) -> bool {
                 | TargetRule::GraveCreatureEnteredThisTurn
                 | TargetRule::GraveCreatureSourcePower { .. }
                 | TargetRule::GraveCreaturePower { .. }
-                | TargetRule::DefendingGraveyardCard
-                | TargetRule::DamagedPlayerNonlandPermanentCard
-                | TargetRule::Object {
+                | TargetRule::Object(ObjectTarget {
                     zone: TargetZone::Graveyard,
                     ..
-                }
-                | TargetRule::DamagedPlayerObject {
-                    zone: TargetZone::Graveyard,
+                })
+                | TargetRule::Object(ObjectTarget {
+                    relation: TargetRelation::You,
                     ..
-                }
-                | TargetRule::Object { relation: 0, .. }
-                | TargetRule::CreatureOrVehicle { relation: 0 } => return false,
+                })
+                | TargetRule::CreatureOrVehicle(CastRelation::You) => return false,
                 TargetRule::Filtered { base, .. }
                 | TargetRule::Grouped { base, .. }
                 | TargetRule::OtherThanEventObject { base, .. }
@@ -584,9 +570,7 @@ impl Announcement {
         self.item
             .source?
             .card
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
+            .static_fragments()
             .find_map(|fragment| match *fragment {
                 StaticAbilityFragment::SelfAlternativeWithPayment { mana, payment, .. }
                     if mana == cost =>
@@ -1892,20 +1876,6 @@ impl Game {
                 panic!("scaled division requires one homogeneous target group");
             }
         }
-        if item.kind == StackKind::Spell
-            && item
-                .source
-                .or_rollback("spell has source")
-                .card
-                .targets_up_to_x()
-        {
-            let TargetPlan::Single(mut spec) = plan else {
-                panic!("X target maximum requires one homogeneous target group")
-            };
-            assert_eq!(spec.min, 0);
-            spec.max = usize::try_from(item.x.unwrap_or(0)).unwrap_or(usize::MAX);
-            return TargetPlan::Single(spec);
-        }
         if let TargetPlan::Single(mut spec) = plan {
             let ability_origin = Some(item.source_ability_origin);
             match spec.rule {
@@ -2016,7 +1986,6 @@ impl Game {
         let plan = if dynamic
             || item.chosen_x_division_amount().is_some()
             || self.exact_x_target_group(item).is_some()
-            || item.source.is_some_and(|s| s.card.targets_up_to_x())
             || a.declares_target_value_x()
         {
             self.target_spec(item)
@@ -2453,7 +2422,7 @@ impl Game {
     }
     pub(super) fn item_targets_available(&self, item: &SpellView, plan: TargetPlan) -> bool {
         if item.source.is_none() {
-            // The only supported source-less rule has no targets. Future rule
+            // The supported source-less rules have no targets. Future rule
             // abilities with targets need a source-optional target query.
             return plan == TargetPlan::NONE;
         }
@@ -3442,9 +3411,7 @@ impl Game {
                     .source
                     .and_then(|source| source.card.selected_mode_count(mode))
                     .is_some_and(|count| count > 0),
-                StackKind::ActivatedAbility { .. } | StackKind::TriggeredAbility { .. } => {
-                    !matches!(item.mode_count_and_limit(usize::from(mode)), Some((0, _)))
-                }
+                StackKind::ActivatedAbility { .. } | StackKind::TriggeredAbility { .. } => true,
                 _ => false,
             };
         let dilemma_player = item.controller;
@@ -3530,11 +3497,7 @@ impl Game {
                 let TriggerCondition::FaceDilemma(relation) = ability.condition.event() else {
                     continue;
                 };
-                let related = match relation {
-                    CastRelation::You => source.controller == player,
-                    CastRelation::Opponent => source.controller != player,
-                    CastRelation::Any => true,
-                };
+                let related = relation.matches(source.controller, player);
                 if related && self.queue_trigger_from(&source, index, grant.map(Box::new)) {
                     self.state.pending_trigger_mut().event_player = Some(player);
                 }
@@ -3725,9 +3688,7 @@ impl Game {
             world
                 .recipe(id)
                 .definition
-                .static_ability_groups()
-                .iter()
-                .flat_map(|group| group.fragments)
+                .static_fragments()
                 .filter(|fragment| {
                     matches!(
                         fragment,
@@ -3817,18 +3778,13 @@ impl Game {
             return false;
         }
         let filters = || {
-            object
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|g| g.fragments)
-                .filter_map(|f| {
-                    if let crate::cards::StaticAbilityFragment::QualifiedHexproof(filter) = f {
-                        Some(*filter)
-                    } else {
-                        None
-                    }
-                })
+            object.card.static_fragments().filter_map(|f| {
+                if let crate::cards::StaticAbilityFragment::QualifiedHexproof(filter) = f {
+                    Some(*filter)
+                } else {
+                    None
+                }
+            })
         };
         let monocolored = keywords.contains(Keywords::HEXPROOF_MONOCOLORED);
         let multicolored = keywords.contains(Keywords::HEXPROOF_MULTICOLORED);
@@ -4189,9 +4145,8 @@ impl Game {
                 object.zone == Zone::Battlefield
                     && world
                         .definition(provider)
-                        .static_ability_groups()
-                        .iter()
-                        .any(|group| group.fragments.iter().any(is_prohibition))
+                        .static_fragments()
+                        .any(is_prohibition)
                     && characteristic_query::CharacteristicQuery::in_world(world)
                         .continuous_fragment_available(provider, is_prohibition)
             })
@@ -4300,28 +4255,35 @@ impl Game {
         &self,
         item: &SpellView,
         ids: &mut Vec<CardId>,
-        predicate: &'static TargetPredicate,
+        predicates: &'static [TargetPredicate],
     ) {
         let query = self.characteristic_query();
-        let rule = TargetRule::Filtered {
-            base: &TargetRule::Any,
-            predicate,
-        };
         let greatest_power = OnceCell::new();
         let source = item.source.or_rollback("group effect has a source").object;
+        // A resolving ability can have sacrificed its source for the cost.
+        // Sample its signed power once, including last-known power.
+        let source_power = std::cell::LazyCell::new(|| self.signed_source_power(item));
         ids.retain(|&id| {
-            self.target_clause(
-                &query,
-                rule,
-                item.controller,
-                source,
-                TargetCandidate {
-                    target: Target::Card(id),
-                    stack_item: None,
-                    greatest_power: &greatest_power,
-                },
-                None,
-            )
+            predicates.iter().all(|predicate| {
+                if *predicate == TargetPredicate::PowerLessThanSourcePower {
+                    return query.stats(id).power < *source_power;
+                }
+                self.target_clause(
+                    &query,
+                    TargetRule::Filtered {
+                        base: &TargetRule::Any,
+                        predicate,
+                    },
+                    item.controller,
+                    source,
+                    TargetCandidate {
+                        target: Target::Card(id),
+                        stack_item: None,
+                        greatest_power: &greatest_power,
+                    },
+                    None,
+                )
+            })
         });
     }
 
@@ -4376,25 +4338,8 @@ impl Game {
         };
         let characteristics = || characteristic_query::CharacteristicQuery::in_world(world);
         let has_subtype = |id, subtype| world.subtypes(id).has(world.definition(id), subtype);
-        let rule = if let TargetRule::DamagedPlayerObject { zone, kinds } = rule {
-            let Some(player) = qualification.and_then(|facts| facts.damaged_player) else {
-                return false;
-            };
-            TargetRule::Object {
-                zone,
-                kinds,
-                relation: if player == controller { 0 } else { 1 },
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }
-        } else {
-            rule
-        };
         match rule {
-            TargetRule::DamagedPlayerObject { .. } | TargetRule::Union(_) => unreachable!(),
+            TargetRule::Union(_) => unreachable!(),
             TargetRule::OtherThanEventObject { excluded, .. } => {
                 let Some(excluded) = excluded else {
                     return false;
@@ -4701,6 +4646,9 @@ impl Game {
                                 world.reference(id),
                             )
                     }
+                    TargetPredicate::EnteredUnderYourControlThisTurn => {
+                        world.entry_controller_this_turn(world.reference(id)) == Some(controller)
+                    }
                     TargetPredicate::EnteredBattlefieldThisTurn => {
                         object.zone == Zone::Battlefield
                             && self.entered_this_turn(self.object_ref(id))
@@ -4944,10 +4892,9 @@ impl Game {
                     TargetPredicate::DealtDamage => object.dealt_damage_this_turn,
                     TargetPredicate::HasCounter(kind) => world.counter_count(id, kind) > 0,
                     TargetPredicate::WithoutCounter(kind) => world.counter_count(id, kind) == 0,
+                    TargetPredicate::HasAnyCounter => world.counter_amounts(id).has_any(),
                     TargetPredicate::NoCounters => world.counter_amounts(id).total() == 0,
-                    TargetPredicate::PowerAtLeast(n) => {
-                        characteristics().stats(id).power >= i128::from(n)
-                    }
+                    TargetPredicate::PowerAtLeast(n) => world.power(id) >= i128::from(n),
                     TargetPredicate::GreatestPowerYouControl => {
                         object.zone == Zone::Battlefield
                             && object.controller == controller
@@ -4963,9 +4910,7 @@ impl Game {
                         world.power(id)
                             <= self.stat_value_in_world(world, value, source, controller)
                     }
-                    TargetPredicate::PowerAtMost(n) => {
-                        characteristics().stats(id).power <= i128::from(n)
-                    }
+                    TargetPredicate::PowerAtMost(n) => world.power(id) <= i128::from(n),
                     TargetPredicate::ToughnessAtLeast(n) => {
                         characteristics().stats(id).toughness >= i128::from(n)
                     }
@@ -5003,19 +4948,19 @@ impl Game {
                     TargetPredicate::WithoutColors(mask) => world.colors(id) & mask == 0,
                     TargetPredicate::ColorCount(count) => count.matches(world.colors(id)),
                     TargetPredicate::Keyword(keyword) => {
-                        characteristics().keywords(id).contains(keyword)
+                        world.effective_keywords(id).contains(keyword)
+                    }
+                    TargetPredicate::AnyKeyword(keywords) => {
+                        world.effective_keywords(id).intersects(keywords)
                     }
                     TargetPredicate::WithoutKeyword(keyword) => {
-                        !characteristics().keywords(id).contains(keyword)
+                        !world.effective_keywords(id).contains(keyword)
                     }
                     TargetPredicate::HasToxic => characteristics().toxic_value(id) != 0,
                     TargetPredicate::WithoutKinds(kinds) => world.kinds(id) & kinds == 0,
                     TargetPredicate::WithoutSubtype(subtype) => !has_subtype(id, subtype),
                     TargetPredicate::Token => object.is_token(),
                     TargetPredicate::Subtype(subtype) => has_subtype(id, subtype),
-                    TargetPredicate::Permanent => {
-                        world.kinds(id) & (1 | 2 | 16 | 32 | 64 | 256) != 0
-                    }
                     TargetPredicate::Legendary => world.legendary(id),
                     TargetPredicate::Historic => world.historic(id),
                     TargetPredicate::Snow => world.snow(id),
@@ -5159,34 +5104,16 @@ impl Game {
                     return false;
                 }
                 match rule {
-                    TargetRule::CreatureOrVehicle { relation } => {
+                    TargetRule::CreatureOrVehicle(relation) => {
                         obj.zone == Zone::Battlefield
+                            && relation.matches(controller, obj.controller)
                             && (world.kinds(id) & 1 != 0 || has_subtype(id, "Vehicle"))
-                            && (relation == -1 || (obj.controller == controller) == (relation == 0))
-                    }
-                    TargetRule::Creature => {
-                        obj.zone == Zone::Battlefield && world.kinds(id) & 1 != 0
-                    }
-                    TargetRule::DefendingCreature | TargetRule::DefendingPermanent(_) => {
-                        let kinds = match rule {
-                            TargetRule::DefendingPermanent(kinds) => kinds,
-                            _ => 1,
-                        };
-                        obj.zone == Zone::Battlefield
-                            && world.kinds(id) & kinds != 0
-                            && qualification.and_then(|facts| facts.defending_player)
-                                == Some(obj.controller)
-                    }
-                    TargetRule::DefendingGraveyardCard => {
-                        obj.zone == Zone::Graveyard
-                            && obj.is_card()
-                            && qualification.and_then(|facts| facts.defending_player)
-                                == Some(obj.owner)
                     }
                     TargetRule::Any => {
                         obj.zone == Zone::Battlefield
-                            && (world.kinds(id) & 1 != 0
-                                || world.kinds(id) & (64 | crate::cards::BATTLE_KIND) != 0)
+                            && world.kinds(id)
+                                & (1 | crate::cards::PLANESWALKER_KIND | crate::cards::BATTLE_KIND)
+                                != 0
                     }
                     TargetRule::DamagedPlayerPlaneswalkerOrProtectedBattle => {
                         let Some(player) = qualification.and_then(|facts| facts.damaged_player)
@@ -5199,36 +5126,44 @@ impl Game {
                                 || kinds & crate::cards::BATTLE_KIND != 0
                                     && world.battle_protector(world.reference(id)) == Some(player))
                     }
-                    TargetRule::Object {
-                        zone,
-                        kinds,
-                        relation,
-                        other,
-                        nonland,
-                        tapped,
-                        min_mana,
-                        max_mana,
-                    } => {
-                        let expected = match zone {
-                            TargetZone::Battlefield => Zone::Battlefield,
-                            TargetZone::Graveyard => Zone::Graveyard,
+                    TargetRule::Object(filter) => {
+                        let player = match filter.zone {
+                            TargetZone::Battlefield if obj.zone == Zone::Battlefield => {
+                                obj.controller
+                            }
+                            TargetZone::Graveyard
+                                if obj.zone == Zone::Graveyard && obj.is_card() =>
+                            {
+                                obj.owner
+                            }
+                            _ => return false,
                         };
-                        obj.zone == expected
-                            && (expected != Zone::Graveyard || obj.is_card())
-                            && (kinds == 0 || world.kinds(id) & u16::from(kinds) != 0)
-                            && (relation == -1
-                                || (if expected == Zone::Battlefield {
-                                    obj.controller
-                                } else {
-                                    obj.owner
-                                } == controller)
-                                    == (relation == 0))
-                            && (!other || self.object_ref(id) != source)
-                            && (!nonland || world.kinds(id) & 2 == 0)
-                            && (!tapped || obj.tapped)
-                            && ((min_mana == 0 && max_mana == u32::MAX) || {
+                        // Compare the live owner or controller with the original
+                        // event. This also works under unions and nested predicates.
+                        let matches_player = match filter.relation {
+                            TargetRelation::Any => true,
+                            TargetRelation::You => player == controller,
+                            TargetRelation::Opponent => player != controller,
+                            TargetRelation::DefendingPlayer => {
+                                qualification.and_then(|facts| facts.defending_player)
+                                    == Some(player)
+                            }
+                            TargetRelation::DamagedPlayer => {
+                                qualification.and_then(|facts| facts.damaged_player) == Some(player)
+                            }
+                        };
+                        matches_player
+                            && (!filter.other || world.reference(id) != source)
+                            && (!filter.tapped || obj.tapped)
+                            && ((filter.kinds == 0 && !filter.nonland) || {
+                                let kinds = world.kinds(id);
+                                (filter.kinds == 0 || kinds & filter.kinds != 0)
+                                    && (!filter.nonland || kinds & 2 == 0)
+                            })
+                            && ((filter.min_mana == 0 && filter.max_mana == u32::MAX) || {
                                 let value = world.mana_value(id);
-                                value >= u64::from(min_mana) && value <= u64::from(max_mana)
+                                value >= u64::from(filter.min_mana)
+                                    && value <= u64::from(filter.max_mana)
                             })
                     }
                     _ => false,
@@ -5760,7 +5695,10 @@ impl Game {
             && !item.is_copy
             && item.mode.is_none()
             && matches!(item.kind, StackKind::TriggeredAbility { .. })
-            && let Some(Instruction::ModalRandom(modes)) = item.triggered_ability().program.first()
+            && let Some(Instruction::Modal {
+                modes,
+                selection: ModeSelection::Random,
+            }) = item.triggered_ability().program.first()
         {
             // CR 603.3c and 700.2b: choose from legal modes before announcing
             // targets. A copied ability retains the public result of this roll.
@@ -6631,22 +6569,62 @@ impl Game {
             })
     }
 
-    pub(super) fn move_target_batch(&mut self, targets: &[BoundTarget], destination: Zone) {
-        let sources = if destination == Zone::Graveyard {
-            self.death_trigger_sources()
-        } else {
-            Vec::new()
-        };
-        let ids: Vec<_> = self.target_batch_cards(targets).collect();
-        if destination == Zone::Battlefield {
-            let moves = ids
-                .iter()
-                .map(|&id| self.entry_move(id, destination, false))
-                .collect();
-            self.stage_entries(moves, None);
-        } else {
-            let events = self.move_objects_raw(&ids, destination);
-            self.finish_zone_events(&events, &sources);
+    pub(super) fn move_target_batch(&mut self, item: &SpellView, movement: TargetMove) {
+        match movement {
+            TargetMove::Destroy { regenerate: true } => {
+                self.destroy_targets_outcome(&item.targets);
+            }
+            TargetMove::Destroy { regenerate: false } => {
+                self.destroy_without_regeneration(&item.targets);
+            }
+            TargetMove::ExileLinked => self.exile_targets_linked(item, false),
+            TargetMove::Battlefield(spec) => {
+                let moves: Vec<_> = self
+                    .target_batch_cards(&item.targets)
+                    .map(|id| self.return_entry_move(id, item.controller, spec))
+                    .collect();
+                if moves.len() > 1
+                    && let Some(frame) = self.state.active_resolution_mut().search_result.as_mut()
+                    && frame.capture_next_entry
+                {
+                    // The entry transaction captures the first origin. Register
+                    // each additional one before replacement choices begin.
+                    frame.blink_companions.extend(
+                        moves
+                            .iter()
+                            .skip(1)
+                            .map(|entry| (entry.before.reference, None)),
+                    );
+                }
+                self.stage_entries(moves, None);
+            }
+            TargetMove::Hand | TargetMove::Exile | TargetMove::ExileCounting { .. } => {
+                let ids: Vec<_> = self.target_batch_cards(&item.targets).collect();
+                let destination = if movement == TargetMove::Hand {
+                    Zone::Hand
+                } else {
+                    Zone::Exile
+                };
+                let events = self.move_objects_raw(&ids, destination);
+                if let TargetMove::ExileCounting {
+                    kinds,
+                    require_exile,
+                } = movement
+                {
+                    let count = events
+                        .iter()
+                        .filter(|event| {
+                            event.was_card
+                                && event.before.kinds & kinds != 0
+                                && (!require_exile
+                                    || (event.moved && event.destination == Zone::Exile))
+                        })
+                        .count();
+                    self.state.active_resolution_mut().moved_count =
+                        Some(count.try_into().capacity("exile count exhausted"));
+                }
+                self.finish_zone_events(&events, &[]);
+            }
         }
     }
 }

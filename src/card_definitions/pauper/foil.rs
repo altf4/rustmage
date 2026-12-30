@@ -1,5 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Spell), &[Instruction::Counter]),
+    effect: Effect::Spell(one(TargetRule::SPELL), &[Instruction::Counter]),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
@@ -8,16 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             guard: &StepGuard::Always,
             payment: &AdditionalCost {
                 kind: EffectChoiceKind::DiscardTwoIncludingSubtype("Island"),
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
             },
         }],
     }],

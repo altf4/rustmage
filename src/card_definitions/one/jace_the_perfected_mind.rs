@@ -1,17 +1,4 @@
-const PLAYER_TARGET: TargetPlan = one(TargetRule::Player {
-    opponent_only: false,
-});
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-    sorcery: true,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-};
+const PLAYER_TARGET: TargetPlan = one(TargetRule::PLAYER);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -23,48 +10,33 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
     }],
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::TargetStatsUntilNextTurn {
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(1, TargetRule::CREATURE),
+            &[Instruction::TargetStatsUntilNextTurn {
                 power: -3,
                 toughness: 0,
             }],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
-            targets: PLAYER_TARGET,
-            program: &[
-                Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            PLAYER_TARGET,
+            &[
+                Instruction::mill(PlayerSet::Targeted, 3),
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::Stat(StatValue::LargestGraveyard),
                     minimum: 20,
                     skip: 2,
                 },
-                Instruction::Draw(PlayerSet::Controller, 3),
+                Instruction::draw(3),
                 Instruction::Skip(1),
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(0),
-                ..ActivationCost::ZERO
-            },
-            targets: PLAYER_TARGET,
-            program: &[
+        ),
+        ActivatedAbility::loyalty(
+            0,
+            PLAYER_TARGET,
+            &[
                 Instruction::SourceCounterCost {
                     kind: CounterKind::Loyalty,
                 },
@@ -76,12 +48,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     }),
                 ),
             ],
-            ..LOYALTY
-        },
+        ),
     ],
     extras: &CardExtras {
         phyrexian_spell_symbols: &[PhyrexianSymbol::Mono(ChoiceColor::Blue)],
-        replacement_effects: &[ReplacementSpec::Compleated],
         starting_loyalty: 5,
         ..CardExtras::EMPTY
     },

@@ -6,10 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::AttackExert { trigger: None }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureExertedByYou,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DiscardUpToOneDraw],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CreatureExertedByYou,
+        &Instruction::may_discard_to_draw(1, 1),
+    )],
     ..CardRules::EMPTY
 };

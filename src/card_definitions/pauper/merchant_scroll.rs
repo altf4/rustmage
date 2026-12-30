@@ -1,16 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::KindsSharingColors {
-                kinds: 8,
-                colors: 2,
+        &[Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::KindsSharingColors {
+                kinds: INSTANT_KIND,
+                colors: colors::BLUE,
             },
-            maximum: 1,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: true,
-        })],
+            1,
+        ))],
     ),
     ..CardRules::EMPTY
 };

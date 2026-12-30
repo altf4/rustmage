@@ -470,7 +470,6 @@ fn collect_types<W: CharacteristicWorld + ?Sized>(world: &W, controller: Player)
             for (index, ability) in legality_work::rows(card.activations()).iter().enumerate() {
                 let index = index as u16;
                 if ability.origin == ActivationOrigin::Battlefield
-                    && !card.legacy_subtype_mana_activation(index)
                     && !card.self_granted_activation_template(index)
                     && (!card.grants_activation(index)
                         || world.source_activation_template_available(id, index))

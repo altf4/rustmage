@@ -6,47 +6,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::PlayersNoMaximumHandSize],
     }],
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                tap: true,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(ManaCost::ZERO),
+            &[
                 Instruction::ActivationXWithMinimum {
                     symbols: 2,
                     minimum: 0,
                 },
-                Instruction::DrawScaled(PlayerSet::Each, AmountValue::ChosenX),
+                Instruction::Draw(PlayerSet::Each, AmountValue::ChosenX),
             ],
-            cycling: false,
-            sorcery: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                tap: true,
-                generic: 2,
-                colored: [0, 1, 0, 0, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Mill(
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Blue])),
+            &[Instruction::Mill(
                 PlayerSet::Opponent,
                 MillAmount::Amount(AmountValue::Stat(StatValue::OpponentHandSize)),
             )],
-            cycling: false,
-            sorcery: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

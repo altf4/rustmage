@@ -6,14 +6,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         subtype: "Forest",
         minimum: 3,
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersUntapped,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: FOOD,
-            amount: 1,
-            tapped: false,
-        }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersUntapped,
+        &[Instruction::create_tokens(FOOD, 1)],
+    )],
     ..CardRules::EMPTY
 };

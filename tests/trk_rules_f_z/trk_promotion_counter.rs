@@ -8,21 +8,22 @@ use rustmage_core::{cards::*, engine::*};
 
 const PROMOTE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Promotion,
-            amount: 3,
-        }],
+        one(TargetRule::CREATURE),
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Promotion,
+            3,
+        )],
     ),
     ..CardRules::EMPTY
 };
 const DEMOTE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
-        &[Instruction::RemoveCounter {
+        one(TargetRule::CREATURE),
+        &[Instruction::RemoveCountersOfKind {
             subject: Subject::Targets,
             kind: CounterKind::Promotion,
+            amount: AmountValue::Fixed(1),
         }],
     ),
     ..CardRules::EMPTY

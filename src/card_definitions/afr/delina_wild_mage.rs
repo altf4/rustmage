@@ -1,7 +1,6 @@
 const END_EXILE: TriggerCondition = TriggerCondition::AtStep {
     step: TriggerStep::EndCombat,
     relation: CastRelation::Any,
-    guard: StepGuard::Always,
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -9,7 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[
                 Instruction::RollDice(DiceRollSpec::D20),
                 Instruction::CreateTargetCopyTappedAttackingWithTrigger {
@@ -24,11 +23,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::MayRollAgain,
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::CopiedTemplate(&END_EXILE),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileBattlefieldSource],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::CopiedTemplate(&END_EXILE),
+            &[Instruction::ExileBattlefieldSource],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -4,16 +4,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const ANY: SacrificeFilter = SacrificeFilter {
-    kinds: 0,
-    nonland: false,
-    other: false,
-    source_only: false,
-    tokens: None,
-    subtype: None,
-    keywords: Keywords::NONE,
-    artifact_enchantment_or_token: false,
-};
+const ANY: SacrificeFilter = SacrificeFilter::ANY;
 
 const BOTTOM: CardRules = CardRules {
     effect: Effect::Spell(
@@ -26,10 +17,10 @@ const BOTTOM: CardRules = CardRules {
                 },
                 players: PlayerSet::Controller,
                 filter: ANY,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(1),
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -45,10 +36,10 @@ const EXILE: CardRules = CardRules {
                 },
                 players: PlayerSet::Controller,
                 filter: ANY,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::RememberedExileManaValue),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::RememberedExileManaValue),
         ],
     ),
     ..CardRules::EMPTY
@@ -65,17 +56,14 @@ const WITNESS: CardRules = CardRules {
             kind: EffectChoiceKind::ExileDiscardBatchForCast,
             players: PlayerSet::Controller,
             filter: ANY,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: Some(0),
         }],
     }],
     ..CardRules::EMPTY
 };
 const DISCARD: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Discard(PlayerSet::Controller, 3)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::discard(3)]),
     ..CardRules::EMPTY
 };
 const DISCARD_DRAW: CardRules = CardRules {
@@ -86,15 +74,16 @@ const DISCARD_DRAW: CardRules = CardRules {
                 kinds: 12,
                 ability: 0,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        program: &[Instruction::DamageScaled(
-            AmountValue::DiscardedCardManaValue,
-        )],
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        program: &[Instruction::Damage {
+            amount: AmountValue::DiscardedCardManaValue,
+            mode: DamageMode::Normal,
+        }],
     }],
     ..CardRules::EMPTY
 };

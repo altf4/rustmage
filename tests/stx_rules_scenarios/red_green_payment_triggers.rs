@@ -16,18 +16,14 @@ const DEATH: CardRules = CardRules {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     colored: [0; 6],
                     generic: 2,
-                },
-                skip: 1,
-            },
-            Instruction::CreateTokens {
-                token: Card::DrakeToken,
-                amount: 1,
-                tapped: false,
-            },
+                })],
+                1,
+            ),
+            Instruction::create_tokens(Card::DrakeToken, 1),
         ],
     }],
     ..CardRules::EMPTY
@@ -50,13 +46,7 @@ const RETURN_MANA: CardRules = CardRules {
                 kind: EffectChoiceKind::ReturnToHand,
                 filter: SacrificeFilter {
                     source_only: true,
-                    other: false,
-                    kinds: 1,
-                    tokens: None,
-                    nonland: false,
-                    keywords: Keywords::NONE,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::CREATURE
                 },
             }),
             ..ActivationCost::ZERO
@@ -211,16 +201,7 @@ fn mixed_deaths_match_projected_costs_and_only_the_chosen_physical_replacement_c
             creature,
             AdditionalCost {
                 kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    source_only: false,
-                    other: false,
-                    kinds: 1,
-                    tokens: None,
-                    nonland: false,
-                    keywords: Keywords::NONE,
-                    subtype: None,
-                    artifact_enchantment_or_token: false,
-                },
+                filter: SacrificeFilter::CREATURE,
             },
         )),
     };

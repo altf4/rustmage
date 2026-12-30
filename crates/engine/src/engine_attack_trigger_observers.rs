@@ -39,12 +39,8 @@ impl SpellView {
         if matches!(
             self.trigger_event(),
             Some(
-                TriggerCondition::CreaturesAttackDeclared { .. }
-                    | TriggerCondition::ControlledAttackWithExactly(_)
+                TriggerCondition::AttackWith { .. }
                     | TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(_)
-                    | TriggerCondition::ControlledCounteredCreaturesAttackDeclaration
-                    | TriggerCondition::ControlledCreatureWithKeywordAttackDeclarationAtLeast { .. }
-                    | TriggerCondition::ControlledCreatureWithAnyKeywordAttackDeclarationAtLeast { .. }
             )
         ) {
             // The general declaration path records its exact qualifying
@@ -113,11 +109,8 @@ impl Game {
             | TriggerCondition::SelfAttacksWithTotalPowerAtLeast(_)
             | TriggerCondition::SelfAttacksWithCreatureToken
             | TriggerCondition::SelfAttacksWhileSaddled
-            | TriggerCondition::SelfEntersOrAttacksWhileSaddled
-            | TriggerCondition::GrantedAttacks => true,
-            TriggerCondition::AttackDeclared { power_min, .. } => {
-                power_min.is_none_or(|minimum| self.stats(source.card).power >= i128::from(minimum))
-            }
+            | TriggerCondition::SelfEntersOrAttacksWhileSaddled => true,
+            TriggerCondition::YouAttack => true,
             TriggerCondition::OpponentAttacked => {
                 attack.defender == Some(CombatDefender::Player(item.controller.other()))
             }
@@ -134,29 +127,19 @@ impl Game {
             | TriggerCondition::ControlledCreatureAttacksWithEqualPowerToughness
             | TriggerCondition::ControlledCreatureAttacksMatching { .. }
             | TriggerCondition::ControlledCreatureAttacksWithPowerAtMost(_)
-            | TriggerCondition::ControlledCreatureWithKeywordAttackDeclaration(_)
-            | TriggerCondition::ControlledCreatureWithKeywordAttackDeclarationAtLeast { .. }
-            | TriggerCondition::ControlledCreatureWithAnyKeywordAttackDeclarationAtLeast {
-                ..
-            }
             | TriggerCondition::ControlledCreatureAttacksWithCounter(_)
             | TriggerCondition::ControlledSubtypeAttacks { .. }
             | TriggerCondition::ControlledSubtypeAttacksAny(_)
-            | TriggerCondition::ControlledSubtypeAttackDeclaration(_)
-            | TriggerCondition::ControlledSubtypeAttackAtLeast { .. }
-            | TriggerCondition::ControlledSuspectedCreaturesAttack
             | TriggerCondition::ControlledCreatureAttacksAlone
-            | TriggerCondition::ControlledAttackWithExactly(_)
             | TriggerCondition::ControlledSubtypeAttacksAlone(_)
             | TriggerCondition::ControlledCreatureAttacksPlayerAlone
             | TriggerCondition::ControlledEquippedCreatureAttacks
-            | TriggerCondition::CreaturesAttackDeclared { .. }
+            | TriggerCondition::AttackWith { .. }
             | TriggerCondition::AttackPlayer(_)
             | TriggerCondition::AttackPlayerExcludingSubtype(_)
             | TriggerCondition::AttackPlayerWithPowerAtLeast(_)
             | TriggerCondition::AttackPlayerWithEquippedCreatures
             | TriggerCondition::AttackPlayerOrPlaneswalkerWithPowerAtMost(_)
-            | TriggerCondition::ControlledCounteredCreaturesAttackDeclaration
             | TriggerCondition::FirstAttackWithTotalPowerAtLeast(_)
             | TriggerCondition::PlayerAttacksWithAtLeast(_)
             | TriggerCondition::CrewedVehicleAttacks => item.names_declared_attacker(source),
@@ -254,9 +237,7 @@ impl Game {
         };
         let granted = source
             .card
-            .static_ability_groups()
-            .iter()
-            .flat_map(|group| group.fragments)
+            .static_fragments()
             .filter_map(|fragment| match *fragment {
                 StaticAbilityFragment::SourceConditionalAttackTrigger { ability, .. } => {
                     Some(ability)

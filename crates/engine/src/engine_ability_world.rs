@@ -125,21 +125,26 @@ pub(super) trait CharacteristicWorld {
             i128::from(minimum)..,
         )
     }
-    /// Derived toughness is sampled only by resolving quantities and costs, never
-    /// as an earlier-layer StatValue that could recursively define its own stats.
+    /// Reuse one layer evaluation for the whole group. A CharacteristicQuery
+    /// implements this directly so evaluating a quantity never wraps an active
+    /// query in another query.
+    fn visit_controlled_creature_stats(
+        &self,
+        player: Player,
+        exclude: Option<ObjectRef>,
+        visit: &mut dyn FnMut(Stats),
+    ) {
+        characteristic_query::CharacteristicQuery::in_world(self)
+            .with_stat_provider_index()
+            .visit_controlled_creature_stats(player, exclude, visit);
+    }
+    /// A negative maximum remains meaningful until converted to an amount.
     fn greatest_creature_toughness(&self, player: Player) -> i128 {
-        let query = characteristic_query::CharacteristicQuery::in_world(self);
-        (0..self.game().state.objects.len())
-            .map(|id| id as CardId)
-            .filter(|&id| {
-                let object = self.object(id);
-                object.zone == Zone::Battlefield
-                    && object.controller == player
-                    && self.kinds(id) & 1 != 0
-            })
-            .map(|id| query.stats(id).toughness)
-            .max()
-            .unwrap_or(0)
+        let mut greatest = None;
+        self.visit_controlled_creature_stats(player, None, &mut |stats| {
+            greatest = Some(greatest.map_or(stats.toughness, |n: i128| n.max(stats.toughness)));
+        });
+        greatest.unwrap_or(0)
     }
     fn distinct_controlled_creature_powers(&self, controller: Player) -> usize {
         characteristic_query::CharacteristicQuery::in_world(self)
@@ -323,12 +328,7 @@ pub(super) trait CharacteristicWorld {
             {
                 continue;
             }
-            for fragment in self
-                .definition(id)
-                .static_ability_groups()
-                .iter()
-                .flat_map(|g| g.fragments)
-            {
+            for fragment in self.definition(id).static_fragments() {
                 let (amount, leave_one_mana) = match *fragment {
                     StaticAbilityFragment::ControlledActivationReduction {
                         kinds,
@@ -484,7 +484,7 @@ pub(super) trait CharacteristicWorld {
                 let provider = self.object(id);
                 provider.zone == Zone::Battlefield && provider.controller == controller
             }).fold(0u32, |total, id| {
-                self.definition(id).static_ability_groups().iter().flat_map(|group| group.fragments).fold(total, |total, fragment| {
+                self.definition(id).static_fragments().fold(total, |total, fragment| {
                     if let crate::cards::StaticAbilityFragment::ArtifactTokenActivationReduction(amount) = *fragment
                         && query.continuous_fragment_available(id, |candidate| std::ptr::eq(candidate, fragment))
                     {
@@ -519,19 +519,30 @@ pub(super) trait CharacteristicWorld {
             0
         };
         let ninjutsu = if definition.activation(ability).is_ninjutsu() {
-            self.static_sources().iter().copied().filter(|&id| {
-                let provider = self.object(id);
-                provider.zone == Zone::Battlefield && provider.controller == actor
-            }).flat_map(|id| {
-                self.definition(id).static_ability_groups().iter().flat_map(move |group| {
-                    group.fragments.iter().filter_map(move |fragment| {
-                        let crate::cards::StaticAbilityFragment::NinjutsuActivationReduction(amount) = *fragment else {
-                            return None;
-                        };
-                        self.fragment_available(id, |candidate| std::ptr::eq(candidate, fragment)).then_some(amount)
-                    })
+            self.static_sources()
+                .iter()
+                .copied()
+                .filter(|&id| {
+                    let provider = self.object(id);
+                    provider.zone == Zone::Battlefield && provider.controller == actor
                 })
-            }).fold(0u32, u32::saturating_add)
+                .flat_map(|id| {
+                    self.definition(id)
+                        .static_fragments()
+                        .filter_map(move |fragment| {
+                            let crate::cards::StaticAbilityFragment::NinjutsuActivationReduction(
+                                amount,
+                            ) = *fragment
+                            else {
+                                return None;
+                            };
+                            self.fragment_available(id, |candidate| {
+                                std::ptr::eq(candidate, fragment)
+                            })
+                            .then_some(amount)
+                        })
+                })
+                .fold(0u32, u32::saturating_add)
         } else {
             0
         };
@@ -571,11 +582,8 @@ pub(super) trait CharacteristicWorld {
             })
             .flat_map(|id| {
                 self.definition(id)
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(move |group| {
-                        group.fragments.iter().map(move |fragment| (id, fragment))
-                    })
+                    .static_fragments()
+                    .map(move |fragment| (id, fragment))
             })
             .filter_map(|(id, fragment)| {
                 let amount = match *fragment {
@@ -728,11 +736,8 @@ pub(super) trait CharacteristicWorld {
             ) || (subject == crew::ContributorSubject::Vehicle
                 && matches!(fragment, StaticAbilityFragment::CrewVehiclesWithToughness))
         };
-        if self
-            .definition(card)
-            .static_ability_groups()
-            .iter()
-            .any(|g| g.fragments.iter().any(uses_toughness))
+        if subject != crew::ContributorSubject::Other
+            && self.definition(card).static_fragments().any(uses_toughness)
             && query.continuous_fragment_available(card, uses_toughness)
         {
             return (query.stats(card).toughness, 0);
@@ -817,9 +822,7 @@ pub(super) trait CharacteristicWorld {
                 let opposing_walker = walker && self.object(id).controller != provider.controller;
                 provider
                     .card
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|g| g.fragments)
+                    .static_fragments()
                     .fold(total, |total, fragment| {
                         use crate::cards::StaticAbilityFragment::*;
                         let amount = match *fragment {
@@ -1251,11 +1254,7 @@ pub(super) trait CharacteristicWorld {
             let provider = self.object(source);
             provider.zone == Zone::Battlefield
                 && provider.controller == object.controller
-                && provider
-                    .card
-                    .static_ability_groups()
-                    .iter()
-                    .any(|g| g.fragments.iter().any(grants))
+                && provider.card.static_fragments().any(grants)
                 && query.continuous_fragment_available(source, grants)
         }) {
             keywords.union(Keywords::HASTE)
@@ -1286,11 +1285,7 @@ pub(super) trait CharacteristicWorld {
                     crate::cards::StaticAbilityFragment::SourceLoyaltyTwice
                 )
             };
-            if self
-                .definition(id)
-                .static_ability_groups()
-                .iter()
-                .any(|g| g.fragments.iter().any(twice))
+            if self.definition(id).static_fragments().any(twice)
                 && characteristic_query::CharacteristicQuery::in_world(self)
                     .continuous_fragment_available(id, twice)
             {
@@ -1319,11 +1314,7 @@ pub(super) trait CharacteristicWorld {
             let provider = self.object(source);
             provider.zone == Zone::Battlefield
                 && provider.controller == actor
-                && provider
-                    .card
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| group.fragments.iter().any(disables))
+                && provider.card.static_fragments().any(disables)
                 && self.kinds(id) & 1 != 0
                 && characteristic_query::CharacteristicQuery::in_world(self)
                     .continuous_fragment_available(source, disables)
@@ -1353,11 +1344,7 @@ pub(super) trait CharacteristicWorld {
                     crate::cards::StaticAbilityFragment::PreventControlledPermanentGraveyardMove
                 )
             };
-            let printed = provider
-                .card
-                .static_ability_groups()
-                .iter()
-                .any(|group| group.fragments.iter().any(fragment))
+            let printed = provider.card.static_fragments().any(fragment)
                 && query.continuous_fragment_available(source, fragment);
             #[cfg(feature = "test-support")]
             let synthetic = zone_replacements::TEST_PREVENT_PROVIDER
@@ -1421,9 +1408,7 @@ pub(super) trait CharacteristicWorld {
             };
             let printed = provider
                 .card
-                .static_ability_groups()
-                .iter()
-                .any(|group| group.fragments.iter().any(fragment))
+                .static_fragments().any(fragment)
                 && query.continuous_fragment_available(source, fragment);
             #[cfg(feature = "test-support")]
             let synthetic = TEST_SACRIFICE_PROHIBITOR
@@ -1477,11 +1462,7 @@ pub(super) trait CharacteristicWorld {
             .find(|&source| {
                 let object = self.object(source);
                 object.zone == Zone::Battlefield
-                    && object
-                        .card
-                        .static_ability_groups()
-                        .iter()
-                        .any(|group| group.fragments.iter().any(matches))
+                    && object.card.static_fragments().any(matches)
                     && query.continuous_fragment_available(source, matches)
             })
             .map(|source| self.reference(source))
@@ -1516,11 +1497,7 @@ pub(super) trait CharacteristicWorld {
         self.static_sources().iter().any(|&source| {
             let provider = self.object(source);
             provider.zone == Zone::Battlefield
-                && provider
-                    .card
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| group.fragments.iter().any(prohibits))
+                && provider.card.static_fragments().any(prohibits)
                 && query.continuous_fragment_available(source, prohibits)
         })
     }
@@ -1545,11 +1522,7 @@ pub(super) trait CharacteristicWorld {
                     crate::cards::StaticAbilityFragment::GraveyardCardsCannotBeExiled
                 )
             };
-            let printed = provider
-                .card
-                .static_ability_groups()
-                .iter()
-                .any(|group| group.fragments.iter().any(fragment))
+            let printed = provider.card.static_fragments().any(fragment)
                 && query.continuous_fragment_available(source, fragment);
             #[cfg(feature = "test-support")]
             let synthetic = TEST_EXILE_PROHIBITOR.with(|p| p.get() == Some(self.reference(source)))
@@ -1577,11 +1550,7 @@ pub(super) trait CharacteristicWorld {
             && self.attachment_sources().iter().any(|&source| {
                 let provider = self.object(source);
                 provider.attached_to == Some(target)
-                    && provider
-                        .card
-                        .static_ability_groups()
-                        .iter()
-                        .any(|group| group.fragments.iter().any(fragment))
+                    && provider.card.static_fragments().any(fragment)
                     && self.attached(self.reference(source), id)
                     && characteristic_query::CharacteristicQuery::in_world(self)
                         .continuous_fragment_available(source, fragment)
@@ -1598,8 +1567,7 @@ pub(super) trait CharacteristicWorld {
                 if provider.zone != Zone::Battlefield {
                     return false;
                 }
-                provider.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|fragment| {
+                provider.card.static_fragments().any(|fragment| {
                         let prohibited = match *fragment {
                         crate::cards::StaticAbilityFragment::ActivatedPermanentKindsProhibited(
                             kinds,
@@ -1622,7 +1590,6 @@ pub(super) trait CharacteristicWorld {
                                     std::ptr::eq(found, fragment)
                                 })
                     })
-                })
             }))
             || (target.zone == Zone::Battlefield
                 && self.roles().is_some_and(|roles| {
@@ -1692,9 +1659,7 @@ pub(super) trait CharacteristicWorld {
         }
         object
             .card
-            .static_ability_groups()
-            .iter()
-            .flat_map(|g| g.fragments)
+            .static_fragments()
             .fold(Keywords::NONE, |keywords, fragment| {
                 if let crate::cards::StaticAbilityFragment::SourcePlusOnePlacedKeywords(grant) =
                     *fragment
@@ -1710,7 +1675,7 @@ pub(super) trait CharacteristicWorld {
         ability_evaluation::any_creature_has_counter(self, counter)
     }
 
-    fn source_conditional_keywords(&self, id: CardId) -> Keywords {
+    fn additional_creature_keywords(&self, id: CardId) -> Keywords {
         let object = self.object(id);
         if object.zone != Zone::Battlefield {
             return Keywords::NONE;
@@ -1718,18 +1683,8 @@ pub(super) trait CharacteristicWorld {
         let mut result = Keywords::NONE;
         for group in object.card.static_ability_groups() {
             for fragment in group.fragments {
-                let (condition, keywords) = match *fragment {
-                    StaticAbilityFragment::SourceConditionalKeywords {
-                        condition,
-                        keywords,
-                    } => (Some(condition), keywords),
-                    StaticAbilityFragment::SourceAdditionalCreature { keywords, .. } => {
-                        (None, keywords)
-                    }
-                    _ => continue,
-                };
-                if entry_modes::group_enabled(self, self.reference(id), group)
-                    && condition.is_none_or(|value| self.value(value, id) != 0)
+                if let StaticAbilityFragment::SourceAdditionalCreature { keywords, .. } = *fragment
+                    && entry_modes::group_enabled(self, self.reference(id), group)
                 {
                     result = result.union(keywords);
                 }
@@ -1745,36 +1700,29 @@ pub(super) trait CharacteristicWorld {
         }
         let creature = self.kinds(id) & 1 != 0;
         let mut result = Keywords::NONE;
-        for group in object.card.static_ability_groups() {
-            for fragment in group.fragments {
-                if let crate::cards::StaticAbilityFragment::SourceCounterKeywords {
-                    kind,
-                    minimum,
-                    keywords,
-                }
-                | crate::cards::StaticAbilityFragment::SourceCounterSubtype {
-                    kind,
-                    minimum,
-                    keywords,
-                    ..
-                } = *fragment
-                    && creature
-                    && self.counter_count(id, kind) >= minimum
-                {
-                    result = result.union(keywords);
-                }
-                if let crate::cards::StaticAbilityFragment::SourceCounterCreature {
-                    own_turn,
-                    kind,
-                    minimum,
-                    keywords,
-                    ..
-                } = *fragment
-                    && (!own_turn || object.controller == self.game().state.active)
-                    && self.counter_count(id, kind) >= minimum
-                {
-                    result = result.union(keywords);
-                }
+        for fragment in object.card.static_fragments() {
+            if let crate::cards::StaticAbilityFragment::SourceCounterSubtype {
+                kind,
+                minimum,
+                keywords,
+                ..
+            } = *fragment
+                && creature
+                && self.counter_count(id, kind) >= minimum
+            {
+                result = result.union(keywords);
+            }
+            if let crate::cards::StaticAbilityFragment::SourceCounterCreature {
+                own_turn,
+                kind,
+                minimum,
+                keywords,
+                ..
+            } = *fragment
+                && (!own_turn || object.controller == self.game().state.active)
+                && self.counter_count(id, kind) >= minimum
+            {
+                result = result.union(keywords);
             }
         }
         result
@@ -1915,19 +1863,12 @@ pub(super) trait CharacteristicWorld {
         self.has_ability_removal_except_chosen_land_types()
             || self.static_sources().iter().any(|&id| {
                 self.object(id).zone == Zone::Battlefield
-                    && self
-                        .object(id)
-                        .card
-                        .static_ability_groups()
-                        .iter()
-                        .any(|group| {
-                            group.fragments.iter().any(|fragment| {
-                                matches!(
-                                    fragment,
-                                    crate::cards::StaticAbilityFragment::ChosenBasicLandType
-                                )
-                            })
-                        })
+                    && self.object(id).card.static_fragments().any(|fragment| {
+                        matches!(
+                            fragment,
+                            crate::cards::StaticAbilityFragment::ChosenBasicLandType
+                        )
+                    })
                     && matches!(
                         self.entry_value(self.reference(id)),
                         Some(EntryChoiceValue::BasicLandType(_))
@@ -2057,9 +1998,7 @@ pub(super) trait CharacteristicWorld {
             object.zone == Zone::Battlefield
                 && self
                     .definition(id)
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments)
+                    .static_fragments()
                     .any(|fragment| match fragment {
                         StaticAbilityFragment::AttachmentProtectionFromSubtype(subtype) => {
                             object.attached_to == Some(self.reference(target))
@@ -2083,8 +2022,7 @@ pub(super) trait CharacteristicWorld {
                         self.reference(source.card) == source
                             && self.object(source.card).zone == Zone::Battlefield
                             && (source.card == target || self.object(source.card).attached_to == Some(self.reference(target)))
-                            && self.definition(source.card).static_ability_groups().iter()
-                                .flat_map(|group| group.fragments).any(|fragment| {
+                            && self.definition(source.card).static_fragments().any(|fragment| {
                                     matches!(fragment, StaticAbilityFragment::AttachedLinkedExileKeywords(mask) | StaticAbilityFragment::LinkedExileKeywords(mask) if mask.contains(Keywords::PROTECTION_ABILITIES))
                                 })
                     })
@@ -2140,19 +2078,12 @@ pub(super) trait CharacteristicWorld {
             return false;
         }
         if self.object(id).zone == Zone::Battlefield
-            && self
-                .object(id)
-                .card
-                .static_ability_groups()
-                .iter()
-                .any(|group| {
-                    group.fragments.iter().any(|fragment| {
-                        matches!(
-                            fragment,
-                            crate::cards::StaticAbilityFragment::ChosenBasicLandType
-                        )
-                    })
-                })
+            && self.object(id).card.static_fragments().any(|fragment| {
+                matches!(
+                    fragment,
+                    crate::cards::StaticAbilityFragment::ChosenBasicLandType
+                )
+            })
             && matches!(
                 self.entry_value(self.reference(id)),
                 Some(EntryChoiceValue::BasicLandType(_))
@@ -2207,9 +2138,7 @@ pub(super) trait CharacteristicWorld {
                 self.attachment_link(source, recipient)
                     || self
                         .definition(source.card)
-                        .static_ability_groups()
-                        .iter()
-                        .flat_map(|group| group.fragments)
+                        .static_fragments()
                         .any(|fragment| {
                             matches!(fragment, StaticAbilityFragment::RemoveLiveAbilities(effect)
                             if self.live_applies(source, effect, id))
@@ -2405,22 +2334,14 @@ pub(super) trait CharacteristicWorld {
         id: CardId,
         fragment: crate::cards::StaticAbilityFragment,
     ) -> Option<ManaProduction> {
-        use crate::cards::{LandManaRecipients, StaticAbilityFragment};
-        let production = match fragment {
-            StaticAbilityFragment::LandMana { production, .. }
-            | StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(production)
-            | StaticAbilityFragment::OtherControlledPermanentTapMana(production)
-            | StaticAbilityFragment::ControlledPermanentTapMana { production, .. }
-            | StaticAbilityFragment::ConditionalControlledPermanentTapMana { production, .. }
-            | StaticAbilityFragment::SourceConditionalTapMana { production, .. }
-            | StaticAbilityFragment::ControlledTokenTapMana { production, .. }
-            | StaticAbilityFragment::ControlledCounteredCreatureTapMana { production, .. }
-            | StaticAbilityFragment::ControlledSubtypeTapMana { production, .. }
-            | StaticAbilityFragment::ControlledKindOrSubtypeTapMana { production, .. }
-            | StaticAbilityFragment::ControlledKindAndSubtypeTapMana { production, .. } => {
-                production
-            }
-            _ => return None,
+        use crate::cards::{ManaRecipients, StaticAbilityFragment};
+        let StaticAbilityFragment::TapMana {
+            recipients,
+            condition,
+            production,
+        } = fragment
+        else {
+            return None;
         };
         let provider = self.object(source.card);
         let target = self.object(id);
@@ -2431,57 +2352,45 @@ pub(super) trait CharacteristicWorld {
             return None;
         }
         let own = provider.controller == target.controller;
-        let qualifies = match fragment {
-            StaticAbilityFragment::LandMana { recipients, .. } => {
-                let qualifies = match recipients {
-                    LandManaRecipients::YouControl => own,
-                    LandManaRecipients::SourceChosenName => {
-                        matches!(self.entry_value(source), Some(EntryChoiceValue::CardName(name)) if name.matches(self.name(id)))
-                    }
-                    LandManaRecipients::OpposingSourceChosenName => {
-                        self.chosen_opposing_land_name_matches(source, id)
-                    }
-                };
-                qualifies && self.kinds(id) & 2 != 0
+        let qualifies = match recipients {
+            ManaRecipients::Source => id == source.card,
+            ManaRecipients::NamedLands => {
+                matches!(
+                    self.entry_value(source),
+                    Some(EntryChoiceValue::CardName(name)) if name.matches(self.name(id))
+                ) && self.kinds(id) & 2 != 0
             }
-            StaticAbilityFragment::OtherControlledPermanentTapMana(_) => own && id != source.card,
-            StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(_) => {
+            ManaRecipients::OpposingNamedLands => {
+                self.chosen_opposing_land_name_matches(source, id) && self.kinds(id) & 2 != 0
+            }
+            ManaRecipients::OtherControlled => own && id != source.card,
+            ManaRecipients::OtherControlledLegendaryCreatures => {
                 self.other_controlled_legendary_creature(source, id)
             }
-            StaticAbilityFragment::ControlledPermanentTapMana { kinds, .. } => {
-                own && self.kinds(id) & kinds != 0
-            }
-            StaticAbilityFragment::ConditionalControlledPermanentTapMana {
-                kinds,
-                condition,
-                ..
-            } => own && self.kinds(id) & kinds != 0 && self.value(condition, source.card) != 0,
-            StaticAbilityFragment::SourceConditionalTapMana { condition, .. } => {
-                source.card == id && self.value(condition, id) != 0
-            }
-            StaticAbilityFragment::ControlledCounteredCreatureTapMana { counter, .. } => {
+            ManaRecipients::Controlled(kinds) => own && self.kinds(id) & kinds != 0,
+            ManaRecipients::ControlledCreaturesWithCounter(counter) => {
                 own && self.kinds(id) & 1 != 0 && {
                     let counters = self.counter_amounts(id);
                     counter.map_or_else(|| counters.has_any(), |kind| counters.get(kind) != 0)
                 }
             }
-            StaticAbilityFragment::ControlledTokenTapMana { kinds, .. } => {
+            ManaRecipients::ControlledTokens(kinds) => {
                 own && target.is_token() && self.kinds(id) & kinds != 0
             }
-            StaticAbilityFragment::ControlledSubtypeTapMana { subtype, .. } => {
+            ManaRecipients::ControlledSubtype(subtype) => {
                 own && self.subtypes(id).has(target.card, subtype)
             }
-            StaticAbilityFragment::ControlledKindAndSubtypeTapMana { kinds, subtype, .. } => {
+            ManaRecipients::ControlledKindAndSubtype { kinds, subtype } => {
                 own && self.kinds(id) & kinds != 0
                     && self.subtypes(id).has(self.definition(id), subtype)
             }
-            StaticAbilityFragment::ControlledKindOrSubtypeTapMana { kinds, subtype, .. } => {
+            ManaRecipients::ControlledKindOrSubtype { kinds, subtype } => {
                 own && (self.kinds(id) & kinds != 0
                     || self.subtypes(id).has(self.definition(id), subtype))
             }
-            _ => unreachable!("static mana grant"),
         };
-        qualifies.then_some(production)
+        (qualifies && condition.is_none_or(|check| self.value(check, source.card) != 0))
+            .then_some(production)
     }
     fn granted_mana_templates(&self, id: CardId) -> Vec<(ability_order::GrantedAbilityKey, u16)> {
         use crate::cards::StaticAbilityFragment;
@@ -2494,27 +2403,23 @@ pub(super) trait CharacteristicWorld {
             let source = self.object(provider);
             let definition = self.definition(provider);
             source.zone == Zone::Battlefield
-                && definition
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments)
-                    .any(|fragment| {
-                        (source.controller == recipient.controller
-                            || matches!(
-                                fragment,
-                                StaticAbilityFragment::SubtypeActivation {
-                                    controlled_only: false,
-                                    ..
-                                }
-                            ))
-                            && fragment
-                                .controlled_subtype_mana_template(definition, provider != id)
-                                .is_some_and(|(subtype, _)| {
-                                    subtypes
-                                        .get_or_insert_with(|| self.subtypes(id))
-                                        .has(self.definition(id), subtype)
-                                })
-                    })
+                && definition.static_fragments().any(|fragment| {
+                    (source.controller == recipient.controller
+                        || matches!(
+                            fragment,
+                            StaticAbilityFragment::SubtypeActivation {
+                                controlled_only: false,
+                                ..
+                            }
+                        ))
+                        && fragment
+                            .controlled_subtype_mana_template(definition, provider != id)
+                            .is_some_and(|(subtype, _)| {
+                                subtypes
+                                    .get_or_insert_with(|| self.subtypes(id))
+                                    .has(self.definition(id), subtype)
+                            })
+                })
         });
         if !potential
             && !self.attachment_sources().iter().any(|&provider| {
@@ -2522,15 +2427,9 @@ pub(super) trait CharacteristicWorld {
                 self.attachment_link(source, self.reference(id))
                     && self
                         .definition(provider)
-                        .static_ability_groups()
-                        .iter()
-                        .any(|group| {
-                            group.fragments.iter().any(|fragment| {
-                                matches!(
-                                    fragment,
-                                    StaticAbilityFragment::AttachmentManaActivation(_)
-                                )
-                            })
+                        .static_fragments()
+                        .any(|fragment| {
+                            matches!(fragment, StaticAbilityFragment::AttachmentManaActivation(_))
                         })
             })
         {
@@ -2559,10 +2458,8 @@ pub(super) trait CharacteristicWorld {
             return false;
         };
         if object.zone != ability.source_zone()
-            || !object.card.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|fragment| matches!(fragment,
+            || !object.card.static_fragments().any(|fragment| matches!(fragment,
                     crate::cards::StaticAbilityFragment::SourceMaxSpeedActivation(slot) | crate::cards::StaticAbilityFragment::SourceConditionalActivation { ability:slot,.. } | crate::cards::StaticAbilityFragment::SourceEntryModeActivation { ability: slot, .. } | crate::cards::StaticAbilityFragment::SourceCelebrationCreatureForm { activation: slot, .. } if *slot == index))
-            })
         {
             return false;
         }
@@ -2613,10 +2510,8 @@ pub(super) trait CharacteristicWorld {
             }
             Zone::Hand | Zone::Graveyard => {
                 self.game().state.players[controller.index()].speed >= 4
-                    && object.card.static_ability_groups().iter().any(|group| {
-                        group.fragments.iter().any(|fragment| matches!(fragment,
+                    && object.card.static_fragments().any(|fragment| matches!(fragment,
                             crate::cards::StaticAbilityFragment::SourceMaxSpeedActivation(slot) if *slot == index))
-                    })
             }
             _ => false,
         }
@@ -2709,22 +2604,21 @@ pub(super) trait CharacteristicWorld {
             if self.kinds(source) & 1 != 0 || !self.attachment_link(reference, self.reference(id)) {
                 continue;
             }
-            for group in self.object(source).card.static_ability_groups() {
-                for fragment in group.fragments {
-                    if let Some(production) = fragment.attachment_mana()
-                        && fragment.attachment_mana_matches_kinds(self.kinds(id))
-                    {
-                        result.push(ability_order::GrantedManaAbility {
-                            source: reference,
-                            production,
-                            subtype_derived: false,
-                            origin: None,
-                            sacrifice: matches!(
-                                *fragment,
-                                crate::cards::StaticAbilityFragment::AttachmentSacrificeMana(_)
-                            ),
-                        });
-                    }
+            for fragment in self.object(source).card.static_fragments() {
+                if let crate::cards::StaticAbilityFragment::AttachmentMana {
+                    kinds,
+                    sacrifice,
+                    production,
+                } = *fragment
+                    && (kinds == 0 || self.kinds(id) & kinds != 0)
+                {
+                    result.push(ability_order::GrantedManaAbility {
+                        source: reference,
+                        production,
+                        subtype_derived: false,
+                        origin: None,
+                        sacrifice,
+                    });
                 }
             }
         }
@@ -2939,11 +2833,8 @@ pub(super) trait CharacteristicWorld {
                 other,
                 enchanted_by_controller,
             } => {
-                (match relation {
-                    0 => target.controller == provider.controller,
-                    1 => target.controller != provider.controller,
-                    _ => true,
-                }) && (!other || self.reference(id) != source)
+                relation.matches(provider.controller, target.controller)
+                    && (!other || self.reference(id) != source)
                     && (!enchanted_by_controller
                         || self.attachment_sources().iter().any(|&a| {
                             let aura = self.object(a);
@@ -3251,11 +3142,7 @@ pub(super) fn aura_can_enchant_with_kinds<W: CharacteristicWorld + ?Sized>(
             )
             .any()
         && aura_kind_matches(world, aura, recipient)
-        && match spec.relation {
-            0 => same_controller,
-            1 => !same_controller,
-            _ => true,
-        }
+        && spec.relation.matches_controller(same_controller)
 }
 
 /// Evaluate the printed Aura restriction in either live or projected worlds.
@@ -3273,7 +3160,7 @@ pub(super) fn aura_kind_matches<W: CharacteristicWorld + ?Sized>(
     let kind_match = match (spec.kinds, aura.aura_kind_or_subtype()) {
         (0, None) => kinds & (1 | 2 | 16 | 32 | 64 | 256) != 0,
         (mask, subtype) => {
-            kinds & u16::from(mask) != 0
+            kinds & mask != 0
                 || subtype.is_some_and(|name| world.subtypes(id).has(world.definition(id), name))
         }
     };
@@ -3541,12 +3428,12 @@ impl ManaInWorld for ManaProduction {
                     }
                 }
             }
-            Self::ChosenColor | Self::ChosenColorAmount(_) => {
+            Self::ChosenColor(amount) => {
                 let mut mana = [0; 6];
                 if let Some(EntryChoiceValue::Color(color)) =
                     world.entry_value(world.reference(source))
                 {
-                    mana[color.index()] = self.chosen_color_amount().or_rollback("chosen color");
+                    mana[color.index()] = amount;
                 }
                 Self::Fixed(mana)
             }

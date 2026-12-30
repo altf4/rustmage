@@ -5,22 +5,13 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const OPPONENT_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OPPONENT_CREATURE: TargetRule = TargetRule::OPPOSING_CREATURE;
 const TAKEDOWN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
             TargetSpec {
                 rule: TargetRule::Filtered {
-                    base: &TargetRule::creature_you_control(),
+                    base: &TargetRule::YOUR_CREATURE,
                     predicate: &TargetPredicate::Enchanted,
                 },
                 min: 0,
@@ -28,7 +19,7 @@ const TAKEDOWN: CardRules = CardRules {
             },
             TargetSpec {
                 rule: TargetRule::Grouped {
-                    base: &TargetRule::creature_you_control(),
+                    base: &TargetRule::YOUR_CREATURE,
                     constraint: TargetGroupConstraint::OtherThanGroup(0),
                 },
                 min: 0,
@@ -36,10 +27,7 @@ const TAKEDOWN: CardRules = CardRules {
             },
             TargetSpec::one(OPPONENT_CREATURE),
         ]),
-        &[Instruction::GroupsPowerDamage {
-            sources: &[0, 1],
-            recipient: 2,
-        }],
+        &[Instruction::power_damage(&[0, 1], 2)],
     ),
     ..CardRules::EMPTY
 };
@@ -54,12 +42,7 @@ const TROLL: CardRules = CardRules {
                 filter: SacrificeFilter {
                     kinds: 32,
                     subtype: Some("Aura"),
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::ANY
                 },
             }),
             ..ActivationCost::ZERO
@@ -81,15 +64,7 @@ const LEADER: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupScaling {
-            filters: &[CreatureFilter {
-                relation: 0,
-                other: true,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS],
             value: StatValue::SourceAuraOrEquipmentCount,
             stats: Stats {
                 power: 1,
@@ -241,20 +216,10 @@ fn aura_and_equipment_count_for_other_controlled_creatures_independent_of_attach
 
 const LEGENDARY_CREATURE_AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::Legendary,
     }))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     extras: &CardExtras {
         enchant_legendary: true,
         ..CardExtras::EMPTY
@@ -263,17 +228,8 @@ const LEGENDARY_CREATURE_AURA: CardRules = CardRules {
 };
 const REANIMATE_AURA: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 32,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        &[Instruction::ReturnToBattlefield],
+        TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(32))),
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };
@@ -337,18 +293,8 @@ fn sacrificing_an_aura_preserves_its_bearer_and_uses_last_known_shared_types() {
         keywords: Keywords::FIRST_STRIKE,
     };
     const AURA: CardRules = CardRules {
-        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-        aura: Some(AuraSpec {
-            kinds: 1,
-            relation: -1,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            },
-        }),
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+        aura: Some(AuraSpec::CREATURE),
         activated: &[ActivatedAbility {
             cost: ActivationCost {
                 sacrifice: true,

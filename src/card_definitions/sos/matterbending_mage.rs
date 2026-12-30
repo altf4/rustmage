@@ -4,28 +4,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Filtered {
-                    base: &TargetRule::Creature,
-                    predicate: &TargetPredicate::OtherThanSource,
-                },
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::ReturnToHand],
+            targets: TargetPlan::up_to(1, TargetRule::OTHER_CREATURE),
+            program: &[Instruction::RETURN_TO_HAND],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::HasX,
                 ordinal: None,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantKeywords {
-                subject: Subject::Source,
-                keywords: Keywords::CANT_BE_BLOCKED,
-            }],
-        },
+            &[Instruction::cannot_be_blocked(Subject::Source)],
+        ),
     ],
     ..CardRules::EMPTY
 };

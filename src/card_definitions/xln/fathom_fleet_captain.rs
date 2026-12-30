@@ -1,39 +1,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::MENACE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfAttacks,
-            guard: StepGuard::Expression {
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 0,
-                    exclude: 0,
+            guard: StepGuard::at_least(
+                StatValue::Count(CountFilter {
                     subtype: Some("Pirate"),
-                    basic: false,
                     other: true,
                     cards_only: true,
+                    ..CountFilter::controlled(0)
                 }),
-                minimum: Some(1),
-                maximum: None,
-            },
+                1,
+            ),
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [0; 6],
-                    generic: 2,
-                },
-                skip: 1,
-            },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(17203),
-                amount: 1,
-                tapped: false,
-            },
+        &[
+            Instruction::may_pay_generic::<2>(1),
+            Instruction::create_tokens(Card::from_catalogue_id(17203), 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

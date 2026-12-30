@@ -4,32 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::ManaValueAtMost {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 17,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::in_your_graveyard(CREATURE_KIND | ARTIFACT_KIND),
             amount: AmountValue::ChosenX,
             maximum: None,
         }),
-        program: &[Instruction::ReturnToBattlefield],
+        program: &[Instruction::return_targets(ReturnSpec::OWNER)],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 2 }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::crew::<2>()],
     extras: &CardExtras {
         x_symbols: 1,
         vehicle_stats: Some(Stats {

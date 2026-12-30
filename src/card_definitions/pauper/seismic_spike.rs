@@ -1,9 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(2)),
+        one(TargetRule::LAND),
         &[
-            Instruction::Destroy,
-            Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 2, 0, 0])),
+            Instruction::DESTROY,
+            Instruction::AddMana(ManaProduction::colored(ChoiceColor::Red, 2)),
         ],
     ),
     ..CardRules::EMPTY

@@ -5,21 +5,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
             guard: StepGuard::OpponentLostLife,
         },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: object(1 | 64),
-            min: 0,
-            max: 1,
-        }),
-        program: &[Instruction::DamageScaled(AmountValue::Stat(
+        targets: TargetPlan::up_to(1, TargetRule::CREATURE_OR_PLANESWALKER),
+        program: &[Instruction::damage_amount(AmountValue::Stat(
             StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 0,
-                exclude: 0,
                 subtype: Some("Vampire"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::controlled(0)
             }),
         ))],
     }],

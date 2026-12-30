@@ -3,34 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CastTiming(0, CastFilter::Sorcery)],
+        fragments: &[StaticAbilityFragment::CastTiming(CastFilter::Sorcery)],
     }],
-    extras: &CardExtras {
-        cast_timing_grants: &[CastFilter::Sorcery],
-        ..CardExtras::EMPTY
-    },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayMana {
-                    cost: ManaCost {
-                        colored: [0; 6],
-                        generic: 2,
-                    },
-                    skip: 1,
-                },
-                Instruction::CopyNextInstantSorcery { ability: 1 },
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CopyCastSpell {
-                prior_spells: false,
-            }],
-        },
+        TriggeredAbility::attacks(&[
+            Instruction::may_pay_generic::<2>(1),
+            Instruction::CopyNextInstantSorcery { ability: 1 },
+        ]),
+        TriggeredAbility::DELAYED_SPELL_COPY,
     ],
     ..CardRules::EMPTY
 };

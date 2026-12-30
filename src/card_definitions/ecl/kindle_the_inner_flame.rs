@@ -1,29 +1,21 @@
 // Direct typed behavior from the full pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::creature_you_control()),
-        &[Instruction::CreateCopyTokenWithExceptions {
-            subject: Subject::Targets,
-            amount: 1,
-            exceptions: CopyExceptions::HASTE_AND_SACRIFICE,
-        }],
+        one(TargetRule::YOUR_CREATURE),
+        &[Instruction::copy_tokens_with(
+            Subject::Targets,
+            1,
+            CopyExceptions::HASTE_AND_SACRIFICE,
+        )],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 1,
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
         flashback_additional: Some(AdditionalCost {
             kind: EffectChoiceKind::BeholdMany(3),
             filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
                 other: true,
-                tokens: None,
-                artifact_enchantment_or_token: false,
                 subtype: Some("Elemental"),
+                ..SacrificeFilter::ANY
             },
         }),
         ..CardExtras::EMPTY

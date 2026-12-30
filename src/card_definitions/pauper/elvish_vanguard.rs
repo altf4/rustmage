@@ -1,26 +1,26 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::OtherSubtypeEntersYou("Elf"),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersOpponent(EntryPredicate::SubtypeAny(&[
-                "Elf",
-            ])),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Elf"])),
+            &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Enters {
+                relation: CastRelation::Opponent,
+                other: false,
+                predicate: EntryPredicate::subtypes(&["Elf"]),
+            },
+            &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
+        ),
     ],
     ..CardRules::EMPTY
 };

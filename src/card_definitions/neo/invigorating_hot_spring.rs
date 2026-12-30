@@ -16,26 +16,23 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            remove: Some((Some(CounterKind::PlusOne), 1)),
-            ..ActivationCost::ZERO
-        },
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
         sorcery: true,
         once_per_turn: true,
-        cycling: false,
-        exhaust: false,
-        targets: one(TargetRule::creature_you_control()),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        ..ActivatedAbility::battlefield(
+            ActivationCost {
+                remove: Some((Some(CounterKind::PlusOne), 1)),
+                ..ActivationCost::ZERO
+            },
+            one(TargetRule::YOUR_CREATURE),
+            &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                1,
+            )],
+        )
     }],
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         live_static_effects: &[GRANT],
         fixed_entry_counters: &[(CounterKind::PlusOne, 4)],
         ..CardExtras::EMPTY

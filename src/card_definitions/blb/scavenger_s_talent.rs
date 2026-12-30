@@ -1,96 +1,55 @@
-const ANY_PERMANENT: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
 const LEVEL_TWO: ActivatedAbility = ActivatedAbility {
-    exhaust: false,
     guard: ActivationGuard::ClassLevelExactly(1),
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    cost: ActivationCost {
-        colored: [0, 0, 1, 0, 0, 0],
-        generic: 1,
-        mana_component: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::GainClassLevel(2)],
     sorcery: true,
-    once_per_turn: false,
+    ..ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Black])),
+        &[Instruction::GainClassLevel(2)],
+    )
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::OncePerTurn(&TriggerCondition::CreatureDiesBatch {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-            }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5246),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDepartureBatch(
+                DepartureRule::YOUR_CREATURE_DIES,
+            )),
+            &[Instruction::create_tokens(Card(5246), 1)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(2),
                 event: &TriggerCondition::Sacrificed {
-                    filter: ANY_PERMANENT,
+                    filter: SacrificeFilter::ANY,
                     own_turn: false,
                 },
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })),
-            program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(2))],
+            targets: one(TargetRule::PLAYER),
+            program: &[Instruction::mill(PlayerSet::Targeted, 2)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::ClassLevelAtLeast(3),
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayPayCosts {
-                    costs: &[ResolutionCost {
+            &[
+                Instruction::may_pay(
+                    &[ResolutionCost {
                         objects: Some(ResolutionObjectCost {
-                            cost: AdditionalCost {
-                                kind: EffectChoiceKind::Sacrifice,
-                                filter: SacrificeFilter {
-                                    nonland: true,
-                                    other: true,
-                                    ..ANY_PERMANENT
-                                },
-                            },
+                            cost: AdditionalCost::sacrifice(SacrificeFilter {
+                                nonland: true,
+                                other: true,
+                                ..SacrificeFilter::ANY
+                            }),
                             count: 3,
                         }),
                         ..ResolutionCost::FREE
                     }],
-                    skip: 1,
-                },
+                    1,
+                ),
                 Instruction::ChooseGraveyardReturnWithCounter(CounterKind::Finality),
             ],
-        },
+        ),
     ],
     activated: &[
         LEVEL_TWO,

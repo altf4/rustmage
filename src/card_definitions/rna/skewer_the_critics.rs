@@ -1,11 +1,8 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::Damage(3)]),
+    effect: Effect::Spell(one(TargetRule::Any), &[Instruction::damage(3)]),
     extras: &CardExtras {
-        spectacle_cost: Some(ManaCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 0,
-        }),
+        spectacle_cost: Some(ManaCost::RED),
         ..CardExtras::EMPTY
     },
 

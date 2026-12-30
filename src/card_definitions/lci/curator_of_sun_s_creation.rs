@@ -1,11 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::DiscoveredYou),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DiscoverScaled(
-            AmountValue::DiscoverEventAmount,
-        )],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OncePerTurn(&TriggerCondition::DiscoveredYou),
+        &[Instruction::Discover(AmountValue::DiscoverEventAmount)],
+    )],
     ..CardRules::EMPTY
 };

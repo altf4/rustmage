@@ -1,39 +1,14 @@
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: true,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        loyalty(
-            1,
-            TargetPlan::NONE,
-            &[Instruction::GainLife(PlayerSet::Controller, 3)],
-        ),
-        loyalty(
+        ActivatedAbility::loyalty(1, TargetPlan::NONE, &[Instruction::gain_life(3)]),
+        ActivatedAbility::loyalty(
             -2,
             TargetPlan::NONE,
-            &[Instruction::PutControlledPermanentCounterBatchWithOthers {
+            &[Instruction::PutControlledPermanentCounterBatch {
                 all: &[(
                     ControlledPermanentFilter {
-                        all_kinds: 1,
+                        all_kinds: CREATURE_KIND,
                         ..ControlledPermanentFilter::ANY
                     },
                     CounterKind::PlusOne,
@@ -41,7 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 )],
                 other: &[(
                     ControlledPermanentFilter {
-                        all_kinds: 64,
+                        all_kinds: PLANESWALKER_KIND,
                         ..ControlledPermanentFilter::ANY
                     },
                     CounterKind::Loyalty,
@@ -53,11 +28,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
-            kinds: 1,
-            other: false,
-            keywords: Keywords::VIGILANCE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter::YOURS,
+            Keywords::VIGILANCE,
+        ))],
     }],
     extras: &CardExtras {
         starting_loyalty: 5,

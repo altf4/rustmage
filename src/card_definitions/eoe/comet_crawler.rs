@@ -1,55 +1,15 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    artifact_enchantment_or_token: false,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 17,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    subtype: None,
-                },
-                amount: 1,
-                optional_skip: Some(1),
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::may_sacrifice(
+            SacrificeFilter {
+                kinds: CREATURE_KIND | ARTIFACT_KIND,
+                ..SacrificeFilter::OTHER_CREATURE
             },
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: 2,
-                toughness: 0,
-            },
-        ],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
+            1,
+        ),
+        Instruction::grow(Subject::Source, 2, 0),
+    ])],
     keywords: Keywords::LIFELINK,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::LIFELINK)],
-    }],
-    extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::LIFELINK)],
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

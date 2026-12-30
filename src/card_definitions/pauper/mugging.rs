@@ -1,9 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Damage(2),
-            Instruction::PreventTargetsBlockingThisTurn,
+            Instruction::damage(2),
+            Instruction::prevent_blocking(Subject::Targets),
         ],
     ),
     ..CardRules::EMPTY

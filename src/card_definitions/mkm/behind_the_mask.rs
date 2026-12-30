@@ -1,23 +1,24 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 const ARTIFACT_CREATURE: AnimationSpec = AnimationSpec {
     artifact: true,
-    creature_types: AnimationCreatureTypes::Unchanged,
     base: Some((4, 3)),
-    keywords: Keywords::NONE,
-    duration: AnimationDuration::EndOfTurn,
+    ..AnimationSpec::UNTIL_END_OF_TURN
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(1 | 16)),
+        one(TargetRule::ARTIFACT_OR_CREATURE),
         &[
             Instruction::IfEvidence { skip: 2 },
-            Instruction::AnimateTargets(AnimationSpec {
-                base: Some((1, 1)),
-                ..ARTIFACT_CREATURE
-            }),
+            Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec {
+                    base: Some((1, 1)),
+                    ..ARTIFACT_CREATURE
+                },
+            ),
             Instruction::Skip(1),
-            Instruction::AnimateTargets(ARTIFACT_CREATURE),
+            Instruction::animate(Subject::Targets, &ARTIFACT_CREATURE),
         ],
     ),
     extras: &CardExtras {

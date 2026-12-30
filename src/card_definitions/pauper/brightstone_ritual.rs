@@ -1,19 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::AddManaScaled {
-            color: ChoiceColor::Red,
-            amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: -1,
-                kind: 0,
-                exclude: 0,
+        &[Instruction::add_mana(
+            ManaUnit::Colored(ChoiceColor::Red),
+            AmountValue::Stat(StatValue::Count(CountFilter {
                 subtype: Some("Goblin"),
-                basic: false,
-                other: false,
-                cards_only: false,
+                ..CountFilter::battlefield(CastRelation::Any, 0)
             })),
-        }],
+        )],
     ),
     ..CardRules::EMPTY
 };

@@ -2,78 +2,31 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 5),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PermanentLeaves(DepartureFilter {
-            kinds: 16,
-            relation: CastRelation::You,
-            other: false,
-            graveyard_only: true,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            kinds: ARTIFACT_KIND,
             counters: DepartureCounters::Any,
+            ..DepartureRule::YOUR_PERMANENT_DIES
         }),
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 17,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 0,
-            max: 1,
-        }),
-        program: &[Instruction::PutEventCountersOnTargets],
+        targets: TargetPlan::up_to(1, TargetRule::your_permanent(CREATURE_KIND | ARTIFACT_KIND)),
+        program: &[Instruction::PutSavedCounters {
+            from: TriggerObject::Event,
+            subject: Subject::Targets,
+        }],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0; 6],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: false,
-            tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 1,
-            max: 1,
-        }),
-        program: &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 3,
-            },
-            Instruction::AnimateNoncreatureTargets(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Additional(&["Robot"]),
-                base: Some((0, 0)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::Permanent,
-            }),
-        ],
         sorcery: true,
-        once_per_turn: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::TAP,
+            one(TargetRule::your_permanent(ARTIFACT_KIND)),
+            &[
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 3),
+                Instruction::AnimateNoncreatureTargets(AnimationSpec {
+                    creature_types: AnimationCreatureTypes::Additional(&["Robot"]),
+                    base: Some((0, 0)),
+                    ..AnimationSpec::PERMANENT
+                }),
+            ],
+        )
     }],
     ..CardRules::EMPTY
 };

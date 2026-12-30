@@ -1,11 +1,4 @@
-const BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::HasCitysBlessing,
-    stats: Stats {
-        power: 3,
-        toughness: 0,
-    },
-};
+const BONUS: ScalingModifier = ScalingModifier::source(StatValue::HasCitysBlessing, 3, 0);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 3),
@@ -18,12 +11,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(0, BONUS)],
+            fragments: &[StaticAbilityFragment::ScalingModifier(BONUS)],
         },
     ],
-    extras: &CardExtras {
-        scaling_modifiers: &[BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

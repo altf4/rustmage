@@ -1,27 +1,157 @@
 //! Smoke policies for tests and benchmarks; not a training implementation.
-use crate::cards::{CounterKind, Effect, Instruction, PlayerSet};
-use crate::engine::AttachmentControl;
-use crate::{Action, CastMethod, Game, Observation, StackKind, Target, Zone};
+use crate::cards::{CounterKind, Effect, Instruction, PlayerSet, ReturnSpec, TargetMove};
+use crate::engine::{AttachmentControl, CastCostClause};
+use crate::{Action, CardId, CastMethod, Game, ObjectRef, Observation, StackKind, Target, Zone};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// Per-game memory for deterministic smoke play. Selecting an attacker
+/// can be legal even when the final declaration cannot be paid for.
+#[derive(Clone, Debug, Default)]
+pub struct AttackAttempts {
+    last: Option<Attack>,
+    required: bool,
+    selected: BTreeSet<Attack>,
+    cancelled: BTreeMap<BTreeSet<Attack>, BTreeSet<Attack>>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum Attack {
+    Player(CardId),
+    Planeswalker(CardId, ObjectRef),
+    Battle(CardId, ObjectRef),
+}
+
+fn attack(action: &Action) -> Option<Attack> {
+    match *action {
+        Action::Attack { card } => Some(Attack::Player(card)),
+        Action::AttackPlaneswalker { card, defender } => Some(Attack::Planeswalker(card, defender)),
+        Action::AttackBattle { card, defender } => Some(Attack::Battle(card, defender)),
+        _ => None,
+    }
+}
+
+impl AttackAttempts {
+    /// Different defenders can have different costs for the same creature.
+    pub fn allows(&self, action: &Action) -> bool {
+        attack(action).is_none_or(|pair| {
+            self.cancelled
+                .get(&self.selected)
+                .is_none_or(|rejected| !rejected.contains(&pair))
+        })
+    }
+
+    /// Record the chosen action and the menu that offered it. Returns true
+    /// when a cancellation rules out a new continuation for this combat.
+    pub fn record(&mut self, action: &Action, menu: &[Action]) -> bool {
+        match action {
+            Action::CancelAttackDeclaration => {
+                let Some(last) = self.last.take() else {
+                    return false;
+                };
+                let mut previous = std::mem::take(&mut self.selected);
+                previous.remove(&last);
+                return self.cancelled.entry(previous).or_default().insert(last);
+            }
+            Action::FinishAttackers => *self = Self::default(),
+            _ => {
+                if let Some(pair) = attack(action) {
+                    if self.last.is_none() {
+                        self.required = !menu.contains(&Action::FinishAttackers);
+                    }
+                    // If passing is legal, simply drop each failed attack.
+                    // A mandatory attack can be legal in another group. Keep
+                    // the group as a set so its order does not matter.
+                    if self.required {
+                        self.selected.insert(pair);
+                    }
+                    self.last = Some(pair);
+                }
+            }
+        }
+        false
+    }
+
+    /// Select an original menu index, ignoring cancelled attack proposals.
+    /// Call `record` with the action actually chosen, including overrides.
+    pub fn smoke_index(&self, game: &Game, actions: &[Action]) -> usize {
+        let Some(actor) = game.actor() else {
+            return actions.len();
+        };
+        let Ok(observation) = game.try_observe(actor) else {
+            return actions.len();
+        };
+        self.smoke_index_from_observation(&observation, actions)
+    }
+
+    /// Reuse an existing player view and retain failed declarations.
+    pub fn smoke_index_from_observation(
+        &self,
+        observation: &Observation,
+        actions: &[Action],
+    ) -> usize {
+        choose(observation, actions, self)
+    }
+}
 
 /// Deterministic simple policy: keep, play lands, cast, attack, block, tap, pass.
 /// Uses only the acting player's observation and the offered action list.
 /// Returns `actions.len()` if there is no actor or no action to choose.
 pub fn smoke_index(game: &Game, actions: &[Action]) -> usize {
-    let Some(actor) = game.actor() else {
-        return actions.len();
-    };
-    let Ok(observation) = game.try_observe(actor) else {
-        return actions.len();
-    };
-    smoke_index_from_observation(&observation, actions)
+    AttackAttempts::default().smoke_index(game, actions)
 }
 
 /// Score offered actions from the actor's observation, without observing twice.
 /// Returns `actions.len()` if there is no actor or no action to choose.
 pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action]) -> usize {
+    AttackAttempts::default().smoke_index_from_observation(observation, actions)
+}
+
+// Match the use record of the specific activation. A creature inheriting
+// an ability does not share the donor's printed activation bit.
+fn used_activation(observation: &Observation, action: &Action) -> Option<&'static [Instruction]> {
+    let (definition, index) = match *action {
+        Action::Activate { card, ability, .. }
+        | Action::BeginActivate { card, ability, .. }
+        | Action::AnnounceActivate { card, ability, .. } => {
+            let object = observation.objects.iter().find(|o| o.id == card)?;
+            let bit = 1u64.checked_shl(u32::from(ability))?;
+            (object.used_abilities & bit != 0).then_some((object.card, ability))?
+        }
+        Action::AnnounceInheritedAbility { source, slot, .. } => {
+            let row = observation
+                .inherited_abilities
+                .iter()
+                .find(|r| r.source == source && r.slot == slot && r.used)?;
+            (row.definition, row.ability)
+        }
+        _ => return None,
+    };
+    Some(definition.activations().get(usize::from(index))?.program)
+}
+
+fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttempts) -> usize {
     let Some(actor) = observation.actor else {
         return actions.len();
     };
+    // Keep enough life to survive known additional costs, such as the
+    // payment for casting a spell from the graveyard.
+    let x_life_budget = observation
+        .announcing
+        .as_ref()
+        .filter(|spell| spell.pays_x_life())
+        .map(|_| {
+            let fees: i128 = observation
+                .cast_costs
+                .iter()
+                .flat_map(|costs| &costs.clauses)
+                .filter(|row| !row.paid)
+                .map(|row| match row.clause {
+                    CastCostClause::Life(n) | CastCostClause::AlternativeLife(n) => i128::from(n),
+                    _ => 0,
+                })
+                .sum();
+            observation.players[actor.index()].life.saturating_sub(fees)
+        });
     // Fundable declarations are offered before any speculative mana activation.
     // Preserve spare sources for later steps once those declarations are exhausted.
     let tap_for_payment = observation.announcing.is_some()
@@ -67,64 +197,81 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 -2
             }
         };
-    let target_score = |program: &[Instruction], target: Target| -> i128 {
+    let target_score = |program: &[Instruction], target: Target, selected: u16| -> i128 {
+        // The same card can help one group and harm the next.
+        let mut group = 0;
         let beneficial = program
             .iter()
             .find_map(|instruction| match instruction {
+                Instruction::SelectGroup(next) => {
+                    group = *next;
+                    None
+                }
+                _ if group != selected => None,
                 Instruction::PutCounters { kind, .. }
                 | Instruction::DistributeCounters { kind, .. }
                 | Instruction::DoubleCounterKind { kind, .. } => {
                     Some(*kind == CounterKind::PlusOne)
                 }
                 Instruction::DoubleCounters => Some(true),
-                Instruction::GrantKeywords { .. } => Some(true),
+                Instruction::GrantKeywords { keywords, .. } => {
+                    Some(!keywords.contains(crate::Keywords::CANT_BLOCK))
+                }
                 Instruction::Connive { .. }
-                | Instruction::ConniveScaled { .. }
-                | Instruction::CreateCopyToken { .. }
-                | Instruction::CreateTappedCopyToken { .. }
-                | Instruction::CreateCopyTokensScaled { .. }
+                | Instruction::CreateCopyToken {
+                    players: crate::cards::PlayerSet::Controller,
+                    ..
+                }
                 | Instruction::CreateCopiesOfEachTarget(_)
-                | Instruction::CreateCopyTokenWithExceptions { .. }
                 | Instruction::CreateCopyTokenUntilNextEndStep { .. }
                 | Instruction::CreateCounteredCopyToken { .. } => Some(true),
                 Instruction::Grow {
                     power, toughness, ..
-                }
-                | Instruction::GrowScaled {
-                    power, toughness, ..
                 } => Some(*power >= 0 && *toughness >= 0),
-                Instruction::Untap
+                Instruction::Untap(crate::cards::Subject::Targets)
                 | Instruction::UntapAllTargets
                 | Instruction::Regenerate(crate::cards::Subject::Targets)
                 | Instruction::BlinkUntilEndStep { .. }
                 | Instruction::BlinkExiledTargetsUntilEndStep
-                | Instruction::ReturnToBattlefield
-                | Instruction::ReturnAllTargetsToBattlefield
+                | Instruction::MoveTargets {
+                    movement:
+                        TargetMove::Battlefield(ReturnSpec {
+                            under_controller: false,
+                            ..
+                        }),
+                    ..
+                }
                 | Instruction::ReturnToBattlefieldWithRole { .. }
-                | Instruction::ReturnToBattlefieldTapped
                 | Instruction::AttachSource
-                | Instruction::EquipPlaneswalker => Some(true),
+                | Instruction::Equip(_) => Some(true),
                 Instruction::Draw(PlayerSet::Targeted, _)
-                | Instruction::DrawScaled(PlayerSet::Targeted, _)
                 | Instruction::GainLife(PlayerSet::Targeted, _) => Some(true),
-                Instruction::ReturnToHand => Some(match target {
+                Instruction::MoveTargets {
+                    movement: TargetMove::Hand,
+                    ..
+                } => Some(match target {
                     Target::Card(id) => observation
                         .objects
                         .iter()
                         .any(|o| o.id == id && o.zone == Zone::Graveyard),
                     _ => false,
                 }),
-                Instruction::Exile
-                | Instruction::ExileUntilSourceLeaves
-                | Instruction::ExileUntilSourceLeavesRememberResult
-                | Instruction::ExileUntilSourceLeavesLinked(_) => Some(false),
+                Instruction::MoveTargets {
+                    movement:
+                        TargetMove::Exile
+                        | TargetMove::ExileCounting { .. }
+                        | TargetMove::Destroy { .. },
+                    ..
+                }
+                | Instruction::ExileUntilSourceLeaves(_) => Some(false),
                 Instruction::Counter
-                | Instruction::Destroy
-                | Instruction::DestroyWithoutRegeneration
-                | Instruction::Damage(_)
-                | Instruction::Tap
+                | Instruction::Damage { .. }
+                | Instruction::Tap(crate::cards::Subject::Targets)
                 | Instruction::LoseLife(PlayerSet::Targeted, _)
-                | Instruction::Discard(PlayerSet::Targeted, _)
+                | Instruction::Discard {
+                    players: PlayerSet::Targeted,
+                    ..
+                }
                 | Instruction::Mill(PlayerSet::Targeted, _) => Some(false),
                 _ => None,
             })
@@ -150,33 +297,35 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
     let aura_score = |card: crate::Card, target: Target| {
         // A permanent returning as an Aura can lack printed Aura effects.
         // Every offered attachment is legal. Give those hosts equal weight.
-        let Some(aura) = card.aura() else {
+        if card.aura().is_none() {
             return 0;
-        };
+        }
+        let bonus = card.fixed_attachment_bonus();
         let beneficial = !card.controls_attached()
-            && aura.bonus.stats.power >= 0
-            && aura.bonus.stats.toughness >= 0
-            && !aura.bonus.keywords.contains(crate::Keywords::DEFENDER)
-            && !aura.bonus.keywords.contains(crate::Keywords::CANT_BLOCK);
+            && bonus.stats.power >= 0
+            && bonus.stats.toughness >= 0
+            && !bonus.keywords.contains(crate::Keywords::DEFENDER)
+            && !bonus.keywords.contains(crate::Keywords::CANT_BLOCK);
         let own = matches!(target, Target::Card(id) if observation.objects.iter().any(|o|o.id==id && o.controller==actor));
         if own == beneficial { 70 } else { -10 }
     };
+    let retry_required_attack = attempts.required && !attempts.cancelled.is_empty();
     let score = |action: &Action| -> i128 {
-        // A smoke policy need not spend the whole turn re-equipping, including
-        // legal zero-cost activations. The engine still offers those actions.
-        if let Action::Activate { card, ability, .. }
-        | Action::BeginActivate { card, ability, .. }
-        | Action::AnnounceActivate { card, ability, .. } = action
-            && let Some(object) = observation.objects.iter().find(|o| o.id == *card)
-            && let Some(activation) = object.card.activations().get(usize::from(*ability))
-            && activation.program.iter().any(|instruction| {
+        // Re-equipping for free or spending a huge pool on repeated team
+        // boosts can consume an entire game budget. Try each once per turn.
+        if let Some(program) = used_activation(observation, action)
+            && program.iter().any(|instruction| {
                 matches!(
                     instruction,
-                    Instruction::AttachSource | Instruction::EquipPlaneswalker
+                    Instruction::AttachSource
+                        | Instruction::Equip(_)
+                        | Instruction::AffectBattlefieldGroup {
+                            group: crate::cards::BattlefieldGroup::YOUR_CREATURES,
+                            effect: crate::cards::BattlefieldGroupEffect::Modify { .. },
+                            ..
+                        }
                 )
             })
-            && u32::from(*ability) < u64::BITS
-            && object.used_abilities & (1u64 << ability) != 0
         {
             return -10;
         }
@@ -317,14 +466,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::FinishSaddle | Action::FinishCrew => 100,
             Action::ChooseSourceCounterAmount { amount } => 80 + i128::from((*amount).min(20)),
             Action::ChooseX { value } => {
-                let life_cost = observation
-                    .announcing
-                    .as_ref()
-                    .is_some_and(|s| s.source.is_some_and(|source| source.card.life_x_cost()));
-                if life_cost
-                    && i128::from(*value) >= observation.players[actor.index()].life
-                    && *value != 0
-                {
+                if *value != 0 && x_life_budget.is_some_and(|life| i128::from(*value) >= life) {
                     -100
                 } else {
                     80 + i128::from((*value).min(20))
@@ -395,7 +537,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
             Action::PayResolutionMana { .. } | Action::PayResolutionLife => 100,
             Action::DeclineResolutionMana | Action::DeclineResolutionLife => -1,
             Action::ChooseAuraPlayerAttachment { player } => {
-                target_score(&[], Target::Player(*player))
+                target_score(&[], Target::Player(*player), 0)
             }
             Action::ChooseAuraAttachment { object } => observation
                 .aura_entry
@@ -795,10 +937,11 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 .retarget
                 .as_ref()
                 .and_then(|r| {
-                    let previous = r.item.targets.get(*index as usize)?.target;
-                    r.item
-                        .program()
-                        .map(|(_, p)| target_score(p, *target) - target_score(p, previous))
+                    let previous = r.item.targets.get(*index as usize)?;
+                    r.item.program().map(|(_, p)| {
+                        target_score(p, *target, previous.group)
+                            - target_score(p, previous.target, previous.group)
+                    })
                 })
                 .unwrap_or(0),
             Action::ChooseTarget { target }
@@ -814,7 +957,11 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                     return aura_score(source.card, *target);
                 }
                 let program = item.program().map(|(_, program)| program).unwrap_or(&[]);
-                target_score(program, *target)
+                target_score(
+                    program,
+                    *target,
+                    observation.targeting_group.unwrap_or_default(),
+                )
             }
             Action::FinishTargets => 0,
             Action::ChooseMana { production } => mana_score(observation, *production),
@@ -874,7 +1021,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                 };
                 let program = activation.program;
                 target
-                    .map(|target| target_score(program, target) - 25)
+                    .map(|target| target_score(program, target, 0) - 25)
                     .unwrap_or(35)
             }
             Action::Cast { card, target, .. } => {
@@ -905,14 +1052,38 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
                         _ => &[],
                     };
                     target
-                        .map(|target| target_score(program, target))
+                        .map(|target| target_score(program, target, 0))
                         .unwrap_or(70)
                 }
             }
-            Action::Attack { .. }
-            | Action::AttackPlaneswalker { .. }
-            | Action::AttackBattle { .. }
-            | Action::Block { .. } => 60,
+            // After a failed declaration, reserve limited defenders for
+            // likely mandatory attackers and finish as soon as legal.
+            // Printed text is a hint only. The menu decides what is legal.
+            Action::FinishAttackers if retry_required_attack => 80,
+            Action::Attack { card }
+            | Action::AttackPlaneswalker { card, .. }
+            | Action::AttackBattle { card, .. } => {
+                if retry_required_attack
+                    && (observation
+                        .must_attack_this_combat
+                        .iter()
+                        .any(|r| r.card == *card)
+                        || observation.objects.iter().any(|o| {
+                            o.id == *card
+                                && o.card.static_fragments().any(|f| {
+                                    matches!(
+                                        f,
+                                        crate::cards::StaticAbilityFragment::AttacksEachCombat
+                                    )
+                                })
+                        }))
+                {
+                    70
+                } else {
+                    60
+                }
+            }
+            Action::Block { .. } => 60,
             Action::ChooseDamageAsUnblocked { accept, .. } => 50 + i128::from(*accept),
             Action::AssignDamage { amount, .. } => amount.saturating_add(50),
             Action::Bottom { .. } | Action::Discard { .. } => 50,
@@ -1010,6 +1181,7 @@ pub fn smoke_index_from_observation(observation: &Observation, actions: &[Action
     actions
         .iter()
         .enumerate()
+        .filter(|(_, action)| attempts.allows(action))
         .max_by_key(|(_, a)| score(a))
         .map_or(actions.len(), |(i, _)| i)
 }

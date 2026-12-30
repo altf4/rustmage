@@ -48,22 +48,9 @@ fn revealed_library_mana_value_is_shared_by_drain_without_a_draw() {
 const NAMED_RETURN: CardRules = CardRules {
     effect: Effect::Creature(0, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::in_your_graveyard(0),
             predicate: &TargetPredicate::Name("Shivan Dragon"),
         })),
         program: &[
@@ -135,11 +122,7 @@ const RAID_END: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::DidNotAttackThisTurn,
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::SacrificeSource],
@@ -183,22 +166,20 @@ fn raid_entry_and_inverse_end_step_read_actual_player_declarations() {
 }
 
 const AURA_DAMAGE: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 3,
-                toughness: 0,
-            },
-            keywords: Keywords::TRAMPLE,
-        },
-    }),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[Instruction::DamageAttachedPermanent(1)],
+    }],
+    static_groups: &[StaticAbilityGroup {
+        line: 2,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::attachment_stats(3, 0),
+            StaticAbilityFragment::AttachmentKeywords(Keywords::TRAMPLE),
+        ],
     }],
     ..CardRules::EMPTY
 };

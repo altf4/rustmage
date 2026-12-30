@@ -7,24 +7,11 @@ use ability_world::CharacteristicWorld;
 pub(super) fn reuse_available<W: CharacteristicWorld + ?Sized>(world: &W, actor: Player) -> bool {
     world.game().state.active == actor
         && !world.exhaust_activated_this_turn(actor)
-        && world.static_sources().iter().any(|&id| {
-            let source = world.object(id);
-            source.zone == Zone::Battlefield
-                && source.controller == actor
-                && source.card.static_ability_groups().iter().any(|group| {
-                    group.fragments.iter().any(|f| {
-                        matches!(
-                            f,
-                            StaticAbilityFragment::ReuseExhaustBeforeFirstActivationOwnTurn
-                        )
-                    })
-                })
-                && world.fragment_available(id, |f| {
-                    matches!(
-                        f,
-                        StaticAbilityFragment::ReuseExhaustBeforeFirstActivationOwnTurn
-                    )
-                })
+        && cast_origins::has_fragment(world, actor, |fragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::ReuseExhaustBeforeFirstActivationOwnTurn
+            )
         })
 }
 
@@ -52,19 +39,15 @@ pub(super) fn generic_discount<W: CharacteristicWorld + ?Sized>(
             world
                 .object(id)
                 .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(move |group| {
-                    group.fragments.iter().filter_map(move |f| {
-                        let StaticAbilityFragment::OtherControlledExhaustGenericReduction(amount) =
-                            *f
-                        else {
-                            return None;
-                        };
-                        world
-                            .fragment_available(id, |candidate| std::ptr::eq(candidate, f))
-                            .then_some(amount)
-                    })
+                .static_fragments()
+                .filter_map(move |f| {
+                    let StaticAbilityFragment::OtherControlledExhaustGenericReduction(amount) = *f
+                    else {
+                        return None;
+                    };
+                    world
+                        .fragment_available(id, |candidate| std::ptr::eq(candidate, f))
+                        .then_some(amount)
                 })
         })
         .fold(0u32, u32::saturating_add)

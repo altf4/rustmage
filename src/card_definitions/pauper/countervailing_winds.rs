@@ -1,27 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
-        &[Instruction::CounterUnlessPayScaled {
-            amount: AmountValue::Stat(StatValue::GraveyardCards),
+        one(TargetRule::SPELL),
+        &[Instruction::CounterUnlessPay {
+            subject: CounterSubject::Targets,
+            costs: &[ResolutionCost::generic(AmountValue::Stat(
+                StatValue::GRAVEYARD_CARDS,
+            ))],
             exile: false,
+            unpaid_skip: 0,
         }],
     ),
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Hand,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 2,
-            mana_component: true,
-            discard: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        sorcery: false,
-        cycling: true,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::cycling(generic(2))],
     ..CardRules::EMPTY
 };

@@ -5,12 +5,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::You,
             filter: CastFilter::Colors {
                 filter: &CastFilter::Any,
-                mask: 8,
+                mask: colors::RED,
             },
             ordinal: None,
         },
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::PreventTargetsBlockingThisTurn],
+        targets: one(TargetRule::CREATURE),
+        program: &[Instruction::prevent_blocking(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };

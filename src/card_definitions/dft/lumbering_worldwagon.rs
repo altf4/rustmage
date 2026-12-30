@@ -1,122 +1,30 @@
 // Complete pinned Oracle and XMage behavior, with actual card-specific outcome proof.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            }),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrAttacks,
+        &[
+            Instruction::may(1),
+            Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true)),
         ],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 0, 0],
-            generic: 0,
-            alternatives: &[],
-            additional: None,
-            mana_component: false,
-            tap: false,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
-        },
-        targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[Instruction::Crew { minimum: 4 }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
+    )],
+    activated: &[ActivatedAbility::crew::<4>()],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(
-            0,
-            DynamicStats {
-                power: Some(StatExpr {
-                    value: StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 2,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    }),
-                    multiplier: 1,
-                    offset: 0,
-                }),
-                toughness: None,
-            },
-        )],
-    }],
-    extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Cda,
-            fragments: &[StaticAbilityFragment::DynamicStats(
-                0,
-                DynamicStats {
-                    power: Some(StatExpr {
-                        value: StatValue::Count(CountFilter {
-                            zone: CountZone::Battlefield,
-                            relation: 0,
-                            kind: 2,
-                            exclude: 0,
-                            subtype: None,
-                            basic: false,
-                            other: false,
-                            cards_only: false,
-                        }),
-                        multiplier: 1,
-                        offset: 0,
-                    }),
-                    toughness: None,
-                },
-            )],
-        }],
-        vehicle_stats: Some(Stats {
-            power: 0,
-            toughness: 4,
-        }),
-        dynamic_stats: Some(DynamicStats {
+        fragments: &[StaticAbilityFragment::DynamicStats(DynamicStats {
             power: Some(StatExpr {
-                value: StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 2,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                }),
+                value: StatValue::CONTROLLER_LANDS,
                 multiplier: 1,
                 offset: 0,
             }),
             toughness: None,
+        })],
+    }],
+    extras: &CardExtras {
+        vehicle_stats: Some(Stats {
+            power: 0,
+            toughness: 4,
         }),
         ..CardExtras::EMPTY
     },

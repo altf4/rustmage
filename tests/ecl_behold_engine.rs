@@ -5,16 +5,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::funding::FundingState;
 use rustmage_core::engine::*;
-const CREATURES: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: true,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const CREATURES: SacrificeFilter = SacrificeFilter::OTHER_CREATURE;
 const SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -53,10 +44,7 @@ const EXILE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const FLASHBACK: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 2)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(2)]),
     extras: &CardExtras {
         flashback_cost: Some(ManaCost {
             colored: [0, 1, 0, 0, 0, 0],
@@ -364,10 +352,7 @@ fn fixed_behold_type_domain_rejects_absent_witnesses_before_dense_mana_search() 
 #[test]
 fn fixed_single_behold_and_exile_deficits_preserve_live_paid_witnesses() {
     const SINGLE: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::Draw(PlayerSet::Controller, 1)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
         extras: &CardExtras {
             additional_cost: Some(AdditionalCost {
                 kind: EffectChoiceKind::Behold,

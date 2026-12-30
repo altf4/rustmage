@@ -11,7 +11,7 @@ const DISCARD_CHOICE: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::draw(2),
             Instruction::DiscardOneMatchingOr {
                 filter: SearchFilter::AnyOf(&[
                     SearchFilter::Kinds(4 | 8),
@@ -151,4 +151,56 @@ fn decline_is_private_without_candidates_and_filtered_payment_can_be_redirected(
     assert_eq!(redirected.object_view(instant).zone, Zone::Exile);
     assert_eq!(redirected.hand_count(player), 2);
     assert_eq!(redirected.state.pending, Pending::Priority);
+}
+
+#[test]
+fn draw_three_discard_two_accepts_only_the_printed_single_card_alternative() {
+    let p = Player::P1;
+    for (name, creature) in [
+        ("Thirst for Knowledge", false),
+        ("Thirst for Identity", true),
+        ("Mystic Meditation", true),
+        ("Winternight Stories", true),
+    ] {
+        let mut game = scenario(p);
+        let spell = put(&mut game, p, name, Zone::Hand);
+        let land = put(&mut game, p, "Darksteel Citadel", Zone::Library);
+        let bear = put(&mut game, p, "Grizzly Bears", Zone::Library);
+        let both = put(&mut game, p, "Manakin", Zone::Library);
+        cast(&mut game, spell, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.hand_count(p), 3, "{name}");
+        assert!(game.observe(p.other()).effect_choice.is_none());
+        let choice = game.observe(p).effect_choice.unwrap();
+        assert_eq!(
+            choice.kind,
+            EffectChoiceKind::DiscardOneMatchingOr {
+                filter: if creature {
+                    SearchFilter::Creature
+                } else {
+                    SearchFilter::Artifact
+                },
+                otherwise: 2,
+            },
+            "{name}"
+        );
+        assert_eq!(choice.required, [0, 1], "{name}");
+        let (allowed, denied) = if creature { (bear, land) } else { (land, bear) };
+        reject(&mut game, Action::Discard { card: denied });
+        for card in [allowed, both] {
+            let mut branch = game.clone();
+            act(&mut branch, Action::Discard { card });
+            settle(&mut branch);
+            assert_eq!(branch.hand_count(p), 2, "{name}");
+            assert_eq!(branch.object_view(card).zone, Zone::Graveyard);
+        }
+        act(&mut game, Action::DeclineEffectPayment);
+        act(&mut game, Action::Discard { card: land });
+        assert_eq!(game.object_view(land).zone, Zone::Hand);
+        act(&mut game, Action::Discard { card: bear });
+        settle(&mut game);
+        assert_eq!(game.hand_count(p), 1, "{name}");
+        assert_eq!(game.object_view(both).zone, Zone::Hand);
+    }
 }

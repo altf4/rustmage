@@ -35,10 +35,7 @@ const EXILE_MANA_AND_CRAFT_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfExiledWhileCrafting,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::GainLife(PlayerSet::Controller, 1),
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::gain_life(1), Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -60,14 +57,8 @@ const CRAFT_TWO: CardRules = CardRules {
                     maximum: Some(2),
                 }),
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
                     other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    ..SacrificeFilter::ANY
                 },
             }),
             ..ActivationCost::ZERO
@@ -95,7 +86,7 @@ const MATERIAL_READERS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::CraftMaterialManaValue,
         )],
@@ -279,14 +270,8 @@ fn exact_materials_supply_live_mana_value_and_one_mana_per_color() {
 #[test]
 fn crafted_creature_returns_tapped_against_a_separately_chosen_defender() {
     const NONLAND: SacrificeFilter = SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 0,
         nonland: true,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
+        ..SacrificeFilter::ANY
     };
     const CAPTAIN: CardRules = CardRules {
         effect: Effect::Creature(7, 7),
@@ -294,18 +279,12 @@ fn crafted_creature_returns_tapped_against_a_separately_chosen_defender() {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Opponent,
-                    filter: NONLAND,
-                    amount: 1,
-                    optional_skip: None,
-                },
+                Instruction::sacrifice(PlayerSet::Opponent, NONLAND, 1),
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::ReturnCraftedCreatureAttacking,
                     players: PlayerSet::Controller,
                     filter: NONLAND,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: Some(0),
                 },
             ],
@@ -317,7 +296,7 @@ fn crafted_creature_returns_tapped_against_a_separately_chosen_defender() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         }],
         ..CardRules::EMPTY
     };
@@ -430,16 +409,7 @@ fn crafted_creature_returns_tapped_against_a_separately_chosen_defender() {
 fn crafted_power_uses_exile_cdas_and_signed_physical_card_power() {
     const SOULS_STATS: DynamicStats = DynamicStats {
         power: Some(StatExpr {
-            value: StatValue::Count(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 1 | 2 | 16 | 32 | 64 | 256,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: true,
-            }),
+            value: StatValue::Count(CountFilter::in_your_graveyard(1 | 2 | 16 | 32 | 64 | 256)),
             multiplier: 1,
             offset: 0,
         }),
@@ -456,31 +426,21 @@ fn crafted_power_uses_exile_cdas_and_signed_physical_card_power() {
     const SOULS_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, SOULS_STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(SOULS_STATS)],
     }];
     const RAPTOR_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, RAPTOR_STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(RAPTOR_STATS)],
     }];
     const SOULS: CardRules = CardRules {
         effect: Effect::Creature(0, 1),
         static_groups: SOULS_GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: SOULS_GROUPS,
-            dynamic_stats: Some(SOULS_STATS),
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const RAPTOR: CardRules = CardRules {
         effect: Effect::Creature(0, 4),
         static_groups: RAPTOR_GROUPS,
-        extras: &CardExtras {
-            static_ability_groups: RAPTOR_GROUPS,
-            dynamic_stats: Some(RAPTOR_STATS),
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     const NEGATIVE: CardRules = CardRules {

@@ -5,17 +5,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
             guard: StepGuard::PermanentLeftBattlefieldThisTurn,
         },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 1,
-            other: false,
-            nonland: false,
+        targets: one(TargetRule::Object(ObjectTarget {
+            kinds: CREATURE_KIND,
             tapped: true,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        program: &[Instruction::Destroy],
+            ..ObjectTarget::OPPONENTS
+        })),
+        program: &[Instruction::DESTROY],
     }],
     ..CardRules::EMPTY
 };

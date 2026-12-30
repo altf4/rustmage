@@ -41,12 +41,12 @@ const ROOM_RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Right),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 2)],
+            program: &[Instruction::draw(2)],
         },
     ],
     static_groups: &[StaticAbilityGroup {
@@ -79,7 +79,7 @@ const EERIE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Eerie,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -89,11 +89,9 @@ const OTHER_PERMANENT_HEXPROOF_ROOM: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentKeywords {
-            kinds: u16::MAX,
-            other: true,
-            keywords: Keywords::HEXPROOF,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::controlled(u16::MAX, true, Keywords::HEXPROOF),
+        )],
     }],
     extras: &CardExtras {
         room: Some(&RoomSpec {
@@ -111,13 +109,13 @@ const LAND_MANA_ROOM: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::LandMana {
-            recipients: LandManaRecipients::YouControl,
-            production: ManaProduction::Choice {
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::Controlled(2),
+            ManaProduction::Choice {
                 mask: 31,
                 amount: 1,
             },
-        }],
+        )],
     }],
     extras: &CardExtras {
         room: Some(&RoomSpec {
@@ -132,17 +130,11 @@ const LAND_MANA_ROOM: CardRules = CardRules {
 
 const ANY_PERMANENT_REMOVAL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        &[Instruction::Destroy],
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            0,
+            TargetRelation::Any,
+        ))),
+        &[Instruction::DESTROY],
     ),
     ..CardRules::EMPTY
 };
@@ -150,16 +142,7 @@ const ANY_PERMANENT_REMOVAL: CardRules = CardRules {
 const TOGGLE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::your_permanent(0),
             predicate: &TargetPredicate::Subtype("Room"),
         })),
         &[Instruction::ChooseRoomDoor {
@@ -170,22 +153,13 @@ const TOGGLE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const RETURN_FILTER: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const RETURN_FILTER: SacrificeFilter = SacrificeFilter::ANY;
 
 const RETURN_ENCHANTMENT: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: 32 },
     players: PlayerSet::Controller,
     filter: RETURN_FILTER,
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     optional_skip: None,
 };
 
@@ -202,7 +176,7 @@ const RETURN_OR_UNLOCK: CardRules = CardRules {
                 kind: EffectChoiceKind::ReturnGraveyardToHand { kinds: 32 },
                 players: PlayerSet::Controller,
                 filter: RETURN_FILTER,
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: Some(1),
             },
             Instruction::Skip(3),
@@ -219,7 +193,7 @@ const RETURN_OR_UNLOCK: CardRules = CardRules {
 
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::YourSpell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -297,15 +271,15 @@ const MULTIPLIER_ROOM: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-        program: &[Instruction::CreateCopyTokenWithExceptions {
-            subject: Subject::Targets,
-            amount: 1,
-            exceptions: CopyExceptions {
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
+        program: &[Instruction::copy_tokens_with(
+            Subject::Targets,
+            1,
+            CopyExceptions {
                 reflection: true,
                 ..CopyExceptions::NONE
             },
-        }],
+        )],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 1,
@@ -331,14 +305,14 @@ const DEPARTURE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
 
 const CREATURE_COUNT_BASE: LiveStaticEffect = LiveStaticEffect {
     recipients: LiveStatRecipients::Creatures {
-        relation: 0,
+        relation: CastRelation::You,
         other: false,
         enchanted_by_controller: false,
     },
@@ -422,11 +396,7 @@ const IMPENDING_ROOM_FIXTURE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const EACH_END: TriggerCondition = TriggerCondition::AtStep {
-    step: TriggerStep::End,
-    relation: CastRelation::Any,
-    guard: StepGuard::Always,
-};
+const EACH_END: TriggerCondition = TriggerCondition::EACH_END_STEP;
 
 const LIMITED_TRIGGERS: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -435,29 +405,25 @@ const LIMITED_TRIGGERS: CardRules = CardRules {
             condition: TriggerCondition::OncePerTurn(&EACH_END),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
                 Instruction::Reflexive { ability: 2 },
-                Instruction::ScheduleStep {
-                    step: TriggerStep::Upkeep,
-                    relation: CastRelation::Any,
-                    ability: 3,
-                },
+                Instruction::schedule_next(TriggerStep::Upkeep, 3),
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::OncePerIncarnation(&EACH_END),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+            program: &[Instruction::gain_life(4)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 8)],
+            program: &[Instruction::gain_life(8)],
         },
     ],
     ..CardRules::EMPTY
@@ -1762,7 +1728,7 @@ fn an_open_attack_door_groups_only_qualifying_attackers_against_a_player() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::AttackPlayerExcludingSubtype("Toy"),
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         }],
         extras: &CardExtras {
             room: Some(&RoomSpec {

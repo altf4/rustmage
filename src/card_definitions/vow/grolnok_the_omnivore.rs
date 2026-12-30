@@ -1,21 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::ControlledSubtypeAttacksAny(&["Frog"]),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Mill(
-                PlayerSet::Controller,
-                MillAmount::Fixed(3),
-            )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileGraveyardArrivalWithCounter(
-                CounterKind::Croak,
-            )],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::ControlledSubtypeAttacksAny(&["Frog"]),
+            &[Instruction::mill(PlayerSet::Controller, 3)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary,
+            &[Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Event,
+                result: ArrivalExile::WithCounter(CounterKind::Croak),
+            }],
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 2,

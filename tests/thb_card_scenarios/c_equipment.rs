@@ -113,7 +113,7 @@ fn spear_removes_protections_on_opposing_permanents_present_at_resolution() {
         g.keywords(bearer)
             .contains(Keywords::TRAMPLE.union(Keywords::LIFELINK))
     );
-    let protection = Keywords::HEXPROOF.union(Keywords::hexproof_from_color(ChoiceColor::Green));
+    let protection = Keywords::HEXPROOF_ABILITIES;
     g.grant_keyword_effects(&[bearer], g.object_ref(bearer), protection);
     let one = [0, 0, 0, 0, 0, 1];
     g.state.players[P.index()].mana = one;
@@ -132,11 +132,7 @@ fn spear_removes_protections_on_opposing_permanents_present_at_resolution() {
     settle(&mut g);
     assert!(g.keywords(bearer).contains(protection));
     assert!(!g.keywords(divine).contains(Keywords::INDESTRUCTIBLE));
-    assert!(!g.keywords(land).contains(Keywords::HEXPROOF));
-    assert!(
-        !g.keywords(land)
-            .contains(Keywords::hexproof_from_color(ChoiceColor::Green))
-    );
+    assert!(!g.keywords(land).intersects(protection));
     let late = put(&mut g, D, "Island", Zone::Battlefield);
     g.grant_keyword_effects(&[late], g.object_ref(late), protection);
     assert!(g.keywords(late).contains(protection));

@@ -3,19 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Deal six damage to a creature, planeswalker, or battle",
-            targets: one(TargetRule::Union(&[
-                object(1 | 64),
-                TargetRule::Filtered {
-                    base: &object(0),
-                    predicate: &TargetPredicate::Kinds(256),
-                },
-            ])),
-            program: &[Instruction::Damage(6)],
+            targets: one(object(CREATURE_KIND | PLANESWALKER_KIND | BATTLE_KIND)),
+            program: &[Instruction::damage(6)],
         },
         SpellMode {
             text: "Destroy an artifact",
-            targets: one(object(16)),
-            program: &[Instruction::Destroy],
+            targets: one(TargetRule::ARTIFACT),
+            program: &[Instruction::DESTROY],
         },
     ]),
     extras: &CardExtras {

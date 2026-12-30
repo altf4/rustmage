@@ -1,36 +1,15 @@
-const JUMP: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
-    source_only: true,
-    own_turn: true,
-    keywords: Keywords::FLYING,
-};
+const JUMP: KeywordGrant = KeywordGrant::source(Keywords::FLYING).during_your_turn();
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::KeywordGrant(0, JUMP)],
+        fragments: &[StaticAbilityFragment::KeywordGrant(JUMP)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+        &[
             Instruction::GainControl {
                 subject: Subject::Source,
                 controller: PlayerSet::DamagedPlayer,
@@ -40,18 +19,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 controller: PlayerSet::DamagedPlayer,
                 skip: 3,
             },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::DamageEventAmount),
-            Instruction::CreateTokensScaled {
+            Instruction::Draw(PlayerSet::Controller, AmountValue::DamageEventAmount),
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card(5302),
                 amount: AmountValue::DamageEventAmount,
                 tapped: true,
             },
-            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::DamageEventAmount),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::DamageEventAmount),
         ],
-    }],
-    extras: &CardExtras {
-        keyword_grants: &[JUMP],
-        ..CardExtras::EMPTY
-    },
+    )],
     ..CardRules::EMPTY
 };

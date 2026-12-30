@@ -1,37 +1,18 @@
-const PERMANENT: TargetSpec = TargetSpec::one(object(1 | 64));
-const SPELL: TargetSpec = TargetSpec::one(TargetRule::SpellKinds {
-    kinds: 16 | 32,
-    excluded: 0,
-});
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
-const PLAYER: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: false,
-});
-const GRAVEYARD: TargetSpec = TargetSpec {
-    min: 0,
-    max: 3,
-    rule: TargetRule::Grouped {
-        base: &TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        },
+const PERMANENT: TargetSpec = TargetSpec::one(TargetRule::CREATURE_OR_PLANESWALKER);
+const SPELL: TargetSpec = TargetSpec::one(TargetRule::spell(ARTIFACT_KIND | ENCHANTMENT_KIND));
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
+const PLAYER: TargetSpec = TargetSpec::one(TargetRule::PLAYER);
+const GRAVEYARD: TargetSpec = TargetSpec::up_to(
+    3,
+    TargetRule::Grouped {
+        base: &TargetRule::graveyard(0, TargetRelation::Any),
         constraint: TargetGroupConstraint::GraveyardOwnerOfPlayerGroup(1),
     },
-};
+);
 const SECOND: Instruction = Instruction::SelectGroup(1);
-const COUNTERS: Instruction = Instruction::PutCounters {
-    subject: Subject::Targets,
-    kind: CounterKind::PlusOne,
-    amount: 2,
-};
-const SHUFFLE: Instruction = Instruction::ShuffleGraveyardTargetsIntoPlayerLibrary {
-    player_group: 1,
+const COUNTERS: Instruction = Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2);
+const SHUFFLE: Instruction = Instruction::ShuffleGraveyardTargets {
+    library: ShuffleLibrary::Target(1),
     cards_group: 2,
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -39,17 +20,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Return a permanent and counter a spell",
             targets: TargetPlan::Groups(&[PERMANENT, SPELL]),
-            program: &[Instruction::ReturnToHand, SECOND, Instruction::Counter],
+            program: &[Instruction::RETURN_TO_HAND, SECOND, Instruction::Counter],
         },
         SpellMode {
             text: "Return a permanent and place counters",
             targets: TargetPlan::Groups(&[PERMANENT, CREATURE]),
-            program: &[Instruction::ReturnToHand, SECOND, COUNTERS],
+            program: &[Instruction::RETURN_TO_HAND, SECOND, COUNTERS],
         },
         SpellMode {
             text: "Return a permanent and shuffle cards",
             targets: TargetPlan::Groups(&[PERMANENT, PLAYER, GRAVEYARD]),
-            program: &[Instruction::ReturnToHand, SHUFFLE],
+            program: &[Instruction::RETURN_TO_HAND, SHUFFLE],
         },
         SpellMode {
             text: "Counter a spell and place counters",

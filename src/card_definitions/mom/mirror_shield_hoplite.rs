@@ -1,12 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::VIGILANCE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(
-            &TriggerCondition::ControlledCreatureTargetedByBackup,
-        ),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CopyRelatedTriggeredAbility],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OncePerTurn(&TriggerCondition::ControlledCreatureTargetedByBackup),
+        &[Instruction::CopyRelatedTriggeredAbility],
+    )],
     ..CardRules::EMPTY
 };

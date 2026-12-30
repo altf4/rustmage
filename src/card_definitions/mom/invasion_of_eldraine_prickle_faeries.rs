@@ -2,15 +2,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
-        program: &[Instruction::Discard(PlayerSet::Targeted, 2)],
+        targets: one(TargetRule::OPPONENT),
+        program: &[Instruction::discard_from(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(2),
+        )],
     }],
     extras: &CardExtras {
-        transforming_double_face: true,
         battle_defense: 4,
-        ..CardExtras::EMPTY
+        ..CardExtras::TRANSFORMING
     },
     ..CardRules::EMPTY
 };

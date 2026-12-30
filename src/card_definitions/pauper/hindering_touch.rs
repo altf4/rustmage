@@ -1,20 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
-        &[Instruction::CounterUnlessPay {
-            cost: generic(2),
-            subject: CounterSubject::Targets,
-            exile: false,
-            unpaid_skip: 0,
-        }],
+        one(TargetRule::SPELL),
+        &[Instruction::counter_unless_pay::<2>(
+            CounterSubject::Targets,
+        )],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCast,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCapturedSpell {
-            count: SpellCopyCount::EarlierSpellsThisTurn,
-            retarget: true,
-        }],
-    }],
+    triggers: &[TriggeredAbility::STORM],
     ..CardRules::EMPTY
 };

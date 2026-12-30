@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const BONUS: Stats = Stats {
@@ -20,19 +20,30 @@ const BLOWGUN: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::AttachmentTurnChoiceKeywords {
-                own_turn: Keywords::DEATHTOUCH,
-                other_turn: Keywords::REACH,
-            }],
+            fragments: &[
+                StaticAbilityFragment::AttachmentConditionalBonus {
+                    condition: StatValue::ControllerTurn,
+                    bonus: EquipmentSpec {
+                        stats: Stats {
+                            power: 0,
+                            toughness: 0,
+                        },
+                        keywords: Keywords::DEATHTOUCH,
+                    },
+                },
+                StaticAbilityFragment::AttachmentConditionalBonus {
+                    condition: StatValue::Not(&StatValue::ControllerTurn),
+                    bonus: EquipmentSpec {
+                        stats: Stats {
+                            power: 0,
+                            toughness: 0,
+                        },
+                        keywords: Keywords::REACH,
+                    },
+                },
+            ],
         },
     ],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

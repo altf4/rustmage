@@ -1,22 +1,9 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: true,
-    exhaust: false,
-    cycling: false,
-    once_per_turn: false,
-};
-
 const PREVENTION: ReplacementSpec = ReplacementSpec::PreventNoncombatDamageToYouOrOtherPermanent;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
         starting_loyalty: 5,
-        replacement_effects: &[PREVENTION],
         ..CardExtras::EMPTY
     },
     static_groups: &[StaticAbilityGroup {
@@ -24,17 +11,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, PREVENTION)],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            loyalty: Some(-2),
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+    activated: &[ActivatedAbility::loyalty(
+        -2,
+        one(TargetRule::Filtered {
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::PowerAtLeast(4),
         }),
-        program: &[Instruction::Exile],
-        ..LOYALTY
-    }],
+        &[Instruction::EXILE],
+    )],
     ..CardRules::EMPTY
 };

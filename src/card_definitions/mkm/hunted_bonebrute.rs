@@ -4,32 +4,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
-            program: &[Instruction::CreateTokensFor {
+            targets: one(TargetRule::OPPONENT),
+            program: &[Instruction::CreateTokens {
                 players: PlayerSet::Targeted,
                 token: Card(5256),
-                amount: 2,
+                amount: AmountValue::Fixed(2),
                 tapped: false,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::Opponent, 3)],
-        },
+        TriggeredAbility::dies(&[Instruction::LoseLife(
+            PlayerSet::Opponent,
+            AmountValue::Fixed(3),
+        )]),
     ],
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-    }],
     extras: &CardExtras {
-        disguise_cost: Some(ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 1,
-        }),
+        disguise_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::Black])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

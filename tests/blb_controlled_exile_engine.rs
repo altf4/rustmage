@@ -7,23 +7,15 @@ use rustmage_core::{cards::*, engine::*};
 
 const CHOOSE_EXILE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[Instruction::ChooseObjects {
             kind: EffectChoiceKind::ExileControlled,
             players: PlayerSet::Targeted,
             filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
                 kinds: 32,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
+                ..SacrificeFilter::ANY
             },
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }],
     ),

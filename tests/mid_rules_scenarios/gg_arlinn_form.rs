@@ -24,7 +24,13 @@ const FORM_ABILITY: ActivatedAbility = ActivatedAbility {
     cycling: false,
     exhaust: false,
     targets: TargetPlan::NONE,
-    program: &[Instruction::ReplaceSourceCreatureForm(FORM)],
+    program: &[Instruction::ChangeForm {
+        subject: Subject::Source,
+        mode: AnimationTypeMode::ReplaceWithCreature,
+        spec: &FORM,
+        colors: None,
+        base_size: None,
+    }],
 };
 const WALKER: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -40,7 +46,7 @@ const WALKER: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             sorcery: false,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
             ..FORM_ABILITY
         },
     ],

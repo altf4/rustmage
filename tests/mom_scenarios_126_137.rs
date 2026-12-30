@@ -255,6 +255,11 @@ fn bloodfeather_only_returns_on_a_qualified_spell_damage_event_and_for_red_mana(
     cast(&mut game, second, Some(Target::Player(PLAYER.other())));
     pass_pair(&mut game);
     pass_pair(&mut game);
+    let request = game.observe(PLAYER).resolution_payment.unwrap();
+    assert_eq!(request.payer, PLAYER);
+    assert_eq!(request.cost.colored, [0, 0, 0, 1, 0, 0]);
+    assert!(request.costs.is_empty());
+    assert_eq!(request.selected_cost, None);
     let mut decline = game.clone();
     act(&mut decline, Action::DeclineResolutionMana);
     settle(&mut decline);

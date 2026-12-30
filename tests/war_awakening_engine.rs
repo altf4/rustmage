@@ -9,22 +9,9 @@ use rustmage_core::{
 
 const AWAKEN: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::your_permanent(2)),
         &[
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 9,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 9),
             Instruction::AnimateTargetsAsNamedLegendary {
                 name: "Vitu-Ghazi",
                 spec: AnimationSpec {

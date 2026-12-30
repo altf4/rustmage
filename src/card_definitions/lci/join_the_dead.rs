@@ -1,36 +1,18 @@
-const DESCEND_FOUR: StepGuard = StepGuard::Expression {
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Graveyard,
-        relation: 0,
-        kind: 371,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: true,
-    }),
-    minimum: Some(4),
-    maximum: None,
-};
+const DESCEND_FOUR: StepGuard = StepGuard::at_least(
+    StatValue::Count(CountFilter::in_your_graveyard(PERMANENT_KINDS)),
+    4,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -5,
-                toughness: -5,
-            },
+            Instruction::grow(Subject::Targets, -5, -5),
             Instruction::If {
                 guard: DESCEND_FOUR,
                 skip: 1,
             },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -5,
-                toughness: -5,
-            },
+            Instruction::grow(Subject::Targets, -5, -5),
         ],
     ),
     ..CardRules::EMPTY

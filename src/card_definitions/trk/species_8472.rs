@@ -9,22 +9,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             StaticAbilityFragment::CannotBeTargetedByOpposingArtifactAbilities,
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
-            PlayerSet::Controller,
-            AmountValue::Stat(StatValue::DistinctNames(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 2,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            })),
-        )],
-    }],
+    triggers: &[TriggeredAbility::enters(&[Instruction::GainLife(
+        PlayerSet::Controller,
+        AmountValue::Stat(StatValue::DistinctNames(CountFilter::controlled(LAND_KIND))),
+    )])],
     ..CardRules::EMPTY
 };

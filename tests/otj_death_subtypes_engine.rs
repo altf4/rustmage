@@ -9,18 +9,19 @@ const OUTLAWS: &[&str] = &["Assassin", "Mercenary", "Pirate", "Rogue", "Warlock"
 const DRAIN: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledPermanentWithSubtypeDiesAny(OUTLAWS),
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subtypes: OUTLAWS,
+            relation: CastRelation::You,
+            ..DepartureRule::DIES
+        }),
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::LoseLife(PlayerSet::Opponent, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::lose_and_gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
 const OUTLAW_TYPE_CHANGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::AddCreatureTypes {
             subject: Subject::Targets,
             types: &["Assassin", "Rogue"],
@@ -31,11 +32,15 @@ const OUTLAW_TYPE_CHANGE: CardRules = CardRules {
 const LEGENDARY_DEATH: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledLegendaryCreatureDies,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
-        program: &[Instruction::DamageScaled(AmountValue::DeathEventPower)],
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            legendary: true,
+            ..DepartureRule::YOUR_CREATURE_DIES
+        }),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+        program: &[Instruction::Damage {
+            amount: AmountValue::DeathEventPower,
+            mode: DamageMode::Normal,
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -155,7 +160,10 @@ const MULTICOLOR_BONUS: CardRules = CardRules {
 const MULTICOLOR_RETURN: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::OtherControlledMulticoloredCreatureDies,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                multicolored: true,
+                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::ScheduleNextEndStepWithDeathCards { ability: 1 }],
         },

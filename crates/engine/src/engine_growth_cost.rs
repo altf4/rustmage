@@ -28,16 +28,14 @@ impl Game {
             object.owner
         };
         if controller != actor
-            || !object.card.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::SourceMaxSpeedActivation(_)
-                            | StaticAbilityFragment::SourceConditionalActivation { .. }
-                            | StaticAbilityFragment::SourceEntryModeActivation { .. }
-                            | StaticAbilityFragment::SourceCelebrationCreatureForm { .. }
-                    )
-                })
+            || !object.card.static_fragments().any(|fragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::SourceMaxSpeedActivation(_)
+                        | StaticAbilityFragment::SourceConditionalActivation { .. }
+                        | StaticAbilityFragment::SourceEntryModeActivation { .. }
+                        | StaticAbilityFragment::SourceCelebrationCreatureForm { .. }
+                )
             })
             || ability_world::CharacteristicWorld::activation_prohibited(self, actor, card)
             || self.nonmana_actions_prohibited()
@@ -118,8 +116,10 @@ impl Game {
                 let giver = &self.state.objects[provider as usize];
                 (giver.zone == Zone::Battlefield
                     || giver.zone == Zone::Command && giver.card.is_emblem())
-                    && giver.card.static_ability_groups().iter().any(|group| {
-                        group.fragments.iter().any(|fragment| match fragment {
+                    && giver
+                        .card
+                        .static_fragments()
+                        .any(|fragment| match fragment {
                             StaticAbilityFragment::OtherCreaturesFood(_) => true,
                             StaticAbilityFragment::SubtypeActivation {
                                 controlled_only, ..
@@ -141,7 +141,6 @@ impl Game {
                             }
                             _ => false,
                         })
-                    })
             })
             .collect()
     }
@@ -163,12 +162,7 @@ impl Game {
             let giver = &self.state.objects[provider as usize];
             let grantor = self.object_ref(provider);
             let mut offered_boasts = Vec::new();
-            for fragment in giver
-                .card
-                .static_ability_groups()
-                .iter()
-                .flat_map(|g| g.fragments)
-            {
+            for fragment in giver.card.static_fragments() {
                 let required_zone = match fragment {
                     StaticAbilityFragment::GraveyardArtifactActivation(_) => Zone::Graveyard,
                     StaticAbilityFragment::HandCreatureActivation(_) => Zone::Hand,
@@ -681,16 +675,7 @@ impl Game {
     pub(super) fn creature_counter_spec(amount: u16) -> AdditionalCost {
         AdditionalCost {
             kind: EffectChoiceKind::RemoveCreatureCounters(amount),
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
         }
     }
     pub(super) fn visit_distributed_counter_cost(
@@ -891,14 +876,8 @@ impl SpellView {
             AdditionalCost {
                 kind,
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
                     other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    ..SacrificeFilter::ANY
                 },
             },
         ))

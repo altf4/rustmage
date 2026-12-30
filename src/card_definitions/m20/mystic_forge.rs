@@ -1,14 +1,3 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    once_per_turn: false,
-    cycling: false,
-    exhaust: false,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[
@@ -25,17 +14,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             )],
         },
     ],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             life: 1,
-            ..ActivationCost::ZERO
+            ..ActivationCost::TAP
         },
-        program: &[Instruction::ExileTopLibrary {
+        &[Instruction::ExileTopLibrary {
             players: PlayerSet::Controller,
             amount: AmountValue::Fixed(1),
+            result: LibraryExile::Only,
         }],
-        ..ACTIVATION
-    }],
+    )],
     ..CardRules::EMPTY
 };

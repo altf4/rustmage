@@ -55,16 +55,7 @@ const HYBRID_WITH_FEE: CardRules = CardRules {
         }),
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::Sacrifice,
-            filter: SacrificeFilter {
-                kinds: 1,
-                other: true,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::OTHER_CREATURE,
         }),
         additional_mana_alternative: Some(ManaCost {
             generic: 2,
@@ -114,7 +105,7 @@ const ARTIFACT: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -125,8 +116,9 @@ const COPY: CardRules = CardRules {
 };
 const COUNTER_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::TriggeredAbility {
-            relation: -1,
+        TargetPlan::Single(TargetSpec::one(TargetRule::Ability {
+            controller: CastRelation::Any,
+            triggered_only: true,
         })),
         &[Instruction::Counter],
     ),

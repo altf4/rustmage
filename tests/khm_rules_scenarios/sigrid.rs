@@ -37,7 +37,7 @@ const fn ability(targets: TargetPlan, program: &'static [Instruction]) -> Activa
     }
 }
 const PING: &[ActivatedAbility] = &[
-    ability(one(TargetRule::Creature), &[Instruction::Damage(2)]),
+    ability(one(TargetRule::CREATURE), &[Instruction::damage(2)]),
     ability(
         TargetPlan::NONE,
         &[Instruction::DamageCreaturesExceptControlledTokens(2)],
@@ -62,13 +62,16 @@ const KINDRED: CardRules = CardRules {
 const ANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
         one(object(16)),
-        &[Instruction::AnimateTargets(AnimationSpec {
-            artifact: true,
-            creature_types: AnimationCreatureTypes::Additional(&["Construct"]),
-            base: Some((4, 6)),
-            keywords: Keywords::NONE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        &[Instruction::animate(
+            Subject::Targets,
+            &AnimationSpec {
+                artifact: true,
+                creature_types: AnimationCreatureTypes::Additional(&["Construct"]),
+                base: Some((4, 6)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
     ),
     ..CardRules::EMPTY
 };
@@ -373,18 +376,14 @@ fn eater_of_virtue_grants_the_exiled_bearers_qualified_protection_to_its_current
 fn a_source_that_gains_god_after_payment_uses_its_predeparture_type_even_when_it_phases_out() {
     const GRANT: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[
                 Instruction::ChangeCreatureTypesUntilEndTurn {
                     subject: Subject::Targets,
                     types: &["God"],
                     additional: true,
                 },
-                Instruction::Grow {
-                    subject: Subject::Targets,
-                    power: 3,
-                    toughness: 3,
-                },
+                Instruction::grow(Subject::Targets, 3, 3),
             ],
         ),
         ..CardRules::EMPTY
@@ -445,7 +444,7 @@ fn a_source_that_gains_god_after_payment_uses_its_predeparture_type_even_when_it
                     assert_eq!(
                         game.item_target_matches(
                             game.state.stack.last().unwrap(),
-                            TargetRule::Creature,
+                            TargetRule::CREATURE,
                             Target::Card(shielded)
                         ),
                         !add_god

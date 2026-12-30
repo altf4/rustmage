@@ -1,13 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(6, 6),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersOrAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SelectLibraryThenReflexiveEquipment {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersOrAttacks,
+            &[Instruction::SelectLibraryThenReflexiveEquipment {
                 effect: LibrarySelectionEffect {
                     spec: LibrarySelectionSpec {
-                        look: 6,
                         count: LibrarySelectionCount::All,
                         filter: LibrarySelectionFilter::Subtype("Equipment"),
                         optional: true,
@@ -21,14 +19,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 ability: 1,
             }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::MayAttachReflexiveEquipment {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::MayAttachReflexiveEquipment {
                 recipient_subtype: "Samurai",
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

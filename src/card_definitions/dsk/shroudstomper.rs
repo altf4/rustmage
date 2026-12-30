@@ -1,41 +1,9 @@
-// Typed behavior lifted unchanged from the compiled catalogue. Edit this Rust directly.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEntersOrAttacks,
-        targets: TargetPlan::Single(TargetSpec::NONE),
-        program: &[
-            Instruction::LoseLife(PlayerSet::Opponent, 2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
-    }],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEntersOrAttacks,
+        &[Instruction::lose_and_gain_life(2), Instruction::draw(1)],
+    )],
     keywords: Keywords::DEATHTOUCH,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::DEATHTOUCH,
-        )],
-    }],
-    extras: &CardExtras {
-        static_ability_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-                Keywords::DEATHTOUCH,
-            )],
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -1,23 +1,14 @@
-const YANLING_BONUS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::AtLeast {
+const YANLING_BONUS: ScalingModifier = ScalingModifier::source(
+    StatValue::AtLeast {
         value: &StatValue::CountAllKinds(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 64,
-            exclude: 0,
             subtype: Some("Yanling"),
-            basic: false,
-            other: false,
-            cards_only: false,
+            ..CountFilter::controlled(PLANESWALKER_KIND)
         }),
         minimum: 1,
     },
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-};
+    1,
+    1,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
@@ -25,11 +16,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, YANLING_BONUS)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(YANLING_BONUS)],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[YANLING_BONUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

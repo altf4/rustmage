@@ -1,33 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEnters,
-            guard: StepGuard::Expression {
-                value: StatValue::TappedCount(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 2,
-                    exclude: 0,
-                    subtype: None,
-                    other: false,
-                    basic: false,
-                    cards_only: false,
-                }),
-                minimum: None,
-                maximum: Some(0),
-            },
+            guard: StepGuard::at_most(
+                StatValue::TappedCount(CountFilter::controlled(LAND_KIND)),
+                0,
+            ),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    }],
+        &[Instruction::draw(1)],
+    )],
     extras: &CardExtras {
         suspend: Some(SuspendCost {
             time: 1,
-            cost: ManaCost {
-                generic: 2,
-                colored: [0, 0, 0, 0, 2, 0],
-            },
+            cost: ManaCost::with_symbols(2, &[ChoiceColor::Green; 2]),
         }),
         ..CardExtras::EMPTY
     },

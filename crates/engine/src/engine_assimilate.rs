@@ -17,7 +17,7 @@ impl Game {
     /// Apply the action to one exact subject. Battlefield counters are an event
     /// between control and layer-four changes, including replacement choices.
     pub(super) fn assimilate(&mut self, item: &SpellView, subject: Subject) {
-        let Some(id) = self.keyword_subjects(item, subject).into_iter().next() else {
+        let Some(id) = self.permanent_subjects(item, subject).into_iter().next() else {
             return;
         };
         let object = self.object_ref(id);

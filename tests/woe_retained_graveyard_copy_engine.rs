@@ -27,10 +27,7 @@ const LOOTER: CardRules = CardRules {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 1),
-                Instruction::Discard(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::draw(1), Instruction::discard(1)],
             ..BASE
         },
         ActivatedAbility {
@@ -39,16 +36,7 @@ const LOOTER: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueExactly {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                base: &TargetRule::in_your_graveyard(1),
                 amount: AmountValue::ChosenX,
                 value: None,
             })),
@@ -67,11 +55,8 @@ const LOOTER: CardRules = CardRules {
 };
 const COPY_TOKEN: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };

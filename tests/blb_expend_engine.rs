@@ -8,7 +8,7 @@ use rustmage_core::{cards::*, engine::*};
 const EXPEND_FOUR: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::Expend(4),
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+    program: &[Instruction::gain_life(1)],
 };
 const WATCHER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -20,7 +20,7 @@ const TWO_THRESHOLDS: CardRules = CardRules {
         EXPEND_FOUR,
         TriggeredAbility {
             condition: TriggerCondition::Expend(8),
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
             ..EXPEND_FOUR
         },
     ],
@@ -32,16 +32,7 @@ const CONVOKE_SACRIFICE: CardRules = CardRules {
         has_convoke: true,
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::Sacrifice,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
         }),
         ..CardExtras::EMPTY
     },

@@ -1,73 +1,41 @@
 // Complete typed behavior from the pinned Oracle and XMage implementation.
-const EXILE: Instruction = Instruction::ExileTopPlay {
-    amount: 1,
-    next_turn: true,
-};
-const COUNTER: Instruction = Instruction::PutCounters {
-    subject: Subject::Source,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-};
+const EXILE: Instruction = Instruction::exile_and_play_through_next_turn(1);
+const COUNTER: Instruction = Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1);
 const TRAMPLE: Instruction = Instruction::GrantKeywords {
     subject: Subject::Source,
     keywords: Keywords::TRAMPLE,
 };
-const BIRD: Instruction = Instruction::CreateTokens {
-    token: Card(5616),
-    amount: 1,
-    tapped: false,
-};
+const BIRD: Instruction = Instruction::create_tokens(Card(5616), 1);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ModalSpellCastByYou,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ModalUpToX {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ModalSpellCastByYou,
+        &[Instruction::Modal {
             modes: &[
-                SpellMode {
-                    text: "Choose no modes",
-                    targets: TargetPlan::NONE,
-                    program: &[],
-                },
-                SpellMode {
-                    text: "Exile and play the top card",
-                    targets: TargetPlan::NONE,
-                    program: &[EXILE],
-                },
-                SpellMode {
-                    text: "Counter and trample",
-                    targets: TargetPlan::NONE,
-                    program: &[COUNTER, TRAMPLE],
-                },
-                SpellMode {
-                    text: "Exile and play the top card, and counter and trample",
-                    targets: TargetPlan::NONE,
-                    program: &[EXILE, COUNTER, TRAMPLE],
-                },
-                SpellMode {
-                    text: "Create a Bird",
-                    targets: TargetPlan::NONE,
-                    program: &[BIRD],
-                },
-                SpellMode {
-                    text: "Exile and play the top card, and create a Bird",
-                    targets: TargetPlan::NONE,
-                    program: &[EXILE, BIRD],
-                },
-                SpellMode {
-                    text: "Counter and trample, and create a Bird",
-                    targets: TargetPlan::NONE,
-                    program: &[COUNTER, TRAMPLE, BIRD],
-                },
-                SpellMode {
-                    text: "Exile and play the top card, counter and trample, and create a Bird",
-                    targets: TargetPlan::NONE,
-                    program: &[EXILE, COUNTER, TRAMPLE, BIRD],
-                },
+                SpellMode::no_modes("Choose no modes"),
+                SpellMode::untargeted("Exile and play the top card", &[EXILE]),
+                SpellMode::untargeted("Counter and trample", &[COUNTER, TRAMPLE]),
+                SpellMode::untargeted(
+                    "Exile and play the top card, and counter and trample",
+                    &[EXILE, COUNTER, TRAMPLE],
+                ),
+                SpellMode::untargeted("Create a Bird", &[BIRD]),
+                SpellMode::untargeted(
+                    "Exile and play the top card, and create a Bird",
+                    &[EXILE, BIRD],
+                ),
+                SpellMode::untargeted(
+                    "Counter and trample, and create a Bird",
+                    &[COUNTER, TRAMPLE, BIRD],
+                ),
+                SpellMode::untargeted(
+                    "Exile and play the top card, counter and trample, and create a Bird",
+                    &[EXILE, COUNTER, TRAMPLE, BIRD],
+                ),
             ],
-            counts: &[0, 1, 1, 2, 1, 2, 2, 3],
+            selection: ModeSelection::UpToX(&[0, 1, 1, 2, 1, 2, 2, 3]),
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

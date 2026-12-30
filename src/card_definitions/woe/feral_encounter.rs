@@ -3,11 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 5,
                     count: LibrarySelectionCount::Fixed(1),
-                    filter: LibrarySelectionFilter::Kinds(1),
+                    filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
                     optional: true,
                     reveal: false,
                     remainder: LibraryRemainder::BottomRandom,
@@ -17,36 +16,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 public: false,
                 maximum_mana_value: None,
             }),
-            Instruction::ScheduleStepThisTurn {
+            Instruction::ScheduleStep {
                 step: TriggerStep::BeginCombat,
                 relation: CastRelation::Any,
                 ability: 0,
+                this_turn_only: true,
             },
         ],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
-            TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            },
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
+            TargetSpec::up_to(1, TargetRule::OPPOSING_CREATURE),
         ]),
-        program: &[Instruction::GroupsPowerDamage {
-            sources: &[0],
-            recipient: 1,
-        }],
+        program: &[Instruction::power_damage(&[0], 1)],
     }],
     ..CardRules::EMPTY
 };

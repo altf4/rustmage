@@ -3,7 +3,7 @@ mod harald;
 mod invasion;
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, object, one};
+use rustmage_core::cards::authored::{CardRules, object, one};
 use rustmage_core::{cards::*, engine::*};
 
 const CHOOSE_CREATURE: Instruction = Instruction::ChooseObjects {
@@ -11,17 +11,8 @@ const CHOOSE_CREATURE: Instruction = Instruction::ChooseObjects {
         require_battlefield_source: false,
     },
     players: PlayerSet::Controller,
-    filter: SacrificeFilter {
-        source_only: false,
-        kinds: 1,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-        keywords: Keywords::NONE,
-    },
-    amount: 1,
+    filter: SacrificeFilter::CREATURE,
+    amount: AmountValue::Fixed(1),
     optional_skip: None,
 };
 const REDIRECT: CardRules = CardRules {
@@ -61,16 +52,7 @@ const BLINK: CardRules = CardRules {
 };
 const RETURN: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::in_your_graveyard(1)),
         &[
             Instruction::ReturnGraveyardTargetsWithCreatureTypesAndCounter {
                 types: &["Angel", "Warrior"],
@@ -83,9 +65,9 @@ const RETURN: CardRules = CardRules {
 const ENTRY_WITNESS: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherSubtypeEntersYou("Angel"),
+        condition: TriggerCondition::other_enters_you(EntryPredicate::subtypes(&["Angel"])),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
@@ -357,16 +339,10 @@ const DISTINCT_TOKEN_COPIES: CardRules = CardRules {
             kind: EffectChoiceKind::CopyDifferentNamedPermanents,
             players: PlayerSet::Controller,
             filter: SacrificeFilter {
-                source_only: false,
-                kinds: 1 | 16,
-                nonland: false,
-                other: false,
                 tokens: Some(true),
-                artifact_enchantment_or_token: false,
-                subtype: None,
-                keywords: Keywords::NONE,
+                ..SacrificeFilter::ARTIFACT_OR_CREATURE
             },
-            amount: 0,
+            amount: AmountValue::Fixed(0),
             optional_skip: None,
         }],
     ),
@@ -393,10 +369,7 @@ const MIXED_TOKENS: CardRules = CardRules {
 const COPY_ONE: CardRules = CardRules {
     effect: Effect::Spell(
         one(object(0)),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };
@@ -414,11 +387,11 @@ const TOKEN_BATCH_WITNESS: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersBatchYou {
-            predicate: EntryPredicate::Token,
+            predicate: EntryPredicate::TOKEN,
             other: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -560,10 +533,6 @@ fn adding_a_token_to_the_creation_event_applies_once_across_mixed_copy_groups() 
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, EXTRA)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[EXTRA],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let provider = Card::from_name("Candy Trail").unwrap();
@@ -610,7 +579,7 @@ const FROST_CHAPTERS: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(3)],
+            program: &[Instruction::scry(3)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
@@ -624,10 +593,7 @@ const FROST_CHAPTERS: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::DelayedTargetEvent,
             targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
-                Instruction::Discard(PlayerSet::Controller, 1),
-            ],
+            program: &[Instruction::draw(2), Instruction::discard(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -635,17 +601,17 @@ const FROST_CHAPTERS: CardRules = CardRules {
 const ADD_LORE: CardRules = CardRules {
     effect: Effect::Spell(
         one(object(32)),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Lore,
-            amount: 1,
-        }],
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Lore,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };
 const DUPLICATE_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -655,30 +621,33 @@ const DUPLICATE_SPELL: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const GAIN_ONE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     ..CardRules::EMPTY
 };
 
 #[test]
 fn the_sweep_hits_every_planeswalker_once_and_leaves_giant_creatures_alone() {
-    const fn animate(subtype: &'static [&'static str]) -> Instruction {
-        Instruction::AnimateTargets(AnimationSpec {
+    const fn form(subtype: &'static [&'static str]) -> AnimationSpec {
+        AnimationSpec {
             artifact: false,
             creature_types: AnimationCreatureTypes::Additional(subtype),
             base: Some((7, 7)),
             keywords: Keywords::NONE,
             duration: AnimationDuration::EndOfTurn,
-        })
+        }
     }
     const GIANT: CardRules = CardRules {
-        effect: Effect::Spell(one(object(64)), &[animate(&["Giant"])]),
+        effect: Effect::Spell(
+            one(object(64)),
+            &[Instruction::animate(Subject::Targets, &form(&["Giant"]))],
+        ),
         ..CardRules::EMPTY
     };
     const KNIGHT: CardRules = CardRules {
-        effect: Effect::Spell(one(object(64)), &[animate(&["Knight"])]),
+        effect: Effect::Spell(
+            one(object(64)),
+            &[Instruction::animate(Subject::Targets, &form(&["Knight"]))],
+        ),
         ..CardRules::EMPTY
     };
     let saga_card = Card::from_name("Gadwick's First Duel").unwrap();
@@ -852,35 +821,24 @@ fn the_final_chapter_observes_each_actual_qualifying_cast_after_the_saga_leaves(
 const FALL_COUNTER: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::Chapter { number: 1 },
     targets: TargetPlan::Single(TargetSpec {
-        rule: TargetRule::Creature,
+        rule: TargetRule::CREATURE,
         min: 0,
         max: 1,
     }),
-    program: &[Instruction::PutCounters {
-        subject: Subject::Targets,
-        kind: CounterKind::PlusOne,
-        amount: 1,
-    }],
+    program: &[Instruction::put_counters(
+        Subject::Targets,
+        CounterKind::PlusOne,
+        1,
+    )],
 };
 const FALL_EXILE: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::Chapter { number: 3 },
-    targets: one(TargetRule::Player {
-        opponent_only: true,
-    }),
+    targets: one(TargetRule::OPPONENT),
     program: &[Instruction::ChooseObjects {
         kind: EffectChoiceKind::ExileTargetPlayersGreatestPowerCreature,
         players: PlayerSet::Controller,
-        filter: SacrificeFilter {
-            source_only: false,
-            kinds: 1,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-            keywords: Keywords::NONE,
-        },
-        amount: 1,
+        filter: SacrificeFilter::CREATURE,
+        amount: AmountValue::Fixed(1),
         optional_skip: None,
     }],
 };
@@ -925,12 +883,8 @@ fn the_chapter_controller_breaks_ties_for_the_targeted_opponents_current_signed_
     };
     const PUMP: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::Creature),
-            &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: 3,
-                toughness: 0,
-            }],
+            one(TargetRule::CREATURE),
+            &[Instruction::grow(Subject::Targets, 3, 0)],
         ),
         ..CardRules::EMPTY
     };

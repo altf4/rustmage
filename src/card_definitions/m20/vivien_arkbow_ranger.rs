@@ -1,31 +1,12 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    guard: ActivationGuard::Always,
-    exhaust: false,
-    cycling: false,
-    sorcery: true,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 2,
-            }),
-            program: &[
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(2, TargetRule::CREATURE),
+            &[
                 Instruction::DistributeCounters {
-                    total: 2,
+                    total: AmountValue::Fixed(2),
                     kind: CounterKind::PlusOne,
                 },
                 Instruction::GrantKeywords {
@@ -33,40 +14,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     keywords: Keywords::TRAMPLE,
                 },
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::creature_you_control()),
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1 | 64,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            TargetPlan::Groups(&[
+                TargetSpec::one(TargetRule::YOUR_CREATURE),
+                TargetSpec::one(TargetRule::CREATURE_OR_PLANESWALKER),
             ]),
-            program: &[Instruction::CreaturePowerDamageAny {
-                source: 0,
-                recipient: 1,
-            }],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-5),
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::ChooseOutsideCreatureCard],
-            ..LOYALTY
-        },
+            &[Instruction::power_damage(&[0], 1)],
+        ),
+        ActivatedAbility::loyalty(
+            -5,
+            TargetPlan::NONE,
+            &[Instruction::ChooseOutsideCreatureCard],
+        ),
     ],
     extras: &CardExtras {
         starting_loyalty: 4,

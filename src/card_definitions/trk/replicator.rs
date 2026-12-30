@@ -1,45 +1,23 @@
 // Complete Oracle behavior, checked against pinned XMage.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card(5246),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+        Card(5246),
+        1,
+    )])],
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana_and_tap(generic(2)),
+        one(TargetRule::Filtered {
+            base: &TargetRule::your_permanent(0),
             predicate: &TargetPredicate::Token,
         }),
-        program: &[Instruction::CreateTappedCopyToken {
+        &[Instruction::CreateCopyToken {
+            players: PlayerSet::Controller,
             subject: Subject::Targets,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
+            tapped: true,
+            exceptions: CopyExceptions::NONE,
         }],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

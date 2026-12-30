@@ -1,19 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 64,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 0,
-            max: usize::MAX,
-        }),
+        TargetPlan::up_to(
+            usize::MAX,
+            TargetRule::your_permanent(CREATURE_KIND | PLANESWALKER_KIND),
+        ),
         &[
             Instruction::ExileTargetsRemember,
             Instruction::ScheduleStepWithExiledResult {
@@ -23,23 +13,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[
             Instruction::ReturnDelayedExiledPermanentsToOwnersWithTypeCounters(&[
                 TypeEntryCounter {
-                    kinds: 1,
+                    kinds: CREATURE_KIND,
                     kind: CounterKind::PlusOne,
                     amount: 1,
                 },
                 TypeEntryCounter {
-                    kinds: 64,
+                    kinds: PLANESWALKER_KIND,
                     kind: CounterKind::Loyalty,
                     amount: 1,
                 },
             ]),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

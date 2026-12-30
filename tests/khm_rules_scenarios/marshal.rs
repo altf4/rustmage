@@ -3,16 +3,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const OTHER: SacrificeFilter = SacrificeFilter {
-    kinds: 1,
-    keywords: Keywords::NONE,
-    source_only: false,
-    nonland: false,
-    other: true,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const OTHER: SacrificeFilter = SacrificeFilter::OTHER_CREATURE;
 const MARSHAL: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLYING,
@@ -28,7 +19,7 @@ const MARSHAL: CardRules = CardRules {
                     },
                     players: PlayerSet::Controller,
                     filter: OTHER,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: Some(1),
                 },
                 Instruction::ReflexiveForChosenGraveyardExile { ability: 1 },
@@ -52,28 +43,19 @@ const SHIFTER: CardRules = CardRules {
 };
 const TAKE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GainControlUntilEndTurn],
     ),
     ..CardRules::EMPTY
 };
 const COUNTER: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Ability), &[Instruction::Counter]),
+    effect: Effect::Spell(one(TargetRule::ABILITY), &[Instruction::Counter]),
     ..CardRules::EMPTY
 };
 const RESTORE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        &[Instruction::ReturnToBattlefield],
+        one(TargetRule::in_your_graveyard(1)),
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };
@@ -84,7 +66,7 @@ const MOVE_EXILE: CardRules = CardRules {
             kind: EffectChoiceKind::MoveFaceUpExileToGraveyard { owner: Player::P0 },
             players: PlayerSet::Controller,
             filter: OTHER,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }],
     ),

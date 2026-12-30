@@ -1,55 +1,41 @@
 // Exact-source Saga control followed by frozen EOT boosts and an optional fight.
-const OWN: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: false,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Grouped {
-                    base: &TargetRule::Creature,
+            targets: TargetPlan::up_to(
+                2,
+                TargetRule::Grouped {
+                    base: &TargetRule::CREATURE,
                     constraint: TargetGroupConstraint::TotalManaValueAtMost(6),
                 },
-                min: 0,
-                max: 2,
-            }),
+            ),
             program: &[Instruction::GainControlTargetsUntilSourceLeaves],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GrowCreatures {
-                    filter: OWN,
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::Modify {
                     power: 1,
                     toughness: 1,
-                },
-                Instruction::GrantCreatures {
-                    filter: OWN,
+                    amount: AmountValue::Fixed(1),
                     keywords: Keywords::VIGILANCE,
                 },
-            ],
-        },
+            )],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::creature_you_control()),
-                TargetSpec {
-                    rule: TargetRule::Grouped {
-                        base: &TargetRule::Creature,
+                TargetSpec::one(TargetRule::YOUR_CREATURE),
+                TargetSpec::up_to(
+                    1,
+                    TargetRule::Grouped {
+                        base: &TargetRule::CREATURE,
                         constraint: TargetGroupConstraint::OtherThanGroup(0),
                     },
-                    min: 0,
-                    max: 1,
-                },
+                ),
             ]),
             program: &[Instruction::Fight {
                 source: 0,

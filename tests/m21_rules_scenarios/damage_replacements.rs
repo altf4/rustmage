@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const INCARNATION_PREVENTION: ReplacementSpec =
@@ -32,10 +32,6 @@ const INCARNATION_ENCHANTMENT: CardRules = CardRules {
             program: &[Instruction::LoseGame(PlayerSet::Controller)],
         },
     ],
-    extras: &CardExtras {
-        replacement_effects: &[INCARNATION_PREVENTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const PREVENT_PLAYER: CardRules = CardRules {
@@ -47,7 +43,10 @@ const PREVENT_PLAYER: CardRules = CardRules {
 };
 const COUNTER_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::TriggeredAbility { relation: -1 }),
+        one(TargetRule::Ability {
+            controller: CastRelation::Any,
+            triggered_only: true,
+        }),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY

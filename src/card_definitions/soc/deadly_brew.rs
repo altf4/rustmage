@@ -4,22 +4,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::RememberOwnSacrifice,
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Each,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1 | 64,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+            Instruction::sacrifice(
+                PlayerSet::Each,
+                SacrificeFilter {
+                    kinds: CREATURE_KIND | PLANESWALKER_KIND,
+                    ..SacrificeFilter::ANY
                 },
-                amount: 1,
-                optional_skip: None,
-            },
+                1,
+            ),
             Instruction::RecoverAnotherPermanent,
         ],
     ),

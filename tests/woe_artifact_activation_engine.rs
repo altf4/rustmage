@@ -25,24 +25,16 @@ const GRANT: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::DamageScaled(AmountValue::Stat(
-            StatValue::Sum(&[
+        program: &[Instruction::Damage {
+            amount: AmountValue::Stat(StatValue::Sum(&[
                 StatValue::Fixed(1),
                 StatValue::NamedCount {
-                    filter: CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: false,
-                    },
+                    filter: CountFilter::controlled(0),
                     name: "Food Fight",
                 },
-            ]),
-        ))],
+            ])),
+            mode: DamageMode::Normal,
+        }],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         exhaust: false,
@@ -54,16 +46,10 @@ const GRANT: CardRules = CardRules {
 };
 const BLANK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16 | 32,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            16 | 32,
+            TargetRelation::Any,
+        ))),
         &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
     ),
     ..CardRules::EMPTY

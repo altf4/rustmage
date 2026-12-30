@@ -1,18 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::IfKicked { skip: 2 },
-            Instruction::Damage(4),
+            Instruction::damage(4),
             Instruction::Skip(1),
-            Instruction::Damage(2),
+            Instruction::damage(2),
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0; 6],
-            generic: 4,
-        }),
+        kicker_cost: Some(generic(4)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

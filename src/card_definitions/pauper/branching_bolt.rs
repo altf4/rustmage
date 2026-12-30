@@ -3,35 +3,35 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Branching Bolt deals 3 damage to target creature with flying.",
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Keyword(Keywords::FLYING),
             }),
-            program: &[Instruction::Damage(3)],
+            program: &[Instruction::damage(3)],
         },
         SpellMode {
             text: "Branching Bolt deals 3 damage to target creature without flying.",
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::WithoutKeyword(Keywords::FLYING),
             }),
-            program: &[Instruction::Damage(3)],
+            program: &[Instruction::damage(3)],
         },
         SpellMode {
             text: "Choose both",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::Keyword(Keywords::FLYING),
                 }),
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::WithoutKeyword(Keywords::FLYING),
                 }),
             ]),
             program: &[
-                Instruction::Damage(3),
+                Instruction::damage(3),
                 Instruction::SelectGroup(1),
-                Instruction::Damage(3),
+                Instruction::damage(3),
             ],
         },
     ]),

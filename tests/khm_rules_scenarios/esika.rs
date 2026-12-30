@@ -28,7 +28,7 @@ const GOD: CardRules = CardRules {
         first_layer: AbilityLayer::Ability,
         fragments: &[
             StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(Keywords::VIGILANCE),
-            StaticAbilityFragment::OtherControlledLegendaryCreatureTapMana(ANY),
+            StaticAbilityFragment::tap_mana(ManaRecipients::OtherControlledLegendaryCreatures, ANY),
         ],
     }],
     ..CardRules::EMPTY
@@ -36,18 +36,8 @@ const GOD: CardRules = CardRules {
 const BLUE: Mana = [0, 1, 0, 0, 0, 0];
 const RED: Mana = [0, 0, 0, 1, 0, 0];
 const LEGEND: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Type,
@@ -65,7 +55,7 @@ const LEGEND: CardRules = CardRules {
 };
 const CONTROL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GainControlUntilEndTurn],
     ),
     ..CardRules::EMPTY

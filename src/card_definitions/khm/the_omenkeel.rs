@@ -7,32 +7,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::PlayerDamaged {
             subject: DamageSubject::ControlledSubtypes(&["Vehicle"]),
             combat_only: true,
             opponent_only: false,
             one_or_more: false,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ExileTopLibraryRemember {
-                players: PlayerSet::DamagedPlayer,
-                amount: AmountValue::DamageEventAmount,
-            },
-            Instruction::GrantExiledResultLandPlayWhileExiled,
-        ],
-    }],
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 1 }],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        &[Instruction::ExileTopLibrary {
+            players: PlayerSet::DamagedPlayer,
+            amount: AmountValue::DamageEventAmount,
+            result: LibraryExile::Grant(ExileGrant {
+                access: ExileAccess::Lands,
+                ..ExileGrant::play(ExileWindow::WhileExiled)
+            }),
+        }],
+    )],
+    activated: &[ActivatedAbility::crew::<1>()],
     ..CardRules::EMPTY
 };

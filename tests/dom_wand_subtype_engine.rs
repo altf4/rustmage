@@ -2,7 +2,7 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::{
-    cards::authored::{CardExtras, CardRules, one},
+    cards::authored::{CardRules, one},
     cards::*,
     engine::*,
 };
@@ -22,28 +22,17 @@ const WAND: CardRules = CardRules {
                 ..ActivationCost::ZERO
             },
             targets: one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: false,
-                },
-                TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: PLANESWALKER_KIND as u8,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                TargetRule::PLAYER,
+                TargetRule::permanent(PLANESWALKER_KIND, TargetRelation::Any),
             ])),
             program: &[
                 Instruction::IfSourceSubtype {
                     subtype: "Wizard",
                     skip: 2,
                 },
-                Instruction::Damage(2),
+                Instruction::damage(2),
                 Instruction::Skip(1),
-                Instruction::Damage(1),
+                Instruction::damage(1),
             ],
         },
         ActivatedAbility {
@@ -58,8 +47,8 @@ const WAND: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::AttachSource],
+            targets: one(TargetRule::YOUR_CREATURE),
+            program: &[Instruction::Equip(EquipMode::Standard)],
         },
     ],
     static_groups: &[StaticAbilityGroup {
@@ -70,16 +59,6 @@ const WAND: CardRules = CardRules {
             tap_attachment: false,
         }],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

@@ -1,26 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::YourAbility),
-        program: &[
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana_and_tap(ManaCost::ZERO),
+        one(TargetRule::YOUR_ABILITY),
+        &[
             Instruction::ActivationXWithMinimum {
                 symbols: 2,
                 minimum: 1,
             },
             Instruction::ActivationCannotBeCopied,
-            Instruction::CopyTargetAbilityX { group: 0 },
+            Instruction::CopyTargetAbility {
+                group: 0,
+                amount: AmountValue::ChosenX,
+            },
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

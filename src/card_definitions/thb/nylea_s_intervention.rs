@@ -1,30 +1,28 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Search your library for up to X land cards",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SearchScaled {
-                spec: SearchSpec {
-                    filter: SearchFilter::Land,
-                    maximum: 0,
-                    destination: SearchDestination::Hand,
-                    tapped: false,
-                    reveal: true,
-                },
+        SpellMode::untargeted(
+            "Search your library for up to X land cards",
+            &[Instruction::SearchScaled {
+                spec: SearchSpec::reveal_to_hand(SearchFilter::Land, 0),
                 maximum: AmountValue::ChosenX,
             }],
-        },
-        SpellMode {
-            text: "Deal twice X damage to each creature with flying",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DamageCreaturesWithKeyword {
-                keyword: Keywords::FLYING,
-                amount: AmountValue::Multiple {
-                    value: &AmountValue::ChosenX,
-                    factor: 2,
+        ),
+        SpellMode::untargeted(
+            "Deal twice X damage to each creature with flying",
+            &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::CREATURES,
+                predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Multiple {
+                        value: &AmountValue::ChosenX,
+                        factor: 2,
+                    },
+                    players: GroupDamagePlayers::None,
+                    target_amount: 0,
+                    exile_if_dies: None,
                 },
             }],
-        },
+        ),
     ]),
     extras: &CardExtras {
         x_symbols: 1,

@@ -1,43 +1,30 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const OTHERS: CreatureFilter = CreatureFilter {
-    relation: 0,
-    other: true,
-    subtype: None,
-    keyword: Keywords::NONE,
-    attacking: false,
-    tokens: None,
-    artifact: false,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::RevealTopMoveIfPermanent],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 2, 0,
-            ]))],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GrowCreatures {
-                    filter: OTHERS,
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::RevealTopMoveIfPermanent],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::AddMana(ManaProduction::colored(
+                ChoiceColor::Green,
+                2,
+            ))],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::affect_group(
+                BattlefieldGroup::YOUR_OTHER_CREATURES,
+                BattlefieldGroupEffect::Modify {
                     power: 2,
                     toughness: 2,
-                },
-                Instruction::GrantCreatures {
-                    filter: OTHERS,
+                    amount: AmountValue::Fixed(1),
                     keywords: Keywords::TRAMPLE,
                 },
-            ],
-        },
+            )],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -8,7 +8,7 @@ use rustmage_core::{cards::*, engine::*};
 const DAMAGE: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker,
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLifeScaled(
+    program: &[Instruction::GainLife(
         PlayerSet::Controller,
         AmountValue::DamageEventAmount,
     )],
@@ -23,7 +23,7 @@ const INTRINSIC: CardRules = CardRules {
 };
 const GRANT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::GrantTargetTriggerUntilEndOfTurn(0)],
     ),
     triggers: &[TriggeredAbility {
@@ -90,6 +90,40 @@ fn walker(game: &mut Game, player: Player) -> ObjectRef {
     );
     game.add_counter(id, CounterKind::Loyalty, 2);
     game.object_ref(id)
+}
+
+#[test]
+fn greatwurm_uses_the_same_damage_receipt_for_the_exact_combat_dealer() {
+    let p = Player::P0;
+    for blocked in [false, true] {
+        let mut g = scenario(p);
+        let source = put(&mut g, p, "Quilled Greatwurm", Zone::Battlefield);
+        let id = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+        let dealer = g.object_ref(id);
+        let block = blocked.then(|| Action::Block {
+            attacker: id,
+            blocker: put(&mut g, p.other(), "Aegis Turtle", Zone::Battlefield),
+        });
+        combat_damage(&mut g, Action::Attack { card: id }, block);
+        assert_eq!(g.state.stack.len(), 1);
+        let trigger = &g.state.stack[0];
+        assert_eq!(trigger.source.unwrap().object, g.object_ref(source));
+        assert!(trigger.targets.is_empty());
+        let receipt = trigger.creature_combat_event.as_ref().unwrap();
+        assert_eq!((receipt.dealer, receipt.amount), (dealer, 3));
+
+        let mut returned = g.clone();
+        returned.move_object(id, Zone::Exile);
+        returned.move_object(id, Zone::Battlefield);
+        assert_ne!(returned.object_ref(id), dealer);
+        settle(&mut returned);
+        assert_eq!(returned.counter_count(id, CounterKind::PlusOne), 0);
+
+        g.move_object(source, Zone::Graveyard);
+        g.change_controller(dealer, p.other());
+        settle(&mut g);
+        assert_eq!(g.counter_count(id, CounterKind::PlusOne), 3);
+    }
 }
 
 #[test]

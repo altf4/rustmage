@@ -2,7 +2,7 @@
 use crate::support::*;
 
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::replacements::{CounterPlacement, ResumeMode};
 use rustmage_core::{cards::*, engine::*};
 
@@ -14,9 +14,10 @@ const DOCTOR: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[
-                StaticAbilityFragment::ControlledOtherCounteredCreatureKeywords(Keywords::HEXPROOF),
-            ],
+            fragments: &[StaticAbilityFragment::CounterKeywords(CounterGrant {
+                other: true,
+                ..CounterGrant::any(Keywords::HEXPROOF)
+            })],
         },
         StaticAbilityGroup {
             line: 1,
@@ -24,10 +25,6 @@ const DOCTOR: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
         },
     ],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

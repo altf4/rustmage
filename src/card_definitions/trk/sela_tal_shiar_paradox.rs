@@ -4,31 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::Exile],
+            targets: TargetPlan::up_to(1, TargetRule::graveyard(0, TargetRelation::Any)),
+            program: &[Instruction::EXILE],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::CardsLeaveGraveyard,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(6012),
-                amount: 1,
-                tapped: true,
-            }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::CardsLeaveGraveyard(0),
+            &[Instruction::create_tapped_tokens(Card(6012), 1)],
+        ),
     ],
     ..CardRules::EMPTY
 };

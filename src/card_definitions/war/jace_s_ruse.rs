@@ -1,13 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 2,
-        }),
+        TargetPlan::up_to(2, TargetRule::CREATURE),
         &[
-            Instruction::ReturnAllTargetsToHand,
-            Instruction::May { skip: 1 },
+            Instruction::RETURN_TO_HAND,
+            Instruction::may(1),
             Instruction::SearchLibraryAndOrGraveyardToHand(SearchFilter::Name(
                 "Jace, Arcane Strategist",
             )),

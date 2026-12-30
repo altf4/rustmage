@@ -4,19 +4,13 @@ use rustmage_core::{cards::*, engine::*};
 
 const SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::SpellKinds {
-            kinds: 12,
-            excluded: 0,
-        }),
+        one(TargetRule::spell(4 | 8)),
         &[Instruction::CounterSpellThenSearchItsController],
     ),
     ..CardRules::EMPTY
 };
 const SPELL: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 3)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(3)]),
     ..CardRules::EMPTY
 };
 const UNCOUNTERABLE: CardRules = CardRules {

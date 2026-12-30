@@ -14,7 +14,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             line: 1,
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::CostReduction(
-                0,
                 EQUIPMENT_SPELL_REDUCTION,
             )],
         },
@@ -24,9 +23,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::EquipmentAbilityTargetReduction(1)],
         },
     ],
-    extras: &CardExtras {
-        cost_reductions: &[EQUIPMENT_SPELL_REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

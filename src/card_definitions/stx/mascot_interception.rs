@@ -1,29 +1,22 @@
 const DISCOUNT: TargetSpellReduction = TargetSpellReduction {
     rule: TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::Token,
     },
-    discount: ManaCost {
-        generic: 3,
-        colored: [0; 6],
-    },
+    discount: generic(3),
 };
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::TargetCostReduction(0, DISCOUNT)],
+    fragments: &[StaticAbilityFragment::TargetCostReduction(DISCOUNT)],
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::GainControlUntilEndTurn,
-            Instruction::Untap,
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 0,
-            },
+            Instruction::Untap(Subject::Targets),
+            Instruction::grow(Subject::Targets, 2, 0),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::HASTE,
@@ -31,10 +24,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     ),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        target_cost_reduction: Some(&DISCOUNT),
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

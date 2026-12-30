@@ -42,23 +42,10 @@ const ALL_BASIC_TYPES: CardRules = CardRules {
 };
 const ANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::your_permanent(2)),
         &[
             Instruction::AnimateEarthbendTargets,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
             Instruction::RegisterEarthbendReturn,
         ],
     ),
@@ -69,44 +56,30 @@ const ANIMATE_AT_COMBAT: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 2,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::your_permanent(2),
                 min: 0,
                 max: 1,
             }),
-            program: &[Instruction::AnimateTargetsScaled {
-                creature_types: AnimationCreatureTypes::Additional(&["Bird"]),
-                colors: 2 | 16,
-                size: AmountValue::Stat(StatValue::ControllerHandSize),
-                keywords: Keywords::FLYING.union(Keywords::HASTE),
+            program: &[Instruction::ChangeForm {
+                subject: Subject::Targets,
+                mode: AnimationTypeMode::AddCreature,
+                spec: &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Additional(&["Bird"]),
+                    base: None,
+                    keywords: Keywords::FLYING.union(Keywords::HASTE),
+                    duration: AnimationDuration::EndOfTurn,
+                },
+                colors: Some(2 | 16),
+                base_size: Some(AmountValue::Stat(StatValue::ControllerHandSize)),
             }],
         },
         TriggeredAbility {
             condition: TriggerCondition::PlayerDamaged {
                 subject: DamageSubject::Creatures {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
-                    },
+                    filter: CreatureFilter::YOURS,
                     qualification: DamageQualification::AllKinds(2),
                 },
                 combat_only: true,
@@ -114,7 +87,7 @@ const ANIMATE_AT_COMBAT: CardRules = CardRules {
                 one_or_more: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY

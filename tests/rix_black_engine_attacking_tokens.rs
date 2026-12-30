@@ -18,7 +18,7 @@ const SUMMON: CardRules = CardRules {
                     maximum: None,
                     skip: 1,
                 },
-                Instruction::CreateTokensThenCleanupScaled {
+                Instruction::CreateTokensThenCleanup {
                     token: ELEMENTAL,
                     amount: AmountValue::ResolutionManaPaid,
                     attacking: true,

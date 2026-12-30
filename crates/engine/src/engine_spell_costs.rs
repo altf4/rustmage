@@ -100,7 +100,7 @@ impl Game {
     ) -> Vec<ManaCost> {
         let source = a.item.source.or_rollback("spell cost source");
         let matching = |definition: Card, self_only: bool| {
-            definition.cost_reductions().iter().any(|rule| {
+            definition.cost_reductions().any(|rule| {
                 rule.source_only == self_only
                     && matches!(rule.amount, SpellReductionAmount::MatchingColors(_))
             })
@@ -822,7 +822,7 @@ impl Game {
     ) -> SpellCostReduction {
         let definition = self.effective_spell_card(id);
         let has_colored_rule = |card: Card, source_only: bool| {
-            card.cost_reductions().iter().any(|rule| {
+            card.cost_reductions().any(|rule| {
                 rule.source_only == source_only
                     && match rule.amount {
                         SpellReductionAmount::ColoredStat { .. }
@@ -875,7 +875,7 @@ impl Game {
         definition: Card,
         traits: SpellCostTraits,
     ) -> SpellCostReduction {
-        if definition.cost_reductions().is_empty()
+        if definition.cost_reductions().next().is_none()
             && self.state.static_sources.is_empty()
             && self.affinity_grants(actor, definition) == 0
         {
@@ -922,7 +922,9 @@ impl Game {
             self.spell_face_kinds(world.reference(id), definition),
         );
         let subtypes = subtypes::spell_subtypes(world, actor, definition, traits.subtypes);
-        let stats = |id| characteristic_query::CharacteristicQuery::in_world(world).stats(id);
+        let query =
+            std::cell::LazyCell::new(|| characteristic_query::CharacteristicQuery::in_world(world));
+        let stats = |id| query.stats(id);
         let spell_keywords = std::cell::OnceCell::new();
         let applies = |rule: &crate::cards::SpellReduction, source: CardId| {
             let object = world.object(source);
@@ -950,8 +952,7 @@ impl Game {
                                 {
                                     definition.keywords()
                                 } else {
-                                    characteristic_query::CharacteristicQuery::in_world(world)
-                                        .keywords(id)
+                                    query.keywords(id)
                                 }
                             },
                             |subtype| subtypes.has(definition, subtype),
@@ -978,8 +979,6 @@ impl Game {
                     |wanted| {
                         spell_keywords
                             .get_or_init(|| {
-                                let query =
-                                    characteristic_query::CharacteristicQuery::in_world(world);
                                 if recipient.zone == Zone::Stack && recipient.card == definition {
                                     query.keywords(id)
                                 } else {
@@ -1012,25 +1011,6 @@ impl Game {
             )
         };
         let amount = |rule: &crate::cards::SpellReduction, source: CardId| match rule.amount {
-            crate::cards::SpellReductionAmount::GraveyardInstantSorceryAdventure => {
-                adventure::graveyard_instant_sorcery_adventure_count(
-                    actor,
-                    (0..self.state.objects.len()).map(|id| world.object(id as CardId)),
-                ) as u64
-            }
-            crate::cards::SpellReductionAmount::CreaturePowerCount { minimum } => {
-                self.state
-                    .objects
-                    .iter()
-                    .enumerate()
-                    .filter(|(id, o)| {
-                        o.zone == Zone::Battlefield
-                            && o.controller == actor
-                            && world.kinds(*id as CardId) & 1 != 0
-                            && stats(*id as CardId).power >= i128::from(minimum)
-                    })
-                    .count() as u64
-            }
             SpellReductionAmount::SharedTypesWithLinkedExile => {
                 let linked = self.linked_exile_card_types(
                     world,
@@ -1076,22 +1056,6 @@ impl Game {
                     .unwrap_or(0)
                     .max(0);
                 u64::try_from(maximum).unwrap_or(u64::MAX)
-            }
-            SpellReductionAmount::TotalControlledCreatureToughness => {
-                let total = self
-                    .state
-                    .objects
-                    .iter()
-                    .enumerate()
-                    .filter(|(id, _)| {
-                        let object = world.object(*id as CardId);
-                        object.zone == Zone::Battlefield
-                            && object.controller == actor
-                            && world.kinds(*id as CardId) & 1 != 0
-                    })
-                    .map(|(id, _)| stats(id as CardId).toughness)
-                    .fold(0i128, i128::saturating_add);
-                u64::try_from(total.max(0)).unwrap_or(u64::MAX)
             }
             crate::cards::SpellReductionAmount::SourcePower => {
                 u64::try_from(stats(source).power.max(0)).unwrap_or(u64::MAX)
@@ -1192,11 +1156,22 @@ impl Game {
             {
                 continue;
             }
-            for (index, rule) in object.card.cost_reductions().iter().enumerate() {
-                if rule.source_only || !world.fragment_available(source, |fragment| matches!(fragment,
-                    crate::cards::StaticAbilityFragment::CostReduction(slot, _) if usize::from(*slot) == index)) { continue; }
-                if applies(rule, source) {
-                    include(rule, source);
+            for (index, group) in object.card.static_ability_groups().iter().enumerate() {
+                for fragment in group.fragments {
+                    let crate::cards::StaticAbilityFragment::CostReduction(rule) = fragment else {
+                        continue;
+                    };
+                    if !rule.source_only
+                        && (object.zone == Zone::Command
+                            || query.continuous_group_available(
+                                world.reference(source),
+                                index,
+                                group,
+                            ))
+                        && applies(rule, source)
+                    {
+                        include(rule, source);
+                    }
                 }
             }
         }

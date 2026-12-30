@@ -104,10 +104,7 @@ const MASTERY: CardRules = CardRules {
 #[test]
 fn mandatory_mixed_exile_moves_each_pick_and_keeps_unpicked_hands_private() {
     const LOSS: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::LoseLife(PlayerSet::Controller, 3)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::lose_life(3)]),
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &MASTERY), (Card::Shock, &LOSS)]);
@@ -172,10 +169,7 @@ fn mandatory_mixed_exile_moves_each_pick_and_keeps_unpicked_hands_private() {
 #[test]
 fn mandatory_mixed_exile_stops_at_exhaustion_even_for_a_large_life_loss() {
     const LOSS: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[Instruction::LoseLife(PlayerSet::Controller, u16::MAX)],
-        ),
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::lose_life(u16::MAX)]),
         ..CardRules::EMPTY
     };
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &MASTERY), (Card::Shock, &LOSS)]);
@@ -198,7 +192,7 @@ fn mandatory_mixed_exile_stops_at_exhaustion_even_for_a_large_life_loss() {
 const PRIVATE_SPLIT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SearchRequired(SearchSpec {
+        &[Instruction::search_required(SearchSpec {
             filter: SearchFilter::Any,
             maximum: 2,
             destination: SearchDestination::ControllerChosenHandRestGraveyard,
@@ -215,7 +209,7 @@ const SEARCH_OBSERVER: CardRules = CardRules {
             relation: CastRelation::You,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..LOSS_PROTECTION
 };
@@ -341,22 +335,13 @@ const BOMBARDMENT_ENTRY: &[Instruction] = &[
     Instruction::ChooseObjects {
         kind: EffectChoiceKind::RememberOpposingPermanentsWithoutKinds(32),
         players: PlayerSet::Controller,
-        filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
-            kinds: 0,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-        },
-        amount: 4,
+        filter: SacrificeFilter::ANY,
+        amount: AmountValue::Fixed(4),
         optional_skip: None,
     },
     Instruction::PutRememberedPermanentCounters {
         kind: CounterKind::Aim,
-        amount: 1,
+        amount: AmountValue::Fixed(1),
     },
 ];
 
@@ -369,14 +354,13 @@ const BOMBARDMENT: CardRules = CardRules {
             program: BOMBARDMENT_ENTRY,
         },
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
+            condition: TriggerCondition::InterveningIf {
                 guard: StepGuard::Expression {
                     value: StatValue::OpposingPermanentsWithCounter(CounterKind::Aim),
                     minimum: Some(2),
                     maximum: None,
                 },
+                event: &TriggerCondition::YOUR_END_STEP,
             },
             targets: TargetPlan::NONE,
             program: &[Instruction::DestroyRandomOpposingPermanentWithCounter(
@@ -501,16 +485,10 @@ const MOUNTAIN_SACRIFICE: Instruction = Instruction::ChooseObjects {
     kind: EffectChoiceKind::SacrificeAndCount,
     players: PlayerSet::Controller,
     filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 0,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
         subtype: Some("Mountain"),
+        ..SacrificeFilter::ANY
     },
-    amount: 1,
+    amount: AmountValue::Fixed(1),
     optional_skip: None,
 };
 
@@ -528,19 +506,15 @@ fn mandatory_filtered_sacrifice_reports_actual_success_even_with_a_replaced_dest
             &[
                 MOUNTAIN_SACRIFICE,
                 SACRIFICE_SUCCEEDED,
-                Instruction::DamageBattlefieldAndTargets {
-                    filters: &[BattlefieldFilter {
-                        kinds: 1,
-                        relation: -1,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
-                        subtype: None,
-                        max_mana: u32::MAX,
-                    }],
-                    players: None,
-                    amount: 3,
-                    target_amount: 0,
+                Instruction::AffectBattlefieldGroup {
+                    group: BattlefieldGroup::CREATURES,
+                    predicates: &[],
+                    effect: BattlefieldGroupEffect::Damage {
+                        amount: AmountValue::Fixed(3),
+                        players: GroupDamagePlayers::None,
+                        target_amount: 0,
+                        exile_if_dies: None,
+                    },
                 },
             ],
         ),
@@ -603,32 +577,19 @@ fn mandatory_other_creature_sacrifice_uses_the_unable_branch_only_when_it_fails(
     const DEMON: CardRules = CardRules {
         effect: Effect::Creature(6, 6),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_UPKEEP,
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::SacrificeAndCount,
                     players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: true,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
-                    amount: 1,
+                    filter: SacrificeFilter::OTHER_CREATURE,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                 },
                 SACRIFICE_SUCCEEDED,
                 Instruction::Skip(1),
-                Instruction::DamagePlayers(PlayerSet::Controller, 6),
+                Instruction::damage_players(PlayerSet::Controller, 6),
             ],
         }],
         ..CardRules::EMPTY
@@ -674,13 +635,11 @@ fn half_starting_life_changes_only_the_selected_player_through_ordinary_life_eve
         effect: Effect::Spell(
             TargetPlan::Single(TargetSpec {
                 min: 0,
-                ..TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                })
+                ..TargetSpec::one(TargetRule::PLAYER)
             }),
-            &[Instruction::SetPlayersLifeToHalfStarting {
+            &[Instruction::SetPlayersLife {
                 players: PlayerSet::Targeted,
-                round_up: false,
+                value: ResolvedStatValue::StartingLifeFraction(LifeFraction::HalfRoundedDown),
             }],
         ),
         ..CardRules::EMPTY
@@ -723,14 +682,14 @@ fn half_starting_life_changes_only_the_selected_player_through_ordinary_life_eve
 fn one_player_target_takes_damage_with_only_their_creatures_and_planeswalkers() {
     const DAMAGE: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            })),
-            &[Instruction::DamageTargetPlayerAndTheirPermanents {
-                group: 0,
-                player_amount: 5,
+            TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
+            &[Instruction::DamageTargetAndPermanents {
+                target_group: 0,
+                player_group: 0,
+                target_amount: 5,
                 permanent_amount: 3,
                 kinds: 1 | PLANESWALKER_KIND,
+                excluded_kinds: 0,
             }],
         ),
         ..CardRules::EMPTY
@@ -808,31 +767,18 @@ fn a_sacrificed_creature_subtype_is_captured_when_its_cost_is_paid() {
                 mana_component: true,
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::SacrificePermanents(1),
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: true,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::OTHER_CREATURE,
                 }),
                 ..ActivationCost::ZERO
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::Grow {
-                    subject: Subject::Source,
-                    power: 2,
-                    toughness: 2,
-                },
+                Instruction::grow(Subject::Source, 2, 2),
                 Instruction::IfSacrificedCreatureSubtype {
                     subtype: "Saproling",
                     skip: 1,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::gain_life(2),
             ],
         }],
         ..CardRules::EMPTY
@@ -944,11 +890,7 @@ const KICKED_PERMANENT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
             guard: StepGuard::SourceEnteredKicked(false),
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::Any,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::EACH_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::SacrificeSource],
@@ -1090,7 +1032,7 @@ const TWO_LIFE_LOSS: CardRules = CardRules {
             amount: 2,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -1398,19 +1340,15 @@ fn resolved_color_damage_increase_applies_to_red_combat_and_each_recipient_until
     const GROUP: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::DamageBattlefieldAndTargets {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                players: Some(PlayerSet::Opponent),
-                amount: 1,
-                target_amount: 0,
+            &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::OPPOSING_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(1),
+                    players: GroupDamagePlayers::AfterPermanents(PlayerSet::Opponent),
+                    target_amount: 0,
+                    exile_if_dies: None,
+                },
             }],
         ),
         ..CardRules::EMPTY
@@ -1522,11 +1460,7 @@ fn attached_token_quantity_uses_live_or_departure_facts_and_exiles_only_created_
         effect: Effect::Creature(3, 2),
         triggers: &[
             TriggeredAbility {
-                condition: TriggerCondition::AtStep {
-                    step: TriggerStep::BeginCombat,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+                condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
                 targets: TargetPlan::NONE,
                 program: &[Instruction::CreateTemporaryTokensThenCleanup {
                     token: Card::DrakeToken,
@@ -1610,26 +1544,22 @@ fn attached_token_quantity_uses_live_or_departure_facts_and_exiles_only_created_
 
 #[test]
 fn committed_blocker_count_lowers_power_until_the_second_exact_blocker_leaves() {
-    const BLOCKED_BONUS: ScalingModifier = ScalingModifier {
-        subject: Subject::Source,
-        value: StatValue::AtLeast {
+    const BLOCKED_BONUS: ScalingModifier = ScalingModifier::source(
+        StatValue::AtLeast {
             value: &StatValue::SourceBlockingCreatureCount,
             minimum: 2,
         },
-        stats: Stats {
-            power: -2,
-            toughness: 0,
-        },
-    };
+        -2,
+        0,
+    );
     const CYCLOPS: CardRules = CardRules {
         effect: Effect::Creature(4, 4),
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(0, BLOCKED_BONUS)],
+            fragments: &[StaticAbilityFragment::ScalingModifier(BLOCKED_BONUS)],
         }],
         extras: &rustmage_core::cards::authored::CardExtras {
-            scaling_modifiers: &[BLOCKED_BONUS],
             ..rustmage_core::cards::authored::CardExtras::EMPTY
         },
         ..CardRules::EMPTY
@@ -1712,14 +1642,8 @@ pub(super) const GOBLIN_MANA: CardRules = CardRules {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::Sacrifice,
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
                     subtype: Some("Goblin"),
+                    ..SacrificeFilter::ANY
                 },
             }),
             ..ActivationCost::ZERO
@@ -2016,13 +1940,16 @@ fn exact_mana_sacrifice_can_name_late_fodder_without_consuming_any_of_the_parent
 
 const KICKED_DIVISION: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
             Instruction::IfKicked { skip: 3 },
             Instruction::SelectGroup(1),
-            Instruction::DamageDivided { total: 10 },
+            Instruction::DamageDivided {
+                total: AmountValue::Fixed(10),
+                remember_creatures: false,
+            },
             Instruction::Skip(1),
-            Instruction::Damage(5),
+            Instruction::damage(5),
         ],
     ),
     extras: &rustmage_core::cards::authored::CardExtras {

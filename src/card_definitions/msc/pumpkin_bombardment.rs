@@ -1,27 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Damage(3)]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::damage(3)]),
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [0, 0, 1, 0, 0, 0],
-            generic: 0,
-        }],
-        additional_cost: Some(AdditionalCost {
-            kind: EffectChoiceKind::Discard,
-            filter: SacrificeFilter {
-                kinds: 0,
-                source_only: false,
-                other: false,
-                nonland: false,
-                tokens: None,
-                subtype: None,
-                keywords: Keywords::NONE,
-                artifact_enchantment_or_token: false,
-            },
-        }),
-        additional_mana_alternative: Some(ManaCost {
-            generic: 2,
-            ..ManaCost::ZERO
-        }),
+        cost_alternatives: &[ManaCost::BLACK],
+        additional_cost: Some(AdditionalCost::DISCARD),
+        additional_mana_alternative: Some(generic(2)),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

@@ -30,7 +30,7 @@ impl EntrySubtypeCounts {
                 StatValue::Count(
                     filter @ CountFilter {
                         zone: CountZone::Battlefield,
-                        relation: 0,
+                        relation: crate::cards::CastRelation::You,
                         kind: 0,
                         exclude: 0,
                         subtype: Some(subtype),
@@ -285,7 +285,7 @@ impl Game {
         controller: Player,
     ) -> bool {
         let (wanted, relation) = match condition.event() {
-            TriggerCondition::AtStep { step, relation, .. }
+            TriggerCondition::AtStep { step, relation }
             | TriggerCondition::AtStepWithLinkedExile { step, relation } => (step, relation),
             _ => return false,
         };
@@ -299,11 +299,7 @@ impl Game {
             TriggerStep::EndCombat => step == Step::EndCombat,
             TriggerStep::End => step == Step::End,
         };
-        let related = match relation {
-            CastRelation::You => controller == self.state.active,
-            CastRelation::Opponent => controller != self.state.active,
-            CastRelation::Any => true,
-        };
+        let related = relation.matches(controller, self.state.active);
         matches_step && related
     }
 
@@ -511,8 +507,7 @@ impl Game {
         };
         for clause in condition.clauses() {
             match clause {
-                TriggerCondition::InterveningIf { guard, .. }
-                | TriggerCondition::AtStep { guard, .. } => {
+                TriggerCondition::InterveningIf { guard, .. } => {
                     if !guard_holds(guard) {
                         return false;
                     }
@@ -812,24 +807,24 @@ impl Game {
         let p = &self.state.players[player.index()];
         let hand_count = |owner: Player| world.hand_card_counts()[owner.index()];
         let stats = |id| characteristic_query::CharacteristicQuery::in_world(world).stats(id);
-        let (value, minimum, maximum) = match guard {
+        match guard {
             StepGuard::ControlsCreatureWithStats { power, toughness } => {
                 let wanted = Stats {
                     power: i128::from(power),
                     toughness: i128::from(toughness),
                 };
                 let query = characteristic_query::CharacteristicQuery::in_world(world);
-                return (0..self.state.objects.len()).any(|id| {
+                (0..self.state.objects.len()).any(|id| {
                     let id = id as CardId;
                     let object = world.object(id);
                     object.zone == Zone::Battlefield
                         && object.controller == player
                         && world.kinds(id) & 1 != 0
                         && query.stats(id) == wanted
-                });
+                })
             }
             StepGuard::ControlsOtherCreatureWithoutSubtype(subtype) => {
-                return (0..self.state.objects.len()).any(|id| {
+                (0..self.state.objects.len()).any(|id| {
                     let id = id as CardId;
                     let object = world.object(id);
                     object.zone == Zone::Battlefield
@@ -837,7 +832,7 @@ impl Game {
                         && world.reference(id) != source
                         && world.kinds(id) & 1 != 0
                         && !world.subtypes(id).has(world.definition(id), subtype)
-                });
+                })
             }
             StepGuard::ControlsCreaturesWithAndWithoutSubtype(subtype) => {
                 let mut found = [false; 2];
@@ -855,10 +850,10 @@ impl Game {
                         }
                     }
                 }
-                return false;
+                false
             }
             StepGuard::ControlsPermanentSubtypeAny(subtypes) => {
-                return (0..self.state.objects.len()).any(|id| {
+                (0..self.state.objects.len()).any(|id| {
                     let id = id as CardId;
                     let object = world.object(id);
                     object.zone == Zone::Battlefield && object.controller == player && {
@@ -868,138 +863,115 @@ impl Game {
                             .iter()
                             .any(|subtype| current.has(definition, subtype))
                     }
-                });
+                })
             }
             StepGuard::OpponentCastSpellWithAnyColorThisTurn(colors) => {
-                return self.opponent_cast_spell_with_any_color(player, colors);
+                self.opponent_cast_spell_with_any_color(player, colors)
             }
             StepGuard::SourceUnprepared => {
-                return self.on_battlefield(source.card)
+                self.on_battlefield(source.card)
                     && self.object_ref(source.card) == source
-                    && !self.is_prepared(source);
+                    && !self.is_prepared(source)
             }
             StepGuard::ClassLevelAtLeast(level) => {
-                return self.on_battlefield(source.card)
+                self.on_battlefield(source.card)
                     && self.object_ref(source.card) == source
-                    && self.state.objects[source.card as usize].class_level >= level;
+                    && self.state.objects[source.card as usize].class_level >= level
             }
             StepGuard::UnsolvedLifeGainedAtLeast(n) => {
-                return !self.case_solved(source) && p.life_gained_this_turn >= n;
+                !self.case_solved(source) && p.life_gained_this_turn >= n
             }
             StepGuard::SourceUnsolved(_) => unreachable!(),
-            StepGuard::SourceSolved => return case::is_solved(world, source),
+            StepGuard::SourceSolved => case::is_solved(world, source),
             StepGuard::AnyPlayerCombatDamageAtLeast(minimum) => {
-                return self.any_player_combat_damage_at_least(minimum);
+                self.any_player_combat_damage_at_least(minimum)
             }
-            StepGuard::AnyPlayerLifeLostAtLeast(minimum) => {
-                return [Player::P0, Player::P1]
-                    .into_iter()
-                    .any(|player| world.life_lost_amount(player) >= minimum);
-            }
+            StepGuard::AnyPlayerLifeLostAtLeast(minimum) => [Player::P0, Player::P1]
+                .into_iter()
+                .any(|player| world.life_lost_amount(player) >= minimum),
             StepGuard::OpponentPermanentDealtExcessDamageThisTurn => {
-                return self.opponent_permanent_dealt_excess_damage(player);
+                self.opponent_permanent_dealt_excess_damage(player)
             }
-            StepGuard::SourceDeclaredAttackThisCombat => {
-                return self.declared_attack_this_combat(source);
-            }
-            StepGuard::SourceAttackedThisTurn => {
-                return self.state.attacked_this_turn.contains(&source);
-            }
+            StepGuard::SourceDeclaredAttackThisCombat => self.declared_attack_this_combat(source),
+            StepGuard::SourceAttackedThisTurn => self.state.attacked_this_turn.contains(&source),
             StepGuard::SourceAttackedOrBlockedThisTurn => {
-                return self.permanent_attacked_or_blocked_this_turn(source);
+                self.permanent_attacked_or_blocked_this_turn(source)
             }
             StepGuard::SourceDeclaredAttackOrBlockThisCombat => {
-                return self.declared_attack_this_combat(source)
-                    || self.declared_block_this_combat(source);
+                self.declared_attack_this_combat(source) || self.declared_block_this_combat(source)
             }
             StepGuard::DeclaredAttackSubtypesAll(subtypes) => {
-                return self.declared_attack_subtypes_all(player, subtypes);
+                self.declared_attack_subtypes_all(player, subtypes)
             }
-            StepGuard::Always => return true,
-            StepGuard::FirstCombatPhase => return self.first_combat_phase(),
-            StepGuard::NoExtraTurnBegunThisGame => {
-                return !p.has_begun_extra_turn_this_game;
-            }
-            StepGuard::SecondMainPhase => return self.second_main_phase(),
-            StepGuard::SourceSneakedThisTurn => return self.source_sneaked_this_turn(source),
+            StepGuard::Always => true,
+            StepGuard::FirstCombatPhase => self.first_combat_phase(),
+            StepGuard::NoExtraTurnBegunThisGame => !p.has_begun_extra_turn_this_game,
+            StepGuard::SecondMainPhase => self.second_main_phase(),
+            StepGuard::SourceSneakedThisTurn => self.source_sneaked_this_turn(source),
             StepGuard::OwnedPermanentTypePutIntoGraveyardThisTurn(kinds) => {
-                return world
+                world
                     .zone_change_turn_history()
                     .owned_permanent_graveyard_types[player.index()]
                     & kinds
-                    != 0;
+                    != 0
             }
             StepGuard::PermanentPutIntoGraveyardThisTurn => {
-                return world
+                world
                     .zone_change_turn_history()
-                    .permanent_put_into_graveyard;
+                    .permanent_put_into_graveyard
             }
-            StepGuard::PermanentLeftBattlefieldThisTurn => {
-                return p.turn_facts.permanent_left_battlefield;
-            }
+            StepGuard::PermanentLeftBattlefieldThisTurn => p.turn_facts.permanent_left_battlefield,
             StepGuard::PermanentReturnedToYourHandThisTurn => {
-                return p.turn_facts.permanent_returned_to_your_hand;
+                p.turn_facts.permanent_returned_to_your_hand
             }
-            StepGuard::VoidActive => return world.void_active_this_turn(),
-            StepGuard::ArtifactEnteredThisTurn => return p.turn_facts.artifact_entered,
+            StepGuard::VoidActive => world.void_active_this_turn(),
+            StepGuard::ArtifactEnteredThisTurn => p.turn_facts.artifact_entered,
             StepGuard::EquipmentOrSpacecraftEnteredThisTurn => {
-                return self.state.entered_this_turn.as_ref().is_some_and(|rows| {
+                self.state.entered_this_turn.as_ref().is_some_and(|rows| {
                     rows.iter()
                         .any(|entry| entry.controller == player && entry.equipment_or_spacecraft)
-                });
+                })
             }
             StepGuard::HeroEnteredOrAttackedThisTurn => {
-                return p.turn_facts.hero_entered || p.turn_facts.hero_attacked;
+                p.turn_facts.hero_entered || p.turn_facts.hero_attacked
             }
             StepGuard::PlayedFromOutsideOwnHandThisTurn => {
-                return p.turn_facts.played_from_outside_own_hand;
+                p.turn_facts.played_from_outside_own_hand
             }
-            StepGuard::NoCardPlayedFromExileThisTurn => {
-                return !p.turn_facts.played_card_from_exile;
-            }
-            StepGuard::CastNoncreatureSpellThisTurn => {
-                return p.turn_facts.noncreature_spell_kinds != 0;
-            }
-            StepGuard::NoSpellCastFromOwnHandThisTurn => {
-                return !p.turn_facts.cast_spell_from_own_hand;
-            }
+            StepGuard::NoCardPlayedFromExileThisTurn => !p.turn_facts.played_card_from_exile,
+            StepGuard::CastNoncreatureSpellThisTurn => p.turn_facts.noncreature_spell_kinds != 0,
+            StepGuard::NoSpellCastFromOwnHandThisTurn => !p.turn_facts.cast_spell_from_own_hand,
             StepGuard::CastManaValueAtLeastFourThisTurn => {
-                return p.turn_facts.cast_mana_value_at_least_four;
+                p.turn_facts.cast_mana_value_at_least_four
             }
             StepGuard::EnchantedPlayerTurn => {
-                return self.on_battlefield(source.card)
+                self.on_battlefield(source.card)
                     && self.object_ref(source.card) == source
                     && self.state.objects[source.card as usize].attached_to_player
-                        == Some(self.state.active);
+                        == Some(self.state.active)
             }
             StepGuard::AttachedControllerTurn => {
-                return attached_to_player_permanent(world, source, self.state.active);
+                attached_to_player_permanent(world, source, self.state.active)
             }
-            StepGuard::AttachedCreatureHasToxic => {
-                return attached_creature_has_toxic(world, source, None);
-            }
+            StepGuard::AttachedCreatureHasToxic => attached_creature_has_toxic(world, source, None),
             StepGuard::AttachedCreaturePowerAtLeast(minimum) => {
-                return attached_creature(world, source, None)
-                    .is_some_and(|id| stats(id).power >= i128::from(minimum));
+                attached_creature(world, source, None)
+                    .is_some_and(|id| stats(id).power >= i128::from(minimum))
             }
             StepGuard::AttachedCreatureHasGreatestPower => {
-                return attached_creature_has_greatest_power(world, source, None);
+                attached_creature_has_greatest_power(world, source, None)
             }
             StepGuard::OtherControlledCreatureWithAttachedSubtype(subtype) => {
-                return other_controlled_creature_with_attached_subtype(
-                    world, source, player, subtype,
-                );
+                other_controlled_creature_with_attached_subtype(world, source, player, subtype)
             }
-            StepGuard::CardExiledThisTurn => return self.state.cards_exiled_this_turn,
-            StepGuard::FaceDownCreatureEnteredThisTurn => {
-                return p.turn_facts.face_down_creature_entered;
-            }
+            StepGuard::CardExiledThisTurn => self.state.cards_exiled_this_turn,
+            StepGuard::FaceDownCreatureEnteredThisTurn => p.turn_facts.face_down_creature_entered,
             StepGuard::ControlsGreatestCreaturePower => {
-                return world.controls_greatest_creature_power(player);
+                world.controls_greatest_creature_power(player)
             }
             StepGuard::ControlsCreatureWithPowerAboveBase => {
                 let query = characteristic_query::CharacteristicQuery::in_world(world);
-                return (0..self.state.objects.len()).any(|id| {
+                (0..self.state.objects.len()).any(|id| {
                     let id = id as CardId;
                     let object = world.object(id);
                     if object.zone != Zone::Battlefield
@@ -1010,25 +982,23 @@ impl Game {
                     }
                     let (base, current) = query.layered_stats(id);
                     current.power > base.power
-                });
+                })
             }
-            StepGuard::OwnSourceAndNamedCreature(partner) => {
-                return meld::owns_source_and_named_partner(
-                    world,
-                    source,
-                    player,
-                    partner.name(),
-                    crate::cards::MeldCondition::OwnedPair(PermanentType::Creature),
-                );
-            }
+            StepGuard::OwnSourceAndNamedCreature(partner) => meld::owns_source_and_named_partner(
+                world,
+                source,
+                player,
+                partner.name(),
+                crate::cards::MeldCondition::OwnedPair(PermanentType::Creature),
+            ),
             StepGuard::OwnSourceAndNamedPermanent { partner, kind } => {
-                return meld::owns_source_and_named_partner(
+                meld::owns_source_and_named_partner(
                     world,
                     source,
                     player,
                     partner.name(),
                     crate::cards::MeldCondition::OwnedPair(kind),
-                );
+                )
             }
             StepGuard::AnyPlayerControlsNoCreatures => {
                 let mut controls_creature = [false; 2];
@@ -1046,7 +1016,7 @@ impl Game {
                         }
                     }
                 }
-                return true;
+                true
             }
             StepGuard::OpponentControlsMoreCreatures => {
                 let count = |controller| {
@@ -1061,98 +1031,92 @@ impl Game {
                         })
                         .count()
                 };
-                return count(player.other()) > count(player);
+                count(player.other()) > count(player)
             }
             StepGuard::OpponentHasMoreCardsInHand => {
-                return hand_count(player.other()) > hand_count(player);
+                hand_count(player.other()) > hand_count(player)
             }
-            StepGuard::SourceEnteredThisTurn(entered) => {
-                return world.entered_this_turn(source) == entered;
-            }
+            StepGuard::SourceEnteredThisTurn(entered) => world.entered_this_turn(source) == entered,
             StepGuard::SourceEnteredKicked(expected) => {
-                return world.reference(source.card) == source
+                world.reference(source.card) == source
                     && world.object(source.card).zone == Zone::Battlefield
-                    && world.object(source.card).entered_kicked == expected;
+                    && world.object(source.card).entered_kicked == expected
             }
             StepGuard::SourceHasCounters => {
-                return world.reference(source.card) == source
+                world.reference(source.card) == source
                     && world.object(source.card).zone == Zone::Battlefield
-                    && world.counter_amounts(source.card).has_any();
+                    && world.counter_amounts(source.card).has_any()
             }
             StepGuard::SourceKeyword { keyword, present } => {
-                return world.reference(source.card) == source
+                world.reference(source.card) == source
                     && world.object(source.card).zone == Zone::Battlefield
                     && characteristic_query::CharacteristicQuery::in_world(world)
                         .keywords(source.card)
                         .contains(keyword)
-                        == present;
+                        == present
             }
             StepGuard::OpponentControlsNoCounter(kind) => {
-                return !(0..self.state.objects.len()).any(|id| {
+                !(0..self.state.objects.len()).any(|id| {
                     let id = id as CardId;
                     let object = world.object(id);
                     object.zone == Zone::Battlefield
                         && object.controller != player
                         && world.counter_count(id, kind) != 0
-                });
+                })
             }
             StepGuard::SourceReceivedCounterThisTurn => {
-                return self.put_counter_on_source_this_turn(source, player);
+                self.put_counter_on_source_this_turn(source, player)
             }
             StepGuard::ReceivedPlusOneCounterOnPermanentThisTurn => {
-                return self.plus_one_counter_recipients()[player.index()];
+                self.plus_one_counter_recipients()[player.index()]
             }
             StepGuard::PutCounterOnCreatureThisTurn => {
-                return counter_placement_history::placed_on_creature(
+                counter_placement_history::placed_on_creature(
                     &self.state.counter_placement_history,
                     player,
-                );
+                )
             }
-            StepGuard::YourTurn => return self.state.active == player,
+            StepGuard::YourTurn => self.state.active == player,
             StepGuard::SourceInYourGraveyard => {
                 let object = world.object(source.card);
-                return world.reference(source.card) == source
+                world.reference(source.card) == source
                     && object.zone == Zone::Graveyard
                     && object.owner == player
-                    && object.is_card();
+                    && object.is_card()
             }
             StepGuard::YourMainPhase => {
-                return self.state.active == player
-                    && matches!(self.state.step, Step::Main1 | Step::Main2);
+                self.state.active == player && matches!(self.state.step, Step::Main1 | Step::Main2)
             }
-            StepGuard::YourCombatPhase => return self.attacking_return_combat(player),
+            StepGuard::YourCombatPhase => self.attacking_return_combat(player),
             StepGuard::SourceCreature | StepGuard::SourceNoncreature => {
-                return self.on_battlefield(source.card)
+                self.on_battlefield(source.card)
                     && self.object_ref(source.card) == source
-                    && (world.kinds(source.card) & 1 != 0) == (guard == StepGuard::SourceCreature);
+                    && (world.kinds(source.card) & 1 != 0) == (guard == StepGuard::SourceCreature)
             }
             StepGuard::SourcePowerAtLeast(minimum) => {
-                return self.on_battlefield(source.card)
+                self.on_battlefield(source.card)
                     && self.object_ref(source.card) == source
-                    && stats(source.card).power >= i128::from(minimum);
+                    && stats(source.card).power >= i128::from(minimum)
             }
             StepGuard::SourceToughnessAtMost(maximum) => {
-                return self.on_battlefield(source.card)
+                self.on_battlefield(source.card)
                     && self.object_ref(source.card) == source
-                    && stats(source.card).toughness <= i128::from(maximum);
+                    && stats(source.card).toughness <= i128::from(maximum)
             }
-            StepGuard::Outlaw => {
-                return self.state.objects.iter().enumerate().any(|(id, o)| {
-                    o.controller == player
-                        && o.zone == Zone::Battlefield
-                        && crate::cards::OUTLAW_SUBTYPES
-                            .iter()
-                            .any(|s| world.subtypes(id as CardId).has(o.card, s))
-                });
-            }
+            StepGuard::Outlaw => self.state.objects.iter().enumerate().any(|(id, o)| {
+                o.controller == player
+                    && o.zone == Zone::Battlefield
+                    && crate::cards::OUTLAW_SUBTYPES
+                        .iter()
+                        .any(|s| world.subtypes(id as CardId).has(o.card, s))
+            }),
             StepGuard::Expression {
                 value,
                 minimum,
                 maximum,
             } => {
                 let value = self.stat_value_in_world(world, value, source, player);
-                return minimum.is_none_or(|min| value >= min)
-                    && maximum.is_none_or(|max| value <= max);
+                minimum.is_none_or(|min| value >= min) && maximum.is_none_or(|max| value <= max)
             }
             StepGuard::LandEnteredAndPrimeLandCount => {
                 if world.lands_entered_this_turn(player) == 0 {
@@ -1160,53 +1124,46 @@ impl Game {
                 }
                 let lands =
                     self.stat_value_in_world(world, StatValue::CONTROLLER_LANDS, source, player);
-                return lands >= 2
+                lands >= 2
                     && (2..)
                         .take_while(|&divisor| divisor <= lands / divisor)
-                        .all(|divisor| lands % divisor != 0);
+                        .all(|divisor| lands % divisor != 0)
             }
-            StepGuard::GainedLife => return p.life_gained_this_turn > 0,
-            StepGuard::LostLifeLastTurn => return p.lost_life_last_turn,
-            StepGuard::ScriedOrSurveilledThisTurn => return p.scried_or_surveilled_this_turn,
-            StepGuard::LoyaltyAbilityActivatedThisTurn => {
-                return p.loyalty_ability_activated_this_turn;
-            }
+            StepGuard::GainedLife => p.life_gained_this_turn > 0,
+            StepGuard::LostLifeLastTurn => p.lost_life_last_turn,
+            StepGuard::ScriedOrSurveilledThisTurn => p.scried_or_surveilled_this_turn,
+            StepGuard::LoyaltyAbilityActivatedThisTurn => p.loyalty_ability_activated_this_turn,
             StepGuard::OpponentNoncombatDamageLastTurn => {
-                return self.state.players[player.other().index()].noncombat_damage_last_turn;
+                self.state.players[player.other().index()].noncombat_damage_last_turn
             }
-            StepGuard::NoCombatDamageSinceLastOwnTurn => {
-                return !p.combat_damage_since_last_own_turn;
-            }
-            StepGuard::GainedOrLostLife => {
-                return world.gained_life(player) || world.lost_life(player);
-            }
+            StepGuard::NoCombatDamageSinceLastOwnTurn => !p.combat_damage_since_last_own_turn,
+            StepGuard::GainedOrLostLife => world.gained_life(player) || world.lost_life(player),
             StepGuard::GainedAndLostLife => {
-                return p.life_gained_this_turn > 0 && p.life_lost_this_turn > 0;
+                p.life_gained_this_turn > 0 && p.life_lost_this_turn > 0
             }
-            StepGuard::Attacked => return p.attacked_this_turn,
-            StepGuard::DidNotAttackThisTurn => return !p.attacked_this_turn,
-            StepGuard::CreatureDied => return self.state.creatures_died_this_turn > 0,
-            StepGuard::AnyPlayerDiscardedThisTurn => return self.any_player_discarded_this_turn(),
+            StepGuard::Attacked => p.attacked_this_turn,
+            StepGuard::DidNotAttackThisTurn => !p.attacked_this_turn,
+            StepGuard::CreatureDied => self.state.creatures_died_this_turn > 0,
+            StepGuard::AnyPlayerDiscardedThisTurn => self.any_player_discarded_this_turn(),
             StepGuard::OpponentControlledCreatureDied => {
-                return self.state.players[player.other().index()]
-                    .controlled_creature_died_this_turn;
+                self.state.players[player.other().index()].controlled_creature_died_this_turn
             }
             StepGuard::OpponentLifeLostLessThan(threshold) => {
-                return self.state.players[player.other().index()].life_lost_this_turn
-                    < u128::from(threshold);
+                self.state.players[player.other().index()].life_lost_this_turn
+                    < u128::from(threshold)
             }
             StepGuard::OpponentLostLife => {
-                return self.state.players[player.other().index()].life_lost_this_turn > 0;
+                self.state.players[player.other().index()].life_lost_this_turn > 0
             }
-            StepGuard::CommittedCrimeThisTurn => return p.committed_crime_this_turn,
-            StepGuard::SourceSaddled => return self.source_saddled(source),
-            StepGuard::SourceEnchantedOrEquipped => return world.attachment_status(source).0,
+            StepGuard::CommittedCrimeThisTurn => p.committed_crime_this_turn,
+            StepGuard::SourceSaddled => self.source_saddled(source),
+            StepGuard::SourceEnchantedOrEquipped => world.attachment_status(source).0,
             StepGuard::ImpendingHasTimeCounters => {
                 let object = world.object(source.card);
-                return object.zone == Zone::Battlefield
+                object.zone == Zone::Battlefield
                     && world.reference(source.card) == source
                     && object.cast_marker == Some(CastMarker::Impending)
-                    && world.counter_count(source.card, CounterKind::Time) != 0;
+                    && world.counter_count(source.card, CounterKind::Time) != 0
             }
             StepGuard::SourceTapped | StepGuard::SourceUntapped => {
                 let object = world.object(source.card);
@@ -1220,89 +1177,8 @@ impl Game {
                     // its exact source after that object leaves the battlefield.
                     source_tapped
                 };
-                return tapped == matches!(guard, StepGuard::SourceTapped);
+                tapped == matches!(guard, StepGuard::SourceTapped)
             }
-            StepGuard::Threshold {
-                value,
-                minimum,
-                maximum,
-            } => (value, minimum, maximum),
-        };
-        let owned = |id: usize| {
-            let o = &self.state.objects[id];
-            o.zone == Zone::Battlefield && o.controller == player
-        };
-        let creatures = || {
-            self.state
-                .objects
-                .iter()
-                .enumerate()
-                .filter(|(id, _)| owned(*id) && world.kinds(*id as CardId) & 1 != 0)
-        };
-        let value = match value {
-            StepValue::Life => Some(p.life),
-            StepValue::Hand => Some(hand_count(player) as i128),
-            StepValue::SpellsCast => Some(i128::from(p.spells_cast_this_turn)),
-            StepValue::Creatures => Some(creatures().count() as i128),
-            StepValue::ControlledCreaturesWithKeyword(keyword) => {
-                let query = characteristic_query::CharacteristicQuery::in_world(world);
-                Some(
-                    creatures()
-                        .filter(|(id, _)| query.keywords(*id as CardId).contains(keyword))
-                        .count() as i128,
-                )
-            }
-            StepValue::EnchantedCreatures => Some(
-                creatures()
-                    .filter(|(id, _)| self.is_enchanted(*id as CardId))
-                    .count() as i128,
-            ),
-            StepValue::TappedCreatures => {
-                Some(creatures().filter(|(_, o)| o.tapped).count() as i128)
-            }
-            StepValue::CardsDiscardedThisTurn => Some(i128::from(p.cards_discarded_this_turn)),
-            StepValue::ControlledCreaturesWithToughnessGreaterThanPower => Some(
-                characteristic_query::CharacteristicQuery::in_world(world)
-                    .creatures_with_toughness_above_power(player) as i128,
-            ),
-            StepValue::ControlledCreaturePowerAtMost { maximum, other } => Some(
-                characteristic_query::CharacteristicQuery::in_world(world)
-                    .controlled_creature_power_count(
-                        player,
-                        other.then_some(source),
-                        ..=i128::from(maximum),
-                    ) as i128,
-            ),
-            StepValue::Lands => Some(
-                self.state
-                    .objects
-                    .iter()
-                    .enumerate()
-                    .filter(|(id, _)| owned(*id) && world.kinds(*id as CardId) & 2 != 0)
-                    .count() as i128,
-            ),
-            StepValue::GreatestCreaturePower => {
-                creatures().map(|(id, _)| stats(id as CardId).power).max()
-            }
-            StepValue::GreatestOtherCreaturePower => creatures()
-                .filter(|(id, _)| self.object_ref(*id as CardId) != source)
-                .map(|(id, _)| stats(id as CardId).power)
-                .max(),
-            StepValue::TotalCreaturePower => Some(
-                creatures()
-                    .map(|(id, _)| stats(id as CardId).power)
-                    .try_fold(0i128, i128::checked_add)
-                    .capacity("step aggregate exhausted"),
-            ),
-            StepValue::TotalCreatureToughness => Some(
-                creatures()
-                    .map(|(id, _)| stats(id as CardId).toughness)
-                    .try_fold(0i128, i128::checked_add)
-                    .capacity("step aggregate exhausted"),
-            ),
-        };
-        value.is_some_and(|value| {
-            minimum.is_none_or(|min| value >= min) && maximum.is_none_or(|max| value <= max)
-        })
+        }
     }
 }

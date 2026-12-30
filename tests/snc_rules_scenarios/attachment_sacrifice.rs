@@ -4,18 +4,8 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
@@ -39,7 +29,7 @@ const AURA: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::SacrificeAttachmentGrantor,
-            Instruction::Draw(PlayerSet::EventObjectController, 1),
+            Instruction::Draw(PlayerSet::EventObjectController, AmountValue::Fixed(1)),
         ],
     }],
     ..CardRules::EMPTY

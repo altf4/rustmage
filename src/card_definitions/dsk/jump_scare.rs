@@ -1,13 +1,9 @@
 // Directly authored from the paired Oracle and pinned XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Targets, 2, 2),
             Instruction::GrantKeywords {
                 subject: Subject::Targets,
                 keywords: Keywords::FLYING,
@@ -15,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             Instruction::AddCharacteristics {
                 subject: Subject::Targets,
                 addition: CharacteristicAddition {
-                    card_types: 1 | 32,
+                    card_types: CREATURE_KIND | ENCHANTMENT_KIND,
                     creature_types: &["Horror"],
                     colors: 0,
                     duration: AnimationDuration::EndOfTurn,

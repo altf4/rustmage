@@ -80,18 +80,10 @@ const DEPLOY: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::PutHandCreatures { maximum: 2 },
-            Instruction::GrantCreaturesWithPowerAtLeast {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                minimum: 4,
-                keywords: Keywords::HEXPROOF,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[TargetPredicate::PowerAtLeast(4)],
+                effect: BattlefieldGroupEffect::Grant(Keywords::HEXPROOF),
             },
         ],
     ),
@@ -102,7 +94,7 @@ const WATCH_ENTRY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CreaturesEnterYouWithoutManaSpent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -147,20 +139,11 @@ const RETURN_LAND: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnToHandCountingOtherSubtype("Desert"),
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    kinds: 2,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
+                filter: SacrificeFilter::LAND,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
-            Instruction::DrawMoved,
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     }],
     ..CardRules::EMPTY
@@ -188,13 +171,7 @@ fn counted_untargeted_land_return_checks_actual_returned_permanents() {
     }
 }
 
-const PLAINS: SearchSpec = SearchSpec {
-    filter: SearchFilter::Subtype("Plains"),
-    maximum: 1,
-    destination: SearchDestination::Battlefield,
-    tapped: true,
-    reveal: false,
-};
+const PLAINS: SearchSpec = SearchSpec::to_battlefield(SearchFilter::Subtype("Plains"), 1, true);
 const SEARCH_TWICE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -235,20 +212,16 @@ fn deferred_searches_enter_each_find_before_one_final_shuffle() {
 const LOOK_FOR_MOUNT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look: 1,
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(1),
+            LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Subtype("Mount"),
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::OptionalBottom,
             },
-            look: LibraryLook::Fixed(1),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        })],
+        ))],
     ),
     ..CardRules::EMPTY
 };

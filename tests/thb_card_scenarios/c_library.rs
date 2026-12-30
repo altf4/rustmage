@@ -93,47 +93,49 @@ fn intervention_damages_flyers_on_both_sides_at_resolution() {
 
 #[test]
 fn pursuit_reveals_four_and_allows_neither_either_or_one_of_each_kind() {
-    let mut g = scenario(P);
-    let outside = put(&mut g, P, "Island", Zone::Library);
-    let shown = ["Unknown Shores", "Forest", "Bear Cub", "Hill Giant"]
-        .map(|name| put(&mut g, P, name, Zone::Library));
-    let spell = put(&mut g, P, "Relentless Pursuit", Zone::Hand);
-    cast(&mut g, spell, None);
-    resolve(&mut g);
-    let view = g.observe(P.other()).library_selection.unwrap();
-    assert!(view.public);
-    assert_eq!(view.remaining.len(), 4);
-    reject(&mut g, Action::SelectLibrary { card: outside });
-    for picks in [vec![], vec![0], vec![2], vec![0, 2], vec![2, 0]] {
-        let mut child = g.clone();
-        for &index in &picks {
-            branch(&mut child, Action::SelectLibrary { card: shown[index] });
-            reject(
-                &mut child,
-                Action::SelectLibrary {
-                    card: shown[index + 1],
-                },
+    for name in ["Relentless Pursuit", "In the Presence of Ages"] {
+        let mut g = scenario(P);
+        let outside = put(&mut g, P, "Island", Zone::Library);
+        let shown = ["Unknown Shores", "Forest", "Bear Cub", "Hill Giant"]
+            .map(|name| put(&mut g, P, name, Zone::Library));
+        let spell = put(&mut g, P, name, Zone::Hand);
+        cast(&mut g, spell, None);
+        resolve(&mut g);
+        let view = g.observe(P.other()).library_selection.unwrap();
+        assert!(view.public);
+        assert_eq!(view.remaining.len(), 4);
+        reject(&mut g, Action::SelectLibrary { card: outside });
+        for picks in [vec![], vec![0], vec![2], vec![0, 2], vec![2, 0]] {
+            let mut child = g.clone();
+            for &index in &picks {
+                branch(&mut child, Action::SelectLibrary { card: shown[index] });
+                reject(
+                    &mut child,
+                    Action::SelectLibrary {
+                        card: shown[index + 1],
+                    },
+                );
+            }
+            branch(&mut child, Action::FinishLibrarySelection);
+            settle(&mut child);
+            for (i, &id) in shown.iter().enumerate() {
+                if picks.contains(&i) {
+                    assert_eq!(child.object_view(id).zone, Zone::Hand);
+                    assert!(
+                        child
+                            .observe(P.other())
+                            .known_hand
+                            .contains(&child.object_ref(id))
+                    );
+                } else {
+                    assert_eq!(child.object_view(id).zone, Zone::Graveyard);
+                }
+            }
+            assert_eq!(
+                child.state.players[P.index()].library.last(),
+                Some(&outside)
             );
         }
-        branch(&mut child, Action::FinishLibrarySelection);
-        settle(&mut child);
-        for (i, &id) in shown.iter().enumerate() {
-            if picks.contains(&i) {
-                assert_eq!(child.object_view(id).zone, Zone::Hand);
-                assert!(
-                    child
-                        .observe(P.other())
-                        .known_hand
-                        .contains(&child.object_ref(id))
-                );
-            } else {
-                assert_eq!(child.object_view(id).zone, Zone::Graveyard);
-            }
-        }
-        assert_eq!(
-            child.state.players[P.index()].library.last(),
-            Some(&outside)
-        );
     }
 }
 

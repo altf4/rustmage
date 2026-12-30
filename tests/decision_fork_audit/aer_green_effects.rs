@@ -20,17 +20,8 @@ fn combat_prevention(audit: &mut Audit) {
                 Instruction::ChooseObjects {
                     kind: EffectChoiceKind::RememberAnyPermanents,
                     players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        kinds: 1,
-                        artifact_enchantment_or_token: false,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        subtype: None,
-                    },
-                    amount: 1,
+                    filter: SacrificeFilter::CREATURE,
+                    amount: AmountValue::Fixed(1),
                     optional_skip: None,
                 },
                 Instruction::PreventCombatDamageFromRememberedPermanents,
@@ -67,21 +58,8 @@ fn bounded_counter_transfer(audit: &mut Audit) {
             ..CardRules::EMPTY.enters
         },
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: -1,
-                other: true,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            condition: TriggerCondition::YOUR_UPKEEP,
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OTHER_CREATURE)),
             program: &[Instruction::ChooseAmountToMoveCountersFromSource(
                 CounterKind::PlusOne,
             )],

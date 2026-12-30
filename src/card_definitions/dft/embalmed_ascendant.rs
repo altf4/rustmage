@@ -8,39 +8,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     static_groups: GROUPS,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5258),
-                amount: 1,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
-                guard: StepGuard::Expression {
-                    value: StatValue::ControllerSpeed,
-                    minimum: Some(4),
-                    maximum: None,
-                },
-                event: &TriggerCondition::CreatureDies {
-                    relation: CastRelation::You,
-                    other: false,
-                    nontoken: false,
-                    subtype: None,
-                },
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card(5258), 1)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
+                guard: StepGuard::at_least(StatValue::ControllerSpeed, 4),
+                event: &TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::LoseLife(PlayerSet::Opponent, 1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
-            ],
-        },
+            &[Instruction::lose_and_gain_life(1)],
+        ),
     ],
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

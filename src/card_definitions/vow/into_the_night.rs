@@ -3,10 +3,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::BecomeDayNight(DayNight::Night),
-            Instruction::DiscardAnyDraw {
+            Instruction::DiscardThenDraw {
                 players: PlayerSet::Controller,
+                count: DiscardCount::Any,
                 bonus: 1,
-                required_all: false,
             },
         ],
     ),

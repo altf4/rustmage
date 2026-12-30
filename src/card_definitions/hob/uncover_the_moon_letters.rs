@@ -1,8 +1,8 @@
 // Complete pinned Oracle; no XMage identity exists in the pinned inventory.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ManaSpent {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ManaSpent {
             minimum: 0,
             increment: false,
             event: &TriggerCondition::SpellCast {
@@ -11,12 +11,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ordinal: None,
             },
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 2 },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::ManaSpent),
-            Instruction::Discard(PlayerSet::Controller, 2),
+        &[
+            Instruction::may(2),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::ManaSpent),
+            Instruction::discard(2),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

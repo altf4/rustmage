@@ -6,22 +6,9 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
-            relation: CastRelation::You,
-            filter: CastFilter::Noncreature,
-            ordinal: None,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Grow {
-            subject: Subject::Source,
-            power: 1,
-            toughness: 1,
-        }],
-    }],
+    triggers: &[TriggeredAbility::PROWESS],
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         adventure_identity: Some("Elusive Otter // Grove's Bounty"),
         adventure_spell: Some(Card(5423)),
         ..CardExtras::EMPTY

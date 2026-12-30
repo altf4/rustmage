@@ -11,16 +11,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[
         StaticAbilityGroup {
             line: 0,
-            first_layer: AbilityLayer::Ability,
+            first_layer: AbilityLayer::Modify,
             fragments: &[StaticAbilityFragment::CreatureGroupBonus {
                 filters: &[CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: true,
+                    required_kinds: ARTIFACT_KIND,
+                    ..CreatureFilter::YOURS
                 }],
                 stats: Stats {
                     power: 1,
@@ -30,13 +25,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         StaticAbilityGroup {
             line: 1,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+            first_layer: AbilityLayer::Modify,
+            fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
         },
     ],
-    extras: &CardExtras {
-        cost_reductions: &[REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

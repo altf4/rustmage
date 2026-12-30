@@ -3,24 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfKicked { skip: 2 },
-            Instruction::CreateTokens {
-                token: Card(6979),
-                amount: 4,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(6979), 4),
             Instruction::Skip(1),
-            Instruction::CreateTokens {
-                token: Card(6979),
-                amount: 2,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card(6979), 2),
         ],
     ),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            generic: 4,
-            ..ManaCost::ZERO
-        }),
+        kicker_cost: Some(generic(4)),
 
         ..CardExtras::EMPTY
     },

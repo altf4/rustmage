@@ -3,23 +3,11 @@ use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const fn target(kinds: u8, relation: i8) -> TargetPlan {
-    TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds,
-        relation,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }))
-}
 const GIVE: CardRules = CardRules {
     effect: Effect::Spell(
-        target(1 | 16, 0),
+        TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(1 | 16))),
         &[
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::TargetPermanentManaValue(0),
             ),
@@ -33,16 +21,19 @@ const GIVE: CardRules = CardRules {
 };
 const DESTROY: CardRules = CardRules {
     effect: Effect::Spell(
-        target(16, -1),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            16,
+            TargetRelation::Any,
+        ))),
         &[
             Instruction::IfTargetManaValueAtMost {
-                maximum: 1,
+                maximum: AmountValue::Fixed(1),
                 skip: 3,
             },
-            Instruction::Destroy,
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::DESTROY,
+            Instruction::draw(1),
             Instruction::Skip(1),
-            Instruction::Destroy,
+            Instruction::DESTROY,
         ],
     ),
     ..CardRules::EMPTY

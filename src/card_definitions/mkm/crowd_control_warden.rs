@@ -1,31 +1,16 @@
 const OTHER_CREATURES: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
     other: true,
-    cards_only: false,
+    ..CountFilter::controlled(CREATURE_KIND)
 });
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     extras: &CardExtras {
         disguise: Some(DisguiseSpec {
-            mana: ManaCost {
-                colored: [0, 0, 0, 0, 2, 0],
-                generic: 3,
-            },
+            mana: ManaCost::with_symbols(3, &[ChoiceColor::Green; 2]),
             alternatives: &[
-                ManaCost {
-                    colored: [1, 0, 0, 0, 1, 0],
-                    generic: 3,
-                },
-                ManaCost {
-                    colored: [2, 0, 0, 0, 0, 0],
-                    generic: 3,
-                },
+                ManaCost::with_symbols(3, &[ChoiceColor::White, ChoiceColor::Green]),
+                ManaCost::with_symbols(3, &[ChoiceColor::White; 2]),
             ],
             modifier: DisguiseCostModifier::None,
         }),

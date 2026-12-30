@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const INCREASE: ReplacementSpec = ReplacementSpec::ControlledColorOrKindDamageToOpponentPlus {
@@ -15,10 +15,6 @@ const INCREASE_RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, INCREASE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[INCREASE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const SHIELD_RULES: CardRules = CardRules {
@@ -28,10 +24,6 @@ const SHIELD_RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, SHIELD)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[SHIELD],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const FOG: CardRules = CardRules {
@@ -127,8 +119,11 @@ const RECEIPT_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         &[
-            Instruction::DamageRememberPlayersScaled(AmountValue::Fixed(2)),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::DamageDealtThisWay),
+            Instruction::Damage {
+                amount: AmountValue::Fixed(2),
+                mode: DamageMode::Record(DamageRecord::Players),
+            },
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::DamageDealtThisWay),
         ],
     ),
     ..CardRules::EMPTY
@@ -136,28 +131,14 @@ const RECEIPT_SPELL: CardRules = CardRules {
 const REDIRECT: ReplacementSpec = ReplacementSpec::RedirectControllerDamageToEnchantedCreature;
 const AURA: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
-        TargetRule::creature_you_control(),
+        TargetRule::YOUR_CREATURE,
     ))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: 0,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::YOUR_CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, REDIRECT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[REDIRECT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -218,18 +199,17 @@ fn group_counters_include_kindred_and_exclude_only_the_exact_source() {
             guard: ActivationGuard::Always,
             cost: ActivationCost::ZERO,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutOtherPermanentGroupCounters {
-                filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
+            program: &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::Matching(&[BattlefieldFilter {
                     subtype: Some("Goblin"),
-                    max_mana: u32::MAX,
-                }],
-                kind: CounterKind::PlusOne,
-                amount: 1,
+                    ..BattlefieldFilter::YOURS
+                }]),
+                predicates: &[TargetPredicate::OtherThanSource],
+                effect: BattlefieldGroupEffect::AddCounters {
+                    kind: CounterKind::PlusOne,
+                    amount: AmountValue::Fixed(1),
+                    remember: false,
+                },
             }],
             sorcery: false,
             once_per_turn: false,

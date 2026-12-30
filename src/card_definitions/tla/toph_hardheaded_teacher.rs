@@ -3,35 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 4 | 8,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Discard,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        artifact_enchantment_or_token: false,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        subtype: None,
-                    },
-                    amount: 1,
-                    optional_skip: Some(1),
-                },
-                Instruction::ReturnToHand,
-            ],
+            targets: one(TargetRule::in_your_graveyard(INSTANT_OR_SORCERY)),
+            program: &[Instruction::may_discard(1, 1), Instruction::RETURN_TO_HAND],
         },
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {
@@ -39,33 +12,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 filter: CastFilter::Any,
                 ordinal: None,
             },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 2,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::your_permanent(LAND_KIND)),
             program: &[
                 Instruction::AnimateEarthbendTargets,
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
                 Instruction::RegisterEarthbendReturn,
                 Instruction::IfEventObjectSubtype {
                     subtype: "Lesson",
                     skip: 1,
                 },
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
             ],
         },
     ],

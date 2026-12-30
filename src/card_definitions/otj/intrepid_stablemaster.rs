@@ -1,11 +1,7 @@
-const GREEN: ManaProduction = ManaProduction::Fixed([0, 0, 0, 0, 1, 0]);
+const GREEN: ManaProduction = ManaProduction::colored(ChoiceColor::Green, 1);
 const MOUNT_OR_VEHICLE: ManaProduction = ManaProduction::Tagged {
     production: &ManaProduction::any_color(2),
-    quality: &ManaQuality {
-        restriction: ManaRestriction::SpellSubtypeAny(&["Mount", "Vehicle"]),
-        spell_bonus: ManaSpellBonus::None,
-        retention: ManaRetention::Step,
-    },
+    quality: &ManaQuality::restricted(ManaRestriction::SpellSubtypeAny(&["Mount", "Vehicle"])),
 };
 
 const fn tap_for_mana(program: &'static [Instruction]) -> ActivatedAbility {
@@ -14,10 +10,7 @@ const fn tap_for_mana(program: &'static [Instruction]) -> ActivatedAbility {
         guard: ActivationGuard::Always,
         cycling: false,
         exhaust: false,
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::TAP,
         targets: TargetPlan::NONE,
         program,
         sorcery: false,

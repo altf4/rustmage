@@ -87,43 +87,28 @@ impl NoncreatureCastLimit {
     }
 }
 
-pub(super) trait FreeHandCast {
-    fn has_own_turn_free_hand_cast(self) -> bool;
-    fn has_creature_count_free_hand_cast(self) -> bool;
-    fn has_free_hand_cast(self) -> bool;
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn own_turn_free_hand_cast(fragment: &StaticAbilityFragment) -> bool {
+    matches!(
+        fragment,
+        StaticAbilityFragment::OwnTurnFreeHandInstantSorcery
+            | StaticAbilityFragment::OwnTurnFreeHandOrLibraryTop
+    )
 }
 
-impl FreeHandCast for Card {
-    fn has_own_turn_free_hand_cast(self) -> bool {
-        self.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|f| {
-                matches!(
-                    f,
-                    StaticAbilityFragment::OwnTurnFreeHandInstantSorcery
-                        | StaticAbilityFragment::OwnTurnFreeHandOrLibraryTop
-                )
-            })
-        })
-    }
-    fn has_creature_count_free_hand_cast(self) -> bool {
-        self.static_ability_groups().iter().any(|group| {
-            group.fragments.iter().any(|f| {
-                matches!(
-                    f,
-                    StaticAbilityFragment::FreeHandCastAtMostControlledCreatures
-                )
-            })
-        })
-    }
-    fn has_free_hand_cast(self) -> bool {
-        self.static_ability_groups().iter().any(|group| {
-            group
-                .fragments
-                .iter()
-                .any(|f| matches!(f, StaticAbilityFragment::FreeHandCast))
-        })
-    }
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn creature_count_free_hand_cast(fragment: &StaticAbilityFragment) -> bool {
+    matches!(
+        fragment,
+        StaticAbilityFragment::FreeHandCastAtMostControlledCreatures
+    )
 }
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) fn free_hand_cast(fragment: &StaticAbilityFragment) -> bool {
+    matches!(fragment, StaticAbilityFragment::FreeHandCast)
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn noncreature_casting_prohibited_for(&self, actor: Player) -> bool {
@@ -531,7 +516,7 @@ impl Game {
                 let reference = self.object_ref(id);
                 if object.controller != player
                     || object.zone != Zone::Battlefield
-                    || !object.card.has_own_turn_free_hand_cast()
+                    || !object.card.static_fragments().any(own_turn_free_hand_cast)
                     || used.contains(linear::identity(Some(reference)))
                 {
                     return None;
@@ -620,7 +605,7 @@ impl Game {
             let object = &self.state.objects[id as usize];
             object.controller == player
                 && object.zone == Zone::Battlefield
-                && object.card.has_free_hand_cast()
+                && object.card.static_fragments().any(free_hand_cast)
                 && self.printed_abilities_available(id)
         })
     }
@@ -649,13 +634,11 @@ impl Game {
             let object = &self.state.objects[id as usize];
             object.zone == Zone::Battlefield
                 && object.controller == player
-                && object.card.has_creature_count_free_hand_cast()
-                && self.continuous_fragment_available(id, |fragment| {
-                    matches!(
-                        fragment,
-                        StaticAbilityFragment::FreeHandCastAtMostControlledCreatures
-                    )
-                })
+                && object
+                    .card
+                    .static_fragments()
+                    .any(creature_count_free_hand_cast)
+                && self.continuous_fragment_available(id, creature_count_free_hand_cast)
         })
     }
     pub(super) fn has_graveyard_cast(
@@ -707,11 +690,9 @@ impl Game {
                     && crate::cards::CastFilter::Permanent.matches(spell)
                     && cast_origins::emblem_permanent_graveyard_origin_available(self, player))
                 || (kind == GraveyardCastKind::Cast
-                    && object.card.static_ability_groups().iter().any(|group| {
-                        group.fragments.iter().any(|fragment| {
+                    && object.card.static_fragments().any(|fragment| {
                         matches!(*fragment, StaticAbilityFragment::SelfGraveyardCastIf(condition)
                             if self.stat_value(condition, self.object_ref(card), player) != 0)
-                    })
                     }))
                 || (matches!(kind, GraveyardCastKind::Cast | GraveyardCastKind::Play)
                     && self.state.active == player
@@ -871,12 +852,7 @@ impl Game {
                 if provider.zone != Zone::Battlefield || provider.controller != player {
                     continue;
                 }
-                for fragment in provider
-                    .card
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments)
-                {
+                for fragment in provider.card.static_fragments() {
                     let available = || {
                         self.continuous_fragment_available(source, |candidate| {
                             std::ptr::eq(fragment, candidate)

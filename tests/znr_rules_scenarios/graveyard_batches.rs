@@ -3,16 +3,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const GRAVE_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE_CREATURE: TargetRule = TargetRule::in_your_graveyard(1);
 const fn grave_class(predicate: &'static TargetPredicate) -> TargetRule {
     TargetRule::Filtered {
         base: &GRAVE_CREATURE,
@@ -43,43 +34,35 @@ const DISCOUNT: SpellReduction = SpellReduction {
     guard: StepGuard::Always,
 };
 const PARTY_RETURN: CardRules = CardRules {
-    effect: Effect::Spell(TWO_ROLES, &[Instruction::ReturnAllTargetsToBattlefield]),
+    effect: Effect::Spell(
+        TWO_ROLES,
+        &[Instruction::all_targets(TargetMove::Battlefield(
+            ReturnSpec::OWNER,
+        ))],
+    ),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const ENTRY_OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersBatchYou {
-            predicate: EntryPredicate::Kinds(1),
+            predicate: EntryPredicate::kinds(1),
             other: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
 const GRAVE_EXILE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        &[Instruction::Exile],
+        one(TargetRule::graveyard(1, TargetRelation::Any)),
+        &[Instruction::EXILE],
     ),
     ..CardRules::EMPTY
 };
@@ -211,7 +194,7 @@ const EXILE_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CardsExiledFromBattlefieldOrGraveyard,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -271,7 +254,10 @@ const fn distinct_targets(min: u16) -> TargetPlan {
     })
 }
 const AWAKEN: CardRules = CardRules {
-    effect: Effect::Spell(distinct_targets(0), &[Instruction::ReturnToBattlefield]),
+    effect: Effect::Spell(
+        distinct_targets(0),
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
+    ),
     extras: &CardExtras {
         x_symbols: 1,
         ..CardExtras::EMPTY
@@ -389,7 +375,7 @@ fn x_is_an_individual_ceiling_and_only_surviving_original_graveyard_targets_retu
 
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::YourSpell),
+        one(TargetRule::YOUR_SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: true,
@@ -442,7 +428,10 @@ fn a_copy_keeps_its_x_and_cannot_finish_new_targets_with_a_repeated_mana_value()
 #[test]
 fn projecting_a_required_group_uses_the_cheapest_distinct_mana_values() {
     const REQUIRED: CardRules = CardRules {
-        effect: Effect::Spell(distinct_targets(2), &[Instruction::ReturnToBattlefield]),
+        effect: Effect::Spell(
+            distinct_targets(2),
+            &[Instruction::return_targets(ReturnSpec::OWNER)],
+        ),
         ..AWAKEN
     };
     let p = Player::P0;

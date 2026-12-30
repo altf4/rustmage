@@ -5,23 +5,14 @@ use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const P: Player = Player::P0;
-const OPPOSING_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OPPOSING_CREATURE: TargetRule = TargetRule::OPPOSING_CREATURE;
 const LINKED_CAST: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: one(OPPOSING_CREATURE),
-            program: &[Instruction::ExileAllTargetsLinkedToSource],
+            program: &[Instruction::all_targets(TargetMove::ExileLinked)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfLeaves,
@@ -32,16 +23,7 @@ const LINKED_CAST: CardRules = CardRules {
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::ExileControlledForLinkedReturn,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
         }),
         ..CardExtras::EMPTY
     },
@@ -304,31 +286,19 @@ const THRESHOLD: StatValue = StatValue::AtLeast {
     value: &StatValue::LinkedExileCardCount,
     minimum: 3,
 };
-const BOOST: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: THRESHOLD,
-    stats: Stats {
-        power: 3,
-        toughness: 3,
-    },
-};
+const BOOST: ScalingModifier = ScalingModifier::source(THRESHOLD, 3, 3);
 const EXILE_COUNT: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: THRESHOLD,
-                keywords: Keywords::HEXPROOF,
-            },
-            StaticAbilityFragment::ScalingModifier(0, BOOST),
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::HEXPROOF).when(THRESHOLD),
+            ),
+            StaticAbilityFragment::ScalingModifier(BOOST),
         ],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[BOOST],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -384,7 +354,7 @@ const COPIER: CardRules = CardRules {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::Always,
         cost: ActivationCost::ZERO,
-        targets: one(TargetRule::creature_you_control()),
+        targets: one(TargetRule::YOUR_CREATURE),
         program: &[Instruction::CopyTargetForSourceIncarnation],
         sorcery: false,
         once_per_turn: false,

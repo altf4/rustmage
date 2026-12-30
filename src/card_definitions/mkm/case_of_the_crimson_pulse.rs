@@ -1,45 +1,27 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Discard(PlayerSet::Controller, 1),
-                Instruction::Draw(PlayerSet::Controller, 2),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
-                guard: StepGuard::SourceUnsolved(&StepGuard::Threshold {
-                    value: StepValue::Hand,
-                    minimum: None,
-                    maximum: Some(0),
-                }),
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+        TriggeredAbility::enters(&[Instruction::discard(1), Instruction::draw(2)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                guard: StepGuard::SourceUnsolved(&StepGuard::at_most(
+                    StatValue::ControllerHandSize,
+                    0,
+                )),
+                event: &TriggerCondition::YOUR_END_STEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SolveSource],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::When {
+            &[Instruction::SolveSource],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::When {
                 guard: StepGuard::SourceSolved,
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::Upkeep,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
+                event: &TriggerCondition::YOUR_UPKEEP,
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::DiscardHand(PlayerSet::Controller),
-                Instruction::Draw(PlayerSet::Controller, 2),
+            &[
+                Instruction::discard_hand(PlayerSet::Controller),
+                Instruction::draw(2),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

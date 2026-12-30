@@ -5,10 +5,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::MustBeBlockedByAll],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 3)],
-    }],
+    triggers: &[TriggeredAbility::dies(&[Instruction::draw(3)])],
     ..CardRules::EMPTY
 };

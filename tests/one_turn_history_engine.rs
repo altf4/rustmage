@@ -5,46 +5,39 @@ use rustmage_core::{cards::*, engine::*};
 
 const CHARGE_EVENT: StatValue =
     StatValue::NamedCounterRemovedOrPermanentSentToGraveyard(CounterKind::Charge);
-const ARTIFACT_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 16,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const ARTIFACT_TARGET: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+    16,
+    TargetRelation::Any,
+)));
 const PAYOFF: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Expression {
                 value: StatValue::ArtifactEntriesThisTurn,
                 minimum: Some(3),
                 maximum: None,
             },
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
 const TWO_FOOD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::CreateTokens {
-            token: Card(5246), // Food
-            amount: 2,
-            tapped: false,
-        }],
+        &[Instruction::create_tokens(
+            // Food
+            Card(5246),
+            2,
+        )],
     ),
     ..CardRules::EMPTY
 };
 const DESTROY: CardRules = CardRules {
-    effect: Effect::Spell(ARTIFACT_TARGET, &[Instruction::Destroy]),
+    effect: Effect::Spell(ARTIFACT_TARGET, &[Instruction::DESTROY]),
     ..CardRules::EMPTY
 };
 const REMOVE: CardRules = CardRules {
@@ -63,7 +56,7 @@ const SPEND: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -86,7 +79,7 @@ const OBSERVER: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
         sorcery: false,
         once_per_turn: false,
     }],

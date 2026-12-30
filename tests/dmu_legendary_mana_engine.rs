@@ -54,16 +54,19 @@ const ANIMATED_ARTIFACT: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
         cost: ActivationCost::ZERO,
-        program: &[Instruction::AnimateSourceColored(
-            AnimationSpec {
+        program: &[Instruction::ChangeForm {
+            subject: Subject::Source,
+            mode: AnimationTypeMode::AddCreature,
+            spec: &AnimationSpec {
                 artifact: false,
                 creature_types: AnimationCreatureTypes::Named(&["Golem"]),
                 base: Some((2, 2)),
                 keywords: Keywords::NONE,
                 duration: AnimationDuration::EndOfTurn,
             },
-            1,
-        )],
+            colors: Some(1),
+            base_size: None,
+        }],
         ..TAP
     }],
     ..CardRules::EMPTY

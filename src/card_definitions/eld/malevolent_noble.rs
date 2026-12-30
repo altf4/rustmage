@@ -14,27 +14,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 kind: EffectChoiceKind::FilteredCost {
                     action: CostAction::Sacrifice,
                     // An artifact Noble can sacrifice itself via the first alternative.
-                    any: &[CostMatch::Kinds(16), CostMatch::OtherKinds(1)],
+                    any: &[
+                        CostMatch::Kinds(ARTIFACT_KIND),
+                        CostMatch::OtherKinds(CREATURE_KIND),
+                    ],
                 },
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    nonland: false,
-                    source_only: false,
-                    other: false,
-                    subtype: None,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                },
+                filter: SacrificeFilter::ANY,
             }),
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };

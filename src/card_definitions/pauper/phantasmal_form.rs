@@ -1,17 +1,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 2,
-        }),
+        TargetPlan::up_to(2, TargetRule::CREATURE),
         &[
             Instruction::AddCharacteristics {
                 subject: Subject::Targets,
                 addition: CharacteristicAddition {
                     card_types: 0,
                     creature_types: &["Illusion"],
-                    colors: 2,
+                    colors: colors::BLUE,
                     duration: AnimationDuration::EndOfTurn,
                 },
             },
@@ -24,7 +20,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 keywords: Keywords::FLYING,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

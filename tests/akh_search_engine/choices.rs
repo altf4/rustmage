@@ -4,9 +4,7 @@ use rustmage_core::cards::authored::CardExtras;
 
 const DISPOSSESS_ROUTE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         &[
             Instruction::ChooseArtifactCardName,
             Instruction::ExileAnyNumberTargetNamedCards,
@@ -55,10 +53,7 @@ const CAST_NAME_LOCK: CardRules = CardRules {
 };
 
 const DISCARD: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Discard(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::discard(1)]),
     ..CardRules::EMPTY
 };
 

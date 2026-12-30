@@ -2,14 +2,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::CreateTokens {
-                token: Card(9595),
-                amount: 2,
-                tapped: false,
-            },
-            Instruction::GrantControlledCreaturesWithoutSubtypeUntilNextTurn {
-                subtype: "Angel",
-                keywords: Keywords::INDESTRUCTIBLE,
+            Instruction::create_tokens(Card(9595), 2),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[TargetPredicate::WithoutSubtype("Angel")],
+                effect: BattlefieldGroupEffect::GrantUntilNextTurn(Keywords::INDESTRUCTIBLE),
             },
         ],
     ),

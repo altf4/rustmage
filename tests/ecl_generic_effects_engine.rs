@@ -1,7 +1,7 @@
 //! Shared Lorwyn program effects without admitting new card definitions.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::{cards::*, engine::*};
 fn card(name: &str) -> Card {
@@ -29,7 +29,7 @@ fn drain(g: &mut Game) {
             && g.state.pending_triggers.is_empty()
     });
 }
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 
 #[test]
 fn return_then_lose_abilities_preserves_entry_choices_and_frozen_entry_trigger() {
@@ -49,7 +49,7 @@ fn return_then_lose_abilities_preserves_entry_choices_and_frozen_entry_trigger()
             TriggeredAbility {
                 condition: TriggerCondition::SelfEnters,
                 targets: TargetPlan::NONE,
-                program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+                program: &[Instruction::draw(1)],
             },
         ],
         ..CardRules::EMPTY
@@ -137,7 +137,7 @@ fn return_then_lose_abilities_preserves_entry_choices_and_frozen_entry_trigger()
 }
 
 const KILL: CardRules = CardRules {
-    effect: Effect::Spell(CREATURE, &[Instruction::Destroy]),
+    effect: Effect::Spell(CREATURE, &[Instruction::DESTROY]),
     ..CardRules::EMPTY
 };
 const DRAW_LOCK: CardRules = CardRules {
@@ -153,8 +153,8 @@ const DRAW: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::Each, 2),
-            Instruction::LoseLife(PlayerSet::Controller, 1),
+            Instruction::Draw(PlayerSet::Each, AmountValue::Fixed(2)),
+            Instruction::lose_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -216,12 +216,16 @@ fn chosen_type_return_is_simultaneous_and_filters_owner_and_creature() {
 }
 const DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
-        &[Instruction::DamagePlayerCreatures {
-            players: PlayerSet::Targeted,
-            amount: 2,
+        TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::TARGET_PLAYERS_CREATURES,
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Damage {
+                amount: AmountValue::Fixed(2),
+                players: GroupDamagePlayers::None,
+                target_amount: 0,
+                exile_if_dies: None,
+            },
         }],
     ),
     ..CardRules::EMPTY
@@ -245,9 +249,12 @@ fn damage_player_creatures_preserves_players_and_other_controllers() {
 const ENTER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEntersYou,
+        condition: TriggerCondition::YOUR_CREATURE_ENTERS,
         targets: TargetPlan::NONE,
-        program: &[Instruction::EnteringPowerDamagePlayers(PlayerSet::Opponent)],
+        program: &[Instruction::DamageByObject {
+            actor: DamageActor::EventPower,
+            players: Some(PlayerSet::Opponent),
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -288,7 +295,7 @@ const DELAY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopChoosePlayScaled {
+        program: &[Instruction::ExileTopChoosePlay {
             amount: AmountValue::DeathEventPower,
             next_turn: true,
         }],
@@ -325,7 +332,10 @@ const COUNTER_DEATH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileDeathCounterTotalUntilNextEnd],
+        program: &[Instruction::exile_for_play(
+            AmountValue::DeathEventCounterTotal,
+            ExileWindow::UntilNextEndStep,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -413,10 +423,6 @@ const CHOSEN_DOUBLE: CardRules = CardRules {
             ReplacementSpec::DoubleControlledChosenTypeDamage,
         )],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ReplacementSpec::DoubleControlledChosenTypeDamage],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 #[test]
@@ -488,22 +494,7 @@ fn hand_exile_keeps_apnap_selections_private_until_the_simultaneous_move() {
     const EXILE: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::ChooseObjects {
-                kind: EffectChoiceKind::ExileFromHand,
-                players: PlayerSet::Each,
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
-                optional_skip: None,
-            }],
+            &[Instruction::exile_from_hand(PlayerSet::Each, 1)],
         ),
         ..CardRules::EMPTY
     };
@@ -601,21 +592,12 @@ fn delayed_death_targets_once_when_placed_on_the_stack() {
     const TARGETED: CardRules = CardRules {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::DelayedTargetEvent,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 2,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(2))),
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::PlusOne,
+                1,
+            )],
         }],
         ..DELAY
     };

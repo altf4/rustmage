@@ -6,21 +6,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::StaticCastRestriction(0, 1)],
+        fragments: &[StaticAbilityFragment::StaticCastRestriction(1)],
     }],
-    extras: &CardExtras {
-        static_cast_restriction: 1,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CreatureDamaged {
             relation: CastRelation::You,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+        targets: one(TargetRule::Any),
         program: &[
             Instruction::MayOncePerTurn { skip: 2 },
             Instruction::RecordOncePerTurn,
-            Instruction::DamageScaled(AmountValue::DamageReceivedAmount),
+            Instruction::damage_amount(AmountValue::DamageReceivedAmount),
         ],
     }],
     ..CardRules::EMPTY

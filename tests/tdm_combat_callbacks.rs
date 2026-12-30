@@ -7,7 +7,7 @@ use rustmage_core::engine::*;
 
 const WARRIOR: Card = Card::test_index(5255);
 const FOOD: Card = Card::test_index(5246);
-const OWN: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control()));
+const OWN: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE));
 const fn callback(targets: TargetPlan, program: &'static [Instruction]) -> TriggeredAbility {
     TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
@@ -52,7 +52,11 @@ const ASSAULT: CardRules = CardRules {
         },
         callback(
             TargetPlan::NONE,
-            &[Instruction::UntapPlayerCreatures(PlayerSet::Controller)],
+            &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::UNTAP,
+            }],
         ),
     ],
     ..CardRules::EMPTY
@@ -84,16 +88,14 @@ const INSTALL: CardRules = CardRules {
                 keywords: Keywords::DOUBLE_STRIKE,
             }],
         ),
+        callback(TargetPlan::NONE, &[Instruction::lose_and_gain_life(1)]),
         callback(
             TargetPlan::NONE,
-            &[
-                Instruction::LoseLife(PlayerSet::Opponent, 1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
-            ],
-        ),
-        callback(
-            TargetPlan::NONE,
-            &[Instruction::UntapPlayerCreatures(PlayerSet::Controller)],
+            &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::UNTAP,
+            }],
         ),
     ],
     ..CardRules::EMPTY
@@ -149,16 +151,16 @@ const PAIR_PHASE: CardRules = CardRules {
 };
 const COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY
 };
 const SALT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::CreateTemporaryTokens {
                 token: WARRIOR,
                 amount: AmountValue::Fixed(2),
@@ -177,19 +179,15 @@ const FOOD_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const ADD_FOOD: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: FOOD_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: FOOD_GROUPS,
-        replacement_effects: &[ADD_FOOD_SPEC],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const SUPPRESS: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        entry_trigger_suppression: 1,
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::EntryTriggerSuppression(1)],
+    }],
     ..CardRules::EMPTY
 };
 const MARDU: CardRules = CardRules {
@@ -199,20 +197,11 @@ const MARDU: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 0,
-                    other: true,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                rule: TargetRule::OTHER_CREATURE_YOU_CONTROL,
                 min: 0,
                 max: 1,
             }),
-            program: &[Instruction::ExileUntilSourceLeaves],
+            program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
@@ -228,12 +217,12 @@ const BLUEPRINT: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfAttacks,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 9)],
+            program: &[Instruction::gain_life(9)],
         },
     ],
     ..CardRules::EMPTY
@@ -846,15 +835,7 @@ fn temporary_token_keywords_and_delay_wait_for_as_entry_copy_choices_and_actual_
         effect: Effect::Creature(1, 1),
         extras: &CardExtras {
             entry_copy: Some(EntryCopySpec {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
+                filters: &[BattlefieldFilter::YOUR_CREATURE],
                 optional: true,
             }),
             ..CardExtras::EMPTY
@@ -970,7 +951,7 @@ fn copied_exile_triggers_link_multiple_cards_and_copy_each_in_one_replacement_ev
     let mut packet = g.activation_item(Player::P0, src, 0);
     packet.kind = StackKind::TriggeredAbility { ability: 0 };
     packet.targets = vec![g.bind_target(Target::Card(second))];
-    g.exile_until_source_leaves(&packet);
+    g.exile_until_source_leaves(&packet, ExileFollowUp::None);
     assert_eq!(g.state.exile_links.len(), 2);
     doubler(&mut g, Player::P0);
     attack(&mut g, Player::P0, &[src]);
@@ -1007,9 +988,9 @@ const ATTACKING_SOURCE_COPY: CardRules = CardRules {
 const SMALL_ENTRANT: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherFilteredEntersYou(EntryPredicate::CreaturePowerAtMost(2)),
+        condition: TriggerCondition::other_enters_you(EntryPredicate::CreaturePowerAtMost(2)),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -1261,14 +1242,14 @@ fn linked_nonpermanent_filter_preserves_valid_recipe_alignment_and_ability_origi
     item.kind = StackKind::TriggeredAbility { ability: 0 };
     item.source_ability_origin = origin;
     item.targets = vec![g.bind_target(Target::Card(foreign))];
-    g.exile_until_source_leaves(&item);
+    g.exile_until_source_leaves(&item, ExileFollowUp::None);
     g.expire_temporary_copies(true);
     assert_eq!(g.copy_ability_origin(native), None);
     let valid = put(&mut g, p, "Bear Cub", Zone::Battlefield);
     let mut item = g.activation_item(p, source, 0);
     item.kind = StackKind::TriggeredAbility { ability: 0 };
     item.targets = vec![g.bind_target(Target::Card(valid))];
-    g.exile_until_source_leaves(&item);
+    g.exile_until_source_leaves(&item, ExileFollowUp::None);
     assert_eq!(g.state.exile_links.len(), 3);
     put(&mut g, p, "Ghost Vacuum", Zone::Battlefield);
     attack(&mut g, p, &[source]);
@@ -1322,7 +1303,7 @@ fn linked_original_and_fresh_copy_template_origins_remain_separate_and_departure
     copied.kind = StackKind::TriggeredAbility { ability: 0 };
     copied.source_ability_origin = origin;
     copied.targets = vec![g.bind_target(Target::Card(second))];
-    g.exile_until_source_leaves(&copied);
+    g.exile_until_source_leaves(&copied, ExileFollowUp::None);
     assert_eq!(g.state.exile_links.len(), 2);
     g.expire_temporary_copies(true);
     assert_eq!(g.copy_ability_origin(native), None);
@@ -1472,15 +1453,7 @@ fn temporary_token_entry_choice_preserves_owned_completion_and_real_recipients_a
         effect: Effect::Creature(1, 1),
         extras: &CardExtras {
             entry_copy: Some(EntryCopySpec {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
+                filters: &[BattlefieldFilter::YOUR_CREATURE],
                 optional: true,
             }),
             ..CardExtras::EMPTY
@@ -1759,10 +1732,9 @@ fn printed_storm_with_a_live_token_doubler_still_creates_one_spell_copy_and_posi
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfCast,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CopyCapturedSpell {
-                count: SpellCopyCount::EarlierSpellsThisTurn,
-                retarget: true,
-            }],
+            program: &[Instruction::copy_spell(
+                SpellCopyCount::EarlierSpellsThisTurn,
+            )],
         }],
         ..CardRules::EMPTY
     };

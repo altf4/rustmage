@@ -1,7 +1,7 @@
 //! Owned random graveyard exile and sequential tapped-copy entries.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::zone_replacements;
 use rustmage_core::rng::Rng;
 use rustmage_core::{cards::*, engine::*};
@@ -22,7 +22,7 @@ const HELLRAISER_REDUCTION: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Stat {
         value: StatValue::AtLeast {
-            value: &StatValue::GraveyardCards,
+            value: &StatValue::GRAVEYARD_CARDS,
             minimum: 9,
         },
         factor: 3,
@@ -40,19 +40,20 @@ const RANDOM_FREE_COPY: CardRules = CardRules {
             Instruction::CopyRememberedExileCastFree { excluded_kinds: 3 },
         ],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[HELLRAISER_REDUCTION],
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(HELLRAISER_REDUCTION)],
+    }],
     ..CardRules::EMPTY
 };
 
 const LANDFALL: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::LandEntersYou,
+        condition: TriggerCondition::LANDFALL,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -66,7 +67,7 @@ const ENTERING_CREATURE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
@@ -74,12 +75,13 @@ const ENTERING_CREATURE: CardRules = CardRules {
 const OPPOSING_ENTRY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEnters {
+        condition: TriggerCondition::Enters {
             relation: CastRelation::Opponent,
             other: true,
+            predicate: EntryPredicate::kinds(1),
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 7)],
+        program: &[Instruction::gain_life(7)],
     }],
     ..CardRules::EMPTY
 };
@@ -87,30 +89,14 @@ const EXILE_CARD_CHECK_KIND: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     activated: &[ActivatedAbility {
         cost: ActivationCost::ZERO,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+            0,
+            TargetRelation::Any,
+        ))),
         program: &[
-            Instruction::IfTargetCardKinds {
-                group: 0,
-                kinds: 1,
-                skip: 3,
-            },
-            Instruction::ExileAllTargets,
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5255),
-                amount: 1,
-                tapped: false,
-            },
-            Instruction::Skip(1),
-            Instruction::ExileAllTargets,
+            Instruction::exile_checking_type(1),
+            Instruction::if_any_counted(1),
+            Instruction::create_tokens(Card::from_catalogue_id(5255), 1),
         ],
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,

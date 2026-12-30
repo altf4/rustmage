@@ -3,29 +3,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::LIFELINK,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
-                relation: CastRelation::Any,
-                other: true,
-                nontoken: false,
-                subtype: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensScaled {
-                token: Card::from_catalogue_id(5575),
-                amount: AmountValue::SourceLastKnownPower,
-                tapped: false,
-            }],
-        },
+        TriggeredAbility::on_departure(
+            DepartureRule::OTHER_CREATURE_DIES,
+            &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
+        ),
+        TriggeredAbility::dies(&[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
+            token: Card::from_catalogue_id(5575),
+            amount: AmountValue::DeathEventPower,
+            tapped: false,
+        }]),
     ],
     ..CardRules::EMPTY
 };

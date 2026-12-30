@@ -1,33 +1,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 6),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::SetControllerLife(ResolvedStatValue::TotalControlledCreatureToughness),
-        ],
-    }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 5,
-            mana_component: true,
-            ..ActivationCost::ZERO
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::may(1),
+        Instruction::SetPlayersLife {
+            players: PlayerSet::Controller,
+            value: ResolvedStatValue::Stat(StatValue::ControlledTotalCreatureToughness),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrowResolved {
+    ])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::White])),
+        &[Instruction::Grow {
             subject: Subject::Source,
-            value: ResolvedStatValue::Stat(StatValue::ControllerLife),
+            amount: AmountValue::Stat(StatValue::ControllerLife),
             power: 1,
             toughness: 1,
         }],
-        sorcery: false,
-        exhaust: false,
-        cycling: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

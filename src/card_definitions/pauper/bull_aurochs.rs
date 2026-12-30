@@ -1,35 +1,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::TRAMPLE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::GrowScaled {
-                subject: Subject::Source,
-                amount: AmountValue::Stat(StatValue::AllAttackingSubtype("Aurochs")),
-                power: 1,
-                toughness: 0,
-            },
-            Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::SourceAttacking,
-                    minimum: Some(1),
-                    maximum: None,
-                },
-                skip: 2,
-            },
-            Instruction::IfSubjectSubtype {
-                subject: Subject::Source,
-                subtype: "Aurochs",
-                skip: 1,
-            },
-            Instruction::Grow {
-                subject: Subject::Source,
-                power: -1,
-                toughness: 0,
-            },
-        ],
-    }],
+    triggers: &[TriggeredAbility::attacks(&[
+        Instruction::Grow {
+            subject: Subject::Source,
+            amount: AmountValue::Stat(StatValue::AllAttackingSubtype("Aurochs")),
+            power: 1,
+            toughness: 0,
+        },
+        Instruction::If {
+            guard: StepGuard::at_least(StatValue::SourceAttacking, 1),
+            skip: 2,
+        },
+        Instruction::IfSubjectSubtype {
+            subject: Subject::Source,
+            subtype: "Aurochs",
+            skip: 1,
+        },
+        Instruction::grow(Subject::Source, -1, 0),
+    ])],
     ..CardRules::EMPTY
 };

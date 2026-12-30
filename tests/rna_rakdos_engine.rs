@@ -33,12 +33,12 @@ const RULES: CardRules = CardRules {
                 paid: false,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
             Instruction::IfSpectaclePaid {
                 paid: true,
                 skip: 1,
             },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
     }],
     ..CardRules::EMPTY
@@ -58,26 +58,14 @@ const DEARER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfSpectacleEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..RULES
 };
 const ADDITIONAL: CardRules = CardRules {
     extras: &CardExtras {
         spectacle_cost: Some(LOW_COST),
-        additional_cost: Some(AdditionalCost {
-            kind: EffectChoiceKind::Discard,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-        }),
+        additional_cost: Some(AdditionalCost::DISCARD),
         ..CardExtras::EMPTY
     },
     ..RULES
@@ -362,15 +350,12 @@ const LINKED_PLAY: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::PlayLinkedExileOnOwnTurnAfterOpponentLifeLoss],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopLibraryRememberLinked {
+        program: &[Instruction::ExileTopLibrary {
             players: PlayerSet::Controller,
             amount: AmountValue::Fixed(1),
+            result: LibraryExile::Link,
         }],
     }],
     ..CardRules::EMPTY
@@ -477,7 +462,7 @@ const FONT: CardRules = CardRules {
             relation: CastRelation::You,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::Blood,
             amount: AmountValue::LifeEventAmount,
@@ -492,8 +477,8 @@ const FONT: CardRules = CardRules {
             remove: Some((Some(CounterKind::Blood), 4)),
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        program: &[Instruction::Destroy],
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        program: &[Instruction::DESTROY],
         cycling: false,
         exhaust: false,
         sorcery: false,
@@ -722,7 +707,7 @@ const SHAMAN: CardRules = CardRules {
             kinds: 1 | 2 | 16,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::EventPlayer, 1)],
+        program: &[Instruction::damage_players(PlayerSet::EventPlayer, 1)],
     }],
     ..CardRules::EMPTY
 };
@@ -731,7 +716,7 @@ const LIFE_ABILITY: ActivatedAbility = ActivatedAbility {
     origin: ActivationOrigin::Battlefield,
     cost: ActivationCost::ZERO,
     targets: TargetPlan::NONE,
-    program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+    program: &[Instruction::gain_life(3)],
     cycling: false,
     exhaust: false,
     sorcery: false,
@@ -751,7 +736,7 @@ const LAND_WITH_ABILITIES: CardRules = CardRules {
         },
         ActivatedAbility {
             targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
+                rule: TargetRule::CREATURE,
                 min: 0,
                 max: 1,
             }),
@@ -765,13 +750,16 @@ const ANIMATING_WALKER: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
         ActivatedAbility {
-            program: &[Instruction::AnimateSource(AnimationSpec {
-                artifact: false,
-                creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
-                base: Some((3, 3)),
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
-            })],
+            program: &[Instruction::animate(
+                Subject::Source,
+                &AnimationSpec {
+                    artifact: false,
+                    creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
+                    base: Some((3, 3)),
+                    keywords: Keywords::NONE,
+                    duration: AnimationDuration::EndOfTurn,
+                },
+            )],
             ..LIFE_ABILITY
         },
         ActivatedAbility {
@@ -887,11 +875,11 @@ const HAUNT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CardEntersGraveyard(CastRelation::Opponent),
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -1250,7 +1238,7 @@ const BLOCKED_COMBATANT: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfBecomesBlockedByCreature,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -1457,7 +1445,7 @@ const CAPTIVE_ENTRY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+        program: &[Instruction::gain_life(3)],
     }],
     ..CardRules::EMPTY
 };
@@ -1614,7 +1602,7 @@ const GRAVEYARD_BATCH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CreatureCardsEnterAnyGraveyard,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+        program: &[Instruction::gain_life(4)],
     }],
     ..CardRules::EMPTY
 };
@@ -1622,7 +1610,7 @@ const COIN_COPIES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenCreature),
+            condition: TriggerCondition::enters_you(EntryPredicate::nontoken(1)),
             targets: TargetPlan::NONE,
             program: &[Instruction::FlipUntilLossCopyEnteringCreature { ability: 1 }],
         },
@@ -1781,26 +1769,13 @@ fn repeated_coin_wins_use_the_departing_entrant_blueprint_and_exile_exact_tokens
 const LIBRARY_POWER: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[Instruction::RevealUntilCreatureSetSourceBaseUntilNextTurn { multiplier: 2 }],
     }],
     ..CardRules::EMPTY
 };
-const GRAVEYARD_SIZE: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Graveyard,
-    relation: -1,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-});
+const GRAVEYARD_SIZE: StatValue = StatValue::Count(CountFilter::graveyard(CastRelation::Any, 1));
 const SIGNED_LIBRARY_STATS: DynamicStats = DynamicStats {
     power: Some(StatExpr {
         value: GRAVEYARD_SIZE,
@@ -1818,12 +1793,8 @@ const SIGNED_LIBRARY_CREATURE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, SIGNED_LIBRARY_STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(SIGNED_LIBRARY_STATS)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(SIGNED_LIBRARY_STATS),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

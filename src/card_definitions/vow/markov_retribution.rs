@@ -1,71 +1,42 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Creatures you control get +1/+0.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 1,
-                toughness: 0,
-            }],
-        },
+        SpellMode::untargeted(
+            "Creatures you control get +1/+0.",
+            &[Instruction::grow_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                1,
+                0,
+            )],
+        ),
         SpellMode {
             text: "Target Vampire deals damage equal to its power to another target creature.",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    base: &TargetRule::your_permanent(0),
                     predicate: &TargetPredicate::Subtype("Vampire"),
                 }),
                 TargetSpec::one(TargetRule::Grouped {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     constraint: TargetGroupConstraint::OtherThanGroup(0),
                 }),
             ]),
-            program: &[Instruction::CreaturePowerDamageBatch {
-                source: 0,
-                recipients: CreaturePowerDamageRecipients::TargetGroup(1),
-            }],
+            program: &[Instruction::power_damage(&[0], 1)],
         },
         SpellMode {
             text: "Choose both.",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(TargetRule::Filtered {
-                    base: &TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 0,
-                        relation: 0,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    },
+                    base: &TargetRule::your_permanent(0),
                     predicate: &TargetPredicate::Subtype("Vampire"),
                 }),
                 TargetSpec::one(TargetRule::Grouped {
-                    base: &TargetRule::Creature,
+                    base: &TargetRule::CREATURE,
                     constraint: TargetGroupConstraint::OtherThanGroup(0),
                 }),
             ]),
             program: &[
-                Instruction::GrowPlayerCreatures {
-                    players: PlayerSet::Controller,
-                    power: 1,
-                    toughness: 0,
-                },
-                Instruction::CreaturePowerDamageBatch {
-                    source: 0,
-                    recipients: CreaturePowerDamageRecipients::TargetGroup(1),
-                },
+                Instruction::grow_group(BattlefieldGroup::YOUR_CREATURES, 1, 0),
+                Instruction::power_damage(&[0], 1),
             ],
         },
     ]),

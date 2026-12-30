@@ -2,63 +2,34 @@ const THREE: StatValue = StatValue::AtLeast {
     value: &StatValue::LegendaryCreaturesYouControl,
     minimum: 3,
 };
-const GROWTH: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: THREE,
-    stats: Stats {
-        power: 4,
-        toughness: 2,
-    },
-};
+const GROWTH: ScalingModifier = ScalingModifier::source(THREE, 4, 2);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: THREE,
-                keywords: Keywords::VIGILANCE,
-            },
-            StaticAbilityFragment::ScalingModifier(0, GROWTH),
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::VIGILANCE).when(THREE),
+            ),
+            StaticAbilityFragment::ScalingModifier(GROWTH),
         ],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[GROWTH],
-        ..CardExtras::EMPTY
-    },
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            mana_component: true,
-            generic: 1,
-            colored: [0, 0, 0, 0, 1, 0],
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look: 0,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Green])),
+        &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(6),
+            LibrarySelectionSpec {
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::AllOf(&[
-                    LibrarySelectionFilter::Kinds(1),
+                    LibrarySelectionFilter::Kinds(CREATURE_KIND),
                     LibrarySelectionFilter::Legendary,
                 ]),
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
-            look: LibraryLook::Fixed(6),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        })],
-        sorcery: false,
-        once_per_turn: false,
-        exhaust: false,
-        cycling: false,
-    }],
+        ))],
+    )],
     ..CardRules::EMPTY
 };

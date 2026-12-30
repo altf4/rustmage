@@ -1,17 +1,8 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const NONLAND: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: true,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const NONLAND: TargetRule = TargetRule::NONLAND_PERMANENT;
 const COMBAT: CombatRestriction = CombatRestriction {
     subject: Subject::Attached,
     attack: true,
@@ -22,27 +13,16 @@ const AURA: CardRules = CardRules {
     effect: Effect::Aura(one(NONLAND)),
     aura: Some(AuraSpec {
         kinds: 0,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
+        relation: CastRelation::Any,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::CombatRestriction(0, COMBAT),
+            StaticAbilityFragment::CombatRestriction(COMBAT),
             StaticAbilityFragment::AttachedActivationsProhibited,
         ],
     }],
-    extras: &CardExtras {
-        combat_restriction: Some(COMBAT),
-        ..CardExtras::EMPTY
-    },
     activated: &[
         ActivatedAbility {
             origin: ActivationOrigin::OpponentBattlefieldAsSorcery,
@@ -57,7 +37,7 @@ const AURA: CardRules = CardRules {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::DestroySource],
+            program: &[Instruction::destroy_permanent(Subject::Source)],
         },
         ActivatedAbility {
             origin: ActivationOrigin::Battlefield,
@@ -68,7 +48,7 @@ const AURA: CardRules = CardRules {
             once_per_turn: false,
             targets: TargetPlan::NONE,
             cost: ActivationCost::ZERO,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..CardRules::EMPTY

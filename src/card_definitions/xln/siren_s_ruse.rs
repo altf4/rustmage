@@ -1,11 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
+        one(TargetRule::YOUR_CREATURE),
         &[
             Instruction::BlinkFollowingPublicMoveRememberExiledSubtype(CreatureType::printed(
                 "Pirate",
             )),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY

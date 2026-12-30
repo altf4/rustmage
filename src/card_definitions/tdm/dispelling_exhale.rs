@@ -1,31 +1,15 @@
 // Directly authored from the complete pinned Oracle and XMage implementation.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        one(TargetRule::SPELL),
         &[
             Instruction::IfBeheld {
                 beheld: true,
                 skip: 2,
             },
-            Instruction::CounterUnlessPay {
-                cost: ManaCost {
-                    colored: [0; 6],
-                    generic: 4,
-                },
-                subject: CounterSubject::Targets,
-                exile: false,
-                unpaid_skip: 0,
-            },
+            Instruction::counter_unless_pay::<4>(CounterSubject::Targets),
             Instruction::Skip(1),
-            Instruction::CounterUnlessPay {
-                cost: ManaCost {
-                    colored: [0; 6],
-                    generic: 2,
-                },
-                subject: CounterSubject::Targets,
-                exile: false,
-                unpaid_skip: 0,
-            },
+            Instruction::counter_unless_pay::<2>(CounterSubject::Targets),
         ],
     ),
     extras: &CardExtras {

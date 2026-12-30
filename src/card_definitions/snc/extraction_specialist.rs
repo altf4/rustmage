@@ -3,19 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::LIFELINK,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
+        targets: one(TargetRule::Object(ObjectTarget {
+            kinds: CREATURE_KIND,
             max_mana: 2,
-        }),
+            ..ObjectTarget::YOUR_GRAVEYARD
+        })),
         program: &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnToBattlefieldUnderControl,
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::PreventEntryResultAttackAndBlockWhileSourceControlled,
         ],
     }],

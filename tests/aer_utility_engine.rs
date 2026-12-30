@@ -22,7 +22,10 @@ const INDUSTRY: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::ControlPermanentKinds(16),
+        guard: ActivationGuard::StatAtLeast {
+            value: StatValue::Count(CountFilter::controlled(16)),
+            minimum: 1,
+        },
         cost: ActivationCost {
             tap: true,
             life: 1,

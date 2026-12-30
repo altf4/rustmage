@@ -1,10 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(0)), &[Instruction::ReturnToHand]),
+    effect: Effect::Spell(one(TargetRule::PERMANENT), &[Instruction::RETURN_TO_HAND]),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            colored: [0, 2, 0, 0, 0, 0],
-            generic: 5,
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(5, &[ChoiceColor::Blue; 2])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

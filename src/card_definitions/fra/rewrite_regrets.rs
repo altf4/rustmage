@@ -1,20 +1,15 @@
 // Direct Oracle behavior and pinned XMage sources; admission awaits rules tests.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 65,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
+        one(TargetRule::Object(ObjectTarget {
+            kinds: CREATURE_KIND | PLANESWALKER_KIND,
             max_mana: 6,
-        }),
+            ..ObjectTarget::YOUR_GRAVEYARD
+        })),
         &[
-            Instruction::ReturnToBattlefield,
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::EnsureJaceToken,
-            Instruction::EmpowerJace(2),
+            Instruction::EmpowerJace(AmountValue::Fixed(2)),
         ],
     ),
     ..CardRules::EMPTY

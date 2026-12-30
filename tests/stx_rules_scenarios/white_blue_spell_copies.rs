@@ -4,12 +4,12 @@ use rustmage_core::{cards::*, engine::*};
 
 const SHOW: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        one(TargetRule::CREATURE),
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCast,
@@ -19,49 +19,34 @@ const SHOW: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const RESPONSE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     ..CardRules::EMPTY
 };
 const COPY_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Ability),
-        &[Instruction::CopyTargetAbility { group: 0 }],
+        one(TargetRule::ABILITY),
+        &[Instruction::COPY_TARGET_ABILITY],
     ),
     ..CardRules::EMPTY
 };
 const COUNTER_ABILITY: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Ability), &[Instruction::Counter]),
+    effect: Effect::Spell(one(TargetRule::ABILITY), &[Instruction::Counter]),
     ..CardRules::EMPTY
 };
 const PLUMB: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::LoseLife(PlayerSet::Controller, 1),
-        ],
+        &[Instruction::draw(1), Instruction::lose_life(1)],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfCastAfterRangedSacrifice,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCastSpellForRangedSacrifices],
+        program: &[Instruction::copy_spell(SpellCopyCount::RangedSacrifices)],
     }],
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::SacrificeRange { minimum: 0 },
-            filter: SacrificeFilter {
-                kinds: 1,
-                keywords: Keywords::NONE,
-                source_only: false,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
         }),
         ..CardExtras::EMPTY
     },
@@ -76,7 +61,7 @@ const OBSERVER: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+        program: &[Instruction::gain_life(5)],
     }],
     ..CardRules::EMPTY
 };

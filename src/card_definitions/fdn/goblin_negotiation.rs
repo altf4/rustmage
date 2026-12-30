@@ -1,10 +1,15 @@
 // Direct typed behavior from complete pinned Oracle and XMage implementations.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        one(TargetRule::CREATURE),
         &[
             Instruction::DamageForExcess(AmountValue::ChosenX),
-            Instruction::CreateExcessTokens(Card(5324)),
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
+                token: Card(5324),
+                amount: AmountValue::ExcessDamage,
+                tapped: false,
+            },
         ],
     ),
     extras: &CardExtras {

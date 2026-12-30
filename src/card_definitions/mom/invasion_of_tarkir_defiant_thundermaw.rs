@@ -2,26 +2,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
-        transforming_double_face: true,
         battle_defense: 5,
-        ..CardExtras::EMPTY
+        ..CardExtras::TRANSFORMING
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::RevealHandSubtypeThenReflexive {
-                subtype: "Dragon",
-                ability: 1,
-            }],
-        },
+        TriggeredAbility::enters(&[Instruction::RevealHandSubtypeThenReflexive {
+            subtype: "Dragon",
+            ability: 1,
+        }]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: one(TargetRule::Filtered {
                 base: &TargetRule::Any,
                 predicate: &TargetPredicate::OtherThanSource,
             }),
-            program: &[Instruction::DamageScaled(AmountValue::Sum(&[
+            program: &[Instruction::damage_amount(AmountValue::Sum(&[
                 AmountValue::Fixed(2),
                 AmountValue::ReflexiveSubjectCount,
             ]))],

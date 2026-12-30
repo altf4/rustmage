@@ -6,24 +6,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::Groups(&[
-                TargetSpec {
-                    rule: TargetRule::Filtered {
-                        base: &TargetRule::Object {
-                            zone: TargetZone::Battlefield,
-                            kinds: 16,
-                            relation: 0,
-                            other: false,
-                            nonland: false,
-                            tapped: false,
-                            min_mana: 0,
-                            max_mana: u32::MAX,
-                        },
+                TargetSpec::up_to(
+                    usize::MAX,
+                    TargetRule::Filtered {
+                        base: &TargetRule::your_permanent(ARTIFACT_KIND),
                         predicate: &TargetPredicate::Subtype("Equipment"),
                     },
-                    min: 0,
-                    max: usize::MAX,
-                },
-                TargetSpec::one(TargetRule::creature_you_control()),
+                ),
+                TargetSpec::one(TargetRule::YOUR_CREATURE),
             ]),
             program: &[Instruction::AttachEquipmentGroupsReflexive {
                 equipment: 0,
@@ -33,12 +23,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
-            program: &[Instruction::EventObjectPowerDamage],
+            targets: TargetPlan::up_to(1, TargetRule::CREATURE),
+            program: &[Instruction::DamageByObject {
+                actor: DamageActor::EventPower,
+                players: None,
+            }],
         },
     ],
     ..CardRules::EMPTY

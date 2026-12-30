@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[
             Instruction::IfTargetControllerPoisonAtLeast {
                 minimum: 3,
@@ -8,12 +8,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::Counter,
             Instruction::Skip(1),
-            Instruction::CounterUnlessPay {
-                cost: generic(2),
-                subject: CounterSubject::Targets,
-                exile: false,
-                unpaid_skip: 0,
-            },
+            Instruction::counter_unless_pay::<2>(CounterSubject::Targets),
         ],
     ),
     ..CardRules::EMPTY

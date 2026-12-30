@@ -1,33 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[
-            Instruction::GrowCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: Some("Vampire"),
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+        &[Instruction::affect_group(
+            BattlefieldGroup::Creatures(&[CreatureFilter::YOURS.with_subtype("Vampire")]),
+            BattlefieldGroupEffect::Modify {
                 power: 2,
                 toughness: 0,
-            },
-            Instruction::GrantCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: Some("Vampire"),
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
+                amount: AmountValue::Fixed(1),
                 keywords: Keywords::FIRST_STRIKE,
             },
-        ],
+        )],
     ),
     ..CardRules::EMPTY
 };

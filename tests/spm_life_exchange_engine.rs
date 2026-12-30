@@ -8,11 +8,9 @@ const EXCHANGE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::ExchangeLifeTotalsWithTarget {
                 draw_controller_loss: true,
             },

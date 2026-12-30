@@ -3,26 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::TRAMPLE,
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Graveyard,
-        cycling: false,
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            generic: 1,
-            mana_component: true,
-            exile_self: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::Subtype("Desert"),
-            maximum: 1,
-            destination: SearchDestination::Battlefield,
-            tapped: true,
-            reveal: false,
-        })],
-        sorcery: false,
-        once_per_turn: false,
+        ..ActivatedAbility::untargeted(
+            ActivationCost {
+                exile_self: true,
+                ..ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Green]))
+            },
+            &[Instruction::search(SearchSpec::to_battlefield(
+                SearchFilter::Subtype("Desert"),
+                1,
+                true,
+            ))],
+        )
     }],
     extras: &CardExtras {
         self_cast_timing: Some(SelfCastTiming::FlashWhileControlSubtype("Desert")),

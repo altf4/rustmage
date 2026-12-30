@@ -7,22 +7,10 @@ const CONVOKE: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: CONVOKE,
-    extras: &CardExtras {
-        static_ability_groups: CONVOKE,
-        ..CardExtras::EMPTY
-    },
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 4,
-        }),
-        program: &[Instruction::Untap],
+        condition: TriggerCondition::YOUR_END_STEP,
+        targets: TargetPlan::up_to(4, TargetRule::CREATURE),
+        program: &[Instruction::Untap(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };

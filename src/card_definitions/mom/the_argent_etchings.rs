@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[
                 Instruction::CreateTokensRepeatedEnteringWithCounters {
                     token: Card::from_catalogue_id(6068),
                     amount: AmountValue::Fixed(5),
@@ -13,34 +12,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 Instruction::TransformPermanents(TransformationFilter {
                     permanents: BattlefieldFilter {
-                        kinds: 0,
-                        relation: 0,
-                        nonland: false,
-                        tapped: None,
-                        without: Keywords::NONE,
                         subtype: Some("Incubator"),
-                        max_mana: u32::MAX,
+                        ..BattlefieldFilter::YOURS
                     },
                     tokens_only: true,
                 }),
             ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ModifyPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 1,
-                toughness: 1,
-                keywords: Keywords::DOUBLE_STRIKE,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 2 },
+            &[Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::Modify {
+                    power: 1,
+                    toughness: 1,
+                    amount: AmountValue::Fixed(1),
+                    keywords: Keywords::DOUBLE_STRIKE,
+                },
+            )],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[
                 Instruction::DestroyOtherPermanentsExcept {
-                    kinds: 2 | 16,
+                    kinds: LAND_KIND | ARTIFACT_KIND,
                     subtype: "Phyrexian",
                 },
                 Instruction::ExileBattlefieldSourceReturn {
@@ -48,7 +43,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     under_owner: true,
                 },
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

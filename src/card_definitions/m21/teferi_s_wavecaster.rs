@@ -1,12 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::FLASH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SearchLibraryAndOrGraveyardToHand(
-            SearchFilter::Name("Teferi, Timeless Voyager"),
-        )],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::SearchLibraryAndOrGraveyardToHand(SearchFilter::Name(
+            "Teferi, Timeless Voyager",
+        )),
+    ])],
     ..CardRules::EMPTY
 };

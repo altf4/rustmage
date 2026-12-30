@@ -20,13 +20,16 @@ const ANIMATE: ActivatedAbility = ActivatedAbility {
     guard: ActivationGuard::Always,
     targets: TargetPlan::NONE,
     program: &[
-        Instruction::AnimateSourceColored(
-            AnimationSpec {
+        Instruction::ChangeForm {
+            subject: Subject::Source,
+            mode: AnimationTypeMode::AddCreature,
+            spec: &AnimationSpec {
                 base: Some((3, 3)),
                 ..FORM
             },
-            4,
-        ),
+            colors: Some(4),
+            base_size: None,
+        },
         Instruction::GrantSourceTriggerUntilEndOfTurn(0),
         Instruction::GrantSourceTriggerUntilEndOfTurn(1),
     ],
@@ -41,21 +44,18 @@ const TRIGGER_LAND: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::SelfAttacksDefendingPlayer),
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::DefendingGraveyardCard)),
-            program: &[Instruction::ExileGraveTargets],
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+                0,
+                TargetRelation::DefendingPlayer,
+            ))),
+            program: &[Instruction::EXILE],
         },
         TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::Ward),
             targets: TargetPlan::NONE,
-            program: &[Instruction::CounterUnlessPay {
-                cost: ManaCost {
-                    colored: [0; 6],
-                    generic: 3,
-                },
-                subject: CounterSubject::Related,
-                exile: false,
-                unpaid_skip: 0,
-            }],
+            program: &[Instruction::counter_unless_pay::<3>(
+                CounterSubject::Related,
+            )],
         },
     ],
     ..CardRules::EMPTY
@@ -73,10 +73,12 @@ const X_LAND: CardRules = CardRules {
                 symbols: 1,
                 minimum: 1,
             },
-            Instruction::AnimateSourceColoredWithBase {
+            Instruction::ChangeForm {
+                subject: Subject::Source,
+                mode: AnimationTypeMode::AddCreature,
                 spec: &FORM,
-                colors: 16,
-                value: AmountValue::ChosenX,
+                colors: Some(16),
+                base_size: Some(AmountValue::ChosenX),
             },
         ],
         ..ANIMATE

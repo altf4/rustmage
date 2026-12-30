@@ -35,7 +35,7 @@ const IVY_WITH_TARGET_WATCH: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::ControlledCreatureTargetedBySpell,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..IVY
@@ -65,7 +65,7 @@ const DUPLIMANCY: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
 const CHOSEN_TWICE: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
@@ -76,7 +76,7 @@ const CHOSEN_TWICE: CardRules = CardRules {
         SpellMode {
             text: "Two target occurrences",
             targets: TargetPlan::Groups(&[CREATURE, CREATURE]),
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ]),
     extras: &CardExtras {
@@ -99,11 +99,11 @@ const CHOSEN_TWICE: CardRules = CardRules {
 const BOUNDED: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::ManaValueAtMost {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             amount: AmountValue::ChosenX,
             maximum: None,
         })),
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
+        &[Instruction::draw(1)],
     ),
     extras: &CardExtras {
         x_symbols: 1,

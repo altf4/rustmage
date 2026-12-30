@@ -2,42 +2,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::MENACE,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::MENACE)],
-    }],
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1 | 32,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
-            program: &[Instruction::ReturnToHand],
+            targets: one(TargetRule::in_your_graveyard(
+                CREATURE_KIND | ENCHANTMENT_KIND,
+            )),
+            program: &[Instruction::RETURN_TO_HAND],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::PermanentToGraveyard {
-                kinds: 32,
-                relation: CastRelation::You,
-                exclude_source_kinds: 0,
+        TriggeredAbility::on_departure(
+            DepartureRule {
+                kinds: ENCHANTMENT_KIND,
+                ..DepartureRule::YOUR_PERMANENT_DIES
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
-                Instruction::Scry(1),
+            &[
+                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+                Instruction::scry(1),
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

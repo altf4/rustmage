@@ -3,24 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::If {
-                guard: StepGuard::Expression {
-                    value: StatValue::ControllerLife,
-                    minimum: None,
-                    maximum: Some(5),
-                },
+                guard: StepGuard::at_most(StatValue::ControllerLife, 5),
                 skip: 2,
             },
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5254),
-                amount: 5,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5254), 5),
             Instruction::Skip(1),
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5254),
-                amount: 2,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5254), 2),
         ],
     ),
     ..CardRules::EMPTY

@@ -7,30 +7,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 tapped: false,
             },
-            Instruction::PutRememberedPermanentCountersScaled {
+            Instruction::PutRememberedPermanentCounters {
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::Sum(&[
                     AmountValue::Fixed(1),
-                    AmountValue::Stat(StatValue::Count(CountFilter {
-                        zone: CountZone::Graveyard,
-                        relation: 0,
-                        kind: 12,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: true,
-                    })),
-                    AmountValue::Stat(StatValue::Count(CountFilter {
-                        zone: CountZone::Exile,
-                        relation: 0,
-                        kind: 12,
-                        exclude: 0,
-                        subtype: None,
-                        basic: false,
-                        other: false,
-                        cards_only: true,
-                    })),
+                    AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                        INSTANT_OR_SORCERY,
+                    ))),
+                    AmountValue::Stat(StatValue::Count(CountFilter::exile(
+                        CastRelation::You,
+                        INSTANT_OR_SORCERY,
+                    ))),
                 ]),
             },
         ],

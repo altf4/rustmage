@@ -247,7 +247,7 @@ const ESCAPES_WITH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersEscaped,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     extras: &CardExtras {
         entry_counter_rules: &[EntryCounterRule {
@@ -520,20 +520,11 @@ fn granted_escape_and_delve_cannot_reuse_the_same_graveyard_cards() {
 
 const GRAVE_TARGET: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        &[
-            Instruction::ExileGraveTargets,
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+            0,
+            TargetRelation::Any,
+        ))),
+        &[Instruction::EXILE, Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -569,12 +560,27 @@ fn granted_escape_never_combines_with_a_discounted_alternative() {
     let _scope = fixture_rules::activate(&[(Card::HillGiant, &GRANT)]);
     let p = Player::P0;
     let (mut g, spell, fuel) = granted_game(p, "Blasphemous Edict");
-    // Thirteen creatures make the one-black alternative available to ordinary casts.
-    for _ in 0..12 {
+    // Both players' creatures count for an ordinary cast. Even once this
+    // cost is available, it cannot replace the mana part of escape.
+    for _ in 0..11 {
         put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
     }
-    let escape = route(&g, spell, Some(3));
     g.state.players[p.index()].mana = [0, 0, 1, 0, 0, 0];
+    let mut ordinary = g.clone();
+    ordinary.move_object(spell, Zone::Hand);
+    let discounted = Action::AnnounceCast { card: spell };
+    reject(&mut ordinary, discounted.clone());
+    put(&mut ordinary, p.other(), "Grizzly Bears", Zone::Battlefield);
+    branch(&mut ordinary, discounted);
+    choose(&mut ordinary, |action| {
+        matches!(action, Action::ChooseSpellCost { .. })
+    });
+    pay(&mut ordinary);
+    assert_eq!(ordinary.state.players[p.index()].mana, [0; 6]);
+    assert_eq!(ordinary.state.stack.last().unwrap().mana_value(), 5);
+
+    put(&mut g, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let escape = route(&g, spell, Some(3));
     reject(&mut g, escape.clone());
     g.state.players[p.index()].mana = [0, 0, 2, 0, 0, 3];
     branch(&mut g, escape);

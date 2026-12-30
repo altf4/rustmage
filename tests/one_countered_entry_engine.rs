@@ -18,7 +18,7 @@ const OBSERVER: CardRules = CardRules {
         }],
     }],
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::CreatureWithCounter(
+        condition: TriggerCondition::enters_you(EntryPredicate::CreatureWithCounter(
             CounterKind::Charge,
         )),
         targets: TargetPlan::NONE,
@@ -28,11 +28,7 @@ const OBSERVER: CardRules = CardRules {
                 kind: CounterKind::Charge,
                 skip: 1,
             },
-            Instruction::PutCounters {
-                subject: Subject::Entering,
-                kind: CounterKind::Charge,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Entering, CounterKind::Charge, 1),
         ],
     }],
     ..CardRules::EMPTY
@@ -50,7 +46,7 @@ const ENTRANT: CardRules = CardRules {
 };
 const REMOVE_COUNTERS: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::RemoveAllCounters],
     ),
     ..CardRules::EMPTY

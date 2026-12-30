@@ -399,12 +399,10 @@ impl Game {
             Zone::Exile,
             vec![source.object],
             Some(1),
+            0,
             ResolutionPaidCast {
-                kinds: u8::MAX,
                 generic_reduction,
-                exile_instants_sorceries: false,
-                bottom_on_graveyard: false,
-                spend_any_mana: false,
+                ..ResolutionPaidCast::default()
             },
         );
         true
@@ -433,30 +431,10 @@ impl Game {
             return false;
         }
         self.state.suspend.get_or_insert_default().offering = Some(source.object);
-        self.state.resolution_free_casts = Some(Box::new(ResolutionFreeCasts {
-            additional_origin: None,
-            include_owned_viewable_exile: false,
-            discard_instead_of_mana: false,
-            permanent_type: None,
-            permanent_spell_only: false,
-            uncast_to_hand: false,
-            siege_transformed: false,
-            spell_kinds: 0,
-            paid: None,
-            casts_remaining: Some(1),
-            pending_cast: None,
-            remaining_mana_value: None,
-            alternative_cost: None,
-            maximum_mana_value: None,
-            origin: Zone::Exile,
-            exile_on_graveyard: false,
+        self.offer_resolution_casts(ResolutionFreeCasts {
             allow_lands: true,
-            player: item.controller,
-            remaining: vec![source.object],
-        }));
-        self.state.pending = Pending::ResolutionCasts {
-            player: item.controller,
-        };
+            ..ResolutionFreeCasts::new(item.controller, Zone::Exile, vec![source.object], Some(1))
+        });
         true
     }
     pub(super) fn remember_suspend_cast(&mut self, object: ObjectRef, stack: u64) {

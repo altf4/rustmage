@@ -10,31 +10,13 @@ const IROH: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
         TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: true,
-                }),
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                TargetSpec::one(TargetRule::OPPONENT),
+                TargetSpec::one(TargetRule::your_permanent(0)),
             ]),
             program: &[
-                Instruction::MayIfTargetGroupsPresent {
-                    groups: &[0, 1],
-                    skip: 3,
-                },
+                Instruction::may_if(OptionalCondition::TargetGroupsPresent(&[0, 1]), 3),
                 Instruction::GainControlRememberCount {
                     subject: Subject::Targets,
                     controller: PlayerSet::Targeted,
@@ -63,30 +45,26 @@ const IROH: CardRules = CardRules {
 const ZUKO: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Main1,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_FIRST_MAIN,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalOnce(&[
-            SpellMode {
-                text: "Draw a card.",
-                targets: TargetPlan::NONE,
-                program: &[
-                    Instruction::Draw(PlayerSet::Controller, 1),
-                    Instruction::LoseLife(PlayerSet::Controller, 2),
-                ],
-            },
-            SpellMode {
-                text: "Exile the source and return it under an opponent's control.",
-                targets: TargetPlan::NONE,
-                program: &[
-                    Instruction::ExileBattlefieldSourceReturnToOpponent,
-                    Instruction::LoseLife(PlayerSet::Controller, 2),
-                ],
-            },
-        ])],
+        program: &[Instruction::Modal {
+            modes: &[
+                SpellMode {
+                    text: "Draw a card.",
+                    targets: TargetPlan::NONE,
+                    program: &[Instruction::draw(1), Instruction::lose_life(2)],
+                },
+                SpellMode {
+                    text: "Exile the source and return it under an opponent's control.",
+                    targets: TargetPlan::NONE,
+                    program: &[
+                        Instruction::ExileBattlefieldSourceReturnToOpponent,
+                        Instruction::lose_life(2),
+                    ],
+                },
+            ],
+            selection: ModeSelection::Once,
+        }],
     }],
     ..CardRules::EMPTY
 };

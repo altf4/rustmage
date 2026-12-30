@@ -4,16 +4,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::PreventNextChosenSourceDamage { ability: 0 }],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::DamagePlayersScaled(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[
+            Instruction::DamagePlayers(
                 PlayerSet::EventObjectController,
                 AmountValue::DamageEventAmount,
             ),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::DamageEventAmount),
+            Instruction::Draw(PlayerSet::Controller, AmountValue::DamageEventAmount),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

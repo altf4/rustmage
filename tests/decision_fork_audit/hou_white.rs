@@ -2,19 +2,9 @@ use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
     const GRACE: CardRules = CardRules {
-        aura: Some(AuraSpec {
-            kinds: 1,
-            relation: 0,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            },
-        }),
+        aura: Some(AuraSpec::YOUR_CREATURE),
         effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
-            TargetRule::creature_you_control(),
+            TargetRule::YOUR_CREATURE,
         ))),
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,

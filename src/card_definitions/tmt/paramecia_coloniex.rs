@@ -2,35 +2,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Mill(
-                PlayerSet::Controller,
-                MillAmount::Fixed(3),
-            )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::MayExileDepartedSource { skip: 1 },
-                Instruction::ExileDepartedSourceReflexive { ability: 2 },
-            ],
-        },
+        TriggeredAbility::enters(&[Instruction::mill(PlayerSet::Controller, 3)]),
+        TriggeredAbility::dies(&[
+            Instruction::MayExileDepartedSource { skip: 1 },
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Source,
+                result: ArrivalExile::Reflexive(2),
+            },
+        ]),
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
-            program: &[Instruction::TopLibrary],
+            targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
+            program: &[Instruction::PutTargetsInLibrary(LibraryPosition::TOP)],
         },
     ],
     ..CardRules::EMPTY

@@ -3,11 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::CANT_BE_BLOCKED,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::GrantKeywords {
-            subject: Subject::Targets,
-            keywords: Keywords::CANT_BE_BLOCKED,
-        }],
+        targets: one(TargetRule::CREATURE),
+        program: &[Instruction::cannot_be_blocked(Subject::Targets)],
     }],
     ..CardRules::EMPTY
 };

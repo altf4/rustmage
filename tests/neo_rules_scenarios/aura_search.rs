@@ -8,7 +8,7 @@ const OBSERVER: CardRules = CardRules {
         condition: TriggerCondition::ControlledSubtypeEntersIfCastByController("Aura"),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::SearchUniquelyNamedAuraForSourceAtMostEventManaValue,
         ],
     }],

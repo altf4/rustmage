@@ -249,6 +249,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for seed in 0..games {
         let mut game = start_game(seed, seed as u64)?;
         let mut count = 0;
+        let mut attacks = rustmage::policy::AttackAttempts::default();
         while game.outcome().is_none() {
             let actor = game
                 .actor()
@@ -274,12 +275,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 metrics.fallback_steps += 1;
             }
             game.legal_actions_into(&mut actions);
-            let index = rustmage::policy::smoke_index(&game, &actions);
+            let index = attacks.smoke_index(&game, &actions);
             let revision = game.revision();
             let action = actions
                 .get(index)
                 .ok_or_else(|| format!("seed {seed}, decision {count}: no legal action"))?
                 .clone();
+            if matches!(action, rustmage::Action::Concede) {
+                return Err(
+                    format!("seed {seed}, decision {count}: no natural continuation").into(),
+                );
+            }
+            attacks.record(&action, &actions);
             let owned = verify.then(|| {
                 let snapshot = game.snapshot();
                 let branch = {

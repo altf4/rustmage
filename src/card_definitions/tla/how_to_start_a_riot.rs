@@ -2,10 +2,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::one(TargetRule::PLAYER),
         ]),
         &[
             Instruction::GrantKeywords {
@@ -13,11 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 keywords: Keywords::MENACE,
             },
             Instruction::SelectGroup(1),
-            Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Targeted,
-                power: 2,
-                toughness: 0,
-            },
+            Instruction::grow_group(BattlefieldGroup::TARGET_PLAYERS_CREATURES, 2, 0),
         ],
     ),
     ..CardRules::EMPTY

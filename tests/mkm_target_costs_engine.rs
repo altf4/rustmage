@@ -10,13 +10,11 @@ const WWUU: Mana = [2, 2, 0, 0, 0, 0];
 const SURCHARGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Player {
-                opponent_only: false,
-            },
+            rule: TargetRule::PLAYER,
             min: 0,
             max: 2,
         }),
-        &[Instruction::DrawScaled(
+        &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::TargetPlayersCreatureCount,
         )],
@@ -52,11 +50,11 @@ const INCUBATOR_BATCH_OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersBatchYou {
-            predicate: EntryPredicate::SubtypeAny(&["Incubator"]),
+            predicate: EntryPredicate::subtypes(&["Incubator"]),
             other: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -65,16 +63,7 @@ const INVESTIGATE: CardRules = CardRules {
         TargetPlan::NONE,
         &[Instruction::CreateTokensRepeated {
             token: CLUE,
-            amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 16,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: false,
-            })),
+            amount: AmountValue::Stat(StatValue::Count(CountFilter::controlled(16))),
         }],
     ),
     ..CardRules::EMPTY
@@ -84,21 +73,17 @@ const CLUE_BATCH_OBSERVER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersBatchYou {
-            predicate: EntryPredicate::SubtypeAny(&["Clue"]),
+            predicate: EntryPredicate::subtypes(&["Clue"]),
             other: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, EXTRA_CLUE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[EXTRA_CLUE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const HEXPROOF: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -111,10 +96,6 @@ const HEXPROOF: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const HEXPROOF_CREATURE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: HEXPROOF,
-    extras: &CardExtras {
-        static_ability_groups: HEXPROOF,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

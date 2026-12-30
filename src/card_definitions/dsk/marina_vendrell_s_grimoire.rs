@@ -11,45 +11,34 @@ const GRIMOIRE_RULES: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEntersIfCastByController,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 5)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::LifeGained {
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfEntersIfCastByController,
+            &[Instruction::draw(5)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::LifeGained {
                 first_only: false,
                 own_turn: false,
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DrawScaled(
+            &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::LifeEventAmount,
             )],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::LifeLost {
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::LifeLost {
                 relation: CastRelation::You,
             },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::DiscardScaled(PlayerSet::Controller, AmountValue::LifeEventAmount),
+            &[
+                Instruction::discard_from(PlayerSet::Controller, AmountValue::LifeEventAmount),
                 Instruction::If {
-                    guard: StepGuard::Threshold {
-                        value: StepValue::Hand,
-                        minimum: None,
-                        maximum: Some(0),
-                    },
+                    guard: StepGuard::at_most(StatValue::ControllerHandSize, 0),
                     skip: 1,
                 },
                 Instruction::LoseGame(PlayerSet::Controller),
             ],
-        },
+        ),
     ],
     static_groups: GRIMOIRE_RULES,
-    extras: &CardExtras {
-        static_ability_groups: GRIMOIRE_RULES,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

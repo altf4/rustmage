@@ -4,16 +4,7 @@ use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
 use rustmage_core::{cards::*, engine::*};
 
-const ANY_OBJECT: SacrificeFilter = SacrificeFilter {
-    artifact_enchantment_or_token: false,
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    subtype: None,
-};
+const ANY_OBJECT: SacrificeFilter = SacrificeFilter::ANY;
 const LIMIT: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: &[StaticAbilityGroup {
@@ -27,16 +18,13 @@ const DEATH: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 1,
             excluded_kinds: 2,
-            relation: CastRelation::You,
-            subject: DepartureSubject::Other,
-            destinations: &[Zone::Graveyard],
             counters: DepartureCounters::Any,
-            ..DepartureRule::ANY
+            ..DepartureRule::YOUR_OTHER_CREATURE_DIES
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutEventCounters {
+        program: &[Instruction::PutSavedCounters {
+            from: TriggerObject::Event,
             subject: Subject::Source,
         }],
     }],
@@ -45,10 +33,10 @@ const DEATH: CardRules = CardRules {
 const TARGET_EMPTY: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::NoCounters,
         }),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     ..CardRules::EMPTY
 };
@@ -254,7 +242,10 @@ fn an_attached_creature_death_can_mill_its_exact_predeparture_power() {
     const AURA: CardRules = CardRules {
         effect: Effect::Permanent,
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::AttachedCreatureDies,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subject: DepartureSubject::AttachedToSource,
+                ..DepartureRule::CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: &[Instruction::Mill(
                 PlayerSet::Controller,

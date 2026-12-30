@@ -1,21 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterUnlessPay {
-                cost: generic(2),
-                subject: CounterSubject::Related,
-                exile: false,
-                unpaid_skip: 0,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::EnlistBonus,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ResolveEnlistBonus],
-        },
+        TriggeredAbility::ward::<2>(),
+        TriggeredAbility::untargeted(
+            TriggerCondition::EnlistBonus,
+            &[Instruction::ResolveEnlistBonus],
+        ),
     ],
     ..CardRules::EMPTY
 };

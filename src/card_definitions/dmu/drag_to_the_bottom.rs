@@ -1,24 +1,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GrowCreaturesScaled {
-            filter: CreatureFilter {
-                relation: -1,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
+        &[Instruction::affect_group(
+            BattlefieldGroup::CREATURES,
+            BattlefieldGroupEffect::Modify {
+                power: -1,
+                toughness: -1,
+                amount: AmountValue::Sum(&[
+                    AmountValue::Fixed(1),
+                    AmountValue::Stat(StatValue::ControllerDomain),
+                ]),
+                keywords: Keywords::NONE,
             },
-            excluding_subtype: None,
-            amount: AmountValue::Sum(&[
-                AmountValue::Fixed(1),
-                AmountValue::Stat(StatValue::ControllerDomain),
-            ]),
-            power: -1,
-            toughness: -1,
-        }],
+        )],
     ),
     ..CardRules::EMPTY
 };

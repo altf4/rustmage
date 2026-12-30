@@ -11,28 +11,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterUnlessPayCosts {
-                subject: CounterSubject::Related,
-                costs: &[ResolutionCost {
-                    life: Some(AmountValue::Fixed(2)),
-                    ..ResolutionCost::FREE
-                }],
-                exile: false,
-            }],
-        },
+        TriggeredAbility::ward_life::<2>(),
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::Subtype("Lizard"),
                 ordinal: None,
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
-            program: &[Instruction::Damage(1)],
+            targets: one(TargetRule::OPPONENT),
+            program: &[Instruction::damage(1)],
         },
     ],
     ..CardRules::EMPTY

@@ -1,31 +1,25 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileEachTopPlayUntilControllersNextEndStep],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_END_STEP,
+            &[Instruction::ExileTopLibrary {
+                players: PlayerSet::Each,
+                amount: AmountValue::Fixed(1),
+                result: LibraryExile::Grant(ExileGrant {
+                    recipient: ExileRecipient::Owner,
+                    ..ExileGrant::play(ExileWindow::UntilNextEndStep)
+                }),
+            }],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::CastFromExile(&TriggerCondition::SpellCastOrLandPlayedBy(
                 CastRelation::Any,
             )),
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            targets: one(TargetRule::CREATURE),
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
-                Instruction::CreateTokens {
-                    token: Card(5246),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1),
+                Instruction::create_tokens(Card(5246), 1),
             ],
         },
     ],

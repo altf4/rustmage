@@ -24,23 +24,24 @@ const BASE: ActivatedAbility = ActivatedAbility {
 const REDUCTION: SpellReduction = SpellReduction {
     source_only: false,
     filter: CastFilter::Any,
-    amount: SpellReductionAmount::CreaturePowerCount { minimum: 4 },
+    amount: SpellReductionAmount::Stat {
+        value: StatValue::ControlledCreaturePowerAtLeast {
+            minimum: 4,
+            other: false,
+        },
+        factor: 1,
+    },
     turn: CostTurn::Own,
     guard: StepGuard::Always,
 };
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+    fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
 }];
 const PROVIDER: CardRules = CardRules {
     effect: Effect::Creature(4, 3),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        cost_reductions: &[REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const CONVERTER: CardRules = CardRules {
@@ -63,7 +64,7 @@ const CONVERTER: CardRules = CardRules {
 const X: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GainLifeScaled(
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::ChosenX,
         )],
@@ -549,23 +550,9 @@ const BLANK_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     fragments: &[StaticAbilityFragment::RemoveAttachedAbilities],
 }];
 const BLANK_AURA: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: 0,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::YOUR_CREATURE),
     static_groups: BLANK_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: BLANK_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -591,16 +578,7 @@ fn player_must_sacrifice_a_blanker_to_restore_the_hidden_producer_before_casting
             cost: ActivationCost {
                 additional: Some(AdditionalCost {
                     kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter {
-                        subtype: None,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                    },
+                    filter: SacrificeFilter::ANY,
                 }),
                 ..ActivationCost::ZERO
             },

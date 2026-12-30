@@ -1,27 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Madness,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::OfferMadnessCast(ManaCost {
-                generic: 1,
-                colored: [0, 0, 1, 0, 0, 0],
-            })],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Madness,
+            &[Instruction::OfferMadnessCast(ManaCost::with_symbols(
+                1,
+                &[ChoiceColor::Black],
+            ))],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SelfEntersMadnessPaid,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::May { skip: 1 }, Instruction::ReturnToHand],
+            targets: one(TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any)),
+            program: &[Instruction::may(1), Instruction::RETURN_TO_HAND],
         },
     ],
     ..CardRules::EMPTY

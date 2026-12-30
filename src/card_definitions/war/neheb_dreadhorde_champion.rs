@@ -2,18 +2,16 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     keywords: Keywords::TRAMPLE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker,
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SourceCombatDamagePlayerOrPlaneswalker,
+        &[
             Instruction::DiscardAnyRememberCount(PlayerSet::Controller),
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::MovedCount),
-            Instruction::AddRetainedManaScaled {
-                color: ChoiceColor::Red as u8,
-                amount: AmountValue::MovedCount,
-                retention: ManaRetention::Turn,
-            },
+            Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::add_turn_mana(
+                ManaUnit::Colored(ChoiceColor::Red),
+                AmountValue::MovedCount,
+            ),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

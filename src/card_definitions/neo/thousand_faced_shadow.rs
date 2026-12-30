@@ -1,30 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     keywords: Keywords::FLYING,
-    activated: &[ActivatedAbility::ninjutsu(ManaCost {
-        generic: 2,
-        colored: [0, 2, 0, 0, 0, 0],
-    })],
+    activated: &[ActivatedAbility::ninjutsu(ManaCost::with_symbols(
+        2,
+        &[ChoiceColor::Blue; 2],
+    ))],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEntersFromYourHand,
-            guard: StepGuard::Expression {
-                value: StatValue::SourceAttacking,
-                minimum: Some(1),
-                maximum: None,
-            },
+            guard: StepGuard::at_least(StatValue::SourceAttacking, 1),
         },
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: -1,
-                other: true,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::OTHER_CREATURE,
             predicate: &TargetPredicate::Attacking,
         }),
         program: &[Instruction::CreateTargetCopyTappedAttacking],

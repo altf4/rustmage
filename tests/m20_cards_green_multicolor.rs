@@ -1051,20 +1051,23 @@ fn might_growth_cycle_and_overcome_sample_their_printed_counts_and_recipients() 
     settle(&mut game);
     assert_eq!(stats(&game, recipient), (11, 11));
 
-    let boost = put(&mut game, player, "Overcome", Zone::Hand);
-    cast(&mut game, boost, None);
-    settle(&mut game);
-    let entrant = put(&mut game, player, "Bear Cub", Zone::Hand);
-    cast(&mut game, entrant, None);
-    settle(&mut game);
-    assert_eq!(stats(&game, recipient), (13, 13));
-    assert_eq!(stats(&game, friend), (4, 4));
-    for boosted in [recipient, friend] {
-        assert!(game.keywords(boosted).contains(Keywords::TRAMPLE));
-    }
-    for excluded in [enemy, entrant] {
-        assert_eq!(stats(&game, excluded), (2, 2));
-        assert!(!game.keywords(excluded).contains(Keywords::TRAMPLE));
+    for (name, bonus) in [("Overcome", 2), ("Overrun", 3)] {
+        let mut game = game.clone();
+        let boost = put(&mut game, player, name, Zone::Hand);
+        cast(&mut game, boost, None);
+        settle(&mut game);
+        let entrant = put(&mut game, player, "Bear Cub", Zone::Hand);
+        cast(&mut game, entrant, None);
+        settle(&mut game);
+        assert_eq!(stats(&game, recipient), (11 + bonus, 11 + bonus));
+        assert_eq!(stats(&game, friend), (2 + bonus, 2 + bonus));
+        for boosted in [recipient, friend] {
+            assert!(game.keywords(boosted).contains(Keywords::TRAMPLE));
+        }
+        for excluded in [enemy, entrant] {
+            assert_eq!(stats(&game, excluded), (2, 2));
+            assert!(!game.keywords(excluded).contains(Keywords::TRAMPLE));
+        }
     }
 }
 

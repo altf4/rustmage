@@ -5,30 +5,12 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const ANY: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANY: SacrificeFilter = SacrificeFilter::ANY;
 const GRANT: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 4 | 8,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(4 | 8))),
         program: &[Instruction::GrantGraveyardCast(
             GraveyardCastKind::Harmonize,
         )],
@@ -38,16 +20,7 @@ const GRANT: CardRules = CardRules {
 const GRANT_ANY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(0))),
         program: &[Instruction::GrantGraveyardCast(
             GraveyardCastKind::Harmonize,
         )],
@@ -55,10 +28,7 @@ const GRANT_ANY: CardRules = CardRules {
     ..GRANT
 };
 const DRAW: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
     ..CardRules::EMPTY
 };
 const MIXED: CardRules = CardRules {
@@ -81,7 +51,7 @@ const COLORLESS: CardRules = CardRules {
 };
 const BOUNCE_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
         &[Instruction::ReturnSpellToHand],
     ),
     ..CardRules::EMPTY
@@ -94,16 +64,12 @@ const EXILE_BLOCK_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const EXILE_BLOCK: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: EXILE_BLOCK_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: EXILE_BLOCK_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const X_LIFE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GainLifeScaled(
+        &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::ChosenX,
         )],
@@ -187,10 +153,6 @@ const DELVE_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const DELVE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: DELVE_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: DELVE_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const fn mana_ability(cost: ActivationCost) -> ActivatedAbility {
@@ -266,10 +228,6 @@ const TOP_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const TOP_DELVE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: TOP_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: TOP_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
@@ -280,40 +238,22 @@ const TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const TAX: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: TAX_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: TAX_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const REDUCTION_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(
-        0,
-        SpellReduction {
-            source_only: false,
-            filter: CastFilter::Any,
-            amount: SpellReductionAmount::Fixed(1),
-            turn: CostTurn::Any,
-            guard: StepGuard::Always,
-        },
-    )],
+    fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
+        source_only: false,
+        filter: CastFilter::Any,
+        amount: SpellReductionAmount::Fixed(1),
+        turn: CostTurn::Any,
+        guard: StepGuard::Always,
+    })],
 }];
 const REDUCER: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: REDUCTION_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: REDUCTION_GROUPS,
-        cost_reductions: &[SpellReduction {
-            source_only: false,
-            filter: CastFilter::Any,
-            amount: SpellReductionAmount::Fixed(1),
-            turn: CostTurn::Any,
-            guard: StepGuard::Always,
-        }],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

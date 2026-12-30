@@ -4,25 +4,17 @@ const BONUS: Stats = Stats {
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
     keywords: Keywords::FLASH,
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: BONUS,
-            keywords: Keywords::NONE,
-        },
-    }),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 2,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::AttachmentStats(BONUS)],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedCreatureDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnEventCardToBattlefieldTapped],
-    }],
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::ENCHANTED_PERMANENT_DIES,
+        &[Instruction::ReturnEventCard(ReturnSpec::OWNER.tapped())],
+    )],
     ..CardRules::EMPTY
 };

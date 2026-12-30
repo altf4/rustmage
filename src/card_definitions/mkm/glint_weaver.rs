@@ -3,17 +3,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::REACH,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 1,
-            max: 3,
-        }),
+        targets: TargetPlan::between(1, 3, TargetRule::CREATURE),
         program: &[
             Instruction::DistributeCounters {
-                total: 3,
+                total: AmountValue::Fixed(3),
                 kind: CounterKind::PlusOne,
             },
-            Instruction::GainLifeScaled(
+            Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::GreatestCreatureToughness,
             ),

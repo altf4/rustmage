@@ -4,38 +4,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Modify,
         fragments: &[StaticAbilityFragment::CreatureGroupBonus {
-            filters: &[CreatureFilter {
-                relation: 0,
-                other: true,
-                subtype: Some("Elf"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            }],
+            filters: &[CreatureFilter::OTHER_YOURS.with_subtype("Elf")],
             stats: Stats {
                 power: 1,
                 toughness: 1,
             },
         }],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Subtype("Elf"),
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
-                    colored: [0, 0, 0, 0, 1, 0],
-                    generic: 0,
-                },
-                skip: 1,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
+        &[
+            Instruction::may_pay(&[ResolutionCost::mana(ManaCost::GREEN)], 1),
+            Instruction::draw(1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

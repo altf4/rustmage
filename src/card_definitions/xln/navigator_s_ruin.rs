@@ -1,15 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::Attacked,
+            event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
-        program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(4))],
+        targets: one(TargetRule::OPPONENT),
+        program: &[Instruction::mill(PlayerSet::Targeted, 4)],
     }],
     ..CardRules::EMPTY
 };

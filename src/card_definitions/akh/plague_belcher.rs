@@ -5,20 +5,23 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::MinusOne,
-                amount: 2,
-            }],
+            targets: one(TargetRule::YOUR_CREATURE),
+            program: &[Instruction::put_counters(
+                Subject::Targets,
+                CounterKind::MinusOne,
+                2,
+            )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::OtherControlledPermanentWithSubtypeDies {
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 subtypes: &["Zombie"],
+                ..DepartureRule::YOUR_OTHER_PERMANENT_DIES
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::LoseLife(PlayerSet::Opponent, 1)],
-        },
+            &[Instruction::LoseLife(
+                PlayerSet::Opponent,
+                AmountValue::Fixed(1),
+            )],
+        ),
     ],
     ..CardRules::EMPTY
 };

@@ -348,6 +348,12 @@ fn combat_damage_pays_out_after_the_hit() {
             "Saltwater Stalwart" => Some(Target::Player(P)),
             _ => None,
         };
+        if name == "Furnace Scamp" {
+            let mut prevented = g.clone();
+            with_prevented_zone_move(g.object_ref(id), || triggered(&mut prevented, &[]));
+            assert!(prevented.on_battlefield(id));
+            assert_eq!(prevented.state.players[Q.index()].life, 20 - power - 3);
+        }
         triggered(&mut g, aim.as_slice());
         match name {
             "Jhessian Thief" | "Saltwater Stalwart" => {

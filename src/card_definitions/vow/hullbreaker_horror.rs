@@ -5,43 +5,29 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         uncounterable: true,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Any,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
-            SpellMode {
-                text: "Choose no modes.",
-                targets: TargetPlan::NONE,
-                program: &[],
-            },
+        &[Instruction::optional_modes(&[
+            SpellMode::no_modes("Choose no modes."),
             SpellMode {
                 text: "Return target spell you do not control to its owner’s hand.",
-                targets: one(TargetRule::SpellKindsControlled {
+                targets: one(TargetRule::Spell {
+                    controller: CastRelation::Opponent,
                     kinds: 0,
                     excluded: 0,
-                    relation: 1,
                 }),
                 program: &[Instruction::ReturnSpellToHand],
             },
             SpellMode {
                 text: "Return target nonland permanent to its owner’s hand.",
-                targets: one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: -1,
-                    other: false,
-                    nonland: true,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
-                program: &[Instruction::ReturnToHand],
+                targets: one(TargetRule::NONLAND_PERMANENT),
+                program: &[Instruction::RETURN_TO_HAND],
             },
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

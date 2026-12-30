@@ -6,16 +6,7 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::rng::Rng;
 use rustmage_core::{cards::*, engine::*};
 
-const ARTIFACT: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 16,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ARTIFACT: SacrificeFilter = SacrificeFilter::ARTIFACT;
 
 const FLIP: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
@@ -28,28 +19,22 @@ const FLIP: CardRules = CardRules {
             },
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Controller,
-                    filter: ARTIFACT,
-                    amount: 1,
-                    optional_skip: Some(1),
-                },
+                Instruction::may_sacrifice(ARTIFACT, 1),
                 Instruction::FlipCoinForCapturedSpell { win: 1, loss: 2 },
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CopyCapturedSpell {
-                count: SpellCopyCount::One,
-                retarget: true,
-            }],
+            program: &[Instruction::COPY_SPELL],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-            program: &[Instruction::DamageScaled(AmountValue::CastSpellManaValue)],
+            program: &[Instruction::Damage {
+                amount: AmountValue::CastSpellManaValue,
+                mode: DamageMode::Normal,
+            }],
         },
     ],
     ..CardRules::EMPTY
@@ -143,15 +128,17 @@ const SACRIFICE_EXILE: CardRules = CardRules {
             },
             own_turn: false,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Targeted,
                 amount: AmountValue::SacrificeEventManaValue,
+                result: LibraryExile::Remember,
             },
-            Instruction::GrantExiledResultFlexiblePlayUntilNextEndStep,
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::AnyType,
+                ..ExileGrant::play(ExileWindow::UntilNextEndStep)
+            }),
         ],
     }],
     ..CardRules::EMPTY

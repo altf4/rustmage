@@ -206,6 +206,7 @@ fn tmt_wheels_wait_for_both_public_choices_before_moving_cards() {
             let mut g = scenario(p);
             let own = put(&mut g, p, "Opt", Zone::Hand);
             let enemy = put(&mut g, p.other(), "Shock", Zone::Hand);
+            let last = put(&mut g, p, "Swamp", Zone::Hand);
             let grave = put(&mut g, p, "Island", Zone::Graveyard);
             let creature = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
             let name = if shuffle {
@@ -225,6 +226,25 @@ fn tmt_wheels_wait_for_both_public_choices_before_moving_cards() {
             assert_eq!(g.state.objects[own as usize].zone, Zone::Hand);
             assert_eq!(g.state.objects[enemy as usize].zone, Zone::Hand);
             checked(&mut g, Action::ChooseOptional { accept: !shuffle });
+            if !shuffle {
+                assert_eq!(g.actor(), Some(p));
+                assert_eq!(g.observe(p).optional_wheel_choices, Some([Some(true); 2]));
+                let first = Action::Discard { card: last };
+                assert!(g.legal_actions().contains(&first));
+                checked(&mut g, first.clone());
+                reject(&mut g, first);
+                assert_eq!(g.observe(p).effect_discards, [last]);
+                assert!(g.observe(p.other()).effect_discards.is_empty());
+                checked(&mut g, Action::Discard { card: own });
+                assert_eq!(g.actor(), Some(p.other()));
+                assert_eq!(g.observe(p).effect_discards, [last, own]);
+                assert!(g.observe(p.other()).effect_discards.is_empty());
+                for id in [last, own, enemy] {
+                    assert_eq!(g.object_view(id).zone, Zone::Hand);
+                }
+                checked(&mut g, Action::Discard { card: enemy });
+                assert_eq!(g.object_view(last).zone, Zone::Graveyard);
+            }
             settle(&mut g);
             assert_eq!(g.observe(p).players[p.index()].hand_count, 7);
             if shuffle {
@@ -239,6 +259,66 @@ fn tmt_wheels_wait_for_both_public_choices_before_moving_cards() {
                 assert_eq!(g.observe(p).players[p.other().index()].hand_count, 7);
             }
         }
+    }
+}
+
+#[test]
+fn only_players_accepting_raphaels_technique_discard_and_draw() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let kept = put(&mut g, p, "Opt", Zone::Hand);
+    let discarded = put(&mut g, p.other(), "Shock", Zone::Hand);
+    spell(&mut g, p, "Raphael's Technique", None);
+    advance(&mut g, |g| g.observe(p).optional_wheel_choices.is_some());
+    act(&mut g, Action::ChooseOptional { accept: false });
+    checked(&mut g, Action::ChooseOptional { accept: true });
+    assert_eq!(g.actor(), Some(p.other()));
+    reject(&mut g, Action::Discard { card: kept });
+    checked(&mut g, Action::Discard { card: discarded });
+    settle(&mut g);
+    assert_eq!(g.object_view(kept).zone, Zone::Hand);
+    assert_eq!(g.object_view(discarded).zone, Zone::Graveyard);
+    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 0);
+    assert_eq!(g.state.players[p.other().index()].cards_drawn_this_turn, 7);
+}
+
+#[test]
+fn raphaels_technique_finishes_redirected_entries_before_an_interrupted_draw() {
+    let p = Player::P0;
+    let q = p.other();
+    let mut g = scenario(p);
+    put(&mut g, p, "God-Eternal Kefnet", Zone::Battlefield);
+    let top = put(&mut g, p, "Opt", Zone::Library);
+    let own = put(&mut g, p, "Shock", Zone::Hand);
+    let first = put(&mut g, q, "Wilt-Leaf Liege", Zone::Hand);
+    let second = put(&mut g, q, "Wilt-Leaf Liege", Zone::Hand);
+    spell(&mut g, p, "Raphael's Technique", None);
+    advance(&mut g, |g| g.observe(p).optional_wheel_choices.is_some());
+    act(&mut g, Action::ChooseOptional { accept: true });
+    act(&mut g, Action::ChooseOptional { accept: true });
+    act(&mut g, Action::Discard { card: own });
+    act(&mut g, Action::Discard { card: first });
+    checked(&mut g, Action::Discard { card: second });
+
+    // The Lieges enter together. Neither player draws until their order is set.
+    assert_eq!(g.actor(), Some(q));
+    assert_eq!(g.object_view(own).zone, Zone::Hand);
+    assert_eq!(g.object_view(top).zone, Zone::Library);
+    let object = g.object_ref(second);
+    checked(&mut g, Action::ChooseEntryTimestamp { object });
+    assert!(g.on_battlefield(first) && g.on_battlefield(second));
+    assert_eq!(g.object_view(own).zone, Zone::Graveyard);
+    assert_eq!(g.observe(p).first_draw_reveal.unwrap().object.card, top);
+    assert!(g.observe(q).first_draw_reveal.is_none());
+    assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 1);
+    assert_eq!(g.state.players[q.index()].cards_drawn_this_turn, 0);
+    checked(&mut g, Action::DeclineDrawnCardReveal);
+    settle(&mut g);
+    assert_eq!(g.state.players[p.index()].cards_discarded_this_turn, 1);
+    assert_eq!(g.state.players[q.index()].cards_discarded_this_turn, 2);
+    for player in [p, q] {
+        assert_eq!(g.state.players[player.index()].cards_drawn_this_turn, 7);
+        assert_eq!(g.hand_count(player), 7);
     }
 }
 
@@ -368,7 +448,7 @@ fn tmt_mondo_gecko_keeps_earlier_hexproof_colors_after_the_color_changes_again()
             let card = g.state.objects[id as usize].card;
             assert_eq!(
                 g.cast_target_matches(
-                    TargetRule::Creature,
+                    TargetRule::CREATURE,
                     p.other(),
                     g.object_ref(id),
                     card,
@@ -376,7 +456,7 @@ fn tmt_mondo_gecko_keeps_earlier_hexproof_colors_after_the_color_changes_again()
                 ),
                 !blocked
             );
-            assert!(g.cast_target_matches(TargetRule::Creature, p, g.object_ref(id), card, target));
+            assert!(g.cast_target_matches(TargetRule::CREATURE, p, g.object_ref(id), card, target));
         }
     }
 }

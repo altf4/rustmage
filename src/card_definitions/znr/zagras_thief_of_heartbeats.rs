@@ -8,22 +8,8 @@ const PARTY_DISCOUNT: SpellReduction = SpellReduction {
     turn: CostTurn::Any,
     guard: StepGuard::Always,
 };
-const DEATHTOUCH: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: true,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
-    },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::DEATHTOUCH,
-};
+const DEATHTOUCH: KeywordGrant =
+    KeywordGrant::matching(CreatureFilter::OTHER_YOURS, Keywords::DEATHTOUCH);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
@@ -34,23 +20,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(0, PARTY_DISCOUNT)],
+            fragments: &[StaticAbilityFragment::CostReduction(PARTY_DISCOUNT)],
         },
         StaticAbilityGroup {
             line: 2,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(0, DEATHTOUCH)],
+            fragments: &[StaticAbilityFragment::KeywordGrant(DEATHTOUCH)],
         },
     ],
-    extras: &CardExtras {
-        cost_reductions: &[PARTY_DISCOUNT],
-        keyword_grants: &[DEATHTOUCH],
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DestroyEventPermanent],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledCreatureCombatDamagesPlaneswalker,
+        &[Instruction::destroy_permanent(Subject::DamageRecipient)],
+    )],
     ..CardRules::EMPTY
 };

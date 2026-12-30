@@ -1,20 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::Attacking,
         }),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     extras: &CardExtras {
         cleave: Some(&CleaveSpec {
-            mana: ManaCost {
-                generic: 5,
-                colored: [1, 0, 0, 0, 0, 0],
-            },
+            mana: ManaCost::with_symbols(5, &[ChoiceColor::White]),
             x_symbols: 0,
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::Destroy],
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::DESTROY],
         }),
         ..CardExtras::EMPTY
     },

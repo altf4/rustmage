@@ -6,16 +6,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 first_only: false,
                 own_turn: false,
             },
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
-            program: &[Instruction::LoseGainedLife(PlayerSet::Targeted)],
+            targets: one(TargetRule::OPPONENT),
+            program: &[Instruction::LoseLife(
+                PlayerSet::Targeted,
+                AmountValue::LifeEventAmount,
+            )],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfCreatureDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnSourceAsEnchantment],
-        },
+        TriggeredAbility::on_departure(
+            DepartureRule::SELF_DIES_AS_CREATURE,
+            &[Instruction::ReturnSourceAsEnchantment],
+        ),
     ],
     ..CardRules::EMPTY
 };

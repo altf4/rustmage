@@ -10,11 +10,7 @@ const WATCH: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OpponentTakesPermanent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: TREASURE,
-            amount: 1,
-            tapped: false,
-        }],
+        program: &[Instruction::create_tokens(TREASURE, 1)],
     }],
     ..CardRules::EMPTY
 };
@@ -27,32 +23,14 @@ const TAKE_ARTIFACTS: CardRules = CardRules {
 };
 
 const EQUIPMENT: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 16,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    base: &TargetRule::permanent(16, TargetRelation::Any),
     predicate: &TargetPredicate::Subtype("Equipment"),
 };
 
 const WATCH_EQUIPMENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
             TargetSpec::one(EQUIPMENT),
         ]),
         &[
@@ -79,12 +57,7 @@ const WATCH_EQUIPMENT: CardRules = CardRules {
 const PASS_CONTROL: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
+        condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
         targets: TargetPlan::NONE,
         program: &[
             Instruction::GainControl {
@@ -96,13 +69,14 @@ const PASS_CONTROL: CardRules = CardRules {
                 controller: PlayerSet::DamagedPlayer,
                 skip: 3,
             },
-            Instruction::DrawScaled(PlayerSet::Controller, AmountValue::DamageEventAmount),
-            Instruction::CreateTokensScaled {
+            Instruction::Draw(PlayerSet::Controller, AmountValue::DamageEventAmount),
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: TREASURE,
                 amount: AmountValue::DamageEventAmount,
                 tapped: true,
             },
-            Instruction::LoseLifeScaled(PlayerSet::Controller, AmountValue::DamageEventAmount),
+            Instruction::LoseLife(PlayerSet::Controller, AmountValue::DamageEventAmount),
         ],
     }],
     ..CardRules::EMPTY

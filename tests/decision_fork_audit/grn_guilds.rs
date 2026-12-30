@@ -21,7 +21,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         }],
         ..opener(2, 2)
     };
-    const DRAW: CardRules = spell(&[Instruction::Draw(PlayerSet::Controller, 1)]);
+    const DRAW: CardRules = spell(&[Instruction::draw(1)]);
     let mut t = Deal::new(&["Hill Giant", "Bear Cub", "Opt"])
         .rules("Hill Giant", &LOOK)
         .rules("Bear Cub", &DOUBLE)
@@ -60,32 +60,23 @@ pub(super) fn exercise(audit: &mut Audit) {
 fn graveyard_forms(audit: &mut Audit) {
     use Instruction::*;
     const TOP_LAND: CardRules = spell(&[
-        Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
-        ChooseObjects {
+        Instruction::mill(PlayerSet::Controller, 3),
+        Instruction::ChooseObjects {
             kind: EffectChoiceKind::PutOwnedGraveyardCardOnTop { kinds: 2 },
             players: PlayerSet::Controller,
-            filter: SacrificeFilter {
-                kinds: 0,
-                keywords: Keywords::NONE,
-                other: false,
-                source_only: false,
-                nonland: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 1,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(1),
             optional_skip: Some(0),
         },
     ]);
     const MUST_EXILE: CardRules = spell(&[
-        Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+        Instruction::mill(PlayerSet::Controller, 2),
         ExileGraveyardCardsOfKindsThenSkip {
             kinds: 1,
             amount: 1,
             skip: 1,
         },
-        LoseLife(PlayerSet::Controller, 2),
+        Instruction::lose_life(2),
     ]);
 
     let mut t = Deal::new(&["Opt"])
@@ -133,7 +124,7 @@ fn opposite_side_activation(audit: &mut Audit) {
         keywords: Keywords::HEXPROOF,
         ..opener(6, 6)
     };
-    const DRAW: CardRules = spell(&[Instruction::Draw(PlayerSet::Controller, 1)]);
+    const DRAW: CardRules = spell(&[Instruction::draw(1)]);
     let mut t = Deal::new(&["Opt"])
         .other(&["Hill Giant"])
         .rules("Hill Giant", &FEATURES)
@@ -162,20 +153,15 @@ fn greatest_mana_value_return(audit: &mut Audit) {
         Instruction::ChooseObjects {
             kind: EffectChoiceKind::ReturnGreatestManaValueNonlandToHand,
             players: PlayerSet::Opponent,
-            filter: SacrificeFilter {
-                kinds: 0,
-                keywords: Keywords::NONE,
-                other: false,
-                source_only: false,
-                nonland: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-            amount: 1,
+            filter: SacrificeFilter::ANY,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         },
-        Instruction::Discard(PlayerSet::Opponent, 1),
+        Instruction::Discard {
+            players: PlayerSet::Opponent,
+            amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+            remember: None,
+        },
     ]);
     let mut t = Deal::new(&["Opt"])
         .other(&["Grizzly Bears", "Bear Cub", "Shock"])
@@ -232,10 +218,7 @@ fn opposing_linked_activation(audit: &mut Audit) {
         }],
         ..opener(0, 1)
     };
-    const MILL: CardRules = spell(&[Instruction::Mill(
-        PlayerSet::Controller,
-        MillAmount::Fixed(1),
-    )]);
+    const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 1)]);
     let mut t = Deal::new(&["Agatha's Soul Cauldron", "Grizzly Bears", "Opt"])
         .other(&["Springleaf Drum"])
         .top(&["Hill Giant"])

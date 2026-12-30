@@ -3,32 +3,17 @@ const NONCREATURE: TriggerCondition = TriggerCondition::SpellCast {
     filter: CastFilter::Noncreature,
     ordinal: None,
 };
-const PROWESS: &[Instruction] = &[Instruction::Grow {
-    subject: Subject::Source,
-    power: 1,
-    toughness: 1,
-}];
+const PROWESS: &[Instruction] = &[Instruction::grow(Subject::Source, 1, 1)];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[
+        TriggeredAbility::untargeted(NONCREATURE, PROWESS),
+        TriggeredAbility::untargeted(TriggerCondition::Granted(&NONCREATURE), PROWESS),
         TriggeredAbility {
             condition: NONCREATURE,
-            targets: TargetPlan::NONE,
-            program: PROWESS,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&NONCREATURE),
-            targets: TargetPlan::NONE,
-            program: PROWESS,
-        },
-        TriggeredAbility {
-            condition: NONCREATURE,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-            program: &[Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::CANT_BE_BLOCKED,
-            }],
+            targets: one(TargetRule::YOUR_CREATURE),
+            program: &[Instruction::cannot_be_blocked(Subject::Targets)],
         },
     ],
     static_groups: &[StaticAbilityGroup {

@@ -1,22 +1,11 @@
 // Direct typed obligations reviewed against complete Oracle and pinned XMage.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::NONE),
+        TargetPlan::NONE,
         &[
-            Instruction::Draw(PlayerSet::Controller, 2),
-            Instruction::LoseLife(PlayerSet::Each, 2),
+            Instruction::draw(2),
+            Instruction::LoseLife(PlayerSet::Each, AmountValue::Fixed(2)),
         ],
     ),
-    triggers: &[],
-    activated: &[],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

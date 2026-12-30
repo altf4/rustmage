@@ -1,24 +1,6 @@
 // Complete typed behavior from the pinned Oracle and XMage implementation.
-const OWN_GRAVEYARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const OWN_GRAVEYARD: TargetRule = TargetRule::in_your_graveyard(0);
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::in_your_graveyard(CREATURE_KIND));
 const fn graveyard_subtype(subtype: &'static TargetPredicate) -> TargetRule {
     TargetRule::Filtered {
         base: &OWN_GRAVEYARD,
@@ -33,7 +15,7 @@ const ATTACHMENT: TargetSpec = TargetSpec::one(TargetRule::Union(&[
     graveyard_subtype(&TargetPredicate::Subtype("Aura")),
     graveyard_subtype(&TargetPredicate::Subtype("Equipment")),
 ]));
-const RETURN: Instruction = Instruction::ReturnToBattlefield;
+const RETURN: Instruction = Instruction::return_targets(ReturnSpec::OWNER);
 const ATTACH: Instruction = Instruction::ReturnTargetAttachmentToControlledCreature;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {

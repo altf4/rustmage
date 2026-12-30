@@ -22,16 +22,7 @@ const CONTROLLED_COLORS_AND_TYPES: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const PERMANENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-}));
+const PERMANENT: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(0)));
 
 const ADD_LAND_TYPE: CardRules = CardRules {
     effect: Effect::Spell(
@@ -229,13 +220,13 @@ const CREATURE_TOKEN_MANA: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledTokenTapMana {
-            kinds: 1,
-            production: ManaProduction::Choice {
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::ControlledTokens(1),
+            ManaProduction::Choice {
                 mask: 31,
                 amount: 1,
             },
-        }],
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -254,13 +245,16 @@ const BLANK_PERMANENT: CardRules = CardRules {
 const ANIMATE_ARTIFACT: CardRules = CardRules {
     effect: Effect::Spell(
         PERMANENT,
-        &[Instruction::AnimateTargets(AnimationSpec {
-            artifact: true,
-            creature_types: AnimationCreatureTypes::Unchanged,
-            base: Some((2, 2)),
-            keywords: Keywords::NONE,
-            duration: AnimationDuration::EndOfTurn,
-        })],
+        &[Instruction::animate(
+            Subject::Targets,
+            &AnimationSpec {
+                artifact: true,
+                creature_types: AnimationCreatureTypes::Unchanged,
+                base: Some((2, 2)),
+                keywords: Keywords::NONE,
+                duration: AnimationDuration::EndOfTurn,
+            },
+        )],
     ),
     ..CardRules::EMPTY
 };
@@ -398,22 +392,17 @@ fn only_live_controlled_creature_tokens_gain_the_tap_mana_ability() {
 
 const GRAVEYARD_TOKEN_MANA: CardRules = CardRules {
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CardsLeaveGraveyardKinds(1),
+        condition: TriggerCondition::CardsLeaveGraveyard(1),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::CreateTokens {
-                token: Card::DrakeToken,
-                amount: 1,
-                tapped: false,
-            },
-            Instruction::ChangeControlledPermanentGroupCounters {
-                filters: &[ControlledPermanentFilter {
-                    subtype: Some("Drake"),
-                    ..ControlledPermanentFilter::ANY
-                }],
-                effect: PermanentGroupCounters::Add {
+            Instruction::create_tokens(Card::DrakeToken, 1),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_PERMANENTS,
+                predicates: &[TargetPredicate::Subtype("Drake")],
+                effect: BattlefieldGroupEffect::AddCounters {
                     kind: CounterKind::PlusOne,
-                    amount: 1,
+                    amount: AmountValue::Fixed(1),
+                    remember: false,
                 },
             },
         ],

@@ -2,8 +2,8 @@
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 2,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::ControlledCreatureScaling {
-        subtype: Some("Merfolk"),
+    fragments: &[StaticAbilityFragment::CreatureGroupScaling {
+        filters: &[CreatureFilter::YOURS.with_subtype("Merfolk")],
         value: StatValue::AtLeast {
             value: &StatValue::DeclaredSubtypeAttackersThisTurn("Merfolk"),
             minimum: 3,
@@ -18,18 +18,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::FLASH,
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::UntapSubtype {
-            players: PlayerSet::Controller,
-            subtype: "Merfolk",
-            other: true,
-        }],
-    }],
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_PERMANENTS,
+            predicates: &[
+                TargetPredicate::OtherThanSource,
+                TargetPredicate::Subtype("Merfolk"),
+            ],
+            effect: BattlefieldGroupEffect::UNTAP,
+        },
+    ])],
     ..CardRules::EMPTY
 };

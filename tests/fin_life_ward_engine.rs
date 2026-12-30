@@ -9,14 +9,9 @@ const WARD: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Ward,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CounterUnlessPayCosts {
-            subject: CounterSubject::Related,
-            costs: &[ResolutionCost {
-                life: Some(AmountValue::SourcePower),
-                ..ResolutionCost::FREE
-            }],
-            exile: false,
-        }],
+        program: &[Instruction::ward_costs(&[ResolutionCost::life(
+            AmountValue::SourcePower,
+        )])],
     }],
     ..CardRules::EMPTY
 };
@@ -102,16 +97,7 @@ fn negative_power_allows_zero_and_an_unaffordable_positive_cost_is_rejected() {
     assert_eq!(game.object_view(shock).zone, Zone::Stack);
 }
 
-const ANY_OBJECT: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const ANY_OBJECT: SacrificeFilter = SacrificeFilter::ANY;
 
 const COMPOUND_COSTS: &[ResolutionCost] = &[
     ResolutionCost {
@@ -149,11 +135,7 @@ const COMPOUND_WARD: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Ward,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CounterUnlessPayCosts {
-            subject: CounterSubject::Related,
-            costs: COMPOUND_COSTS,
-            exile: false,
-        }],
+        program: &[Instruction::ward_costs(COMPOUND_COSTS)],
     }],
     ..CardRules::EMPTY
 };
@@ -166,12 +148,12 @@ const TARGET_ABILITY: CardRules = CardRules {
         cycling: false,
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost::ZERO,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -309,8 +291,8 @@ const OPTIONAL_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     extra_generic: Some(AmountValue::Fixed(1)),
                     objects: Some(ResolutionObjectCost {
                         cost: AdditionalCost {
@@ -324,10 +306,10 @@ const OPTIONAL_SPELL: CardRules = CardRules {
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 1,
-            },
-            Instruction::GainLife(PlayerSet::Controller, 3),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+                1,
+            ),
+            Instruction::gain_life(3),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -371,8 +353,8 @@ const GRAVEYARD_PAYMENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     mana: ManaCost {
                         generic: 1,
                         ..ManaCost::ZERO
@@ -386,9 +368,9 @@ const GRAVEYARD_PAYMENT: CardRules = CardRules {
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 1,
-            },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+                1,
+            ),
+            Instruction::gain_life(3),
         ],
     ),
     ..CardRules::EMPTY
@@ -477,8 +459,8 @@ const LIFE_THEN_CREATURE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     life: Some(AmountValue::Fixed(1)),
                     objects: Some(ResolutionObjectCost {
                         cost: AdditionalCost {
@@ -493,9 +475,9 @@ const LIFE_THEN_CREATURE: CardRules = CardRules {
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 1,
-            },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+                1,
+            ),
+            Instruction::gain_life(3),
         ],
     ),
     ..CardRules::EMPTY
@@ -545,15 +527,11 @@ fn counter_scaled_resolution_costs_keep_the_sources_last_exact_counters() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::Ward,
             targets: TargetPlan::NONE,
-            program: &[Instruction::CounterUnlessPayCosts {
-                subject: CounterSubject::Related,
-                costs: &[ResolutionCost {
-                    extra_generic: Some(AmountValue::SourceCounterQuantity(CounterKind::PlusOne)),
-                    life: Some(AmountValue::SourceTotalCounters),
-                    ..ResolutionCost::FREE
-                }],
-                exile: false,
-            }],
+            program: &[Instruction::ward_costs(&[ResolutionCost {
+                extra_generic: Some(AmountValue::SourceCounterQuantity(CounterKind::PlusOne)),
+                life: Some(AmountValue::SourceTotalCounters),
+                ..ResolutionCost::FREE
+            }])],
         }],
         ..WARD
     };

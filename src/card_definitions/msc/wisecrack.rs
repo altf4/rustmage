@@ -1,22 +1,14 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
-            Instruction::PowerDamage {
-                source: 0,
-                recipient: 0,
-            },
+            Instruction::power_damage(&[0], 0),
             Instruction::IfSubject {
                 subject: Subject::Targets,
                 filter: CreatureFilter {
-                    relation: -1,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
                     attacking: true,
-                    tokens: None,
-                    artifact: false,
+                    ..CreatureFilter::ANY
                 },
                 skip: 1,
             },

@@ -32,7 +32,7 @@ const ADAPT_OVERRIDE_CREATURE: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Creature),
+        targets: one(TargetRule::CREATURE),
         program: &[Instruction::GrantNextAdaptIgnoringCounters],
         sorcery: false,
         once_per_turn: false,
@@ -173,22 +173,13 @@ fn adapt_override_is_public_exact_and_consumed_by_the_next_attempt() {
     }
 }
 
-const RIOT_GRANT: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
+const RIOT_GRANT: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         tokens: Some(false),
-        artifact: false,
+        ..CreatureFilter::YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::RIOT,
-};
+    Keywords::RIOT,
+);
 
 const RIOT_PROVIDER: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -201,7 +192,7 @@ const RIOT_PROVIDER: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(0, RIOT_GRANT)],
+            fragments: &[StaticAbilityFragment::KeywordGrant(RIOT_GRANT)],
         },
     ],
     ..CardRules::EMPTY
@@ -470,16 +461,7 @@ fn riot_mana_can_be_spent_normally_or_preserved_from_an_equal_color_payment() {
     settle(&mut game);
 }
 
-const OWN_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OWN_CREATURE: TargetRule = TargetRule::YOUR_CREATURE;
 
 const COUNTER_GUILDMAGE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -657,7 +639,7 @@ const UNIQUE_NAME_PROVIDER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::NontokenCreatureEntersYouWithoutSameName,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -786,7 +768,7 @@ const COUNTER_COLLECTOR: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::RemoveControlledCreatureCounters(CounterKind::PlusOne),
-            Instruction::PutCountersScaled {
+            Instruction::PutCounters {
                 subject: Subject::Source,
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::Multiple {
@@ -1149,19 +1131,13 @@ fn each_land_mana_provider_chooses_one_actual_type_without_the_base_restriction(
 const SACRIFICE_OR_LIFE: AdditionalCost = AdditionalCost {
     kind: EffectChoiceKind::SacrificeOrLife(5),
     filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
         kinds: 1 | 32,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
+        ..SacrificeFilter::ANY
     },
 };
 
 const SACRIFICE_OR_LIFE_SPELL: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Destroy]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::DESTROY]),
     extras: &CardExtras {
         additional_cost: Some(SACRIFICE_OR_LIFE),
         ..CardExtras::EMPTY
@@ -1265,12 +1241,10 @@ fn sacrifice_or_life_additional_cost_offers_only_exact_payable_routes() {
 
 const TARGET_GREATEST_POWER: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        one(TargetRule::PLAYER),
         &[
-            Instruction::SacrificeGreatestPowerFor(PlayerSet::Targeted),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::SacrificedPower),
+            Instruction::SacrificeGreatestPower(PlayerSet::Targeted),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::SacrificedPower),
         ],
     ),
     ..CardRules::EMPTY
@@ -1393,7 +1367,7 @@ const COUNT_PLACED_COUNTERS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledCreatureCounterPlaced(CounterKind::PlusOne),
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Source,
             kind: CounterKind::Growth,
             amount: AmountValue::CounterPlacementAmount,
@@ -1464,16 +1438,7 @@ fn controlled_creature_counter_trigger_remembers_actual_entry_and_batch_amounts(
 }
 
 const NONMANA_LAND: TargetRule = TargetRule::Filtered {
-    base: &TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 2,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    base: &TargetRule::permanent(2, TargetRelation::Any),
     predicate: &TargetPredicate::HasNonmanaActivatedAbility,
 };
 
@@ -1483,7 +1448,7 @@ const ENTRY_LAND_OR_FIGHT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ModalUpToStat {
+        program: &[Instruction::Modal {
             modes: &[
                 SpellMode {
                     text: "Choose no mode",
@@ -1492,26 +1457,19 @@ const ENTRY_LAND_OR_FIGHT: CardRules = CardRules {
                 },
                 SpellMode {
                     text: "Fight another player's creature",
-                    targets: one(TargetRule::Object {
-                        zone: TargetZone::Battlefield,
-                        kinds: 1,
-                        relation: 1,
-                        other: false,
-                        nonland: false,
-                        tapped: false,
-                        min_mana: 0,
-                        max_mana: u32::MAX,
-                    }),
+                    targets: one(TargetRule::OPPOSING_CREATURE),
                     program: &[Instruction::FightSource],
                 },
                 SpellMode {
                     text: "Destroy a land with a nonmana activation",
                     targets: one(NONMANA_LAND),
-                    program: &[Instruction::Destroy],
+                    program: &[Instruction::DESTROY],
                 },
             ],
-            counts: &[0, 1, 1],
-            maximum: StatValue::Fixed(1),
+            selection: ModeSelection::UpToStat {
+                counts: &[0, 1, 1],
+                maximum: StatValue::Fixed(1),
+            },
         }],
     }],
     ..CardRules::EMPTY
@@ -1537,7 +1495,7 @@ const LAND_NONMANA_GRANT: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -1809,15 +1767,14 @@ const COUNTERED_COMPANY: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledCreatureCounterRule {
-            kind: Some(CounterKind::PlusOne),
-            keywords: Keywords::TRAMPLE,
-        }],
+        fragments: &[StaticAbilityFragment::CounterKeywords(
+            CounterGrant::plus_one(Keywords::TRAMPLE),
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -1868,10 +1825,9 @@ const TURN_HEXPROOF: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::ControllerTurn,
-                keywords: Keywords::HEXPROOF,
-            },
+            StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::HEXPROOF).during_your_turn(),
+            ),
             StaticAbilityFragment::PlayerHexproofOnYourTurn,
         ],
     }],
@@ -1934,16 +1890,7 @@ fn own_turn_hexproof_protects_the_live_source_and_controller_from_opponents_only
     }
 }
 
-const OWNED_EXILE_STAT: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Exile,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-});
+const OWNED_EXILE_STAT: StatValue = StatValue::Count(CountFilter::exile(CastRelation::You, 0));
 
 const SAMPLE_TARGET_EXILE: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -1954,16 +1901,17 @@ const SAMPLE_TARGET_EXILE: CardRules = CardRules {
             loyalty: Some(-5),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
+        targets: one(TargetRule::PLAYER),
         program: &[
             Instruction::RememberCount(AmountValue::TargetPlayerStat {
                 group: 0,
                 value: OWNED_EXILE_STAT,
             }),
-            Instruction::DamageScaled(AmountValue::MovedCount),
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
+            Instruction::Damage {
+                amount: AmountValue::MovedCount,
+                mode: DamageMode::Normal,
+            },
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
         sorcery: true,
         once_per_turn: false,

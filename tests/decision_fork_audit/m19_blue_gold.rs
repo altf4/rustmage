@@ -49,7 +49,7 @@ fn resolved_entry_replacement_source(audit: &mut Audit) {
         ..opener(1, 1)
     };
     const RETURN: CardRules = spell(&[
-        Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(1)),
+        Instruction::mill(PlayerSet::Controller, 1),
         Instruction::ReturnOwnedGraveyardPermanentsOfKinds(1),
     ]);
     let mut t = Deal::new(&["Grizzly Bears", "Bear Cub", "Opt"])
@@ -107,18 +107,8 @@ fn private_hand_artifact_deployment(audit: &mut Audit) {
 
 fn creature_blueprint_chosen_as_aura_enters(audit: &mut Audit) {
     const COPY_AURA: CardRules = CardRules {
-        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Creature))),
-        aura: Some(AuraSpec {
-            kinds: 1,
-            relation: 0,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            },
-        }),
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+        aura: Some(AuraSpec::YOUR_CREATURE),
         extras: &CardExtras {
             entry_choice: Some(EntryChoiceKind::CopyCreatureForAttachment),
             ..CardExtras::EMPTY

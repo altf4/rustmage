@@ -1,21 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
-            guard: StepGuard::SourceUnsolved(&StepGuard::Threshold {
-                value: StepValue::Lands,
-                minimum: Some(7),
-                maximum: None,
-            }),
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::End,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::SourceUnsolved(&StepGuard::at_least(StatValue::CONTROLLER_LANDS, 7)),
+            event: &TriggerCondition::YOUR_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::SolveSource],
-    }],
+        &[Instruction::SolveSource],
+    )],
     static_groups: &[
         StaticAbilityGroup {
             line: 0,

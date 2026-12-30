@@ -126,6 +126,7 @@ fn jeskai_three_duals_and_overlap_pay_the_actual_cast_in_both_seats() {
     for player in [Player::P0, Player::P1] {
         for lands in [
             ["Stomping Ground", "Steam Vents", "Azorius Guildgate"],
+            ["Commercial District", "Steam Vents", "Meticulous Archive"],
             ["Mystic Monastery", "Steam Vents", "Plains"],
         ] {
             let mut game = window(player);

@@ -3,11 +3,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::SourceCounterKeywords {
-            kind: CounterKind::Shield,
-            minimum: 1,
-            keywords: Keywords::TRAMPLE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::source(Keywords::TRAMPLE).when(StatValue::AtLeast {
+                value: &StatValue::SourceCounters(CounterKind::Shield),
+                minimum: 1,
+            }),
+        )],
     }],
     extras: &CardExtras {
         fixed_entry_counters: &[(CounterKind::Shield, 1)],

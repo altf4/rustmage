@@ -2,22 +2,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(5, 4),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersOrTurnsFaceUp,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 1,
-        }),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 2,
-            toughness: 0,
-        }],
+        targets: TargetPlan::up_to(1, TargetRule::CREATURE),
+        program: &[Instruction::grow(Subject::Targets, 2, 0)],
     }],
     extras: &CardExtras {
-        disguise_cost: Some(ManaCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 4,
-        }),
+        disguise_cost: Some(ManaCost::with_symbols(4, &[ChoiceColor::Red])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

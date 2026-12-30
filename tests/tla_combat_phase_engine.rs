@@ -5,9 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const PLAYER: TargetPlan = one(TargetRule::Player {
-    opponent_only: false,
-});
+const PLAYER: TargetPlan = one(TargetRule::PLAYER);
 const COMBAT_CONTROL: CardRules = CardRules {
     effect: Effect::Spell(PLAYER, &[Instruction::ControlTargetPlayerNextCombat]),
     ..CardRules::EMPTY
@@ -20,7 +18,11 @@ const LAND_COMBAT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::UntapControlledLands,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_LANDS,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::UNTAP,
+            },
             Instruction::AdditionalLandCreatureCombat,
         ],
     ),
@@ -32,23 +34,10 @@ const ORDINARY_COMBAT: CardRules = CardRules {
 };
 const ANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::your_permanent(2)),
         &[
             Instruction::AnimateEarthbendTargets,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2),
         ],
     ),
     ..CardRules::EMPTY

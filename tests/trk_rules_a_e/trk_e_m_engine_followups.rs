@@ -6,16 +6,7 @@ use rustmage::CardName;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const SACRIFICE_CREATURE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: true,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const SACRIFICE_CREATURE: SacrificeFilter = SacrificeFilter::OTHER_CREATURE;
 const GOWRON_CONDITION: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     activated: &[ActivatedAbility {
@@ -33,8 +24,8 @@ const GOWRON_CONDITION: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::IfSacrificedKlingon { skip: 2 },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::LoseLife(PlayerSet::Controller, 1),
+            Instruction::draw(1),
+            Instruction::lose_life(1),
         ],
         sorcery: false,
         once_per_turn: false,
@@ -44,13 +35,12 @@ const GOWRON_CONDITION: CardRules = CardRules {
 const MILES_HISTORY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::Any,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::PermanentReturnedToYourHandThisTurn,
+            event: &TriggerCondition::EACH_END_STEP,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -63,9 +53,7 @@ const EXPEDITION_PLAY: CardRules = CardRules {
 };
 const MIRROR_COHORT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[Instruction::CopyTargetPlayersCreaturesWithExceptions(
             CopyExceptions {
                 add_keywords: Keywords::MENACE,
@@ -75,16 +63,7 @@ const MIRROR_COHORT: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
-const DISTINCT_LANDS: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 2,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-};
+const DISTINCT_LANDS: CountFilter = CountFilter::controlled(2);
 const CHEKOV_EXILE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
@@ -96,12 +75,7 @@ const CHEKOV_EXILE: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const ARTIFACT_DAMAGE: TriggerCondition = TriggerCondition::PlayerDamaged {
-    subject: DamageSubject::Source,
-    combat_only: true,
-    opponent_only: false,
-    one_or_more: false,
-};
+const ARTIFACT_DAMAGE: TriggerCondition = TriggerCondition::COMBAT_DAMAGE_TO_PLAYER;
 const HIVE_GRANT: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: &[StaticAbilityGroup {
@@ -112,11 +86,7 @@ const HIVE_GRANT: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Granted(&ARTIFACT_DAMAGE),
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayPayControllerLife { amount: 1, skip: 2 },
-            Instruction::LoseLife(PlayerSet::Controller, 1),
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::may_pay_life(1, 1), Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -133,7 +103,10 @@ const KAI_NAMED_OBSERVER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OpponentCastsOrActivatesChosenName,
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::EventPlayer, 3)],
+        program: &[Instruction::LoseLife(
+            PlayerSet::EventPlayer,
+            AmountValue::Fixed(3),
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -149,7 +122,7 @@ const NAMED_ACTIVATION: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -430,7 +403,7 @@ fn only_artifact_creatures_acquire_the_paid_combat_damage_draw_trigger() {
     );
     act(&mut game, Action::FinishAttackers);
     for _ in 0..24 {
-        if matches!(game.state.pending, Pending::EffectOptional { .. }) {
+        if matches!(game.state.pending, Pending::ResolutionLife { .. }) {
             break;
         }
         choose(&mut game, |action| {
@@ -443,13 +416,13 @@ fn only_artifact_creatures_acquire_the_paid_combat_damage_draw_trigger() {
             )
         });
     }
-    assert!(matches!(game.state.pending, Pending::EffectOptional { player: p, .. } if p == player));
+    assert!(matches!(game.state.pending, Pending::ResolutionLife { player: p, .. } if p == player));
     let accepted = game.clone();
-    act(&mut game, Action::ChooseOptional { accept: false });
+    act(&mut game, Action::DeclineResolutionLife);
     drain(&mut game);
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
     let mut accepted = accepted;
-    act(&mut accepted, Action::ChooseOptional { accept: true });
+    act(&mut accepted, Action::PayResolutionLife);
     drain(&mut accepted);
     assert_eq!(accepted.state.players[player.index()].life, 19);
     assert_eq!(
@@ -541,9 +514,10 @@ fn chosen_name_observes_opponent_cast_and_activation_and_freezes_actor() {
 const GUL_DRAIN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::DrainLifeScaled(
-            AmountValue::OpponentLifeLostThisTurn,
-        )],
+        &[Instruction::DrainLife {
+            amount: AmountValue::OpponentLifeLostThisTurn,
+            gain: DrainGain::LifeLost,
+        }],
     ),
     ..CardRules::EMPTY
 };
@@ -640,29 +614,19 @@ const GEORDI: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, GEORDI_DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[GEORDI_DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const PLACE_CHARGE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::Charge,
-            amount: 1,
-        }],
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            0,
+            TargetRelation::Any,
+        ))),
+        &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::Charge,
+            1,
+        )],
     ),
     ..CardRules::EMPTY
 };
@@ -744,16 +708,7 @@ fn life_total_doubling_handles_positive_and_negative_totals() {
     }
 }
 
-const OWN_LAND: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 2,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const OWN_LAND: SacrificeFilter = SacrificeFilter::LAND;
 const ERICA_LAND_RETURN: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
@@ -762,23 +717,22 @@ const ERICA_LAND_RETURN: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::CaptureEntryResult,
-                Instruction::PutHandLand { tapped: false },
+                Instruction::MayPutHandLand {
+                    tapped: false,
+                    skip: 0,
+                },
                 Instruction::IfAmountAtLeast {
                     value: AmountValue::CapturedEntryResultCount,
                     minimum: 1,
                     skip: 1,
                 },
-                Instruction::ScheduleStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::Any,
-                    ability: 1,
-                },
+                Instruction::schedule_next(TriggerStep::End, 1),
             ],
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
             targets: TargetPlan::NONE,
-            program: &[Instruction::ChooseControlledPermanentToHand(OWN_LAND)],
+            program: &[Instruction::return_controlled(OWN_LAND, None)],
         },
     ],
     ..CardRules::EMPTY
@@ -908,16 +862,7 @@ fn sunburst_places_charge_counters_for_distinct_paid_colors() {
 
 const REPLACE_TYPES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         &[Instruction::ChangeCreatureTypesUntilEndTurn {
             subject: Subject::Targets,
             types: &["Doctor"],
@@ -928,16 +873,7 @@ const REPLACE_TYPES: CardRules = CardRules {
 };
 const ADD_TYPES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
         &[Instruction::ChangeCreatureTypesUntilEndTurn {
             subject: Subject::Targets,
             types: &["Warrior"],

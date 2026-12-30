@@ -6,16 +6,7 @@ use rustmage_core::{cards::*, engine::*};
 const RETURN: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1 | 16,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::graveyard(1 | 16, TargetRelation::Any),
             min: 0,
             max: 3,
         }),

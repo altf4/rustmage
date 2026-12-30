@@ -14,7 +14,6 @@ macro_rules! provider {
             }],
             extras: &CardExtras {
                 opening_hand_battlefield: true,
-                replacement_effects: &[SPEC],
                 ..CardExtras::EMPTY
             },
             ..opener(2, 4)
@@ -70,11 +69,10 @@ pub(super) fn exercise(audit: &mut Audit) {
 }
 
 fn counters(audit: &mut Audit) {
-    const PUT: CardRules = on_creature(&[PutCounters {
-        subject: Subject::Targets,
-        kind: CounterKind::PlusOne,
-        amount: 1,
-    }]);
+    const PUT: CardRules =
+        on_creature(&[
+            const { Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1) },
+        ]);
     let double =
         provider!(ReplacementSpec::ControlledCreatureCountersPlacedByController { factor: 2 });
     let mut t = pair(audit, double, &PUT);
@@ -90,12 +88,12 @@ fn regeneration(audit: &mut Audit) {
         activated: &[ability(&[Regenerate(Subject::Source)])],
         ..opener(2, 2)
     };
-    const SHIELD: CardRules = on_creature(&[PutCounters {
-        subject: Subject::Targets,
-        kind: CounterKind::Shield,
-        amount: 1,
-    }]);
-    const DESTROY: CardRules = on_creature(&[Destroy]);
+    const SHIELD: CardRules = on_creature(&[Instruction::put_counters(
+        Subject::Targets,
+        CounterKind::Shield,
+        1,
+    )]);
+    const DESTROY: CardRules = on_creature(&[Instruction::DESTROY]);
     let mut t = Deal::new(&["Grizzly Bears", "Opt", "Shock", "Unsummon"])
         .rules("Grizzly Bears", &BEAR)
         .rules("Opt", &SHIELD)
@@ -154,10 +152,6 @@ fn entrant_counters(audit: &mut Audit) {
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, ADD)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[ADD],
-            ..CardExtras::EMPTY
-        },
         effect: Effect::Creature(3, 3),
         ..CardRules::EMPTY
     };
@@ -223,10 +217,7 @@ fn proliferate(audit: &mut Audit) {
 }
 
 fn connive(audit: &mut Audit) {
-    const LOOT: CardRules = on_creature(&[Connive {
-        subject: Subject::Targets,
-        amount: 1,
-    }]);
+    const LOOT: CardRules = on_creature(&[const { Instruction::connive(Subject::Targets, 1) }]);
     let mut t = pair(audit, provider!(ReplacementSpec::ConniveDraw), &LOOT);
     t.cast("Opt", Some(t.target("Grizzly Bears")));
     let before = t.game().observe(P0).players[0].library_count;
@@ -237,11 +228,7 @@ fn connive(audit: &mut Audit) {
 }
 
 fn tokens(audit: &mut Audit) {
-    const CREATE: CardRules = spell(&[CreateTokens {
-        token: Card::DrakeToken,
-        amount: 1,
-        tapped: false,
-    }]);
+    const CREATE: CardRules = spell(&[Instruction::create_tokens(Card::DrakeToken, 1)]);
     let double = provider!(ReplacementSpec::DoubleTokens { effects_only: true });
     let mut t = pair(audit, double, &CREATE);
     t.resolve("Opt");
@@ -272,11 +259,11 @@ fn optional_tokens(audit: &mut Audit) {
 // own prevention effect. Using the shield prevents both hits together.
 fn combat_damage(audit: &mut Audit) {
     const BLOCKER: CardRules = opener(1, 4);
-    const SHIELD: CardRules = on_creature(&[PutCounters {
-        subject: Subject::Targets,
-        kind: CounterKind::Shield,
-        amount: 1,
-    }]);
+    const SHIELD: CardRules = on_creature(&[Instruction::put_counters(
+        Subject::Targets,
+        CounterKind::Shield,
+        1,
+    )]);
     let mut t = Deal::new(&["Grizzly Bears", "Opt"])
         .other(&["Hill Giant", "Bear Cub"])
         .rules(

@@ -1,9 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 4),
-    activated: &ActivatedAbility::reconfigure(ManaCost {
-        generic: 2,
-        colored: [0, 1, 0, 0, 0, 0],
-    }),
+    activated: &ActivatedAbility::reconfigure(ManaCost::with_symbols(2, &[ChoiceColor::Blue])),
     static_groups: &[
         StaticAbilityGroup {
             line: 0,

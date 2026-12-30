@@ -1,46 +1,25 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 1,
-    },
-    keywords: Keywords::HASTE,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: BONUS,
-    }),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedCreatureDies,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::Name("Infectious Bloodlust"),
-                maximum: 1,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
+    triggers: &[TriggeredAbility::on_departure(
+        DepartureRule::ENCHANTED_PERMANENT_DIES,
+        &[
+            Instruction::may(1),
+            Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::Name("Infectious Bloodlust"),
+                1,
+            )),
+        ],
+    )],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[
+            StaticAbilityFragment::attachment_stats(2, 1),
+            StaticAbilityFragment::AttachmentKeywords(Keywords::HASTE),
+            StaticAbilityFragment::AttachedCreatureAttacksEachCombat,
         ],
     }],
-    static_groups: &[
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Ability,
-            fragments: &[
-                StaticAbilityFragment::AttachmentStats(BONUS.stats),
-                StaticAbilityFragment::AttachmentKeywords(BONUS.keywords),
-            ],
-        },
-        StaticAbilityGroup {
-            line: 1,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::AttachedCreatureAttacksEachCombat],
-        },
-    ],
 
     ..CardRules::EMPTY
 };

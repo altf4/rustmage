@@ -6,10 +6,10 @@ use rustmage_core::{cards::*, engine::*};
 
 const COUNTER_MILL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[
             Instruction::Counter,
-            Instruction::Mill(PlayerSet::TargetController, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::TargetController, 3),
         ],
     ),
     ..CardRules::EMPTY
@@ -65,15 +65,9 @@ fn countering_a_copy_mills_its_controller_and_leaves_the_original_spell() {
     assert!(g.on_battlefield(original));
 }
 
-const COPY: Instruction = Instruction::CopyCapturedSpell {
-    count: SpellCopyCount::One,
-    retarget: true,
-};
+const COPY: Instruction = Instruction::COPY_SPELL;
 const HAND_ONLY: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CastFromHand(&TriggerCondition::SelfCast),
         targets: TargetPlan::NONE,

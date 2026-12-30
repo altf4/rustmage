@@ -44,76 +44,49 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     },
     triggers: &[
         // Yawning Portal
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        },
+        TriggeredAbility::untargeted(TriggerCondition::DungeonRoom, &[Instruction::gain_life(1)]),
         // Dungeon Level
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(1)],
-        },
+        TriggeredAbility::untargeted(TriggerCondition::DungeonRoom, &[Instruction::scry(1)]),
         // Goblin Bazaar
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5302),
-                amount: 1,
-                tapped: false,
-            }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::DungeonRoom,
+            &[Instruction::create_tokens(Card::from_catalogue_id(5302), 1)],
+        ),
         // Twisted Caverns
         TriggeredAbility {
             condition: TriggerCondition::DungeonRoom,
-            targets: one(TargetRule::Creature),
+            targets: one(TargetRule::CREATURE),
             program: &[Instruction::PreventTargetAttackUntilNextTurn],
         },
         // Lost Level
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(2)],
-        },
+        TriggeredAbility::untargeted(TriggerCondition::DungeonRoom, &[Instruction::scry(2)]),
         // Runestone Caverns
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ExileTopLibraryRemember {
+        TriggeredAbility::untargeted(
+            TriggerCondition::DungeonRoom,
+            &[
+                Instruction::ExileTopLibrary {
                     players: PlayerSet::Controller,
                     amount: AmountValue::Fixed(2),
+                    result: LibraryExile::Remember,
                 },
                 Instruction::PlayRememberedExilePaid,
             ],
-        },
+        ),
         // Muiral's Graveyard
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(8684),
-                amount: 2,
-                tapped: false,
-            }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::DungeonRoom,
+            &[Instruction::create_tokens(Card::from_catalogue_id(8684), 2)],
+        ),
         // Deep Mines
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Scry(3)],
-        },
+        TriggeredAbility::untargeted(TriggerCondition::DungeonRoom, &[Instruction::scry(3)]),
         // Mad Wizard's Lair
-        TriggeredAbility {
-            condition: TriggerCondition::DungeonRoom,
-            targets: TargetPlan::NONE,
-            program: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::DungeonRoom,
+            &[
                 Instruction::DrawRememberedObjects(3),
                 Instruction::RevealRememberedHandMayCastOneFree,
             ],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

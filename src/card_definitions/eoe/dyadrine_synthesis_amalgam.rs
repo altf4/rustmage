@@ -9,43 +9,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }],
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttackDeclared {
-            minimum: 1,
-            power_min: None,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YouAttack,
+        &[
+            Instruction::may_pay(
+                &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
                         cost: AdditionalCost {
                             kind: EffectChoiceKind::RemoveCreatureCounter(CounterKind::PlusOne),
-                            filter: SacrificeFilter {
-                                kinds: 1,
-                                other: false,
-                                keywords: Keywords::NONE,
-                                source_only: false,
-                                nonland: false,
-                                tokens: None,
-                                artifact_enchantment_or_token: false,
-                                subtype: None,
-                            },
+                            filter: SacrificeFilter::CREATURE,
                         },
                         count: 2,
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 2,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::CreateTokens {
-                token: Card(5309),
-                amount: 1,
-                tapped: false,
-            },
+                2,
+            ),
+            Instruction::draw(1),
+            Instruction::create_tokens(Card(5309), 1),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

@@ -81,19 +81,20 @@ fn fissure_wizard_can_decline_or_draw_after_discarding_one_private_card() {
     pass_pair(&mut game);
     assert_eq!(stats(&game, wizard), (2, 1));
     pass_pair(&mut game);
-    let discard = additional(&game, land);
-    let foreign = additional(&game, enemy);
-    reject(&mut game, foreign);
+    let choice = game.observe(p).effect_choice.unwrap();
+    assert!(choice.optional);
+    assert_eq!(choice.amount, 1);
+    assert!(game.observe(p.other()).effect_choice.is_none());
+    reject(&mut game, Action::Discard { card: enemy });
     let mut decline = game.clone();
-    act(&mut decline, Action::DeclineResolutionMana);
+    act(&mut decline, Action::DeclineEffectPayment);
     assert_eq!(decline.object_view(land).zone, Zone::Hand);
     assert_eq!(
         decline.observe(p).players[p.index()].cards_drawn_this_turn,
         0
     );
 
-    act(&mut game, discard);
-    choose(&mut game, |a| matches!(a, Action::PayResolutionMana { .. }));
+    act(&mut game, Action::Discard { card: land });
     assert_eq!(game.object_view(land).zone, Zone::Graveyard);
     assert_eq!(game.observe(p).players[p.index()].cards_drawn_this_turn, 1);
 }

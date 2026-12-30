@@ -2,60 +2,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::IfOtherLandsAtLeast(2),
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 1, 0, 0, 0, 0,
-            ]))],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                colored: [0, 1, 0, 0, 0, 0],
-                generic: 5,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::AnimateSourceColored(
-                    AnimationSpec {
-                        artifact: false,
+        ActivatedAbility::TAP_BLUE,
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(5, &[ChoiceColor::Blue])),
+            &[
+                Instruction::ChangeForm {
+                    subject: Subject::Source,
+                    mode: AnimationTypeMode::AddCreature,
+                    spec: &AnimationSpec {
                         creature_types: AnimationCreatureTypes::Additional(&["Giant"]),
                         base: Some((7, 7)),
-                        keywords: Keywords::NONE,
-                        duration: AnimationDuration::EndOfTurn,
+                        ..AnimationSpec::UNTIL_END_OF_TURN
                     },
-                    2,
-                ),
+                    colors: Some(colors::BLUE),
+                    base_size: None,
+                },
                 Instruction::GrantSourceTriggerUntilEndOfTurn(0),
             ],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
+        ),
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::Ward),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CounterUnlessPay {
-            cost: generic(3),
-            subject: CounterSubject::Related,
-            exile: false,
-            unpaid_skip: 0,
-        }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::Ward),
+        &[Instruction::counter_unless_pay::<3>(
+            CounterSubject::Related,
+        )],
+    )],
     ..CardRules::EMPTY
 };

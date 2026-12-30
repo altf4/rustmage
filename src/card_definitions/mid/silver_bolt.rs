@@ -1,27 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 3,
-            mana_component: true,
-            tap: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Creature),
-        program: &[
-            Instruction::DamageForSubtypeDestruction {
-                amount: 3,
-                subtype: "Werewolf",
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana_and_tap(generic(3)).with_self_sacrifice(),
+        one(TargetRule::CREATURE),
+        &[
+            Instruction::Damage {
+                amount: AmountValue::Fixed(3),
+                mode: DamageMode::Record(DamageRecord::PermanentSubtype("Werewolf")),
             },
-            Instruction::DestroyDamagedSubtype,
+            Instruction::DestroyDamagedPermanents,
         ],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        exhaust: false,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

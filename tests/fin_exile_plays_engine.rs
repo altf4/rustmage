@@ -4,18 +4,16 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const PLAYER_COMBAT_DAMAGE: TriggerCondition = TriggerCondition::PlayerDamaged {
-    subject: DamageSubject::Source,
-    combat_only: true,
-    opponent_only: false,
-    one_or_more: false,
-};
+const PLAYER_COMBAT_DAMAGE: TriggerCondition = TriggerCondition::COMBAT_DAMAGE_TO_PLAYER;
 const LIGHTNING: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
         condition: PLAYER_COMBAT_DAMAGE,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileTopPlayWhileSourceControlled],
+        program: &[Instruction::exile_for_play(
+            AmountValue::Fixed(1),
+            ExileWindow::WhileSourceControlled,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -25,27 +23,22 @@ const RENO: CardRules = CardRules {
         condition: PLAYER_COMBAT_DAMAGE,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::DamagedPlayer,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
             },
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1 | 16,
-                    nonland: false,
-                    other: true,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+            Instruction::may_sacrifice(
+                SacrificeFilter {
+                    kinds: 17,
+                    ..SacrificeFilter::OTHER_CREATURE
                 },
-                amount: 1,
-                optional_skip: Some(1),
-            },
-            Instruction::GrantExiledResultFlexiblePlay,
+                1,
+            ),
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::AnyType,
+                ..ExileGrant::play(ExileWindow::ThisTurn)
+            }),
         ],
     }],
     ..CardRules::EMPTY
@@ -57,16 +50,20 @@ const TRIAD: CardRules = CardRules {
     ),
     ..CardRules::EMPTY
 };
-const REMEMBER_TOP_EXILE: Instruction = Instruction::ExileTopLibraryRemember {
+const REMEMBER_TOP_EXILE: Instruction = Instruction::ExileTopLibrary {
     players: PlayerSet::Controller,
     amount: AmountValue::Fixed(1),
+    result: LibraryExile::Remember,
 };
 const EXILE_WITH_FREE_EQUIPMENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
             REMEMBER_TOP_EXILE,
-            Instruction::GrantExiledResultPlayWithFreeSubtype("Equipment"),
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::FreeForSubtype("Equipment"),
+                ..ExileGrant::play(ExileWindow::ThisTurn)
+            }),
         ],
     ),
     ..CardRules::EMPTY
@@ -76,21 +73,15 @@ const EXILE_WITH_FREE_GIANT: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             REMEMBER_TOP_EXILE,
-            Instruction::GrantExiledResultPlayWithFreeSubtype("Giant"),
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::FreeForSubtype("Giant"),
+                ..ExileGrant::play(ExileWindow::ThisTurn)
+            }),
         ],
     ),
     ..CardRules::EMPTY
 };
-const GRAVE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 4 | 8,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVE: TargetRule = TargetRule::in_your_graveyard(4 | 8);
 const SCHEMES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
@@ -98,7 +89,7 @@ const SCHEMES: CardRules = CardRules {
             TargetRule::OwnedExileWithFlashback,
         ]))),
         &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::AddMana(ManaProduction::Fixed([0, 0, 0, 1, 0, 0])),
         ],
     ),
@@ -396,13 +387,11 @@ fn a_free_exile_play_batch_allows_ordinary_land_plays_and_exact_free_casts() {
     const EXILE_AND_PLAY: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[
-                Instruction::ExileTopLibraryRemember {
-                    players: PlayerSet::Controller,
-                    amount: AmountValue::Fixed(3),
-                },
-                Instruction::GrantExiledResultFreePlayThisTurn,
-            ],
+            &[Instruction::ExileTopLibrary {
+                players: PlayerSet::Controller,
+                amount: AmountValue::Fixed(3),
+                result: LibraryExile::PlayFreeThisTurn,
+            }],
         ),
         ..CardRules::EMPTY
     };

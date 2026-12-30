@@ -3,58 +3,42 @@ use crate::otj_e_l as steps;
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::characteristic_layers::AnimationTypeMode;
 use rustmage_core::{cards::*, engine::*};
 
 const ALLIES: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Ally"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 };
 const VIGILANCE: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentAllKindsKeywords {
-            kinds: 3,
-            keywords: Keywords::VIGILANCE,
-        }],
+        fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+            CreatureFilter {
+                required_kinds: 2,
+                ..CreatureFilter::YOURS
+            },
+            Keywords::VIGILANCE,
+        ))],
     }],
     ..CardRules::EMPTY
 };
-const MENACE: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: true,
+const MENACE: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         subtype: Some("Ally"),
-        keyword: Keywords::NONE,
-        attacking: false,
-        tokens: None,
-        artifact: false,
+        ..CreatureFilter::OTHER_YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::MENACE,
-};
+    Keywords::MENACE,
+);
 const CAST_NONCREATURE: TriggerCondition = TriggerCondition::SpellCast {
     relation: CastRelation::You,
     filter: CastFilter::Noncreature,
     ordinal: None,
 };
-const PROWESS: &[Instruction] = &[Instruction::Grow {
-    subject: Subject::Source,
-    power: 1,
-    toughness: 1,
-}];
+const PROWESS: &[Instruction] = &[Instruction::grow(Subject::Source, 1, 1)];
 const ALLY_GRANTS: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::MENACE,
@@ -62,7 +46,7 @@ const ALLY_GRANTS: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::KeywordGrant(0, MENACE),
+            StaticAbilityFragment::KeywordGrant(MENACE),
             StaticAbilityFragment::ControlledSubtypeCastTrigger {
                 ability: 1,
                 other: true,
@@ -82,27 +66,11 @@ const ALLY_GRANTS: CardRules = CardRules {
             program: PROWESS,
         },
     ],
-    extras: &CardExtras {
-        keyword_grants: &[MENACE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
-const LAND: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 2,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
-const PLUS_ONE_ON_TARGET: Instruction = Instruction::PutCounters {
-    subject: Subject::Targets,
-    kind: CounterKind::PlusOne,
-    amount: 1,
-};
+const LAND: TargetSpec = TargetSpec::one(TargetRule::your_permanent(2));
+const PLUS_ONE_ON_TARGET: Instruction =
+    Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 1);
 const EARTHBEND_LESSON: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     triggers: &[TriggeredAbility {
@@ -130,7 +98,7 @@ const CAST_LESSON_MODE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: CAST_NONCREATURE,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
+        program: &[Instruction::modal(&[
             SpellMode {
                 text: "You gain 2 life if that spell is a Lesson.",
                 targets: TargetPlan::NONE,
@@ -139,13 +107,13 @@ const CAST_LESSON_MODE: CardRules = CardRules {
                         subtype: "Lesson",
                         skip: 1,
                     },
-                    Instruction::GainLife(PlayerSet::Controller, 2),
+                    Instruction::gain_life(2),
                 ],
             },
             SpellMode {
                 text: "You gain 1 life.",
                 targets: TargetPlan::NONE,
-                program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+                program: &[Instruction::gain_life(1)],
             },
         ])],
     }],
@@ -163,32 +131,21 @@ const COUNTER_OBSERVER: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::CounterPlacementAmount,
         )],
     }],
     ..CardRules::EMPTY
 };
-const COLOR_SCALE: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::Colors(ALLIES),
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+const COLOR_SCALE: ScalingModifier = ScalingModifier::source(StatValue::Colors(ALLIES), 1, 0);
 const ALLY_COLORS: CardRules = CardRules {
     effect: Effect::Creature(0, 2),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, COLOR_SCALE)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(COLOR_SCALE)],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[COLOR_SCALE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const SCAVENGE: CardRules = CardRules {
@@ -199,7 +156,10 @@ const SCAVENGE: CardRules = CardRules {
             targets: TargetPlan::NONE,
             program: &[
                 Instruction::MayExileDepartedSource { skip: 1 },
-                Instruction::ExileDepartedSourceReflexive { ability: 1 },
+                Instruction::ExileGraveyardArrival {
+                    from: TriggerObject::Source,
+                    result: ArrivalExile::Reflexive(1),
+                },
             ],
         },
         TriggeredAbility {
@@ -207,7 +167,7 @@ const SCAVENGE: CardRules = CardRules {
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::GraveCreatureSourcePower {
                 maximum: None,
             })),
-            program: &[Instruction::ReturnToBattlefield],
+            program: &[Instruction::return_targets(ReturnSpec::OWNER)],
         },
     ],
     ..CardRules::EMPTY

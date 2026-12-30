@@ -2,52 +2,25 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card(5243),
-                amount: 3,
-                tapped: false,
-            }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::create_tokens(Card(5243), 3)],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 1,
-                max: 3,
-            }),
+            targets: TargetPlan::between(1, 3, TargetRule::YOUR_CREATURE),
             program: &[Instruction::DistributeCounters {
-                total: 3,
+                total: AmountValue::Fixed(3),
                 kind: CounterKind::PlusOne,
             }],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 3 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                keywords: Keywords::TRAMPLE.union(Keywords::LIFELINK),
-            }],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 3 },
+            &[Instruction::grant_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                Keywords::TRAMPLE.union(Keywords::LIFELINK),
+            )],
+        ),
     ],
     ..CardRules::EMPTY
 };

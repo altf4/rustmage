@@ -2,42 +2,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
-            TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 1,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            },
+            TargetSpec::one(TargetRule::CREATURE),
+            TargetSpec::up_to(1, TargetRule::in_your_graveyard(CREATURE_KIND)),
         ]),
         &[
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: -3,
-                toughness: -3,
-            },
+            Instruction::grow(Subject::Targets, -3, -3),
             Instruction::If {
-                guard: StepGuard::Threshold {
-                    value: StepValue::GreatestCreaturePower,
-                    minimum: Some(4),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(
+                    StatValue::ControlledCreaturePowerAtLeast {
+                        minimum: 4,
+                        other: false,
+                    },
+                    1,
+                ),
                 skip: 3,
             },
-            Instruction::MayIfTargetGroupsPresent {
-                groups: &[1],
-                skip: 2,
-            },
+            Instruction::may_if(OptionalCondition::TargetGroupsPresent(&[1]), 2),
             Instruction::SelectGroup(1),
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
         ],
     ),
 

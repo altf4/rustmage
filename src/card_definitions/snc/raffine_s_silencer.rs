@@ -2,29 +2,13 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Connive {
-                subject: Subject::Source,
-                amount: 1,
-            }],
-        },
+        TriggeredAbility::enters(&[Instruction::connive(Subject::Source, 1)]),
         TriggeredAbility {
             condition: TriggerCondition::SelfDies,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::GrowScaled {
+            targets: one(TargetRule::OPPOSING_CREATURE),
+            program: &[Instruction::Grow {
                 subject: Subject::Targets,
-                amount: AmountValue::SourcePower,
+                amount: AmountValue::DeathEventPower,
                 power: -1,
                 toughness: -1,
             }],

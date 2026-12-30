@@ -2,54 +2,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
+        ActivatedAbility::TAP_WHITE,
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                1, 0, 0, 0, 0, 0,
-            ]))],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                generic: 3,
-                mana_component: true,
-                tap: true,
-                additional: Some(AdditionalCost {
-                    kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter {
-                        artifact_enchantment_or_token: false,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 16,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        subtype: None,
-                    },
-                }),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutPlayerCreatureCounters {
-                players: PlayerSet::Controller,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    additional: Some(AdditionalCost::sacrifice(SacrificeFilter::ARTIFACT)),
+                    ..ActivationCost::mana_and_tap(generic(3))
+                },
+                &[Instruction::put_group_counters(
+                    BattlefieldGroup::YOUR_CREATURES,
+                    CounterKind::PlusOne,
+                    1,
+                )],
+            )
         },
     ],
     ..CardRules::EMPTY

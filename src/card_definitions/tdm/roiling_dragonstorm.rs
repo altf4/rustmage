@@ -2,19 +2,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
-                Instruction::Discard(PlayerSet::Controller, 1),
-            ],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SubtypeEntersYou("Dragon"),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
-        },
+        TriggeredAbility::enters(&[Instruction::draw(2), Instruction::discard(1)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::enters_you(EntryPredicate::subtypes(&["Dragon"])),
+            &[Instruction::ReturnSourceToHand(TargetZone::Battlefield)],
+        ),
     ],
     ..CardRules::EMPTY
 };

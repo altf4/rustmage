@@ -5,10 +5,10 @@ use rustmage_core::{cards::*, engine::*};
 
 const RETURN_AND_COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::ReturnTargetToHandRememberCopy,
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::CopyReturnedTargetToControlledSubtypeUntilEndOfTurn("Shapeshifter"),
         ],
     ),

@@ -1,31 +1,27 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: usize::MAX,
-        }),
+        TargetPlan::up_to(usize::MAX, TargetRule::CREATURE),
         &[
-            Instruction::Tap,
-            Instruction::DistributeCountersAmongPermanents {
-                total: 3,
-                kind: CounterKind::Stun,
-                filter: BattlefieldFilter {
-                    kinds: 1,
-                    relation: 1,
-                    nonland: false,
-                    tapped: Some(true),
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
+            Instruction::UpToTargets(AmountValue::ChosenX),
+            Instruction::Tap(Subject::Targets),
+            Instruction::ChooseObjects {
+                kind: EffectChoiceKind::CounterDistribution {
+                    kind: CounterKind::Stun,
+                    filter: BattlefieldFilter {
+                        tapped: Some(true),
+                        ..BattlefieldFilter::OPPOSING_CREATURE
+                    },
                 },
+                players: PlayerSet::Controller,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(3),
+                optional_skip: None,
             },
         ],
     ),
     extras: &CardExtras {
         waterbend_additional: Some(WaterbendAdditional::RequiredX),
-        targets_up_to_x: true,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

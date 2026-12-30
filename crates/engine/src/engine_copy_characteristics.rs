@@ -87,8 +87,11 @@ impl Game {
                     _ => None,
                 }
             }
-            Subject::Entering => {
-                let object = item.entering_object?;
+            Subject::Entering
+            | Subject::Event
+            | Subject::DamageDealer
+            | Subject::DamageRecipient => {
+                let object = item.event_subject(subject)?;
                 if self.on_battlefield(object.card) && self.object_ref(object.card) == object {
                     return Some(self.copiable_recipe(object));
                 }
@@ -208,7 +211,9 @@ impl Game {
         }
     }
     pub(super) fn sacrifice_exact_source(&mut self, item: &SpellView) {
-        self.try_sacrifice_exact_source(item);
+        if let Some(source) = self.exact_controlled_sacrifice_source(item) {
+            self.sacrifice_batch(&[(item.controller, source.id)]);
+        }
     }
     fn exact_controlled_sacrifice_source(&self, item: &SpellView) -> Option<StackSourceView> {
         item.source.filter(|source| {
@@ -222,15 +227,6 @@ impl Game {
             .is_some_and(|source| {
                 !ability_world::CharacteristicWorld::sacrifice_prohibited(self, source.id)
             })
-    }
-    pub(super) fn try_sacrifice_exact_source(&mut self, item: &SpellView) -> bool {
-        let Some(source) = self.exact_controlled_sacrifice_source(item) else {
-            return false;
-        };
-        self.sacrifice_batch(&[(item.controller, source.id)]);
-        // A replacement destination (for example exile) still completes the
-        // sacrifice. A prevented movement must not create its reflexive payoff.
-        self.object_ref(source.id) != source.object
     }
 }
 

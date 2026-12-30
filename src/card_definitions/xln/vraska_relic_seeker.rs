@@ -1,24 +1,4 @@
 // Direct typed rules from the pinned Oracle and XMage sources.
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        targets,
-        program,
-        sorcery: true,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }
-}
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -27,32 +7,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             2,
             TargetPlan::NONE,
-            &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(17203),
-                amount: 1,
-                tapped: false,
-            }],
+            &[Instruction::create_tokens(
+                Card::from_catalogue_id(17203),
+                1,
+            )],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -3,
-            one(object(1 | 16 | 32)),
+            one(object(CREATURE_KIND | ARTIFACT_KIND | ENCHANTMENT_KIND)),
             &[
-                Instruction::Destroy,
-                Instruction::CreateTokens {
-                    token: Card::from_catalogue_id(5302),
-                    amount: 1,
-                    tapped: false,
-                },
+                Instruction::DESTROY,
+                Instruction::create_tokens(Card::from_catalogue_id(5302), 1),
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -10,
-            one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            one(TargetRule::PLAYER),
             &[Instruction::SetPlayersLife {
                 players: PlayerSet::Targeted,
                 value: ResolvedStatValue::Fixed(1),

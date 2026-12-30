@@ -1,35 +1,20 @@
 const FALL_COUNTER: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::Chapter { number: 1 },
-    targets: TargetPlan::Single(TargetSpec {
-        rule: TargetRule::Creature,
-        min: 0,
-        max: 1,
-    }),
-    program: &[Instruction::PutCounters {
-        subject: Subject::Targets,
-        kind: CounterKind::PlusOne,
-        amount: 1,
-    }],
+    targets: TargetPlan::up_to(1, TargetRule::CREATURE),
+    program: &[Instruction::put_counters(
+        Subject::Targets,
+        CounterKind::PlusOne,
+        1,
+    )],
 };
 const FALL_EXILE: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::Chapter { number: 3 },
-    targets: one(TargetRule::Player {
-        opponent_only: true,
-    }),
+    targets: one(TargetRule::OPPONENT),
     program: &[Instruction::ChooseObjects {
         kind: EffectChoiceKind::ExileTargetPlayersGreatestPowerCreature,
         players: PlayerSet::Controller,
-        filter: SacrificeFilter {
-            source_only: false,
-            kinds: 1,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
-            keywords: Keywords::NONE,
-        },
-        amount: 1,
+        filter: SacrificeFilter::CREATURE,
+        amount: AmountValue::Fixed(1),
         optional_skip: None,
     }],
 };

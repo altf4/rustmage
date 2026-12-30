@@ -3,29 +3,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 1 },
-            targets: one(object(2)),
-            program: &[Instruction::Destroy],
+            targets: one(TargetRule::LAND),
+            program: &[Instruction::DESTROY],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 2,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::ReturnToBattlefieldUnderControl],
+            targets: one(TargetRule::graveyard(LAND_KIND, TargetRelation::Any)),
+            program: &[Instruction::return_targets(ReturnSpec::YOUR_CONTROL)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: one(TargetRule::Player {
-                opponent_only: true,
-            }),
-            program: &[Instruction::CreateTokensScaled {
+            targets: one(TargetRule::OPPONENT),
+            program: &[Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card::from_catalogue_id(9302),
                 amount: AmountValue::ControllerLandSurplusOverTarget,
                 tapped: false,

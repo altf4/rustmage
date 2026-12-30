@@ -8,16 +8,7 @@ use rustmage_core::engine::*;
 
 const DISCARD_LAND: AdditionalCost = AdditionalCost {
     kind: EffectChoiceKind::Discard,
-    filter: SacrificeFilter {
-        keywords: Keywords::NONE,
-        source_only: false,
-        kinds: 2,
-        nonland: false,
-        other: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
+    filter: SacrificeFilter::LAND,
 };
 const fn ability(colored: Mana, generic: u32, program: &'static [Instruction]) -> ActivatedAbility {
     ActivatedAbility {
@@ -46,16 +37,8 @@ const WINDGRACE: CardRules = CardRules {
         program: &[Instruction::MayChooseAnyGraveyardLandReturn { tapped: true }],
     }],
     activated: &[
-        ability(
-            [0, 0, 0, 0, 1, 0],
-            0,
-            &[Instruction::GainLife(PlayerSet::Controller, 3)],
-        ),
-        ability(
-            [0, 0, 0, 1, 0, 0],
-            1,
-            &[Instruction::Draw(PlayerSet::Controller, 1)],
-        ),
+        ability([0, 0, 0, 0, 1, 0], 0, &[Instruction::gain_life(3)]),
+        ability([0, 0, 0, 1, 0, 0], 1, &[Instruction::draw(1)]),
         ability(
             [0, 0, 1, 0, 0, 0],
             2,
@@ -64,7 +47,7 @@ const WINDGRACE: CardRules = CardRules {
                     subject: Subject::Source,
                     keywords: Keywords::INDESTRUCTIBLE,
                 },
-                Instruction::TapSource,
+                Instruction::Tap(Subject::Source),
             ],
         ),
     ],

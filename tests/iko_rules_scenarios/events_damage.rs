@@ -1,7 +1,7 @@
 //! Power-based lethality, excess before prevention, and controlled sources.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const PREVENT: ReplacementSpec = ReplacementSpec::PreventSelfNoncombatDamageWithCounters;
@@ -12,10 +12,6 @@ const CONVERT: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, PREVENT)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[PREVENT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const SHIELD: CardRules = CardRules {
@@ -48,7 +44,7 @@ const STRONG: CardRules = CardRules {
 };
 const SPILL: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[Instruction::DamageTargetExcessToController(4)],
     ),
     ..CardRules::EMPTY
@@ -56,17 +52,8 @@ const SPILL: CardRules = CardRules {
 const BITE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
+            TargetSpec::one(TargetRule::OPPOSING_CREATURE),
         ]),
         &[Instruction::PowerDamageWithTrample {
             source: 0,

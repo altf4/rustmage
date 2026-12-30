@@ -2,9 +2,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::AddMana(ManaProduction::Fixed([
-            0, 0, 0, 5, 0, 0,
-        ]))],
+        &[Instruction::AddMana(ManaProduction::colored(
+            ChoiceColor::Red,
+            5,
+        ))],
     ),
     extras: &CardExtras {
         prepared_identity: Some("@prepare/blazing_firesinger_seething_song"),

@@ -1,24 +1,3 @@
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: true,
-        once_per_turn: false,
-        targets,
-        program,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {
@@ -27,20 +6,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::ActivateControlledCreaturesAsHaste],
     }],
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
-            TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Creature,
-                min: 0,
-                max: 1,
-            }),
-            &[Instruction::Untap],
+            TargetPlan::up_to(1, TargetRule::CREATURE),
+            &[Instruction::Untap(Subject::Targets)],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -2,
             TargetPlan::NONE,
             &[
-                Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+                Instruction::mill(PlayerSet::Controller, 3),
                 Instruction::ChooseGraveyardReturn {
                     maximum: 1,
                     total_mana_value: 2,

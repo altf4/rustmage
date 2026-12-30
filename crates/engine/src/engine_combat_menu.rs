@@ -114,17 +114,7 @@ impl Game {
             && s.objects
                 .iter()
                 .filter(|o| matches!(o.zone, Zone::Battlefield | Zone::Command))
-                .all(|o| {
-                    o.card.dynamic_stats().is_none()
-                        && o.card.static_ability_groups().iter().all(|group| {
-                            group.fragments.iter().all(|f| {
-                                matches!(
-                                    f,
-                                    crate::cards::StaticAbilityFragment::IntrinsicKeywords(_)
-                                )
-                            })
-                        })
-                })
+                .all(|o| o.card.static_ability_groups().is_empty())
     }
 
     pub(super) fn visit_block_pairs(

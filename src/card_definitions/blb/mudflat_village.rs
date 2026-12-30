@@ -1,30 +1,4 @@
-const TAP: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost {
-        tap: true,
-        ..ActivationCost::ZERO
-    },
-    targets: TargetPlan::NONE,
-    program: &[Instruction::AddMana(ManaProduction::Fixed([
-        0, 0, 0, 0, 0, 1,
-    ]))],
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
-
-const GRAVEYARD: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 0,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const GRAVEYARD: TargetRule = TargetRule::in_your_graveyard(0);
 
 const fn subtype(predicate: &'static TargetPredicate) -> TargetRule {
     TargetRule::Filtered {
@@ -36,35 +10,22 @@ const fn subtype(predicate: &'static TargetPredicate) -> TargetRule {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     activated: &[
-        TAP,
-        ActivatedAbility {
-            program: &[Instruction::AddMana(ManaProduction::Tagged {
-                production: &ManaProduction::Fixed([0, 0, 1, 0, 0, 0]),
-                quality: &ManaQuality {
-                    restriction: ManaRestriction::CreatureSpells,
-                    spell_bonus: ManaSpellBonus::None,
-                    retention: ManaRetention::Step,
-                },
-            })],
-            ..TAP
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                colored: [0, 0, 1, 0, 0, 0],
-                generic: 1,
-                mana_component: true,
-                sacrifice: true,
-                ..TAP.cost
-            },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::tap(&[Instruction::AddMana(ManaProduction::Tagged {
+            production: &ManaProduction::colored(ChoiceColor::Black, 1),
+            quality: &ManaQuality::restricted(ManaRestriction::CreatureSpells),
+        })]),
+        ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Black]))
+                .with_self_sacrifice(),
+            one(TargetRule::Union(&[
                 subtype(&TargetPredicate::Subtype("Bat")),
                 subtype(&TargetPredicate::Subtype("Lizard")),
                 subtype(&TargetPredicate::Subtype("Rat")),
                 subtype(&TargetPredicate::Subtype("Squirrel")),
-            ]))),
-            program: &[Instruction::ReturnToHand],
-            ..TAP
-        },
+            ])),
+            &[Instruction::RETURN_TO_HAND],
+        ),
     ],
     ..CardRules::EMPTY
 };

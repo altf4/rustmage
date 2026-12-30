@@ -30,20 +30,11 @@ const PLANESWALKER_TAX: CardRules = CardRules {
 const DOUBLE_TARGET: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | PLANESWALKER_KIND as u8,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::opposing_permanent(1 | PLANESWALKER_KIND),
             min: 2,
             max: 2,
         }),
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        &[Instruction::gain_life(1)],
     ),
     ..CardRules::EMPTY
 };

@@ -2,18 +2,12 @@
 use crate::support::*;
 
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const OFFICERS: StatValue = StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Officer"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 });
 const EXILE_CAST: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -21,9 +15,10 @@ const EXILE_CAST: CardRules = CardRules {
         cost: ActivationCost::ZERO,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(3),
+                result: LibraryExile::Remember,
             },
             Instruction::CastRememberedExileFreeUpTo(OFFICERS),
         ],
@@ -37,16 +32,14 @@ const EXILE_CAST: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const SIMPLE: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     ..CardRules::EMPTY
 };
 const SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[Instruction::SearchWithEntryCounters {
+            player: PlayerSet::Controller,
             spec: SearchSpec {
                 filter: SearchFilter::BasicLand,
                 maximum: 1,
@@ -69,10 +62,6 @@ const DOUBLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const COMMUNICATOR: CardRules = CardRules {
@@ -80,35 +69,22 @@ const COMMUNICATOR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::When {
             guard: StepGuard::OtherControlledCreatureWithAttachedSubtype("Communicator"),
-            event: &TriggerCondition::GrantedAttacks,
+            event: &TriggerCondition::Granted(&TriggerCondition::SelfAttacks),
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GrantKeywords {
-            subject: Subject::Source,
-            keywords: Keywords::CANT_BE_BLOCKED,
-        }],
+        program: &[Instruction::cannot_be_blocked(Subject::Source)],
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[StaticAbilityFragment::AttachmentTrigger(0)],
     }],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const ENTERING_EXPLORES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureEntersYou,
+        condition: TriggerCondition::YOUR_CREATURE_ENTERS,
         targets: TargetPlan::NONE,
         program: &[Instruction::Explore(Subject::Entering)],
     }],

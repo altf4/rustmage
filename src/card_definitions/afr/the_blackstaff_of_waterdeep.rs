@@ -1,33 +1,19 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 1,
-            colored: [0, 1, 0, 0, 0, 0],
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16,
-                relation: 0,
-                other: true,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            predicate: &TargetPredicate::Nontoken,
-        })),
-        program: &[Instruction::AnimateArtifactTargetsWhileSourceTapped { base: (4, 4) }],
         sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
+        ..ActivatedAbility::battlefield(
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[ChoiceColor::Blue])),
+            one(TargetRule::Filtered {
+                base: &TargetRule::Object(ObjectTarget {
+                    kinds: ARTIFACT_KIND,
+                    other: true,
+                    ..ObjectTarget::YOURS
+                }),
+                predicate: &TargetPredicate::Nontoken,
+            }),
+            &[Instruction::AnimateArtifactTargetsWhileSourceTapped { base: (4, 4) }],
+        )
     }],
     static_groups: &[StaticAbilityGroup {
         line: 0,

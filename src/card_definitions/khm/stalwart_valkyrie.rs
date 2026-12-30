@@ -6,11 +6,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[
             StaticAbilityFragment::SelfAlternativeManaAndGraveyardExile {
-                mana: ManaCost {
-                    generic: 1,
-                    colored: [1, 0, 0, 0, 0, 0],
-                },
-                kinds: 1,
+                mana: ManaCost::with_symbols(1, &[ChoiceColor::White]),
+                kinds: CREATURE_KIND as u8,
             },
         ],
     }],

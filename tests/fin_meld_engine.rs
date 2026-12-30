@@ -13,20 +13,19 @@ const PAIR: MeldPair = MeldPair {
 const SOURCE: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Main1,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::OwnSourceAndNamedCreature(PAIR.partner),
+            event: &TriggerCondition::YOUR_FIRST_MAIN,
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     colored: [0, 0, 1, 0, 1, 0],
                     generic: 3,
-                },
-                skip: 1,
-            },
+                })],
+                1,
+            ),
             Instruction::Meld(PAIR),
         ],
     }],
@@ -41,7 +40,7 @@ const COMBINED: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     extras: &CardExtras {
         meld_face: true,
@@ -53,19 +52,16 @@ const COMBINED: CardRules = CardRules {
 const fn one_creature(program: &'static [Instruction]) -> CardRules {
     CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             program,
         ),
         ..CardRules::EMPTY
     }
 }
 
-const COPY: CardRules = one_creature(&[Instruction::CreateCopyToken {
-    subject: Subject::Targets,
-    amount: 1,
-}]);
-const DESTROY: CardRules = one_creature(&[Instruction::Destroy]);
-const TOP: CardRules = one_creature(&[Instruction::TopLibrary]);
+const COPY: CardRules = one_creature(&[Instruction::copy_tokens(Subject::Targets, 1)]);
+const DESTROY: CardRules = one_creature(&[Instruction::DESTROY]);
+const TOP: CardRules = one_creature(&[Instruction::PutTargetsInLibrary(LibraryPosition::TOP)]);
 
 fn begin_first_main(game: &mut Game) {
     game.state.step = Step::Draw;
@@ -275,16 +271,7 @@ fn projected_meld_departure_restores_two_exact_fronts_after_one_zone_plan() {
             permanent,
             AdditionalCost {
                 kind: EffectChoiceKind::Sacrifice,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
             },
         )),
         source: None,
@@ -658,7 +645,7 @@ fn a_death_instruction_bottoms_both_exact_meld_fronts_in_private_owner_order() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfDies,
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutDepartedSourceOnLibraryBottom],
+            program: &[Instruction::PutDeathOnLibraryBottom(TriggerObject::Source)],
         }],
         ..COMBINED
     };

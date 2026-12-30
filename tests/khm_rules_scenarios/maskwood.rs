@@ -20,32 +20,20 @@ const CREATURE_PROVIDER: CardRules = CardRules {
 const SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::Search(SearchSpec {
-            filter: SearchFilter::Subtype("God"),
-            maximum: 1,
-            destination: SearchDestination::Hand,
-            tapped: false,
-            reveal: true,
-        })],
+        &[Instruction::search(SearchSpec::reveal_to_hand(
+            SearchFilter::Subtype("God"),
+            1,
+        ))],
     ),
     ..CardRules::EMPTY
 };
 const TARGET: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::graveyard(1, TargetRelation::Any),
             predicate: &TargetPredicate::Subtype("Giant"),
         }),
-        &[Instruction::Exile],
+        &[Instruction::EXILE],
     ),
     ..CardRules::EMPTY
 };
@@ -53,15 +41,7 @@ const COPY: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
-            filters: &[BattlefieldFilter {
-                kinds: 0,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::ANY],
             optional: true,
         }),
         ..CardExtras::EMPTY
@@ -77,13 +57,7 @@ const FUEL: CardRules = CardRules {
                 kind: EffectChoiceKind::Sacrifice,
                 filter: SacrificeFilter {
                     kinds: 32,
-                    subtype: None,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    other: true,
-                    nonland: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
+                    ..SacrificeFilter::OTHER_CREATURE
                 },
             }),
             ..ActivationCost::ZERO

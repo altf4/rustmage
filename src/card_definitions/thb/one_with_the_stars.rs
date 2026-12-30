@@ -1,15 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(1 | 32))),
+    effect: Effect::Aura(one(object(CREATURE_KIND | ENCHANTMENT_KIND))),
     aura: Some(AuraSpec {
-        kinds: 1 | 32,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
+        kinds: CREATURE_KIND | ENCHANTMENT_KIND,
+        relation: CastRelation::Any,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 1,

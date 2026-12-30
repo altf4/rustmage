@@ -1,24 +1,3 @@
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: true,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -26,29 +5,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::NONE,
-            &[
-                Instruction::GainLife(PlayerSet::Controller, 2),
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
+            &[Instruction::gain_life(2), Instruction::draw(1)],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -1,
-            one(TargetRule::Creature),
+            one(TargetRule::CREATURE),
             &[
-                Instruction::Tap,
+                Instruction::Tap(Subject::Targets),
                 Instruction::PreventNextControllerUntap(Subject::Targets),
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -9,
-            one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            one(TargetRule::OPPONENT),
             &[
-                Instruction::TapPlayerPermanents(PlayerSet::Targeted),
+                Instruction::affect_group(
+                    BattlefieldGroup::ControlledBy {
+                        players: PlayerSet::Targeted,
+                        kinds: 0,
+                    },
+                    BattlefieldGroupEffect::Tap,
+                ),
                 Instruction::SkipNextUntapStep(PlayerSet::Targeted),
             ],
         ),

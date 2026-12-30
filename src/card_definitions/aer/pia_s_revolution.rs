@@ -3,21 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-            kinds: 16,
+            kinds: ARTIFACT_KIND,
             subject: DepartureSubject::OwnedBySourceController,
-            nontoken: true,
             destinations: &[rustmage_card_types::engine::Zone::Graveyard],
+            nontoken: true,
             ..DepartureRule::ANY
         }),
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        targets: one(TargetRule::OPPONENT),
         program: &[
-            Instruction::MayForPlayer {
-                player: PlayerSet::Targeted,
-                skip: 2,
-            },
-            Instruction::Damage(3),
+            Instruction::may_for(PlayerSet::Targeted, 2),
+            Instruction::damage(3),
             Instruction::Skip(1),
             Instruction::ReturnEventCardToHand,
         ],

@@ -144,13 +144,31 @@ fn angel_and_professional_distinguish_prevention_from_its_mill_addition() {
     assert_eq!(game.state.players[p.index()].life, 17);
     assert!(game.state.players[p.index()].library.is_empty());
     for player in [p, p.other()] {
+        let view = game.observe(player);
+        assert!(view.life_gain_prohibited);
+        assert!(
+            view.players
+                .iter()
+                .all(|p| p.cannot_gain_life_until_cleanup)
+        );
         let life = game.state.players[player.index()].life;
         game.gain_life(player, 2);
         assert_eq!(game.state.players[player.index()].life, life);
     }
+    let locked = game.snapshot();
     game.finish_cleanup();
+    let view = game.observe(p);
+    assert!(!view.life_gain_prohibited);
+    assert!(
+        view.players
+            .iter()
+            .all(|player| !player.cannot_gain_life_until_cleanup)
+    );
     game.gain_life(p, 2);
     assert_eq!(game.state.players[p.index()].life, 19);
+    game.restore(&locked).unwrap();
+    game.gain_life(p, 2);
+    assert_eq!(game.state.players[p.index()].life, 17);
 }
 
 #[test]
@@ -756,7 +774,8 @@ fn sanguine_spy_surveillance_and_paid_draw_recheck_the_graveyard() {
         below_threshold.state.players[p.index()].cards_drawn_this_turn,
         0
     );
-    choose_optional(&mut game, true);
+    find_action(&mut game, |a| *a == Action::PayResolutionLife);
+    act(&mut game, Action::PayResolutionLife);
     drain(&mut game);
     assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 1);
     assert_eq!(game.state.players[p.index()].life, 18);

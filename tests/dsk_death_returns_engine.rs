@@ -5,7 +5,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const WATCHER: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
@@ -14,14 +14,15 @@ const WATCHER: CardRules = CardRules {
         )),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayEventPlayerLife { amount: 3, skip: 1 },
-            Instruction::Skip(1),
-            Instruction::ReturnDeathCardWithCounters {
-                under_controller: true,
-                tapped: false,
-                counter: CounterKind::Finality,
-                amount: 1,
+            Instruction::MayPayLife {
+                payer: LifePayer::EventPlayer,
+                amount: AmountValue::Fixed(3),
+                skip: 1,
             },
+            Instruction::Skip(1),
+            Instruction::ReturnFromDeath(
+                ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
+            ),
         ],
     }],
     ..CardRules::EMPTY
@@ -131,12 +132,11 @@ fn a_counterless_death_returns_the_exact_card_tapped_to_its_owner() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::ReturnDeath(ReturnDeathFilter::SourceWithoutCounters),
             targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnDeathCardWithCounters {
-                under_controller: false,
-                tapped: true,
-                counter: CounterKind::Stun,
-                amount: 2,
-            }],
+            program: &[Instruction::ReturnFromDeath(
+                ReturnSpec::OWNER
+                    .tapped()
+                    .with_counter(CounterKind::Stun, 2),
+            )],
         }],
         ..CardRules::EMPTY
     };
@@ -351,8 +351,8 @@ fn a_death_observer_can_use_the_pre_death_controller_even_for_a_token() {
 fn copying_the_death_trigger_keeps_the_captured_payer_and_changes_the_recipient() {
     const COPY: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
-            &[Instruction::CopyTargetAbility { group: 0 }],
+            TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
+            &[Instruction::COPY_TARGET_ABILITY],
         ),
         ..CardRules::EMPTY
     };
@@ -427,19 +427,12 @@ fn a_cast_entry_owns_x_and_collects_both_players_sacrifices_before_moving_them()
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::SacrificeScaled {
+            program: &[Instruction::ChooseObjects {
+                kind: EffectChoiceKind::Sacrifice,
                 players: PlayerSet::Each,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 1,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::CREATURE,
                 amount: AmountValue::ChosenX,
+                optional_skip: None,
             }],
         }],
         extras: &CardExtras {
@@ -481,26 +474,16 @@ fn a_cast_entry_owns_x_and_collects_both_players_sacrifices_before_moving_them()
 fn attached_death_returns_only_that_opposing_card_with_an_entry_counter() {
     const AURA: CardRules = CardRules {
         effect: Effect::Aura(CREATURE),
-        aura: Some(AuraSpec {
-            kinds: 1,
-            relation: -1,
-            bonus: EquipmentSpec {
-                stats: Stats {
-                    power: 0,
-                    toughness: 0,
-                },
-                keywords: Keywords::NONE,
-            },
-        }),
+        aura: Some(AuraSpec::CREATURE),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::AttachedCreatureDies,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                subject: DepartureSubject::AttachedToSource,
+                ..DepartureRule::CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
-            program: &[Instruction::ReturnDeathCardWithCounters {
-                under_controller: true,
-                tapped: false,
-                counter: CounterKind::PlusOne,
-                amount: 1,
-            }],
+            program: &[Instruction::ReturnFromDeath(
+                ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::PlusOne, 1),
+            )],
         }],
         ..CardRules::EMPTY
     };

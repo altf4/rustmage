@@ -264,11 +264,7 @@ pub(super) fn subtype_entry_tap_provider<W: ability_world::CharacteristicWorld +
         _ => false,
     };
     source.zone == Zone::Battlefield
-        && source
-            .card
-            .static_ability_groups()
-            .iter()
-            .any(|group| group.fragments.iter().any(qualifies))
+        && source.card.static_fragments().any(qualifies)
         && world.fragment_available(id, qualifies)
 }
 
@@ -299,17 +295,12 @@ pub(super) fn external_tap_provider<W: ability_world::CharacteristicWorld + ?Siz
             }))
             || (kinds & 1 != 0
                 && source.attached_to_player == Some(controller)
-                && source
-                    .card
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments)
-                    .any(|fragment| {
-                        matches!(
-                            fragment,
-                            StaticAbilityFragment::EnchantedPlayerCreaturesEnterTapped
-                        )
-                    })
+                && source.card.static_fragments().any(|fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::EnchantedPlayerCreaturesEnterTapped
+                    )
+                })
                 && world.fragment_available(id, |fragment| {
                     matches!(
                         fragment,
@@ -327,12 +318,7 @@ pub(super) fn external_tap_provider<W: ability_world::CharacteristicWorld + ?Siz
                     }
                     _ => false,
                 };
-                source
-                    .card
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| group.fragments.iter().any(applies))
-                    && world.fragment_available(id, applies)
+                source.card.static_fragments().any(applies) && world.fragment_available(id, applies)
             }))
 }
 
@@ -366,18 +352,12 @@ pub(super) fn controlled_creature_attacking_entry_sources<
             let source = world.object(id);
             source.zone == Zone::Battlefield
                 && source.controller == controller
-                && world
-                    .definition(id)
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| {
-                        group.fragments.iter().any(|fragment| {
-                            matches!(
-                                fragment,
-                                StaticAbilityFragment::ControlledCreatureEntryTappedAttacking
-                            )
-                        })
-                    })
+                && world.definition(id).static_fragments().any(|fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::ControlledCreatureEntryTappedAttacking
+                    )
+                })
                 && world.fragment_available(id, |fragment| {
                     matches!(
                         fragment,
@@ -439,7 +419,7 @@ impl Game {
                 && self.continuous_fragment_available(id, |fragment| {
                     matches!(
                         fragment,
-                        crate::cards::StaticAbilityFragment::ControlledEntryUntapped
+                        crate::cards::StaticAbilityFragment::ControlledEntryUntapped(_)
                     )
                 })
             {

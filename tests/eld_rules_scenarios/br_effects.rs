@@ -11,22 +11,13 @@ const fn revive(n: u32, guard: ActivationGuard) -> ActivatedAbility {
         cost: ActivationCost {
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificePermanents(n),
-                filter: SacrificeFilter {
-                    kinds: 0,
-                    keywords: Keywords::NONE,
-                    nonland: false,
-                    source_only: false,
-                    other: false,
-                    subtype: Some("Food"),
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                },
+                filter: SacrificeFilter::FOOD,
             }),
             ..ActivationCost::ZERO
         },
         guard,
         targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnSourceToBattlefield { tapped: false }],
+        program: &[Instruction::ReturnSource(ReturnSpec::OWNER)],
         sorcery: false,
         once_per_turn: false,
         cycling: false,
@@ -99,14 +90,9 @@ fn bottoming_follows_the_matched_creature_to_its_owners_library_only_once() {
     const BOTTOM: CardRules = CardRules {
         effect: Effect::Creature(3, 3),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
-                relation: CastRelation::You,
-                other: false,
-                nontoken: false,
-                subtype: None,
-            },
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule::YOUR_CREATURE_DIES),
             targets: TargetPlan::NONE,
-            program: &[Instruction::PutDeathEventOnLibraryBottom],
+            program: &[Instruction::PutDeathOnLibraryBottom(TriggerObject::Event)],
         }],
         ..CardRules::EMPTY
     };
@@ -192,7 +178,7 @@ fn wall_destruction_only_hits_live_matching_targets_and_preserves_the_prior_bloc
                 rule: TargetRule::Any,
             }),
             &[
-                Instruction::PreventTargetsBlockingThisTurn,
+                Instruction::prevent_blocking(Subject::Targets),
                 Instruction::DestroyTargetsWithSubtype("Wall"),
             ],
         ),
@@ -240,25 +226,21 @@ fn token_and_growth_amounts_count_opponents_of_the_resolver() {
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::CreateTokensScaled {
+                Instruction::CreateTokens {
+                    players: PlayerSet::Controller,
                     token: FOOD,
                     amount: AmountValue::Opponents,
                     tapped: false,
                 },
-                Instruction::GrowCreaturesScaled {
-                    filter: CreatureFilter {
-                        relation: 0,
-                        other: false,
-                        subtype: None,
-                        keyword: Keywords::NONE,
-                        attacking: false,
-                        tokens: None,
-                        artifact: false,
+                Instruction::AffectBattlefieldGroup {
+                    group: BattlefieldGroup::YOUR_CREATURES,
+                    predicates: &[],
+                    effect: BattlefieldGroupEffect::Modify {
+                        power: 1,
+                        toughness: 0,
+                        amount: AmountValue::Opponents,
+                        keywords: Keywords::NONE,
                     },
-                    excluding_subtype: None,
-                    amount: AmountValue::Opponents,
-                    power: 1,
-                    toughness: 0,
                 },
             ],
         ),

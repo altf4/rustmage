@@ -3,10 +3,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     keywords: Keywords::LIFELINK,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfBecomesTapped,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::IncreaseControlledPermanentCountersThisTurn { amount: 1 }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfBecomesTapped,
+        &[Instruction::IncreaseControlledPermanentCountersThisTurn { amount: 1 }],
+    )],
     ..CardRules::EMPTY
 };

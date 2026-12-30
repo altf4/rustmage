@@ -1,10 +1,6 @@
 const MANA: ManaProduction = ManaProduction::Tagged {
     production: &ManaProduction::SourceColorsWithOtherActivation,
-    quality: &ManaQuality {
-        restriction: ManaRestriction::BattlefieldCreatureActivation,
-        spell_bonus: ManaSpellBonus::None,
-        retention: ManaRetention::Step,
-    },
+    quality: &ManaQuality::restricted(ManaRestriction::BattlefieldCreatureActivation),
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
@@ -12,33 +8,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::ControlledPermanentTapMana {
-            kinds: 1,
-            production: MANA,
-        }],
+        fragments: &[StaticAbilityFragment::tap_mana(
+            ManaRecipients::Controlled(CREATURE_KIND),
+            MANA,
+        )],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [1, 1, 1, 1, 1, 0],
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(5)),
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(0, &ChoiceColor::ALL)),
+        &[
+            Instruction::mill(PlayerSet::Controller, 5),
             Instruction::SelectMilled(MilledSelectionSpec {
                 filter: MilledFilter::CreatureWithNonmanaActivation,
                 count: MilledCount::All,
                 destination: MilledDestination::Hand,
             }),
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

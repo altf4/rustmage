@@ -29,14 +29,12 @@ impl TriggerMultiplicityState {
     }
 }
 fn modifies_trigger_count(card: Card) -> bool {
-    card.static_ability_groups().iter().any(|group| {
-        group.fragments.iter().any(|fragment| {
-            matches!(
-                fragment,
-                StaticAbilityFragment::AdditionalTriggers { .. }
-                    | StaticAbilityFragment::CreatureDeathTriggerSuppression
-            )
-        })
+    card.static_fragments().any(|fragment| {
+        matches!(
+            fragment,
+            StaticAbilityFragment::AdditionalTriggers { .. }
+                | StaticAbilityFragment::CreatureDeathTriggerSuppression
+        )
     })
 }
 
@@ -147,150 +145,150 @@ fn additional_triggers_for_event<W: CharacteristicWorld + ?Sized>(
         if object.zone != Zone::Battlefield {
             continue;
         }
-        for group in object.card.static_ability_groups() {
-            for fragment in group.fragments {
-                let StaticAbilityFragment::AdditionalTriggers { scope, condition } = *fragment
-                else {
-                    continue;
-                };
-                let matches_event = match scope {
-                    AdditionalTriggerScope::ControlledPermanentAttack => {
-                        matches!(cause, TriggerCause::Attack)
-                    }
-                    AdditionalTriggerScope::ControlledPermanentLifeGain => {
-                        matches!(cause, TriggerCause::LifeGain(_))
-                    }
-                    AdditionalTriggerScope::ControlledPermanentEntry
-                    | AdditionalTriggerScope::ControlledLandEntry
-                    | AdditionalTriggerScope::ControlledLandOrSubtypeEntry(_)
-                    | AdditionalTriggerScope::ControlledCreatureTypeEntry(_) => {
-                        matches!(cause, TriggerCause::Entry(_))
-                    }
-                    AdditionalTriggerScope::ControlledPermanentCreatureDeath
-                    | AdditionalTriggerScope::EquippedCreatureAndOwnedEmblemDeath => {
-                        matches!(cause, TriggerCause::CreatureDeath)
-                    }
-                    // The source view carries all ordinary extras into event
-                    // dispatch. Entry, attack and death add only their own scopes.
-                    _ => matches!(cause, TriggerCause::Ordinary(_)),
-                };
-                if !matches_event {
-                    continue;
+        for fragment in object.card.static_fragments() {
+            let StaticAbilityFragment::AdditionalTriggers { scope, condition } = *fragment else {
+                continue;
+            };
+            let matches_event = match scope {
+                AdditionalTriggerScope::ControlledPermanentAttack => {
+                    matches!(cause, TriggerCause::Attack)
                 }
-                if query.value(condition, provider) == 0
-                    || !query.continuous_fragment_available(provider, |f| matches!(f, StaticAbilityFragment::AdditionalTriggers { scope: s, condition: c } if *s == scope && *c == condition))
-                { continue; }
-                let applies = match scope {
-                    AdditionalTriggerScope::ControlledSubtype(subtype)
-                    | AdditionalTriggerScope::OtherControlledSubtype(subtype)
-                    | AdditionalTriggerScope::ControlledCreatureSubtype(subtype) => {
-                        recipient.controller == object.controller
-                            && (!matches!(scope, AdditionalTriggerScope::OtherControlledSubtype(_))
-                                || provider != id)
-                            && query.subtypes(id).has(recipient.card, subtype)
-                            && (!matches!(
-                                scope,
-                                AdditionalTriggerScope::ControlledCreatureSubtype(_)
-                            ) || query.kinds(id) & 1 != 0)
+                AdditionalTriggerScope::ControlledPermanentLifeGain => {
+                    matches!(cause, TriggerCause::LifeGain(_))
+                }
+                AdditionalTriggerScope::ControlledPermanentEntry
+                | AdditionalTriggerScope::ControlledLandEntry
+                | AdditionalTriggerScope::ControlledLandOrSubtypeEntry(_)
+                | AdditionalTriggerScope::ControlledCreatureTypeEntry(_) => {
+                    matches!(cause, TriggerCause::Entry(_))
+                }
+                AdditionalTriggerScope::ControlledPermanentCreatureDeath
+                | AdditionalTriggerScope::EquippedCreatureAndOwnedEmblemDeath => {
+                    matches!(cause, TriggerCause::CreatureDeath)
+                }
+                // The source view carries all ordinary extras into event
+                // dispatch. Entry, attack and death add only their own scopes.
+                _ => matches!(cause, TriggerCause::Ordinary(_)),
+            };
+            if !matches_event {
+                continue;
+            }
+            if query.value(condition, provider) == 0
+                || !query.continuous_fragment_available(provider, |f| {
+                    matches!(
+                        f,
+                        StaticAbilityFragment::AdditionalTriggers { scope: s, condition: c }
+                            if *s == scope && *c == condition
+                    )
+                })
+            {
+                continue;
+            }
+            let applies = match scope {
+                AdditionalTriggerScope::ControlledSubtype(subtype)
+                | AdditionalTriggerScope::OtherControlledSubtype(subtype)
+                | AdditionalTriggerScope::ControlledCreatureSubtype(subtype) => {
+                    recipient.controller == object.controller
+                        && (!matches!(scope, AdditionalTriggerScope::OtherControlledSubtype(_))
+                            || provider != id)
+                        && query.subtypes(id).has(recipient.card, subtype)
+                        && (!matches!(scope, AdditionalTriggerScope::ControlledCreatureSubtype(_))
+                            || query.kinds(id) & 1 != 0)
+                }
+                AdditionalTriggerScope::ControlledCreaturePowerAtMost(maximum) => {
+                    recipient.controller == object.controller
+                        && query.kinds(id) & 1 != 0
+                        && *power.get_or_insert_with(|| query.stats(id).power) <= maximum
+                }
+                AdditionalTriggerScope::ControlledLegendaryCreature => {
+                    recipient.controller == object.controller
+                        && query.kinds(id) & 1 != 0
+                        && query.legendary(id)
+                }
+                AdditionalTriggerScope::OtherControlledCreatureOfChosenType => {
+                    id != provider
+                        && recipient.controller == object.controller
+                        && query.kinds(id) & 1 != 0
+                        && matches!(
+                            query.entry_value(query.reference(provider)),
+                            Some(EntryChoiceValue::CreatureType(kind))
+                                if query.subtypes(id).has(recipient.card, kind.name())
+                        )
+                }
+                AdditionalTriggerScope::ControlledPermanent
+                | AdditionalTriggerScope::ControlledPermanentAttack
+                | AdditionalTriggerScope::ControlledPermanentEntry => {
+                    recipient.controller == object.controller
+                }
+                AdditionalTriggerScope::ControlledPermanentCreatureDeath => {
+                    recipient.zone == Zone::Battlefield && recipient.controller == object.controller
+                }
+                AdditionalTriggerScope::ControlledPermanentLifeGain => {
+                    matches!(cause, TriggerCause::LifeGain(player) if player == object.controller)
+                        && recipient.controller == object.controller
+                }
+                AdditionalTriggerScope::EquippedCreature => {
+                    query.is_equipment(provider) && query.attached(query.reference(provider), id)
+                }
+                AdditionalTriggerScope::SourceAndAttachedEquipment => {
+                    let equipped = |equipment| {
+                        query.object(equipment).attached_to == Some(query.reference(provider))
+                            && query.is_equipment(equipment)
+                            && query.attached(query.reference(equipment), provider)
+                    };
+                    if id == provider {
+                        (0..query.state.objects.len())
+                            .any(|equipment| equipped(equipment as CardId))
+                    } else {
+                        equipped(id)
                     }
-                    AdditionalTriggerScope::ControlledCreaturePowerAtMost(maximum) => {
-                        recipient.controller == object.controller
-                            && query.kinds(id) & 1 != 0
-                            && *power.get_or_insert_with(|| query.stats(id).power) <= maximum
-                    }
-                    AdditionalTriggerScope::ControlledLegendaryCreature => {
-                        recipient.controller == object.controller
-                            && query.kinds(id) & 1 != 0
-                            && query.legendary(id)
-                    }
-                    AdditionalTriggerScope::OtherControlledCreatureOfChosenType => {
-                        id != provider
-                            && recipient.controller == object.controller
-                            && query.kinds(id) & 1 != 0
-                            && matches!(
-                                query.entry_value(query.reference(provider)),
-                                Some(EntryChoiceValue::CreatureType(kind))
-                                    if query.subtypes(id).has(recipient.card, kind.name())
-                            )
-                    }
-                    AdditionalTriggerScope::ControlledPermanent
-                    | AdditionalTriggerScope::ControlledPermanentAttack
-                    | AdditionalTriggerScope::ControlledPermanentEntry => {
-                        recipient.controller == object.controller
-                    }
-                    AdditionalTriggerScope::ControlledPermanentCreatureDeath => {
-                        recipient.zone == Zone::Battlefield
-                            && recipient.controller == object.controller
-                    }
-                    AdditionalTriggerScope::ControlledPermanentLifeGain => {
-                        matches!(cause, TriggerCause::LifeGain(player) if player == object.controller)
-                            && recipient.controller == object.controller
-                    }
-                    AdditionalTriggerScope::EquippedCreature => {
-                        query.is_equipment(provider)
-                            && query.attached(query.reference(provider), id)
-                    }
-                    AdditionalTriggerScope::SourceAndAttachedEquipment => {
-                        let equipped = |equipment| {
-                            query.object(equipment).attached_to == Some(query.reference(provider))
-                                && query.is_equipment(equipment)
-                                && query.attached(query.reference(equipment), provider)
-                        };
-                        if id == provider {
-                            (0..query.state.objects.len())
-                                .any(|equipment| equipped(equipment as CardId))
-                        } else {
-                            equipped(id)
-                        }
-                    }
-                    AdditionalTriggerScope::EquippedCreatureAndOwnedEmblemDeath => {
-                        object.attached_to.is_some_and(|bearer| {
-                            let source = query.reference(provider);
-                            (query.reference(id) == bearer
-                                || (emblem
-                                    && query.object(bearer.card).controller == recipient.owner))
-                                && query.is_equipment(provider)
-                                && query.attached(source, bearer.card)
-                                && query.equipped_death_multiplier_available(bearer.card, source)
+                }
+                AdditionalTriggerScope::EquippedCreatureAndOwnedEmblemDeath => {
+                    object.attached_to.is_some_and(|bearer| {
+                        let source = query.reference(provider);
+                        (query.reference(id) == bearer
+                            || (emblem && query.object(bearer.card).controller == recipient.owner))
+                            && query.is_equipment(provider)
+                            && query.attached(source, bearer.card)
+                            && query.equipped_death_multiplier_available(bearer.card, source)
+                    })
+                }
+                AdditionalTriggerScope::ControlledLandEntry => {
+                    let TriggerCause::Entry(entrants) = cause else {
+                        unreachable!("entry trigger cause")
+                    };
+                    recipient.controller == object.controller
+                        && entrants.iter().any(|&entrant| {
+                            query.object(entrant.card).zone == Zone::Battlefield
+                                && query.reference(entrant.card) == entrant
+                                && query.kinds(entrant.card) & 2 != 0
                         })
-                    }
-                    AdditionalTriggerScope::ControlledLandEntry => {
-                        let TriggerCause::Entry(entrants) = cause else {
-                            unreachable!("entry trigger cause")
-                        };
-                        recipient.controller == object.controller
-                            && entrants.iter().any(|&entrant| {
-                                query.object(entrant.card).zone == Zone::Battlefield
-                                    && query.reference(entrant.card) == entrant
-                                    && query.kinds(entrant.card) & 2 != 0
-                            })
-                    }
-                    AdditionalTriggerScope::ControlledCreatureTypeEntry(subtype) => {
-                        recipient.controller == object.controller
-                            && entry_creature_types.contains_type(subtype)
-                    }
-                    AdditionalTriggerScope::ControlledLandOrSubtypeEntry(subtype) => {
-                        let TriggerCause::Entry(entrants) = cause else {
-                            unreachable!("entry trigger cause")
-                        };
-                        recipient.controller == object.controller
-                            && entrants.iter().any(|&entrant| {
-                                let entrant_object = query.object(entrant.card);
-                                entrant_object.zone == Zone::Battlefield
-                                    && query.reference(entrant.card) == entrant
-                                    && entrant_object.controller == object.controller
-                                    && (query.kinds(entrant.card) & 2 != 0
-                                        || query
-                                            .subtypes(entrant.card)
-                                            .has(entrant_object.card, subtype))
-                            })
-                    }
-                };
-                if applies {
-                    extra = extra
-                        .checked_add(1)
-                        .capacity("trigger multiplicity exhausted");
                 }
+                AdditionalTriggerScope::ControlledCreatureTypeEntry(subtype) => {
+                    recipient.controller == object.controller
+                        && entry_creature_types.contains_type(subtype)
+                }
+                AdditionalTriggerScope::ControlledLandOrSubtypeEntry(subtype) => {
+                    let TriggerCause::Entry(entrants) = cause else {
+                        unreachable!("entry trigger cause")
+                    };
+                    recipient.controller == object.controller
+                        && entrants.iter().any(|&entrant| {
+                            let entrant_object = query.object(entrant.card);
+                            entrant_object.zone == Zone::Battlefield
+                                && query.reference(entrant.card) == entrant
+                                && entrant_object.controller == object.controller
+                                && (query.kinds(entrant.card) & 2 != 0
+                                    || query
+                                        .subtypes(entrant.card)
+                                        .has(entrant_object.card, subtype))
+                        })
+                }
+            };
+            if applies {
+                extra = extra
+                    .checked_add(1)
+                    .capacity("trigger multiplicity exhausted");
             }
         }
     }

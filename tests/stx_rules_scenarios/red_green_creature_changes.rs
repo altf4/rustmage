@@ -6,8 +6,11 @@ use rustmage_core::{cards::*, engine::*};
 
 const GROW: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::DoubleTargetPowerTimes(AmountValue::ChosenX)],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::DoublePower {
+            subject: Subject::Targets,
+            times: AmountValue::ChosenX,
+        }],
     ),
     extras: &CardExtras {
         x_symbols: 1,
@@ -29,13 +32,13 @@ const TRAMPLE: CardRules = CardRules {
 };
 const DEATH: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::TriggerWhenTargetDiesThisTurn(0)],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -44,13 +47,7 @@ const LAND: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::CaptureSearchResult,
-            Instruction::Search(SearchSpec {
-                filter: SearchFilter::BasicLand,
-                maximum: 1,
-                destination: SearchDestination::Battlefield,
-                tapped: true,
-                reveal: false,
-            }),
+            Instruction::search(SearchSpec::to_battlefield(SearchFilter::BasicLand, 1, true)),
             Instruction::AnimateSearchResultWithCounters {
                 spec: AnimationSpec {
                     artifact: false,
@@ -73,17 +70,8 @@ fn a_delayed_death_trigger_keeps_the_selected_target_group_and_exact_incarnation
     const TWO_TARGETS: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::creature_you_control()),
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1 | 64,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                TargetSpec::one(TargetRule::YOUR_CREATURE),
+                TargetSpec::one(TargetRule::opposing_permanent(1 | PLANESWALKER_KIND)),
             ]),
             &[
                 Instruction::SelectGroup(1),

@@ -1,10 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Chapter { number: 1 },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CastFilteredHandFree(
+        TriggeredAbility::untargeted(
+            TriggerCondition::Chapter { number: 1 },
+            &[Instruction::CastFilteredHandFree(
                 CastFilter::ManaValueMaximum {
                     filter: &CastFilter::ManaValueMinimum {
                         filter: &CastFilter::InstantSorcery,
@@ -13,26 +12,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     maximum: 2,
                 },
             )],
-        },
+        ),
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 2 },
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(4))],
+            targets: one(TargetRule::PLAYER),
+            program: &[Instruction::mill(PlayerSet::Targeted, 4)],
         },
         TriggeredAbility {
             condition: TriggerCondition::Chapter { number: 3 },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 4 | 8,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::in_your_graveyard(INSTANT_OR_SORCERY)),
             program: &[Instruction::ExileTargetCopyCastPaid],
         },
     ],

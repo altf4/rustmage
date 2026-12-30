@@ -18,7 +18,7 @@ const HUATLI: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 0,
             max: usize::MAX,
         }),
@@ -26,7 +26,10 @@ const HUATLI: CardRules = CardRules {
             Instruction::SourceCounterCost {
                 kind: CounterKind::Loyalty,
             },
-            Instruction::DamageDividedScaledRememberCreatures(AmountValue::ChosenX),
+            Instruction::DamageDivided {
+                total: AmountValue::ChosenX,
+                remember_creatures: true,
+            },
             Instruction::PreventDamagedCreaturesBlockingThisTurn,
         ],
         cycling: false,
@@ -206,11 +209,12 @@ fn wide_divided_loyalty_checks_exact_membership_once_per_target_and_hit() {
         }
         let locked: Vec<_> = game
             .observe(player)
-            .source_linked_effects
-            .unwrap()
+            .keyword_effects
             .into_iter()
             .filter(|row| {
-                row.source == source && row.kind == SourceLinkedEffectKind::BlockLockUntilCleanup
+                row.origin == (KeywordEffectOrigin::Resolution { source })
+                    && row.keywords == Keywords::NONE
+                    && row.rules == Keywords::CANT_BLOCK
             })
             .map(|row| row.recipient)
             .collect();

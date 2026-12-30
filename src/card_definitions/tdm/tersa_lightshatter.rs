@@ -1,35 +1,17 @@
 // Source-audited direct typed definition; see paired provenance.
-const GRAVE: CountFilter = CountFilter {
-    zone: CountZone::Graveyard,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: true,
-};
+const GRAVE: CountFilter = CountFilter::in_your_graveyard(0);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::HASTE,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DiscardUpToDraw { maximum: 2 }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::enters(&[Instruction::discard_up_to_draw(2)]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 event: &TriggerCondition::SelfAttacks,
-                guard: StepGuard::Expression {
-                    value: StatValue::Count(GRAVE),
-                    minimum: Some(7),
-                    maximum: None,
-                },
+                guard: StepGuard::at_least(StatValue::Count(GRAVE), 7),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileRandomGraveyardPlayThisTurn],
-        },
+            &[Instruction::ExileRandomGraveyardPlayThisTurn],
+        ),
     ],
     ..CardRules::EMPTY
 };

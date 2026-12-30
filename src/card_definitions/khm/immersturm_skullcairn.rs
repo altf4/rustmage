@@ -2,44 +2,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
     entry: EntryTapped::Always,
     activated: &[
+        ActivatedAbility::TAP_BLACK,
         ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                tap: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 1, 0, 0, 0,
-            ]))],
-            sorcery: false,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                colored: [0, 0, 1, 2, 0, 0],
-                generic: 1,
-                mana_component: true,
-                tap: true,
-                sacrifice: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            program: &[
-                Instruction::Damage(3),
-                Instruction::Discard(PlayerSet::Targeted, 1),
-            ],
             sorcery: true,
-            once_per_turn: false,
-            cycling: false,
-            exhaust: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::mana_and_tap(ManaCost::with_symbols(
+                    1,
+                    &[ChoiceColor::Black, ChoiceColor::Red, ChoiceColor::Red],
+                ))
+                .with_self_sacrifice(),
+                one(TargetRule::PLAYER),
+                &[
+                    Instruction::damage(3),
+                    Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(1)),
+                ],
+            )
         },
     ],
     ..CardRules::EMPTY

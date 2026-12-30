@@ -1,13 +1,4 @@
-const NAMED_LANDS: StatValue = StatValue::DistinctNames(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 2,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-});
+const NAMED_LANDS: StatValue = StatValue::DistinctNames(CountFilter::controlled(LAND_KIND));
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     keywords: Keywords::FLYING.union(Keywords::HEXPROOF),
@@ -21,32 +12,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         )],
         ..CardExtras::EMPTY
     },
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 10,
-            sacrifice: true,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::Groups(&[
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(generic(10)).with_self_sacrifice(),
+        TargetPlan::Groups(&[
             TargetSpec::one(TargetRule::Any),
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::one(TargetRule::PLAYER),
         ]),
-        program: &[
-            Instruction::SelectGroup(0),
-            Instruction::Damage(3),
+        &[
+            Instruction::damage(3),
             Instruction::SelectGroup(1),
-            Instruction::Draw(PlayerSet::Targeted, 3),
-            Instruction::GainLife(PlayerSet::Targeted, 3),
+            Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(3)),
+            Instruction::GainLife(PlayerSet::Targeted, AmountValue::Fixed(3)),
         ],
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        exhaust: false,
-        cycling: false,
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

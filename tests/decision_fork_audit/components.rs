@@ -1,6 +1,6 @@
 use super::*;
 
-const KILL: CardRules = on_creature(&[Instruction::Destroy]);
+const KILL: CardRules = on_creature(&[Instruction::DESTROY]);
 const BODY: CardRules = opener(3, 3);
 
 pub(super) fn exercise(audit: &mut Audit) {
@@ -62,7 +62,7 @@ fn order_departed_god_components(audit: &mut Audit) {
             }),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::MayIfDepartedSourceInGraveyardOrExile { skip: 1 },
+                Instruction::may_if(OptionalCondition::DepartedSourceInGraveyardOrExile, 1),
                 Instruction::PutDepartedSourceNthFromTop(3),
             ],
         }],

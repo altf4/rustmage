@@ -8,16 +8,17 @@ use rustmage_core::{cards::*, engine::*};
 const NEXT_COMBAT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::ScheduleStepThisTurn {
+        &[Instruction::ScheduleStep {
             step: TriggerStep::BeginCombat,
             relation: CastRelation::You,
             ability: 0,
+            this_turn_only: true,
         }],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -27,11 +28,11 @@ const EXILE_LINKS: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
+            rule: TargetRule::CREATURE,
             min: 2,
             max: 2,
         }),
-        program: &[Instruction::ExileTargetsLinkedToSource],
+        program: &[Instruction::EXILE_LINKED],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {

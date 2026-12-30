@@ -4,55 +4,35 @@ const AFFINITY: SpellReduction = SpellReduction {
     filter: CastFilter::Any,
     amount: SpellReductionAmount::Stat {
         value: StatValue::Count(CountFilter {
-            zone: CountZone::Battlefield,
-            relation: 0,
-            kind: 0,
-            exclude: 0,
             subtype: Some("Gate"),
-            basic: false,
-            other: false,
-            cards_only: false,
+            ..CountFilter::controlled(0)
         }),
         factor: 1,
     },
     turn: CostTurn::Any,
     guard: StepGuard::Always,
 };
-const STATIC_GROUPS: &[StaticAbilityGroup] = &[
-    StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, AFFINITY)],
-    },
-    StaticAbilityGroup {
-        line: 1,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::NO_POWER_LE_TWO_BLOCKERS,
-        )],
-    },
-];
+const STATIC_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
+    line: 0,
+    first_layer: AbilityLayer::Rule,
+    fragments: &[StaticAbilityFragment::CostReduction(AFFINITY)],
+}];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(8, 8),
     keywords: Keywords::NO_POWER_LE_TWO_BLOCKERS,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InZone {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InZone {
             zone: TargetZone::Graveyard,
-            event: &TriggerCondition::SubtypeEntersYou("Gate"),
+            event: &TriggerCondition::enters_you(EntryPredicate::subtypes(&["Gate"])),
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
-            Instruction::PutSourceOnLibraryTop {
-                origin: TargetZone::Graveyard,
+        &[
+            Instruction::may(1),
+            Instruction::PutSourceInLibrary {
+                origin: crate::engine::Zone::Graveyard,
+                position: LibraryPosition::TOP,
             },
         ],
-    }],
+    )],
     static_groups: STATIC_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: STATIC_GROUPS,
-        cost_reductions: &[AFFINITY],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

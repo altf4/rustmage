@@ -1,15 +1,3 @@
-const ACTIVATE: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -20,39 +8,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                generic: 1,
-                colored: [1, 0, 0, 0, 0, 0],
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Filtered {
-                base: &TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 0,
+        ActivatedAbility::battlefield(
+            ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::White])),
+            one(TargetRule::Filtered {
+                base: &TargetRule::Object(ObjectTarget {
                     other: true,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
+                    ..ObjectTarget::YOURS
+                }),
                 predicate: &TargetPredicate::Subtype("Vehicle"),
             }),
-            program: &[Instruction::AnimateTargets(AnimationSpec {
-                artifact: true,
-                creature_types: AnimationCreatureTypes::Unchanged,
-                base: None,
-                keywords: Keywords::NONE,
-                duration: AnimationDuration::EndOfTurn,
-            })],
-            ..ACTIVATE
-        },
-        ActivatedAbility {
-            program: &[Instruction::Crew { minimum: 4 }],
-            ..ACTIVATE
-        },
+            &[Instruction::animate(
+                Subject::Targets,
+                &AnimationSpec::artifact(AnimationDuration::EndOfTurn),
+            )],
+        ),
+        ActivatedAbility::untargeted(ActivationCost::ZERO, &[Instruction::Crew { minimum: 4 }]),
     ],
     ..CardRules::EMPTY
 };

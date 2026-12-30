@@ -5,25 +5,19 @@ use rustmage_core::{cards::*, engine::*};
 
 const ANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        &[Instruction::AnimateTargetsWithBaseExceptSubtype {
-            spec: AnimationSpec {
+        one(TargetRule::permanent(16, TargetRelation::Any)),
+        &[Instruction::ChangeForm {
+            subject: Subject::Targets,
+            mode: AnimationTypeMode::AddCreatureWithBaseExceptSubtype("Vehicle"),
+            spec: &AnimationSpec {
                 artifact: true,
                 creature_types: AnimationCreatureTypes::Unchanged,
                 base: Some((4, 4)),
                 keywords: Keywords::NONE,
                 duration: AnimationDuration::Permanent,
             },
-            subtype: "Vehicle",
+            colors: None,
+            base_size: None,
         }],
     ),
     ..CardRules::EMPTY
@@ -33,7 +27,7 @@ const EMBLEM: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::ControlledPermanentBecomesTapped { kinds: 16 },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };

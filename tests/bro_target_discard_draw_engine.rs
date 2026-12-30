@@ -5,12 +5,11 @@ use rustmage_core::{cards::*, engine::*};
 
 const DISCARD_DRAW: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: false,
-        })),
-        &[Instruction::DiscardUpToDrawScaled {
+        TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
+        &[Instruction::DiscardThenDraw {
             players: PlayerSet::Targeted,
-            maximum: AmountValue::ChosenX,
+            count: DiscardCount::UpTo(AmountValue::ChosenX),
+            bonus: 0,
         }],
     ),
     extras: &CardExtras {

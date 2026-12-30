@@ -2,22 +2,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(8, 8),
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 1,
-        }),
+        kicker_cost: Some(ManaCost::with_symbols(1, &[ChoiceColor::Blue])),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfKicked,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnCreaturesWithoutSubtypes(&[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfKicked,
+        &[Instruction::ReturnCreaturesWithoutSubtypes(&[
             "Merfolk",
             "Kraken",
             "Leviathan",
             "Octopus",
             "Serpent",
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

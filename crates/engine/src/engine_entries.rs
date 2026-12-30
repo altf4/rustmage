@@ -1745,12 +1745,11 @@ impl Game {
             m.destination == Zone::Battlefield
                 && m.counters.has_any()
                 && (replacements::entry_kind_sensitive(self)
-                    || !m.before.card.replacement_effects().is_empty()
+                    || m.before.card.replacement_effects().next().is_some()
                     || self.state.static_sources.iter().any(|&id| {
                         self.state.objects[id as usize]
                             .card
                             .replacement_effects()
-                            .iter()
                             .any(|spec| spec.replaces_permanent_counters())
                     }))
         });
@@ -1925,7 +1924,6 @@ impl Game {
         card.entry_reveal_counter().is_some()
             || card
                 .replacement_effects()
-                .iter()
                 .any(|spec| matches!(spec, ReplacementSpec::SelfCounters { .. }))
             || self.state.roles.as_ref().is_some_and(|r| {
                 r.next_enchantment_creature_entry_counters != [0; 2]
@@ -1940,13 +1938,11 @@ impl Game {
                 && (replacements::entry_kind_sensitive(self)
                     || card
                         .replacement_effects()
-                        .iter()
                         .any(|spec| spec.replaces_permanent_counters())
                     || self.state.static_sources.iter().any(|&id| {
                         self.state.objects[id as usize]
                             .card
                             .replacement_effects()
-                            .iter()
                             .any(|spec| spec.replaces_permanent_counters())
                     }))
     }
@@ -3927,10 +3923,7 @@ impl Game {
             self.state.objects[id as usize].zone == Zone::Battlefield
                 && self.state.objects[id as usize]
                     .card
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| {
-                        group.fragments.iter().any(|f| {
+                    .static_fragments().any(|f| {
                             matches!(
                                 f,
                                 crate::cards::StaticAbilityFragment::OtherSubtypeEntryCounters(_)
@@ -3945,7 +3938,6 @@ impl Game {
                                     | crate::cards::StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(_)
                             )
                         })
-                    })
         })
     }
     fn rebuild_entry_counter_order(batch: &mut EntryBatch, active: Player) {
@@ -3976,50 +3968,46 @@ impl Game {
             if source.zone != Zone::Battlefield {
                 continue;
             }
-            for group in source.card.static_ability_groups() {
-                for fragment in group.fragments {
-                    if matches!(
+            for fragment in source.card.static_fragments() {
+                if matches!(
+                    fragment,
+                    StaticAbilityFragment::ControlledAdventureCreatureEntryCounter
+                        | StaticAbilityFragment::OtherControlledNonHumanEntryCounter
+                ) && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
+                {
+                    add_filtered_creature_entry_counter(
+                        moves,
+                        self.object_ref(id),
+                        source.controller,
                         fragment,
-                        StaticAbilityFragment::ControlledAdventureCreatureEntryCounter
-                            | StaticAbilityFragment::OtherControlledNonHumanEntryCounter
-                    ) && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
-                    {
-                        add_filtered_creature_entry_counter(
-                            moves,
-                            self.object_ref(id),
-                            source.controller,
-                            fragment,
-                            |m| self.ghost_entry_preview(m),
-                        );
-                    }
-                    if matches!(
-                        fragment,
-                        StaticAbilityFragment::OtherControlledChosenCreatureEntryCounter
-                    ) && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
-                        && let Some(EntryChoiceValue::CreatureType(chosen)) =
-                            ability_world::CharacteristicWorld::entry_value(
-                                self,
-                                self.object_ref(id),
-                            )
-                    {
-                        let name = chosen.name();
-                        let count = chosen_counters[source.controller.index()]
-                            .entry(name)
-                            .or_insert(0u64);
-                        *count = count
-                            .checked_add(1)
-                            .capacity("entry counter providers exhausted");
-                        chosen_providers.insert(self.object_ref(id), (source.controller, name));
-                    }
-                    if let StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(kind) =
-                        *fragment
-                        && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
-                    {
-                        add_legendary_creature_entry_counter(moves, source.controller, kind, |m| {
-                            self.ghost_entry_preview(m)
-                        });
-                    }
-                    if let crate::cards::StaticAbilityFragment::OtherControlledEntryCountersByManaValue {
+                        |m| self.ghost_entry_preview(m),
+                    );
+                }
+                if matches!(
+                    fragment,
+                    StaticAbilityFragment::OtherControlledChosenCreatureEntryCounter
+                ) && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
+                    && let Some(EntryChoiceValue::CreatureType(chosen)) =
+                        ability_world::CharacteristicWorld::entry_value(self, self.object_ref(id))
+                {
+                    let name = chosen.name();
+                    let count = chosen_counters[source.controller.index()]
+                        .entry(name)
+                        .or_insert(0u64);
+                    *count = count
+                        .checked_add(1)
+                        .capacity("entry counter providers exhausted");
+                    chosen_providers.insert(self.object_ref(id), (source.controller, name));
+                }
+                if let StaticAbilityFragment::ControlledLegendaryCreatureEntryCounter(kind) =
+                    *fragment
+                    && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
+                {
+                    add_legendary_creature_entry_counter(moves, source.controller, kind, |m| {
+                        self.ghost_entry_preview(m)
+                    });
+                }
+                if let crate::cards::StaticAbilityFragment::OtherControlledEntryCountersByManaValue {
                         filter, kind, maximum, at_most, above,
                     } = *fragment
                         && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
@@ -4035,133 +4023,141 @@ impl Game {
                             }
                         }
                     }
-                    if matches!(
-                        fragment,
-                        StaticAbilityFragment::OtherControlledCreatureEntryCountersForTreasureMana
-                    ) && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
-                    {
-                        add_treasure_mana_entry_counters(
-                            moves,
-                            self.object_ref(id),
-                            source.controller,
-                            |movement| self.ghost_entry_preview(movement),
-                        );
-                    }
-                    if let StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat {
-                        kind,
-                        amount,
-                    } = *fragment
-                        && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
-                    {
-                        let reference = self.object_ref(id);
-                        let count = self.stat_value(amount, reference, source.controller);
-                        if count > 0 {
-                            let count =
-                                u64::try_from(count).capacity("entry counter bonus exhausted");
-                            for movement in moves.iter_mut() {
-                                if movement.before.reference != reference
-                                    && self
-                                        .ghost_entry_preview(&movement.replacement_preview())
-                                        .is_some_and(|view| {
-                                            view.controller == source.controller
-                                                && view.is_creature()
-                                        })
-                                {
-                                    movement.counters.add(kind, count);
-                                }
-                            }
-                        }
-                    }
-                    if matches!(
-                        fragment,
-                        StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered
-                    ) {
-                        let count =
-                            self.state.players[source.controller.index()].lands_entered_this_turn;
-                        if count > 0
-                            && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
-                        {
-                            for movement in moves.iter_mut() {
-                                if self
+                if matches!(
+                    fragment,
+                    StaticAbilityFragment::OtherControlledCreatureEntryCountersForTreasureMana
+                ) && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
+                {
+                    add_treasure_mana_entry_counters(
+                        moves,
+                        self.object_ref(id),
+                        source.controller,
+                        |movement| self.ghost_entry_preview(movement),
+                    );
+                }
+                if let StaticAbilityFragment::OtherControlledCreatureEntryCountersByStat {
+                    kind,
+                    amount,
+                } = *fragment
+                    && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
+                {
+                    let reference = self.object_ref(id);
+                    let count = self.stat_value(amount, reference, source.controller);
+                    if count > 0 {
+                        let count = u64::try_from(count).capacity("entry counter bonus exhausted");
+                        for movement in moves.iter_mut() {
+                            if movement.before.reference != reference
+                                && self
                                     .ghost_entry_preview(&movement.replacement_preview())
                                     .is_some_and(|view| {
                                         view.controller == source.controller && view.is_creature()
                                     })
-                                {
-                                    movement.counters.add(CounterKind::PlusOne, count);
-                                }
+                            {
+                                movement.counters.add(kind, count);
                             }
                         }
                     }
-                    if let crate::cards::StaticAbilityFragment::ControlledCreatureSubtypeEntryCounters {
-                        subtypes, kind, amount,
-                    } = *fragment
+                }
+                if matches!(
+                    fragment,
+                    StaticAbilityFragment::ControlledCreatureEntryCountersForLandsEntered
+                ) {
+                    let count =
+                        self.state.players[source.controller.index()].lands_entered_this_turn;
+                    if count > 0
                         && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
                     {
                         for movement in moves.iter_mut() {
-                            if !movement.skipped
-                                && movement.destination == Zone::Battlefield
-                                && movement.controller == source.controller
-                                && self.ghost_entry_preview(&movement.replacement_preview()).is_some_and(|view| {
-                                    view.is_creature() && subtypes.iter().any(|subtype| view.has_subtype(subtype))
+                            if self
+                                .ghost_entry_preview(&movement.replacement_preview())
+                                .is_some_and(|view| {
+                                    view.controller == source.controller && view.is_creature()
                                 })
                             {
-                                movement.counters.add(kind, amount);
-                            }
-                        }
-                        continue;
-                    }
-                    if let Some((subtype, kind, amount, other)) = fragment
-                        .controlled_subtype_entry_counters(|| {
-                            self.state.players[source.controller.other().index()]
-                                .life_lost_this_turn
-                                > 0
-                        })
-                        && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
-                    {
-                        for movement in moves.iter_mut() {
-                            if !movement.skipped
-                                && movement.destination == Zone::Battlefield
-                                && movement.controller == source.controller
-                                && (!other || movement.before.reference != self.object_ref(id))
-                                && self.entry_replacement_has_subtype(movement, subtype)
-                            {
-                                movement.counters.add(kind, amount);
+                                movement.counters.add(CounterKind::PlusOne, count);
                             }
                         }
                     }
-                    let crate::cards::StaticAbilityFragment::OtherSubtypeEntryCounters(subtype) =
-                        fragment
-                    else {
-                        continue;
-                    };
-                    if !self.continuous_fragment_available(id, |f| matches!(f,
-                        crate::cards::StaticAbilityFragment::OtherSubtypeEntryCounters(s) if s == subtype)) { continue }
-                    let count = self
-                        .state
-                        .objects
-                        .iter()
-                        .enumerate()
-                        .filter(|(other, object)| {
-                            object.zone == Zone::Battlefield
-                                && object.controller == source.controller
-                                && self
-                                    .granted_subtypes(*other as CardId)
-                                    .has(object.card, subtype)
-                        })
-                        .count();
+                }
+                if let crate::cards::StaticAbilityFragment::ControlledCreatureSubtypeEntryCounters {
+                    subtypes,
+                    kind,
+                    amount,
+                } = *fragment
+                    && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
+                {
                     for movement in moves.iter_mut() {
-                        if movement.destination == Zone::Battlefield
-                            && !movement.skipped
+                        if !movement.skipped
+                            && movement.destination == Zone::Battlefield
                             && movement.controller == source.controller
-                            && movement.before.reference != self.object_ref(id)
+                            && self
+                                .ghost_entry_preview(&movement.replacement_preview())
+                                .is_some_and(|view| {
+                                    view.is_creature()
+                                        && subtypes.iter().any(|subtype| view.has_subtype(subtype))
+                                })
+                        {
+                            movement.counters.add(kind, amount);
+                        }
+                    }
+                    continue;
+                }
+                if let Some((subtype, kind, amount, other)) = fragment
+                    .controlled_subtype_entry_counters(|| {
+                        self.state.players[source.controller.other().index()].life_lost_this_turn
+                            > 0
+                    })
+                    && self.continuous_fragment_available(id, |f| std::ptr::eq(f, fragment))
+                {
+                    for movement in moves.iter_mut() {
+                        if !movement.skipped
+                            && movement.destination == Zone::Battlefield
+                            && movement.controller == source.controller
+                            && (!other || movement.before.reference != self.object_ref(id))
                             && self.entry_replacement_has_subtype(movement, subtype)
                         {
-                            movement.counters.add(
-                                CounterKind::PlusOne,
-                                u64::try_from(count).capacity("entry counter count exhausted"),
-                            );
+                            movement.counters.add(kind, amount);
                         }
+                    }
+                }
+                let crate::cards::StaticAbilityFragment::OtherSubtypeEntryCounters(subtype) =
+                    fragment
+                else {
+                    continue;
+                };
+                if !self.continuous_fragment_available(id, |f| {
+                    matches!(
+                        f,
+                        crate::cards::StaticAbilityFragment::OtherSubtypeEntryCounters(s)
+                            if s == subtype
+                    )
+                }) {
+                    continue;
+                }
+                let count = self
+                    .state
+                    .objects
+                    .iter()
+                    .enumerate()
+                    .filter(|(other, object)| {
+                        object.zone == Zone::Battlefield
+                            && object.controller == source.controller
+                            && self
+                                .granted_subtypes(*other as CardId)
+                                .has(object.card, subtype)
+                    })
+                    .count();
+                for movement in moves.iter_mut() {
+                    if movement.destination == Zone::Battlefield
+                        && !movement.skipped
+                        && movement.controller == source.controller
+                        && movement.before.reference != self.object_ref(id)
+                        && self.entry_replacement_has_subtype(movement, subtype)
+                    {
+                        movement.counters.add(
+                            CounterKind::PlusOne,
+                            u64::try_from(count).capacity("entry counter count exhausted"),
+                        );
                     }
                 }
             }

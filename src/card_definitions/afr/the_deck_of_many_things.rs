@@ -1,16 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(generic(2)),
+        &[
             Instruction::RollDice(DiceRollSpec {
                 subtract_hand_size: true,
                 ..DiceRollSpec::D20
@@ -20,7 +12,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: 0,
                 skip: 1,
             },
-            Instruction::DiscardHandRememberCount(PlayerSet::Controller),
+            Instruction::discard_hand(PlayerSet::Controller),
             Instruction::IfDieResult {
                 minimum: 1,
                 maximum: 9,
@@ -32,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: 19,
                 skip: 1,
             },
-            Instruction::Draw(PlayerSet::Controller, 2),
+            Instruction::draw(2),
             Instruction::IfDieResult {
                 minimum: 20,
                 maximum: 20,
@@ -40,15 +32,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::ChooseGraveyardReturnFromEitherWithDeathTrigger { ability: 0 },
         ],
-        sorcery: false,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::DelayedTargetEvent,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseGame(PlayerSet::EventPlayer)],
-    }],
+    )],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DelayedTargetEvent,
+        &[Instruction::LoseGame(PlayerSet::EventPlayer)],
+    )],
     ..CardRules::EMPTY
 };

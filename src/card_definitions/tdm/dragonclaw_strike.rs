@@ -2,25 +2,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
-            TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 1,
-                    relation: 1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 1,
-            },
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
+            TargetSpec::up_to(1, TargetRule::OPPOSING_CREATURE),
         ]),
         &[
-            Instruction::SelectGroup(0),
-            Instruction::MultiplyTargetStats { factor: 2 },
+            Instruction::double_stats(Subject::Targets),
             Instruction::Fight {
                 source: 0,
                 recipient: 1,
@@ -29,34 +15,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ),
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 0, 0, 1, 0, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [0, 1, 0, 0, 0, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [0, 1, 0, 1, 0, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [0, 0, 0, 0, 1, 0],
-                generic: 4,
-            },
-            ManaCost {
-                colored: [0, 0, 0, 1, 1, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [0, 1, 0, 0, 1, 0],
-                generic: 2,
-            },
-            ManaCost {
-                colored: [0, 1, 0, 1, 1, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(4, &[ChoiceColor::Red]),
+            ManaCost::with_symbols(4, &[ChoiceColor::Blue]),
+            ManaCost::with_symbols(2, &[ChoiceColor::Blue, ChoiceColor::Red]),
+            ManaCost::with_symbols(4, &[ChoiceColor::Green]),
+            ManaCost::with_symbols(2, &[ChoiceColor::Red, ChoiceColor::Green]),
+            ManaCost::with_symbols(2, &[ChoiceColor::Blue, ChoiceColor::Green]),
+            ManaCost::with_symbols(
+                0,
+                &[ChoiceColor::Blue, ChoiceColor::Red, ChoiceColor::Green],
+            ),
         ],
         ..CardExtras::EMPTY
     },

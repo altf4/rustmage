@@ -9,7 +9,7 @@ const CONTESTED: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::SearchDifferentNames(SearchSpec {
                 filter: SearchFilter::NotNamed("Hill Giant"),
                 maximum: 2,

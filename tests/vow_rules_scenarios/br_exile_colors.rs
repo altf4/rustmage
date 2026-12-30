@@ -2,16 +2,20 @@ use crate::support::*;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const EXILE: Instruction = Instruction::ExileTopLibraryRemember {
+const EXILE: Instruction = Instruction::ExileTopLibrary {
     players: PlayerSet::Controller,
     amount: AmountValue::Fixed(3),
+    result: LibraryExile::Remember,
 };
 const CARD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
             EXILE,
-            Instruction::GrantExiledResultCastColor(ExileCastColor::ExiledCard(ChoiceColor::Red)),
+            Instruction::GrantExiled(ExileGrant {
+                access: ExileAccess::CastMatching(ExileCastColor::ExiledCard(ChoiceColor::Red)),
+                ..ExileGrant::cast(ExileWindow::ThisTurn)
+            }),
         ],
     ),
     ..CardRules::EMPTY
@@ -21,7 +25,10 @@ const SPELL: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             EXILE,
-            Instruction::GrantExiledResultCastColor(ExileCastColor::Spell(ChoiceColor::Red)),
+            Instruction::GrantExiled(ExileGrant {
+                access: ExileAccess::CastMatching(ExileCastColor::Spell(ChoiceColor::Red)),
+                ..ExileGrant::cast(ExileWindow::ThisTurn)
+            }),
         ],
     ),
     ..CardRules::EMPTY

@@ -1,15 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::Any,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DoublePlayerCreatureStats(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EACH_BEGINNING_OF_COMBAT,
+        &[Instruction::DoublePlayerCreatureStats(
             PlayerSet::Controller,
         )],
-    }],
+    )],
     ..CardRules::EMPTY
 };

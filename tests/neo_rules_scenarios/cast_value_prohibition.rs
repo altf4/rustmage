@@ -31,37 +31,21 @@ const RECOVER: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfResolvedStatAtLeast {
-                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Graveyard,
-                    relation: 0,
-                    kind: 16,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: true,
-                })),
+                value: ResolvedStatValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                    16,
+                ))),
                 minimum: 1,
                 skip: 2,
             },
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnGraveyardToHandMatching(SearchFilter::Artifact),
                 players: PlayerSet::Controller,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::Skip(1),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

@@ -2,41 +2,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[
+        TriggeredAbility::enters(&[Instruction::create_tokens(Card::from_catalogue_id(5246), 1)]),
         TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5246),
-                amount: 1,
-                tapped: false,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Player {
-                    opponent_only: true,
-                }),
-                TargetSpec::one(TargetRule::Object {
-                    zone: TargetZone::Battlefield,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                }),
+                TargetSpec::one(TargetRule::OPPONENT),
+                TargetSpec::one(TargetRule::your_permanent(0)),
             ]),
             program: &[
-                Instruction::MayIfTargetGroupsPresent {
-                    groups: &[0, 1],
-                    skip: 3,
-                },
+                Instruction::may_if(OptionalCondition::TargetGroupsPresent(&[0, 1]), 3),
                 Instruction::GainControlRememberCount {
                     subject: Subject::Targets,
                     controller: PlayerSet::Targeted,
@@ -49,16 +23,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::Reflexive { ability: 2 },
             ],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensThenCounters {
+        TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::CreateTokensThenCounters {
                 token: Card::from_catalogue_id(5272),
                 amount: 1,
                 kind: CounterKind::PlusOne,
                 counters: AmountValue::Stat(StatValue::OwnedPermanentsOpponentsControl),
             }],
-        },
+        ),
     ],
     ..CardRules::EMPTY
 };

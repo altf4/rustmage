@@ -3,93 +3,47 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     extras: &CardExtras {
         cost_alternatives: &[
-            ManaCost {
-                colored: [0, 0, 1, 0, 1, 0],
-                generic: 0,
-            },
-            ManaCost {
-                colored: [0, 0, 2, 0, 0, 0],
-                generic: 0,
-            },
+            ManaCost::with_symbols(0, &[ChoiceColor::Black, ChoiceColor::Green]),
+            ManaCost::with_symbols(0, &[ChoiceColor::Black; 2]),
         ],
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(4)),
-            Instruction::SelectMilled(MilledSelectionSpec {
-                filter: MilledFilter::Kinds(1 | 2),
-                count: MilledCount::Range {
-                    minimum: 0,
-                    maximum: 1,
-                },
-                destination: MilledDestination::LibraryTop,
-            }),
-        ],
-    }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        cycling: false,
-        origin: ActivationOrigin::Battlefield,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 3, 0],
-            generic: 2,
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::mill(PlayerSet::Controller, 4),
+        Instruction::SelectMilled(MilledSelectionSpec {
+            filter: MilledFilter::Kinds(CREATURE_KIND | LAND_KIND),
+            count: MilledCount::Range {
+                minimum: 0,
+                maximum: 1,
+            },
+            destination: MilledDestination::LibraryTop,
+        }),
+    ])],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost {
             alternatives: &[
-                ManaCost {
-                    colored: [0, 0, 1, 0, 2, 0],
-                    generic: 2,
-                },
-                ManaCost {
-                    colored: [0, 0, 2, 0, 1, 0],
-                    generic: 2,
-                },
-                ManaCost {
-                    colored: [0, 0, 3, 0, 0, 0],
-                    generic: 2,
-                },
+                ManaCost::with_symbols(
+                    2,
+                    &[ChoiceColor::Black, ChoiceColor::Green, ChoiceColor::Green],
+                ),
+                ManaCost::with_symbols(
+                    2,
+                    &[ChoiceColor::Black, ChoiceColor::Black, ChoiceColor::Green],
+                ),
+                ManaCost::with_symbols(2, &[ChoiceColor::Black; 3]),
             ],
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::Discard,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 2,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::LAND,
             }),
-            mana_component: true,
-            tap: true,
-            sacrifice: false,
-            exile_self: false,
-            discard: false,
-            life: 0,
-            remove: None,
-            loyalty: None,
+            ..ActivationCost::mana_and_tap(ManaCost::with_symbols(2, &[ChoiceColor::Green; 3]))
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+        &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card(5501),
-            amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 2,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: true,
-            })),
+            amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(LAND_KIND))),
             tapped: false,
         }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    )],
     ..CardRules::EMPTY
 };

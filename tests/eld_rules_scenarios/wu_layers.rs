@@ -4,23 +4,12 @@ use rustmage_core::cards::authored::{CardExtras, CardRules, object, one};
 use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::{cards::*, engine::*};
 
-const CREATURE_AURA: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
-};
 const GROUNDED: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::Filtered {
-        base: &TargetRule::Creature,
+        base: &TargetRule::CREATURE,
         predicate: &TargetPredicate::WithoutKeyword(Keywords::FLYING),
     })),
-    aura: Some(CREATURE_AURA),
+    aura: Some(AuraSpec::CREATURE),
     ..CardRules::EMPTY
 };
 
@@ -54,7 +43,7 @@ const FORM: CardRules = CardRules {
 };
 const FROG: CardRules = CardRules {
     effect: Effect::Aura(one(object(1))),
-    aura: Some(CREATURE_AURA),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Type,
@@ -170,16 +159,7 @@ fn independent_combat_restrictions_check_each_live_guard() {
         attack: true,
         block: false,
         unless: Some(StepGuard::Expression {
-            value: StatValue::Count(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 1,
-                kind: 0,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: true,
-            }),
+            value: StatValue::Count(CountFilter::graveyard(CastRelation::Opponent, 0)),
             minimum: Some(7),
             maximum: None,
         }),
@@ -188,8 +168,8 @@ fn independent_combat_restrictions_check_each_live_guard() {
         subject: Subject::Source,
         attack: false,
         block: true,
-        unless: Some(StepGuard::Threshold {
-            value: StepValue::Hand,
+        unless: Some(StepGuard::Expression {
+            value: StatValue::ControllerHandSize,
             minimum: Some(4),
             maximum: None,
         }),
@@ -200,18 +180,14 @@ fn independent_combat_restrictions_check_each_live_guard() {
             StaticAbilityGroup {
                 line: 0,
                 first_layer: AbilityLayer::Rule,
-                fragments: &[StaticAbilityFragment::CombatRestriction(0, ATTACK)],
+                fragments: &[StaticAbilityFragment::CombatRestriction(ATTACK)],
             },
             StaticAbilityGroup {
                 line: 1,
                 first_layer: AbilityLayer::Rule,
-                fragments: &[StaticAbilityFragment::CombatRestriction(1, BLOCK)],
+                fragments: &[StaticAbilityFragment::CombatRestriction(BLOCK)],
             },
         ],
-        extras: &CardExtras {
-            combat_restriction: Some(ATTACK),
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _guard = fixture_rules::activate(&[(Card::GrizzlyBears, &BOTH)]);

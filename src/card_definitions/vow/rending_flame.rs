@@ -1,15 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 65,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        one(TargetRule::CREATURE_OR_PLANESWALKER),
         &[
             Instruction::IfSubjectSubtype {
                 subject: Subject::Targets,
@@ -18,10 +9,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::DamageWithController {
                 damage: 5,
-                controller_damage: 2,
+                controller_damage: AmountValue::Fixed(2),
             },
             Instruction::Skip(1),
-            Instruction::Damage(5),
+            Instruction::damage(5),
         ],
     ),
     ..CardRules::EMPTY

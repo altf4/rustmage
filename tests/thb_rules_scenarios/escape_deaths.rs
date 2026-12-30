@@ -12,9 +12,9 @@ const THRESHOLD: &[Instruction] = &[
         minimum: 4,
         skip: 2,
     },
-    Instruction::GainLife(PlayerSet::Controller, 2),
+    Instruction::gain_life(2),
     Instruction::Skip(1),
-    Instruction::GainLife(PlayerSet::Controller, 1),
+    Instruction::gain_life(1),
 ];
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -25,12 +25,10 @@ const OBSERVER: CardRules = CardRules {
             program: THRESHOLD,
         },
         TriggeredAbility {
-            condition: TriggerCondition::CreatureDies {
-                relation: CastRelation::You,
-                other: true,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
                 nontoken: true,
-                subtype: None,
-            },
+                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
+            }),
             targets: TargetPlan::NONE,
             program: THRESHOLD,
         },
@@ -65,22 +63,20 @@ fn simultaneous_deaths_use_each_qualifying_creatures_predeath_power() {
 }
 
 const AURA: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 3,
-                toughness: 3,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedCreatureDies,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subject: DepartureSubject::AttachedToSource,
+            ..DepartureRule::CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::EventPlayer, 3)],
+        program: &[Instruction::damage_players(PlayerSet::EventPlayer, 3)],
+    }],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::attachment_stats(3, 3)],
     }],
     ..CardRules::EMPTY
 };
@@ -120,8 +116,8 @@ const DEALER: CardRules = CardRules {
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
         cost: ActivationCost::ZERO,
-        targets: one(TargetRule::Creature),
-        program: &[Instruction::Damage(1)],
+        targets: one(TargetRule::CREATURE),
+        program: &[Instruction::damage(1)],
         sorcery: false,
         cycling: false,
         exhaust: false,

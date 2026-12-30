@@ -157,12 +157,7 @@ impl Game {
         self.entry_controller_this_turn(object).is_some()
     }
     pub(super) fn entry_controller_this_turn(&self, object: ObjectRef) -> Option<Player> {
-        self.state
-            .entered_this_turn
-            .as_ref()?
-            .iter()
-            .find(|entry| entry.object == object)
-            .map(|entry| entry.controller)
+        ability_evaluation::entry_controller(self, object)
     }
     pub(super) fn power_up_use_views(&self, object: ObjectRef) -> Vec<PowerUpUseView> {
         self.state

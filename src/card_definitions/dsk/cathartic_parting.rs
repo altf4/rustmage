@@ -2,38 +2,18 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 16 | 32,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: 0,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 4,
-            },
+            TargetSpec::one(TargetRule::opposing_permanent(
+                ARTIFACT_KIND | ENCHANTMENT_KIND,
+            )),
+            TargetSpec::up_to(4, TargetRule::in_your_graveyard(0)),
         ]),
         &[
             Instruction::ShuffleTargetIntoLibrary,
-            Instruction::MayPlayer {
-                player: PlayerSet::Controller,
-                skip: 1,
+            Instruction::may(1),
+            Instruction::ShuffleGraveyardTargets {
+                library: ShuffleLibrary::Controller,
+                cards_group: 1,
             },
-            Instruction::ShuffleGraveyardTargetsIntoControllerLibrary { cards_group: 1 },
         ],
     ),
     ..CardRules::EMPTY

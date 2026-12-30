@@ -2,57 +2,29 @@
 //! definitions exercise shared rules without changing any card admission.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const ANY_CREATURE: TargetRule = TargetRule::Creature;
-const GRAVE_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-const OWN_NONLAND: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: 0,
-    other: false,
+const ANY_CREATURE: TargetRule = TargetRule::CREATURE;
+const GRAVE_CREATURE: TargetRule = TargetRule::in_your_graveyard(1);
+const OWN_NONLAND: TargetRule = TargetRule::Object(ObjectTarget {
     nonland: true,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-const LANDS: AmountValue = AmountValue::Stat(StatValue::Count(CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 2,
-    exclude: 0,
-    subtype: None,
-    basic: false,
-    other: false,
-    cards_only: false,
-}));
+    ..ObjectTarget::YOURS
+});
+const LANDS: AmountValue = AmountValue::Stat(StatValue::CONTROLLER_LANDS);
 const AINOK: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
-            Instruction::RecoverMilledOrSkip {
-                filter: RecoveryFilter::Land,
+            Instruction::mill(PlayerSet::Controller, 3),
+            Instruction::RecoverMilled {
+                filter: MilledFilter::Land,
                 skip: 1,
             },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],
     ..CardRules::EMPTY
@@ -63,7 +35,7 @@ const PROWLER: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayMillAmount(LANDS),
+            Instruction::may(1),
             Instruction::Mill(PlayerSet::Controller, MillAmount::Amount(LANDS)),
         ],
     }],
@@ -74,9 +46,7 @@ const CLIMBER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Player {
-                opponent_only: false,
-            },
+            rule: TargetRule::PLAYER,
             min: 0,
             max: 1,
         }),
@@ -94,7 +64,7 @@ const LIE: CardRules = CardRules {
             TargetSpec::one(ANY_CREATURE),
         ]),
         &[
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
             Instruction::SelectGroup(1),
             Instruction::DamageByTargetPower { power_group: 0 },
         ],
@@ -114,12 +84,8 @@ const CDA: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, HAND_POWER)],
+        fragments: &[StaticAbilityFragment::DynamicStats(HAND_POWER)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(HAND_POWER),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const BOUNCE: CardRules = CardRules {
@@ -146,11 +112,7 @@ const ENVOY: CardRules = CardRules {
             },
             Instruction::DrawRemembered(AmountValue::Fixed(1)),
             Instruction::IfNoRememberedDraws { skip: 1 },
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
         ],
     }],
     ..CardRules::EMPTY
@@ -161,8 +123,11 @@ const SHRIEKER: CardRules = CardRules {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
         program: &[
-            Instruction::DamageRememberPlayers(2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::Damage {
+                amount: AmountValue::Fixed(2),
+                mode: DamageMode::Record(DamageRecord::Players),
+            },
+            Instruction::gain_life(2),
             Instruction::DiscardDamagedPlayers(1),
         ],
     }],
@@ -194,10 +159,6 @@ const DOUBLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DAMAGE_DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DAMAGE_DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const YATHAN: CardRules = CardRules {
@@ -213,17 +174,12 @@ const YATHAN: CardRules = CardRules {
         },
         TriggeredAbility {
             condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object(ObjectTarget {
                 kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
                 max_mana: 3,
-            })),
-            program: &[Instruction::ReturnToBattlefield],
+                ..ObjectTarget::YOUR_GRAVEYARD
+            }))),
+            program: &[Instruction::return_targets(ReturnSpec::OWNER)],
         },
     ],
     ..CardRules::EMPTY
@@ -307,6 +263,48 @@ fn attack(g: &mut Game, id: CardId) {
     g.state.priority = g.state.active;
     act(g, Action::Attack { card: id });
     act(g, Action::FinishAttackers);
+}
+
+#[test]
+fn one_card_recovery_visits_the_public_batch_once() {
+    const RECOVER: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::mill(PlayerSet::Controller, 512),
+                Instruction::may_recover_milled(MilledFilter::Permanent),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(card("Opt"), &RECOVER)]);
+    let player = Player::P0;
+    for count in [64, 512] {
+        let mut g = scenario(player);
+        clear_library(&mut g, player);
+        let first = put(&mut g, player, "Island", Zone::Library);
+        for _ in 1..count {
+            put(&mut g, player, "Forest", Zone::Library);
+        }
+        give(&mut g, player);
+        let spell = put(&mut g, player, "Opt", Zone::Hand);
+        cast(&mut g, spell, None);
+        ready(&mut g, None, |g| {
+            matches!(g.state.pending, Pending::RecoverMilled { .. })
+        });
+        let last = Action::RecoverMilled {
+            object: Some(g.object_ref(first)),
+        };
+        Game::limit_next_legality_check(32 * g.state.objects.len());
+        assert_eq!(
+            g.check_work(|| g.visit_requested_actions(Some(&last), |a| a == last)),
+            Some(true),
+            "recovery must not search the batch for each candidate at {count}"
+        );
+        let view = g.observe(player).recovery_choice.unwrap();
+        assert_eq!(view.candidates.len(), count);
+        assert_eq!(view.candidates.last(), Some(&g.object_ref(first)));
+    }
 }
 
 #[test]
@@ -947,14 +945,10 @@ fn yathan_shuffle_in_place_is_no_completed_fourth_mill_and_direct_entry_does_not
 const STILLNESS: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Upkeep,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_UPKEEP,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Controller, 3),
             Instruction::RefillEmptyLibraryFromGraveyard(5),
         ],
     }],

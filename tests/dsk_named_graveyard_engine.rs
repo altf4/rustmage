@@ -14,16 +14,7 @@ const SOURCE: CardRules = CardRules {
                     name: "Divination",
                     amount: 2,
                 },
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
+                filter: SacrificeFilter::ANY,
             }),
             ..ActivationCost::ZERO
         },
@@ -352,7 +343,7 @@ fn spell_count_includes_named_graveyard_abilities_without_renaming_cards() {
     const DRAW: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::DrawScaled(
+            &[Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::Stat(StatValue::GraveyardCopiesForSpell("Divination")),
             )],
@@ -371,16 +362,7 @@ fn spell_count_includes_named_graveyard_abilities_without_renaming_cards() {
     put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
     let ordinary = StatValue::NamedCount {
         name: "Divination",
-        filter: CountFilter {
-            zone: CountZone::Graveyard,
-            relation: -1,
-            kind: 0,
-            exclude: 0,
-            subtype: None,
-            other: false,
-            basic: false,
-            cards_only: true,
-        },
+        filter: CountFilter::graveyard(CastRelation::Any, 0),
     };
     let source = g.object_ref(spell);
     assert_eq!(g.stat_value(ordinary, source, p), 2);

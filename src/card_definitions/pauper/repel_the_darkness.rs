@@ -1,14 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 0,
-            max: 2,
-        }),
-        &[
-            Instruction::Tap,
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        TargetPlan::up_to(2, TargetRule::CREATURE),
+        &[Instruction::Tap(Subject::Targets), Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };

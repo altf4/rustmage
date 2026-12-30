@@ -4,18 +4,18 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::ControlsEachPermanentType(16),
-                keywords: Keywords::DEATHTOUCH,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::DEATHTOUCH)
+                    .when(StatValue::ControlsEachPermanentType(ARTIFACT_KIND)),
+            )],
         },
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::ControlsEachPermanentType(32),
-                keywords: Keywords::MENACE,
-            }],
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::MENACE)
+                    .when(StatValue::ControlsEachPermanentType(ENCHANTMENT_KIND)),
+            )],
         },
     ],
     ..CardRules::EMPTY

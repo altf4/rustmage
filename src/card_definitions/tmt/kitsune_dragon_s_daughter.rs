@@ -5,62 +5,25 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Grouped {
-                    base: &TargetRule::Filtered {
-                        base: &TargetRule::Object {
-                            zone: TargetZone::Battlefield,
-                            kinds: 1,
-                            relation: -1,
-                            other: false,
-                            nonland: false,
-                            tapped: false,
-                            min_mana: 0,
-                            max_mana: u32::MAX,
-                        },
-                        predicate: &TargetPredicate::OtherThanSource,
-                    },
+            targets: TargetPlan::exactly(
+                2,
+                TargetRule::Grouped {
+                    base: &TargetRule::OTHER_CREATURE,
                     constraint: TargetGroupConstraint::DifferentControllers,
                 },
-                min: 2,
-                max: 2,
-            }),
-            program: &[
-                Instruction::May { skip: 1 },
-                Instruction::ExchangeControlTargets,
-            ],
+            ),
+            program: &[Instruction::may(1), Instruction::ExchangeControlTargets],
         },
         TriggeredAbility {
-            condition: TriggerCondition::PlayerDamaged {
-                subject: DamageSubject::Source,
-                combat_only: true,
-                opponent_only: false,
-                one_or_more: false,
-            },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Grouped {
-                    base: &TargetRule::Filtered {
-                        base: &TargetRule::Object {
-                            zone: TargetZone::Battlefield,
-                            kinds: 1,
-                            relation: -1,
-                            other: false,
-                            nonland: false,
-                            tapped: false,
-                            min_mana: 0,
-                            max_mana: u32::MAX,
-                        },
-                        predicate: &TargetPredicate::OtherThanSource,
-                    },
+            condition: TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+            targets: TargetPlan::exactly(
+                2,
+                TargetRule::Grouped {
+                    base: &TargetRule::OTHER_CREATURE,
                     constraint: TargetGroupConstraint::DifferentControllers,
                 },
-                min: 2,
-                max: 2,
-            }),
-            program: &[
-                Instruction::May { skip: 1 },
-                Instruction::ExchangeControlTargets,
-            ],
+            ),
+            program: &[Instruction::may(1), Instruction::ExchangeControlTargets],
         },
     ],
     ..CardRules::EMPTY

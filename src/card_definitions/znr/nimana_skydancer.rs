@@ -3,10 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLASH.union(Keywords::FLYING),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Player {
-            opponent_only: true,
-        }),
-        program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(2))],
+        targets: one(TargetRule::OPPONENT),
+        program: &[Instruction::mill(PlayerSet::Targeted, 2)],
     }],
     ..CardRules::EMPTY
 };

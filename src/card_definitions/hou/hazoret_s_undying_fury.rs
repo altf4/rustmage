@@ -3,14 +3,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::ShuffleYourLibrary,
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(4),
+                result: LibraryExile::Remember,
             },
             Instruction::CastRememberedExileFreeUpTo(StatValue::Fixed(5)),
             Instruction::PreventKindsUntapInPlayersNextStep {
                 players: PlayerSet::Controller,
-                kinds: 2,
+                kinds: LAND_KIND,
             },
         ],
     ),

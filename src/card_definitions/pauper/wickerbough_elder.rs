@@ -4,21 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         minus_one: 1,
         ..CardRules::EMPTY.enters
     },
-    activated: &[ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 0, 1, 0],
-            mana_component: true,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost {
             remove: Some((Some(CounterKind::MinusOne), 1)),
-            ..ActivationCost::ZERO
+            ..ActivationCost::mana(ManaCost::GREEN)
         },
-        targets: one(object(48)),
-        program: &[Instruction::Destroy],
-        once_per_turn: false,
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-    }],
+        one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
+        &[Instruction::DESTROY],
+    )],
     ..CardRules::EMPTY
 };

@@ -135,7 +135,7 @@ fn inert_departed_entry_history_does_not_create_an_escape_from_the_closed_cycle(
 
 #[test]
 fn entry_history_damage_replacement_observer_excludes_the_closed_loop_proof() {
-    use rustmage_core::cards::authored::{CardExtras, CardRules};
+    use rustmage_core::cards::authored::CardRules;
     use rustmage_core::cards::*;
     const REPLACEMENT: ReplacementSpec = ReplacementSpec::DoubleEnteredCreatureDamage;
     const NERIV: CardRules = CardRules {
@@ -145,10 +145,6 @@ fn entry_history_damage_replacement_observer_excludes_the_closed_loop_proof() {
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, REPLACEMENT)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[REPLACEMENT],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let _scope =
@@ -165,7 +161,7 @@ fn entry_history_damage_replacement_observer_excludes_the_closed_loop_proof() {
 
 #[test]
 fn a_spell_that_gets_cheaper_after_artifact_entries_can_interrupt_a_cycle() {
-    use rustmage_core::cards::authored::{CardExtras, CardRules};
+    use rustmage_core::cards::authored::CardRules;
     use rustmage_core::cards::*;
 
     const REDUCTION: SpellReduction = SpellReduction {
@@ -183,12 +179,8 @@ fn a_spell_that_gets_cheaper_after_artifact_entries_can_interrupt_a_cycle() {
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(0, REDUCTION)],
+            fragments: &[StaticAbilityFragment::CostReduction(REDUCTION)],
         }],
-        extras: &CardExtras {
-            cost_reductions: &[REDUCTION],
-            ..CardExtras::EMPTY
-        },
         ..CardRules::EMPTY
     };
     let disenchant = Card::from_name("Disenchant").unwrap();

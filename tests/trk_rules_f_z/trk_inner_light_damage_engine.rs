@@ -7,7 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const DELAYED_DRAW: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::DelayTargetEvent {
             event: DelayedTargetEvent::CombatDamageToPlayer,
             ability: 0,
@@ -16,7 +16,7 @@ const DELAYED_DRAW: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DelayedTargetEvent,
         targets: TargetPlan::NONE,
-        program: &[Instruction::DrawScaled(
+        program: &[Instruction::Draw(
             PlayerSet::Controller,
             AmountValue::DamageEventAmount,
         )],

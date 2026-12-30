@@ -1,24 +1,5 @@
 // Direct typed behavior from the pinned Oracle and XMage sources.
-const fn loyalty(
-    change: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(change),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        cycling: false,
-        exhaust: false,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
+
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -29,24 +10,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::InstantSorceryCastOrCopied(CastRelation::You),
             targets: one(TargetRule::Union(&[
-                TargetRule::Player {
-                    opponent_only: true,
-                },
-                object(PLANESWALKER_KIND as u8),
+                TargetRule::OPPONENT,
+                TargetRule::PLANESWALKER,
             ])),
-            program: &[Instruction::Damage(1)],
+            program: &[Instruction::damage(1)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::Reflexive,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CopyCastSpell {
-                prior_spells: false,
-            }],
-        },
+        TriggeredAbility::DELAYED_SPELL_COPY,
     ],
     activated: &[
-        loyalty(2, TargetPlan::NONE, &[Instruction::Scry(1)]),
-        loyalty(
+        ActivatedAbility::loyalty(2, TargetPlan::NONE, &[Instruction::scry(1)]),
+        ActivatedAbility::loyalty(
             -2,
             TargetPlan::NONE,
             &[Instruction::CopyNextInstantSorcery { ability: 1 }],

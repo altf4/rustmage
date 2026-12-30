@@ -1,41 +1,17 @@
-const RETURN: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: true,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
-const DISCARD: TargetSpec = TargetSpec::one(TargetRule::Player {
-    opponent_only: true,
-});
-const LOOK: Instruction = Instruction::SelectLibraryTo(LibrarySelectionEffect {
-    spec: LibrarySelectionSpec {
-        look: 3,
+const RETURN: TargetSpec = TargetSpec::one(TargetRule::NONLAND_PERMANENT);
+const DISCARD: TargetSpec = TargetSpec::one(TargetRule::OPPONENT);
+const LOOK: Instruction = Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+    LibraryLook::Fixed(3),
+    LibrarySelectionSpec {
         count: LibrarySelectionCount::Fixed(1),
         filter: LibrarySelectionFilter::Any,
         optional: false,
         reveal: false,
         remainder: LibraryRemainder::Graveyard,
     },
-    look: LibraryLook::Fixed(3),
-    destination: LibraryPickDestination::Hand,
-    public: false,
-    maximum_mana_value: None,
-});
+));
 const DESCEND: StatValue = StatValue::AtLeast {
-    value: &StatValue::Count(CountFilter {
-        zone: CountZone::Graveyard,
-        relation: 0,
-        kind: 1 | 2 | 16 | 32 | 64 | 256,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: true,
-    }),
+    value: &StatValue::Count(CountFilter::in_your_graveyard(PERMANENT_KINDS)),
     minimum: 8,
 };
 
@@ -44,44 +20,46 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Return a nonland permanent",
             targets: TargetPlan::Single(RETURN),
-            program: &[Instruction::ReturnToHand],
+            program: &[Instruction::RETURN_TO_HAND],
         },
         SpellMode {
             text: "An opponent discards a card",
             targets: TargetPlan::Single(DISCARD),
-            program: &[Instruction::Discard(PlayerSet::Targeted, 1)],
+            program: &[Instruction::discard_from(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(1),
+            )],
         },
-        SpellMode {
-            text: "Look at the top three and keep one",
-            targets: TargetPlan::NONE,
-            program: &[LOOK],
-        },
+        SpellMode::untargeted("Look at the top three and keep one", &[LOOK]),
         SpellMode {
             text: "Return and discard",
             targets: TargetPlan::Groups(&[RETURN, DISCARD]),
             program: &[
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
-                Instruction::Discard(PlayerSet::Targeted, 1),
+                Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(1)),
             ],
         },
         SpellMode {
             text: "Return and look",
             targets: TargetPlan::Single(RETURN),
-            program: &[Instruction::ReturnToHand, LOOK],
+            program: &[Instruction::RETURN_TO_HAND, LOOK],
         },
         SpellMode {
             text: "Discard and look",
             targets: TargetPlan::Single(DISCARD),
-            program: &[Instruction::Discard(PlayerSet::Targeted, 1), LOOK],
+            program: &[
+                Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(1)),
+                LOOK,
+            ],
         },
         SpellMode {
             text: "Return, discard, and look",
             targets: TargetPlan::Groups(&[RETURN, DISCARD]),
             program: &[
-                Instruction::ReturnToHand,
+                Instruction::RETURN_TO_HAND,
                 Instruction::SelectGroup(1),
-                Instruction::Discard(PlayerSet::Targeted, 1),
+                Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(1)),
                 LOOK,
             ],
         },

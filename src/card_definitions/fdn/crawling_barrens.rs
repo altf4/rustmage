@@ -1,81 +1,23 @@
 // Direct typed land mana and animation abilities.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Land,
-    triggers: &[],
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0, 0, 0, 0, 0, 0],
-                generic: 0,
-                alternatives: &[],
-                additional: None,
-                mana_component: false,
-                tap: true,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::Single(TargetSpec::NONE),
-            program: &[Instruction::AddMana(ManaProduction::Fixed([
-                0, 0, 0, 0, 0, 1,
-            ]))],
-            sorcery: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            cycling: false,
-            origin: ActivationOrigin::Battlefield,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 4,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 2,
-                },
-                Instruction::May { skip: 1 },
-                Instruction::AnimateSource(AnimationSpec {
-                    artifact: false,
-                    creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
-                    base: Some((0, 0)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::EndOfTurn,
-                }),
+        ActivatedAbility::TAP_COLORLESS,
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(4)),
+            &[
+                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 2),
+                Instruction::may(1),
+                Instruction::animate(
+                    Subject::Source,
+                    &AnimationSpec {
+                        creature_types: AnimationCreatureTypes::Named(&["Elemental"]),
+                        base: Some((0, 0)),
+                        ..AnimationSpec::UNTIL_END_OF_TURN
+                    },
+                ),
             ],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
     ],
-    enters: Counters {
-        plus_one: 0,
-        minus_one: 0,
-        stun: 0,
-        loyalty: 0,
-        lore: 0,
-    },
-    entry: EntryTapped::Never,
-    keywords: Keywords::NONE,
     ..CardRules::EMPTY
 };

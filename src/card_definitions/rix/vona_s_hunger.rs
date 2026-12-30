@@ -1,19 +1,6 @@
-const BLESSED: StepGuard = StepGuard::Expression {
-    value: StatValue::HasCitysBlessing,
-    minimum: Some(1),
-    maximum: None,
-};
+const BLESSED: StepGuard = StepGuard::at_least(StatValue::HasCitysBlessing, 1);
 
-const CREATURE: SacrificeFilter = SacrificeFilter {
-    kinds: 1,
-    keywords: Keywords::NONE,
-    source_only: false,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const CREATURE: SacrificeFilter = SacrificeFilter::CREATURE;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
@@ -24,19 +11,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 guard: BLESSED,
                 skip: 2,
             },
-            Instruction::ChooseHalfRoundedUp {
+            Instruction::ChooseHalf {
                 players: PlayerSet::Opponent,
                 kind: EffectChoiceKind::Sacrifice,
                 filter: CREATURE,
+                round_up: true,
             },
             Instruction::Skip(1),
-            Instruction::ChooseObjects {
-                kind: EffectChoiceKind::Sacrifice,
-                players: PlayerSet::Opponent,
-                filter: CREATURE,
-                amount: 1,
-                optional_skip: None,
-            },
+            Instruction::sacrifice(PlayerSet::Opponent, CREATURE, 1),
         ],
     ),
     ..CardRules::EMPTY

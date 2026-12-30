@@ -2,21 +2,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 0,
+            Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Amount(AmountValue::Stat(StatValue::ControllerDomain)),
+                LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(2),
                     filter: LibrarySelectionFilter::Any,
                     optional: true,
                     reveal: false,
                     remainder: LibraryRemainder::Graveyard,
                 },
-                look: LibraryLook::Amount(AmountValue::Stat(StatValue::ControllerDomain)),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            }),
-            Instruction::LoseLife(PlayerSet::Controller, 2),
+            )),
+            Instruction::lose_life(2),
         ],
     ),
     ..CardRules::EMPTY

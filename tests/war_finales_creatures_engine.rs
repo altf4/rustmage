@@ -16,10 +16,15 @@ const DEVASTATION: CardRules = CardRules {
                 minimum: 10,
                 skip: 1,
             },
-            Instruction::BoostPlayerCreaturesByAmount {
-                players: PlayerSet::Controller,
-                amount: AmountValue::ChosenX,
-                keywords: Keywords::HASTE,
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Modify {
+                    power: 1,
+                    toughness: 1,
+                    amount: AmountValue::ChosenX,
+                    keywords: Keywords::HASTE,
+                },
             },
         ],
     ),
@@ -33,14 +38,14 @@ const ETERNITY: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
             rule: TargetRule::ToughnessAtMostX {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 x: None,
             },
             min: 0,
             max: 3,
         }),
         &[
-            Instruction::DestroyAllTargets,
+            Instruction::all_targets(TargetMove::Destroy { regenerate: true }),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::ChosenX,
                 minimum: 10,

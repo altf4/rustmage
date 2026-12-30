@@ -2,38 +2,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledSubtypeAttacks {
-            subtype: "Lizard",
-            exclude: false,
-            one_or_more: true,
-        },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
-        program: &[Instruction::Damage(1)],
+        condition: TriggerCondition::attack_with(1, AttackerFilter::Subtype("Lizard")),
+        targets: one(TargetRule::OPPONENT),
+        program: &[Instruction::damage(1)],
     }],
     activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::StatAtLeast {
-            value: StatValue::OpponentLostLifeThisTurn,
-            minimum: 1,
-        },
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 1,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
-        sorcery: false,
+        guard: ActivationGuard::at_least(StatValue::OpponentLostLifeThisTurn, 1),
         once_per_turn: true,
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(ManaCost::with_symbols(1, &[ChoiceColor::Red])),
+            &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
+        )
     }],
     ..CardRules::EMPTY
 };

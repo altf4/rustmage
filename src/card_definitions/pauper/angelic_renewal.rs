@@ -1,33 +1,20 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ReturnDeath(ReturnDeathFilter::OwnedCreature),
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ReturnDeath(ReturnDeathFilter::OwnedCreature),
+        &[
+            Instruction::may_pay(
+                &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
-                        cost: AdditionalCost {
-                            kind: EffectChoiceKind::Sacrifice,
-                            filter: SacrificeFilter {
-                                keywords: Keywords::NONE,
-                                source_only: true,
-                                kinds: 0,
-                                nonland: false,
-                                other: false,
-                                tokens: None,
-                                artifact_enchantment_or_token: false,
-                                subtype: None,
-                            },
-                        },
+                        cost: AdditionalCost::sacrifice(SacrificeFilter::SOURCE),
                         count: 1,
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 1,
-            },
-            Instruction::ReturnEventCardToBattlefieldUnderControl,
+                1,
+            ),
+            Instruction::ReturnEventCard(ReturnSpec::YOUR_CONTROL),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

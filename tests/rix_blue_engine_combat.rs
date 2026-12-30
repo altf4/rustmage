@@ -9,12 +9,9 @@ const PATH_KEYWORDS: Keywords = Keywords::FIRST_STRIKE
 const WATCH: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ControlledCreatureWithAnyKeywordAttackDeclarationAtLeast {
-            keywords: PATH_KEYWORDS,
-            minimum: 2,
-        },
+        condition: TriggerCondition::attack_with(2, AttackerFilter::AnyKeyword(PATH_KEYWORDS)),
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        program: &[Instruction::gain_life(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -128,15 +125,7 @@ const RAID_CLONE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     extras: &rustmage_core::cards::authored::CardExtras {
         entry_copy: Some(EntryCopySpec {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::CREATURE],
             optional: true,
         }),
         entry_copy_options: Some(&EntryCopyOptions {

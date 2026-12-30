@@ -1,18 +1,9 @@
 // Whole-card typed Oracle behavior; complete XMage source pinned beside this file.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::graveyard(CREATURE_KIND, TargetRelation::Any)),
         &[
-            Instruction::ReturnToBattlefieldUnderControl,
+            Instruction::return_targets(ReturnSpec::YOUR_CONTROL),
             Instruction::LoseLifeTargetCardManaValue(PlayerSet::Controller),
         ],
     ),

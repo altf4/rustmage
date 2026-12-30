@@ -227,10 +227,7 @@ pub(super) fn shared_capabilities<W: CharacteristicWorld + ?Sized>(
         if printed.entry(provider).insert(card.index() as u128) {
             for (index, ability) in legality_work::rows(card.activations()).iter().enumerate() {
                 let index = index as u16;
-                if card.legacy_subtype_mana_activation(index)
-                    || card.grants_activation(index)
-                    || card.self_granted_activation_template(index)
-                {
+                if card.activation_is_template(index) {
                     continue;
                 }
                 match ability.mana_production().map(ManaProduction::base) {
@@ -620,13 +617,7 @@ fn inventory_with_shared<W: CharacteristicWorld + ?Sized>(
                 matches!(f, crate::cards::StaticAbilityFragment::GrantLinkedExileCreatureActivationsWithCounter(kind)
                     if world.counter_count(id, *kind) != 0)
             };
-            if !provider
-                .card
-                .static_ability_groups()
-                .iter()
-                .any(|g| g.fragments.iter().any(fragment))
-                || world.kinds(id) & 1 == 0
-            {
+            if !provider.card.static_fragments().any(fragment) || world.kinds(id) & 1 == 0 {
                 continue;
             }
             if check_available {
@@ -673,9 +664,7 @@ fn inventory_with_shared<W: CharacteristicWorld + ?Sized>(
         // A permanent may acquire a zone-restricted ability. Its source zone is
         // checked when enumerating activations, independently of possessing it.
         for index in 0..card.card.activations().len() {
-            if card.card.legacy_subtype_mana_activation(index as u16)
-                || card.card.grants_activation(index as u16)
-                || card.card.self_granted_activation_template(index as u16)
+            if card.card.activation_is_template(index as u16)
                 || mana_only
                     && card
                         .card
@@ -933,11 +922,7 @@ fn paired_ghost_activation(definition: Card, index: u16) -> bool {
     let Some(ability) = abilities.get(usize::from(index)) else {
         return false;
     };
-    let writes = |ability: &ActivatedAbility| {
-        ability
-            .program
-            .contains(&Instruction::ExileGraveTargetsLinked)
-    };
+    let writes = |ability: &ActivatedAbility| ability.program.contains(&Instruction::EXILE_LINKED);
     let reads =
         |ability: &ActivatedAbility| ability.program.contains(&Instruction::ReturnLinkedGhosts);
     (writes(ability) || reads(ability))

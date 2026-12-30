@@ -5,20 +5,9 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const AURA: AuraSpec = AuraSpec {
-    kinds: 1,
-    relation: -1,
-    bonus: EquipmentSpec {
-        stats: Stats {
-            power: 0,
-            toughness: 0,
-        },
-        keywords: Keywords::NONE,
-    },
-};
 const TASKS: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AURA),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Ability,
@@ -108,7 +97,10 @@ fn tap_ability_survives_its_own_removal_effect_and_only_the_latest_grant_applies
 }
 const ENCHANTMENT: CardRules = CardRules {
     effect: Effect::Aura(one(rustmage_core::cards::authored::object(33))),
-    aura: Some(AuraSpec { kinds: 33, ..AURA }),
+    aura: Some(AuraSpec {
+        kinds: 33,
+        ..AuraSpec::CREATURE
+    }),
     keywords: Keywords::FLASH,
     static_groups: &[StaticAbilityGroup {
         line: 1,
@@ -127,8 +119,8 @@ const ENCHANTMENT: CardRules = CardRules {
 };
 
 const ON_ENTRY: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AURA),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
@@ -201,19 +193,10 @@ fn enchantment_only_effect_can_enchant_an_aura_and_retains_its_enchant_restricti
 const RETAIN: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::EnchantmentEntersYou,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: -1,
-            other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        condition: TriggerCondition::YOUR_ENCHANTMENT_ENTERS,
+        targets: one(TargetRule::OTHER_CREATURE),
         program: &[
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             Instruction::CopyTargetRetainingThisTrigger,
         ],
     }],
@@ -221,11 +204,8 @@ const RETAIN: CardRules = CardRules {
 };
 const COPY_TOKEN: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        one(TargetRule::CREATURE),
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };

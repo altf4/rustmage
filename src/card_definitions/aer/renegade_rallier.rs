@@ -6,20 +6,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
             guard: StepGuard::PermanentLeftBattlefieldThisTurn,
         },
-        targets: one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: 2,
-            },
-            predicate: &TargetPredicate::Permanent,
-        }),
-        program: &[Instruction::ReturnToBattlefield],
+        targets: one(TargetRule::Object(ObjectTarget {
+            kinds: PERMANENT_KINDS,
+            max_mana: 2,
+            ..ObjectTarget::YOUR_GRAVEYARD
+        })),
+        program: &[Instruction::return_targets(ReturnSpec::OWNER)],
     }],
     ..CardRules::EMPTY
 };

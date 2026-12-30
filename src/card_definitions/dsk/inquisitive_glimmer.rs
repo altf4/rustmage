@@ -13,10 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CostReduction(
-                0,
-                ENCHANTMENT_REDUCTION,
-            )],
+            fragments: &[StaticAbilityFragment::CostReduction(ENCHANTMENT_REDUCTION)],
         },
         StaticAbilityGroup {
             line: 1,
@@ -24,9 +21,5 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             fragments: &[StaticAbilityFragment::RoomUnlockReduction(1)],
         },
     ],
-    extras: &CardExtras {
-        cost_reductions: &[ENCHANTMENT_REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

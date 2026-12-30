@@ -12,7 +12,7 @@ const TWO_DESTRUCTIONS: CardRules = CardRules {
         &[
             Instruction::DestroyAllOfChosenPermanentType(TYPES),
             Instruction::DestroyAllOfChosenPermanentType(TYPES),
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     ..CardRules::EMPTY

@@ -18,7 +18,8 @@ const COPY_FROM_OUTSIDE: CardRules = CardRules {
         program: &[
             Instruction::MayCopyOncePerTurn { skip: 2 },
             Instruction::RecordOncePerTurn,
-            Instruction::CopyCapturedSpellModified {
+            Instruction::CopyCapturedSpell {
+                count: SpellCopyCount::Fixed(1),
                 retarget: true,
                 modification: CapturedSpellModification::PermanentHaste,
             },
@@ -36,7 +37,8 @@ const COPY_MATCHING_POWER: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCapturedSpellModified {
+        program: &[Instruction::CopyCapturedSpell {
+            count: SpellCopyCount::Fixed(1),
             retarget: false,
             modification: CapturedSpellModification::Nonlegendary,
         }],

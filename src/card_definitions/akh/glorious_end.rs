@@ -7,14 +7,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 step: TriggerStep::End,
                 relation: CastRelation::You,
                 ability: 0,
+                this_turn_only: false,
             },
             Instruction::EndTurn,
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseGame(PlayerSet::Controller)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::LoseGame(PlayerSet::Controller)],
+    )],
     ..CardRules::EMPTY
 };

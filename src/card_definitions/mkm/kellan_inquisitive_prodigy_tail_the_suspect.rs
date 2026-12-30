@@ -3,12 +3,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING.union(Keywords::VIGILANCE),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: object(16),
-            min: 0,
-            max: 1,
-        }),
-        program: &[Instruction::Destroy, Instruction::DrawIfTargetController],
+        targets: TargetPlan::up_to(1, TargetRule::ARTIFACT),
+        program: &[Instruction::DESTROY, Instruction::DrawIfTargetController],
     }],
     extras: &CardExtras {
         adventure_identity: Some("Kellan, Inquisitive Prodigy // Tail the Suspect"),

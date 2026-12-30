@@ -1,11 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Player {
-            opponent_only: true,
-        }),
+        one(TargetRule::OPPONENT),
         &[
-            Instruction::Discard(PlayerSet::Targeted, 2),
-            Instruction::GainLife(PlayerSet::Controller, 2),
+            Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(2)),
+            Instruction::gain_life(2),
         ],
     ),
     ..CardRules::EMPTY

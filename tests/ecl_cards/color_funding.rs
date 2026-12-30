@@ -39,7 +39,7 @@ fn ecl_green_fixed_color_timeline_matches_funding_aura_order_expiry_and_incarnat
                 g.object_ref(bear),
                 AdditionalCost {
                     kind: EffectChoiceKind::Sacrifice,
-                    filter: evidence::cost(0).filter,
+                    filter: SacrificeFilter::ANY,
                 },
             )),
         };
@@ -216,16 +216,12 @@ fn ecl_green_choice_stat_mana_counts_other_creatures_in_owned_worlds() {
         named(&mut g, p, "Forest", Zone::Battlefield);
         let definition = ManaProduction::ChoiceStat {
             colors: 2 | 16,
-            amount: &StatValue::Count(CountFilter {
-                zone: CountZone::Battlefield,
-                relation: 0,
-                kind: 1,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: true,
-                cards_only: false,
-            }),
+            amount: const {
+                &StatValue::Count(CountFilter {
+                    other: true,
+                    ..CountFilter::controlled(1)
+                })
+            },
         };
         fn collect(
             world: &impl CharacteristicWorld,
@@ -439,14 +435,8 @@ fn ecl_green_behold_many_provisional_reserves_are_owned_and_distinguish_intercha
         let spec = AdditionalCost {
             kind: EffectChoiceKind::BeholdMany(2),
             filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: true,
-                tokens: None,
-                artifact_enchantment_or_token: false,
                 subtype: Some("Elf"),
+                ..SacrificeFilter::OTHER_CREATURE
             },
         };
         let mut world = FundingState::from_game(&g, &goal);

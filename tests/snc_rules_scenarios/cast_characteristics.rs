@@ -27,12 +27,8 @@ const DISCOUNTED_CREATURE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, DEFICIT_DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(DEFICIT_DISCOUNT)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[DEFICIT_DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

@@ -3,31 +3,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Union(&[
-            TargetRule::Creature,
+            TargetRule::CREATURE,
             TargetRule::Filtered {
-                base: &object(0),
+                base: &TargetRule::PERMANENT,
                 predicate: &TargetPredicate::Subtype("Vehicle"),
             },
         ])),
-        program: &[Instruction::Grow {
-            subject: Subject::Targets,
-            power: 2,
-            toughness: 0,
-        }],
+        program: &[Instruction::grow(Subject::Targets, 2, 0)],
     }],
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            ..ActivationCost::ZERO
-        },
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 1 }],
-        sorcery: false,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::crew::<1>()],
     keywords: Keywords::FLASH,
     extras: &CardExtras {
         vehicle_stats: Some(Stats {

@@ -24,11 +24,11 @@ const MAKE: CardRules = CardRules {
                 amount: AmountValue::Fixed(1),
                 tapped: false,
             },
-            Instruction::PutRememberedPermanentCountersScaled {
+            Instruction::PutRememberedPermanentCounters {
                 kind: CounterKind::Book,
-                amount: AmountValue::Stat(StatValue::GraveyardCards),
+                amount: AmountValue::Stat(StatValue::GRAVEYARD_CARDS),
             },
-            Instruction::PutRememberedPermanentCountersScaled {
+            Instruction::PutRememberedPermanentCounters {
                 kind: CounterKind::Study,
                 amount: AmountValue::ControllerLibrarySize,
             },
@@ -94,7 +94,10 @@ const RETURN: ActivatedAbility = ActivatedAbility {
     cycling: false,
     once_per_turn: false,
     sorcery: false,
-    program: &[Instruction::PutGraveyardSourceNthFromTop(3)],
+    program: &[Instruction::PutSourceInLibrary {
+        origin: Zone::Graveyard,
+        position: LibraryPosition::FromTop(3),
+    }],
 };
 const RETURNER: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
@@ -106,7 +109,7 @@ const EMPTY_OR_SEVEN: CardRules = CardRules {
     activated: &[ActivatedAbility {
         origin: ActivationOrigin::Battlefield,
         guard: ActivationGuard::HandSizeEither(0, 7),
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
         ..RETURN
     }],
     ..CardRules::EMPTY

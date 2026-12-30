@@ -4,9 +4,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfBargained { skip: 1 },
-            Instruction::SelectLibraryTo(LibrarySelectionEffect {
+            Instruction::SelectLibrary(LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 4,
                     count: LibrarySelectionCount::Fixed(2),
                     filter: LibrarySelectionFilter::Any,
                     optional: true,
@@ -18,8 +17,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 public: false,
                 maximum_mana_value: None,
             }),
-            Instruction::Draw(PlayerSet::Controller, 2),
-            Instruction::LoseLife(PlayerSet::Controller, 2),
+            Instruction::draw(2),
+            Instruction::lose_life(2),
         ],
     ),
     extras: &CardExtras {

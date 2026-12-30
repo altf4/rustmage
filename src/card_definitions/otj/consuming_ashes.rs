@@ -1,15 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::IfTargetManaValueAtMost {
-                maximum: 3,
+                maximum: AmountValue::Fixed(3),
                 skip: 3,
             },
-            Instruction::Exile,
-            Instruction::Surveil(2),
+            Instruction::EXILE,
+            Instruction::surveil(2),
             Instruction::Skip(1),
-            Instruction::Exile,
+            Instruction::EXILE,
         ],
     ),
     ..CardRules::EMPTY

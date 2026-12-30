@@ -143,6 +143,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/spm/eddie_brock_venom_lethal_protector.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(!RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_1276 {
 use crate::cards::*;
@@ -199,6 +200,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/spm/gwen_stacy_ghost_spider.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(!RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_1918 {
 use crate::cards::*;
@@ -360,6 +362,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/spm/miles_morales_ultimate_spider_man.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(!RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_2794 {
 use crate::cards::*;
@@ -423,6 +426,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/spm/norman_osborn_green_goblin.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(!RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_3016 {
 use crate::cards::*;
@@ -472,6 +476,7 @@ use crate::cards::InitialCounters as Counters;
 use super::{CardRules, CardExtras, generic, one, object};
 include!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../src/card_definitions/spm/peter_parker_amazing_spider_man.rs"));
 const _: () = assert!(!matches!(RULES.extras.has_rules_abilities, Some(false)), "authored ability-presence fact differs from provenance");
+const _: () = assert!(!RULES.extras.transforming_double_face, "double-faced layout differs from provenance");
 }
 pub(super) mod card_3143 {
 use crate::cards::*;

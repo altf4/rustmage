@@ -2,26 +2,14 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-        },
+        TriggeredAbility::enters(&[Instruction::draw(1)]),
         TriggeredAbility {
             condition: TriggerCondition::InterveningIf {
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::BeginCombat,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
-                guard: StepGuard::Expression {
-                    value: StatValue::CardsDrawnThisTurn,
-                    minimum: Some(2),
-                    maximum: None,
-                },
+                event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+                guard: StepGuard::at_least(StatValue::CardsDrawnThisTurn, 2),
             },
-            targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::PutCountersScaled {
+            targets: one(TargetRule::YOUR_CREATURE),
+            program: &[Instruction::PutCounters {
                 subject: Subject::Targets,
                 kind: CounterKind::PlusOne,
                 amount: AmountValue::Stat(StatValue::CardsDrawnAfterFirstThisTurn),

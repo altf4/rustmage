@@ -5,31 +5,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::Ward,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CounterRelatedUnlessDiscard],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::Ward,
+            &[Instruction::CounterRelatedUnlessDiscard { alternative: None }],
+        ),
         TriggeredAbility {
             condition: TriggerCondition::SelfEntersOrAttacks,
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Object {
-                    zone: TargetZone::Graveyard,
-                    kinds: 0,
-                    relation: -1,
-                    other: false,
-                    nonland: false,
-                    tapped: false,
-                    min_mana: 0,
-                    max_mana: u32::MAX,
-                },
-                min: 0,
-                max: 2,
-            }),
+            targets: TargetPlan::up_to(2, TargetRule::graveyard(0, TargetRelation::Any)),
             program: &[
-                Instruction::ExileGraveTargets,
-                Instruction::LoseLifeScaled(PlayerSet::Opponent, AmountValue::MovedCount),
-                Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::MovedCount),
+                Instruction::exile_counted(CREATURE_KIND),
+                Instruction::LoseLife(PlayerSet::Opponent, AmountValue::MovedCount),
+                Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
             ],
         },
     ],

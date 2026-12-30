@@ -1,35 +1,14 @@
-const SACRIFICE: Instruction = Instruction::ChooseObjects {
-    kind: EffectChoiceKind::Sacrifice,
-    players: PlayerSet::Each,
-    filter: SacrificeFilter {
-        kinds: 1,
-        other: false,
-        keywords: Keywords::NONE,
-        source_only: false,
-        nonland: false,
-        tokens: None,
-        artifact_enchantment_or_token: false,
-        subtype: None,
-    },
-    amount: 1,
-    optional_skip: None,
-};
-const DRAW: Instruction = Instruction::DrawScaled(
+const SACRIFICE: Instruction =
+    Instruction::sacrifice(PlayerSet::Each, SacrificeFilter::CREATURE, 1);
+const DRAW: Instruction = Instruction::Draw(
     PlayerSet::Controller,
     AmountValue::Stat(StatValue::ControlledCreaturesDiedThisTurn),
 );
-const LIFE_LOSS: Instruction = Instruction::LoseLifeScaled(
+const LIFE_LOSS: Instruction = Instruction::LoseLife(
     PlayerSet::Opponent,
-    AmountValue::Stat(StatValue::Count(CountFilter {
-        zone: CountZone::Graveyard,
-        relation: 0,
-        kind: 1,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: true,
-    })),
+    AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+        CREATURE_KIND,
+    ))),
 );
 
 const fn mode(text: &'static str, program: &'static [Instruction]) -> SpellMode {

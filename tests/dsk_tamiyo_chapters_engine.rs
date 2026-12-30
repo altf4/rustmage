@@ -6,21 +6,12 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const MILL_CHAPTER: &[Instruction] = &[
-    Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
+    Instruction::mill(PlayerSet::Controller, 2),
     Instruction::DrawAndRepeatMillingIfSharedType,
 ];
 
 const fn own_graveyard(kinds: u8) -> TargetRule {
-    TargetRule::Object {
-        zone: TargetZone::Graveyard,
-        kinds,
-        relation: 0,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }
+    TargetRule::in_your_graveyard(kinds as u16)
 }
 
 const CHAPTERS: CardRules = CardRules {

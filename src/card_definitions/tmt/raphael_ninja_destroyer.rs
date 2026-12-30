@@ -7,18 +7,12 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDamaged,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::AddRetainedManaScaled {
-            color: 3,
-            amount: AmountValue::DamageReceivedAmount,
-            retention: ManaRetention::Turn,
-        }],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfDamaged,
+        &[Instruction::add_turn_mana(
+            ManaUnit::Colored(ChoiceColor::Red),
+            AmountValue::DamageReceivedAmount,
+        )],
+    )],
     ..CardRules::EMPTY
 };

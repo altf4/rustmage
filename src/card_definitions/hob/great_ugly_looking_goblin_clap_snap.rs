@@ -4,14 +4,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::CounterKeyword(
-            0,
-            CounterKind::PlusOne,
-            Keywords::MENACE,
+        fragments: &[StaticAbilityFragment::CounterKeywords(
+            CounterGrant::plus_one(Keywords::MENACE),
         )],
     }],
     extras: &CardExtras {
-        counter_keyword_grants: &[(CounterKind::PlusOne, Keywords::MENACE)],
         adventure_identity: Some("Great Ugly-Looking Goblin // Clap! Snap!"),
         adventure_spell: Some(Card(5410)),
         ..CardExtras::EMPTY

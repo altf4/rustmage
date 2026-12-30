@@ -8,10 +8,9 @@ use rustmage_core::{cards::*, engine::*};
 const END: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard: StepGuard::LandEnteredAndPrimeLandCount,
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateTokensThenCounters {
@@ -27,7 +26,7 @@ const END: CardRules = CardRules {
 const REMOVE_LAND: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(rustmage_core::cards::authored::object(2))),
-        &[Instruction::Destroy],
+        &[Instruction::DESTROY],
     ),
     ..CardRules::EMPTY
 };

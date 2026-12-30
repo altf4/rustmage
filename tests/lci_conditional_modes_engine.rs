@@ -7,20 +7,23 @@ use rustmage_core::{cards::*, engine::*};
 
 const DAMAGE: SpellMode = SpellMode {
     text: "Deal 3 damage to a creature",
-    targets: TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-    program: &[Instruction::Damage(3)],
+    targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+    program: &[Instruction::damage(3)],
 };
 const DRAIN: SpellMode = SpellMode {
     text: "Opponent loses 1 life",
     targets: TargetPlan::NONE,
-    program: &[Instruction::LoseLife(PlayerSet::Opponent, 1)],
+    program: &[Instruction::LoseLife(
+        PlayerSet::Opponent,
+        AmountValue::Fixed(1),
+    )],
 };
 const BOTH: SpellMode = SpellMode {
     text: "Choose both",
     targets: DAMAGE.targets,
     program: &[
-        Instruction::Damage(3),
-        Instruction::LoseLife(PlayerSet::Opponent, 1),
+        Instruction::damage(3),
+        Instruction::LoseLife(PlayerSet::Opponent, AmountValue::Fixed(1)),
     ],
 };
 

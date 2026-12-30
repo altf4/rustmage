@@ -18,12 +18,9 @@ const SORIN: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
-        fragments: &[
-            StaticAbilityFragment::ControlledPermanentKeywordsOnYourTurn {
-                kinds: KIND_MASK,
-                keywords: Keywords::LIFELINK,
-            },
-        ],
+        fragments: &[StaticAbilityFragment::KeywordGrant(
+            KeywordGrant::controlled(KIND_MASK, false, Keywords::LIFELINK).during_your_turn(),
+        )],
     }],
     activated: &[ActivatedAbility {
         exhaust: false,
@@ -34,10 +31,8 @@ const SORIN: CardRules = CardRules {
             loyalty: Some(2),
             ..ActivationCost::ZERO
         },
-        targets: one(TargetRule::Player {
-            opponent_only: false,
-        }),
-        program: &[Instruction::Damage(1)],
+        targets: one(TargetRule::PLAYER),
+        program: &[Instruction::damage(1)],
         sorcery: true,
         once_per_turn: false,
     }],

@@ -4,30 +4,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Filtered {
-                base: &TargetRule::CreatureOrVehicle { relation: 0 },
+        targets: TargetPlan::between(
+            1,
+            2,
+            TargetRule::Filtered {
+                base: &TargetRule::CreatureOrVehicle(CastRelation::You),
                 predicate: &TargetPredicate::OtherThanSource,
             },
-            min: 1,
-            max: 2,
-        }),
+        ),
         program: &[Instruction::DistributeCounters {
-            total: 2,
+            total: AmountValue::Fixed(2),
             kind: CounterKind::PlusOne,
         }],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost::ZERO,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Crew { minimum: 1 }],
-        sorcery: false,
-        once_per_turn: false,
-    }],
+    activated: &[ActivatedAbility::crew::<1>()],
     extras: &CardExtras {
         vehicle_stats: Some(Stats {
             power: 2,

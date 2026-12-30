@@ -1,13 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(2)),
+        one(TargetRule::LAND),
         &[
-            Instruction::Destroy,
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5324),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::DESTROY,
+            Instruction::create_tokens(Card::from_catalogue_id(5324), 1),
         ],
     ),
     ..CardRules::EMPTY

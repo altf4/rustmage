@@ -6,10 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         fragments: &[StaticAbilityFragment::ChosenCardTypeSpellTax(1)],
     }],
     extras: &CardExtras {
-        web_slinging_cost: Some(ManaCost {
-            colored: [1, 0, 0, 0, 0, 0],
-            generic: 0,
-        }),
+        web_slinging_cost: Some(ManaCost::WHITE),
         entry_choice: Some(EntryChoiceKind::NoncreatureCardTypeAfterOpponentHand),
         ..CardExtras::EMPTY
     },

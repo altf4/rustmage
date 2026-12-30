@@ -3,30 +3,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: 1,
-                other: false,
+            targets: one(TargetRule::Object(ObjectTarget {
                 nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::ExileUntilSourceLeaves],
+                ..ObjectTarget::OPPONENTS
+            })),
+            program: &[Instruction::ExileUntilSourceLeaves(ExileFollowUp::None)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::GainLife(PlayerSet::Controller, 2),
-                Instruction::CreateTokens {
-                    token: Card(6972),
-                    amount: 1,
-                    tapped: true,
-                },
-            ],
-        },
+        TriggeredAbility::enters(&[
+            Instruction::gain_life(2),
+            Instruction::create_tapped_tokens(Card(6972), 1),
+        ]),
     ],
     ..CardRules::EMPTY
 };

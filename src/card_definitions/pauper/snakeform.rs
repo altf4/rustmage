@@ -1,24 +1,27 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::RemoveAbilities {
                 subject: Subject::Targets,
                 duration: AnimationDuration::EndOfTurn,
             },
-            Instruction::SetCreatureForm {
-                types: &["Snake"],
-                colors: 16,
-                base: AmountValue::Fixed(1),
+            Instruction::ChangeForm {
+                subject: Subject::Targets,
+                mode: AnimationTypeMode::PreserveCardTypes,
+                spec: &AnimationSpec {
+                    creature_types: AnimationCreatureTypes::Named(&["Snake"]),
+                    base: Some((1, 1)),
+                    ..AnimationSpec::UNTIL_END_OF_TURN
+                },
+                colors: Some(colors::GREEN),
+                base_size: None,
             },
-            Instruction::Draw(PlayerSet::Controller, 1),
+            Instruction::draw(1),
         ],
     ),
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 2,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(2, &[ChoiceColor::Blue])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

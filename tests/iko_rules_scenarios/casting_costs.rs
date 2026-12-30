@@ -4,25 +4,19 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const fn additional(kind: EffectChoiceKind, kinds: u8) -> AdditionalCost {
+const fn additional(kind: EffectChoiceKind, kinds: u16) -> AdditionalCost {
     AdditionalCost {
         kind,
         filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
             kinds,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
+            ..SacrificeFilter::ANY
         },
     }
 }
 
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -33,16 +27,11 @@ const COPY: CardRules = CardRules {
 };
 
 const fn permanent(kinds: u8, tapped: bool) -> TargetRule {
-    TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds,
-        relation: -1,
-        other: false,
-        nonland: false,
+    TargetRule::Object(ObjectTarget {
+        kinds: kinds as u16,
         tapped,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }
+        ..ObjectTarget::ANY
+    })
 }
 
 fn copy_spell(game: &mut Game, p: Player, spell: CardId) {
@@ -103,11 +92,8 @@ const TAP: CardRules = CardRules {
     effect: Effect::Spell(
         one(permanent(1, true)),
         &[
-            Instruction::Exile,
-            Instruction::PutCountersOnEventPermanent {
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            },
+            Instruction::EXILE,
+            Instruction::put_counters(Subject::Event, CounterKind::PlusOne, 1),
         ],
     ),
     extras: &CardExtras {
@@ -183,9 +169,10 @@ fn paid_tap_is_an_untargeted_exact_object_and_a_copy_keeps_it() {
 const REVEAL: CardRules = CardRules {
     effect: Effect::Spell(
         one(permanent(1 | 64, false)),
-        &[Instruction::DamageScaled(
-            AmountValue::ChosenCostCreaturePower,
-        )],
+        &[Instruction::Damage {
+            amount: AmountValue::ChosenCostCreaturePower,
+            mode: DamageMode::Normal,
+        }],
     ),
     extras: &CardExtras {
         additional_cost: Some(additional(EffectChoiceKind::RevealCreatureCard, 1)),
@@ -257,9 +244,7 @@ fn hand_only_reveal_is_private_until_committed_and_uses_the_revealed_cards_power
 const DISCARD: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: false,
-            }),
+            TargetSpec::one(TargetRule::PLAYER),
             TargetSpec {
                 rule: permanent(1 | 64, false),
                 min: 0,
@@ -267,9 +252,12 @@ const DISCARD: CardRules = CardRules {
             },
         ]),
         &[
-            Instruction::DrawScaled(PlayerSet::Targeted, AmountValue::ChosenX),
+            Instruction::Draw(PlayerSet::Targeted, AmountValue::ChosenX),
             Instruction::SelectGroup(1),
-            Instruction::DamageScaled(AmountValue::ChosenX),
+            Instruction::Damage {
+                amount: AmountValue::ChosenX,
+                mode: DamageMode::Normal,
+            },
         ],
     ),
     extras: &CardExtras {
@@ -439,8 +427,11 @@ fn waiving_the_mana_cost_preserves_a_nonmana_x_and_payment_without_damage() {
 
 const EXILE_X: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
-        &[Instruction::DamageScaled(AmountValue::ChosenX)],
+        one(TargetRule::CREATURE),
+        &[Instruction::Damage {
+            amount: AmountValue::ChosenX,
+            mode: DamageMode::Normal,
+        }],
     ),
     extras: &CardExtras {
         additional_cost: Some(additional(EffectChoiceKind::ExileXGraveyardCards, 1)),
@@ -536,10 +527,7 @@ fn close_group(game: &mut Game) {
 }
 
 const DISCARD_PAIR: CardRules = CardRules {
-    effect: Effect::Spell(
-        TargetPlan::NONE,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
-    ),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::gain_life(1)]),
     extras: &CardExtras {
         additional_cost: Some(additional(
             EffectChoiceKind::DiscardTwoIncludingSubtype("Island"),

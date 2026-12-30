@@ -19,17 +19,8 @@ const SEARCH: CardRules = CardRules {
             Instruction::ChooseObjects {
                 kind: EffectChoiceKind::ReturnRememberedExileToLibrary,
                 players: PlayerSet::Opponent,
-                filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    kinds: 0,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
-                },
-                amount: 1,
+                filter: SacrificeFilter::ANY,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
             Instruction::ShuffleAfterSearches,
@@ -195,16 +186,10 @@ const CAST_TARGET: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
+            base: &TargetRule::Object(ObjectTarget {
                 max_mana: 3,
-            },
+                ..ObjectTarget::YOUR_GRAVEYARD
+            }),
             predicate: &TargetPredicate::WithoutKinds(1),
         }),
         program: &[Instruction::CastTargetedGraveyardFreeWithoutExile],

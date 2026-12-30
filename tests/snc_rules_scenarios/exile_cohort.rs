@@ -9,9 +9,10 @@ const PLAY_ONE_ON_DEATH: CardRules = CardRules {
         condition: TriggerCondition::SelfDies,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(2),
+                result: LibraryExile::Remember,
             },
             Instruction::GrantRememberedExilePlayAllowanceUntilNextEndStep,
         ],

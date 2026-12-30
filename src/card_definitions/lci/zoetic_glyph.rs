@@ -13,27 +13,14 @@ const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(16))),
+    effect: Effect::Aura(one(TargetRule::ARTIFACT)),
     aura: Some(AuraSpec {
-        kinds: 16,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
+        kinds: ARTIFACT_KIND,
+        relation: CastRelation::Any,
     }),
     static_groups: GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Discover(3)],
-    }],
+    triggers: &[TriggeredAbility::dies(&[Instruction::Discover(
+        AmountValue::Fixed(3),
+    )])],
     ..CardRules::EMPTY
 };

@@ -64,16 +64,7 @@ fn attacking_bonus_tracks_live_control_and_full_creature_types_in_both_layers() 
 }
 
 const fn opponent(kinds: u8) -> TargetRule {
-    TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds,
-        relation: 1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }
+    TargetRule::opposing_permanent(kinds as u16)
 }
 const CAPTURE: CardRules = CardRules {
     effect: Effect::Creature(3, 3),

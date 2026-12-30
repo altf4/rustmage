@@ -1,14 +1,53 @@
 use super::*;
 use Instruction::*;
 
+#[test]
+fn milled_and_whole_graveyard_recovery_keep_distinct_candidate_sets() {
+    let mut audit = Audit::default();
+    const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 1)]);
+    for name in [
+        "Rapid Rescue",
+        "Seed of Hope",
+        "Eccentric Farmer",
+        "Pothole Mole",
+    ] {
+        let mut trial = Deal::new(&["Opt", name])
+            .rules("Opt", &MILL)
+            .top(&["Plains", "Mountain", "Shock", "Grizzly Bears"])
+            .start(&mut audit);
+        trial.resolve("Opt");
+        let old = trial.game().object_ref(trial.id("Plains"));
+        trial.resolve(name);
+        if matches!(name, "Rapid Rescue" | "Seed of Hope") {
+            assert_eq!(trial.kind(), K::RecoverMilled, "{name}");
+            let fresh = trial.game().object_ref(trial.id("Mountain"));
+            for viewer in [P0, P1] {
+                let view = trial.game().observe(viewer).recovery_choice.unwrap();
+                assert_eq!(view.candidates, [fresh]);
+                assert_eq!(view.milled.len(), 2);
+                assert!(!view.milled.contains(&old));
+            }
+            trial.reject(Action::RecoverMilled { object: Some(old) });
+            trial.act(Action::RecoverMilled {
+                object: Some(fresh),
+            });
+            assert_eq!(trial.game().object_view(fresh.card).zone, Zone::Hand);
+            assert_eq!(trial.game().object_view(old.card).zone, Zone::Graveyard);
+        } else {
+            trial.pass();
+            assert_eq!(trial.kind(), K::EffectChoice, "{name}");
+            trial.act(Action::SelectGraveyardReturn { object: old });
+            assert_eq!(trial.game().object_view(old.card).zone, Zone::Hand);
+        }
+    }
+}
+
 pub(super) fn exercise(audit: &mut Audit) {
     opponent_selects_revealed_hand_card(audit);
     {
         const LOOK: CardRules = CardRules {
             effect: Effect::Spell(
-                TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                    opponent_only: false,
-                })),
+                TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
                 &[LookAtTargetLibraryTop(3)],
             ),
             ..CardRules::EMPTY
@@ -43,8 +82,8 @@ pub(super) fn exercise(audit: &mut Audit) {
         const EVENTS: CardRules = on_creature(&[
             Explore(Subject::Targets),
             ManifestDread,
-            Mill(PlayerSet::Controller, MillAmount::Fixed(2)),
-            RecoverMilled(RecoveryFilter::Permanent),
+            Instruction::mill(PlayerSet::Controller, 2),
+            Instruction::may_recover_milled(MilledFilter::Permanent),
         ]);
         let mut t = Deal::new(&["Opt", "Bear Cub"])
             .rules("Opt", &EVENTS)
@@ -67,8 +106,8 @@ pub(super) fn exercise(audit: &mut Audit) {
     }
     {
         const EXILE: CardRules = spell(&[
-            ExileTopChoosePlay {
-                amount: 2,
+            Instruction::ExileTopChoosePlay {
+                amount: AmountValue::Fixed(2),
                 next_turn: false,
             },
             ExileTopMayCastPaid,
@@ -97,20 +136,16 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.first(K::EffectLibrarySelection);
     }
     {
-        const SUBTYPE_PICKS: CardRules = spell(&[SelectLibraryTo(LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look: 5,
+        const SUBTYPE_PICKS: CardRules = spell(&[SelectLibrary(LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(5),
+            LibrarySelectionSpec {
                 count: LibrarySelectionCount::DistinctCreatureTypes(&["Angel", "Demon", "Dragon"]),
                 filter: LibrarySelectionFilter::Any,
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
-            look: LibraryLook::Fixed(5),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        })]);
+        ))]);
         let mut t = Deal::new(&["Opt"])
             .rules("Opt", &SUBTYPE_PICKS)
             .top(&[
@@ -137,9 +172,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     {
         const DISCARD: CardRules = CardRules {
             effect: Effect::Spell(
-                TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                    opponent_only: true,
-                })),
+                TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
                 &[RevealHandDiscardAtLeast { minimum: 3 }],
             ),
             ..CardRules::EMPTY
@@ -153,7 +186,7 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.first(K::RevealedDiscard);
     }
     {
-        const DRAW: CardRules = spell(&[Draw(PlayerSet::Controller, 1)]);
+        const DRAW: CardRules = spell(&[const { Instruction::draw(1) }]);
         for top in ["Shock", "Island"] {
             let mut t = Deal::new(&["Lorehold, the Historian", "Opt"])
                 .rules("Opt", &DRAW)
@@ -242,7 +275,7 @@ fn replace_empty_draw(audit: &mut Audit) {
         }],
         ..opener(2, 2)
     };
-    const DRAW_SIX: CardRules = spell(&[Draw(PlayerSet::Controller, 6)]);
+    const DRAW_SIX: CardRules = spell(&[Instruction::draw(6)]);
     let mut t = Deal::new(&["Divination", "Hill Giant", "Bear Cub"])
         .rules("Hill Giant", &WIN)
         .rules("Bear Cub", &SKIP)
@@ -270,7 +303,7 @@ fn reveal_first_draw_and_cast(audit: &mut Audit) {
         }],
         ..opener(2, 2)
     };
-    const DRAW_TWO: CardRules = spell(&[Draw(PlayerSet::Controller, 2)]);
+    const DRAW_TWO: CardRules = spell(&[Instruction::draw(2)]);
     let mut t = Deal::new(&["Quick Study", "Hill Giant"])
         .rules("Quick Study", &DRAW_TWO)
         .rules("Hill Giant", &PROVIDER)
@@ -290,9 +323,8 @@ fn reveal_first_draw_and_cast(audit: &mut Audit) {
 }
 
 fn public_exact_color_pairs(audit: &mut Audit) {
-    const SELECT: CardRules = spell(&[SelectLibraryTo(LibrarySelectionEffect {
+    const SELECT: CardRules = spell(&[SelectLibrary(LibrarySelectionEffect {
         spec: LibrarySelectionSpec {
-            look: 5,
             count: LibrarySelectionCount::DistinctTwoColorPairs,
             filter: LibrarySelectionFilter::Any,
             optional: false,
@@ -331,9 +363,8 @@ fn public_exact_color_pairs(audit: &mut Audit) {
 }
 
 fn private_exile_before_bottom_order(audit: &mut Audit) {
-    const SELECT: CardRules = spell(&[SelectLibraryTo(LibrarySelectionEffect {
+    const SELECT: CardRules = spell(&[SelectLibrary(LibrarySelectionEffect {
         spec: LibrarySelectionSpec {
-            look: 3,
             count: LibrarySelectionCount::Fixed(1),
             filter: LibrarySelectionFilter::Any,
             optional: false,

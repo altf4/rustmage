@@ -20,21 +20,15 @@ const ADDITIONAL: CardExtras = CardExtras {
     additional_cost: Some(AdditionalCost {
         kind: EffectChoiceKind::Sacrifice,
         filter: SacrificeFilter {
-            keywords: Keywords::NONE,
-            source_only: false,
             kinds: 1 | 32,
-            nonland: false,
-            other: false,
-            tokens: None,
-            artifact_enchantment_or_token: false,
-            subtype: None,
+            ..SacrificeFilter::ANY
         },
     }),
     additional_mana_alternative: Some(FEE),
     ..CardExtras::EMPTY
 };
 const SPELL: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Creature), &[Instruction::Damage(5)]),
+    effect: Effect::Spell(one(TargetRule::CREATURE), &[Instruction::damage(5)]),
     extras: &ADDITIONAL,
     ..CardRules::EMPTY
 };
@@ -106,17 +100,13 @@ const REDUCER: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, DISCOUNT)],
+        fragments: &[StaticAbilityFragment::CostReduction(DISCOUNT)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[DISCOUNT],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Spell),
+        one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -467,32 +457,23 @@ fn equal_locked_totals_keep_the_route_on_copies_and_across_rollback() {
 
 const COUNT_PAYMENT: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::PaidAdditionalCostCount,
                 minimum: 1,
                 skip: 2,
             },
-            Instruction::Damage(3),
+            Instruction::damage(3),
             Instruction::Skip(1),
-            Instruction::Damage(1),
+            Instruction::damage(1),
         ],
     ),
     extras: &CardExtras {
         additional_mana_alternative: Some(ManaCost::ZERO),
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::Sacrifice,
-            filter: SacrificeFilter {
-                kinds: 16,
-                keywords: Keywords::NONE,
-                source_only: false,
-                other: false,
-                nonland: false,
-                tokens: None,
-                subtype: None,
-                artifact_enchantment_or_token: false,
-            },
+            filter: SacrificeFilter::ARTIFACT,
         }),
         ..CardExtras::EMPTY
     },

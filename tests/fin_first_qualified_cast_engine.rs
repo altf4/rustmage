@@ -173,16 +173,11 @@ const LEGENDARY_REDUCTION: SpellReduction = SpellReduction {
 const REDUCTION_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, LEGENDARY_REDUCTION)],
+    fragments: &[StaticAbilityFragment::CostReduction(LEGENDARY_REDUCTION)],
 }];
 const REDUCER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: REDUCTION_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: REDUCTION_GROUPS,
-        cost_reductions: &[LEGENDARY_REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
@@ -304,14 +299,10 @@ const LEGENDARY_COMBAT: CardRules = CardRules {
                 minimum: Some(2),
                 maximum: None,
             },
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::May { skip: 1 }, Instruction::TransformSource],
+        program: &[Instruction::may(1), Instruction::TransformSource],
     }],
     extras: &CardExtras {
         transforming_double_face: true,
@@ -332,10 +323,6 @@ const ANTHEM_GROUP: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const LEGENDARY_ANTHEM: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     static_groups: ANTHEM_GROUP,
-    extras: &CardExtras {
-        static_ability_groups: ANTHEM_GROUP,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

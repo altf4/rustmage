@@ -13,12 +13,13 @@ const FRONT: CardRules = CardRules {
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::DamagePlayers(PlayerSet::Controller, 2),
-            Instruction::ExileTopLibraryRememberLinked {
+            Instruction::damage_players(PlayerSet::Controller, 2),
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(1),
+                result: LibraryExile::Link,
             },
-            Instruction::GrantExiledResultPlay { next_turn: false },
+            Instruction::GrantExiled(ExileGrant::play(ExileWindow::ThisTurn)),
         ],
         sorcery: true,
         once_per_turn: false,

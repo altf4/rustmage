@@ -1,27 +1,19 @@
-const TEFERI: StepGuard = StepGuard::Expression {
-    value: StatValue::Count(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 64,
-        exclude: 0,
+const TEFERI: StepGuard = StepGuard::at_least(
+    StatValue::Count(CountFilter {
         subtype: Some("Teferi"),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::controlled(PLANESWALKER_KIND)
     }),
-    minimum: Some(1),
-    maximum: None,
-};
+    1,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: TEFERI,
             event: &TriggerCondition::SelfAttacks,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

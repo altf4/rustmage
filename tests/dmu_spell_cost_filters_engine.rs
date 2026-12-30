@@ -33,15 +33,13 @@ const TYPE_REDUCTION: SpellReduction = SpellReduction {
 const TYPE_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
-    fragments: &[StaticAbilityFragment::CostReduction(0, TYPE_REDUCTION)],
+    fragments: &[StaticAbilityFragment::CostReduction(TYPE_REDUCTION)],
 }];
 const TYPE_DISCOUNT: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     static_groups: TYPE_GROUPS,
     extras: &CardExtras {
-        static_ability_groups: TYPE_GROUPS,
         entry_choice: Some(EntryChoiceKind::NonlandNoncreatureCardType),
-        cost_reductions: &[TYPE_REDUCTION],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY
@@ -51,15 +49,7 @@ const CLONE: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: 0,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::YOUR_CREATURE],
             optional: false,
         }),
         ..CardExtras::EMPTY
@@ -92,10 +82,7 @@ const MIXED_ACTIVATIONS: CardRules = CardRules {
                 0, 0, 0, 0, 1, 0,
             ]))],
         ),
-        activation(
-            ActivationCost::ZERO,
-            &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        ),
+        activation(ActivationCost::ZERO, &[Instruction::gain_life(1)]),
     ],
     ..CardRules::EMPTY
 };

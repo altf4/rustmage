@@ -1,15 +1,14 @@
 //! Exact turn facts and resolution values that read real objects and events.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const fn end_step(guard: StepGuard, program: &'static [Instruction]) -> TriggeredAbility {
     TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
+        condition: TriggerCondition::InterveningIf {
             guard,
+            event: &TriggerCondition::YOUR_END_STEP,
         },
         targets: TargetPlan::NONE,
         program,
@@ -29,7 +28,7 @@ const OPPONENT_DEATH: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     triggers: &[end_step(
         StepGuard::OpponentControlledCreatureDied,
-        &[Instruction::GainLife(PlayerSet::Controller, 1)],
+        &[Instruction::gain_life(1)],
     )],
     ..CardRules::EMPTY
 };
@@ -38,14 +37,11 @@ const LIVE_COUNTS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
-                AmountValue::Devotion(ChoiceColor::Red),
+                AmountValue::Stat(StatValue::Devotion(ChoiceColor::Red)),
             ),
-            Instruction::GainLifeScaled(
-                PlayerSet::Controller,
-                AmountValue::NonbasicLandsYouControl,
-            ),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::NonbasicLandsYouControl),
         ],
     ),
     ..CardRules::EMPTY
@@ -64,30 +60,17 @@ const CDA: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, HAND_POWER)],
+        fragments: &[StaticAbilityFragment::DynamicStats(HAND_POWER)],
     }],
-    extras: &CardExtras {
-        dynamic_stats: Some(HAND_POWER),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 
 const RETURN_AND_LOSE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 1,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(1))),
         &[
-            Instruction::ReturnToHand,
-            Instruction::LoseLifeScaled(PlayerSet::Opponent, AmountValue::TargetCreaturePower),
+            Instruction::RETURN_TO_HAND,
+            Instruction::LoseLife(PlayerSet::Opponent, AmountValue::TargetCreaturePower),
         ],
     ),
     ..CardRules::EMPTY
@@ -108,9 +91,9 @@ const MAY_DRAW: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::MayDraw { skip: 2 },
-            Instruction::Draw(PlayerSet::Controller, 1),
-            Instruction::Discard(PlayerSet::Controller, 1),
+            Instruction::may(2),
+            Instruction::draw(1),
+            Instruction::discard(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -341,29 +324,20 @@ const REMEMBER_LANDS: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::RememberCount(AmountValue::NonbasicLandsYouControl),
-            Instruction::MayPayCosts {
-                costs: &[ResolutionCost {
+            Instruction::may_pay(
+                &[ResolutionCost {
                     objects: Some(ResolutionObjectCost {
                         cost: AdditionalCost {
                             kind: EffectChoiceKind::Sacrifice,
-                            filter: SacrificeFilter {
-                                keywords: Keywords::NONE,
-                                source_only: false,
-                                kinds: 2,
-                                nonland: false,
-                                other: false,
-                                tokens: None,
-                                artifact_enchantment_or_token: false,
-                                subtype: None,
-                            },
+                            filter: SacrificeFilter::LAND,
                         },
                         count: 1,
                     }),
                     ..ResolutionCost::FREE
                 }],
-                skip: 0,
-            },
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::RememberedCount),
+                0,
+            ),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
     ..CardRules::EMPTY

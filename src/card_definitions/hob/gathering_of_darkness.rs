@@ -1,23 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 0,
-            max: 1,
-        }),
+        TargetPlan::up_to(1, TargetRule::in_your_graveyard(CREATURE_KIND)),
         &[
-            Instruction::ReturnToHand,
-            Instruction::EnsureGoblinArmy,
-            Instruction::AmassGoblins(3),
+            Instruction::RETURN_TO_HAND,
+            Instruction::ensure_army(Card::GoblinArmyToken),
+            Instruction::amass(&["Goblin"], 3),
         ],
     ),
     ..CardRules::EMPTY

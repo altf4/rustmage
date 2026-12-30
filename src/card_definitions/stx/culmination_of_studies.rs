@@ -2,11 +2,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::ChosenX,
+                result: LibraryExile::Remember,
             },
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card::from_catalogue_id(5302),
                 amount: AmountValue::MilledCardKinds {
                     any: 2,
@@ -14,11 +16,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 tapped: false,
             },
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::MilledCardsOfColor(ChoiceColor::Blue),
             ),
-            Instruction::DamagePlayersScaled(
+            Instruction::DamagePlayers(
                 PlayerSet::Opponent,
                 AmountValue::MilledCardsOfColor(ChoiceColor::Red),
             ),

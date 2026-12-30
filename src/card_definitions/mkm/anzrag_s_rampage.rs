@@ -2,26 +2,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::MoveBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 16,
-                    relation: 1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                exile: false,
-            },
-            Instruction::ExileTopLibraryRemember {
+            Instruction::affect_group(
+                BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Opponent,
+                    kinds: ARTIFACT_KIND,
+                },
+                BattlefieldGroupEffect::Destroy,
+            ),
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Stat(
                     StatValue::ArtifactsPutIntoGraveyardsFromBattlefieldThisTurn,
                 ),
+                result: LibraryExile::Remember,
             },
             Instruction::SelectMilled(MilledSelectionSpec {
-                filter: MilledFilter::Kinds(1),
+                filter: MilledFilter::Kinds(CREATURE_KIND),
                 count: MilledCount::Range {
                     minimum: 0,
                     maximum: 1,
@@ -30,10 +26,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }),
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnDelayedBattlefieldObjectsToHand],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::ReturnDelayedBattlefieldObjectsToHand],
+    )],
     ..CardRules::EMPTY
 };

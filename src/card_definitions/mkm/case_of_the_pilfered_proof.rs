@@ -4,43 +4,31 @@ const EXTRA_CLUE: ReplacementSpec = ReplacementSpec::AddToken(Card::from_catalog
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::FilteredEntersOrTurnsFaceUpYou {
-                entry: EntryPredicate::SubtypeAny(&["Detective"]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::FilteredEntersOrTurnsFaceUpYou {
+                entry: EntryPredicate::subtypes(&["Detective"]),
                 other_on_entry: false,
                 face_up_subtype: "Detective",
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCountersOnEventPermanent {
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
-                event: &TriggerCondition::AtStep {
-                    step: TriggerStep::End,
-                    relation: CastRelation::You,
-                    guard: StepGuard::Always,
-                },
-                guard: StepGuard::SourceUnsolved(&StepGuard::Expression {
-                    value: StatValue::Count(CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 0,
-                        exclude: 0,
+            &[Instruction::put_counters(
+                Subject::Event,
+                CounterKind::PlusOne,
+                1,
+            )],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
+                event: &TriggerCondition::YOUR_END_STEP,
+                guard: StepGuard::SourceUnsolved(&StepGuard::at_least(
+                    StatValue::Count(CountFilter {
                         subtype: Some("Detective"),
-                        basic: false,
-                        other: false,
-                        cards_only: false,
+                        ..CountFilter::controlled(0)
                     }),
-                    minimum: Some(3),
-                    maximum: None,
-                }),
+                    3,
+                )),
             },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::SolveSource],
-        },
+            &[Instruction::SolveSource],
+        ),
     ],
     static_groups: &[StaticAbilityGroup {
         line: 2,
@@ -49,7 +37,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     }],
     extras: &CardExtras {
         solved_static_groups: &[2],
-        replacement_effects: &[EXTRA_CLUE],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

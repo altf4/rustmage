@@ -2,21 +2,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     keywords: Keywords::FLASH.union(Keywords::FLYING),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::Chorus,
-                amount: 1,
-            },
-            Instruction::Draw(PlayerSet::Controller, 1),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::COMBAT_DAMAGE_TO_PLAYER,
+        &[
+            Instruction::put_counters(Subject::Source, CounterKind::Chorus, 1),
+            Instruction::draw(1),
             Instruction::DiscardOneRememberCard,
             Instruction::IfAmountAtLeast {
                 value: AmountValue::SourceCounterQuantity(CounterKind::Chorus),
@@ -25,6 +15,6 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
             Instruction::CastRememberedDiscardFree,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

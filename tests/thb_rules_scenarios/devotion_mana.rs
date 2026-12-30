@@ -1,7 +1,7 @@
 //! Mana replacements, chosen-color quantities and projected payments.
 use crate::support::*;
 use crate::thb::branch;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 const P: Player = Player::P0;
 const GREEN: Mana = [0, 0, 0, 0, 1, 0];
@@ -58,25 +58,14 @@ const GOLD: CardRules = CardRules {
     }],
     ..CardRules::EMPTY
 };
-const UNTAPPED: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::SourceUntapped,
-    stats: Stats {
-        power: 2,
-        toughness: 0,
-    },
-};
+const UNTAPPED: ScalingModifier = ScalingModifier::source(StatValue::SourceUntapped, 2, 0);
 const PLANT: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, UNTAPPED)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(UNTAPPED)],
     }],
-    extras: &CardExtras {
-        scaling_modifiers: &[UNTAPPED],
-        ..CardExtras::EMPTY
-    },
     activated: &[ActivatedAbility {
         program: &[Instruction::AddMana(
             ManaProduction::TapChoiceAtCreaturePowerThreshold {
@@ -207,7 +196,10 @@ const GUARDED: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[ActivatedAbility {
         program: &[Instruction::AddMana(ManaProduction::Fixed(GREEN))],
-        guard: ActivationGuard::LifeAboveStarting(1),
+        guard: ActivationGuard::StatAtLeast {
+            value: StatValue::ControllerLifeAboveStarting { minimum: 1 },
+            minimum: 1,
+        },
         ..TAP
     }],
     ..CardRules::EMPTY
@@ -355,7 +347,10 @@ fn replacement_order_is_chosen_before_a_cast_or_locked_stack_payment() {
     const THRESHOLD: CardRules = CardRules {
         effect: Effect::Permanent,
         activated: &[ActivatedAbility {
-            guard: ActivationGuard::LifeAboveStarting(4),
+            guard: ActivationGuard::StatAtLeast {
+                value: StatValue::ControllerLifeAboveStarting { minimum: 4 },
+                minimum: 1,
+            },
             program: &[Instruction::AddMana(ManaProduction::Fixed(GREEN))],
             ..TAP
         }],

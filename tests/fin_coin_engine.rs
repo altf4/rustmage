@@ -16,9 +16,7 @@ const FIRST_FLIPS: CardRules = CardRules {
 const fn skip_turns(program: &'static [Instruction]) -> CardRules {
     CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             program,
         ),
         ..CardRules::EMPTY
@@ -33,7 +31,7 @@ const WIN_LIFE: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::IfCoinFlipWon { skip: 1 },
-            Instruction::GainLife(PlayerSet::Controller, 3),
+            Instruction::gain_life(3),
         ],
     ),
     ..CardRules::EMPTY

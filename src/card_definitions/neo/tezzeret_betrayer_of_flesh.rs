@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         line: 0,
         fragments: &[StaticAbilityFragment::ControlledActivationReduction {
-            kinds: 16,
+            kinds: ARTIFACT_KIND,
             amount: ActivationReductionAmount::FirstArtifactActivation(2),
             leave_one_mana: false,
         }],
@@ -14,77 +14,37 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Draw(PlayerSet::Controller, 2),
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Discard,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        artifact_enchantment_or_token: false,
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 16,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        subtype: None,
-                    },
-                    amount: 1,
-                    optional_skip: Some(1),
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[
+                Instruction::draw(2),
+                Instruction::DiscardOneMatchingOr {
+                    filter: SearchFilter::Artifact,
+                    otherwise: 2,
                 },
-                Instruction::Skip(1),
-                Instruction::Discard(PlayerSet::Controller, 2),
             ],
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            sorcery: true,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
-            targets: one(object(16)),
-            program: &[Instruction::AnimateTargetsWithBaseExceptSubtype {
-                spec: AnimationSpec {
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            one(TargetRule::ARTIFACT),
+            &[Instruction::ChangeForm {
+                subject: Subject::Targets,
+                mode: AnimationTypeMode::AddCreatureWithBaseExceptSubtype("Vehicle"),
+                spec: &AnimationSpec {
                     artifact: true,
-                    creature_types: AnimationCreatureTypes::Unchanged,
                     base: Some((4, 4)),
-                    keywords: Keywords::NONE,
-                    duration: AnimationDuration::Permanent,
+                    ..AnimationSpec::PERMANENT
                 },
-                subtype: "Vehicle",
+                colors: None,
+                base_size: None,
             }],
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            sorcery: true,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-6),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateEmblem(Card::from_catalogue_id(7508))],
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            sorcery: true,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
+        ),
+        ActivatedAbility::loyalty(
+            -6,
+            TargetPlan::NONE,
+            &[Instruction::CreateEmblem(Card::from_catalogue_id(7508))],
+        ),
     ],
     ..CardRules::EMPTY
 };

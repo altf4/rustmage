@@ -1,32 +1,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Creature),
+        one(TargetRule::CREATURE),
         &[
             Instruction::IfAmountAtLeast {
-                value: AmountValue::Stat(StatValue::Count(CountFilter {
-                    zone: CountZone::Battlefield,
-                    relation: 0,
-                    kind: 1,
-                    exclude: 0,
-                    subtype: None,
-                    basic: false,
-                    other: false,
-                    cards_only: false,
-                })),
+                value: AmountValue::Stat(StatValue::Count(CountFilter::controlled(CREATURE_KIND))),
                 minimum: 4,
                 skip: 2,
             },
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 4,
-                toughness: 4,
-            },
+            Instruction::grow(Subject::Targets, 4, 4),
             Instruction::Skip(1),
-            Instruction::Grow {
-                subject: Subject::Targets,
-                power: 2,
-                toughness: 2,
-            },
+            Instruction::grow(Subject::Targets, 2, 2),
         ],
     ),
     ..CardRules::EMPTY

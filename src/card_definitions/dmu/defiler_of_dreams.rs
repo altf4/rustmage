@@ -8,17 +8,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ChoiceColor::Blue,
         )],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::Colors {
                 filter: &CastFilter::Permanent,
-                mask: 2,
+                mask: colors::BLUE,
             },
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    }],
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

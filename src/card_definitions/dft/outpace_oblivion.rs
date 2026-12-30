@@ -9,41 +9,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: GROUPS,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 65,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 0,
-            max: 1,
-        }),
-        program: &[Instruction::Damage(5)],
+        targets: TargetPlan::up_to(1, TargetRule::CREATURE_OR_PLANESWALKER),
+        program: &[Instruction::damage(5)],
     }],
-    activated: &[ActivatedAbility {
-        exhaust: false,
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            mana_component: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::DamagePlayers(PlayerSet::SpeedBelow(4), 2)],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    extras: &CardExtras {
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(generic(2)).with_self_sacrifice(),
+        &[Instruction::damage_players(PlayerSet::SpeedBelow(4), 2)],
+    )],
     ..CardRules::EMPTY
 };

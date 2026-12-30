@@ -1,37 +1,24 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::Search(SearchSpec {
-                filter: SearchFilter::RoomWithoutSharedName,
-                maximum: 1,
-                destination: SearchDestination::Hand,
-                tapped: false,
-                reveal: true,
-            })],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Surveil(1),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfDoorUnlocked(RoomDoor::Left),
+            &[Instruction::search(SearchSpec::reveal_to_hand(
+                SearchFilter::RoomWithoutSharedName,
+                1,
+            ))],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::YOUR_UPKEEP,
+            &[
+                Instruction::surveil(1),
                 Instruction::If {
-                    guard: StepGuard::Expression {
-                        value: StatValue::DifferentUnlockedRoomNames,
-                        minimum: Some(8),
-                        maximum: None,
-                    },
+                    guard: StepGuard::at_least(StatValue::DifferentUnlockedRoomNames, 8),
                     skip: 1,
                 },
                 Instruction::WinGame,
             ],
-        },
+        ),
     ],
     extras: &CardExtras {
         room: Some(&RoomSpec {

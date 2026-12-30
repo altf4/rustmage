@@ -5,10 +5,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         cast_entry_counters: &[(CounterKind::Revival, 8)],
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::ReturnDeath(ReturnDeathFilter::SourceRevival),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnDeathCard(ReturnKind::Revival)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ReturnDeath(ReturnDeathFilter::SourceRevival),
+        &[Instruction::ReturnDeathCard(ReturnKind::Revival)],
+    )],
     ..CardRules::EMPTY
 };

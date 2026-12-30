@@ -2,7 +2,7 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const DOUBLE: ReplacementSpec = ReplacementSpec::ConditionalDoubleControlledNoncombatDamage {
@@ -18,10 +18,6 @@ const RIDE: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const PLUS: ReplacementSpec = ReplacementSpec::NoncombatDamageToOpponentPlus(1);
@@ -32,10 +28,6 @@ const BOOSTER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, PLUS)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[PLUS],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

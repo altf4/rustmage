@@ -67,10 +67,6 @@ const COUNTER_DOUBLE: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const COUNTER_ADD: CardRules = CardRules {
@@ -79,10 +75,6 @@ const COUNTER_ADD: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, ADD)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[ADD],
-        ..CardExtras::EMPTY
-    },
     ..COUNTER_DOUBLE
 };
 const TOKEN_DOUBLE: ReplacementSpec = ReplacementSpec::DoubleTokens {
@@ -95,10 +87,6 @@ const TOKEN_DOUBLER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, TOKEN_DOUBLE)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[TOKEN_DOUBLE],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const TOKEN_ADDITION: ReplacementSpec = ReplacementSpec::AddToken(DRAGON);
@@ -108,10 +96,6 @@ const TOKEN_ADDER: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::Replacement(0, TOKEN_ADDITION)],
     }],
-    extras: &CardExtras {
-        replacement_effects: &[TOKEN_ADDITION],
-        ..CardExtras::EMPTY
-    },
     ..TOKEN_DOUBLER
 };
 const BARRIER: CardRules = CardRules {
@@ -147,7 +131,7 @@ const OBSERVER: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 7)],
+        program: &[Instruction::gain_life(7)],
     }],
     ..CardRules::EMPTY
 };
@@ -155,12 +139,8 @@ const CREATE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::CreateTokens {
-                token: DRAGON,
-                amount: 1,
-                tapped: false,
-            },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::create_tokens(DRAGON, 1),
+            Instruction::gain_life(1),
         ],
     ),
     ..CardRules::EMPTY
@@ -179,16 +159,11 @@ const CREATE_WITH_ENTRY_COUNTERS: CardRules = CardRules {
 };
 const EQUIPMENT: CardRules = CardRules {
     effect: Effect::Permanent,
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 1,
-                toughness: 1,
-            },
-            keywords: Keywords::NONE,
-        }),
-        ..CardExtras::EMPTY
-    },
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::attachment_stats(1, 1)],
+    }],
     ..CardRules::EMPTY
 };
 const REFLEXIVE: CardRules = CardRules {
@@ -200,13 +175,13 @@ const REFLEXIVE: CardRules = CardRules {
                 amount: 2,
                 ability: 0,
             },
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::gain_life(1),
         ],
     ),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+        program: &[Instruction::gain_life(5)],
     }],
     ..CardRules::EMPTY
 };
@@ -555,10 +530,6 @@ fn scaled_token_entry_counters_apply_to_each_result_of_creation_replacements() {
             first_layer: AbilityLayer::Rule,
             fragments: &[StaticAbilityFragment::Replacement(0, ADD_SPIRIT)],
         }],
-        extras: &CardExtras {
-            replacement_effects: &[ADD_SPIRIT],
-            ..CardExtras::EMPTY
-        },
         ..TOKEN_ADDER
     };
     let _scope = fixture_rules::activate(&[
@@ -707,9 +678,9 @@ fn scaled_token_entry_counters_use_the_committed_value_after_the_spell_is_counte
 fn scaled_token_entry_counters_retain_target_and_departure_amounts() {
     const CREATE_FROM_TARGET: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[
-                Instruction::Destroy,
+                Instruction::DESTROY,
                 Instruction::CreateTokensEnteringWithCounters {
                     token: DRAGON,
                     amount: 1,
@@ -783,7 +754,7 @@ fn scaled_token_entry_counters_retain_printed_and_granted_self_leave_amounts() {
     };
     const GRANT: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
             &[Instruction::GrantTargetTriggerUntilEndOfTurn(0)],
         ),
         triggers: &[TriggeredAbility {
@@ -1268,7 +1239,7 @@ fn mobilize_defender_choice_and_immediate_defenders_wait_for_entry_then_keep_exa
                     token: DRAGON,
                     amount: AmountValue::Fixed(2),
                 },
-                Instruction::GainLife(PlayerSet::Controller, 1),
+                Instruction::gain_life(1),
             ],
         }],
         ..CardRules::EMPTY

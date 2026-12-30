@@ -17,17 +17,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 3,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::ControlledPermanentTapMana {
-                kinds: 16,
-                production: ManaProduction::Tagged {
-                    production: &ManaProduction::Fixed([0, 1, 0, 0, 0, 0]),
-                    quality: &ManaQuality {
-                        restriction: ManaRestriction::CastFromNonhand,
-                        spell_bonus: ManaSpellBonus::None,
-                        retention: ManaRetention::Step,
-                    },
+            fragments: &[StaticAbilityFragment::tap_mana(
+                ManaRecipients::Controlled(ARTIFACT_KIND),
+                ManaProduction::Tagged {
+                    production: &ManaProduction::colored(ChoiceColor::Blue, 1),
+                    quality: &ManaQuality::restricted(ManaRestriction::CastFromNonhand),
                 },
-            }],
+            )],
         },
     ],
     ..CardRules::EMPTY

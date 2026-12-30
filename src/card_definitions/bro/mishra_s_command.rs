@@ -1,9 +1,10 @@
-const DISCARD: Instruction = Instruction::DiscardUpToDrawScaled {
+const DISCARD: Instruction = Instruction::DiscardThenDraw {
     players: PlayerSet::Targeted,
-    maximum: AmountValue::ChosenX,
+    count: DiscardCount::UpTo(AmountValue::ChosenX),
+    bonus: 0,
 };
-const DAMAGE: Instruction = Instruction::DamageScaled(AmountValue::ChosenX);
-const BOOST: Instruction = Instruction::GrowScaled {
+const DAMAGE: Instruction = Instruction::damage_amount(AmountValue::ChosenX);
+const BOOST: Instruction = Instruction::Grow {
     subject: Subject::Targets,
     amount: AmountValue::ChosenX,
     power: 1,
@@ -13,17 +14,15 @@ const HASTE: Instruction = Instruction::GrantKeywords {
     subject: Subject::Targets,
     keywords: Keywords::HASTE,
 };
-const PLAYER: TargetRule = TargetRule::Player {
-    opponent_only: false,
-};
-const WALKER: TargetRule = object(64);
+const PLAYER: TargetRule = TargetRule::PLAYER;
+const WALKER: TargetRule = TargetRule::PLANESWALKER;
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Discard and redraw; Damage a creature",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(PLAYER),
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::CREATURE),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -46,7 +45,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Discard and redraw; Give a creature power and haste",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(PLAYER),
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::CREATURE),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -59,7 +58,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Damage a creature; Damage a planeswalker",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::CREATURE),
                 TargetSpec::one(WALKER),
             ]),
             program: &[
@@ -72,8 +71,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Damage a creature; Give a creature power and haste",
             targets: TargetPlan::Groups(&[
-                TargetSpec::one(TargetRule::Creature),
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::CREATURE),
+                TargetSpec::one(TargetRule::CREATURE),
             ]),
             program: &[
                 Instruction::SelectGroup(0),
@@ -87,7 +86,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             text: "Damage a planeswalker; Give a creature power and haste",
             targets: TargetPlan::Groups(&[
                 TargetSpec::one(WALKER),
-                TargetSpec::one(TargetRule::Creature),
+                TargetSpec::one(TargetRule::CREATURE),
             ]),
             program: &[
                 Instruction::SelectGroup(0),

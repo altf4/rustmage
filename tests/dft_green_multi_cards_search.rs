@@ -399,30 +399,33 @@ fn fang_druid_can_decline_without_shuffling_or_recovering_an_eligible_card() {
 }
 #[test]
 fn pothole_mole_mills_three_then_can_recover_an_old_land_or_decline() {
-    for recover in [false, true] {
-        let mut g = scenario(Player::P0);
-        let old = put(&mut g, Player::P0, "Mountain", Zone::Graveyard);
-        let bad = put(&mut g, Player::P0, "Grizzly Bears", Zone::Graveyard);
-        let before = g.state.players[0].library.len();
-        let source = put(&mut g, Player::P0, "Pothole Mole", Zone::Hand);
-        cast(&mut g, source, None);
-        reach(&mut g, |a| matches!(a, Action::FinishMilledSelection));
-        assert_eq!(g.state.players[0].library.len(), before - 3);
-        let object = g.object_ref(bad);
-        reject(&mut g, Action::SelectMilled { object });
-        if recover {
-            let object = g.object_ref(old);
-            act(&mut g, Action::SelectMilled { object });
+    for name in ["Eccentric Farmer", "Pothole Mole"] {
+        for recover in [false, true] {
+            let mut g = scenario(Player::P0);
+            let old = put(&mut g, Player::P0, "Mountain", Zone::Graveyard);
+            let bad = put(&mut g, Player::P0, "Grizzly Bears", Zone::Graveyard);
+            let before = g.state.players[0].library.len();
+            let source = put(&mut g, Player::P0, name, Zone::Hand);
+            cast(&mut g, source, None);
+            reach(&mut g, |a| {
+                matches!(a, Action::SelectGraveyardReturn { .. })
+            });
+            assert_eq!(g.state.players[0].library.len(), before - 3);
+            let object = g.object_ref(bad);
+            reject(&mut g, Action::SelectGraveyardReturn { object });
+            if recover {
+                let object = g.object_ref(old);
+                act(&mut g, Action::SelectGraveyardReturn { object });
+            } else {
+                act(&mut g, Action::ChooseOptional { accept: false });
+            }
+            drain(&mut g);
+            assert_eq!(
+                g.object_view(old).zone,
+                if recover { Zone::Hand } else { Zone::Graveyard }
+            );
+            assert_eq!(stats(&g, source), (2, 3));
         }
-        if g.legal_actions().contains(&Action::FinishMilledSelection) {
-            act(&mut g, Action::FinishMilledSelection);
-        }
-        drain(&mut g);
-        assert_eq!(
-            g.object_view(old).zone,
-            if recover { Zone::Hand } else { Zone::Graveyard }
-        );
-        assert_eq!(stats(&g, source), (2, 3));
     }
 }
 #[test]

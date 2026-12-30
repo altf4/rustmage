@@ -1,14 +1,5 @@
 const GREATEST: StatExpr = StatExpr {
-    value: StatValue::GreatestManaValue(CountFilter {
-        zone: CountZone::Graveyard,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
-        subtype: None,
-        basic: false,
-        other: false,
-        cards_only: true,
-    }),
+    value: StatValue::GreatestManaValue(CountFilter::in_your_graveyard(0)),
     multiplier: 1,
     offset: 0,
 };
@@ -22,15 +13,11 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Cda,
-        fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+        fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
     }],
     extras: &CardExtras {
-        kicker_cost: Some(ManaCost {
-            colored: [0, 1, 0, 0, 0, 0],
-            generic: 0,
-        }),
+        kicker_cost: Some(ManaCost::BLUE),
         entry_mill_per_kick: 4,
-        dynamic_stats: Some(STATS),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

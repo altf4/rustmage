@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::engine::{
     ability_world::CharacteristicWorld,
     funding::{FundingGoal, FundingState},
@@ -10,8 +10,10 @@ const ACTUAL_DAMAGE: StatValue = StatValue::OpponentNoncombatDamageReceivedThisT
 
 const DISCOUNT: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
-    extras: &CardExtras {
-        cost_reductions: &[SpellReduction {
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
             source_only: true,
             filter: CastFilter::Any,
             amount: SpellReductionAmount::Stat {
@@ -20,9 +22,8 @@ const DISCOUNT: CardRules = CardRules {
             },
             turn: CostTurn::Any,
             guard: StepGuard::Always,
-        }],
-        ..CardExtras::EMPTY
-    },
+        })],
+    }],
     ..CardRules::EMPTY
 };
 

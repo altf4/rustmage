@@ -5,26 +5,12 @@ use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::cards::*;
 use rustmage_core::engine::*;
 
-const ARTIFACT_GRAVE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 16,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
-const CREATURE_GRAVE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
+const ARTIFACT_GRAVE: TargetRule = TargetRule::in_your_graveyard(16);
+const CREATURE_GRAVE: TargetRule = TargetRule::Object(ObjectTarget {
     kinds: 1,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
     max_mana: 4,
-};
+    ..ObjectTarget::GRAVEYARD
+});
 const VEHICLE_FORM: AnimationSpec = AnimationSpec {
     artifact: true,
     creature_types: AnimationCreatureTypes::Unchanged,
@@ -34,7 +20,7 @@ const VEHICLE_FORM: AnimationSpec = AnimationSpec {
 };
 const TUNE_PROGRAM: &[Instruction] = &[
     Instruction::CaptureEntryResult,
-    Instruction::ReturnToBattlefieldUnderControl,
+    Instruction::return_targets(ReturnSpec::YOUR_CONTROL),
     Instruction::AnimateEntryResultIfSubtype {
         subtype: "Vehicle",
         spec: VEHICLE_FORM,
@@ -92,7 +78,7 @@ const ENTRY_COUNTER_WITNESS: CardRules = CardRules {
             },
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 7)],
+        program: &[Instruction::gain_life(7)],
     }],
     ..CardRules::EMPTY
 };
@@ -101,7 +87,9 @@ const COALSTOKE: CardRules = CardRules {
         TargetPlan::Single(TargetSpec::one(CREATURE_GRAVE)),
         &[
             Instruction::CaptureEntryResult,
-            Instruction::ReturnToBattlefieldWithCounter(CounterKind::Finality),
+            Instruction::return_targets(
+                ReturnSpec::YOUR_CONTROL.with_counter(CounterKind::Finality, 1),
+            ),
             Instruction::GrantEntryResultKeywords {
                 keywords: Keywords::MENACE
                     .union(Keywords::DEATHTOUCH)
@@ -123,31 +111,15 @@ const PUSH: CardRules = CardRules {
             ])),
             Instruction::AnimatePermanentGroup {
                 filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
                     subtype: Some("Vehicle"),
-                    max_mana: u32::MAX,
+                    ..BattlefieldFilter::YOURS
                 }],
                 spec: AnimationSpec {
                     duration: AnimationDuration::EndOfTurn,
                     ..VEHICLE_FORM
                 },
             },
-            Instruction::GrantCreatures {
-                filter: CreatureFilter {
-                    relation: 0,
-                    other: false,
-                    subtype: None,
-                    keyword: Keywords::NONE,
-                    attacking: false,
-                    tokens: None,
-                    artifact: false,
-                },
-                keywords: Keywords::HASTE,
-            },
+            Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::HASTE),
         ],
     ),
     ..CardRules::EMPTY
@@ -404,24 +376,15 @@ fn delayed_sacrifice_cannot_sacrifice_an_opponent_controlled_result() {
 fn failed_entry_witness_never_binds_a_later_successful_attempt_of_same_card() {
     const RETRY_AURA: CardRules = CardRules {
         effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 32,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
+            TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(32))),
             &[
                 Instruction::CaptureEntryResult,
-                Instruction::ReturnToBattlefieldUnderControl,
+                Instruction::return_targets(ReturnSpec::YOUR_CONTROL),
                 Instruction::PutHandFiltered {
                     filter: SearchFilter::Creature,
                     skip: 0,
                 },
-                Instruction::ReturnToBattlefieldUnderControl,
+                Instruction::return_targets(ReturnSpec::YOUR_CONTROL),
                 Instruction::GrantEntryResultKeywords {
                     keywords: Keywords::HASTE,
                     permanent: true,

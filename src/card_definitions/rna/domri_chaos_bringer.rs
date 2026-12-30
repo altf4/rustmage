@@ -1,6 +1,6 @@
 const RIOT_MANA: ManaProduction = ManaProduction::Tagged {
     production: &ManaProduction::Choice {
-        mask: (1 << 3) | (1 << 4),
+        mask: colors::RED | colors::GREEN,
         amount: 1,
     },
     quality: &ManaQuality {
@@ -10,27 +10,6 @@ const RIOT_MANA: ManaProduction = ManaProduction::Tagged {
     },
 };
 
-const fn loyalty(
-    amount: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(amount),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        sorcery: true,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -38,26 +17,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(1, TargetPlan::NONE, &[Instruction::AddMana(RIOT_MANA)]),
-        loyalty(
+        ActivatedAbility::loyalty(1, TargetPlan::NONE, &[Instruction::AddMana(RIOT_MANA)]),
+        ActivatedAbility::loyalty(
             -3,
             TargetPlan::NONE,
-            &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 4,
+            &[Instruction::SelectLibrary(LibrarySelectionEffect::to_hand(
+                LibraryLook::Fixed(4),
+                LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(2),
-                    filter: LibrarySelectionFilter::Kinds(1),
+                    filter: LibrarySelectionFilter::Kinds(CREATURE_KIND),
                     optional: true,
                     reveal: true,
                     remainder: LibraryRemainder::BottomRandom,
                 },
-                look: LibraryLook::Fixed(4),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            })],
+            ))],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -8,
             TargetPlan::NONE,
             &[Instruction::CreateEmblem(Card::from_catalogue_id(11426))],

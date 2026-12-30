@@ -3,9 +3,7 @@ use crate::support::*;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const PLAYER: TargetPlan = one(TargetRule::Player {
-    opponent_only: false,
-});
+const PLAYER: TargetPlan = one(TargetRule::PLAYER);
 const LOOK: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[TriggeredAbility {
@@ -13,7 +11,7 @@ const LOOK: CardRules = CardRules {
         targets: PLAYER,
         program: &[
             Instruction::LookAtTargetLibraryTopMayPutInGraveyard,
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::MilledCardsOfColor(ChoiceColor::Blue),
             ),
@@ -25,8 +23,8 @@ const MILL: CardRules = CardRules {
     effect: Effect::Spell(
         PLAYER,
         &[
-            Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(1)),
-            Instruction::DrawScaled(
+            Instruction::mill(PlayerSet::Targeted, 1),
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::MilledCardsOfColor(ChoiceColor::Blue),
             ),

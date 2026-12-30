@@ -1,9 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::SelectLibraryTo(LibrarySelectionEffect {
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
             spec: LibrarySelectionSpec {
-                look: 5,
                 count: LibrarySelectionCount::Fixed(2),
                 filter: LibrarySelectionFilter::AllOf(&[
                     LibrarySelectionFilter::Permanent,
@@ -20,10 +19,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })],
     ),
     extras: &CardExtras {
-        flashback_cost: Some(ManaCost {
-            generic: 7,
-            colored: [0, 0, 0, 0, 3, 0],
-        }),
+        flashback_cost: Some(ManaCost::with_symbols(7, &[ChoiceColor::Green; 3])),
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

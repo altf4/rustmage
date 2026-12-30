@@ -4,13 +4,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING
         .union(Keywords::VIGILANCE)
         .union(Keywords::HASTE),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfFirstAttack,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::UntapPlayerCreatures(PlayerSet::Controller),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfFirstAttack,
+        &[
+            Instruction::affect_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                BattlefieldGroupEffect::UNTAP,
+            ),
             Instruction::AdditionalCombat,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

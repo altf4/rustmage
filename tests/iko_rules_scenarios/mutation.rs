@@ -25,7 +25,7 @@ const MUTATOR: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfMutates,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLifeScaled(
+            program: &[Instruction::GainLife(
                 PlayerSet::Controller,
                 AmountValue::SourceMutations,
             )],
@@ -33,7 +33,7 @@ const MUTATOR: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 5)],
+            program: &[Instruction::gain_life(5)],
         },
     ],
     ..CardRules::EMPTY
@@ -158,7 +158,11 @@ fn only_the_upper_component_names_an_animated_room_for_the_legend_rule() {
     assert_eq!(g.object_view(old).zone, Zone::Graveyard);
     assert!(g.on_battlefield(room));
     assert_eq!(
-        g.amount_value(AmountValue::Devotion(ChoiceColor::Red), object, p),
+        g.amount_value(
+            AmountValue::Stat(StatValue::Devotion(ChoiceColor::Red)),
+            object,
+            p
+        ),
         1
     );
 }
@@ -337,7 +341,7 @@ const GROUND: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLifeScaled(
+        program: &[Instruction::GainLife(
             PlayerSet::Controller,
             AmountValue::SourceMutations,
         )],
@@ -354,18 +358,15 @@ const WATCH: CardRules = CardRules {
             ReturnDeathFilter::ControlledCreatureWithoutKeyword(Keywords::FLYING),
         ),
         targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnDeathCardWithCounters {
-            under_controller: false,
-            tapped: false,
-            counter: CounterKind::Flying,
-            amount: 1,
-        }],
+        program: &[Instruction::ReturnFromDeath(
+            ReturnSpec::OWNER.with_counter(CounterKind::Flying, 1),
+        )],
     }],
     ..CardRules::EMPTY
 };
 const BLINK: CardRules = CardRules {
     effect: Effect::Spell(
-        rustmage_core::cards::authored::one(TargetRule::Creature),
+        rustmage_core::cards::authored::one(TargetRule::CREATURE),
         &[Instruction::BlinkImmediately {
             counter: None,
             tapped: false,
@@ -375,18 +376,15 @@ const BLINK: CardRules = CardRules {
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Spell(
-        rustmage_core::cards::authored::one(TargetRule::Creature),
-        &[Instruction::CreateCopyToken {
-            subject: Subject::Targets,
-            amount: 1,
-        }],
+        rustmage_core::cards::authored::one(TargetRule::CREATURE),
+        &[Instruction::copy_tokens(Subject::Targets, 1)],
     ),
     ..CardRules::EMPTY
 };
 const TOP: CardRules = CardRules {
     effect: Effect::Spell(
-        rustmage_core::cards::authored::one(TargetRule::Creature),
-        &[Instruction::TopLibrary],
+        rustmage_core::cards::authored::one(TargetRule::CREATURE),
+        &[Instruction::PutTargetsInLibrary(LibraryPosition::TOP)],
     ),
     ..CardRules::EMPTY
 };
@@ -1031,7 +1029,7 @@ fn merged_characteristics_obey_the_relative_timestamp_of_copy_effects() {
 
 const COPY_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
-        rustmage_core::cards::authored::one(TargetRule::Spell),
+        rustmage_core::cards::authored::one(TargetRule::SPELL),
         &[Instruction::CopyTargetSpell {
             group: 0,
             retarget: false,
@@ -1150,12 +1148,8 @@ const WATCH_MUTATE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, REDUCE)],
+        fragments: &[StaticAbilityFragment::CostReduction(REDUCE)],
     }],
-    extras: &CardExtras {
-        cost_reductions: &[REDUCE],
-        ..CardExtras::EMPTY
-    },
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SpellCast {
@@ -1164,12 +1158,12 @@ const WATCH_MUTATE: CardRules = CardRules {
                 ordinal: None,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         },
         TriggeredAbility {
             condition: TriggerCondition::ControlledCreatureMutates,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 3)],
+            program: &[Instruction::gain_life(3)],
         },
     ],
     ..CardRules::EMPTY
@@ -1496,7 +1490,7 @@ fn the_retained_copy_activation_remains_usable_from_beneath_a_new_top() {
 fn a_modified_spell_copy_contributes_its_exceptions_in_the_chosen_position() {
     const MODIFIED: CardRules = CardRules {
         effect: Effect::Spell(
-            rustmage_core::cards::authored::one(TargetRule::Spell),
+            rustmage_core::cards::authored::one(TargetRule::SPELL),
             &[Instruction::CopyTargetSpell {
                 group: 0,
                 retarget: false,

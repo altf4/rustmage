@@ -11,13 +11,7 @@ const VIPER_COST: CardRules = CardRules {
             kind: EffectChoiceKind::SacrificeForGenericReduction,
             filter: SacrificeFilter {
                 nonland: true,
-                kinds: 0,
-                other: false,
-                source_only: false,
-                tokens: None,
-                subtype: None,
-                keywords: Keywords::NONE,
-                artifact_enchantment_or_token: false,
+                ..SacrificeFilter::ANY
             },
         }),
         ..CardExtras::EMPTY

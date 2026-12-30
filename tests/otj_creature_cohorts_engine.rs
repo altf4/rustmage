@@ -8,16 +8,17 @@ use rustmage_core::engine::*;
 const REMOVE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::creature_you_control()),
-            TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            }),
+            TargetSpec::one(TargetRule::YOUR_CREATURE),
+            TargetSpec::one(TargetRule::OPPONENT),
         ]),
         &[
             Instruction::SelectGroup(1),
-            Instruction::RemovePlayerCreatureKeywords {
-                players: PlayerSet::Targeted,
-                keywords: Keywords::FIRST_STRIKE.union(Keywords::DOUBLE_STRIKE),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::TARGET_PLAYERS_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::RemoveKeywords(
+                    Keywords::FIRST_STRIKE.union(Keywords::DOUBLE_STRIKE),
+                ),
             },
         ],
     ),
@@ -25,7 +26,7 @@ const REMOVE: CardRules = CardRules {
 };
 const GIVE_STRIKE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::GrantKeywords {
             subject: Subject::Targets,
             keywords: Keywords::DOUBLE_STRIKE,
@@ -36,9 +37,9 @@ const GIVE_STRIKE: CardRules = CardRules {
 const BRAWLER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OtherCreatureEntersYou,
+        condition: TriggerCondition::YOUR_OTHER_CREATURE_ENTERS,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersScaled {
+        program: &[Instruction::PutCounters {
             subject: Subject::Entering,
             kind: CounterKind::PlusOne,
             amount: AmountValue::EnteringCreaturePower,
@@ -60,10 +61,14 @@ const ENTERTAINER: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCountersOnEnteredCreatures {
-            players: PlayerSet::Controller,
-            kind: CounterKind::PlusOne,
-            amount: 1,
+        program: &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::YOUR_CREATURES,
+            predicates: &[TargetPredicate::EnteredBattlefieldThisTurn],
+            effect: BattlefieldGroupEffect::AddCounters {
+                kind: CounterKind::PlusOne,
+                amount: AmountValue::Fixed(1),
+                remember: false,
+            },
         }],
         sorcery: false,
         once_per_turn: false,

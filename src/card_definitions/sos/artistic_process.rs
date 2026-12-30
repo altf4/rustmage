@@ -3,35 +3,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {
             text: "Artistic Process deals 6 damage to target creature.",
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::Damage(6)],
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::damage(6)],
         },
-        SpellMode {
-            text: "Artistic Process deals 2 damage to each creature you don't control.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DamageBattlefield {
-                filters: &[BattlefieldFilter {
-                    kinds: 1,
-                    relation: 1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                players: None,
-                amount: 2,
-            }],
-        },
-        SpellMode {
-            text: "Create a 3/3 blue and red Elemental creature token with flying. It gains haste until end of turn.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokensWithTemporaryKeywords {
+        SpellMode::untargeted(
+            "Artistic Process deals 2 damage to each creature you don't control.",
+            &[Instruction::damage_group(
+                BattlefieldGroup::OPPOSING_CREATURES,
+                AmountValue::Fixed(2),
+            )],
+        ),
+        SpellMode::untargeted(
+            "Create a 3/3 blue and red Elemental creature token with flying. It gains haste until end of turn.",
+            &[Instruction::CreateTokensWithTemporaryKeywords {
                 token: Card(5349),
                 amount: AmountValue::Fixed(1),
                 keywords: Keywords::HASTE,
             }],
-        },
+        ),
     ]),
     ..CardRules::EMPTY
 };

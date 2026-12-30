@@ -12,9 +12,11 @@ use rustmage_core::engine::*;
 const BONUSES: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Modify,
-    fragments: &[StaticAbilityFragment::ControlledCreatureKindBonus {
-        other: false,
-        kinds: 2,
+    fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+        filters: &[CreatureFilter {
+            required_kinds: 2,
+            ..CreatureFilter::YOURS
+        }],
         stats: Stats {
             power: 1,
             toughness: 1,
@@ -27,7 +29,7 @@ const TURTLE: CardRules = CardRules {
         condition: TriggerCondition::SelfEntersOrAttacks,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::Mill(PlayerSet::Controller, MillAmount::Fixed(3)),
+            Instruction::mill(PlayerSet::Controller, 3),
             Instruction::ChooseOwnGraveyardLandReturn { tapped: true },
         ],
     }],
@@ -78,16 +80,10 @@ fn select(game: &Game, id: CardId) -> Action {
 
 #[test]
 fn stolen_graveyard_land_gets_an_exact_removable_departure_replacement() {
-    const LANDS: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 2,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    }));
+    const LANDS: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+        2,
+        TargetRelation::Any,
+    )));
     const RECOVERY: CardRules = CardRules {
         effect: Effect::Permanent,
         activated: &[ActivatedAbility {
@@ -101,11 +97,9 @@ fn stolen_graveyard_land_gets_an_exact_removable_departure_replacement() {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-                opponent_only: true,
-            })),
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
             program: &[
-                Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(3)),
+                Instruction::mill(PlayerSet::Targeted, 3),
                 Instruction::CaptureEntryResult,
                 Instruction::ChooseTargetPlayerGraveyardLandReturn { tapped: true },
                 Instruction::GrantEntryResultPermanentAbility(
@@ -122,7 +116,7 @@ fn stolen_graveyard_land_gets_an_exact_removable_departure_replacement() {
         ..CardRules::EMPTY
     };
     const DESTROY: CardRules = CardRules {
-        effect: Effect::Spell(LANDS, &[Instruction::Destroy]),
+        effect: Effect::Spell(LANDS, &[Instruction::DESTROY]),
         ..CardRules::EMPTY
     };
     const SHUFFLE_LAND: CardRules = CardRules {

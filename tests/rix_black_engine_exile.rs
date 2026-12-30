@@ -5,16 +5,8 @@ use rustmage_core::{
     engine::*,
 };
 
-const OPPONENT_INSTANT_OR_SORCERY: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 4 | 8,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OPPONENT_INSTANT_OR_SORCERY: TargetRule =
+    TargetRule::graveyard(4 | 8, TargetRelation::Opponent);
 
 const BORROW: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
@@ -29,39 +21,30 @@ const BORROW: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
-const OPPONENT_CREATURE: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const OPPONENT_CREATURE: TargetRule = TargetRule::OPPOSING_CREATURE;
 
 const DEATH_EXILE: CardRules = CardRules {
     effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(OPPONENT_CREATURE))),
     aura: Some(AuraSpec {
         kinds: 1,
-        relation: 1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
+        relation: CastRelation::Opponent,
     }),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttachedCreatureDies,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subject: DepartureSubject::AttachedToSource,
+            ..DepartureRule::CREATURE_DIES
+        }),
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::DepartureOwner,
                 amount: AmountValue::DeathEventPower,
+                result: LibraryExile::Remember,
             },
-            Instruction::GrantExiledResultAnyTypeCastWhileExiled,
+            Instruction::GrantExiled(ExileGrant {
+                payment: ExilePayment::AnyType,
+                ..ExileGrant::cast(ExileWindow::WhileExiled)
+            }),
         ],
     }],
     ..CardRules::EMPTY

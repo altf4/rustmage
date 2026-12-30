@@ -907,7 +907,7 @@ fn illusion_spinners_untapped_hexproof_exact_incarnation_and_ability_removal() {
     );
     g.state.priority = Player::P1;
     assert!(!g.cast_target_matches(
-        TargetRule::Creature,
+        TargetRule::CREATURE,
         Player::P1,
         g.object_ref(enemy_spell),
         g.state.objects[enemy_spell as usize].card,
@@ -916,7 +916,7 @@ fn illusion_spinners_untapped_hexproof_exact_incarnation_and_ability_removal() {
     g.tap_objects(&[source]);
     assert!(!g.keywords(source).contains(Keywords::HEXPROOF));
     assert!(g.cast_target_matches(
-        TargetRule::Creature,
+        TargetRule::CREATURE,
         Player::P1,
         g.object_ref(enemy_spell),
         g.state.objects[enemy_spell as usize].card,
@@ -6616,7 +6616,12 @@ fn ajani_outland_chaperone_ultimate_looks_at_current_life_privately_and_enters_a
         .map(|name| spawn(&mut g, p, Card::from_name(name).unwrap(), Zone::Library))
         .collect();
         let big = spawn(&mut g, p, Card::HillGiant, Zone::Library);
-        let land = spawn(&mut g, p, Card::Island, Zone::Library);
+        let land = spawn(
+            &mut g,
+            p,
+            Card::from_name("Treasure Vault").unwrap(),
+            Zone::Library,
+        );
         g.state.players[p.index()].life = 1;
         g.set_counters(source, Counters::of(CounterKind::Loyalty, 7));
         reject_atomic(

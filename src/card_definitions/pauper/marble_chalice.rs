@@ -1,23 +1,5 @@
-const ACTIVATION: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-    sorcery: false,
-    once_per_turn: false,
-    cycling: false,
-    exhaust: false,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
-        ..ACTIVATION
-    }],
+    activated: &[ActivatedAbility::tap(&[Instruction::gain_life(1)])],
     ..CardRules::EMPTY
 };

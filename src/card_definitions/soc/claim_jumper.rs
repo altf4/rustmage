@@ -1,36 +1,29 @@
-const BEHIND_ON_LANDS: StepGuard = StepGuard::Expression {
-    value: StatValue::OpponentControlsMoreLands,
-    minimum: Some(1),
-    maximum: None,
-};
-const FIND_PLAINS: Instruction = Instruction::SearchWithoutShuffle(SearchSpec {
-    filter: SearchFilter::Subtype("Plains"),
-    maximum: 1,
-    destination: SearchDestination::Battlefield,
-    tapped: true,
-    reveal: false,
-});
+const BEHIND_ON_LANDS: StepGuard = StepGuard::at_least(StatValue::OpponentControlsMoreLands, 1);
+const FIND_PLAINS: Instruction = Instruction::SearchWithoutShuffle(SearchSpec::to_battlefield(
+    SearchFilter::Subtype("Plains"),
+    1,
+    true,
+));
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::VIGILANCE,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             guard: BEHIND_ON_LANDS,
             event: &TriggerCondition::SelfEnters,
         },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
+        &[
+            Instruction::may(1),
             FIND_PLAINS,
             Instruction::If {
                 guard: BEHIND_ON_LANDS,
                 skip: 2,
             },
-            Instruction::May { skip: 1 },
+            Instruction::may(1),
             FIND_PLAINS,
             Instruction::ShuffleAfterSearches,
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

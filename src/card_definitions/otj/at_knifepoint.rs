@@ -1,20 +1,12 @@
 const fn first_strike(subtype: &'static str) -> KeywordGrant {
-    KeywordGrant {
-        condition: None,
-        requires_life_gain: false,
-        filter: CreatureFilter {
-            relation: 0,
-            other: false,
+    KeywordGrant::matching(
+        CreatureFilter {
             subtype: Some(subtype),
-            keyword: Keywords::NONE,
-            attacking: false,
-            tokens: None,
-            artifact: false,
+            ..CreatureFilter::YOURS
         },
-        source_only: false,
-        own_turn: true,
-        keywords: Keywords::FIRST_STRIKE,
-    }
+        Keywords::FIRST_STRIKE,
+    )
+    .during_your_turn()
 }
 const GRANTS: &[KeywordGrant] = &[
     first_strike(OUTLAW_SUBTYPES[0]),
@@ -30,25 +22,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::KeywordGrant(0, GRANTS[0]),
-            StaticAbilityFragment::KeywordGrant(1, GRANTS[1]),
-            StaticAbilityFragment::KeywordGrant(2, GRANTS[2]),
-            StaticAbilityFragment::KeywordGrant(3, GRANTS[3]),
-            StaticAbilityFragment::KeywordGrant(4, GRANTS[4]),
+            StaticAbilityFragment::KeywordGrant(GRANTS[0]),
+            StaticAbilityFragment::KeywordGrant(GRANTS[1]),
+            StaticAbilityFragment::KeywordGrant(GRANTS[2]),
+            StaticAbilityFragment::KeywordGrant(GRANTS[3]),
+            StaticAbilityFragment::KeywordGrant(GRANTS[4]),
         ],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokens {
-            token: Card::from_catalogue_id(5612),
-            amount: 1,
-            tapped: false,
-        }],
-    }],
-    extras: &CardExtras {
-        keyword_grants: GRANTS,
-        ..CardExtras::EMPTY
-    },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::OncePerTurn(&TriggerCondition::CommittedCrime),
+        &[Instruction::create_tokens(Card::from_catalogue_id(5612), 1)],
+    )],
     ..CardRules::EMPTY
 };

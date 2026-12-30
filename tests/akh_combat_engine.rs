@@ -1,16 +1,16 @@
 //! Amonkhet combat declarations, restrictions, and exact histories.
 
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const REFLECT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
-            base: &TargetRule::Creature,
+            base: &TargetRule::CREATURE,
             predicate: &TargetPredicate::BlockedOrWasBlockedByZombieThisTurn,
         })),
-        &[Instruction::Exile],
+        &[Instruction::EXILE],
     ),
     ..CardRules::EMPTY
 };
@@ -168,15 +168,11 @@ const CELEBRANT: CardRules = CardRules {
         condition: TriggerCondition::AttackExerted,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::UntapCreatures(CreatureFilter {
-                relation: 0,
-                other: true,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            }),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_OTHER_CREATURES,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::UNTAP,
+            },
             Instruction::AdditionalCombat,
         ],
     }],
@@ -393,10 +389,7 @@ const ACTIVATED_CELEBRANT: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ExertCost,
-            Instruction::GainLife(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::ExertCost, Instruction::gain_life(1)],
         sorcery: false,
         once_per_turn: false,
     }],
@@ -554,14 +547,8 @@ const fn own_combat_restriction(guard: StepGuard, block: bool) -> CombatRestrict
 }
 
 const OWN_OTHER_CREATURES: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
-    subtype: None,
-    basic: false,
     other: true,
-    cards_only: false,
+    ..CountFilter::controlled(1)
 };
 
 const BONTU_RESTRICTION: CombatRestriction = own_combat_restriction(
@@ -573,16 +560,16 @@ const BONTU_RESTRICTION: CombatRestriction = own_combat_restriction(
     true,
 );
 const HAZORET_RESTRICTION: CombatRestriction = own_combat_restriction(
-    StepGuard::Threshold {
-        value: StepValue::Hand,
+    StepGuard::Expression {
+        value: StatValue::ControllerHandSize,
         minimum: None,
         maximum: Some(1),
     },
     true,
 );
 const KEFNET_RESTRICTION: CombatRestriction = own_combat_restriction(
-    StepGuard::Threshold {
-        value: StepValue::Hand,
+    StepGuard::Expression {
+        value: StatValue::ControllerHandSize,
         minimum: Some(7),
         maximum: None,
     },
@@ -629,12 +616,8 @@ macro_rules! combat_guard_fixture {
             static_groups: &[StaticAbilityGroup {
                 line: 0,
                 first_layer: AbilityLayer::Rule,
-                fragments: &[StaticAbilityFragment::CombatRestriction(0, $restriction)],
+                fragments: &[StaticAbilityFragment::CombatRestriction($restriction)],
             }],
-            extras: &CardExtras {
-                combat_restriction: Some($restriction),
-                ..CardExtras::EMPTY
-            },
             ..CardRules::EMPTY
         }
     };
@@ -811,22 +794,18 @@ fn live_god_guard_work_stays_bounded_when_candidates_and_board_width_double() {
 
 #[test]
 fn untap_then_grow_keeps_creatures_that_were_present_before_the_untap() {
-    const OWN_CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter {
-        kinds: 1,
-        relation: 0,
-        nonland: false,
-        tapped: None,
-        without: Keywords::NONE,
-        subtype: None,
-        max_mana: u32::MAX,
-    }];
+    const OWN_CREATURES: &[BattlefieldFilter] = &[BattlefieldFilter::YOUR_CREATURE];
     const UNTAP_AND_GROW: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::UntapPermanentGroupAndGrow {
-                filters: OWN_CREATURES,
-                power: 1,
-                toughness: 1,
+            &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::Matching(OWN_CREATURES),
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Untap {
+                    power: 1,
+                    toughness: 1,
+                    keywords: Keywords::NONE,
+                },
             }],
         ),
         ..CardRules::EMPTY
@@ -839,10 +818,6 @@ fn untap_then_grow_keeps_creatures_that_were_present_before_the_untap() {
     };
     const STUN_ANIMATION: CardRules = CardRules {
         effect: Effect::Permanent,
-        extras: &CardExtras {
-            base_stat_setter: Some(BASE),
-            ..CardExtras::EMPTY
-        },
         static_groups: &[StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Type,
@@ -855,7 +830,7 @@ fn untap_then_grow_keeps_creatures_that_were_present_before_the_untap() {
                     subtypes: &[],
                     keywords: Keywords::NONE,
                 },
-                StaticAbilityFragment::BaseStatSetter(0, BASE),
+                StaticAbilityFragment::BaseStatSetter(BASE),
             ],
         }],
         ..CardRules::EMPTY

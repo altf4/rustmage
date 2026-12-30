@@ -1,7 +1,6 @@
 // A mono- or colorless source is absent from the total and needs only one match.
-const BONUSES: &[ScalingModifier] = &[ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::AtLeast {
+const BONUSES: &[ScalingModifier] = &[ScalingModifier::source(
+    StatValue::AtLeast {
         value: &StatValue::Sum(&[
             StatValue::MulticoloredPermanentsYouControl,
             StatValue::SourceColorCountMatches(ColorCount::Exactly(0)),
@@ -9,20 +8,18 @@ const BONUSES: &[ScalingModifier] = &[ScalingModifier {
         ]),
         minimum: 2,
     },
-    stats: Stats {
-        power: 1,
-        toughness: 1,
-    },
-}];
+    1,
+    1,
+)];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 1),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::ScalingModifier(0, BONUSES[0]),
-            StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::AtLeast {
+            StaticAbilityFragment::ScalingModifier(BONUSES[0]),
+            StaticAbilityFragment::KeywordGrant(KeywordGrant::source(Keywords::DEATHTOUCH).when(
+                StatValue::AtLeast {
                     value: &StatValue::Sum(&[
                         StatValue::MulticoloredPermanentsYouControl,
                         StatValue::SourceColorCountMatches(ColorCount::Exactly(0)),
@@ -30,16 +27,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     ]),
                     minimum: 2,
                 },
-                keywords: Keywords::DEATHTOUCH,
-            },
+            )),
         ],
     }],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            generic: 0,
-            colored: [0, 0, 1, 1, 0, 0],
-        }],
-        scaling_modifiers: BONUSES,
+        cost_alternatives: &[ManaCost::with_symbols(
+            0,
+            &[ChoiceColor::Black, ChoiceColor::Red],
+        )],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

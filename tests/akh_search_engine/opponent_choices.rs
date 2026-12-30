@@ -1,16 +1,7 @@
 //! Mandatory opposing object selections and public discard restrictions.
 use super::*;
 
-const UNFILTERED: SacrificeFilter = SacrificeFilter {
-    artifact_enchantment_or_token: false,
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 0,
-    nonland: false,
-    other: false,
-    tokens: None,
-    subtype: None,
-};
+const UNFILTERED: SacrificeFilter = SacrificeFilter::ANY;
 
 const WATCHER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -26,7 +17,7 @@ const WATCHER: CardRules = CardRules {
             kind: EffectChoiceKind::KeepGraveyardCardsThenExileOthers,
             players: PlayerSet::Opponent,
             filter: UNFILTERED,
-            amount: 2,
+            amount: AmountValue::Fixed(2),
             optional_skip: None,
         }],
         cycling: false,
@@ -44,7 +35,7 @@ const RICHES: CardRules = CardRules {
             kind: EffectChoiceKind::ChooseCreatureForOpponentToControl,
             players: PlayerSet::Opponent,
             filter: UNFILTERED,
-            amount: 1,
+            amount: AmountValue::Fixed(1),
             optional_skip: None,
         }],
     ),
@@ -53,9 +44,7 @@ const RICHES: CardRules = CardRules {
 
 const LAY_BARE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[Instruction::RevealTargetHandDiscardNonlegendaryNonland],
     ),
     ..CardRules::EMPTY

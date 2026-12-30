@@ -12,9 +12,7 @@ const CONSUMER: TriggeredAbility = TriggeredAbility {
         ordinal: None,
     },
     targets: TargetPlan::NONE,
-    program: &[Instruction::CopyCastSpell {
-        prior_spells: false,
-    }],
+    program: &[Instruction::COPY_SPELL],
 };
 const COPY: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -24,16 +22,14 @@ const COPY: CardRules = CardRules {
 const OPTIONAL: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         program: &[
-            Instruction::MayPayMana {
-                cost: ManaCost {
+            Instruction::may_pay(
+                &[ResolutionCost::mana(ManaCost {
                     colored: [0; 6],
                     generic: 1,
-                },
-                skip: 1,
-            },
-            Instruction::CopyCastSpell {
-                prior_spells: false,
-            },
+                })],
+                1,
+            ),
+            Instruction::COPY_SPELL,
         ],
         ..CONSUMER
     }],
@@ -43,7 +39,7 @@ const COUNT_CASTS: CardRules = CardRules {
     triggers: &[
         CONSUMER,
         TriggeredAbility {
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
             ..CONSUMER
         },
     ],
@@ -54,7 +50,7 @@ const ETB: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -370,33 +366,28 @@ fn inherited_instant_copy_preserves_mode_and_target_without_new_cast_events() {
 fn unrelated_and_narrow_instant_only_programs_do_not_allocate_permanent_capture_payloads() {
     const UNRELATED: CardRules = CardRules {
         triggers: &[TriggeredAbility {
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
             ..CONSUMER
         }],
         ..COPY
     };
     const PRIOR: CardRules = CardRules {
         triggers: &[TriggeredAbility {
-            program: &[Instruction::CopyCastSpell { prior_spells: true }],
+            program: &[Instruction::copy_spell(
+                SpellCopyCount::EarlierInstantsAndSorceries,
+            )],
             ..CONSUMER
         }],
         ..COPY
     };
     const CHOSEN_X: CardRules = CardRules {
         triggers: &[TriggeredAbility {
-            program: &[Instruction::CopyCastSpellChosenX],
+            program: &[Instruction::copy_spell(SpellCopyCount::ChosenX)],
             ..CONSUMER
         }],
         ..COPY
     };
-    const PREPARED: CardRules = CardRules {
-        triggers: &[TriggeredAbility {
-            program: &[Instruction::CopyPreparedCastSpell],
-            ..CONSUMER
-        }],
-        ..COPY
-    };
-    for rules in [&UNRELATED, &PRIOR, &CHOSEN_X, &PREPARED] {
+    for rules in [&UNRELATED, &PRIOR, &CHOSEN_X] {
         let _scope = fixture_rules::activate(&[(Card::from_name("Ghost Vacuum").unwrap(), rules)]);
         let mut g = scenario(Player::P0);
         let source = observer(&mut g, Player::P0);
@@ -415,6 +406,61 @@ fn unrelated_and_narrow_instant_only_programs_do_not_allocate_permanent_capture_
     assert!(g.state.stack_copy_data.is_none());
     drain(&mut g);
 }
+#[test]
+fn codie_copies_the_prepared_spell_after_it_is_countered_but_ignores_the_deck_card() {
+    let p = Player::P1;
+    let mut g = scenario(p);
+    let codie = put(&mut g, p, "Codie, Ravenous Codex", Zone::Battlefield);
+    let school = put(&mut g, p, "Joined Researchers", Zone::Battlefield);
+    let ordinary = put(&mut g, p, "Secret Rendezvous", Zone::Hand);
+    g.prepare_permanent(g.object_ref(school));
+    let prepared = g.observe(p).preparations[0].spell_copy.card;
+    assert_ne!(g.object_view(ordinary).card, g.object_view(prepared).card);
+
+    let mut normal = g.clone();
+    cast(&mut normal, ordinary, Some(Target::Player(p.other())));
+    drain(&mut normal);
+    assert_eq!(normal.state.players[p.index()].cards_drawn_this_turn, 3);
+
+    act(&mut g, Action::AnnounceExile { card: prepared });
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Player(p.other()),
+        },
+    );
+    if g.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut g, Action::FinishTargets);
+    }
+    pay(&mut g);
+    assert_eq!(
+        packet(&g, codie)
+            .copy_event
+            .as_ref()
+            .unwrap()
+            .spell
+            .source
+            .unwrap()
+            .object,
+        g.object_ref(prepared)
+    );
+    let mut both = g.clone();
+    drain(&mut both);
+    assert_eq!(both.state.players[p.index()].cards_drawn_this_turn, 6);
+
+    reach(&mut g, |action| matches!(action, Action::Pass));
+    if g.actor() != Some(p.other()) {
+        act(&mut g, Action::Pass);
+    }
+    let cancel = put(&mut g, p.other(), "Cancel", Zone::Hand);
+    cast(&mut g, cancel, Some(Target::Spell(prepared)));
+    drain(&mut g);
+    for player in [p, p.other()] {
+        assert_eq!(g.state.players[player.index()].cards_drawn_this_turn, 3);
+        assert_eq!(g.state.players[player.index()].spells_cast_this_turn, 1);
+    }
+}
+
 #[test]
 fn permanent_cast_does_not_consume_an_inherited_delayed_next_instant_permission() {
     let mut g = scenario(Player::P0);

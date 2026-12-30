@@ -2,20 +2,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::CastFromHand(&TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::CastFromHand(&TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::InstantSorcery,
                 ordinal: None,
             }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::MarkCastDreamExile],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CastOwnedDreamCard],
-        },
+            &[Instruction::MarkCastDreamExile],
+        ),
+        TriggeredAbility::attacks(&[Instruction::CastOwnedDreamCard]),
     ],
     ..CardRules::EMPTY
 };

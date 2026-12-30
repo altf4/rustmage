@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ReturnPermanentsWithoutKindsCountControlledNontokens(2),
+            Instruction::ReturnPermanentsWithoutKindsCountControlledNontokens(LAND_KIND),
             Instruction::IfAmountAtLeast {
                 value: AmountValue::MovedCount,
                 minimum: 4,

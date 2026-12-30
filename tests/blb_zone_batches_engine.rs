@@ -22,7 +22,7 @@ const LEAVE_OBSERVER: CardRules = CardRules {
             ..DepartureRule::ANY
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -32,11 +32,10 @@ const GRAVEYARD_COHORT_OBSERVER: CardRules = CardRules {
         condition: TriggerCondition::BattlefieldDepartureBatch(DepartureRule {
             kinds: 1 | 16,
             relation: CastRelation::You,
-            destinations: &[Zone::Graveyard],
-            ..DepartureRule::ANY
+            ..DepartureRule::DIES
         }),
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..LEAVE_OBSERVER
 };
@@ -48,12 +47,12 @@ const ENTER_OBSERVER: CardRules = CardRules {
             predicate: EntryPredicate::NoncreatureNonland,
             other: false,
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::creature_you_control())),
-        program: &[Instruction::PutCounters {
-            subject: Subject::Targets,
-            kind: CounterKind::PlusOne,
-            amount: 1,
-        }],
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_CREATURE)),
+        program: &[Instruction::put_counters(
+            Subject::Targets,
+            CounterKind::PlusOne,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -62,11 +61,11 @@ const OTHER_SUBTYPE_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(1, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::FilteredEntersBatchYou {
-            predicate: EntryPredicate::SubtypeAny(&["Bat", "Bird", "Rabbit", "Mouse"]),
+            predicate: EntryPredicate::subtypes(&["Bat", "Bird", "Rabbit", "Mouse"]),
             other: true,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+        program: &[Instruction::draw(1)],
     }],
     ..CardRules::EMPTY
 };
@@ -74,17 +73,10 @@ const OTHER_SUBTYPE_OBSERVER: CardRules = CardRules {
 const EXILE_ALL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::MoveBattlefield {
-            filters: &[BattlefieldFilter {
-                kinds: 0,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
-            exile: true,
+        &[Instruction::AffectBattlefieldGroup {
+            group: BattlefieldGroup::Matching(&[BattlefieldFilter::ANY]),
+            predicates: &[],
+            effect: BattlefieldGroupEffect::Exile,
         }],
     ),
     ..CardRules::EMPTY
@@ -92,16 +84,7 @@ const EXILE_ALL: CardRules = CardRules {
 
 const ANIMATE: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(16))),
         &[Instruction::AnimateNoncreatureTargets(AnimationSpec {
             artifact: true,
             creature_types: AnimationCreatureTypes::Unchanged,
@@ -118,18 +101,9 @@ const RETURN: CardRules = CardRules {
         TargetPlan::Single(TargetSpec {
             min: 1,
             max: 4,
-            rule: TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 0,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::in_your_graveyard(0),
         }),
-        &[Instruction::ReturnToBattlefield],
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };

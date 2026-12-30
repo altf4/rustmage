@@ -6,29 +6,18 @@ const COMBAT: CombatRestriction = CombatRestriction {
 };
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(object(1 | 64))),
+    effect: Effect::Aura(one(TargetRule::CREATURE_OR_PLANESWALKER)),
     aura: Some(AuraSpec {
-        kinds: 1 | 64,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
+        kinds: CREATURE_KIND | PLANESWALKER_KIND,
+        relation: CastRelation::Any,
     }),
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
         fragments: &[
-            StaticAbilityFragment::CombatRestriction(0, COMBAT),
+            StaticAbilityFragment::CombatRestriction(COMBAT),
             StaticAbilityFragment::AttachedActivationsProhibited,
         ],
     }],
-    extras: &CardExtras {
-        combat_restriction: Some(COMBAT),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

@@ -6,12 +6,9 @@ use rustmage_core::{cards::*, engine::*};
 const COPY_ZOMBIES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::FilteredEntersYou(EntryPredicate::NontokenSubtype("Zombie")),
+        condition: TriggerCondition::enters_you(EntryPredicate::nontoken_subtypes(&["Zombie"])),
         targets: TargetPlan::NONE,
-        program: &[Instruction::CreateCopyToken {
-            subject: Subject::Entering,
-            amount: 1,
-        }],
+        program: &[Instruction::copy_tokens(Subject::Entering, 1)],
     }],
     ..CardRules::EMPTY
 };
@@ -52,12 +49,12 @@ const ARRIVALS: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::CreatureCardEntersYourGraveyard,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::CreatureCardsEnterYourGraveyard,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -101,7 +98,10 @@ const LIBRARY: CardRules = CardRules {
         origin: ActivationOrigin::Graveyard,
         cost: ActivationCost::ZERO,
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutGraveyardSourceSecondFromTop],
+        program: &[Instruction::PutSourceInLibrary {
+            origin: Zone::Graveyard,
+            position: LibraryPosition::FromTop(2),
+        }],
         sorcery: false,
         once_per_turn: false,
         exhaust: false,

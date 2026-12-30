@@ -185,6 +185,11 @@ fn snc_search_lands_sacrifice_then_search_only_their_three_basic_types() {
             let enemy = put(&mut game, p.other(), types[0], Zone::Library);
             act(&mut game, Action::PlayLand { card: fetch });
             assert!(!game.object_view(fetch).tapped, "{name}");
+            let mut prevented = game.clone();
+            with_prevented_zone_move(game.object_ref(fetch), || pass_pair(&mut prevented));
+            assert_eq!(prevented.object_view(fetch).zone, Zone::Battlefield);
+            assert!(prevented.state.stack.is_empty());
+            assert!(prevented.observe(p).search_choice.is_none());
             pass_pair(&mut game);
             assert_eq!(game.object_view(fetch).zone, Zone::Graveyard, "{name}");
             assert_eq!(game.state.players[p.index()].life, 20);
@@ -524,7 +529,18 @@ fn scuttling_butler_rechecks_both_permanents_and_bookcase_grants_evasion() {
     pay(&mut game);
     settle(&mut game);
     assert!(game.object_view(bookcase).tapped);
-    assert!(!game.keywords(butler).contains(Keywords::CANT_BE_BLOCKED));
+    assert!(game.keywords(butler).contains(Keywords::CANT_BE_BLOCKED));
+    for observer in [p, p.other()] {
+        assert!(game.observe(observer).keyword_effects.iter().any(|row| {
+            row.recipient == game.object_ref(butler)
+                && row.origin
+                    == (KeywordEffectOrigin::Resolution {
+                        source: game.object_ref(bookcase),
+                    })
+                && row.keywords == Keywords::NONE
+                && row.rules == Keywords::CANT_BE_BLOCKED
+        }));
+    }
     assert!(!game.can_block_pair(blocker, butler));
     let mut blanked = game.clone();
     let spell = put(&mut blanked, p, "Mercurial Transformation", Zone::Hand);

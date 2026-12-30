@@ -5,7 +5,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const RED: u8 = 1 << ChoiceColor::Red.index();
 const GREEN: u8 = 1 << ChoiceColor::Green.index();
-const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::Creature));
+const CREATURE: TargetPlan = TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE));
 const THRUN: CardRules = CardRules {
     effect: Effect::Creature(5, 5),
     static_groups: &[StaticAbilityGroup {
@@ -28,7 +28,7 @@ const TARGETING_ACTIVATION: ActivatedAbility = ActivatedAbility {
     sorcery: false,
     cost: ActivationCost::ZERO,
     targets: CREATURE,
-    program: &[Instruction::Tap],
+    program: &[Instruction::Tap(Subject::Targets)],
 };
 const ABILITY_SOURCE: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
@@ -43,16 +43,7 @@ const SKRELV: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1,
-            relation: 0,
-            other: true,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OTHER_CREATURE_YOU_CONTROL)),
         program: &[
             Instruction::ChooseColor,
             Instruction::GrantToxic {
@@ -92,7 +83,7 @@ fn spell_can_target(game: &Game, owner: Player, card: Card, target: CardId) -> b
         u64::MAX,
         [0; 6],
     );
-    proposal.item_target_matches(&item, TargetRule::Creature, Target::Card(target))
+    proposal.item_target_matches(&item, TargetRule::CREATURE, Target::Card(target))
 }
 
 #[test]
@@ -213,7 +204,7 @@ fn opposing_ability_sources_use_current_and_last_known_colors_and_controller() {
         let legal = |game: &Game| {
             game.item_target_matches(
                 &game.state.stack[0],
-                TargetRule::Creature,
+                TargetRule::CREATURE,
                 Target::Card(target),
             )
         };
@@ -230,7 +221,7 @@ fn opposing_ability_sources_use_current_and_last_known_colors_and_controller() {
         controlled_copy.is_copy = true;
         assert!(!game.item_target_matches(
             &controlled_copy,
-            TargetRule::Creature,
+            TargetRule::CREATURE,
             Target::Card(target)
         ));
         let mut stolen = game.clone();
@@ -418,42 +409,26 @@ const VEIL: CardRules = CardRules {
         &[
             Instruction::GrantControlledSpellsUncounterableThisTurn,
             Instruction::PlayerHexproofFromColorsThisTurn(&[ChoiceColor::Blue, ChoiceColor::Black]),
-            Instruction::GrantPermanentGroupKeywords {
-                filters: &[BattlefieldFilter {
-                    kinds: 0,
-                    relation: 0,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                keywords: Keywords::hexproof_from_color(ChoiceColor::Blue)
-                    .union(Keywords::hexproof_from_color(ChoiceColor::Black)),
+            Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_PERMANENTS,
+                predicates: &[],
+                effect: BattlefieldGroupEffect::Grant(
+                    Keywords::hexproof_from_color(ChoiceColor::Blue)
+                        .union(Keywords::hexproof_from_color(ChoiceColor::Black)),
+                ),
             },
         ],
     ),
     ..CardRules::EMPTY
 };
 const PLAYER_OR_PERMANENT: TargetRule = TargetRule::Union(&[
-    TargetRule::Player {
-        opponent_only: false,
-    },
-    TargetRule::Object {
-        zone: TargetZone::Battlefield,
-        kinds: 0,
-        relation: -1,
-        other: false,
-        nonland: false,
-        tapped: false,
-        min_mana: 0,
-        max_mana: u32::MAX,
-    },
+    TargetRule::PLAYER,
+    TargetRule::permanent(0, TargetRelation::Any),
 ]);
 const AIMED_SPELL: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(PLAYER_OR_PERMANENT)),
-        &[Instruction::Damage(1)],
+        &[Instruction::damage(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -461,20 +436,15 @@ const DEATH_TRIGGER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfDies,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
-        program: &[Instruction::Damage(1)],
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+        program: &[Instruction::damage(1)],
     }],
     ..CardRules::EMPTY
 };
 const COUNTER_AND_DRAW: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Spell)),
-        &[
-            Instruction::Counter,
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
+        &[Instruction::Counter, Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -795,10 +765,15 @@ fn a_named_creature_pump_uses_current_control_and_copiable_names() {
             guard: ActivationGuard::Always,
             origin: ActivationOrigin::Battlefield,
             targets: TargetPlan::NONE,
-            program: &[Instruction::GrowNamedControlledCreatures {
-                name: "Grizzly Bears",
-                power: 1,
-                toughness: 0,
+            program: &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::YOUR_CREATURES,
+                predicates: &[TargetPredicate::Name("Grizzly Bears")],
+                effect: BattlefieldGroupEffect::Modify {
+                    power: 1,
+                    toughness: 0,
+                    amount: AmountValue::Fixed(1),
+                    keywords: Keywords::NONE,
+                },
             }],
             sorcery: false,
             cycling: false,

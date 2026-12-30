@@ -1,14 +1,9 @@
 // Complete Oracle federation behavior, checked against pinned XMage.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 5),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        &[
             Instruction::DrawRemembered(AmountValue::Divided {
                 value: &AmountValue::Stat(StatValue::DistinctControlledCreatureTypesExcept("Borg")),
                 divisor: printed_nonzero!(5),
@@ -17,12 +12,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 minimum: 3,
                 skip: 1,
             },
-            Instruction::PutPlayerCreatureCounters {
-                players: PlayerSet::Controller,
-                kind: CounterKind::PlusOne,
-                amount: 2,
-            },
+            Instruction::put_group_counters(
+                BattlefieldGroup::YOUR_CREATURES,
+                CounterKind::PlusOne,
+                2,
+            ),
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

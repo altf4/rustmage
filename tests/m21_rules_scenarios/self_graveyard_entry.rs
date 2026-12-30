@@ -17,11 +17,7 @@ const ENTRANT: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::ExileBattlefieldSourceOrSkip(1),
-            Instruction::CreateTokens {
-                token: DEMON,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(DEMON, 1),
         ],
     }],
     static_groups: &[StaticAbilityGroup {
@@ -35,7 +31,7 @@ const ENTRANT: CardRules = CardRules {
 };
 
 const COUNTER: CardRules = CardRules {
-    effect: Effect::Spell(one(TargetRule::Spell), &[Instruction::Counter]),
+    effect: Effect::Spell(one(TargetRule::SPELL), &[Instruction::Counter]),
     ..CardRules::EMPTY
 };
 

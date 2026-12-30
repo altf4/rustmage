@@ -19,11 +19,11 @@ const SOURCE: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const SCRY: CardRules = CardRules {
-    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::Scry(2)]),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::scry(2)]),
     ..CardRules::EMPTY
 };
 const SURVEIL: CardRules = CardRules {
-    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::Surveil(2)]),
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::surveil(2)]),
     ..CardRules::EMPTY
 };
 

@@ -1,16 +1,12 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::CreatureDies {
-            relation: CastRelation::Any,
-            other: false,
-            nontoken: false,
-            subtype: None,
-        },
-        targets: one(TargetRule::Player {
-            opponent_only: false,
+        condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subject: DepartureSubject::SelfOrOtherMatching,
+            ..DepartureRule::CREATURE_DIES
         }),
-        program: &[Instruction::Mill(PlayerSet::Targeted, MillAmount::Fixed(1))],
+        targets: one(TargetRule::PLAYER),
+        program: &[Instruction::mill(PlayerSet::Targeted, 1)],
     }],
     ..CardRules::EMPTY
 };

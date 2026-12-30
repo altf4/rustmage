@@ -1,17 +1,8 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 65,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        one(TargetRule::CREATURE_OR_PLANESWALKER),
         &[
-            Instruction::Destroy,
+            Instruction::DESTROY,
             Instruction::ScheduleTurnTrigger {
                 event: TurnCallbackEvent::AnyCreatureBlocks,
                 ability: 0,
@@ -19,10 +10,12 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             },
         ],
     ),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::EventObjectController, 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::LoseLife(
+            PlayerSet::EventObjectController,
+            AmountValue::Fixed(1),
+        )],
+    )],
     ..CardRules::EMPTY
 };

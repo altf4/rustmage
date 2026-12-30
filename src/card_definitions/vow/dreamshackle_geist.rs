@@ -1,30 +1,21 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 1),
     keywords: Keywords::FLYING,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::BeginCombat,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
-            SpellMode {
-                text: "Choose no modes.",
-                targets: TargetPlan::NONE,
-                program: &[],
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_BEGINNING_OF_COMBAT,
+        &[Instruction::optional_modes(&[
+            SpellMode::no_modes("Choose no modes."),
             SpellMode {
                 text: "Tap target creature.",
-                targets: one(TargetRule::Creature),
-                program: &[Instruction::Tap],
+                targets: one(TargetRule::CREATURE),
+                program: &[Instruction::Tap(Subject::Targets)],
             },
             SpellMode {
                 text: "Target creature does not untap during its controller’s next untap step.",
-                targets: one(TargetRule::Creature),
+                targets: one(TargetRule::CREATURE),
                 program: &[Instruction::PreventNextControllerUntap(Subject::Targets)],
             },
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

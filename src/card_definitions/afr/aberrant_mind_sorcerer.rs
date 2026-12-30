@@ -2,16 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 12,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
+        targets: one(TargetRule::in_your_graveyard(INSTANT_OR_SORCERY)),
         program: &[
             Instruction::RollDice(DiceRollSpec::D20),
             Instruction::IfDieResult {
@@ -19,14 +10,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 maximum: 9,
                 skip: 2,
             },
-            Instruction::May { skip: 1 },
-            Instruction::TopLibrary,
+            Instruction::may(1),
+            Instruction::PutTargetsInLibrary(LibraryPosition::TOP),
             Instruction::IfDieResult {
                 minimum: 10,
                 maximum: 20,
                 skip: 1,
             },
-            Instruction::ReturnToHand,
+            Instruction::RETURN_TO_HAND,
         ],
     }],
 

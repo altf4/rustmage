@@ -31,21 +31,14 @@ fn non_gnome_attack_group_creates_scaled_attackers_from_live_or_departure_counte
     const ANIM: CardRules = CardRules {
         effect: Effect::Creature(1, 2),
         triggers: &[TriggeredAbility {
-            condition: TriggerCondition::ControlledSubtypeAttacks {
-                subtype: "Gnome",
-                exclude: true,
-                one_or_more: true,
-            },
+            condition: TriggerCondition::attack_with(1, AttackerFilter::WithoutSubtype("Gnome")),
             targets: TargetPlan::NONE,
             program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Source,
-                    kind: CounterKind::PlusOne,
-                    amount: 1,
-                },
-                Instruction::CreateTokensAttackingScaled {
+                Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
+                Instruction::CreateTokensAttacking {
                     token: GNOME,
                     amount: AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
+                    tapped: true,
                 },
             ],
         }],
@@ -76,9 +69,13 @@ fn non_gnome_attack_group_creates_scaled_attackers_from_live_or_departure_counte
     assert_eq!(game.state.stack.len(), 1);
     let trigger = &game.state.stack[0];
     assert_eq!(trigger.source.unwrap().id, source);
-    let declared = trigger.reflexive_subject.as_ref().unwrap();
+    assert_eq!(trigger.declared_attacker_count(), 2);
+    let declared = trigger.event_object.as_ref().unwrap();
     assert_eq!(declared.object, game.object_ref(first));
-    assert_eq!(declared.additional_objects, vec![game.object_ref(second)]);
+    assert_eq!(
+        declared.semantic_objects.as_deref().map(Vec::as_slice),
+        Some(&[DamageSourceRef::Object(game.object_ref(second))][..])
+    );
 
     let mut departed = game.clone();
     departed.add_counter(source, CounterKind::PlusOne, 3);
@@ -147,29 +144,17 @@ fn each_declared_pirate_reserves_a_separate_unused_mode() {
         SpellMode {
             text: "Gain 1 life",
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         SpellMode {
             text: "Target creature can't block this turn",
-            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            })),
-            program: &[Instruction::GrantKeywords {
-                subject: Subject::Targets,
-                keywords: Keywords::CANT_BLOCK,
-            }],
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+            program: &[Instruction::prevent_blocking(Subject::Targets)],
         },
         SpellMode {
             text: "Draw a card",
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ];
     const BREECHES: CardRules = CardRules {
@@ -178,10 +163,12 @@ fn each_declared_pirate_reserves_a_separate_unused_mode() {
             condition: TriggerCondition::ControlledSubtypeAttacks {
                 subtype: "Pirate",
                 exclude: false,
-                one_or_more: false,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::ModalOncePerTurn(MODES)],
+            program: &[Instruction::Modal {
+                modes: MODES,
+                selection: ModeSelection::OncePerTurn,
+            }],
         }],
         ..CardRules::EMPTY
     };
@@ -255,11 +242,7 @@ fn simultaneous_mana_cost_taps_trigger_once_for_only_controlled_nontoken_merfolk
                 nontoken: true,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::CreateTokens {
-                token: MERFOLK,
-                amount: 1,
-                tapped: false,
-            }],
+            program: &[Instruction::create_tokens(MERFOLK, 1)],
         }],
         ..CardRules::EMPTY
     };

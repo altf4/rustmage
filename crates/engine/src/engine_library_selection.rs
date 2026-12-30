@@ -254,7 +254,7 @@ impl Game {
                     self.current_kinds(id) & crate::cards::PERMANENT_KINDS != 0
                 }
                 LibrarySelectionFilter::NonlandPermanent => {
-                    crate::cards::CastFilter::Permanent.matches(c)
+                    crate::cards::nonland_permanent(self.current_kinds(id))
                 }
                 LibrarySelectionFilter::ManaValueAtMost(maximum) => {
                     self.object_mana_value(id) <= maximum
@@ -337,7 +337,6 @@ impl Game {
             other_reveal: None,
             top_land: Some(stage),
             spec: LibrarySelectionSpec {
-                look: 1,
                 count: LibrarySelectionCount::Fixed(1),
                 filter: LibrarySelectionFilter::Any,
                 optional: true,
@@ -374,22 +373,18 @@ impl Game {
         item: &SpellView,
         amount: AmountValue,
     ) -> bool {
-        let pending = self.start_library_selection_to(
+        let pending = self.start_library_selection(
             item,
-            LibrarySelectionEffect {
-                spec: LibrarySelectionSpec {
-                    look: 0,
+            LibrarySelectionEffect::to_hand(
+                LibraryLook::Amount(amount),
+                LibrarySelectionSpec {
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Any,
                     optional: true,
                     reveal: false,
                     remainder: LibraryRemainder::Keep,
                 },
-                look: LibraryLook::Amount(amount),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            },
+            ),
         );
         if pending {
             self.state
@@ -402,22 +397,6 @@ impl Game {
         pending
     }
     pub(super) fn start_library_selection(
-        &mut self,
-        item: &SpellView,
-        spec: LibrarySelectionSpec,
-    ) -> bool {
-        self.start_library_selection_to(
-            item,
-            LibrarySelectionEffect {
-                spec,
-                look: LibraryLook::Fixed(spec.look),
-                destination: LibraryPickDestination::Hand,
-                public: false,
-                maximum_mana_value: None,
-            },
-        )
-    }
-    pub(super) fn start_library_selection_to(
         &mut self,
         item: &SpellView,
         effect: LibrarySelectionEffect,
@@ -434,7 +413,6 @@ impl Game {
             item,
             LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 1,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Kinds(1 | 2),
                     optional: true,
@@ -548,7 +526,6 @@ impl Game {
             item,
             LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::ExcludingKinds(2),
                     optional: false,
@@ -570,20 +547,16 @@ impl Game {
         look: u16,
         groups: [u16; 2],
     ) -> bool {
-        let effect = LibrarySelectionEffect {
-            spec: LibrarySelectionSpec {
-                look,
+        let effect = LibrarySelectionEffect::to_hand(
+            LibraryLook::Fixed(look),
+            LibrarySelectionSpec {
                 count: LibrarySelectionCount::OnePerKindGroup(groups),
                 filter: LibrarySelectionFilter::Kinds(groups[0] | groups[1]),
                 optional: true,
                 reveal: true,
                 remainder: LibraryRemainder::BottomRandom,
             },
-            look: LibraryLook::Fixed(look),
-            destination: LibraryPickDestination::Hand,
-            public: false,
-            maximum_mana_value: None,
-        };
+        );
         let mut next = None;
         for owner in [self.state.active.other(), self.state.active] {
             if self.start_library_selection_for_owner(
@@ -684,7 +657,6 @@ impl Game {
             owner,
             LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look,
                     count: LibrarySelectionCount::Fixed(count),
                     filter: LibrarySelectionFilter::Any,
                     optional: false,
@@ -709,7 +681,6 @@ impl Game {
             owner,
             LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: count,
                     count: LibrarySelectionCount::Fixed(0),
                     filter: LibrarySelectionFilter::Any,
                     optional: true,
@@ -734,7 +705,6 @@ impl Game {
             owner,
             LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 1,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Any,
                     optional: true,
@@ -759,7 +729,6 @@ impl Game {
             item,
             LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 2,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Any,
                     optional: false,
@@ -1228,11 +1197,10 @@ impl Game {
         true
     }
     pub(super) fn start_optional_bottom_of_top(&mut self, item: &SpellView) -> bool {
-        self.start_library_selection_to(
+        self.start_library_selection(
             item,
             LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look: 1,
                     count: LibrarySelectionCount::Fixed(0),
                     filter: LibrarySelectionFilter::Any,
                     optional: false,
@@ -1248,11 +1216,10 @@ impl Game {
     }
 
     pub(super) fn start_alternating_library_picks(&mut self, item: &SpellView, look: u16) -> bool {
-        if !self.start_library_selection_to(
+        if !self.start_library_selection(
             item,
             LibrarySelectionEffect {
                 spec: LibrarySelectionSpec {
-                    look,
                     count: LibrarySelectionCount::Fixed(1),
                     filter: LibrarySelectionFilter::Any,
                     optional: false,

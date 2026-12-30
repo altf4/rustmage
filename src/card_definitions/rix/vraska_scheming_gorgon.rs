@@ -1,24 +1,3 @@
-const fn loyalty(
-    change: i32,
-    targets: TargetPlan,
-    program: &'static [Instruction],
-) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(change),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        cycling: false,
-        exhaust: false,
-        sorcery: true,
-        once_per_turn: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -26,40 +5,38 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             2,
             TargetPlan::NONE,
-            &[Instruction::GrowPlayerCreatures {
-                players: PlayerSet::Controller,
-                power: 1,
-                toughness: 0,
-            }],
+            &[Instruction::grow_group(
+                BattlefieldGroup::YOUR_CREATURES,
+                1,
+                0,
+            )],
         ),
-        loyalty(-3, one(TargetRule::Creature), &[Instruction::Destroy]),
-        loyalty(
+        ActivatedAbility::loyalty(-3, one(TargetRule::CREATURE), &[Instruction::DESTROY]),
+        ActivatedAbility::loyalty(
             -10,
             TargetPlan::NONE,
             &[
-                Instruction::GrantControlledCreaturesThisTurn(Keywords::DEATHTOUCH),
-                Instruction::BoostControlledPermanentsAndGrantTrigger {
-                    filter: ControlledPermanentFilter {
-                        all_kinds: 1,
-                        ..ControlledPermanentFilter::ANY
+                Instruction::grant_group(BattlefieldGroup::YOUR_CREATURES, Keywords::DEATHTOUCH),
+                Instruction::affect_group(
+                    BattlefieldGroup::YOUR_CREATURES,
+                    BattlefieldGroupEffect::GrantTrigger {
+                        stats: Stats {
+                            power: 0,
+                            toughness: 0,
+                        },
+                        keywords: Keywords::NONE,
+                        ability: 0,
                     },
-                    stats: Stats {
-                        power: 0,
-                        toughness: 0,
-                    },
-                    keywords: Keywords::NONE,
-                    trigger: 0,
-                },
+                ),
             ],
         ),
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::SourceDealtDamageToOpponent),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::LoseGame(PlayerSet::DamagedPlayer)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::DAMAGE_TO_OPPONENT),
+        &[Instruction::LoseGame(PlayerSet::DamagedPlayer)],
+    )],
     ..CardRules::EMPTY
 };

@@ -116,8 +116,12 @@ impl Game {
                     })
                 })
                 .collect(),
-            Subject::Attached => self
-                .attached_subject(item)
+            Subject::Event
+            | Subject::DamageDealer
+            | Subject::DamageRecipient
+            | Subject::Attached => self
+                .single_permanent_subject(item, subject)
+                .filter(|&id| subject != Subject::Attached || self.is_creature(id))
                 .map(|id| {
                     vec![ConniverView {
                         object: self.object_ref(id),
@@ -167,7 +171,7 @@ impl Game {
             }
             let card = self.state.objects[id as usize].card;
             let source = self.object_ref(id);
-            for (index, spec) in card.replacement_effects().iter().enumerate() {
+            for (index, spec) in card.replacement_effects().enumerate() {
                 let ability = u16::try_from(index).capacity("replacement slot");
                 if *spec != crate::cards::ReplacementSpec::ConniveDraw {
                     continue;

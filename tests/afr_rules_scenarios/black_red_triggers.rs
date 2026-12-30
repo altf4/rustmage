@@ -44,7 +44,7 @@ const POWER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Reflexive,
         targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(20)],
+        program: &[Instruction::damage(20)],
     }],
     ..CardRules::EMPTY
 };
@@ -56,9 +56,10 @@ const ENTERED: CardRules = CardRules {
             ..ACTIVATE.cost
         },
         targets: one(TargetRule::Any),
-        program: &[Instruction::DamageScaled(
-            AmountValue::SubtypeEntriesThisTurn("Goblin"),
-        )],
+        program: &[Instruction::Damage {
+            amount: AmountValue::SubtypeEntriesThisTurn("Goblin"),
+            mode: DamageMode::Normal,
+        }],
         ..ACTIVATE
     }],
     ..CardRules::EMPTY
@@ -77,19 +78,18 @@ const WIGHT: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     activated: &[ActivatedAbility {
         targets: one(TargetRule::Any),
-        program: &[Instruction::Damage(1)],
+        program: &[Instruction::damage(1)],
         ..ACTIVATE
     }],
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DamagedCreatureDies,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::CreateTokens {
-                token: ZOMBIE,
-                amount: 1,
-                tapped: true,
+            Instruction::create_tapped_tokens(ZOMBIE, 1),
+            Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Event,
+                result: ArrivalExile::Only,
             },
-            Instruction::ExileEventGraveyardCard,
         ],
     }],
     ..CardRules::EMPTY
@@ -99,19 +99,10 @@ const MANTICORE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::Filtered {
-            base: &TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            base: &TargetRule::OPPOSING_CREATURE,
             predicate: &TargetPredicate::Damaged,
         }),
-        program: &[Instruction::Destroy],
+        program: &[Instruction::DESTROY],
     }],
     ..CardRules::EMPTY
 };

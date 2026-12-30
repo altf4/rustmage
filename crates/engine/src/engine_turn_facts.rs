@@ -786,7 +786,6 @@ fn condition_uses_facts(condition: TriggerCondition) -> bool {
         .clauses()
         .take_while(|c| !matches!(c, TriggerCondition::CopiedTemplate(_)))
         .any(|clause| match clause {
-            TriggerCondition::AtStep { guard, .. } => guard_uses_facts(guard),
             TriggerCondition::SpellCast {
                 filter: CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked,
                 ..
@@ -802,7 +801,7 @@ fn trigger_uses_facts(ability: &TriggeredAbility) -> bool {
         || ability.program.iter().any(|i| {
             matches!(
                 i,
-                Instruction::DrawScaled(_, AmountValue::CastCardTypeCount)
+                Instruction::Draw(_, AmountValue::CastCardTypeCount)
                     | Instruction::SkipIfFaceDownEntryOrTurnUp(_)
             )
         })
@@ -953,20 +952,19 @@ impl Game {
     // Suppression does not hide a publicly known definition.
     pub(super) fn observes_turn_facts(&self, id: CardId, card: Card) -> bool {
         self.has_trigger(id, trigger_uses_facts)
-            || card.static_ability_groups().iter().any(|group| {
-                group.fragments.iter().any(|fragment| match fragment {
-                    StaticAbilityFragment::CannotBeBlockedAfterHistoricCast => true,
-                    StaticAbilityFragment::KeywordGrant(_, grant) => {
-                        grant.condition == Some(StatValue::ArtifactEnteredThisTurn)
-                    }
-                    StaticAbilityFragment::CostReduction(_, rule) => {
-                        matches!(
-                            rule.filter,
-                            CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked
-                        )
-                    }
-                    _ => false,
-                })
+            || card.static_fragments().any(|fragment| match fragment {
+                StaticAbilityFragment::CannotBeBlockedAfterHistoricCast => true,
+                StaticAbilityFragment::KeywordGrant(grant)
+                | StaticAbilityFragment::StaticRuleGrant(grant) => {
+                    grant.condition == Some(StatValue::ArtifactEnteredThisTurn)
+                }
+                StaticAbilityFragment::CostReduction(rule) => {
+                    matches!(
+                        rule.filter,
+                        CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked
+                    )
+                }
+                _ => false,
             })
     }
 

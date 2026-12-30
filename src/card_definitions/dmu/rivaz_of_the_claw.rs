@@ -1,15 +1,3 @@
-const ABILITY: ActivatedAbility = ActivatedAbility {
-    cost: ActivationCost::ZERO,
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    targets: TargetPlan::NONE,
-    program: &[],
-    cycling: false,
-    exhaust: false,
-    sorcery: false,
-    once_per_turn: false,
-};
-
 const GRAVEYARD: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 0,
     first_layer: AbilityLayer::Rule,
@@ -23,44 +11,32 @@ const GRAVEYARD: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::MENACE,
-    activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            tap: true,
-            ..ActivationCost::ZERO
-        },
-        program: &[Instruction::AddMana(ManaProduction::Tagged {
+    activated: &[ActivatedAbility::tap(&[Instruction::AddMana(
+        ManaProduction::Tagged {
             production: &ManaProduction::Combination {
-                mask: 31,
+                mask: colors::ALL,
                 amount: 2,
             },
-            quality: &ManaQuality {
-                restriction: ManaRestriction::CreatureSpellSubtype("Dragon"),
-                spell_bonus: ManaSpellBonus::None,
-                retention: ManaRetention::Step,
-            },
-        })],
-        ..ABILITY
-    }],
+            quality: &ManaQuality::restricted(ManaRestriction::CreatureSpellSubtype("Dragon")),
+        },
+    )])],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::CastFromOwnGraveyard(&TriggerCondition::SpellCast {
+        TriggeredAbility::untargeted(
+            TriggerCondition::CastFromOwnGraveyard(&TriggerCondition::SpellCast {
                 relation: CastRelation::You,
                 filter: CastFilter::CreatureSubtype("Dragon"),
                 ordinal: None,
             }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::GrantCastSpellTrigger(1)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::Granted(&TriggerCondition::SelfDies),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::ExileDepartedSource],
-        },
+            &[Instruction::GrantCastSpellTrigger(1)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::Granted(&TriggerCondition::SelfDies),
+            &[Instruction::ExileGraveyardArrival {
+                from: TriggerObject::Source,
+                result: ArrivalExile::Only,
+            }],
+        ),
     ],
     static_groups: GRAVEYARD,
-    extras: &CardExtras {
-        static_ability_groups: GRAVEYARD,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

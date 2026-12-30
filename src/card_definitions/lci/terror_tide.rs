@@ -1,30 +1,17 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::GrowCreaturesScaled {
-            filter: CreatureFilter {
-                relation: -1,
-                other: false,
-                subtype: None,
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
+        &[Instruction::affect_group(
+            BattlefieldGroup::CREATURES,
+            BattlefieldGroupEffect::Modify {
+                power: -1,
+                toughness: -1,
+                amount: AmountValue::Stat(StatValue::Count(CountFilter::in_your_graveyard(
+                    PERMANENT_KINDS,
+                ))),
+                keywords: Keywords::NONE,
             },
-            excluding_subtype: None,
-            amount: AmountValue::Stat(StatValue::Count(CountFilter {
-                zone: CountZone::Graveyard,
-                relation: 0,
-                kind: 1 | 2 | 16 | 32 | 64 | 256,
-                exclude: 0,
-                subtype: None,
-                basic: false,
-                other: false,
-                cards_only: true,
-            })),
-            power: -1,
-            toughness: -1,
-        }],
+        )],
     ),
     ..CardRules::EMPTY
 };

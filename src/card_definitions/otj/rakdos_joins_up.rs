@@ -4,27 +4,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            targets: one(TargetRule::in_your_graveyard(CREATURE_KIND)),
             program: &[Instruction::ReturnToBattlefieldWithCounters(&[(
                 CounterKind::PlusOne,
                 2,
             )])],
         },
         TriggeredAbility {
-            condition: TriggerCondition::ControlledLegendaryCreatureDies,
-            targets: one(TargetRule::Player {
-                opponent_only: true,
+            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
+                legendary: true,
+                ..DepartureRule::YOUR_CREATURE_DIES
             }),
-            program: &[Instruction::DamageScaled(AmountValue::DeathEventPower)],
+            targets: one(TargetRule::OPPONENT),
+            program: &[Instruction::damage_amount(AmountValue::DeathEventPower)],
         },
     ],
     ..CardRules::EMPTY

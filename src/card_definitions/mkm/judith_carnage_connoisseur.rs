@@ -1,30 +1,23 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 4),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SpellCast {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
             relation: CastRelation::You,
             filter: CastFilter::InstantSorcery,
             ordinal: None,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Modal(&[
-            SpellMode {
-                text: "That spell gains deathtouch and lifelink.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::GrantCastSpellKeywords(
+        &[Instruction::modal(&[
+            SpellMode::untargeted(
+                "That spell gains deathtouch and lifelink.",
+                &[Instruction::GrantCastSpellKeywords(
                     Keywords::DEATHTOUCH.union(Keywords::LIFELINK),
                 )],
-            },
-            SpellMode {
-                text: "Create a 2/2 red Imp creature token.",
-                targets: TargetPlan::NONE,
-                program: &[Instruction::CreateTokens {
-                    token: Card(5684),
-                    amount: 1,
-                    tapped: false,
-                }],
-            },
+            ),
+            SpellMode::untargeted(
+                "Create a 2/2 red Imp creature token.",
+                &[Instruction::create_tokens(Card(5684), 1)],
+            ),
         ])],
-    }],
+    )],
     ..CardRules::EMPTY
 };

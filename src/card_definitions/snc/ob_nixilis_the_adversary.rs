@@ -1,23 +1,6 @@
-const LOYALTY: ActivatedAbility = ActivatedAbility {
-    guard: ActivationGuard::Always,
-    origin: ActivationOrigin::Battlefield,
-    cycling: false,
-    exhaust: false,
-    once_per_turn: false,
-    sorcery: true,
-    cost: ActivationCost::ZERO,
-    targets: TargetPlan::NONE,
-    program: &[],
-};
 const DEMONS: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 0,
-    exclude: 0,
     subtype: Some("Demon"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(0)
 };
 const DEVILS: CountFilter = CountFilter {
     subtype: Some("Devil"),
@@ -27,12 +10,10 @@ const DEVILS: CountFilter = CountFilter {
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     activated: &[
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            program: &[
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::NONE,
+            &[
                 Instruction::MayDiscardOrLoseLife {
                     players: PlayerSet::Opponent,
                     amount: 2,
@@ -45,36 +26,22 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 1,
                     skip: 1,
                 },
-                Instruction::GainLife(PlayerSet::Controller, 2),
+                Instruction::gain_life(2),
             ],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-2),
-                ..ActivationCost::ZERO
-            },
-            program: &[Instruction::CreateTokens {
-                token: Card::from_catalogue_id(7236),
-                amount: 1,
-                tapped: false,
-            }],
-            ..LOYALTY
-        },
-        ActivatedAbility {
-            cost: ActivationCost {
-                loyalty: Some(-7),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Player {
-                opponent_only: false,
-            }),
-            program: &[
-                Instruction::Draw(PlayerSet::Targeted, 7),
-                Instruction::LoseLife(PlayerSet::Targeted, 7),
+        ),
+        ActivatedAbility::loyalty(
+            -2,
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card::from_catalogue_id(7236), 1)],
+        ),
+        ActivatedAbility::loyalty(
+            -7,
+            one(TargetRule::PLAYER),
+            &[
+                Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(7)),
+                Instruction::LoseLife(PlayerSet::Targeted, AmountValue::Fixed(7)),
             ],
-            ..LOYALTY
-        },
+        ),
     ],
     extras: &CardExtras {
         casualty: Some(CasualtySpec::VariableNonlegendaryLoyalty),

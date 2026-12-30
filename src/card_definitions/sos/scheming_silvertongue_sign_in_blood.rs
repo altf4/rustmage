@@ -2,29 +2,15 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 3),
     keywords: Keywords::FLYING.union(Keywords::LIFELINK),
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(
-            Keywords::FLYING.union(Keywords::LIFELINK),
-        )],
-    }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::Main2,
-            relation: CastRelation::You,
-            guard: StepGuard::Expression {
-                value: StatValue::LifeGainedThisTurn,
-                minimum: Some(2),
-                maximum: None,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::at_least(StatValue::LifeGainedThisTurn, 2),
+            event: &TriggerCondition::YOUR_SECOND_MAIN,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::PrepareSource],
-    }],
+        &[Instruction::PrepareSource],
+    )],
     extras: &CardExtras {
         prepared_spell: Some(Card(5379)),
-        enters_prepared: false,
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

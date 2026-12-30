@@ -18,7 +18,7 @@ const DRAW: ActivatedAbility = ActivatedAbility {
     targets: TargetPlan::NONE,
     program: &[
         Instruction::TapCreaturesForActivationMana,
-        Instruction::Draw(PlayerSet::Controller, 1),
+        Instruction::draw(1),
     ],
     sorcery: true,
     once_per_turn: false,
@@ -43,10 +43,7 @@ const DISCOUNTED: CardRules = CardRules {
 };
 const WATERBEND: CardRules = CardRules {
     activated: &[ActivatedAbility {
-        program: &[
-            Instruction::WaterbendCost(4),
-            Instruction::Draw(PlayerSet::Controller, 1),
-        ],
+        program: &[Instruction::WaterbendCost(4), Instruction::draw(1)],
         ..DRAW
     }],
     ..TAP_PAYMENT
@@ -59,10 +56,6 @@ const TAX_GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
 const TAX: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: TAX_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: TAX_GROUPS,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 

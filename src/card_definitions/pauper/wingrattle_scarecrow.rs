@@ -4,50 +4,30 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 0,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::SourceConditionalKeywords {
-                condition: StatValue::HasColor {
-                    filter: CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 1,
-                        exclude: 0,
-                        subtype: None,
-                        other: false,
-                        basic: false,
-                        cards_only: false,
-                    },
+            fragments: &[StaticAbilityFragment::KeywordGrant(
+                KeywordGrant::source(Keywords::FLYING).when(StatValue::HasColor {
+                    filter: CountFilter::controlled(CREATURE_KIND),
                     color: ChoiceColor::Blue,
-                },
-                keywords: Keywords::FLYING,
-            }],
+                }),
+            )],
         },
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::SourceConditionalDeathTrigger {
                 condition: StatValue::HasColor {
-                    filter: CountFilter {
-                        zone: CountZone::Battlefield,
-                        relation: 0,
-                        kind: 1,
-                        exclude: 0,
-                        subtype: None,
-                        other: false,
-                        basic: false,
-                        cards_only: false,
-                    },
+                    filter: CountFilter::controlled(CREATURE_KIND),
                     color: ChoiceColor::Black,
                 },
                 ability: 0,
             }],
         },
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::ReturnDeath(
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::ReturnDeath(
             ReturnDeathFilter::SourceWithoutCounter(CounterKind::MinusOne),
         )),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ReturnDeathCard(ReturnKind::Persist)],
-    }],
+        &[Instruction::ReturnDeathCard(ReturnKind::Persist)],
+    )],
     ..CardRules::EMPTY
 };

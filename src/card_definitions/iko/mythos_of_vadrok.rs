@@ -1,12 +1,11 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: object(1 | 64),
-            min: 0,
-            max: 5,
-        }),
+        TargetPlan::up_to(5, TargetRule::CREATURE_OR_PLANESWALKER),
         &[
-            Instruction::DamageDivided { total: 5 },
+            Instruction::DamageDivided {
+                total: AmountValue::Fixed(5),
+                remember_creatures: false,
+            },
             Instruction::IfAmountAtLeast {
                 value: AmountValue::ManaSpentOfColor(ChoiceColor::White),
                 minimum: 1,

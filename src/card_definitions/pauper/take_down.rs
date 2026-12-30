@@ -3,19 +3,24 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode {
             text: "Take Down deals 4 damage to target creature with flying.",
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Keyword(Keywords::FLYING),
             }),
-            program: &[Instruction::Damage(4)],
+            program: &[Instruction::damage(4)],
         },
-        SpellMode {
-            text: "Take Down deals 1 damage to each creature with flying.",
-            targets: TargetPlan::NONE,
-            program: &[Instruction::DamageCreaturesWithKeyword {
-                keyword: Keywords::FLYING,
-                amount: AmountValue::Fixed(1),
+        SpellMode::untargeted(
+            "Take Down deals 1 damage to each creature with flying.",
+            &[Instruction::AffectBattlefieldGroup {
+                group: BattlefieldGroup::CREATURES,
+                predicates: &[TargetPredicate::Keyword(Keywords::FLYING)],
+                effect: BattlefieldGroupEffect::Damage {
+                    amount: AmountValue::Fixed(1),
+                    players: GroupDamagePlayers::None,
+                    target_amount: 0,
+                    exile_if_dies: None,
+                },
             }],
-        },
+        ),
     ]),
     ..CardRules::EMPTY
 };

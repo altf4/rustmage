@@ -4,7 +4,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
-const ELIGIBLE: u8 = 1 | 64;
+const ELIGIBLE: u16 = CREATURE_KIND | PLANESWALKER_KIND;
 
 const KEEP: CardRules = CardRules {
     effect: Effect::Spell(
@@ -14,19 +14,13 @@ const KEEP: CardRules = CardRules {
                 kind: EffectChoiceKind::RememberAnyPermanents,
                 players: PlayerSet::Controller,
                 filter: SacrificeFilter {
-                    keywords: Keywords::NONE,
-                    source_only: false,
                     kinds: ELIGIBLE,
-                    nonland: false,
-                    other: false,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                    subtype: None,
+                    ..SacrificeFilter::ANY
                 },
-                amount: 1,
+                amount: AmountValue::Fixed(1),
                 optional_skip: None,
             },
-            Instruction::DestroyKindsExceptRemembered(ELIGIBLE as u16),
+            Instruction::DestroyKindsExceptRemembered(ELIGIBLE),
         ],
     ),
     ..CardRules::EMPTY
@@ -35,16 +29,7 @@ const KEEP: CardRules = CardRules {
 const EXILE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::permanent(0, TargetRelation::Any),
             min: 0,
             max: 5,
         }),
@@ -60,11 +45,13 @@ const STUDIES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::ExileTopLibraryRemember {
+            Instruction::ExileTopLibrary {
                 players: PlayerSet::Controller,
                 amount: AmountValue::Fixed(4),
+                result: LibraryExile::Remember,
             },
-            Instruction::CreateTokensScaled {
+            Instruction::CreateTokens {
+                players: PlayerSet::Controller,
                 token: Card::DrakeToken,
                 amount: AmountValue::MilledCardKinds {
                     any: 2,
@@ -72,11 +59,11 @@ const STUDIES: CardRules = CardRules {
                 },
                 tapped: false,
             },
-            Instruction::DrawScaled(
+            Instruction::Draw(
                 PlayerSet::Controller,
                 AmountValue::MilledCardsOfColor(ChoiceColor::Blue),
             ),
-            Instruction::DamagePlayersScaled(
+            Instruction::DamagePlayers(
                 PlayerSet::Opponent,
                 AmountValue::MilledCardsOfColor(ChoiceColor::Red),
             ),

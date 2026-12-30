@@ -45,23 +45,13 @@ impl Game {
                 | Step::EndCombat
         );
         if combat
-            && self.state.static_sources.iter().copied().any(|id| {
-                let source = &self.state.objects[id as usize];
-                self.on_battlefield(id)
-                    && source.card.static_ability_groups().iter().any(|g| {
-                        g.fragments.iter().any(|f| {
-                            matches!(
-                                f,
-                                crate::cards::StaticAbilityFragment::NoSpellsOrNonmanaDuringCombat
-                            )
-                        })
-                    })
-                    && self.continuous_fragment_available(id, |f| {
-                        matches!(
-                            f,
-                            crate::cards::StaticAbilityFragment::NoSpellsOrNonmanaDuringCombat
-                        )
-                    })
+            && self.state.static_sources.iter().any(|&id| {
+                self.active_rule_fragment(id, |fragment| {
+                    matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::NoSpellsOrNonmanaDuringCombat
+                    )
+                })
             })
         {
             return true;
@@ -132,9 +122,7 @@ impl Game {
             self.on_battlefield(id)
                 && self.state.objects[id as usize]
                     .card
-                    .static_ability_groups()
-                    .iter()
-                    .flat_map(|group| group.fragments)
+                    .static_fragments()
                     .any(|fragment| {
                         let SpellCastLimitExceptCreatureType { maximum, subtype } = *fragment
                         else {

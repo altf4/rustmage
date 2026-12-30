@@ -12,16 +12,7 @@ const Q: Player = Player::P1;
 const REPLACE_DESTROYED: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1 | 16,
-                relation: -1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
+            rule: TargetRule::permanent(1 | 16, TargetRelation::Any),
             min: 0,
             max: usize::MAX,
         }),
@@ -233,16 +224,7 @@ fn multiple_destructions_reveal_only_first_matches_and_shuffle_an_empty_result()
     assert_eq!(game.state.rng, rng);
 }
 
-const CREATURES_TO_SACRIFICE: SacrificeFilter = SacrificeFilter {
-    keywords: Keywords::NONE,
-    source_only: false,
-    kinds: 1,
-    nonland: false,
-    other: false,
-    tokens: None,
-    artifact_enchantment_or_token: false,
-    subtype: None,
-};
+const CREATURES_TO_SACRIFICE: SacrificeFilter = SacrificeFilter::CREATURE;
 
 const CHOOSE_SACRIFICES: CardRules = CardRules {
     effect: Effect::Spell(
@@ -251,7 +233,7 @@ const CHOOSE_SACRIFICES: CardRules = CardRules {
             kind: EffectChoiceKind::SacrificeArtifactAndNonartifactCreatures,
             players: PlayerSet::Opponent,
             filter: CREATURES_TO_SACRIFICE,
-            amount: 2,
+            amount: AmountValue::Fixed(2),
             optional_skip: None,
         }],
     ),

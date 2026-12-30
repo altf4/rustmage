@@ -1,20 +1,3 @@
-const fn loyalty(n: i32, targets: TargetPlan, program: &'static [Instruction]) -> ActivatedAbility {
-    ActivatedAbility {
-        origin: ActivationOrigin::Battlefield,
-        guard: ActivationGuard::Always,
-        cost: ActivationCost {
-            loyalty: Some(n),
-            ..ActivationCost::ZERO
-        },
-        targets,
-        program,
-        sorcery: true,
-        once_per_turn: false,
-        cycling: false,
-        exhaust: false,
-    }
-}
-
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     extras: &CardExtras {
@@ -22,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        loyalty(
+        ActivatedAbility::loyalty(
             1,
             TargetPlan::NONE,
             &[
@@ -31,29 +14,27 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 1,
                     skip: 6,
                 },
-                Instruction::May { skip: 5 },
-                Instruction::DiscardRememberKinds(PlayerSet::Controller, 1),
-                Instruction::IfDiscardedKinds { kinds: 1, skip: 2 },
-                Instruction::Draw(PlayerSet::Controller, 2),
+                Instruction::may(5),
+                Instruction::Discard {
+                    players: PlayerSet::Controller,
+                    amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+                    remember: Some(DiscardResult::Kinds),
+                },
+                Instruction::IfDiscardedKinds {
+                    kinds: CREATURE_KIND,
+                    skip: 2,
+                },
+                Instruction::draw(2),
                 Instruction::Skip(1),
-                Instruction::Draw(PlayerSet::Controller, 1),
+                Instruction::draw(1),
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -2,
-            one(TargetRule::Object {
-                zone: TargetZone::Graveyard,
-                kinds: 1,
-                relation: 0,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
+            one(TargetRule::in_your_graveyard(CREATURE_KIND)),
             &[
                 Instruction::CaptureEntryResult,
-                Instruction::ReturnToBattlefieldUnderControl,
+                Instruction::return_targets(ReturnSpec::OWNER),
                 Instruction::GrantEntryResultKeywords {
                     keywords: Keywords::HASTE,
                     permanent: true,
@@ -65,16 +46,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
             ],
         ),
-        loyalty(
+        ActivatedAbility::loyalty(
             -7,
             TargetPlan::NONE,
             &[Instruction::CreateEmblem(Card::from_catalogue_id(8986))],
         ),
     ],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Reflexive,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileDelayedBattlefieldObjects],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Reflexive,
+        &[Instruction::ExileDelayedBattlefieldObjects],
+    )],
     ..CardRules::EMPTY
 };

@@ -3,17 +3,17 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::MENACE,
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: one(TargetRule::OPPONENT),
         program: &[
             Instruction::If {
                 guard: StepGuard::OpponentLostLife,
                 skip: 2,
             },
-            Instruction::RevealHandDiscard { excluded_kinds: 2 },
+            Instruction::RevealHandDiscard {
+                excluded_kinds: LAND_KIND,
+            },
             Instruction::Skip(1),
-            Instruction::Discard(PlayerSet::Targeted, 1),
+            Instruction::discard_from(PlayerSet::Targeted, AmountValue::Fixed(1)),
         ],
     }],
     ..CardRules::EMPTY

@@ -6,49 +6,22 @@ const RESTRICTION: CombatRestriction = CombatRestriction {
     unless: None,
 };
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: EquipmentSpec {
-            stats: Stats {
-                power: 0,
-                toughness: 0,
-            },
-            keywords: Keywords::NONE,
-        },
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 1,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CombatRestriction(0, RESTRICTION)],
+        fragments: &[StaticAbilityFragment::CombatRestriction(RESTRICTION)],
     }],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            generic: 5,
-            mana_component: true,
-            sacrifice: true,
-            ..ActivationCost::ZERO
-        },
         guard: ActivationGuard::OwnTurn,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        sorcery: false,
-        once_per_turn: false,
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::ExileAttached,
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5272),
-                amount: 1,
-                tapped: false,
-            },
-        ],
+        ..ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(5)).with_self_sacrifice(),
+            &[
+                Instruction::ExileAttached,
+                Instruction::create_tokens(Card::from_catalogue_id(5272), 1),
+            ],
+        )
     }],
-    extras: &CardExtras {
-        combat_restriction: Some(RESTRICTION),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

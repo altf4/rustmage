@@ -4,26 +4,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     triggers: &[
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
-            targets: one(TargetRule::Creature),
-            program: &[Instruction::Grow {
-                subject: Subject::Targets,
-                power: -4,
-                toughness: -4,
-            }],
+            targets: one(TargetRule::CREATURE),
+            program: &[Instruction::grow(Subject::Targets, -4, -4)],
         },
-        TriggeredAbility {
-            condition: TriggerCondition::CardsLeaveGraveyardKinds(1),
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::LoseLife(PlayerSet::Opponent, 1),
-                Instruction::GainLife(PlayerSet::Controller, 1),
-            ],
-        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::CardsLeaveGraveyard(1),
+            &[Instruction::lose_and_gain_life(1)],
+        ),
     ],
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLASH)],
-    }],
     ..CardRules::EMPTY
 };

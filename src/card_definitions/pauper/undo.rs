@@ -1,11 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Creature,
-            min: 2,
-            max: 2,
-        }),
-        &[Instruction::ReturnToHand],
+        TargetPlan::exactly(2, TargetRule::CREATURE),
+        &[Instruction::RETURN_TO_HAND],
     ),
     ..CardRules::EMPTY
 };

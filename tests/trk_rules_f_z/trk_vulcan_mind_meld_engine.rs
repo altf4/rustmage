@@ -7,9 +7,7 @@ use rustmage_core::{cards::*, engine::*};
 
 const MIND_MELD: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         &[
             Instruction::ExileLibraryTopFaceDownPlay {
                 library: PlayerSet::Controller,

@@ -3,16 +3,7 @@ use rustmage as _;
 use rustmage_core::cards::authored::{CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
-const ARTIFACT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Graveyard,
-    kinds: 16,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const ARTIFACT: TargetRule = TargetRule::in_your_graveyard(16);
 const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     activated: &[ActivatedAbility {
@@ -26,16 +17,7 @@ const RULES: CardRules = CardRules {
             tap: true,
             additional: Some(AdditionalCost {
                 kind: EffectChoiceKind::SacrificeManaValue { value: None },
-                filter: SacrificeFilter {
-                    kinds: 16,
-                    keywords: Keywords::NONE,
-                    source_only: false,
-                    other: false,
-                    nonland: false,
-                    subtype: None,
-                    tokens: None,
-                    artifact_enchantment_or_token: false,
-                },
+                filter: SacrificeFilter::ARTIFACT,
             }),
             ..ActivationCost::ZERO
         },
@@ -46,7 +28,7 @@ const RULES: CardRules = CardRules {
         program: &[
             Instruction::ActivationNonmanaX,
             Instruction::CaptureEntryResult,
-            Instruction::ReturnToBattlefield,
+            Instruction::return_targets(ReturnSpec::OWNER),
             Instruction::GrantEntryResultKeywords {
                 keywords: Keywords::HASTE,
                 permanent: false,

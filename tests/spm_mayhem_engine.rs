@@ -15,7 +15,7 @@ const GRANT_GROUPS: &[StaticAbilityGroup] = &[
     StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::CostReduction(0, GRAVEYARD_REDUCTION)],
+        fragments: &[StaticAbilityFragment::CostReduction(GRAVEYARD_REDUCTION)],
     },
     StaticAbilityGroup {
         line: 1,
@@ -26,11 +26,6 @@ const GRANT_GROUPS: &[StaticAbilityGroup] = &[
 const GRANT: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GRANT_GROUPS,
-    extras: &CardExtras {
-        static_ability_groups: GRANT_GROUPS,
-        cost_reductions: &[GRAVEYARD_REDUCTION],
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };
 const MAYHEM_REWARD: &[Instruction] = &[
@@ -38,7 +33,7 @@ const MAYHEM_REWARD: &[Instruction] = &[
         paid: true,
         skip: 1,
     },
-    Instruction::GainLife(PlayerSet::Controller, 3),
+    Instruction::gain_life(3),
 ];
 const HYBRID: CardRules = CardRules {
     effect: Effect::Spell(TargetPlan::NONE, MAYHEM_REWARD),
@@ -63,24 +58,12 @@ const X_WITH_ADDITIONAL_COST: CardRules = CardRules {
                 paid: true,
                 skip: 1,
             },
-            Instruction::GainLifeScaled(PlayerSet::Controller, AmountValue::ChosenX),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::ChosenX),
         ],
     ),
     extras: &CardExtras {
         x_symbols: 1,
-        additional_cost: Some(AdditionalCost {
-            kind: EffectChoiceKind::Discard,
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 0,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
-        }),
+        additional_cost: Some(AdditionalCost::DISCARD),
         additional_mana_alternative: Some(ManaCost {
             generic: 2,
             ..ManaCost::ZERO
@@ -95,7 +78,7 @@ const MAYHEM_LAND: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersFromGraveyard,
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::lose_life(2)],
     }],
     extras: &CardExtras {
         mayhem_land: true,
@@ -108,23 +91,14 @@ const CAST_ENTRY: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEntersIfCastFromYourGraveyard,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 4)],
+        program: &[Instruction::gain_life(4)],
     }],
     ..CardRules::EMPTY
 };
 const RETURN_PERMANENT: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Graveyard,
-            kinds: 0,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
-        &[Instruction::ReturnToBattlefield],
+        TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(0))),
+        &[Instruction::return_targets(ReturnSpec::OWNER)],
     ),
     ..CardRules::EMPTY
 };

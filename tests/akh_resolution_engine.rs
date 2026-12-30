@@ -10,15 +10,11 @@ use rustmage_core::{
 const THRONE: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
+        condition: TriggerCondition::YOUR_END_STEP,
         targets: TargetPlan::NONE,
-        program: &[Instruction::LoseLifeScaled(
+        program: &[Instruction::LoseLife(
             PlayerSet::Opponent,
-            AmountValue::ControllerTappedCreatures,
+            AmountValue::Stat(StatValue::CONTROLLER_TAPPED_CREATURES),
         )],
     }],
     ..CardRules::EMPTY
@@ -93,15 +89,7 @@ const EMBALM_COPY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     extras: &CardExtras {
         entry_copy: Some(EntryCopySpec {
-            filters: &[BattlefieldFilter {
-                kinds: 1,
-                relation: -1,
-                nonland: false,
-                tapped: None,
-                without: Keywords::NONE,
-                subtype: None,
-                max_mana: u32::MAX,
-            }],
+            filters: &[BattlefieldFilter::CREATURE],
             optional: true,
         }),
         entry_copy_options: Some(&EntryCopyOptions {
@@ -216,14 +204,8 @@ const CRUEL: CardRules = CardRules {
         &[Instruction::SacrificeOrLoseLife {
             players: PlayerSet::Opponent,
             filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
                 kinds: 1 | 64,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
+                ..SacrificeFilter::ANY
             },
             life: 5,
         }],
@@ -259,15 +241,13 @@ fn life_loss_fallback_cannot_be_chosen_over_a_legal_sacrifice() {
 }
 
 const TRESPASSER: CardRules = CardRules {
-    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-        opponent_only: false,
-    }))),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER))),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::CreatureEntersUnderEnchantedPlayer,
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::LoseLife(PlayerSet::EventPlayer, 1),
-            Instruction::GainLife(PlayerSet::Controller, 1),
+            Instruction::LoseLife(PlayerSet::EventPlayer, AmountValue::Fixed(1)),
+            Instruction::gain_life(1),
         ],
     }],
     extras: &rustmage_core::cards::authored::CardExtras {
@@ -309,10 +289,10 @@ fn aura_drains_once_per_creature_entering_under_its_enchanted_player() {
 
 const OPTIONAL_COUNTER: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[
-            Instruction::May { skip: 1 },
-            Instruction::PutCountersScaled {
+            Instruction::may(1),
+            Instruction::PutCounters {
                 subject: Subject::Targets,
                 kind: CounterKind::MinusOne,
                 amount: AmountValue::Fixed(1),

@@ -1,16 +1,10 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 0,
-            relation: 1,
-            other: false,
+        one(TargetRule::Object(ObjectTarget {
             nonland: true,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        &[Instruction::ReturnToHand],
+            ..ObjectTarget::OPPONENTS
+        })),
+        &[Instruction::RETURN_TO_HAND],
     ),
     extras: &CardExtras {
         adventure_parent: Some(Card::from_catalogue_id(10396)),

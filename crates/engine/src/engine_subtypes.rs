@@ -114,6 +114,19 @@ impl CreatureTypeSet {
     pub(super) fn count(self) -> u32 {
         self.0.into_iter().map(u64::count_ones).sum()
     }
+    pub(super) fn add_printed(&mut self, card: Card) {
+        if let Some((_, types)) = card.info().type_line.split_once(" — ") {
+            let mut words = types.split_whitespace().peekable();
+            while let Some(mut word) = words.next() {
+                if word == "Time" && words.next_if_eq(&"Lord").is_some() {
+                    word = "Time Lord";
+                }
+                if let Some(typ) = crate::cards::CreatureType::from_name(word) {
+                    self.insert(typ);
+                }
+            }
+        }
+    }
     fn insert(&mut self, typ: crate::cards::CreatureType) {
         self.insert_index(typ.index());
     }
@@ -408,17 +421,7 @@ impl GrantedSubtypes {
     pub(super) fn creature_type_set(self, card: Card) -> CreatureTypeSet {
         let mut result = CreatureTypeSet::default();
         if self == Self::default() && !card.keywords().contains(Keywords::CHANGELING) {
-            if let Some((_, types)) = card.info().type_line.split_once(" — ") {
-                let mut words = types.split_whitespace().peekable();
-                while let Some(mut word) = words.next() {
-                    if word == "Time" && words.next_if_eq(&"Lord").is_some() {
-                        word = "Time Lord";
-                    }
-                    if let Some(typ) = crate::cards::CreatureType::from_name(word) {
-                        result.insert(typ);
-                    }
-                }
-            }
+            result.add_printed(card);
             for subtype in card.intrinsic_creature_subtype_bundles().flatten() {
                 result.insert(
                     crate::cards::CreatureType::from_name(subtype)
@@ -1170,23 +1173,14 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
     // neither a changeling CDA nor a layer-six ability grant; later removal of
     // its printed ability does not undo a type effect that already started.
     if target_kinds & CREATURE_OR_KINDRED != 0 {
-        for group in target.card.static_ability_groups() {
-            for fragment in group.fragments {
-                if let crate::cards::StaticAbilityFragment::SourceGraveyardAllTypes {
-                    kind,
-                    minimum,
-                } = *fragment
-                    && activations::graveyard_cards_at_least(
-                        world,
-                        target.controller,
-                        kind,
-                        minimum,
-                    )
-                {
-                    let timestamp = ability_evaluation::provider_time(world, reference)
-                        .or_rollback("registered conditional type source");
-                    changes.push((timestamp, characteristic_layers::SubtypeChange::All));
-                }
+        for fragment in target.card.static_fragments() {
+            if let crate::cards::StaticAbilityFragment::SourceGraveyardAllTypes { kind, minimum } =
+                *fragment
+                && activations::graveyard_cards_at_least(world, target.controller, kind, minimum)
+            {
+                let timestamp = ability_evaluation::provider_time(world, reference)
+                    .or_rollback("registered conditional type source");
+                changes.push((timestamp, characteristic_layers::SubtypeChange::All));
             }
         }
     }
@@ -1217,15 +1211,12 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
                 && world
                     .object(source)
                     .card
-                    .static_ability_groups()
-                    .iter()
-                    .any(|group| {
-                        group.fragments.iter().any(|fragment| {
-                            matches!(
-                                fragment,
-                                crate::cards::StaticAbilityFragment::AttachedAllCreatureTypes
-                            )
-                        })
+                    .static_fragments()
+                    .any(|fragment| {
+                        matches!(
+                            fragment,
+                            crate::cards::StaticAbilityFragment::AttachedAllCreatureTypes
+                        )
                     })
                 && world.attached(origin, id)
             {
@@ -1240,11 +1231,11 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
         let dependency_time = std::cell::LazyCell::new(|| {
             characteristic_layers::creature_addition_timestamp(world, id).unwrap_or(0)
         });
-        if target.card.static_ability_groups().iter().any(|g| {
-            g.fragments
-                .iter()
-                .any(|f| matches!(f, crate::cards::StaticAbilityFragment::ChosenCreatureType))
-        }) && let Some(EntryChoiceValue::CreatureType(typ)) = world.entry_value(reference)
+        if target
+            .card
+            .static_fragments()
+            .any(|f| matches!(f, crate::cards::StaticAbilityFragment::ChosenCreatureType))
+            && let Some(EntryChoiceValue::CreatureType(typ)) = world.entry_value(reference)
         {
             changes.push((
                 source_time(reference).max(*dependency_time),
@@ -1365,20 +1356,8 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
         mask.set_flag(ADDED_ARTIFACT_SUBTYPES, false);
         mask.added_vehicle = false;
     } else if all_types
-        && world.roles().is_some_and(|roles| {
-            roles.characteristic_sources.iter().any(|&source| {
-                let provider = world.object(source.card);
-                provider.zone == Zone::Battlefield
-                    && world.reference(source.card) == source
-                    && provider.controller == target.controller
-                    && provider.card.static_ability_groups().iter().any(|group| {
-                        entry_modes::group_enabled(world, source, group)
-                            && group.fragments.iter().any(|fragment| {
-                                matches!(fragment, StaticAbilityFragment::ControlledArtifactFood(_))
-                            })
-                    })
-            })
-        })
+        && characteristic_layers::type_providers(world)
+            .is_some_and(|providers| providers.artifact_food(target.controller))
     {
         // The subtype effect depends on the earlier-layer artifact set. Losing
         // printed abilities in layer six does not undo its layer-four work.
@@ -1388,20 +1367,18 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
         return mask;
     }
     let newer = |source| replacement_time.is_none_or(|time| source_time(source) > time);
-    for group in target.card.static_ability_groups() {
-        for fragment in group.fragments {
-            if let crate::cards::StaticAbilityFragment::SourceCounterSubtype {
-                kind,
-                minimum,
-                subtype,
-                ..
-            } = *fragment
-                && counter_count(id, kind) >= minimum
-                && newer(reference)
-            {
-                // The effect starts in layer four, before ability removal.
-                mask.insert(subtype);
-            }
+    for fragment in target.card.static_fragments() {
+        if let crate::cards::StaticAbilityFragment::SourceCounterSubtype {
+            kind,
+            minimum,
+            subtype,
+            ..
+        } = *fragment
+            && counter_count(id, kind) >= minimum
+            && newer(reference)
+        {
+            // The effect starts in layer four, before ability removal.
+            mask.insert(subtype);
         }
     }
     if !world.has_attachment_sources() {
@@ -1476,33 +1453,12 @@ pub(super) struct BasicLandTimeline {
 pub(super) fn nonbasic_land_type_setters<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
 ) -> impl Iterator<Item = (u64, crate::cards::BasicLandType)> {
-    let mut candidates = world.roles().into_iter().flat_map(move |roles| {
-        roles
-            .characteristic_sources
-            .iter()
-            .filter_map(move |&source| {
-                let object = world.object(source.card);
-                if object.zone != Zone::Battlefield || world.reference(source.card) != source {
-                    return None;
-                }
-                let kind = object
-                    .card
-                    .static_ability_groups()
-                    .iter()
-                    .filter(|group| entry_modes::group_enabled(world, source, group))
-                    .flat_map(|group| group.fragments)
-                    .find_map(|fragment| match *fragment {
-                        StaticAbilityFragment::NonbasicLandTypeWhileCounter { kind, counter }
-                            if world.counter_count(source.card, counter) != 0 =>
-                        {
-                            Some(kind)
-                        }
-                        _ => None,
-                    })?;
-                let timestamp = ability_evaluation::provider_time(world, source)?;
-                Some((source, timestamp, kind))
-            })
-    });
+    let providers = characteristic_layers::type_providers(world);
+    let mut candidates = providers
+        .as_ref()
+        .into_iter()
+        .flat_map(|index| legality_work::rows(&index.land_setters))
+        .copied();
     let mut first = candidates.next();
     let mut retained = Vec::new();
     if let Some(second) = candidates.next() {
@@ -1753,14 +1709,11 @@ pub(super) fn is_nonbasic_land<W: ability_world::CharacteristicWorld + ?Sized>(
 
 /// Whether the card adds its chosen type or sets its basic land types.
 fn chosen_basic_land_type_additive(card: Card) -> Option<bool> {
-    card.static_ability_groups()
-        .iter()
-        .flat_map(|group| group.fragments)
-        .find_map(|fragment| match fragment {
-            StaticAbilityFragment::ChosenBasicLandType => Some(false),
-            StaticAbilityFragment::ChosenBasicLandTypeInAddition => Some(true),
-            _ => None,
-        })
+    card.static_fragments().find_map(|fragment| match fragment {
+        StaticAbilityFragment::ChosenBasicLandType => Some(false),
+        StaticAbilityFragment::ChosenBasicLandTypeInAddition => Some(true),
+        _ => None,
+    })
 }
 
 /// Run all supported layer-four card-type and basic-land-type changes in
@@ -1896,16 +1849,19 @@ pub(super) fn basic_land_timeline<W: super::ability_world::CharacteristicWorld +
         events.push((land_effect_order(time), event));
     }
     if land_since.is_some() {
-        events.extend(
-            characteristic_layers::controlled_characteristic_sources(world, id, |fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::ControlledLandsAllBasicTypes
-                )
-            })
-            .filter(|(source, _)| !has_land_setters || !is_nonbasic_land(world, source.card))
-            .map(|(_, time)| (land_effect_order(time), Event::AddAll)),
-        );
+        if object.zone == Zone::Battlefield
+            && let Some(providers) = characteristic_layers::type_providers(world)
+        {
+            events.extend(
+                providers
+                    .all_basic(object.controller)
+                    .iter()
+                    .filter(|(source, _)| {
+                        !has_land_setters || !is_nonbasic_land(world, source.card)
+                    })
+                    .map(|&(_, time)| (land_effect_order(time), Event::AddAll)),
+            );
+        }
         if removes_printed {
             events.extend(
                 land_setters.map(|(time, kind)| (land_effect_order(time), Event::Set(kind))),
@@ -1991,7 +1947,7 @@ impl Game {
         types: &'static [&'static str],
     ) {
         let recipients: Vec<_> = self
-            .keyword_subjects(item, subject)
+            .permanent_subjects(item, subject)
             .into_iter()
             .filter(|&id| self.on_battlefield(id) && self.is_creature(id))
             .map(|id| self.object_ref(id))
@@ -2060,7 +2016,7 @@ impl Game {
             return;
         };
         let recipients: Vec<_> = self
-            .keyword_subjects(item, subject)
+            .permanent_subjects(item, subject)
             .into_iter()
             .filter(|&id| {
                 self.on_battlefield(id)
@@ -2123,7 +2079,7 @@ impl Game {
             return;
         };
         let recipients: Vec<_> = self
-            .keyword_subjects(item, Subject::Targets)
+            .permanent_subjects(item, Subject::Targets)
             .into_iter()
             .filter(|&id| self.on_battlefield(id) && self.current_kinds(id) & 2 != 0)
             .map(|id| self.object_ref(id))
@@ -2198,7 +2154,7 @@ impl Game {
         };
         assert!(types.iter().all(|t| crate::cards::is_creature_type(t)));
         let recipients: Vec<_> = self
-            .keyword_subjects(item, subject)
+            .permanent_subjects(item, subject)
             .into_iter()
             .filter(|&id| self.on_battlefield(id) && self.is_creature(id))
             .map(|id| self.object_ref(id))
@@ -2236,7 +2192,7 @@ impl Game {
             "typed creature type replacement"
         );
         let recipients: Vec<_> = self
-            .keyword_subjects(item, subject)
+            .permanent_subjects(item, subject)
             .into_iter()
             .filter(|&id| self.on_battlefield(id) && self.is_creature(id))
             .collect();
@@ -2315,11 +2271,11 @@ impl Game {
                 result.added_vehicle = false;
             }
         }
-        if m.before.card.static_ability_groups().iter().any(|g| {
-            g.fragments
-                .iter()
-                .any(|f| matches!(f, crate::cards::StaticAbilityFragment::ChosenCreatureType))
-        }) && let Some(EntryChoiceValue::CreatureType(typ)) = m.choice
+        if m.before
+            .card
+            .static_fragments()
+            .any(|f| matches!(f, crate::cards::StaticAbilityFragment::ChosenCreatureType))
+            && let Some(EntryChoiceValue::CreatureType(typ)) = m.choice
         {
             result.chosen = Some(typ);
         }

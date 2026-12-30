@@ -1,40 +1,27 @@
-const BONUS: EquipmentSpec = EquipmentSpec {
-    stats: Stats {
-        power: 2,
-        toughness: 2,
-    },
-    keywords: Keywords::VIGILANCE,
-};
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::Creature)),
-    aura: Some(AuraSpec {
-        kinds: 1,
-        relation: -1,
-        bonus: BONUS,
-    }),
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Ability,
         fragments: &[
-            StaticAbilityFragment::AttachmentStats(BONUS.stats),
-            StaticAbilityFragment::AttachmentKeywords(BONUS.keywords),
+            StaticAbilityFragment::attachment_stats(2, 2),
+            StaticAbilityFragment::AttachmentKeywords(Keywords::VIGILANCE),
         ],
     }],
     keywords: Keywords::FLASH,
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::InterveningIf {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
             event: &TriggerCondition::SelfEnters,
-            guard: StepGuard::Expression {
-                value: StatValue::Sum(&[
+            guard: StepGuard::at_least(
+                StatValue::Sum(&[
                     StatValue::AttachedPermanentHasSubtype("Wolf"),
                     StatValue::AttachedPermanentHasSubtype("Werewolf"),
                 ]),
-                minimum: Some(1),
-                maximum: None,
-            },
+                1,
+            ),
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::UntapAttached],
-    }],
+        &[Instruction::Untap(Subject::Attached)],
+    )],
     ..CardRules::EMPTY
 };

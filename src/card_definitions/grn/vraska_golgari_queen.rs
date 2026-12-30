@@ -6,76 +6,35 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardExtras::EMPTY
     },
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(2),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::ChooseObjects {
-                    kind: EffectChoiceKind::Sacrifice,
-                    players: PlayerSet::Controller,
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 0,
-                        nonland: false,
+        ActivatedAbility::loyalty(
+            2,
+            TargetPlan::NONE,
+            &[
+                Instruction::may_sacrifice(
+                    SacrificeFilter {
                         other: true,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
+                        ..SacrificeFilter::ANY
                     },
-                    amount: 1,
-                    optional_skip: Some(2),
-                },
-                Instruction::GainLife(PlayerSet::Controller, 1),
-                Instruction::Draw(PlayerSet::Controller, 1),
+                    2,
+                ),
+                Instruction::gain_life(1),
+                Instruction::draw(1),
             ],
-            sorcery: true,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            one(TargetRule::Object(ObjectTarget {
                 nonland: true,
-                tapped: false,
-                min_mana: 0,
                 max_mana: 3,
-            }),
-            program: &[Instruction::Destroy],
-            sorcery: true,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-9),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateEmblem(Card::from_catalogue_id(11682))],
-            sorcery: true,
-            cycling: false,
-            exhaust: false,
-            once_per_turn: false,
-        },
+                ..ObjectTarget::ANY
+            })),
+            &[Instruction::DESTROY],
+        ),
+        ActivatedAbility::loyalty(
+            -9,
+            TargetPlan::NONE,
+            &[Instruction::CreateEmblem(Card::from_catalogue_id(11682))],
+        ),
     ],
     ..CardRules::EMPTY
 };

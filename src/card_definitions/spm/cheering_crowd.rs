@@ -1,31 +1,28 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::AtStep {
             step: TriggerStep::Main1,
             relation: CastRelation::Any,
-            guard: StepGuard::Always,
         },
-        targets: TargetPlan::NONE,
-        program: &[
+        &[
             Instruction::IfSourceCanReceiveCounters { skip: 3 },
-            Instruction::MayForPlayer {
-                player: PlayerSet::Active,
-                skip: 2,
-            },
+            Instruction::may_for(PlayerSet::Active, 2),
             Instruction::PaySourceCounterPlacement {
                 player: PlayerSet::Active,
                 kind: CounterKind::PlusOne,
                 amount: 1,
             },
-            Instruction::AddColorlessScaledFor(PlayerSet::Active, AmountValue::SourceTotalCounters),
+            Instruction::AddManaScaled {
+                players: PlayerSet::Active,
+                unit: ManaUnit::Colorless,
+                amount: AmountValue::SourceTotalCounters,
+                quality: &ManaQuality::ORDINARY,
+            },
         ],
-    }],
+    )],
     extras: &CardExtras {
-        cost_alternatives: &[ManaCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 1,
-        }],
+        cost_alternatives: &[ManaCost::with_symbols(1, &[ChoiceColor::Red])],
         ..CardExtras::EMPTY
     },
     ..CardRules::EMPTY

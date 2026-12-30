@@ -1,19 +1,10 @@
-const RIOT: KeywordGrant = KeywordGrant {
-    condition: None,
-    requires_life_gain: false,
-    filter: CreatureFilter {
-        relation: 0,
-        other: false,
-        subtype: None,
-        keyword: Keywords::NONE,
-        attacking: false,
+const RIOT: KeywordGrant = KeywordGrant::matching(
+    CreatureFilter {
         tokens: Some(false),
-        artifact: false,
+        ..CreatureFilter::YOURS
     },
-    source_only: false,
-    own_turn: false,
-    keywords: Keywords::RIOT,
-};
+    Keywords::RIOT,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
@@ -26,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         StaticAbilityGroup {
             line: 1,
             first_layer: AbilityLayer::Ability,
-            fragments: &[StaticAbilityFragment::KeywordGrant(0, RIOT)],
+            fragments: &[StaticAbilityFragment::KeywordGrant(RIOT)],
         },
     ],
     ..CardRules::EMPTY

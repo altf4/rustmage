@@ -1,64 +1,27 @@
-const ALLY_COLORS: ScalingModifier = ScalingModifier {
-    subject: Subject::Source,
-    value: StatValue::Colors(CountFilter {
-        zone: CountZone::Battlefield,
-        relation: 0,
-        kind: 0,
-        exclude: 0,
+const ALLY_COLORS: ScalingModifier = ScalingModifier::source(
+    StatValue::Colors(CountFilter {
         subtype: Some("Ally"),
-        basic: false,
-        other: false,
-        cards_only: false,
+        ..CountFilter::controlled(0)
     }),
-    stats: Stats {
-        power: 1,
-        toughness: 0,
-    },
-};
+    1,
+    0,
+);
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 2),
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Modify,
-        fragments: &[StaticAbilityFragment::ScalingModifier(0, ALLY_COLORS)],
+        fragments: &[StaticAbilityFragment::ScalingModifier(ALLY_COLORS)],
     }],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        exhaust: false,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        cost: ActivationCost {
-            generic: 2,
-            colored: [1, 1, 1, 1, 1, 0],
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 2,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        }),
-        program: &[
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana(ManaCost::with_symbols(2, &ChoiceColor::ALL)),
+        one(TargetRule::your_permanent(LAND_KIND)),
+        &[
             Instruction::AnimateEarthbendTargets,
-            Instruction::PutCounters {
-                subject: Subject::Targets,
-                kind: CounterKind::PlusOne,
-                amount: 5,
-            },
+            Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 5),
             Instruction::RegisterEarthbendReturn,
         ],
-        sorcery: false,
-        once_per_turn: false,
-    }],
-    extras: &CardExtras {
-        scaling_modifiers: &[ALLY_COLORS],
-        ..CardExtras::EMPTY
-    },
+    )],
     ..CardRules::EMPTY
 };

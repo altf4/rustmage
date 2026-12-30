@@ -22,7 +22,10 @@ const BAG: CardRules = CardRules {
             one_or_more: false,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::ExileEventGraveyardCardLinked],
+        program: &[Instruction::ExileGraveyardArrival {
+            from: TriggerObject::Event,
+            result: ArrivalExile::Link,
+        }],
     }],
     activated: &[ActivatedAbility {
         cost: ActivationCost {
@@ -126,7 +129,7 @@ const TEMPLE: CardRules = CardRules {
             tap: true,
             ..ActivationCost::ZERO
         },
-        program: &[Instruction::AddMana(ManaProduction::ChosenColor)],
+        program: &[Instruction::AddMana(ManaProduction::ChosenColor(1))],
         ..ABILITY
     }],
     ..CardRules::EMPTY
@@ -230,7 +233,7 @@ const DUNGEON: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::DungeonRoom,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -243,16 +246,19 @@ const MANA_ABILITY: ActivatedAbility = ActivatedAbility {
     ..ABILITY
 };
 const ANIMATE: ActivatedAbility = ActivatedAbility {
-    program: &[Instruction::AnimateSourceColored(
-        AnimationSpec {
+    program: &[Instruction::ChangeForm {
+        subject: Subject::Source,
+        mode: AnimationTypeMode::AddCreature,
+        spec: &AnimationSpec {
             artifact: false,
             creature_types: AnimationCreatureTypes::Named(&["Goblin"]),
             base: Some((3, 2)),
             keywords: Keywords::NONE,
             duration: AnimationDuration::EndOfTurn,
         },
-        8,
-    )],
+        colors: Some(8),
+        base_size: None,
+    }],
     ..ABILITY
 };
 const DESCENT: CardRules = CardRules {
@@ -270,16 +276,7 @@ const DESCENT: CardRules = CardRules {
                         action: CostAction::TapPermanents(1),
                         any: &[CostMatch::Legendary],
                     },
-                    filter: SacrificeFilter {
-                        keywords: Keywords::NONE,
-                        source_only: false,
-                        kinds: 1,
-                        nonland: false,
-                        other: false,
-                        tokens: None,
-                        artifact_enchantment_or_token: false,
-                        subtype: None,
-                    },
+                    filter: SacrificeFilter::CREATURE,
                 }),
                 ..ActivationCost::ZERO
             },
@@ -416,7 +413,8 @@ const DEN: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[Instruction::CreateTokensAttacking {
             token: Card::from_catalogue_id(5324),
-            amount: 1,
+            amount: AmountValue::Fixed(1),
+            tapped: true,
         }],
     }],
     ..CardRules::EMPTY

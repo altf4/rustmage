@@ -1,12 +1,6 @@
 const FUNGI: CountFilter = CountFilter {
-    zone: CountZone::Battlefield,
-    relation: 0,
-    kind: 1,
-    exclude: 0,
     subtype: Some("Fungus"),
-    basic: false,
-    other: false,
-    cards_only: false,
+    ..CountFilter::controlled(CREATURE_KIND)
 };
 const SAPROLINGS: CountFilter = CountFilter {
     subtype: Some("Saproling"),
@@ -24,30 +18,21 @@ const STATS: DynamicStats = DynamicStats {
 const GROUPS: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Cda,
-    fragments: &[StaticAbilityFragment::DynamicStats(0, STATS)],
+    fragments: &[StaticAbilityFragment::DynamicStats(STATS)],
 }];
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(0, 0),
     keywords: Keywords::TRAMPLE,
     static_groups: GROUPS,
-    extras: &CardExtras {
-        dynamic_stats: Some(STATS),
-        static_ability_groups: GROUPS,
-        ..CardExtras::EMPTY
-    },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::You,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::CreateTokensScaled {
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
             token: Card::from_catalogue_id(5292),
             amount: AmountValue::Stat(StatValue::DescendedThisTurn),
             tapped: false,
         }],
-    }],
+    )],
     ..CardRules::EMPTY
 };

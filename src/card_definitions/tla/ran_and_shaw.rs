@@ -2,81 +2,42 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(4, 4),
     keywords: Keywords::FLYING,
-    static_groups: &[StaticAbilityGroup {
-        line: 0,
-        first_layer: AbilityLayer::Ability,
-        fragments: &[StaticAbilityFragment::IntrinsicKeywords(Keywords::FLYING)],
-    }],
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AddCombatRed(2)],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::InterveningIf {
+        TriggeredAbility::attacks(&[Instruction::AddCombatRed(AmountValue::Fixed(2))]),
+        TriggeredAbility::untargeted(
+            TriggerCondition::InterveningIf {
                 event: &TriggerCondition::SelfEntersIfCastByController,
-                guard: StepGuard::Expression {
-                    value: StatValue::CountUnion(&[
+                guard: StepGuard::at_least(
+                    StatValue::CountUnion(&[
                         CountFilter {
-                            zone: CountZone::Graveyard,
-                            relation: 0,
-                            kind: 0,
-                            exclude: 0,
                             subtype: Some("Dragon"),
-                            basic: false,
-                            other: false,
-                            cards_only: true,
+                            ..CountFilter::in_your_graveyard(0)
                         },
                         CountFilter {
-                            zone: CountZone::Graveyard,
-                            relation: 0,
-                            kind: 0,
-                            exclude: 0,
                             subtype: Some("Lesson"),
-                            basic: false,
-                            other: false,
-                            cards_only: true,
+                            ..CountFilter::in_your_graveyard(0)
                         },
                     ]),
-                    minimum: Some(3),
-                    maximum: None,
+                    3,
+                ),
+            },
+            &[Instruction::copy_tokens_with(
+                Subject::Source,
+                1,
+                CopyExceptions {
+                    remove_legendary: true,
+                    ..CopyExceptions::NONE
                 },
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateNonlegendaryCopyTokens {
-                subject: Subject::Source,
-                amount: 1,
-            }],
-        },
+            )],
+        ),
     ],
-    activated: &[ActivatedAbility {
-        guard: ActivationGuard::Always,
-        origin: ActivationOrigin::Battlefield,
-        cycling: false,
-        exhaust: false,
-        once_per_turn: false,
-        sorcery: false,
-        cost: ActivationCost {
-            colored: [0, 0, 0, 1, 0, 0],
-            generic: 3,
-            mana_component: true,
-            ..ActivationCost::ZERO
-        },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::GrowCreatures {
-            filter: CreatureFilter {
-                relation: 0,
-                other: false,
-                subtype: Some("Dragon"),
-                keyword: Keywords::NONE,
-                attacking: false,
-                tokens: None,
-                artifact: false,
-            },
-            power: 2,
-            toughness: 0,
-        }],
-    }],
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana(ManaCost::with_symbols(3, &[ChoiceColor::Red])),
+        &[Instruction::grow_group(
+            BattlefieldGroup::Creatures(&[CreatureFilter::YOURS.with_subtype("Dragon")]),
+            2,
+            0,
+        )],
+    )],
     ..CardRules::EMPTY
 };

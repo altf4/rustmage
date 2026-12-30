@@ -1,51 +1,27 @@
 // Direct typed behavior from all printed clauses and the complete pinned XMage class.
 const CLUE: &[Instruction] = &[
-    Instruction::LoseLife(PlayerSet::Controller, 1),
-    Instruction::CreateTokens {
-        token: Card(5296),
-        amount: 1,
-        tapped: false,
-    },
+    Instruction::lose_life(1),
+    Instruction::create_tokens(Card(5296), 1),
 ];
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
+        TriggeredAbility::enters(CLUE),
+        TriggeredAbility::untargeted(TriggerCondition::YOUR_UPKEEP, CLUE),
         TriggeredAbility {
-            condition: TriggerCondition::SelfEnters,
-            targets: TargetPlan::NONE,
-            program: CLUE,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AtStep {
-                step: TriggerStep::Upkeep,
-                relation: CastRelation::You,
-                guard: StepGuard::Always,
-            },
-            targets: TargetPlan::NONE,
-            program: CLUE,
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::AttackDeclared {
-                minimum: 1,
-                power_min: None,
-                guard: StepGuard::Always,
-            },
+            condition: TriggerCondition::YouAttack,
             targets: one(TargetRule::Filtered {
-                base: &TargetRule::Creature,
+                base: &TargetRule::CREATURE,
                 predicate: &TargetPredicate::Attacking,
             }),
             program: &[
-                Instruction::PutCountersScaled {
+                Instruction::PutCounters {
                     subject: Subject::Targets,
                     kind: CounterKind::PlusOne,
                     amount: AmountValue::Stat(StatValue::PermanentsSacrificedThisTurn),
                 },
                 Instruction::If {
-                    guard: StepGuard::Expression {
-                        value: StatValue::PermanentsSacrificedThisTurn,
-                        minimum: Some(3),
-                        maximum: None,
-                    },
+                    guard: StepGuard::at_least(StatValue::PermanentsSacrificedThisTurn, 3),
                     skip: 1,
                 },
                 Instruction::GrantKeywords {

@@ -12,16 +12,11 @@ const FIRST_CASTS: CardRules = CardRules {
             kinds: 4 | 8,
             subtype: "Otter",
         },
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Player {
-            opponent_only: true,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
         program: &[
-            Instruction::MayDraw { skip: 2 },
-            Instruction::Draw(PlayerSet::Targeted, 1),
-            Instruction::CopyCapturedSpell {
-                count: SpellCopyCount::Fixed(1),
-                retarget: true,
-            },
+            Instruction::may(2),
+            Instruction::Draw(PlayerSet::Targeted, AmountValue::Fixed(1)),
+            Instruction::COPY_SPELL,
         ],
     }],
     ..CardRules::EMPTY

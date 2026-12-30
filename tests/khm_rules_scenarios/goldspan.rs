@@ -386,11 +386,7 @@ fn subtype_grants_filter_creatures_and_follow_the_providers_hand() {
                 mana_component: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::Grow {
-                subject: Subject::Source,
-                power: 1,
-                toughness: 0,
-            }],
+            program: &[Instruction::grow(Subject::Source, 1, 0)],
             ..GRANT.activated[0]
         }],
         ..GRANT
@@ -426,7 +422,7 @@ fn subtype_grants_and_conditional_source_activations_have_separate_origins() {
             first_layer: AbilityLayer::Ability,
             fragments: &[StaticAbilityFragment::SourceConditionalActivation {
                 condition: StatValue::AtLeast {
-                    value: &StatValue::GraveyardCards,
+                    value: &StatValue::GRAVEYARD_CARDS,
                     minimum: 2,
                 },
                 ability: 0,
@@ -437,7 +433,7 @@ fn subtype_grants_and_conditional_source_activations_have_separate_origins() {
                 tap: true,
                 ..ActivationCost::ZERO
             },
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
             ..GRANT.activated[0]
         }],
         ..GRANT

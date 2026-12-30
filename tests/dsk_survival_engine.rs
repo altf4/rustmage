@@ -10,7 +10,7 @@ const SURVIVOR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SURVIVAL,
         targets: TargetPlan::NONE,
-        program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+        program: &[Instruction::gain_life(2)],
     }],
     ..CardRules::EMPTY
 };
@@ -20,11 +20,11 @@ const LIMITED_SURVIVOR: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::OncePerIncarnation(&TriggerCondition::SURVIVAL),
         targets: TargetPlan::NONE,
-        program: &[Instruction::PutCounters {
-            subject: Subject::Source,
-            kind: CounterKind::Flying,
-            amount: 1,
-        }],
+        program: &[Instruction::put_counters(
+            Subject::Source,
+            CounterKind::Flying,
+            1,
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -39,15 +39,15 @@ const EXTRA_PHASES: CardRules = CardRules {
 
 const UNTAP: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
-        &[Instruction::Untap],
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::Untap(Subject::Targets)],
     ),
     ..CardRules::EMPTY
 };
 
 const BLINK: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Creature)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
         &[Instruction::BlinkImmediately {
             counter: None,
             tapped: false,
@@ -58,7 +58,7 @@ const BLINK: CardRules = CardRules {
 
 const COUNTER_ABILITY: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Ability)),
+        TargetPlan::Single(TargetSpec::one(TargetRule::ABILITY)),
         &[Instruction::Counter],
     ),
     ..CardRules::EMPTY
@@ -70,12 +70,12 @@ const TWO_ENTRY_TRIGGERS: CardRules = CardRules {
         TriggeredAbility {
             condition: TriggerCondition::OncePerIncarnation(&TriggerCondition::SelfEnters),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 1)],
+            program: &[Instruction::gain_life(1)],
         },
         TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY

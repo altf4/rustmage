@@ -3,18 +3,14 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::MUTATE.union(Keywords::FLYING),
     extras: &CardExtras {
         mutate: Some(&MutateSpec {
-            costs: &[ManaCost {
-                generic: 3,
-                colored: [0, 1, 0, 0, 0, 0],
-            }],
+            costs: &[ManaCost::with_symbols(3, &[ChoiceColor::Blue])],
             from_graveyard: false,
         }),
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfMutates,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 1)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfMutates,
+        &[Instruction::draw(1)],
+    )],
     ..CardRules::EMPTY
 };

@@ -4,13 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::VIGILANCE.union(Keywords::CANT_BE_BLOCKED),
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Player {
-                opponent_only: false,
-            },
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, TargetRule::PLAYER),
         program: &[Instruction::Mill(
             PlayerSet::Targeted,
             MillAmount::Amount(AmountValue::SourcePower),

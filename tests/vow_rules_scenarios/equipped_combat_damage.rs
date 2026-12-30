@@ -57,6 +57,66 @@ fn the_wearer_owns_each_static_combat_damage_grant_at_the_moment_damage_is_dealt
 }
 
 #[test]
+fn dropkick_bomber_grants_a_sacrifice_to_the_exact_goblin_that_dealt_damage() {
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let bomber = put(&mut g, p, "Dropkick Bomber", Zone::Battlefield);
+    let goblin = put(&mut g, p, "Goblin Assailant", Zone::Battlefield);
+    act(
+        &mut g,
+        Action::AnnounceActivate {
+            card: bomber,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    reject(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(bomber),
+        },
+    );
+    act(
+        &mut g,
+        Action::ChooseTarget {
+            target: Target::Card(goblin),
+        },
+    );
+    pay(&mut g);
+    settle(&mut g);
+    assert!(g.keywords(goblin).contains(Keywords::FLYING));
+    let recipient = g.object_ref(goblin);
+    g.apply_damage_batch(&[DamageEvent {
+        source: g.damage_source(goblin),
+        target: Target::Player(p.other()),
+        amount: 3,
+        combat: true,
+        preventable: true,
+    }]);
+    assert_eq!(g.state.pending_triggers.len(), 1);
+    assert_eq!(
+        g.state.pending_triggers[0].source.as_ref().unwrap().object,
+        recipient
+    );
+    g.prepare_triggers();
+    if matches!(g.state.pending, Pending::OrderTriggers { .. }) {
+        choose(&mut g, |a| matches!(a, Action::PutTrigger { .. }));
+    }
+    let mut returned = g.clone();
+    returned.move_object(goblin, Zone::Exile);
+    returned.move_object(goblin, Zone::Battlefield);
+    settle(&mut returned);
+    assert_eq!(returned.object_view(goblin).zone, Zone::Battlefield);
+    let mut stolen = g.clone();
+    stolen.change_controller(recipient, p.other());
+    settle(&mut stolen);
+    assert_eq!(stolen.object_view(goblin).zone, Zone::Battlefield);
+    settle(&mut g);
+    assert_eq!(g.object_view(goblin).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(bomber).zone, Zone::Battlefield);
+}
+
+#[test]
 fn a_conditional_grant_checks_its_provider_at_damage_time() {
     use rustmage_core::cards::authored::CardRules;
     const CONDITIONAL: CardRules = CardRules {
@@ -64,7 +124,7 @@ fn a_conditional_grant_checks_its_provider_at_damage_time() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::Granted(&TriggerCondition::SourceDealtCombatDamage),
             targets: TargetPlan::NONE,
-            program: &[Instruction::GainLife(PlayerSet::Controller, 2)],
+            program: &[Instruction::gain_life(2)],
         }],
         static_groups: &[StaticAbilityGroup {
             line: 0,

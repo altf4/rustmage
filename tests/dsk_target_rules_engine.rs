@@ -39,24 +39,17 @@ const NONCREATURE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::Ward,
         targets: TargetPlan::NONE,
-        program: &[Instruction::CounterRelatedUnlessPayLife(2)],
+        program: &[Instruction::ward_costs(&[ResolutionCost::life(
+            AmountValue::Fixed(2),
+        )])],
     }],
     ..CardRules::EMPTY
 };
-const ANY_PERMANENT: TargetRule = TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 0,
-    relation: -1,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-};
+const ANY_PERMANENT: TargetRule = TargetRule::permanent(0, TargetRelation::Any);
 const TARGET_PERMANENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(ANY_PERMANENT)),
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
+        &[Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };
@@ -147,7 +140,9 @@ fn live_controller_can_ignore_creature_hexproof_and_rechecks_on_resolution() {
 const WARD: TriggeredAbility = TriggeredAbility {
     condition: TriggerCondition::Ward,
     targets: TargetPlan::NONE,
-    program: &[Instruction::CounterRelatedUnlessPayLife(2)],
+    program: &[Instruction::ward_costs(&[ResolutionCost::life(
+        AmountValue::Fixed(2),
+    )])],
 };
 const WARD_AND_TARGETED: CardRules = CardRules {
     effect: Effect::Creature(2, 4),
@@ -159,7 +154,7 @@ const WARD_AND_TARGETED: CardRules = CardRules {
                 spells_only: true,
             },
             targets: TargetPlan::NONE,
-            program: &[Instruction::Draw(PlayerSet::Controller, 1)],
+            program: &[Instruction::draw(1)],
         },
     ],
     ..CardRules::EMPTY
@@ -252,19 +247,17 @@ const COPY_OBSERVER: CardRules = CardRules {
             ordinal: None,
         },
         targets: TargetPlan::NONE,
-        program: &[Instruction::CopyCastSpell {
-            prior_spells: false,
-        }],
+        program: &[Instruction::COPY_SPELL],
     }],
     ..CardRules::EMPTY
 };
 const TWO_TARGET_GROUPS: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Groups(&[
-            TargetSpec::one(TargetRule::Creature),
+            TargetSpec::one(TargetRule::CREATURE),
             TargetSpec::one(TargetRule::Any),
         ]),
-        &[Instruction::Draw(PlayerSet::Controller, 1)],
+        &[Instruction::draw(1)],
     ),
     ..CardRules::EMPTY
 };

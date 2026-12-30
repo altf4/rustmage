@@ -170,9 +170,7 @@ pub(super) trait HandSizeCard {
 
 impl HandSizeCard for Card {
     fn hand_size_setting(self) -> Option<HandSizeSetting> {
-        self.static_ability_groups()
-            .iter()
-            .flat_map(|g| g.fragments)
+        self.static_fragments()
             .find_map(HandSizeSetting::from_fragment)
     }
     fn has_finite_hand_size_setting(self) -> bool {

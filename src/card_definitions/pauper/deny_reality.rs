@@ -1,9 +1,5 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
-    effect: Effect::Spell(one(object(0)), &[Instruction::ReturnToHand]),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfCast,
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Cascade],
-    }],
+    effect: Effect::Spell(one(TargetRule::PERMANENT), &[Instruction::RETURN_TO_HAND]),
+    triggers: &[TriggeredAbility::CASCADE],
     ..CardRules::EMPTY
 };

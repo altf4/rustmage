@@ -7,21 +7,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         first_layer: AbilityLayer::Rule,
         fragments: &[StaticAbilityFragment::LookAtLibraryTop],
     }],
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AttackDeclared {
-            minimum: 1,
-            power_min: None,
-            guard: StepGuard::Always,
-        },
-        targets: TargetPlan::NONE,
-        program: &[
-            Instruction::May { skip: 1 },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YouAttack,
+        &[
+            Instruction::may(1),
             Instruction::ExileTopPlayBoostSourceIfSubtype {
                 subtype: "Hero",
                 power: 2,
                 toughness: 1,
             },
         ],
-    }],
+    )],
     ..CardRules::EMPTY
 };

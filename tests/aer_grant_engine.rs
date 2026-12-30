@@ -17,16 +17,7 @@ const QUICKSMITH: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
-        targets: TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 16,
-            relation: 0,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::your_permanent(16))),
         program: &[Instruction::GrantTargetActivationWhileSourceControlled(0)],
     }],
     activated: &[ActivatedAbility {
@@ -37,7 +28,7 @@ const QUICKSMITH: CardRules = CardRules {
             ..ActivationCost::ZERO
         },
         targets: TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-        program: &[Instruction::Damage(2)],
+        program: &[Instruction::damage(2)],
         once_per_turn: false,
         sorcery: false,
         cycling: false,
@@ -48,16 +39,10 @@ const QUICKSMITH: CardRules = CardRules {
 
 const STEAL: CardRules = CardRules {
     effect: Effect::Spell(
-        TargetPlan::Single(TargetSpec::one(TargetRule::Object {
-            zone: TargetZone::Battlefield,
-            kinds: 1 | 16,
-            relation: -1,
-            other: false,
-            nonland: false,
-            tapped: false,
-            min_mana: 0,
-            max_mana: u32::MAX,
-        })),
+        TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+            1 | 16,
+            TargetRelation::Any,
+        ))),
         &[Instruction::GainControlUntilEndTurn],
     ),
     ..CardRules::EMPTY

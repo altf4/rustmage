@@ -1,6 +1,6 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
-        one(object(0)),
+        one(TargetRule::PERMANENT),
         &[
             Instruction::IfAmountAtLeast {
                 value: AmountValue::ManaSpentOfColor(ChoiceColor::Red),
@@ -17,10 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 nonlegendary: false,
             },
             Instruction::Skip(1),
-            Instruction::CreateCopyToken {
-                subject: Subject::Targets,
-                amount: 1,
-            },
+            Instruction::copy_tokens(Subject::Targets, 1),
         ],
     ),
     triggers: &[TriggeredAbility {
@@ -28,20 +25,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             event: &TriggerCondition::SelfEnters,
             guard: StepGuard::SourceCreature,
         }),
-        targets: TargetPlan::Single(TargetSpec {
-            rule: TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 1,
-                relation: 1,
-                other: false,
-                nonland: false,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            },
-            min: 0,
-            max: 1,
-        }),
+        targets: TargetPlan::up_to(1, TargetRule::OPPOSING_CREATURE),
         program: &[Instruction::FightSource],
     }],
     ..CardRules::EMPTY

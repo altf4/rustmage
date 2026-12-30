@@ -1,17 +1,13 @@
 // Oracle and pinned XMage reviewed. The blink returns the exact exiled card at the next end step.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
-        SpellMode {
-            text: "Power to Engines — surveil two, then draw",
-            targets: TargetPlan::NONE,
-            program: &[
-                Instruction::Surveil(2),
-                Instruction::Draw(PlayerSet::Controller, 1),
-            ],
-        },
+        SpellMode::untargeted(
+            "Power to Engines — surveil two, then draw",
+            &[Instruction::surveil(2), Instruction::draw(1)],
+        ),
         SpellMode {
             text: "Power to Life Support — blink your creature",
-            targets: one(TargetRule::creature_you_control()),
+            targets: one(TargetRule::YOUR_CREATURE),
             program: &[Instruction::BlinkUntilEndStep { under_owner: true }],
         },
     ]),

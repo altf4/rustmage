@@ -9,16 +9,7 @@ const TAP_CREATURE: ResolutionCost = ResolutionCost {
     objects: Some(ResolutionObjectCost {
         cost: AdditionalCost {
             kind: EffectChoiceKind::TapPermanents(1),
-            filter: SacrificeFilter {
-                keywords: Keywords::NONE,
-                source_only: false,
-                kinds: 1,
-                nonland: false,
-                other: false,
-                tokens: None,
-                artifact_enchantment_or_token: false,
-                subtype: None,
-            },
+            filter: SacrificeFilter::CREATURE,
         },
         count: 1,
     }),
@@ -29,25 +20,17 @@ const WATCHER: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::InterveningIf {
             guard: StepGuard::SourceUntapped,
-            event: &TriggerCondition::AtStep {
-                step: TriggerStep::BeginCombat,
-                relation: CastRelation::Any,
-                guard: StepGuard::Always,
-            },
+            event: &TriggerCondition::EACH_BEGINNING_OF_COMBAT,
         },
         targets: TargetPlan::NONE,
         program: &[
-            Instruction::MayPayCostsFor {
-                players: PlayerSet::Opponent,
+            Instruction::MayPayCosts {
+                payer: PlayerSet::Opponent,
                 costs: &[TAP_CREATURE],
                 skip: 2,
             },
-            Instruction::TapSource,
-            Instruction::CreateTokens {
-                token: SPIRIT,
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::Tap(Subject::Source),
+            Instruction::create_tokens(SPIRIT, 1),
         ],
     }],
     ..CardRules::EMPTY

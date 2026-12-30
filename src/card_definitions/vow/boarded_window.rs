@@ -17,22 +17,15 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: GROUPS,
     extras: &CardExtras {
-        static_ability_groups: GROUPS,
         live_static_effects: &[BONUS],
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::AtStep {
-            step: TriggerStep::End,
-            relation: CastRelation::Any,
-            guard: StepGuard::Expression {
-                value: StatValue::PlayerDamageReceivedThisTurn,
-                minimum: Some(4),
-                maximum: None,
-            },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::at_least(StatValue::PlayerDamageReceivedThisTurn, 4),
+            event: &TriggerCondition::EACH_END_STEP,
         },
-        targets: TargetPlan::NONE,
-        program: &[Instruction::ExileSourceGainLifeIfMoved(0)],
-    }],
+        &[Instruction::ExileSourceGainLifeIfMoved(0)],
+    )],
     ..CardRules::EMPTY
 };

@@ -14,54 +14,19 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ],
     }],
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 1,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::RemovePermanentGroupKeywords {
-                filters: &[BattlefieldFilter {
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(1)),
+            &[Instruction::affect_group(
+                BattlefieldGroup::ControlledBy {
+                    players: PlayerSet::Opponent,
                     kinds: 0,
-                    relation: 1,
-                    nonland: false,
-                    tapped: None,
-                    without: Keywords::NONE,
-                    subtype: None,
-                    max_mana: u32::MAX,
-                }],
-                keywords: Keywords::HEXPROOF_ABILITIES.union(Keywords::INDESTRUCTIBLE),
-            }],
-            sorcery: false,
-            exhaust: false,
-            once_per_turn: false,
-            cycling: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                generic: 2,
-                mana_component: true,
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::creature_you_control()),
-            program: &[Instruction::AttachSource],
-            sorcery: true,
-            exhaust: false,
-            once_per_turn: false,
-            cycling: false,
-        },
+                },
+                BattlefieldGroupEffect::RemoveKeywords(
+                    Keywords::HEXPROOF_ABILITIES.union(Keywords::INDESTRUCTIBLE),
+                ),
+            )],
+        ),
+        ActivatedAbility::equip(generic(2)),
     ],
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: BONUS,
-            keywords: GRANTED,
-        }),
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

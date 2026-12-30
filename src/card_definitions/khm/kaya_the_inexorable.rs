@@ -4,90 +4,42 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         starting_loyalty: 5,
         ..CardExtras::EMPTY
     },
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::BattlefieldDeparture(
-            DepartureRule {
-                subject: DepartureSubject::SelfOnly,
-                destinations: &[crate::engine::Zone::Graveyard, crate::engine::Zone::Exile],
-                ..DepartureRule::ANY
-            },
-        )),
-        targets: TargetPlan::NONE,
-        program: &[
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::BattlefieldDeparture(DepartureRule {
+            subject: DepartureSubject::SelfOnly,
+            destinations: &[crate::engine::Zone::Graveyard, crate::engine::Zone::Exile],
+            ..DepartureRule::ANY
+        })),
+        &[
             Instruction::ReturnEventCardToHand,
-            Instruction::CreateTokens {
-                token: Card::from_catalogue_id(5342),
-                amount: 1,
-                tapped: false,
-            },
+            Instruction::create_tokens(Card::from_catalogue_id(5342), 1),
         ],
-    }],
+    )],
     activated: &[
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(1),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::Single(TargetSpec {
-                rule: TargetRule::Filtered {
-                    base: &TargetRule::Creature,
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(
+                1,
+                TargetRule::Filtered {
+                    base: &TargetRule::CREATURE,
                     predicate: &TargetPredicate::Nontoken,
                 },
-                min: 0,
-                max: 1,
-            }),
-            program: &[
-                Instruction::PutCounters {
-                    subject: Subject::Targets,
-                    kind: CounterKind::Ghostform,
-                    amount: 1,
-                },
+            ),
+            &[
+                Instruction::put_counters(Subject::Targets, CounterKind::Ghostform, 1),
                 Instruction::GrantTargetPermanentTrigger(0),
             ],
-            sorcery: true,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-3),
-                ..ActivationCost::ZERO
-            },
-            targets: one(TargetRule::Object {
-                zone: TargetZone::Battlefield,
-                kinds: 0,
-                relation: -1,
-                other: false,
-                nonland: true,
-                tapped: false,
-                min_mana: 0,
-                max_mana: u32::MAX,
-            }),
-            program: &[Instruction::Exile],
-            sorcery: true,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-        },
-        ActivatedAbility {
-            origin: ActivationOrigin::Battlefield,
-            guard: ActivationGuard::Always,
-            cost: ActivationCost {
-                loyalty: Some(-7),
-                ..ActivationCost::ZERO
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateEmblem(Card::from_catalogue_id(9305))],
-            sorcery: true,
-            once_per_turn: false,
-            exhaust: false,
-            cycling: false,
-        },
+        ),
+        ActivatedAbility::loyalty(
+            -3,
+            one(TargetRule::NONLAND_PERMANENT),
+            &[Instruction::EXILE],
+        ),
+        ActivatedAbility::loyalty(
+            -7,
+            TargetPlan::NONE,
+            &[Instruction::CreateEmblem(Card::from_catalogue_id(9305))],
+        ),
     ],
     ..CardRules::EMPTY
 };

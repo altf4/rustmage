@@ -5,30 +5,21 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ..CardRules::EMPTY.enters
     },
     triggers: &[
-        TriggeredAbility {
-            condition: TriggerCondition::BattlefieldDeparture(DepartureRule {
-                kinds: 1,
-                relation: CastRelation::You,
-                subject: DepartureSubject::Other,
-                destinations: &[crate::engine::Zone::Graveyard],
+        TriggeredAbility::on_departure(
+            DepartureRule {
                 counters: DepartureCounters::Kind(CounterKind::PlusOne),
-                ..DepartureRule::ANY
-            }),
-            targets: TargetPlan::NONE,
-            program: &[Instruction::PutCounters {
-                subject: Subject::Source,
-                kind: CounterKind::PlusOne,
-                amount: 1,
-            }],
-        },
-        TriggeredAbility {
-            condition: TriggerCondition::SelfDies,
-            targets: TargetPlan::NONE,
-            program: &[Instruction::CreateSizedToken {
-                token: Card(9599),
-                size: AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
-            }],
-        },
+                ..DepartureRule::YOUR_OTHER_CREATURE_DIES
+            },
+            &[Instruction::put_counters(
+                Subject::Source,
+                CounterKind::PlusOne,
+                1,
+            )],
+        ),
+        TriggeredAbility::dies(&[Instruction::CreateSizedToken {
+            token: Card(9599),
+            size: AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
+        }]),
     ],
     ..CardRules::EMPTY
 };

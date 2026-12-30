@@ -3,23 +3,11 @@ const EQUIPPED: &[StaticAbilityGroup] = &[StaticAbilityGroup {
     line: 1,
     first_layer: AbilityLayer::Ability,
     fragments: &[
-        StaticAbilityFragment::AttachmentStats(Stats {
-            power: 2,
-            toughness: 1,
-        }),
+        StaticAbilityFragment::attachment_stats(2, 1),
         StaticAbilityFragment::AttachmentKeywords(Keywords::FLYING),
     ],
 }];
-const CREATURE_YOU_CONTROL: TargetSpec = TargetSpec::one(TargetRule::Object {
-    zone: TargetZone::Battlefield,
-    kinds: 1,
-    relation: 0,
-    other: false,
-    nonland: false,
-    tapped: false,
-    min_mana: 0,
-    max_mana: u32::MAX,
-});
+const CREATURE_YOU_CONTROL: TargetSpec = TargetSpec::one(TargetRule::YOUR_CREATURE);
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[TriggeredAbility {
@@ -28,27 +16,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         program: &[Instruction::AttachSource],
     }],
     activated: &[
-        ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 2,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::NONE,
-            program: &[Instruction::AnimateSourceWithAbilityIfNoncreature {
+        ActivatedAbility::untargeted(
+            ActivationCost::mana(generic(2)),
+            &[Instruction::AnimateSourceWithAbilityIfNoncreature {
                 spec: AnimationSpec {
                     artifact: true,
                     creature_types: AnimationCreatureTypes::Named(&["Construct", "Hero"]),
@@ -58,45 +28,16 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 },
                 kind: crate::engine::SelfGrantedAbilityKind::ControllerArtifactBonus,
             }],
-            sorcery: false,
-            once_per_turn: false,
-        },
+        ),
         ActivatedAbility {
-            exhaust: false,
-            guard: ActivationGuard::Always,
-            origin: ActivationOrigin::Battlefield,
-            cycling: false,
-            cost: ActivationCost {
-                colored: [0; 6],
-                generic: 2,
-                alternatives: &[],
-                additional: None,
-                mana_component: true,
-                tap: false,
-                sacrifice: false,
-                exile_self: false,
-                discard: false,
-                life: 0,
-                remove: None,
-                loyalty: None,
-            },
-            targets: TargetPlan::Single(CREATURE_YOU_CONTROL),
-            program: &[Instruction::AttachSource],
             sorcery: true,
-            once_per_turn: false,
+            ..ActivatedAbility::battlefield(
+                ActivationCost::mana(generic(2)),
+                TargetPlan::Single(CREATURE_YOU_CONTROL),
+                &[Instruction::Equip(EquipMode::Standard)],
+            )
         },
     ],
     static_groups: EQUIPPED,
-    extras: &CardExtras {
-        equipment: Some(EquipmentSpec {
-            stats: Stats {
-                power: 2,
-                toughness: 1,
-            },
-            keywords: Keywords::FLYING,
-        }),
-        static_ability_groups: EQUIPPED,
-        ..CardExtras::EMPTY
-    },
     ..CardRules::EMPTY
 };

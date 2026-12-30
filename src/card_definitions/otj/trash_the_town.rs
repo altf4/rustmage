@@ -1,9 +1,5 @@
-const CREATURE: TargetSpec = TargetSpec::one(TargetRule::Creature);
-const COUNTERS: Instruction = Instruction::PutCounters {
-    subject: Subject::Targets,
-    kind: CounterKind::PlusOne,
-    amount: 2,
-};
+const CREATURE: TargetSpec = TargetSpec::one(TargetRule::CREATURE);
+const COUNTERS: Instruction = Instruction::put_counters(Subject::Targets, CounterKind::PlusOne, 2);
 const TRAMPLE: Instruction = Instruction::GrantKeywords {
     subject: Subject::Targets,
     keywords: Keywords::TRAMPLE,
@@ -71,15 +67,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         generic(2),
         generic(4),
     ]),
-    triggers: &[TriggeredAbility {
-        condition: TriggerCondition::Granted(&TriggerCondition::PlayerDamaged {
-            subject: DamageSubject::Source,
-            combat_only: true,
-            opponent_only: false,
-            one_or_more: false,
-        }),
-        targets: TargetPlan::NONE,
-        program: &[Instruction::Draw(PlayerSet::Controller, 2)],
-    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::Granted(&TriggerCondition::COMBAT_DAMAGE_TO_PLAYER),
+        &[Instruction::draw(2)],
+    )],
     ..CardRules::EMPTY
 };
