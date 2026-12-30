@@ -449,11 +449,13 @@ fn puzzleknots_repeat_the_same_entry_and_sacrifice_programs() {
         pass_pair(&mut game);
     }
     assert_eq!(energy(&game), 0);
-    assert_eq!(
-        game.observe(P).known_library_top[P.index()].map(|card| card.object.card),
-        Some(top)
-    );
-    assert!(game.observe(Q).known_library_top[P.index()].is_none());
+    let keep = Action::ArrangeLibrary {
+        card: top,
+        destination: LibraryDestination::Top,
+    };
+    assert!(game.legal_actions().contains(&keep));
+    assert!(game.observe(P).library_choice.is_some());
+    assert!(game.observe(Q).library_choice.is_none());
     keep_scrying_cards(&mut game);
     settle(&mut game);
     assert_eq!(energy(&game), 2);
@@ -489,18 +491,18 @@ fn multiform_wonder_selects_each_modifier_at_resolution_and_pays_energy() {
         let mut branch = game.clone();
         activate(&mut branch, wonder, 0);
         assert_eq!(energy(&branch), 2);
-        let pick = Action::ChooseMode { mode };
+        let pick = Action::ChooseKeyword { index: mode };
         assert!(!branch.legal_actions().contains(&pick));
         pass_pair(&mut branch);
         act(&mut branch, pick);
         assert!(branch.object_view(wonder).keywords.contains(keyword));
     }
-    for (mode, expected) in [(0, (5, 1)), (1, (1, 5))] {
+    for (accept, expected) in [(true, (5, 1)), (false, (1, 5))] {
         let mut branch = game.clone();
         activate(&mut branch, wonder, 1);
         assert_eq!(energy(&branch), 2);
         pass_pair(&mut branch);
-        act(&mut branch, Action::ChooseMode { mode });
+        act(&mut branch, Action::ChooseOptional { accept });
         assert_eq!(stats(&branch, wonder), expected);
     }
 }
@@ -676,7 +678,7 @@ fn colossus_counts_only_noncreature_artifact_value_and_pays_two_artifacts_to_ret
     let mut game = scenario(P);
     let source = put(&mut game, P, "Metalwork Colossus", Zone::Hand);
     put(&mut game, P, "Mind Stone", Zone::Battlefield);
-    put(&mut game, P, "Worn Powerstone", Zone::Battlefield);
+    put(&mut game, P, "Renegade Freighter", Zone::Battlefield);
     put(&mut game, P, "Clockwork Servant", Zone::Battlefield);
     put(&mut game, Q, "Mind Stone", Zone::Battlefield);
     act(&mut game, Action::AnnounceCast { card: source });

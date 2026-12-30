@@ -17,39 +17,20 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ActivationCost::ZERO,
             &[
                 PAY_ENERGY,
-                Instruction::modal(&[
-                    SpellMode::untargeted(
-                        "Flying",
-                        &[Instruction::GrantKeywords {
-                            subject: Subject::Source,
-                            keywords: Keywords::FLYING,
-                        }],
-                    ),
-                    SpellMode::untargeted(
-                        "Vigilance",
-                        &[Instruction::GrantKeywords {
-                            subject: Subject::Source,
-                            keywords: Keywords::VIGILANCE,
-                        }],
-                    ),
-                    SpellMode::untargeted(
-                        "Lifelink",
-                        &[Instruction::GrantKeywords {
-                            subject: Subject::Source,
-                            keywords: Keywords::LIFELINK,
-                        }],
-                    ),
-                ]),
+                Instruction::ChooseGrantKeywords {
+                    subject: Subject::Source,
+                    choices: &[Keywords::FLYING, Keywords::VIGILANCE, Keywords::LIFELINK],
+                },
             ],
         ),
         ActivatedAbility::untargeted(
             ActivationCost::ZERO,
             &[
                 PAY_ENERGY,
-                Instruction::modal(&[
-                    SpellMode::untargeted("+2/-2", &[Instruction::grow(Subject::Source, 2, -2)]),
-                    SpellMode::untargeted("-2/+2", &[Instruction::grow(Subject::Source, -2, 2)]),
-                ]),
+                Instruction::may(2),
+                Instruction::grow(Subject::Source, 2, -2),
+                Instruction::Skip(1),
+                Instruction::grow(Subject::Source, -2, 2),
             ],
         ),
     ],
