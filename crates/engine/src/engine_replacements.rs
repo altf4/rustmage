@@ -3992,7 +3992,7 @@ impl Game {
     fn commit_counter_placements(
         &mut self,
         mut placements: Vec<CounterPlacement>,
-        player_counters: [[u64; 5]; 2],
+        player_counters: [[player_counter_events::PlayerCounterReceipt; 5]; 2],
         player_placed_by: Option<Player>,
         proliferated: Option<Player>,
         completion: Option<Box<CounterCompletion>>,
@@ -4071,13 +4071,16 @@ impl Game {
         }
         // Commit the complete world before any placement observer sees it.
         let mut player_placements = [0u128; 2];
+        let mut player_event_counts = [[0; 5]; 2];
         for player in [Player::P0, Player::P1] {
             for kind in crate::cards::PlayerCounterKind::ALL {
-                let amount = player_counters[player.index()][kind.index()];
-                if amount > 0 && !self.player_counters_prohibited_by_continuous_effect(player, kind)
+                let receipt = player_counters[player.index()][kind.index()];
+                if receipt.amount > 0
+                    && !self.player_counters_prohibited_by_continuous_effect(player, kind)
                 {
-                    self.state.players[player.index()].add_player_counter(kind, amount);
-                    player_placements[player.index()] += u128::from(amount);
+                    self.state.players[player.index()].add_player_counter(kind, receipt.amount);
+                    player_placements[player.index()] += u128::from(receipt.amount);
+                    player_event_counts[player.index()][kind.index()] = receipt.events;
                 }
             }
         }
@@ -4149,6 +4152,7 @@ impl Game {
                 .map(|p| (p.object, &p.amount, p.placed_by)),
             player_placements,
         );
+        self.player_counter_receipt_triggers(player_event_counts);
         for (object, before) in lore {
             self.lore_counters_added(object, before);
         }
@@ -4328,7 +4332,12 @@ impl Game {
         {
             self.commit_counter_placements(
                 placements,
-                player_counters,
+                player_counters.map(|player| {
+                    player.map(|amount| player_counter_events::PlayerCounterReceipt {
+                        amount,
+                        events: usize::from(amount != 0),
+                    })
+                }),
                 player_placed_by,
                 proliferated,
                 completion,
@@ -6238,10 +6247,10 @@ impl Game {
                         let Some(Event::Counters(batch)) = state.active.take() else {
                             unreachable!()
                         };
-                        let totals = batch.player_events.totals();
+                        let receipts = batch.player_events.receipts();
                         self.commit_counter_placements(
                             batch.placements.into(),
-                            totals,
+                            receipts,
                             batch.player_placed_by,
                             batch.proliferated,
                             batch.completion,

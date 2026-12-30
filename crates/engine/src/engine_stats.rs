@@ -258,6 +258,7 @@ impl Game {
                     | TriggerCondition::CounterBatchPlacedByYou { .. }
                     | TriggerCondition::CounterPlacedByYouOnControlledSubtypes { .. }
                     | TriggerCondition::CountersPlacedOnRecipientByYou
+                    | TriggerCondition::PlayerCountersReceived(_)
                     | TriggerCondition::CreatureCountersPutByYou
                     | TriggerCondition::StateCounterAtLeast { .. }
                     | TriggerCondition::StateControllerLacksLegendarySubtype(_)

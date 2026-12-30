@@ -15415,6 +15415,8 @@ pub enum TriggerCondition {
     },
     /// Once per permanent or player on whom the observer placed positive counters.
     CountersPlacedOnRecipientByYou,
+    /// One trigger per completed positive placement of this kind on the controller.
+    PlayerCountersReceived(PlayerCounterKind),
     CreatureCountersPutByYou,
     /// Self enters, or another nontoken permanent of this subtype dies under your control.
     SelfEntersOrOtherControlledNontokenSubtypeDies(&'static str),

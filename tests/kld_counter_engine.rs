@@ -45,7 +45,7 @@ const SCALED: CardRules = CardRules {
 const OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::CountersPlacedOnRecipientByYou,
+        TriggerCondition::PlayerCountersReceived(ENERGY),
         &[Instruction::grow(Subject::Source, 2, 2)],
     )],
     ..CardRules::EMPTY
@@ -71,6 +71,50 @@ const GIVEN: CardRules = CardRules {
                 amount: AmountValue::Fixed(2),
             },
         ],
+    ),
+    ..CardRules::EMPTY
+};
+
+const SPLIT: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::PutPlayerCountersWithSelf {
+            players: PlayerSet::Opponent,
+            kind: ENERGY,
+            amount: 1,
+            effects: &[SelfPlayerCounterTemplate {
+                factor: 1,
+                add: 0,
+                redirect_to_opponent: false,
+                redirect_kind: None,
+                split: &[
+                    PlayerCounterSplit {
+                        to_opponent: false,
+                        kind: None,
+                        factor: 1,
+                        add: 0,
+                    },
+                    PlayerCounterSplit {
+                        to_opponent: false,
+                        kind: None,
+                        factor: 2,
+                        add: 0,
+                    },
+                    PlayerCounterSplit {
+                        to_opponent: true,
+                        kind: None,
+                        factor: 4,
+                        add: 0,
+                    },
+                    PlayerCounterSplit {
+                        to_opponent: false,
+                        kind: None,
+                        factor: 0,
+                        add: 0,
+                    },
+                ],
+            }],
+        }],
     ),
     ..CardRules::EMPTY
 };
@@ -198,4 +242,23 @@ fn energy_observer_uses_actual_recipient_and_once_per_gain_event() {
     assert_eq!(energy(&prohibited, caster.other()), 0);
     assert_eq!(stats(&prohibited, right), (2, 2));
     assert_eq!(stats(&prohibited, wrong), (2, 2));
+}
+
+#[test]
+fn energy_receipts_preserve_distinct_positive_replacement_descendants() {
+    let spell = Card::from_name("Opt").unwrap();
+    let watcher = Card::from_name("Grizzly Bears").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &SPLIT), (watcher, &OBSERVER)]);
+    let caster = Player::P0;
+    let mut game = scenario(caster);
+    let spell = spawn(&mut game, caster, spell, Zone::Hand);
+    let diverted = spawn(&mut game, caster, watcher, Zone::Battlefield);
+    let original = spawn(&mut game, caster.other(), watcher, Zone::Battlefield);
+
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    assert_eq!(energy(&game, caster), 4);
+    assert_eq!(energy(&game, caster.other()), 3);
+    assert_eq!(stats(&game, diverted), (4, 4));
+    assert_eq!(stats(&game, original), (6, 6));
 }

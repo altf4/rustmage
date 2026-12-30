@@ -991,6 +991,39 @@ impl Game {
         }
     }
 
+    pub(super) fn player_counter_receipt_triggers(&mut self, counts: [[usize; 5]; 2]) {
+        if counts == [[0; 5]; 2] {
+            return;
+        }
+        let observers = legality_work::rows(&self.state.counter_sources)
+            .iter()
+            .copied()
+            .filter(|&id| {
+                self.on_battlefield(id)
+                    && self.has_trigger(id, |ability| {
+                        matches!(
+                            ability.condition.event(),
+                            TriggerCondition::PlayerCountersReceived(_)
+                        )
+                    })
+            })
+            .map(|id| self.object_view(id))
+            .collect::<Vec<_>>();
+        for source in observers {
+            for (index, ability) in source.trigger_templates() {
+                if let TriggerCondition::PlayerCountersReceived(kind) = ability.condition.event() {
+                    let count = counts[source.controller.index()][kind.index()];
+                    legality_work::charge(count);
+                    for _ in 0..count {
+                        if self.queue_trigger(&source, index) {
+                            self.state.pending_trigger_mut().event_player = Some(source.controller);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     pub(super) fn self_counters_added(
         &mut self,
         object: ObjectRef,
@@ -1860,6 +1893,7 @@ impl Game {
                     | TriggerCondition::CounterBatchPlacedByYou { .. }
                     | TriggerCondition::CounterPlacedByYouOnControlledSubtypes { .. }
                     | TriggerCondition::CountersPlacedOnRecipientByYou
+                    | TriggerCondition::PlayerCountersReceived(_)
                     | TriggerCondition::CreatureCountersPutByYou
                     | TriggerCondition::YouAttack
                     | TriggerCondition::AttackWith { .. }

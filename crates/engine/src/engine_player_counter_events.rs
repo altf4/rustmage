@@ -31,6 +31,12 @@ pub(super) struct CounterDestination {
     pub kind: PlayerCounterKind,
     pub amount: u64,
 }
+#[derive(Clone, Copy, Default)]
+pub(super) struct PlayerCounterReceipt {
+    pub amount: u64,
+    pub events: usize,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct PlayerCounterEvents {
@@ -79,15 +85,20 @@ impl PlayerCounterEvents {
     pub fn event_mut(&mut self, index: usize) -> &mut PlayerCounterEvent {
         &mut self.events[index]
     }
-    pub fn totals(&self) -> [[u64; 5]; 2] {
-        let mut totals = [[0u64; 5]; 2];
+    pub fn receipts(&self) -> [[PlayerCounterReceipt; 5]; 2] {
+        let mut receipts = [[PlayerCounterReceipt::default(); 5]; 2];
         for event in &self.events {
-            let value = &mut totals[event.player.index()][event.kind.index()];
-            *value = value
+            if event.amount == 0 {
+                continue;
+            }
+            let receipt = &mut receipts[event.player.index()][event.kind.index()];
+            receipt.amount = receipt
+                .amount
                 .checked_add(event.amount)
                 .capacity("player counter event total exhausted");
+            receipt.events += 1;
         }
-        totals
+        receipts
     }
     /// Replace one event with zero or more distinct descendants. Applied effects
     /// are inherited by every descendant, and exact origin identity is retained.
