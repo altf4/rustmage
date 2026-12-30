@@ -1077,6 +1077,7 @@ struct Object {
     damage: i128,
     damaged_this_turn: bool,
     dealt_damage_this_turn: bool,
+    dealt_combat_damage_to_creature_this_turn: bool,
     // Seats whose spells or abilities have targeted this exact permanent this turn.
     targeted_this_turn_by: u8,
     /// Committed exert this turn, independent of the current untap obligation.
@@ -5469,6 +5470,7 @@ impl Game {
                     damage: 0,
                     damaged_this_turn: false,
                     dealt_damage_this_turn: false,
+                    dealt_combat_damage_to_creature_this_turn: false,
                     targeted_this_turn_by: 0,
                     exerted_this_turn: false,
                     dealt_damage_this_incarnation: false,
@@ -15216,6 +15218,7 @@ impl Game {
         obj.damage = 0;
         obj.damaged_this_turn = false;
         obj.dealt_damage_this_turn = false;
+        obj.dealt_combat_damage_to_creature_this_turn = false;
         obj.targeted_this_turn_by = 0;
         obj.exerted_this_turn = false;
         obj.dealt_damage_this_incarnation = false;
@@ -15833,6 +15836,7 @@ impl Game {
             }
             obj.damaged_this_turn = false;
             obj.dealt_damage_this_turn = false;
+            obj.dealt_combat_damage_to_creature_this_turn = false;
             obj.targeted_this_turn_by = 0;
             obj.exerted_this_turn = false;
             if obj.controller == self.state.active && obj.zone == Zone::Battlefield {
@@ -16625,6 +16629,8 @@ impl Game {
         permanent: Option<PermanentDamageResult>,
     ) {
         self.register_damage_death_exile(event);
+        let dealt_combat_damage_to_creature =
+            event.combat && permanent.as_ref().is_some_and(|hit| hit.was_creature);
         match (event.target, permanent) {
             (Target::Player(player), None) => {
                 let player = &mut self.state.players[player.index()];
@@ -16669,6 +16675,7 @@ impl Game {
             && source.generation == event.source.reference.generation
         {
             source.dealt_damage_this_turn = true;
+            source.dealt_combat_damage_to_creature_this_turn |= dealt_combat_damage_to_creature;
             source.dealt_damage_this_incarnation = true;
             if event.combat {
                 source.dealt_combat_damage_this_incarnation = true;

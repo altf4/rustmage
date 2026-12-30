@@ -14482,6 +14482,14 @@ impl Game {
                     }
                 }
                 Instruction::SacrificeSource => self.sacrifice_exact_source(&item),
+                Instruction::SacrificeAttachedCreature => {
+                    if let Some(id) = self.attached_permanent(&item)
+                        && self.is_creature(id)
+                        && self.state.objects[id as usize].controller == item.controller
+                    {
+                        self.sacrifice_batch(&[(item.controller, id)]);
+                    }
+                }
                 Instruction::SacrificeSourceUnlessEscaped => {
                     if item.source.is_some_and(|source| {
                         self.state.objects[source.id as usize].cast_marker

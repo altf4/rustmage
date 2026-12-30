@@ -7144,6 +7144,7 @@ pub enum Instruction {
     SacrificeTargetsAtNextEndStep,
     /// Follow the current or last attachment, including an Equipment sacrificed as a cost.
     SacrificeAttachedAtNextEndStep,
+    SacrificeAttachedCreature,
     /// Create a source-independent delayed ability for this exact source.
     SacrificeSourceAtEndCombat,
     SacrificeSource,
@@ -14461,6 +14462,8 @@ pub enum StepGuard {
     /// The source is attached to an exact creature with positive effective toxic.
     AttachedCreatureHasToxic,
     AttachedCreatureHasGreatestPower,
+    /// Joint settled damage fact, independent of the attachment at the time of damage.
+    AttachedCreatureDealtNoCombatDamageToCreatureThisTurn,
     AttachedCreaturePowerAtLeast(i32),
     /// At trigger time, another controlled creature has a permanent of this subtype attached.
     OtherControlledCreatureWithAttachedSubtype(&'static str),
