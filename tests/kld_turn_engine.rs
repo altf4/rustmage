@@ -109,6 +109,7 @@ fn opponent_chooses_exact_untaps_then_stun_and_other_untaps_commit_together() {
             let walker = spawn(&mut game, controller, walker_card, Zone::Battlefield);
             game.add_counter(walker, CounterKind::Loyalty, 7);
             act(&mut game, activate(walker, 0));
+            pay(&mut game);
             settle(&mut game);
         }
         let skip = put(&mut game, active, "Bear Cub", Zone::Battlefield);

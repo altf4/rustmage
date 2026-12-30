@@ -107,8 +107,9 @@ fn variable_energy_uses_actual_balance_and_freezes_exact_payment() {
     let rows = game.legal_actions();
     assert!(rows.len() <= 4);
     assert!(
-        rows.iter().any(|action| serde_json::to_value(action).unwrap()["kind"]
-            == "ChoosePlayerCounterAmount"),
+        rows.iter()
+            .any(|action| serde_json::to_value(action).unwrap()["kind"]
+                == "ChoosePlayerCounterAmount"),
         "expected a variable payment decision, got {rows:?}"
     );
     let minimum = payment(0);
@@ -123,7 +124,9 @@ fn variable_energy_uses_actual_balance_and_freezes_exact_payment() {
     let before = game.snapshot();
     let mut skipped = game.clone();
     let mut raw_skip = game.clone();
-    skipped.apply_index(payer, skipped.revision(), indexed).unwrap();
+    skipped
+        .apply_index(payer, skipped.revision(), indexed)
+        .unwrap();
     act(&mut raw_skip, minimum);
     assert_eq!(skipped.snapshot(), raw_skip.snapshot());
     assert_eq!(energy(&skipped, payer), prior + 4);
@@ -150,7 +153,10 @@ fn scaled_energy_cost_can_pay_zero_even_when_gain_is_prevented() {
     start_resolution(&mut game);
 
     assert_eq!(energy(&game, payer), 0);
-    assert!(game.legal_actions().contains(&Action::ChooseOptional { accept: true }));
+    assert!(
+        game.legal_actions()
+            .contains(&Action::ChooseOptional { accept: true })
+    );
     let mut declined = game.clone();
     act(&mut declined, Action::ChooseOptional { accept: false });
     act(&mut game, Action::ChooseOptional { accept: true });
@@ -173,7 +179,17 @@ fn energy_observer_uses_actual_recipient_and_once_per_gain_event() {
     put(&mut prohibited, caster, "Solemnity", Zone::Battlefield);
 
     cast(&mut game, spell, None);
-    settle(&mut game);
+    for _ in 0..12 {
+        match game.state.pending {
+            Pending::OrderTriggers { .. } => choose(&mut game, |action| {
+                matches!(action, Action::PutTrigger { .. })
+            }),
+            Pending::Priority if !game.state.stack.is_empty() => act(&mut game, Action::Pass),
+            Pending::Priority => break,
+            ref unexpected => panic!("unexpected trigger continuation {unexpected:?}"),
+        }
+    }
+    assert!(game.state.stack.is_empty());
     assert_eq!(energy(&game, caster.other()), 5);
     assert_eq!(stats(&game, right), (6, 6));
     assert_eq!(stats(&game, wrong), (2, 2));
