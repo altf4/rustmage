@@ -203,6 +203,7 @@ fn an_equipped_creature_is_spared_after_hitting_a_creature_before_attachment() {
 
     assert!(g.attach_equipment(g.object_ref(equipment), g.object_ref(wearer)));
     g.begin_step(Step::End);
+    g.prepare_triggers();
     assert!(g.state.stack.is_empty());
     assert_eq!(g.object_view(wearer).zone, Zone::Battlefield);
 }
