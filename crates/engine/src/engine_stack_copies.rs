@@ -1511,21 +1511,6 @@ impl Game {
             remaining_copies: r.remaining,
         })
     }
-    fn new_stack_target_legal(&self, r: &Retarget, index: usize, target: Target) -> bool {
-        let old = r.item.targets[index];
-        if self.bind_target(target) == (BoundTarget { group: 0, ..old })
-            || matches!(target, Target::Stack(id) if id == r.item.id)
-        {
-            return false;
-        }
-        let Some(spec) = self.target_spec(&r.item).group(old.group) else {
-            return false;
-        };
-        if self.target_fits_assigned_slot(&r.item, index, spec.rule, target) == Some(false) {
-            return false;
-        }
-        self.item_target_matches(&r.item, spec.rule, target)
-    }
     fn stack_target_relations_hold(&self, item: &SpellView, index: usize) -> bool {
         let bound = item.targets[index];
         let plan = self.target_spec(item);
@@ -1682,6 +1667,9 @@ impl Game {
             }
             _ => return false,
         };
+        let plan = self.target_spec(&r.item);
+        let mut cached_group = None;
+        let mut cached = Vec::new();
         for index in range {
             let old = &r.item.targets[index];
             // Restoring an inherited target is allowed even if it has become illegal.
@@ -1693,17 +1681,41 @@ impl Game {
             {
                 return true;
             }
-            let Some(spec) = self.target_spec(&r.item).group(old.group) else {
+            let Some(spec) = plan.group(old.group) else {
                 return false;
             };
-            if self.visit_retarget_candidates(&r.item, spec.rule, requested, |target| {
-                self.new_stack_target_legal(r, index, target)
+            let mut offer = |target| {
+                (target != old.target
+                    || self.bind_target(target) != (BoundTarget { group: 0, ..*old }))
+                    && self.target_fits_assigned_slot(&r.item, index, spec.rule, target)
+                        != Some(false)
                     && emit(Action::SetStackTarget {
                         index: index as u32,
                         target,
                     })
-            }) {
-                return true;
+            };
+            if requested.is_some() {
+                // Raw validation only visits the named slot and requested target.
+                if self.visit_retarget_candidates(&r.item, spec.rule, requested, offer) {
+                    return true;
+                }
+            } else if cached_group == Some(old.group) {
+                for &target in legality_work::rows(&cached) {
+                    if offer(target) {
+                        return true;
+                    }
+                }
+            } else {
+                // Bindings remain in group order. Stream the first slot so an
+                // indexed lookup can stop early; later slots reuse this group.
+                cached_group = Some(old.group);
+                cached.clear();
+                if self.visit_retarget_candidates(&r.item, spec.rule, None, |target| {
+                    cached.push(target);
+                    offer(target)
+                }) {
+                    return true;
+                }
             }
         }
         false

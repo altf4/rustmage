@@ -5233,13 +5233,31 @@ impl Game {
         requested: Option<Target>,
         mut emit: impl FnMut(Target) -> bool,
     ) -> bool {
-        self.visit_qualified_item_targets(
-            item,
-            rule,
-            TargetSourceCharacteristics::from_item(item),
+        // The original or the copied packet already represents a committed
+        // spell. Qualification uses the live world, including current colors.
+        #[cfg(feature = "test-support")]
+        if requested.is_none() {
+            TARGET_WALKS.set(TARGET_WALKS.get() + 1);
+        }
+        let source = item.target_source();
+        let query = (
+            Some(TargetSourceCharacteristics::from_item(item)),
             requested,
-            |target, _| emit(target),
-        )
+        );
+        ability_evaluation::during_visit(self, || {
+            self.visit_target_candidates(
+                self,
+                rule,
+                item.controller,
+                source,
+                query,
+                |target, stack_item| {
+                    stack_item.is_none_or(|stack_item| stack_item.id != item.id)
+                        && self.paid_cost_target_matches(item, target)
+                        && emit(target)
+                },
+            )
+        })
     }
     fn visit_qualified_item_targets(
         &self,
