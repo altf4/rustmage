@@ -557,6 +557,7 @@ impl FundingState<'_> {
                 | CastCostClause::OriginEvidence(_)
                 | CastCostClause::OriginDiscard(_)
                 | CastCostClause::OriginDiscardNamed { .. }
+                | CastCostClause::PrintedDiscard { .. }
                 | CastCostClause::OriginSacrificeCreature(_)
                 | CastCostClause::OriginGraveyardExile { .. }
                 | CastCostClause::Escape(_)
@@ -2427,6 +2428,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
             }
             CastCostClause::OriginDiscard(_)
             | CastCostClause::OriginDiscardNamed { .. }
+            | CastCostClause::PrintedDiscard { .. }
             | CastCostClause::OriginSacrificeCreature(_)
             | CastCostClause::OriginGraveyardExile { .. } => {
                 let (cost, selected) = clause
@@ -4264,6 +4266,8 @@ impl Game {
         let mana_lots::Purpose::Spell(spell) = purpose else {
             return None;
         };
+        let printed_discard =
+            additional.and_then(|cost| CastCostClause::compound_spell_discard(cost.kind));
         let current = self.state.announcing.as_ref().filter(|a| {
             a.item.kind == StackKind::Spell
                 && a.item.controller == goal.actor
@@ -4272,6 +4276,10 @@ impl Game {
                     .or_rollback("cost announcement has object source")
                     .card
                     == spell.card
+                && (printed_discard.is_none()
+                    || a.item
+                        .source
+                        .is_some_and(|identity| identity.object == source))
         });
         let additional = additional.and_then(|spec| {
             if matches!(spec.kind, EffectChoiceKind::OptionalBeholdType(_)) {
@@ -4280,16 +4288,19 @@ impl Game {
                 Some(spec)
             }
         });
-        let ordered_additional = additional.is_some_and(|s| {
-            matches!(
-                s.kind,
-                EffectChoiceKind::BeholdMany(_)
-                    | EffectChoiceKind::BeholdAndExile
-                    | EffectChoiceKind::ChooseControlledOrWarpedCreature
-                    | EffectChoiceKind::ChooseControlledOrRevealCreature
-                    | EffectChoiceKind::RevealCreatureCard
-            )
-        }) || delve::potential(self, spell.card)
+        let ordered_material_mana = printed_discard.is_some()
+            || additional.is_some_and(|s| {
+                matches!(
+                    s.kind,
+                    EffectChoiceKind::BeholdMany(_)
+                        | EffectChoiceKind::BeholdAndExile
+                        | EffectChoiceKind::ChooseControlledOrWarpedCreature
+                        | EffectChoiceKind::ChooseControlledOrRevealCreature
+                        | EffectChoiceKind::RevealCreatureCard
+                )
+            });
+        let ordered_additional = ordered_material_mana
+            || delve::potential(self, spell.card)
             || additional.is_some_and(|a| {
                 a.kind.additional_life_payment().is_some()
                     || matches!(a.kind.payment_kind(), EffectChoiceKind::BlightCost(_))
@@ -4381,22 +4392,20 @@ impl Game {
                         paid: false,
                     });
                 }
+                if let Some(clause) = printed_discard {
+                    clauses.push(CastCostRow {
+                        clause,
+                        paid: false,
+                    });
+                }
                 if additional.is_some() {
                     clauses.push(CastCostRow {
                         clause: CastCostClause::Additional,
                         paid: false,
                     });
                 }
-                if additional.is_some_and(|s| {
-                    matches!(
-                        s.kind,
-                        EffectChoiceKind::BeholdMany(_)
-                            | EffectChoiceKind::BeholdAndExile
-                            | EffectChoiceKind::ChooseControlledOrWarpedCreature
-                            | EffectChoiceKind::ChooseControlledOrRevealCreature
-                            | EffectChoiceKind::RevealCreatureCard
-                    )
-                }) || convoke::potential(self, spell.card, spell.cast_from_exile)
+                if ordered_material_mana
+                    || convoke::potential(self, spell.card, spell.cast_from_exile)
                     || improvise::potential(self, spell.card)
                     || delve::potential(self, spell.card)
                 {
@@ -4429,16 +4438,7 @@ impl Game {
                     actor: goal.actor,
                     life_cost_kind: life_loss::CostKind::SpellOrNonmanaActivation,
                     mana: (extra.contains(&CastCostClause::Mana)
-                        || additional.is_some_and(|s| {
-                            matches!(
-                                s.kind,
-                                EffectChoiceKind::BeholdMany(_)
-                                    | EffectChoiceKind::BeholdAndExile
-                                    | EffectChoiceKind::ChooseControlledOrWarpedCreature
-                                    | EffectChoiceKind::ChooseControlledOrRevealCreature
-                                    | EffectChoiceKind::RevealCreatureCard
-                            )
-                        })
+                        || ordered_material_mana
                         || current.is_some_and(|a| {
                             a.conspire
                                 .as_deref()

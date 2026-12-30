@@ -265,7 +265,10 @@ fn spell_discard_and_sacrifice_require_both_materials_and_preserve_ordered_choic
 
     let checkpoint = g.snapshot();
     let sacrifice = CastCostClause::Additional;
-    let discard = CastCostClause::OriginDiscard(None);
+    let discard = CastCostClause::PrintedDiscard {
+        name: None,
+        selected: None,
+    };
     for [(first, first_material, wrong), (second, second_material, _)] in [
         [
             (sacrifice, creature, opposing_creature),
