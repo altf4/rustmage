@@ -1325,7 +1325,6 @@ pub enum PlayerSet {
     RelatedStackController,
     DrawingPlayer,
     Active,
-    Nonactive,
     DamagedPlayer,
     Controller,
     Opponent,

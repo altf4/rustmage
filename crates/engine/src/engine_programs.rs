@@ -6745,7 +6745,6 @@ impl Game {
                 None,
             ],
             PlayerSet::Active => [Some(self.state.active), None],
-            PlayerSet::Nonactive => [Some(self.state.active.other()), None],
             PlayerSet::Controller => [Some(controller), None],
             PlayerSet::Opponent => [Some(controller.other()), None],
             PlayerSet::OpponentsWithoutControlledPermanents(filters) => {

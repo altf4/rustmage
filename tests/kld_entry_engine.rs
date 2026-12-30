@@ -63,20 +63,7 @@ const PADEEM: CardRules = CardRules {
 
 const CONSTRUCT: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility::enters(&[
-        Instruction::may_for(PlayerSet::Active, 1),
-        Instruction::ArrangeLibrary {
-            player: PlayerSet::Active,
-            operation: LibraryArrangement::Scry,
-            amount: AmountValue::Fixed(1),
-        },
-        Instruction::may_for(PlayerSet::Nonactive, 1),
-        Instruction::ArrangeLibrary {
-            player: PlayerSet::Nonactive,
-            operation: LibraryArrangement::Scry,
-            amount: AmountValue::Fixed(1),
-        },
-    ])],
+    triggers: &[TriggeredAbility::enters(&[Instruction::MayScryOneEach])],
     ..CardRules::EMPTY
 };
 

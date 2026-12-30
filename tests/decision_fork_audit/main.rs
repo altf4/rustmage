@@ -61,6 +61,7 @@ mod kld_dubious;
 mod kld_library;
 mod kld_outcomes;
 mod kld_rashmi;
+mod kld_scry;
 mod kld_spells;
 mod kld_turn;
 mod layout;
