@@ -399326,6 +399326,4596 @@
           "released_at": "2016-04-08"
         }
       }
+    },
+    {
+      "facts_sha256": "fd6bf19a7966d57f504c8c3d3399d65872ddc3f40efa25ac1e6b73af8969c140",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "4cacd7de-83ac-4767-b6f2-f5a89f04a0b9",
+        "name": "Captain's Claws",
+        "layout": "normal",
+        "mana_cost": "{2}",
+        "cmc": 2.0,
+        "type_line": "Artifact — Equipment",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [
+          "Equip"
+        ],
+        "all_parts": [
+          {
+            "id": "3acbc14b-89e6-44ef-ae12-e2049adc06b1",
+            "component": "combo_piece",
+            "name": "Captain's Claws",
+            "type_line": "Artifact — Equipment"
+          },
+          {
+            "id": "2e820517-9895-47ba-a9d7-11ed807dcc6d",
+            "component": "token",
+            "name": "Kor Ally",
+            "type_line": "Token Creature — Kor Ally"
+          }
+        ],
+        "oracle_text_sha256": "f95136931889a255e85ef20999b06d7373e595d7eb60c1934f8013c7c7885bfc",
+        "reference_printing": {
+          "id": "521ee576-5a51-4353-af38-c461f05d66ce",
+          "set": "ogw",
+          "collector_number": "162",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "bb354cad8f2979d256b51455fdefc6c88be8e086305340ad6512fa3aef85cbf0",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "d5487098-fd24-49af-9634-4827a5c2eac4",
+        "name": "Chitinous Cloak",
+        "layout": "normal",
+        "mana_cost": "{3}",
+        "cmc": 3.0,
+        "type_line": "Artifact — Equipment",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [
+          "Equip"
+        ],
+        "oracle_text_sha256": "858746e6de943a776fcdfa950557046673bb9858c6ab405e7542c590c7910e9f",
+        "reference_printing": {
+          "id": "15e54603-af67-497f-afe0-88cfa4d00095",
+          "set": "ogw",
+          "collector_number": "163",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "eec5a4d812bea9bd5cf70525718a867344061f4042976e90b5fe128606180c06",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "6276a985-7630-476d-a94f-6c6adc88f6c4",
+        "name": "Corrupted Crossroads",
+        "layout": "normal",
+        "mana_cost": "",
+        "cmc": 0.0,
+        "type_line": "Land",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "oracle_text_sha256": "8bda5f056f2b53682b91b5a8fd77455afbb73ea20af1ada2fcc25e829918dd93",
+        "produced_mana": [
+          "B",
+          "C",
+          "G",
+          "R",
+          "U",
+          "W"
+        ],
+        "reference_printing": {
+          "id": "7043e193-8051-4f1b-9633-9c1f250d3607",
+          "set": "ogw",
+          "collector_number": "169",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "37adffd36aeb1ae6de348079d3152bab95ebccbfaa55832334cb1cc9c00f69ef",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "18c58328-518f-4228-bb1b-2433f3fb21f2",
+        "name": "Deceiver of Form",
+        "layout": "normal",
+        "mana_cost": "{6}{C}",
+        "cmc": 7.0,
+        "type_line": "Creature — Eldrazi",
+        "power": "8",
+        "toughness": "8",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "oracle_text_sha256": "a1241542a25487f6a428794dcf0523f8d8e6772687fe03ab76b02f6cdab1c9a9",
+        "reference_printing": {
+          "id": "a416d54b-ac84-48ac-92f8-eeb348f26016",
+          "set": "ogw",
+          "collector_number": "1",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "be162b460c8d5456fa357b73d64b594307f4a939d3db974a487a8e22aa63bc10",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "cddb3ec4-01a2-4f4d-a690-3486c73c3df8",
+        "name": "Eldrazi Mimic",
+        "layout": "normal",
+        "mana_cost": "{2}",
+        "cmc": 2.0,
+        "type_line": "Creature — Eldrazi",
+        "power": "2",
+        "toughness": "1",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "oracle_text_sha256": "70186d3566c4029fa5eb50ce49d657b30282ab8f57c4e07a447b89d83b89361b",
+        "reference_printing": {
+          "id": "311a05b1-042d-47e7-9fd7-6e8abe8fc578",
+          "set": "ogw",
+          "collector_number": "2",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "5e9b3503c2c4ca118f98015b641911ae74a8aeb0484e7b0b4694b4707bef6b3e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "db1ea6e0-4076-49dd-92f7-7e6d7eb65a27",
+        "name": "Endbringer",
+        "layout": "normal",
+        "mana_cost": "{5}{C}",
+        "cmc": 6.0,
+        "type_line": "Creature — Eldrazi",
+        "power": "5",
+        "toughness": "5",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "oracle_text_sha256": "6bc11ec7fbe6fbad5bfa8faef416ade461f301fbda177207ed6004a1f518c1d9",
+        "reference_printing": {
+          "id": "6bba7509-db77-414f-926f-1f28a4117831",
+          "set": "ogw",
+          "collector_number": "3",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "0a9cbc6389ec9aa3e5257eee09ff363014af0aeadaf4b3291101b8d00e9962d0",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "7fff5224-c002-4a32-86fe-9a4b18d78b50",
+        "name": "Hissing Quagmire",
+        "layout": "normal",
+        "mana_cost": "",
+        "cmc": 0.0,
+        "type_line": "Land",
+        "colors": [],
+        "color_identity": [
+          "B",
+          "G"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "6e167ac13d03fc3d9026031f713d728f5b3380e2bc191483d1c90680a532b52f",
+        "produced_mana": [
+          "B",
+          "G"
+        ],
+        "reference_printing": {
+          "id": "6ef11b54-205a-48e9-92d0-5d416be869ef",
+          "set": "ogw",
+          "collector_number": "171",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "957e8f8cad77b63b3104ed7ae6c9f7536242bc91ab57f4623e595b3a21607fde",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "de5a8edb-c41a-4f3a-9231-c54486ba7739",
+        "name": "Kozilek's Pathfinder",
+        "layout": "normal",
+        "mana_cost": "{6}",
+        "cmc": 6.0,
+        "type_line": "Creature — Eldrazi",
+        "power": "5",
+        "toughness": "5",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "oracle_text_sha256": "2cc6a71ebbaad1c884935668bf53c6ca77049b89dc71f0aa1c45a1d9abd79131",
+        "reference_printing": {
+          "id": "b75585bd-fdd8-44d1-8c7c-b96df5fc473e",
+          "set": "ogw",
+          "collector_number": "5",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "85ca0e0faafd8c7d4069004df66da7d7571c04ded76acce434fcdd9d7c4e2298",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "4c1c1537-e519-4e2f-9bc2-d34b289d4487",
+        "name": "Kozilek, the Great Distortion",
+        "layout": "normal",
+        "mana_cost": "{8}{C}{C}",
+        "cmc": 10.0,
+        "type_line": "Legendary Creature — Eldrazi",
+        "power": "12",
+        "toughness": "12",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [
+          "Menace"
+        ],
+        "oracle_text_sha256": "017834441c061ec69898905cf19625f166047e87e106471e993dfb481da9d901",
+        "reference_printing": {
+          "id": "f06fc6e0-b22c-40d3-bb53-d5ec400d921c",
+          "set": "ogw",
+          "collector_number": "4",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "8b888293460d29cef6b5587d6d8c86e79d0c1abda22c310f971219fb9c9234d6",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "38538aff-b6f9-4c30-992e-7fd78da3c44a",
+        "name": "Matter Reshaper",
+        "layout": "normal",
+        "mana_cost": "{2}{C}",
+        "cmc": 3.0,
+        "type_line": "Creature — Eldrazi",
+        "power": "3",
+        "toughness": "2",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "oracle_text_sha256": "0bf55ad28d8762006fb9cbb181637bd35d1a604861ed35aecc39308508a429b6",
+        "reference_printing": {
+          "id": "3906b61a-3865-4dfd-ae06-a7d2a608851a",
+          "set": "ogw",
+          "collector_number": "6",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "cf57b8945757ed48da63b3dcfc4bd2a375f7a6ff4197c973aa68d88ad78c265c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "57b86d5c-3269-44bc-a838-3c5439d820d9",
+        "name": "Mirrorpool",
+        "layout": "normal",
+        "mana_cost": "",
+        "cmc": 0.0,
+        "type_line": "Land",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "all_parts": [
+          {
+            "id": "edbea2b5-eed3-464b-9d5c-9591f309f298",
+            "component": "combo_piece",
+            "name": "Mirrorpool",
+            "type_line": "Land"
+          },
+          {
+            "id": "2115c141-f2fb-4bfd-a8b5-2943bad9f418",
+            "component": "token",
+            "name": "Copy",
+            "type_line": "Token"
+          }
+        ],
+        "oracle_text_sha256": "9e57d9d4cff69376898a840bd25d517bbaf4929d7f884e6f159beed8d7f61152",
+        "produced_mana": [
+          "C"
+        ],
+        "reference_printing": {
+          "id": "edbea2b5-eed3-464b-9d5c-9591f309f298",
+          "set": "ogw",
+          "collector_number": "174",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "447943d59f58bcceb64d594f703bf57f3b986f9908dcac3ebd5dcf5995d695fe",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints",
+      "source_response_sha256": "49bc15484f8ba45d1e653e3fbafa882f6b96481d6320589759241c2b8e7f8106",
+      "facts": {
+        "oracle_id": "e7bb8160-0a4b-4e46-b196-7a19fb388d8e",
+        "name": "Needle Spires",
+        "layout": "normal",
+        "mana_cost": "",
+        "cmc": 0.0,
+        "type_line": "Land",
+        "colors": [],
+        "color_identity": [
+          "R",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "88b48c03cb18fea99b7ca90cb4a9c8101c69a541a832135c93b095fc1bb29af7",
+        "produced_mana": [
+          "R",
+          "W"
+        ],
+        "reference_printing": {
+          "id": "3d73700c-fa62-42be-aaca-5f8a50af20db",
+          "set": "ogw",
+          "collector_number": "175",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "e330de2a886cddfe79e60f5ed1733e9706d91f0e58dbb0bf7c8bfa3964f257f3",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "17c651c7-da4e-45e9-9a64-fad3e873123d",
+        "name": "Reality Smasher",
+        "layout": "normal",
+        "mana_cost": "{4}{C}",
+        "cmc": 5.0,
+        "type_line": "Creature — Eldrazi",
+        "power": "5",
+        "toughness": "5",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [
+          "Haste",
+          "Trample"
+        ],
+        "oracle_text_sha256": "da573100cdbe196b0121d935c1467b7525f9f1212e8c9db39fcaa6d2ea6eeed4",
+        "reference_printing": {
+          "id": "52d4b652-a830-4fd4-94bb-c17c227f2928",
+          "set": "ogw",
+          "collector_number": "7",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "392f85c587ccb48da831be5b0ecf2aaacd0c5f1896122450ec711c80569a2a2e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints",
+      "source_response_sha256": "49bc15484f8ba45d1e653e3fbafa882f6b96481d6320589759241c2b8e7f8106",
+      "facts": {
+        "oracle_id": "7140f396-1bfa-4b28-ba28-fa15eba74652",
+        "name": "Ruins of Oran-Rief",
+        "layout": "normal",
+        "mana_cost": "",
+        "cmc": 0.0,
+        "type_line": "Land",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "oracle_text_sha256": "5ffcb6acceceef89ebfbaa20534c31bb820648a4334ae9c720345c2ba97572d2",
+        "produced_mana": [
+          "C"
+        ],
+        "reference_printing": {
+          "id": "9fed86e5-5631-401b-8820-9685f8296134",
+          "set": "ogw",
+          "collector_number": "176",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "658bffc31e9f372935522939dc3312095eec24787316f20b7481565ebe27410e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints",
+      "source_response_sha256": "49bc15484f8ba45d1e653e3fbafa882f6b96481d6320589759241c2b8e7f8106",
+      "facts": {
+        "oracle_id": "91f34686-cb96-49c0-b4a7-49dd1fd076e2",
+        "name": "Sea Gate Wreckage",
+        "layout": "normal",
+        "mana_cost": "",
+        "cmc": 0.0,
+        "type_line": "Land",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "oracle_text_sha256": "42f023c549bbcf8a3da1356d9e677ccd0f5bf5c6d04fb2959fa98a99c7737c11",
+        "produced_mana": [
+          "C"
+        ],
+        "reference_printing": {
+          "id": "cd42576b-9de5-4d77-9d30-1ef5b5a4fd73",
+          "set": "ogw",
+          "collector_number": "177",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "fd219149079c0ca9f0045690b7988242697e54387b4c9b041c52c734e5d2fde6",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "7346337e-ac12-4dd2-826d-77ec0013e74f",
+        "name": "Spatial Contortion",
+        "layout": "normal",
+        "mana_cost": "{1}{C}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "oracle_text_sha256": "4d8c9e5f43cea6c17404db7406d391c43b827f3b29174ff6896aed5799a9b273",
+        "reference_printing": {
+          "id": "4e2acf70-7625-4b77-83c1-0e08436da31f",
+          "set": "ogw",
+          "collector_number": "8",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "cb7a3da332eea1e3506b5698dbf4e483bece4408a1f8d166bba0423609df8161",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "83db5c28-e172-4a4d-9324-ed5ade5255bc",
+        "name": "Stoneforge Masterwork",
+        "layout": "normal",
+        "mana_cost": "{1}",
+        "cmc": 1.0,
+        "type_line": "Artifact — Equipment",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [
+          "Equip"
+        ],
+        "oracle_text_sha256": "a4c2c6306742a67da04827f4fd06beb0da265faf0ca77a626cc6ad3c4ab11261",
+        "reference_printing": {
+          "id": "ae5b78f5-6a49-4433-a42b-5abf5ea60919",
+          "set": "ogw",
+          "collector_number": "166",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "5059f93aa2c55aedceab1d3e0b5e0818024e7447f97cc612bd1d56026248c68d",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "cef7396d-2168-4282-bf38-670ca9eebd91",
+        "name": "Thought-Knot Seer",
+        "layout": "normal",
+        "mana_cost": "{3}{C}",
+        "cmc": 4.0,
+        "type_line": "Creature — Eldrazi",
+        "power": "4",
+        "toughness": "4",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "oracle_text_sha256": "23da99e644ce045a08ef33d33c2a30ab6b04f29afc07b48edfbc5909e17fc05e",
+        "reference_printing": {
+          "id": "bffc360e-db41-48f3-9365-680d55046e04",
+          "set": "ogw",
+          "collector_number": "9",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "79bffac5354fd2facd6c74bed078515b2aac7935334a2bbcb86fcb3615c5c0d4",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "fb818376-6e87-4aa3-a050-4b5f82942593",
+        "name": "Walker of the Wastes",
+        "layout": "normal",
+        "mana_cost": "{4}{C}",
+        "cmc": 5.0,
+        "type_line": "Creature — Eldrazi",
+        "power": "4",
+        "toughness": "4",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [
+          "Trample"
+        ],
+        "oracle_text_sha256": "41ec02af0647f970ea98e070bf917465bf0befabb4a4c5b7eea2333c2a58b408",
+        "reference_printing": {
+          "id": "34f635ac-ad6d-4a13-a08e-64c8e2b9779c",
+          "set": "ogw",
+          "collector_number": "10",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "5d3b37439b335eeaaf25366570bf0d2bb258516b270b4909a0be7d7d93f6ab37",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints",
+      "source_response_sha256": "49bc15484f8ba45d1e653e3fbafa882f6b96481d6320589759241c2b8e7f8106",
+      "facts": {
+        "oracle_id": "741c51f1-cfbe-4c29-ac8f-ca6bcd2652f9",
+        "name": "Wandering Fumarole",
+        "layout": "normal",
+        "mana_cost": "",
+        "cmc": 0.0,
+        "type_line": "Land",
+        "colors": [],
+        "color_identity": [
+          "R",
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "395405966b9e384f2113640638a919517453b25e63273fdf5f6dd6e684ca0870",
+        "produced_mana": [
+          "R",
+          "U"
+        ],
+        "reference_printing": {
+          "id": "dd0ee251-6c79-499b-8366-c281c989b061",
+          "set": "ogw",
+          "collector_number": "182",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "1c287dd55112db6a17e89ebd1d1f40616c1883462532e8f6bc8579b50c59eefc",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "c8b9fa02-0a0c-4a87-9a00-3c1c7e2f4bfd",
+        "name": "Warping Wail",
+        "layout": "normal",
+        "mana_cost": "{1}{C}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [],
+        "color_identity": [],
+        "keywords": [],
+        "all_parts": [
+          {
+            "id": "20b7443e-7eb2-4fcb-8114-23bad3b3bf51",
+            "component": "token",
+            "name": "Eldrazi Scion",
+            "type_line": "Token Creature — Eldrazi Scion"
+          },
+          {
+            "id": "f2ef4db8-b51c-4f52-84f1-6fee31c4a14c",
+            "component": "combo_piece",
+            "name": "Warping Wail",
+            "type_line": "Instant"
+          }
+        ],
+        "oracle_text_sha256": "2159dff1f66f3f2a258b2a7eb79ed05b9a442053df93deef51ecb0d0c725ae4f",
+        "produced_mana": [
+          "C"
+        ],
+        "reference_printing": {
+          "id": "f2ef4db8-b51c-4f52-84f1-6fee31c4a14c",
+          "set": "ogw",
+          "collector_number": "12",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "87486f3bb678720ddc945cc0fce70000abef6b3b2484c349a6fd7f443a1b36e4",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "e8ebf5cb-3a26-4bbd-812b-414c129e4bb7",
+        "name": "Abstruse Interference",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "all_parts": [
+          {
+            "id": "20b7443e-7eb2-4fcb-8114-23bad3b3bf51",
+            "component": "token",
+            "name": "Eldrazi Scion",
+            "type_line": "Token Creature — Eldrazi Scion"
+          },
+          {
+            "id": "249a7be3-311e-4ce6-97dc-97242463ae23",
+            "component": "combo_piece",
+            "name": "Abstruse Interference",
+            "type_line": "Instant"
+          }
+        ],
+        "oracle_text_sha256": "81c174f7411a301e5acc4b32af87e5ef9f22ed195e74bf8fed4fee48ec5bb6c1",
+        "produced_mana": [
+          "C"
+        ],
+        "reference_printing": {
+          "id": "249a7be3-311e-4ce6-97dc-97242463ae23",
+          "set": "ogw",
+          "collector_number": "40",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "45ab4d32ad1e999b6eedba514a950b9f47c04921175481a25cc656f0e54f4b40",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "2baf2ee6-e290-4a2b-89a0-0e725edde06d",
+        "name": "Allied Reinforcements",
+        "layout": "normal",
+        "mana_cost": "{3}{W}",
+        "cmc": 4.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "all_parts": [
+          {
+            "id": "0419a202-6e32-4f0a-a032-72f6c00cae5e",
+            "component": "token",
+            "name": "Knight Ally",
+            "type_line": "Token Creature — Knight Ally"
+          },
+          {
+            "id": "fd7d7c93-5622-45ca-9359-110685d9162c",
+            "component": "combo_piece",
+            "name": "Allied Reinforcements",
+            "type_line": "Sorcery"
+          }
+        ],
+        "oracle_text_sha256": "9fc18a1140f770276d3485ea4c49b4a101db29aade11ac643012c77e61604946",
+        "reference_printing": {
+          "id": "fd7d7c93-5622-45ca-9359-110685d9162c",
+          "set": "ogw",
+          "collector_number": "15",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "72d6a097bbd2631fa82c3fb5458e41c9051d290a265c49f1d4a3ea5006b326fc",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "c924e240-02a0-46b5-b004-d5c42db277ec",
+        "name": "Blinding Drone",
+        "layout": "normal",
+        "mana_cost": "{1}{U}",
+        "cmc": 2.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "1",
+        "toughness": "3",
+        "colors": [],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "c9419b7a9f5b0d8467e4c1ee0c8ee2b9c9cbb0a4c0d1f402fd1f70ab23c980c2",
+        "reference_printing": {
+          "id": "4eb60957-0811-40c3-a92b-cce3e6a94745",
+          "set": "ogw",
+          "collector_number": "41",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "9f9f73c87f3a31d2c22def6dd8df451e1c1c5aa07ba73036946a9fb18ceeb114",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "652bfa31-b2eb-4cba-850f-1db02a83bb35",
+        "name": "Call the Gatewatch",
+        "layout": "normal",
+        "mana_cost": "{2}{W}",
+        "cmc": 3.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "7c9ea527cb1a6a63f418022997de9ae4f2966a8671d4191cbea51d3eeb980fc5",
+        "reference_printing": {
+          "id": "4719ac60-2cff-4abb-b9cc-b677d3ac945c",
+          "set": "ogw",
+          "collector_number": "16",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "e9868892482096d9c611ba008e0644acccbc0357c7b878d120ad740ae91f8b13",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "59b869b9-cb48-4152-ad91-52f582e2df5b",
+        "name": "Comparative Analysis",
+        "layout": "normal",
+        "mana_cost": "{3}{U}",
+        "cmc": 4.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Surge"
+        ],
+        "oracle_text_sha256": "1415064e7993d1b8e1ac50fd27cde67696befb7336c6f1b3adecb2475cb7805e",
+        "reference_printing": {
+          "id": "dd83129b-7e8c-4cc5-a7b3-e0ae221d7ad4",
+          "set": "ogw",
+          "collector_number": "51",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "df71a0d69f9168190a6d74d20159ae28208b3c09ddf098f920dfa6fc4065be6a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "e3bf1a95-4363-4915-8f43-b423714861ec",
+        "name": "Containment Membrane",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Enchant",
+          "Surge"
+        ],
+        "oracle_text_sha256": "2136fcd1b4c1e10f1037c1830257776b051e942f4063b14c143cb267512a43b0",
+        "reference_printing": {
+          "id": "49dd3963-a4d7-4992-b6f8-753996390bbf",
+          "set": "ogw",
+          "collector_number": "52",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b6dafe857d02ee58c0f20b14e2cfeabe21d3d7facee8c8f4da8e0a2beb5949d1",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "4ede153c-89cb-4121-bf23-a1d213d6f238",
+        "name": "Crush of Tentacles",
+        "layout": "normal",
+        "mana_cost": "{4}{U}{U}",
+        "cmc": 6.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Surge"
+        ],
+        "all_parts": [
+          {
+            "id": "9fc10475-5eaf-47ea-a45c-3948a632f365",
+            "component": "token",
+            "name": "Octopus",
+            "type_line": "Token Creature — Octopus"
+          },
+          {
+            "id": "be1434e1-a0d6-4028-918b-1e2d17d3a227",
+            "component": "combo_piece",
+            "name": "Crush of Tentacles",
+            "type_line": "Sorcery"
+          }
+        ],
+        "oracle_text_sha256": "475fbda61a046d4d42233c3abad23c7053a337da20cddf79d3a33c1a94d76db2",
+        "reference_printing": {
+          "id": "be1434e1-a0d6-4028-918b-1e2d17d3a227",
+          "set": "ogw",
+          "collector_number": "53",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "a68cae41a3ac2d5a2c964bde4539c7897dc3aa15c58a9adf157fe10606379e8a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "6e62d553-d0d0-400e-a423-f0c3c1fdc911",
+        "name": "Cultivator Drone",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "2",
+        "toughness": "3",
+        "colors": [],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "7446eacdc3e94339cb7fae4204373c1a139a9cd306d5e259eb52f79e27ac1bd4",
+        "produced_mana": [
+          "C"
+        ],
+        "reference_printing": {
+          "id": "bbe4bb6f-bec6-49d2-99d7-e3750a0ea03f",
+          "set": "ogw",
+          "collector_number": "42",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "0f77703fb462c68fe6bd260dbf9f69a218247c74787fcbe0ef17ca13d83ff3f6",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "4b1c5278-76a9-4c96-b13a-0737aefb79d9",
+        "name": "Cyclone Sire",
+        "layout": "normal",
+        "mana_cost": "{4}{U}",
+        "cmc": 5.0,
+        "type_line": "Creature — Elemental",
+        "power": "3",
+        "toughness": "4",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "oracle_text_sha256": "c804a9d1eec0772f25d5e2e5ab5a5bfae619c1cf1532f09b96368fd09ae542ee",
+        "reference_printing": {
+          "id": "bff62270-57ed-4706-bedf-11f60ae2da43",
+          "set": "ogw",
+          "collector_number": "54",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "976b9b4683a27064eaf764319cd76936c0fbc2f022efa2bfddf58da9fa0c7eb8",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "44db1ff5-7082-4da4-8f4f-4a2d2e3d7666",
+        "name": "Dazzling Reflection",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "a0982f36c2bdfa66b04aa221aad7031626ad2fa127c49c6162e70d87f02a2a15",
+        "reference_printing": {
+          "id": "f77977e8-25d8-4531-a6fc-8c46e6904670",
+          "set": "ogw",
+          "collector_number": "17",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b3795bedb70ba2146cf6129fc781255599219bc3a7538604d0269539658040fc",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "a09a4556-8913-495c-8768-e05413c48f0b",
+        "name": "Deepfathom Skulker",
+        "layout": "normal",
+        "mana_cost": "{5}{U}",
+        "cmc": 6.0,
+        "type_line": "Creature — Eldrazi",
+        "power": "4",
+        "toughness": "4",
+        "colors": [],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "ec83ae4a0179ab82bd02ed3e490b4ac0b9153ba1216f7cad768dfe6dcd59a931",
+        "reference_printing": {
+          "id": "496a22cc-36dd-4d4d-b887-8c4733a29870",
+          "set": "ogw",
+          "collector_number": "43",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "ad861e3722be818bb3237d7b9a98ba9fd4eda0d9477a9c60ece2967705692e43",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "b93732e4-7aeb-4c37-a415-2b0ff46e2056",
+        "name": "Dimensional Infiltrator",
+        "layout": "normal",
+        "mana_cost": "{1}{U}",
+        "cmc": 2.0,
+        "type_line": "Creature — Eldrazi",
+        "power": "2",
+        "toughness": "1",
+        "colors": [],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Flying",
+          "Devoid",
+          "Flash"
+        ],
+        "oracle_text_sha256": "dafe5f1858aa82b2daf2d0d11a65ad6e905d25d4badafbd08f6d4364c9f9b073",
+        "reference_printing": {
+          "id": "0ea28dd5-57b0-4255-a3d9-1c190c446f20",
+          "set": "ogw",
+          "collector_number": "44",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "760ad1c2908551ff77bb132b208b431ff72549136a4621af12b80c97172b2a7f",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "9b1f552a-bddc-4fcb-ac67-b4a65b2f48ba",
+        "name": "Eldrazi Displacer",
+        "layout": "normal",
+        "mana_cost": "{2}{W}",
+        "cmc": 3.0,
+        "type_line": "Creature — Eldrazi",
+        "power": "3",
+        "toughness": "3",
+        "colors": [],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "b8c4e59fc4ee1b2274c003e461eaa99f4b61c98b7c4a028a4f6bfa54fd711197",
+        "reference_printing": {
+          "id": "f0bb1a5c-0f59-4951-827f-fe9df968232d",
+          "set": "ogw",
+          "collector_number": "13",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "cb4a95644ace0a398d977a4811e4aec930a7c0a82444faf0ab8c50b8c8ddd9a5",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "0a44da1d-7914-4592-a00f-7e40e0d07f91",
+        "name": "Expedition Raptor",
+        "layout": "normal",
+        "mana_cost": "{3}{W}{W}",
+        "cmc": 5.0,
+        "type_line": "Creature — Bird",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Flying",
+          "Support"
+        ],
+        "oracle_text_sha256": "1d188bb4d2d0b8b036bf7b6dc545e52688fb2931fe57229926d67d6c8f6b252f",
+        "reference_printing": {
+          "id": "819d11eb-960b-4116-ba09-f03bff88b4e7",
+          "set": "ogw",
+          "collector_number": "18",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "3a08db988bf69f840464bfa71283b16a22f929911fdb825ec9601274ba077099",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "b0f19cba-1339-4518-8320-d7b1dcaf2eb0",
+        "name": "General Tazri",
+        "layout": "normal",
+        "mana_cost": "{4}{W}",
+        "cmc": 5.0,
+        "type_line": "Legendary Creature — Human Ally",
+        "power": "3",
+        "toughness": "4",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "B",
+          "G",
+          "R",
+          "U",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "821d18d852b43437f0b1dcb6ebe3f32233f04c15bb5660eb4c1941934230cb84",
+        "reference_printing": {
+          "id": "34e9aa86-1a31-4c0f-928d-923f066286b6",
+          "set": "ogw",
+          "collector_number": "19",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "76b5d3374cf2349d8a9009bfff125f3e0c0de1bcfe08d1801cd91ac2d047e93b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "c0307f8d-b39a-4180-8a45-ddc019ee39f6",
+        "name": "Gift of Tusks",
+        "layout": "normal",
+        "mana_cost": "{U}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "3d79e73fe0d7036ed77accae12aa2f2ae3eaafca6aaaaf15a1a9b4f746f57c9b",
+        "reference_printing": {
+          "id": "3821122c-c495-42b0-b8f6-3f469967f16d",
+          "set": "ogw",
+          "collector_number": "55",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "e083053285bccabbf27f975c0146d4da1edaec5d530cb75f5e72ebb29d6b6e1b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "18dcf3db-d6c6-4780-a931-546e71a3ae3f",
+        "name": "Gravity Negator",
+        "layout": "normal",
+        "mana_cost": "{3}{U}",
+        "cmc": 4.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "2",
+        "toughness": "3",
+        "colors": [],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Flying",
+          "Devoid"
+        ],
+        "oracle_text_sha256": "d70624c87fd1803a6ec38ff141e9990df442a75f394c773e43b4173b9da28f45",
+        "reference_printing": {
+          "id": "85f9b63e-6ecc-4d85-9724-87b8176ae6a6",
+          "set": "ogw",
+          "collector_number": "45",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "fcd69d49af85452f82aed8502d7a1353c58d14702fa0550677536acce5ffdc2d",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "c3c87292-2fc8-4759-b7b6-18a8b539b5d1",
+        "name": "Grip of the Roil",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Surge"
+        ],
+        "oracle_text_sha256": "8d48f9e18f167e5101fbd01818df0970bee712f0891b3a79e51f2ae88415ee62",
+        "reference_printing": {
+          "id": "6cf33069-013f-43ab-9a31-e67bb6dc996d",
+          "set": "ogw",
+          "collector_number": "56",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "17d7d8efc9d41de9c9b6ecc1a7f64252f574b7d277762901e68c6c0809f192e1",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "7cdc9df9-ac6c-49c7-a521-921588696b17",
+        "name": "Hedron Alignment",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Hexproof",
+          "Scry"
+        ],
+        "oracle_text_sha256": "5a0cbe5ed77df13a64f6afbc7c043d976dd9c650555869e3c6acdbbc7442d85e",
+        "reference_printing": {
+          "id": "7b3ec511-1b78-46e9-8ec2-fc09abd1b434",
+          "set": "ogw",
+          "collector_number": "57",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c37e43ac4c9c82d3993b05aa84beaccd80c3769795a04d66d8cdd6cd28e7ef52",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "046b6989-5b56-4b52-a655-109b1eb26a93",
+        "name": "Immolating Glare",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "439bb47a2aac1dcebed127b967e50e97c6d1094ff7892b04732af12a772ef800",
+        "reference_printing": {
+          "id": "2f468338-bb66-4db0-a883-69095566092b",
+          "set": "ogw",
+          "collector_number": "20",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "0dadec176794fd17bc1cb5f854b95051c6d0e964c2bec6df75a92e6174ad0209",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "fc5bde87-231e-424a-a8fa-cd9910a09d43",
+        "name": "Iona's Blessing",
+        "layout": "normal",
+        "mana_cost": "{3}{W}",
+        "cmc": 4.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Enchant"
+        ],
+        "oracle_text_sha256": "5c732f54c201ce32dc848c74c9e49a7853b45c626251adf9c76fcd19f505079e",
+        "reference_printing": {
+          "id": "a30f26f7-5181-4bf1-9084-5563b4996a3c",
+          "set": "ogw",
+          "collector_number": "21",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "97c4ef4a008228894d489383ee813c7cc93b951933850559da055aefd7b01975",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "2db8fc61-13af-4227-83f9-9f426ab978d3",
+        "name": "Jwar Isle Avenger",
+        "layout": "normal",
+        "mana_cost": "{4}{U}",
+        "cmc": 5.0,
+        "type_line": "Creature — Sphinx",
+        "power": "3",
+        "toughness": "3",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Flying",
+          "Surge"
+        ],
+        "oracle_text_sha256": "f175357a161fe228f7ea84ae155c57ac6de932fad1b5b92231a4f81581a2d9a1",
+        "reference_printing": {
+          "id": "0a5b059f-2fa3-474f-9c74-6d4021703add",
+          "set": "ogw",
+          "collector_number": "58",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "2a4469f88ea5ee844daeffa186115b5ea479a91f3d532945a059515ef7673ce0",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "64f5689d-504d-40e9-bdb5-36dcefd257e2",
+        "name": "Linvala, the Preserver",
+        "layout": "normal",
+        "mana_cost": "{4}{W}{W}",
+        "cmc": 6.0,
+        "type_line": "Legendary Creature — Angel",
+        "power": "5",
+        "toughness": "5",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "all_parts": [
+          {
+            "id": "96f407ef-2b08-45e9-a45e-128cf0a63839",
+            "component": "token",
+            "name": "Angel",
+            "type_line": "Token Creature — Angel"
+          },
+          {
+            "id": "ef0dbb08-d124-46da-bfb1-af7ef4a18179",
+            "component": "combo_piece",
+            "name": "Linvala, the Preserver",
+            "type_line": "Legendary Creature — Angel"
+          }
+        ],
+        "oracle_text_sha256": "04e4135b3e7733287763a6c7273cbec4b8869dda4ef6a81a9eb002d1ceef9c90",
+        "reference_printing": {
+          "id": "ef0dbb08-d124-46da-bfb1-af7ef4a18179",
+          "set": "ogw",
+          "collector_number": "25",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "46e1692d266df55690f7622ce3a4640705c5e1493eda4b3c26267ba26f00a068",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "1d7ee372-3a3d-4e23-a1ce-b8b8cdd4bdae",
+        "name": "Munda's Vanguard",
+        "layout": "normal",
+        "mana_cost": "{4}{W}",
+        "cmc": 5.0,
+        "type_line": "Creature — Kor Knight Ally",
+        "power": "3",
+        "toughness": "3",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Cohort"
+        ],
+        "oracle_text_sha256": "a70b26a269685fa66649124e10fd4298320aacc0973cdca724d3556fdaf4a19b",
+        "reference_printing": {
+          "id": "0dfb21b1-95a5-446d-afc6-aede81ee5a0d",
+          "set": "ogw",
+          "collector_number": "29",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "2eb80fd49613b2ba80a6a672e0b8c4dcbb5f4984d31060c84ee169d9ecde7283",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "ea168acc-22a1-4ba5-affd-fb813b93535a",
+        "name": "Oath of Gideon",
+        "layout": "normal",
+        "mana_cost": "{2}{W}",
+        "cmc": 3.0,
+        "type_line": "Legendary Enchantment",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "all_parts": [
+          {
+            "id": "2e820517-9895-47ba-a9d7-11ed807dcc6d",
+            "component": "token",
+            "name": "Kor Ally",
+            "type_line": "Token Creature — Kor Ally"
+          },
+          {
+            "id": "97976ade-c6ec-4068-be6b-953255b86a79",
+            "component": "combo_piece",
+            "name": "Oath of Gideon",
+            "type_line": "Legendary Enchantment"
+          }
+        ],
+        "oracle_text_sha256": "cbc703d3bbab4c6f3ffba433bbea4efcf0acf3479818ba9b41429c1fec204413",
+        "reference_printing": {
+          "id": "97976ade-c6ec-4068-be6b-953255b86a79",
+          "set": "ogw",
+          "collector_number": "30",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "31201cc682c05852f712c5b2496fbeec0e17d6dac9716ceb2d994abbe16a3d77",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "dc92b420-8ac7-4478-a287-3d897357be08",
+        "name": "Oath of Jace",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Legendary Enchantment",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Scry"
+        ],
+        "oracle_text_sha256": "6570d2905175415315ee2f583a3b35746c06555001d5907f6a19dc414e026234",
+        "reference_printing": {
+          "id": "e8e7b007-a14b-40b2-9de7-38545c50a073",
+          "set": "ogw",
+          "collector_number": "60",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "7ac9282f1ce5e2b07937ba6e55c5a05a0fa0e3378a516105e0cdefc0f5e2e383",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "d011153e-d12a-4eb1-b105-64729e37be12",
+        "name": "Ondu War Cleric",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Creature — Human Cleric Ally",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Cohort"
+        ],
+        "oracle_text_sha256": "1f49911c40db0e2e09e9552a8a23c1abd74be591ae1b5b12dea97f2a7addf0b5",
+        "reference_printing": {
+          "id": "9b255d34-04fa-4d3b-9fc1-8f980ef1f054",
+          "set": "ogw",
+          "collector_number": "31",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "bdcf51be6740786c9152fd3004caa59ce314db75d5b76e024c2b25bf7113aec3",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "45aa8bdb-54da-4069-bd6c-c63396154464",
+        "name": "Overwhelming Denial",
+        "layout": "normal",
+        "mana_cost": "{2}{U}{U}",
+        "cmc": 4.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Surge"
+        ],
+        "oracle_text_sha256": "059d4e1f0ec395ec033d587c89bf0f7c57abd59ec71ef97e9ee391088f505f9f",
+        "reference_printing": {
+          "id": "33ff1000-1a4e-43f6-aa02-1dbe9fac6901",
+          "set": "ogw",
+          "collector_number": "61",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "eb265f0f17ab321261a88893eebd5dfbdab41fae8465abe4acb00c53dbfbddd6",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "6bc82093-0246-4c60-bf30-0b605bef01cd",
+        "name": "Prophet of Distortion",
+        "layout": "normal",
+        "mana_cost": "{U}",
+        "cmc": 1.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "1",
+        "toughness": "2",
+        "colors": [],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "bd776480fd5e7e6ec00ac98f293a3772d18fbd724cd972e2602e8faea6d8e6ed",
+        "reference_printing": {
+          "id": "03ee2d7e-50ee-4f5a-b787-cf9669a892f3",
+          "set": "ogw",
+          "collector_number": "46",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "9c9b4415988bf3f7446d9601daf9e629dfed4e152d405008cdf14a4f02d622f5",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "97e088a3-65eb-42f5-85b8-6aeb770a3f56",
+        "name": "Relief Captain",
+        "layout": "normal",
+        "mana_cost": "{2}{W}{W}",
+        "cmc": 4.0,
+        "type_line": "Creature — Kor Knight Ally",
+        "power": "3",
+        "toughness": "2",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Support"
+        ],
+        "oracle_text_sha256": "7dcb15ca65327579635c7b9c2f0fc417e6041356f69adbe9fb14b68958ee70dd",
+        "reference_printing": {
+          "id": "2ecacff4-87b9-4cc1-bfbe-019cfda82d17",
+          "set": "ogw",
+          "collector_number": "32",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "4ebb785affb64ddc5a1b19d3038227d7df6d2e8aa835466072a49c1bc403a24a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "77fef82d-e8d0-444b-8d76-68e9b533f38b",
+        "name": "Roiling Waters",
+        "layout": "normal",
+        "mana_cost": "{5}{U}{U}",
+        "cmc": 7.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "039f3ef94833495bf75d93a313757b5210533e7747be8e79fc4ccff22644426d",
+        "reference_printing": {
+          "id": "3d878c10-de5e-4224-98ce-d49902b5ab8b",
+          "set": "ogw",
+          "collector_number": "62",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "e8357cbdbe797ca9a85debf7e2a8b34fbb6fc83f41c9011c80174d2ad5ed5327",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "4ffa7cc8-4774-430d-b898-5bd26366e124",
+        "name": "Shoulder to Shoulder",
+        "layout": "normal",
+        "mana_cost": "{2}{W}",
+        "cmc": 3.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Support"
+        ],
+        "oracle_text_sha256": "5367059fae0a9a5a5cae3571a2b391db8f393bf4cabe401be8ce1b61b370d5db",
+        "reference_printing": {
+          "id": "49d11865-a1ea-4f2e-b7da-31630c6d0272",
+          "set": "ogw",
+          "collector_number": "34",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "89c25e6a6697b7f87ee648702d12d11dd61c12600eb7c45f8c1fb3f9f12a507a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "2516949d-75bb-4aea-a41d-0298bb129471",
+        "name": "Slip Through Space",
+        "layout": "normal",
+        "mana_cost": "{U}",
+        "cmc": 1.0,
+        "type_line": "Sorcery",
+        "colors": [],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "4813a973f5232f1c5c802f4c9452904ef516987cfa5280caf44be4a8ae3d7009",
+        "reference_printing": {
+          "id": "2dee6dca-9c7e-4347-bea7-7fecc69e5827",
+          "set": "ogw",
+          "collector_number": "47",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "e57b96367b80e09fd1c5f3ec0370f9f3b1d34113d3a124dc7fa4fbc4d094557e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "2d49c50b-3e2d-4e74-9b8a-c2f9a495e470",
+        "name": "Spawnbinder Mage",
+        "layout": "normal",
+        "mana_cost": "{3}{W}",
+        "cmc": 4.0,
+        "type_line": "Creature — Human Wizard Ally",
+        "power": "2",
+        "toughness": "4",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Cohort"
+        ],
+        "oracle_text_sha256": "13b66225f4526bea4b935a0aa5575398a70d2f3b5668c7ef8aa35a73a36524ee",
+        "reference_printing": {
+          "id": "5677bd49-69eb-41dc-8e64-2df3b7f5c45f",
+          "set": "ogw",
+          "collector_number": "35",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "35315b767116af7ab5af003cbea7d99104511f0e720fd50e67c4da2133af4c65",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "85eddd5e-1117-4d58-ac47-ba651050550f",
+        "name": "Steppe Glider",
+        "layout": "normal",
+        "mana_cost": "{4}{W}",
+        "cmc": 5.0,
+        "type_line": "Creature — Elemental",
+        "power": "2",
+        "toughness": "4",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Flying",
+          "Vigilance"
+        ],
+        "oracle_text_sha256": "285602c105f1917883b83709f2db87fe28a75e187c87d9c96fc8b6efe1d7988b",
+        "reference_printing": {
+          "id": "539dbdfe-3e32-409d-8e1e-aeb0c56656a7",
+          "set": "ogw",
+          "collector_number": "36",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "58cd9139309d36d829d88aeac2e319bf0dfdf19274a5be2dd95374cf18f85341",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "8e646a6b-77ba-4f7d-8ee9-b0b084453f77",
+        "name": "Stone Haven Outfitter",
+        "layout": "normal",
+        "mana_cost": "{1}{W}",
+        "cmc": 2.0,
+        "type_line": "Creature — Kor Artificer Ally",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "5350ac9c5a4d4e5f8d6aeec3f54a15ca66779d1ae14d6976765dfafe7d9a828b",
+        "reference_printing": {
+          "id": "e1b98e63-f23d-432a-86ae-f88bdad2f648",
+          "set": "ogw",
+          "collector_number": "37",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "bfe66757363494b013c72318eba1b841a6e93e007eec0348d70249f4f53befe9",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "c3c40f93-7e10-4139-b9e0-b6dfff8b8038",
+        "name": "Stoneforge Acolyte",
+        "layout": "normal",
+        "mana_cost": "{W}",
+        "cmc": 1.0,
+        "type_line": "Creature — Kor Artificer Ally",
+        "power": "1",
+        "toughness": "2",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Cohort"
+        ],
+        "oracle_text_sha256": "3516a69387d06cf0f56df8e7ca53dfc76c6b4e12d5ef70fb301a71d124f60cba",
+        "reference_printing": {
+          "id": "a5b1ec11-48c3-49d8-9dcd-1da5ffaf9184",
+          "set": "ogw",
+          "collector_number": "38",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "8b8349a1cf79b244a92cd05e8c10227996e6b3040d2fab5f64871007cce394c4",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "c6901a89-ac7d-4797-a027-97bb1cf42e60",
+        "name": "Sweep Away",
+        "layout": "normal",
+        "mana_cost": "{2}{U}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "1f9435654f3a3349ebddeb54265b3f6785e28a3425b964f31cd9af18ba3857a8",
+        "reference_printing": {
+          "id": "75234f6d-a2da-42dd-a668-8db8f341e7f0",
+          "set": "ogw",
+          "collector_number": "64",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "e574454bace83ddc430b27504b77f06f450c4e7f7e0442ef4ffda68e2f7b7852",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "13f9a845-d0e9-4790-99e0-b857204ad1da",
+        "name": "Thought Harvester",
+        "layout": "normal",
+        "mana_cost": "{3}{U}",
+        "cmc": 4.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "2",
+        "toughness": "4",
+        "colors": [],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Flying",
+          "Devoid"
+        ],
+        "oracle_text_sha256": "0c39ba82f04865b57fe1a4cbddc2d8052a8499ad2e9badfa7db546479bcd7d26",
+        "reference_printing": {
+          "id": "46f9eeb2-22f6-4bdb-bbf8-f53774cc6226",
+          "set": "ogw",
+          "collector_number": "48",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "e0cebe9db737497de32ad357673e0a40d0da436187bb5e4b76ba7bc4e17fee0d",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "9fbcae6e-5523-47a3-b0ff-ab7a8bb72822",
+        "name": "Unity of Purpose",
+        "layout": "normal",
+        "mana_cost": "{3}{U}",
+        "cmc": 4.0,
+        "type_line": "Instant",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Support"
+        ],
+        "oracle_text_sha256": "348212f9ae95fa5db49a8542c0c8af1213a76a0243368d87b2716cc5b1e40989",
+        "reference_printing": {
+          "id": "6f87292c-0140-44d7-881e-2e8c9ff737a1",
+          "set": "ogw",
+          "collector_number": "66",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "64ba76f3bcd48e22db9e7aeade7e972603bc3a563c2777e7252c21772890a3ad",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "3d9f854e-1ee5-4aa1-a33b-d3ae08f15dd0",
+        "name": "Void Shatter",
+        "layout": "normal",
+        "mana_cost": "{1}{U}{U}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "ff7e26bf3c5ad54d2c58e06c72c30df3b36fe4d58289510d769534970505c18a",
+        "reference_printing": {
+          "id": "4bf13c5e-3968-48ad-ba08-99ba58873223",
+          "set": "ogw",
+          "collector_number": "49",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "97c06871d2f76abc05e9405fb9580b8fc2da64f51c00dd9ee9163b30186e79b0",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "8771e241-e69b-4e21-9108-223a9488e9c7",
+        "name": "Wall of Resurgence",
+        "layout": "normal",
+        "mana_cost": "{2}{W}",
+        "cmc": 3.0,
+        "type_line": "Creature — Wall",
+        "power": "0",
+        "toughness": "6",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Defender"
+        ],
+        "oracle_text_sha256": "9bc2e642bcefe2d629bdb5615253eb24b2c7c9cce662105d9dbd28bd33fcbf1e",
+        "reference_printing": {
+          "id": "c99f0dc1-c8cf-4733-a874-5ae57b38258e",
+          "set": "ogw",
+          "collector_number": "39",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "d99ed10dd2764a94c88010a21d747e08c11d2b5b3b562157394fc44c1245a6e0",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "efae637f-3232-46f2-9839-f3386e2f447d",
+        "name": "Akoum Flameseeker",
+        "layout": "normal",
+        "mana_cost": "{2}{R}",
+        "cmc": 3.0,
+        "type_line": "Creature — Human Shaman Ally",
+        "power": "3",
+        "toughness": "2",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Cohort"
+        ],
+        "oracle_text_sha256": "03126b71a42f6b71843a7a7e65586948c9821b59f301c4a72a23afbc4c5b92a6",
+        "reference_printing": {
+          "id": "6ef4e1e2-7961-47d2-bb55-9168ea201214",
+          "set": "ogw",
+          "collector_number": "101",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "70d20bb0ac00d7fd39da06111d9147cee4d835b5d5848750cb53d33958304b2e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "d69c8c55-6433-4cc5-bdc7-9722f121b8e2",
+        "name": "Bearer of Silence",
+        "layout": "normal",
+        "mana_cost": "{1}{B}",
+        "cmc": 2.0,
+        "type_line": "Creature — Eldrazi",
+        "power": "2",
+        "toughness": "1",
+        "colors": [],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Flying",
+          "Devoid"
+        ],
+        "oracle_text_sha256": "07590e21d42bb4c392029a71460bdb59e05721b301644b6c78a518a7796e38ee",
+        "reference_printing": {
+          "id": "50460cce-ee1c-4384-bb0c-d90616e0d2e9",
+          "set": "ogw",
+          "collector_number": "67",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c18520288abcada2f7b5c37808155c8e41834a58003ac358099e159c69f182e6",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "16df20e2-5228-4543-84b7-74a3170d9d31",
+        "name": "Boulder Salvo",
+        "layout": "normal",
+        "mana_cost": "{4}{R}",
+        "cmc": 5.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Surge"
+        ],
+        "oracle_text_sha256": "f14112fc8393b4a1315488b9f7f535039efafddf1a8cad817f2ad5f9e2b035d6",
+        "reference_printing": {
+          "id": "4e269989-bb22-4da4-a374-434a572e8e8f",
+          "set": "ogw",
+          "collector_number": "102",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "bed45571ae06b1782763b097878ff1f04c368daafa555180deb84d7f7625387d",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "0c2a9131-f3d7-4f71-8bcc-3c169574b2e3",
+        "name": "Chandra, Flamecaller",
+        "layout": "normal",
+        "mana_cost": "{4}{R}{R}",
+        "cmc": 6.0,
+        "type_line": "Legendary Planeswalker — Chandra",
+        "loyalty": "4",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "all_parts": [
+          {
+            "id": "e4a9051b-f964-43f9-877b-ea4f17620ecb",
+            "component": "token",
+            "name": "Elemental",
+            "type_line": "Token Creature — Elemental"
+          },
+          {
+            "id": "49fdd0d3-7140-4c12-a41c-37eedd986d9e",
+            "component": "combo_piece",
+            "name": "Chandra, Flamecaller",
+            "type_line": "Legendary Planeswalker — Chandra"
+          }
+        ],
+        "oracle_text_sha256": "19fab1eea179cb540b25065041821fb89c7aff1895d5c153773f4014c879cb95",
+        "reference_printing": {
+          "id": "49fdd0d3-7140-4c12-a41c-37eedd986d9e",
+          "set": "ogw",
+          "collector_number": "104",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "9b0c6b0b71a1ab45782564db4f95efc672136927a166cd444ee7631940b88edd",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "03fde598-5b6b-4c7f-ba13-c06ed1fa918a",
+        "name": "Consuming Sinkhole",
+        "layout": "normal",
+        "mana_cost": "{3}{R}",
+        "cmc": 4.0,
+        "type_line": "Instant",
+        "colors": [],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "a07c607279f8d74c800cae2770e6cf861880a3201486c6d87a616d278ef19bd6",
+        "reference_printing": {
+          "id": "82a42b28-3d1b-4432-b8c9-2d42e4d0e1c5",
+          "set": "ogw",
+          "collector_number": "94",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "fa07626eec3da55366b933894e25e8a8ded3e4248a991bb233be6d5f55755301",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "ea1fc580-a640-4f49-8f29-405c2830eca8",
+        "name": "Devour in Flames",
+        "layout": "normal",
+        "mana_cost": "{2}{R}",
+        "cmc": 3.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "9436cc164957e509ec311712ea5fd232d1c92988eafb44b012651dafb6a33f30",
+        "reference_printing": {
+          "id": "432dd78b-9520-4c28-8699-d7ff9c477070",
+          "set": "ogw",
+          "collector_number": "106",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "44d52f6024ef28fc1296963d839c653fb50c070e9a65c71aae1d1a3395dc2098",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "185b3b9f-f798-4ca4-af99-b17a24fcc1c6",
+        "name": "Drana's Chosen",
+        "layout": "normal",
+        "mana_cost": "{3}{B}",
+        "cmc": 4.0,
+        "type_line": "Creature — Vampire Shaman Ally",
+        "power": "2",
+        "toughness": "2",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Cohort"
+        ],
+        "all_parts": [
+          {
+            "id": "189abe2f-5899-438b-9f54-3c98e50f037a",
+            "component": "combo_piece",
+            "name": "Drana's Chosen",
+            "type_line": "Creature — Vampire Shaman Ally"
+          },
+          {
+            "id": "e0bde78b-98d1-4864-899b-fc2f945ce06b",
+            "component": "token",
+            "name": "Zombie",
+            "type_line": "Token Creature — Zombie"
+          }
+        ],
+        "oracle_text_sha256": "b8b30da6e0eb697975387b9af8c8be3603550298346d02c1118f4ea4ace0702b",
+        "reference_printing": {
+          "id": "189abe2f-5899-438b-9f54-3c98e50f037a",
+          "set": "ogw",
+          "collector_number": "84",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "8dccedb9e6fbb3b47f0b73f8f4def70e9f57e2f778b73c137b3c9e62190b7ac7",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "ebdd0027-3340-459e-a598-dd416e76744f",
+        "name": "Dread Defiler",
+        "layout": "normal",
+        "mana_cost": "{6}{B}",
+        "cmc": 7.0,
+        "type_line": "Creature — Eldrazi",
+        "power": "6",
+        "toughness": "8",
+        "colors": [],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "0cce3da1b45141f1b65fd63a6cfa0925ac32151379d9c9e13fc8fe27bc9581ef",
+        "reference_printing": {
+          "id": "e2b26769-4705-4b09-94b4-1063e67041d1",
+          "set": "ogw",
+          "collector_number": "68",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "8e585540e3bc54f8bf435a84538a65002b5911373f4dd3d63710b4c115a8f84e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "aa0c6fea-c90c-4b65-aa1e-18e5b34ea6e3",
+        "name": "Eldrazi Aggressor",
+        "layout": "normal",
+        "mana_cost": "{2}{R}",
+        "cmc": 3.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "2",
+        "toughness": "3",
+        "colors": [],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "87740a079b58dbc3658edbc36bffab725ecc894851a1ed20771ae11e1aa9448f",
+        "reference_printing": {
+          "id": "62f3ec85-552d-4e28-939e-ab2c39e3e9c5",
+          "set": "ogw",
+          "collector_number": "95",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "ba158c98a174e2fec59a03dbb9904388f5460972c73f70ba9957497fbf2332ee",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "d09402cb-cf64-493e-a82d-244b31700710",
+        "name": "Eldrazi Obligator",
+        "layout": "normal",
+        "mana_cost": "{2}{R}",
+        "cmc": 3.0,
+        "type_line": "Creature — Eldrazi",
+        "power": "3",
+        "toughness": "1",
+        "colors": [],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Devoid",
+          "Haste"
+        ],
+        "oracle_text_sha256": "1ea7df7af315d24ae09f56cf41cd9f37e8bc6c084bf206fb9f1a1b1da78f5531",
+        "reference_printing": {
+          "id": "dfaa8b16-7c12-44e2-8ddb-17608d491c41",
+          "set": "ogw",
+          "collector_number": "96",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "2fb3b9faf47042a17e7062067dab2f6d617f1e47716fa62ccbc0e3862a0481b7",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "0e8adf34-0834-4027-9cda-18df69239e2b",
+        "name": "Embodiment of Fury",
+        "layout": "normal",
+        "mana_cost": "{3}{R}",
+        "cmc": 4.0,
+        "type_line": "Creature — Elemental",
+        "power": "4",
+        "toughness": "3",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Trample",
+          "Landfall"
+        ],
+        "oracle_text_sha256": "89ac0d87f8e1fbb4e91d71d7b1cf77fbc0d3cb1e79c7d6a12d13bf8755e880f1",
+        "reference_printing": {
+          "id": "92f385d1-a6c5-40b7-bc90-6f71b6f815e7",
+          "set": "ogw",
+          "collector_number": "107",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "975ccd040a877ca30702969015e89eb0a0827a2aa3f909d8a84a82fd62525580",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "19ea37cc-e715-4a3c-87f3-5ed9d44f42d9",
+        "name": "Essence Depleter",
+        "layout": "normal",
+        "mana_cost": "{2}{B}",
+        "cmc": 3.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "2",
+        "toughness": "3",
+        "colors": [],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "41a8682dc87189092112a66c43efc773a03721fabab33a0c5515308609a18908",
+        "reference_printing": {
+          "id": "996da623-1c34-4545-a800-648238ea91ae",
+          "set": "ogw",
+          "collector_number": "69",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "ab88ad0c5020a90ffefc601af333f5e8c3edafeda564d231286745d4fb8b9c8c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "55e564b4-7c08-4109-bd67-da5f31fe002e",
+        "name": "Fall of the Titans",
+        "layout": "normal",
+        "mana_cost": "{X}{X}{R}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Surge"
+        ],
+        "oracle_text_sha256": "8a186e12c8952eb990e2c0297a8f05702b3d9a4bec9bf177035415ecbeba8ab2",
+        "reference_printing": {
+          "id": "8c21da73-0dad-4b2b-8cc6-61861bed9410",
+          "set": "ogw",
+          "collector_number": "109",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "d26938672bd8f1f3b7014d8aeeb52ddcd56d4ec08118bff7b34f9c5b7ad804ca",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "cc2d016a-af44-427b-a25a-593274369449",
+        "name": "Flaying Tendrils",
+        "layout": "normal",
+        "mana_cost": "{1}{B}{B}",
+        "cmc": 3.0,
+        "type_line": "Sorcery",
+        "colors": [],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "3b5ac215b14dfdde94521106f7c28365e2e558b2a592f8dc5588a3c38ede9efc",
+        "reference_printing": {
+          "id": "77899cb2-4d87-4c2d-99ae-1ae75bc5dc86",
+          "set": "ogw",
+          "collector_number": "70",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "fa914741e725b7dcadaa6518b36b741391df0dcb0a499047fcd8454b0163521a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "bab0ab8d-74d2-49a3-b258-b93d19925d99",
+        "name": "Goblin Dark-Dwellers",
+        "layout": "normal",
+        "mana_cost": "{3}{R}{R}",
+        "cmc": 5.0,
+        "type_line": "Creature — Goblin",
+        "power": "4",
+        "toughness": "4",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Menace"
+        ],
+        "oracle_text_sha256": "cb828b0e0da30b9822c32dd000c63c99bb7097b3d33da7e6da06cae110dd0cd6",
+        "reference_printing": {
+          "id": "ddf91a4e-97f7-4189-823d-b619bb3b3d55",
+          "set": "ogw",
+          "collector_number": "110",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "8387ad5cb687f9a6e50c43139a155c0902631b9b3ca5fa6572b601a6b8238af7",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "372094f8-86dc-4c78-a5d0-444ffbf02630",
+        "name": "Goblin Freerunner",
+        "layout": "normal",
+        "mana_cost": "{3}{R}",
+        "cmc": 4.0,
+        "type_line": "Creature — Goblin Warrior Ally",
+        "power": "3",
+        "toughness": "2",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Menace",
+          "Surge"
+        ],
+        "oracle_text_sha256": "0d6f29349d317fe7c974498814e9df21c2e339edfcbe60bf5715d2887b4f864a",
+        "reference_printing": {
+          "id": "5082e0a1-5c3e-4b8c-ba88-290151564133",
+          "set": "ogw",
+          "collector_number": "111",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "91999f298ed8c74a06fe741a93550528db2369ecc995efebe2dec5cb237145e4",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "098e6926-4a6a-4bbb-96bc-1f35cc7982ae",
+        "name": "Havoc Sower",
+        "layout": "normal",
+        "mana_cost": "{3}{B}",
+        "cmc": 4.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "3",
+        "toughness": "3",
+        "colors": [],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "5160f4951e931a661756c7e2acb53d31d6fe537349d43f7e03c954839030c0ec",
+        "reference_printing": {
+          "id": "f8585871-24a2-41d7-ae12-29aabfbc9ccc",
+          "set": "ogw",
+          "collector_number": "71",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "4703dd19e3a34c801e00ebae692c46dfcdca0eeb16dc137b15608ce981d5b4e5",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "416f9656-9247-4ef2-971b-1515fc8e031b",
+        "name": "Immobilizer Eldrazi",
+        "layout": "normal",
+        "mana_cost": "{1}{R}",
+        "cmc": 2.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "2",
+        "toughness": "1",
+        "colors": [],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "de561d311967f11345b544a2caf59397d3bd8de73cc5b494546d15beed908b08",
+        "reference_printing": {
+          "id": "95d9c92d-8b1b-4adc-8015-d50e673b6321",
+          "set": "ogw",
+          "collector_number": "97",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b4515c9277f7ba2356fce0e284bb858b1b21fc219d7b494608683030c13b85a3",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "941350ba-30e2-4549-865f-ca1bd7626782",
+        "name": "Inverter of Truth",
+        "layout": "normal",
+        "mana_cost": "{2}{B}{B}",
+        "cmc": 4.0,
+        "type_line": "Creature — Eldrazi",
+        "power": "6",
+        "toughness": "6",
+        "colors": [],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Flying",
+          "Devoid"
+        ],
+        "oracle_text_sha256": "be6fa672a172088e7cc8bec30bbb7eb6010132a604a02d4e1a9bb4ce36b229b5",
+        "reference_printing": {
+          "id": "88c9d8c5-333b-4281-b923-b4a060927bbc",
+          "set": "ogw",
+          "collector_number": "72",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "7b6258f291fa31e379c2bef5010bf0d55ed51432722ad7a77e6ba5aea1395ea9",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "e1cfd1cb-44a5-429f-a5c1-e6d29bad1c71",
+        "name": "Kalitas, Traitor of Ghet",
+        "layout": "normal",
+        "mana_cost": "{2}{B}{B}",
+        "cmc": 4.0,
+        "type_line": "Legendary Creature — Vampire Warrior",
+        "power": "3",
+        "toughness": "4",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Lifelink"
+        ],
+        "all_parts": [
+          {
+            "id": "e0bde78b-98d1-4864-899b-fc2f945ce06b",
+            "component": "token",
+            "name": "Zombie",
+            "type_line": "Token Creature — Zombie"
+          },
+          {
+            "id": "17a278d0-f601-4d57-bc3d-2972f8602a69",
+            "component": "combo_piece",
+            "name": "Kalitas, Traitor of Ghet",
+            "type_line": "Legendary Creature — Vampire Warrior"
+          }
+        ],
+        "oracle_text_sha256": "f18a3bc96f74f4260ae2022a8605d6ccdcef0231e792270d91490d5783f380c0",
+        "reference_printing": {
+          "id": "17a278d0-f601-4d57-bc3d-2972f8602a69",
+          "set": "ogw",
+          "collector_number": "86",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "eb8f6d3e360d19472b79b17a2e5a67dc851a63589fdcb7c8f1f5484a5b6a610a",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "3b0694ff-aa92-4a2e-a366-69fdf5a57c4b",
+        "name": "Kazuul's Toll Collector",
+        "layout": "normal",
+        "mana_cost": "{2}{R}",
+        "cmc": 3.0,
+        "type_line": "Creature — Ogre Warrior",
+        "power": "3",
+        "toughness": "2",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "8cfde8bf97a397c7a3d8968cf611a9e9879fd1335e264713082bf7b71106c375",
+        "reference_printing": {
+          "id": "6824f48d-6808-4458-a2fd-1ffd0a10d72a",
+          "set": "ogw",
+          "collector_number": "112",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "be3b0ab3ca20bbd63a297a5120bf1159ba1652ff79ffe3c0e0d353fb58798cef",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "6caafe5a-884d-49e8-a62a-7bf609f0ce53",
+        "name": "Kozilek's Return",
+        "layout": "normal",
+        "mana_cost": "{2}{R}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "ffd1c42ff0e677aebef0a5a2357962cb4034d709a13ca515fa03d1ce89ad757e",
+        "reference_printing": {
+          "id": "72765559-0a78-4aa3-827e-cb4612720991",
+          "set": "ogw",
+          "collector_number": "98",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "316e6f034eda6528fedbbfae19373db54f152cedb29b854e0ac2871d8c095468",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "b2b5683b-f8ea-4af6-b847-953ab4a267c4",
+        "name": "Kozilek's Shrieker",
+        "layout": "normal",
+        "mana_cost": "{2}{B}",
+        "cmc": 3.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "3",
+        "toughness": "2",
+        "colors": [],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "f12d34933a6b301e216d41bcd4d7c4bd75c86608e17206abe2033b63d356efac",
+        "reference_printing": {
+          "id": "a384cd5b-2c6c-4969-bb62-a017e2fc9794",
+          "set": "ogw",
+          "collector_number": "73",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "5a201186c91991cc8244b03ea82a345bc657a8bd8c5d234098cfc1d68668b4ae",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "6766c5e4-baa7-4db4-a900-c08fbcd98f5d",
+        "name": "Kozilek's Translator",
+        "layout": "normal",
+        "mana_cost": "{4}{B}",
+        "cmc": 5.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "3",
+        "toughness": "5",
+        "colors": [],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "1ea067a268d19e73f73feb019543c1b678fc6a16c1519bf11489164efb359245",
+        "produced_mana": [
+          "C"
+        ],
+        "reference_printing": {
+          "id": "d80665ae-fcb2-48fd-95be-8768293bcef7",
+          "set": "ogw",
+          "collector_number": "74",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "f0f91a0f2d9cdea19d15d3a8742339bb2cef6804846069fe1ae46035d42e67ae",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "6ebfce76-82a2-4168-bd64-99cf16882dee",
+        "name": "Malakir Soothsayer",
+        "layout": "normal",
+        "mana_cost": "{4}{B}",
+        "cmc": 5.0,
+        "type_line": "Creature — Vampire Shaman Ally",
+        "power": "4",
+        "toughness": "4",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Cohort"
+        ],
+        "oracle_text_sha256": "244bc1eadb10bdea5201d7ef523e9e142d7bcc4b0c3ca321d021b956a930f2da",
+        "reference_printing": {
+          "id": "72cb3c2c-5d5a-4c9b-a381-ab4dd477d84d",
+          "set": "ogw",
+          "collector_number": "87",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "f70939e05cece194f3d9fa261b2ab56646daca7901e81abea066ef7604ce0121",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "11b529f0-e365-4500-b54a-44e2ac6e709f",
+        "name": "Maw of Kozilek",
+        "layout": "normal",
+        "mana_cost": "{3}{R}",
+        "cmc": 4.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "2",
+        "toughness": "5",
+        "colors": [],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "ae9e122238701628516309997254fa2af7782d52bba7f6bc55cb1ba1102c3da1",
+        "reference_printing": {
+          "id": "48669993-ad68-499e-8f2e-bc5c651b4b28",
+          "set": "ogw",
+          "collector_number": "99",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "cac402db9338da3dc3f749b49614f50e0f88738a4734fe8fae1269abab95c734",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "b9d75969-15ac-4509-b95c-a762fc2b99f9",
+        "name": "Null Caller",
+        "layout": "normal",
+        "mana_cost": "{3}{B}",
+        "cmc": 4.0,
+        "type_line": "Creature — Vampire Shaman",
+        "power": "2",
+        "toughness": "4",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "all_parts": [
+          {
+            "id": "4afe773b-2987-4001-a0fd-9dca414a9129",
+            "component": "combo_piece",
+            "name": "Null Caller",
+            "type_line": "Creature — Vampire Shaman"
+          },
+          {
+            "id": "e0bde78b-98d1-4864-899b-fc2f945ce06b",
+            "component": "token",
+            "name": "Zombie",
+            "type_line": "Token Creature — Zombie"
+          }
+        ],
+        "oracle_text_sha256": "9ef47f6a45992ba41daa3f902eecd04f5fd727223b666916651eace0965d6266",
+        "reference_printing": {
+          "id": "4afe773b-2987-4001-a0fd-9dca414a9129",
+          "set": "ogw",
+          "collector_number": "88",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c20fa6aaf8a5599fd80eb40545179ec3928fa11754ab5db76505c2b96846df7f",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "53a0923f-7da8-4e31-a231-9b275916e2a2",
+        "name": "Oath of Chandra",
+        "layout": "normal",
+        "mana_cost": "{1}{R}",
+        "cmc": 2.0,
+        "type_line": "Legendary Enchantment",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "2f30490fc0ce37477ceea0e05f0f7d73a01d50cb412d0017b7c35684888bfe95",
+        "reference_printing": {
+          "id": "f570b0cb-2f38-422d-89d6-22c85e085328",
+          "set": "ogw",
+          "collector_number": "113",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "882d634b0abb991cd96a9dfda63504fb78c1c950c60d5a50d49889dcd9976d94",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "ad3564f5-11f7-456b-8881-4db00a18a2ed",
+        "name": "Oblivion Strike",
+        "layout": "normal",
+        "mana_cost": "{3}{B}",
+        "cmc": 4.0,
+        "type_line": "Sorcery",
+        "colors": [],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "1584d1ec7272382755fc31e9e8e72d641ee02f804151120e0016d470519f401c",
+        "reference_printing": {
+          "id": "24e30acf-b30f-4bb3-b80e-dc7e9559da51",
+          "set": "ogw",
+          "collector_number": "75",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "75f1cb844b0cfad219caa575fd1740b0beb2f57eb51debdcc2d50baa4ecb6ce5",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "a729a684-9171-4ca9-83ad-1d199afad7bb",
+        "name": "Press into Service",
+        "layout": "normal",
+        "mana_cost": "{4}{R}",
+        "cmc": 5.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Support"
+        ],
+        "oracle_text_sha256": "e9ae26e35d0b70895e1cc1bd4a9b62c2cdf0e4da52749d6c9aee2cb6a63c21ee",
+        "reference_printing": {
+          "id": "69b9eb4b-3ab8-4506-baa4-3a818e7677a3",
+          "set": "ogw",
+          "collector_number": "114",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "27adf01e5338c9f1f17dfe4771ab7c84e798fdeebc88280b63952a5e78af3e9b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "87038d1b-0fa9-4604-b119-1de56db30144",
+        "name": "Pyromancer's Assault",
+        "layout": "normal",
+        "mana_cost": "{3}{R}",
+        "cmc": 4.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "eb0542d90d75d9a35872821d936020affcd7d63046a63f934c12d7d92c5c54d9",
+        "reference_printing": {
+          "id": "b2c8dad1-278c-4ced-8124-5593b140d361",
+          "set": "ogw",
+          "collector_number": "115",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "fcdb1e81eff9656d37ee24dd1ad5ac1071a5b16c78a5241a17d5358588488921",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "21465dcd-c93a-4a2c-ae10-e22ebd5cae2f",
+        "name": "Reality Hemorrhage",
+        "layout": "normal",
+        "mana_cost": "{1}{R}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "e8efa3ed599f21aed4712640a42fd5f45751f5a07b8d55e0c9d1755eff16431b",
+        "reference_printing": {
+          "id": "c044168d-cb08-493d-98c1-b66b6149fe5a",
+          "set": "ogw",
+          "collector_number": "100",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "23abf3b95147fdaf9a5a3660f7e0c29d6fdd3ab480d4900e3b9bfaa8fc3b882f",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "6dd887be-484b-4ecc-8c02-8cce7e43ec89",
+        "name": "Reaver Drone",
+        "layout": "normal",
+        "mana_cost": "{B}",
+        "cmc": 1.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "2",
+        "toughness": "1",
+        "colors": [],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "b03be21212d15f16d3e5eaac957728ffafcdba64ef82c7b735524f044af5fa61",
+        "reference_printing": {
+          "id": "162f3fb8-75b7-4cd7-9d6c-27dd76197aa5",
+          "set": "ogw",
+          "collector_number": "76",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "3bedf1e69e159934fe7654f3ac8ad8b8b7d0379814c32ac9bbd1c8db05dcb6b4",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "4fb83127-00cf-4ce7-aedf-cb0b2740c66f",
+        "name": "Reckless Bushwhacker",
+        "layout": "normal",
+        "mana_cost": "{2}{R}",
+        "cmc": 3.0,
+        "type_line": "Creature — Goblin Warrior Ally",
+        "power": "2",
+        "toughness": "1",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Haste",
+          "Surge"
+        ],
+        "oracle_text_sha256": "50b2eb3905b94115c2daedc7f8b13ad2c983271018b776797f83378b93469e2b",
+        "reference_printing": {
+          "id": "0405b1b9-976a-4aaf-bec6-fa006decea74",
+          "set": "ogw",
+          "collector_number": "116",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "a280d3ba16577682c880381f06da0a2349a4aaccb8b3f0a3e48f02c27982f7ac",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "42e07167-b490-46ad-9b5c-b483a4bb64e3",
+        "name": "Remorseless Punishment",
+        "layout": "normal",
+        "mana_cost": "{3}{B}{B}",
+        "cmc": 5.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "9e544851327486ca0964bf081287f2f467fa4b0f532cf0b9141784df6d77c44e",
+        "reference_printing": {
+          "id": "1dde9379-b335-400f-9748-a7ca3e293ee0",
+          "set": "ogw",
+          "collector_number": "89",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "0212be32728c470b74b4e3324a07b9aae3e23095b7d39fc6e6fd2c8d406657b4",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "688e5e19-8f28-45c4-ace4-a38144f494f1",
+        "name": "Sifter of Skulls",
+        "layout": "normal",
+        "mana_cost": "{3}{B}",
+        "cmc": 4.0,
+        "type_line": "Creature — Eldrazi",
+        "power": "4",
+        "toughness": "3",
+        "colors": [],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "all_parts": [
+          {
+            "id": "20b7443e-7eb2-4fcb-8114-23bad3b3bf51",
+            "component": "token",
+            "name": "Eldrazi Scion",
+            "type_line": "Token Creature — Eldrazi Scion"
+          },
+          {
+            "id": "be57a5aa-44f1-483f-9274-aa68f5a2bf1f",
+            "component": "combo_piece",
+            "name": "Sifter of Skulls",
+            "type_line": "Creature — Eldrazi"
+          }
+        ],
+        "oracle_text_sha256": "d2768b1c3fb0b1539535f3fb5e88f169b545b83ec503ef19c7defbfe55536382",
+        "produced_mana": [
+          "C"
+        ],
+        "reference_printing": {
+          "id": "be57a5aa-44f1-483f-9274-aa68f5a2bf1f",
+          "set": "ogw",
+          "collector_number": "77",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b3893554a8f3e87df23e9ff6958195898b4a4dccb07b2cc06de5faaeab33d976",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "d816df03-c79b-4c63-913f-41b38afc173c",
+        "name": "Sky Scourer",
+        "layout": "normal",
+        "mana_cost": "{1}{B}",
+        "cmc": 2.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "1",
+        "toughness": "2",
+        "colors": [],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Flying",
+          "Devoid"
+        ],
+        "oracle_text_sha256": "e8aaeb48d57f25cc37985e9ddcfbb6e6a5ba957ee269742dd10cb656cbb61af7",
+        "reference_printing": {
+          "id": "eb00fa72-bcda-4081-9048-e13752da8d46",
+          "set": "ogw",
+          "collector_number": "78",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "ec6aef6c4f2a6a7de649757d4a725f6900576819c398501375dff17b83b2ab64",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "047e09c0-cbd9-45ba-9729-bf35ebe24e69",
+        "name": "Slaughter Drone",
+        "layout": "normal",
+        "mana_cost": "{1}{B}",
+        "cmc": 2.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "2",
+        "toughness": "2",
+        "colors": [],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "57d1a861efe330614ee3e455e6d5792d14066d526fcbf2cb6f326c3ee844708d",
+        "reference_printing": {
+          "id": "275b1185-49aa-45ae-8e2d-12aa469a7d77",
+          "set": "ogw",
+          "collector_number": "79",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "44ae136165741f385bfc363ddb226f5fd9a9e4d386bd4d20b8d7ab873764d60e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "fce335fb-bc67-4fa4-8d38-097f2a661332",
+        "name": "Tears of Valakut",
+        "layout": "normal",
+        "mana_cost": "{1}{R}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "c922735c9e6e8b3609f25fd21f4f1dc96cc90076a03716545148d44f4359d48e",
+        "reference_printing": {
+          "id": "db858823-ae8b-4da1-be6f-aee541e008ae",
+          "set": "ogw",
+          "collector_number": "118",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "b382ca594d7bfd6e07deea9729f1c936f0b60cb9e1adf5f4959d184182dbd898",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "a4ddd9e2-ea59-4bba-bb2f-a655cabbb65c",
+        "name": "Tyrant of Valakut",
+        "layout": "normal",
+        "mana_cost": "{5}{R}{R}",
+        "cmc": 7.0,
+        "type_line": "Creature — Dragon",
+        "power": "5",
+        "toughness": "4",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "Flying",
+          "Surge"
+        ],
+        "oracle_text_sha256": "15b4db45458ee3f45401c27e0d58382da8e3d2437e63d6c602980123f9856537",
+        "reference_printing": {
+          "id": "f388be9e-332e-4199-9f30-862d631fa26b",
+          "set": "ogw",
+          "collector_number": "119",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "4d00c37251e376ea48ff78accde34c5a61a7cf6f1c5c8de26b6fe431976849ce",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "63701aa6-d3b8-4af2-96a4-2dec27d6a661",
+        "name": "Unnatural Endurance",
+        "layout": "normal",
+        "mana_cost": "{B}",
+        "cmc": 1.0,
+        "type_line": "Instant",
+        "colors": [],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Devoid",
+          "Regenerate"
+        ],
+        "oracle_text_sha256": "6864bdbddf1c30593aa6d4547126694a2931040dda4d2682ac6d1f802d4d93e9",
+        "reference_printing": {
+          "id": "ac497133-a44a-4acc-ba7e-8fc1fae7e226",
+          "set": "ogw",
+          "collector_number": "80",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "0324f58dd9125cba0ad8e71f9b1f4cd54673d77e52e8de3dbdecd0cadc1c819e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "66553485-4e9d-4049-9e80-3ac903f8127a",
+        "name": "Visions of Brutality",
+        "layout": "normal",
+        "mana_cost": "{1}{B}",
+        "cmc": 2.0,
+        "type_line": "Enchantment — Aura",
+        "colors": [],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Devoid",
+          "Enchant"
+        ],
+        "oracle_text_sha256": "0c0e6c9ca8fe4b586c027b9373ede52207664bcba8873bcc2260ddd8dd893365",
+        "reference_printing": {
+          "id": "ec9ed374-54ad-4b81-b071-0b4668feb282",
+          "set": "ogw",
+          "collector_number": "81",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "84e8a50894e08ab7e3fd0d0b89cb22a0bda77d33cc509ed05ff12bc4e1fd13d6",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "340d2261-9454-4ab0-827c-49c7e76c7781",
+        "name": "Witness the End",
+        "layout": "normal",
+        "mana_cost": "{3}{B}",
+        "cmc": 4.0,
+        "type_line": "Sorcery",
+        "colors": [],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "5f882ec4ffe6a0af7dd1cf0165a986775146cbedceca7d6be70c9ed54f8ac390",
+        "reference_printing": {
+          "id": "0c06d8ec-55ab-4be9-a470-77c79d643d1f",
+          "set": "ogw",
+          "collector_number": "82",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "38961b2817c63b314af6aa02e481af74a18c9d3cac46a21c6befc7b0e1f2552d",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "d57d1988-5962-4df9-8342-cf04233fd6c7",
+        "name": "Zada's Commando",
+        "layout": "normal",
+        "mana_cost": "{1}{R}",
+        "cmc": 2.0,
+        "type_line": "Creature — Goblin Archer Ally",
+        "power": "2",
+        "toughness": "1",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [
+          "First strike",
+          "Cohort"
+        ],
+        "oracle_text_sha256": "fde5214ff14b978ac8117e734074f1f446fab5b3e619ad80654a05aa919fcd0e",
+        "reference_printing": {
+          "id": "f4ad826d-c7e6-4dfd-991f-15d75b87d504",
+          "set": "ogw",
+          "collector_number": "120",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "4d3fbf836c8cf1c3a6413b02623e9703a0bb443c0b890fd431c2c88d1b1c3fd8",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "017f4471-db5a-4ad0-97b3-b1f12b52578a",
+        "name": "Zulaport Chainmage",
+        "layout": "normal",
+        "mana_cost": "{3}{B}",
+        "cmc": 4.0,
+        "type_line": "Creature — Human Shaman Ally",
+        "power": "4",
+        "toughness": "2",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Cohort"
+        ],
+        "oracle_text_sha256": "189cc12e6014fd2c049d99741d6c51af7d00e42f791456de2887dd89007d2184",
+        "reference_printing": {
+          "id": "92461f3c-21dc-48a8-b532-9c4e2e1e80b5",
+          "set": "ogw",
+          "collector_number": "93",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "e17cca980daa99cdee9463c81442222561451d501333c314603cf8cbdc0e1ca3",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "55a0a40c-cb40-469d-9bf3-9c33b378f4f7",
+        "name": "Baloth Null",
+        "layout": "normal",
+        "mana_cost": "{4}{B}{G}",
+        "cmc": 6.0,
+        "type_line": "Creature — Zombie Beast",
+        "power": "4",
+        "toughness": "5",
+        "colors": [
+          "B",
+          "G"
+        ],
+        "color_identity": [
+          "B",
+          "G"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "422cdc12d5c019e799633fb09d3ab15468273b0ba346a7e7bf93ed2788ac0635",
+        "reference_printing": {
+          "id": "8811d210-23e2-4318-9730-7ee3b2021c68",
+          "set": "ogw",
+          "collector_number": "152",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "7801fbdfacf9df3df167a8bdfa5b4c67fd74480bc1ab8bf820bceb37a1a178b1",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "cb06cf58-3cc6-429a-9bb0-be4b1c53de30",
+        "name": "Baloth Pup",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Creature — Beast",
+        "power": "3",
+        "toughness": "1",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "58668e2db88e66c1141be76ca0afb10bc1232302828850067e465cd2e4ec8e73",
+        "reference_printing": {
+          "id": "3f9c87f4-4fa5-4c97-9654-c4acd250f850",
+          "set": "ogw",
+          "collector_number": "127",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "9bcb84819cff3a940db800454c69b13f345c76bf8c3cf1988046cbaf629c5525",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "33899675-0de2-4adb-bf3f-55e18b493015",
+        "name": "Birthing Hulk",
+        "layout": "normal",
+        "mana_cost": "{6}{G}",
+        "cmc": 7.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "5",
+        "toughness": "4",
+        "colors": [],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Devoid",
+          "Regenerate"
+        ],
+        "all_parts": [
+          {
+            "id": "20b7443e-7eb2-4fcb-8114-23bad3b3bf51",
+            "component": "token",
+            "name": "Eldrazi Scion",
+            "type_line": "Token Creature — Eldrazi Scion"
+          },
+          {
+            "id": "a1a644e0-96e5-4b73-873f-1132948cb21f",
+            "component": "combo_piece",
+            "name": "Birthing Hulk",
+            "type_line": "Creature — Eldrazi Drone"
+          }
+        ],
+        "oracle_text_sha256": "bf48e7f3f880f3eea7783f6911f8444e2954177025422c34cb892fef5fa34e41",
+        "produced_mana": [
+          "C"
+        ],
+        "reference_printing": {
+          "id": "a1a644e0-96e5-4b73-873f-1132948cb21f",
+          "set": "ogw",
+          "collector_number": "121",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "f2332ed092e4615789dcff77dec6dcc7005ecbfdceb50cd8110b247e62ff9140",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "d93ba2f2-bf9b-444b-adbb-3835662734e7",
+        "name": "Bonds of Mortality",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "999611aa7e0e6a05d0674cf7bfcc217327fca066719667bd86566bb14943e123",
+        "reference_printing": {
+          "id": "ff50de00-115f-41ed-892b-aac9bd13b9b9",
+          "set": "ogw",
+          "collector_number": "128",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "86f55a9a7490d4e55c26e1c6de93c5a31bff8c152a8f071412acd6fb1f28d22c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "1915a311-209b-4628-8122-af3055a78fed",
+        "name": "Cliffhaven Vampire",
+        "layout": "normal",
+        "mana_cost": "{2}{W}{B}",
+        "cmc": 4.0,
+        "type_line": "Creature — Vampire Warrior Ally",
+        "power": "2",
+        "toughness": "4",
+        "colors": [
+          "B",
+          "W"
+        ],
+        "color_identity": [
+          "B",
+          "W"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "oracle_text_sha256": "0095e5c8d1f4c4d96e0547e46307fa19b5e6a9ec896bdf3c3e68d4ff835a7723",
+        "reference_printing": {
+          "id": "5544247d-1f8f-443f-a4c4-d8461db28a79",
+          "set": "ogw",
+          "collector_number": "153",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "836b2ec9a837adfd764128504d6942496bf1fbf6f66dfdf020686279a664698c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "ee1c7532-dc97-432d-964f-1c4087ab5248",
+        "name": "Embodiment of Insight",
+        "layout": "normal",
+        "mana_cost": "{4}{G}",
+        "cmc": 5.0,
+        "type_line": "Creature — Elemental",
+        "power": "4",
+        "toughness": "4",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Vigilance",
+          "Landfall"
+        ],
+        "oracle_text_sha256": "ca56162853342656fb4089331f3db2f54ec6dbd4b7b06898febfae6104e59b6a",
+        "reference_printing": {
+          "id": "b034a95d-4f51-4f04-94c2-dad073ea0f35",
+          "set": "ogw",
+          "collector_number": "131",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "256e8a6fab95dd53a6902621f69651ad293cd95f8d5afaf45c88913f8377e7ee",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "9e275428-3562-4ed6-8a49-3bb202a5130a",
+        "name": "Flayer Drone",
+        "layout": "normal",
+        "mana_cost": "{1}{B}{R}",
+        "cmc": 3.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "3",
+        "toughness": "1",
+        "colors": [],
+        "color_identity": [
+          "B",
+          "R"
+        ],
+        "keywords": [
+          "Devoid",
+          "First strike"
+        ],
+        "oracle_text_sha256": "67a3b7937eac85e8499226d3db988cc891cfb78fd5280409d1d5dd7633bb6fe5",
+        "reference_printing": {
+          "id": "3931db42-3773-4aae-b6eb-2209e7312f8c",
+          "set": "ogw",
+          "collector_number": "148",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "4b09346492256029f0f03ba9d538b2ac435ce03f187d7e9ae361b4fc090ace93",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "4d937ea3-bfd4-4cdf-b722-08f2b99ea2a5",
+        "name": "Gladehart Cavalry",
+        "layout": "normal",
+        "mana_cost": "{5}{G}{G}",
+        "cmc": 7.0,
+        "type_line": "Creature — Elf Knight",
+        "power": "6",
+        "toughness": "6",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Support"
+        ],
+        "oracle_text_sha256": "ac878129691f0479cf0d5f76a39195670c58256cce95726646882af29739cd59",
+        "reference_printing": {
+          "id": "28ffd3f4-a034-4cb2-9270-bdb5197f1bef",
+          "set": "ogw",
+          "collector_number": "132",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "e526ee986bd75c4a2be9e625a5760ce4199365ddc3da2daf183448d3bab7f736",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "28c44f88-1d47-4894-86ce-4089bd761360",
+        "name": "Harvester Troll",
+        "layout": "normal",
+        "mana_cost": "{3}{G}",
+        "cmc": 4.0,
+        "type_line": "Creature — Troll",
+        "power": "2",
+        "toughness": "3",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "e280014bcb9cecc49d0f42ba21295e8fa0d1aebd60eefb47cae76eb441b5028c",
+        "reference_printing": {
+          "id": "0bf92744-0acc-4c7e-819c-51b0696facad",
+          "set": "ogw",
+          "collector_number": "133",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "5ecebef13deaebe955b023e125ba0e165c48e9473ab85ba595440eb2035a53fd",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "b74082da-435c-4e45-9424-1188ad7ef5b3",
+        "name": "Joraga Auxiliary",
+        "layout": "normal",
+        "mana_cost": "{1}{G}{W}",
+        "cmc": 3.0,
+        "type_line": "Creature — Elf Soldier Ally",
+        "power": "2",
+        "toughness": "3",
+        "colors": [
+          "G",
+          "W"
+        ],
+        "color_identity": [
+          "G",
+          "W"
+        ],
+        "keywords": [
+          "Support"
+        ],
+        "oracle_text_sha256": "ee5a50d2e0565f0803e19f04d74fe3ce322fac2e3b5936dacc807581d7a8f217",
+        "reference_printing": {
+          "id": "65d920b4-81ab-45be-b763-b6114b879357",
+          "set": "ogw",
+          "collector_number": "154",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "a3f309bcc923fdbf868f19923a1a171be5f92ca68822627ce6e7d781fa7bbb02",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "4cd9b48e-5774-4a1c-857f-9f4a92db9b41",
+        "name": "Jori En, Ruin Diver",
+        "layout": "normal",
+        "mana_cost": "{1}{U}{R}",
+        "cmc": 3.0,
+        "type_line": "Legendary Creature — Merfolk Wizard",
+        "power": "2",
+        "toughness": "3",
+        "colors": [
+          "R",
+          "U"
+        ],
+        "color_identity": [
+          "R",
+          "U"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "9c142def3808c50d860acc702eb215e82817819eb1cfe02f0085d5519698b6d8",
+        "reference_printing": {
+          "id": "900d3af7-a03f-4173-8a8a-bd146dec9c0f",
+          "set": "ogw",
+          "collector_number": "155",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "20cda97fd2bc8bc61f75a4ad46ea0c0742c6c06b72c92dbadc76d9e0f93967b1",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "9a50418c-3cdc-4e3e-b02c-6da646093120",
+        "name": "Lead by Example",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Instant",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Support"
+        ],
+        "oracle_text_sha256": "2017d1cc1214556514b1e0d4cefa9a80e8fbf841b31f0344787131d732a6db73",
+        "reference_printing": {
+          "id": "2cdcb985-b0bb-4921-a7e4-3ee6e8f8992b",
+          "set": "ogw",
+          "collector_number": "134",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "0c6d96c56e178574f8b8dfecb09f8eb9223d3072b1432cb10bf8ea7744540126",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "e091718c-0c26-46d9-b694-f95effbac3e5",
+        "name": "Mina and Denn, Wildborn",
+        "layout": "normal",
+        "mana_cost": "{2}{R}{G}",
+        "cmc": 4.0,
+        "type_line": "Legendary Creature — Elf Ally",
+        "power": "4",
+        "toughness": "4",
+        "colors": [
+          "G",
+          "R"
+        ],
+        "color_identity": [
+          "G",
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "a4a79179f94f457c40b21cb8f11b50259181a0cd67b06c598fd4ee2844f2e598",
+        "reference_printing": {
+          "id": "d27ff523-0ff3-480d-ae95-ff5e04483e40",
+          "set": "ogw",
+          "collector_number": "156",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "caa76c8ae1c526e14f9d92ed8086e63de713b002af7702417032bf444b958a15",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "dbcceed6-51a9-4ab4-b9a8-d65140661195",
+        "name": "Mindmelter",
+        "layout": "normal",
+        "mana_cost": "{1}{U}{B}",
+        "cmc": 3.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "2",
+        "toughness": "2",
+        "colors": [],
+        "color_identity": [
+          "B",
+          "U"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "8662f895fc6770e2196bc2db2ca7568091a32876e7fe26ebb342c7018a42f0ef",
+        "reference_printing": {
+          "id": "4a5bf575-6d09-4cb0-8fe0-8e49d2c39fd5",
+          "set": "ogw",
+          "collector_number": "149",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "f772cf035adc79cab17faf20649a884dc30a439324b2df5273aa75c174201e57",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "14247820-5ecb-40bd-8dee-0625cc745ec2",
+        "name": "Nissa's Judgment",
+        "layout": "normal",
+        "mana_cost": "{4}{G}",
+        "cmc": 5.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Support"
+        ],
+        "oracle_text_sha256": "2a2c0e9bc9333392ce9d12c3876fd41e2eff8b402a6733ecfaf95e6f47ba7524",
+        "reference_printing": {
+          "id": "96b263fb-00b5-4050-85e1-cfc4018bb75d",
+          "set": "ogw",
+          "collector_number": "139",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "3a03fd92c003e633e600e041c2d81a377c877edefad26bf8f3b0a6cc2e3e6d3e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "b0f36bf7-bdde-4576-9eca-ec02d41326ab",
+        "name": "Nissa, Voice of Zendikar",
+        "layout": "normal",
+        "mana_cost": "{1}{G}{G}",
+        "cmc": 3.0,
+        "type_line": "Legendary Planeswalker — Nissa",
+        "loyalty": "3",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "all_parts": [
+          {
+            "id": "a600b97b-1851-4b1b-a2af-f80e0307c02c",
+            "component": "combo_piece",
+            "name": "Nissa, Voice of Zendikar",
+            "type_line": "Legendary Planeswalker — Nissa"
+          },
+          {
+            "id": "8501a910-e181-4f85-ad34-d2a099257148",
+            "component": "token",
+            "name": "Plant",
+            "type_line": "Token Creature — Plant"
+          }
+        ],
+        "oracle_text_sha256": "cdba1b3ed93e539277675a5ac814147c7919e483b0642fffe75a3968fe790937",
+        "reference_printing": {
+          "id": "a600b97b-1851-4b1b-a2af-f80e0307c02c",
+          "set": "ogw",
+          "collector_number": "138",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "91a5e3e58747ca20130483b4d1c3fc49bdda7d83c29fbda0824380082f60c02e",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "c4efdbab-711d-4269-9b24-b05d36f7e5c7",
+        "name": "Oath of Nissa",
+        "layout": "normal",
+        "mana_cost": "{G}",
+        "cmc": 1.0,
+        "type_line": "Legendary Enchantment",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "34537c60a163d1ad2921a83a104ade639b033a73c298f39ab148a92c5428cded",
+        "reference_printing": {
+          "id": "613513ea-55dd-4ae8-93b2-247e468112a6",
+          "set": "ogw",
+          "collector_number": "140",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "8b40f413d26c997281fde778031ac5caf9b617c994e9ee35c16fe6e482348b29",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "5398362d-c45e-4d56-a622-8be1124730b9",
+        "name": "Reflector Mage",
+        "layout": "normal",
+        "mana_cost": "{1}{W}{U}",
+        "cmc": 3.0,
+        "type_line": "Creature — Human Wizard",
+        "power": "2",
+        "toughness": "3",
+        "colors": [
+          "U",
+          "W"
+        ],
+        "color_identity": [
+          "U",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "aa28afcda95d74c14b0c17e5e4f112d9f4ab62507c8e73977436c29f9bec91a6",
+        "reference_printing": {
+          "id": "9473fe01-83f6-4432-ab01-f7953d2ca904",
+          "set": "ogw",
+          "collector_number": "157",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "894cff368770e10b2327526cd45aa962744158fe629f54634801364e5b651142",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "6881e3ac-9e3d-49d2-b2ac-63feb6f0f2ff",
+        "name": "Relentless Hunter",
+        "layout": "normal",
+        "mana_cost": "{1}{R}{G}",
+        "cmc": 3.0,
+        "type_line": "Creature — Human Warrior",
+        "power": "3",
+        "toughness": "3",
+        "colors": [
+          "G",
+          "R"
+        ],
+        "color_identity": [
+          "G",
+          "R"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "94f512a334425653e0169bd6f544593337313be96de2601bd0643579413b6a84",
+        "reference_printing": {
+          "id": "91a52252-46b6-42e5-8cb5-c4f823cd0bf5",
+          "set": "ogw",
+          "collector_number": "158",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "541d364f6f01f2569b2dce3e5144196c2b7874e6d7316a895dec41e19cc08498",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "68adbc52-34dd-47c4-bb1c-0c51033fe7cc",
+        "name": "Ruin in Their Wake",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Sorcery",
+        "colors": [],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "4ae421a4b3bce627475ea31552490e4da09ccb1739d0c44b0119e38c58c6116d",
+        "reference_printing": {
+          "id": "5a0ff591-e4d9-4b62-ac9c-7962fd815226",
+          "set": "ogw",
+          "collector_number": "122",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "9937ee5df1405f62cb66ec4114fb18d81450d0f82aa20b2f77c27e221ed430bd",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "3d720d55-3df8-40fd-bc93-ad99c1105249",
+        "name": "Saddleback Lagac",
+        "layout": "normal",
+        "mana_cost": "{3}{G}",
+        "cmc": 4.0,
+        "type_line": "Creature — Lizard",
+        "power": "3",
+        "toughness": "1",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Support"
+        ],
+        "oracle_text_sha256": "9e2107ea505d8fd61418fedaafb5091cf6d4f1c47329f7c2208c6cb9a425331f",
+        "reference_printing": {
+          "id": "33df4803-b32d-43ae-ac68-b72e45e10b0c",
+          "set": "ogw",
+          "collector_number": "142",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c47987fa3ab608815ea38ae5500b4b3e2d544c514f4faaba53c00958b671e5a2",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "fa60f3a6-5834-4059-adea-dd17366b7885",
+        "name": "Scion Summoner",
+        "layout": "normal",
+        "mana_cost": "{2}{G}",
+        "cmc": 3.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "2",
+        "toughness": "2",
+        "colors": [],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "all_parts": [
+          {
+            "id": "20b7443e-7eb2-4fcb-8114-23bad3b3bf51",
+            "component": "token",
+            "name": "Eldrazi Scion",
+            "type_line": "Token Creature — Eldrazi Scion"
+          },
+          {
+            "id": "826a882e-c4bd-4132-b797-9e1aa2d0bce4",
+            "component": "combo_piece",
+            "name": "Scion Summoner",
+            "type_line": "Creature — Eldrazi Drone"
+          }
+        ],
+        "oracle_text_sha256": "14c63c00737d89a990b582d2c3b57a93f6ba39c4fc972093f2de9166bc73b717",
+        "produced_mana": [
+          "C"
+        ],
+        "reference_printing": {
+          "id": "826a882e-c4bd-4132-b797-9e1aa2d0bce4",
+          "set": "ogw",
+          "collector_number": "123",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "fe508e915f2df4e7b1cf14226e1cec9afdebc41be9135e703f97460e24487b96",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "728045bf-0959-44ff-8de9-16ec35fd248f",
+        "name": "Seed Guardian",
+        "layout": "normal",
+        "mana_cost": "{2}{G}{G}",
+        "cmc": 4.0,
+        "type_line": "Creature — Elemental",
+        "power": "3",
+        "toughness": "4",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Reach"
+        ],
+        "all_parts": [
+          {
+            "id": "ba4736b3-d6ce-4a16-bcb7-67780caeb78c",
+            "component": "combo_piece",
+            "name": "Seed Guardian",
+            "type_line": "Creature — Elemental"
+          },
+          {
+            "id": "db67bc06-b6c9-49a0-beef-4d35842497cb",
+            "component": "token",
+            "name": "Elemental",
+            "type_line": "Token Creature — Elemental"
+          }
+        ],
+        "oracle_text_sha256": "83e6aae699fd689365378f98a1db25d66134724fe6d9caa3f7c06d3bd62a3aac",
+        "reference_printing": {
+          "id": "ba4736b3-d6ce-4a16-bcb7-67780caeb78c",
+          "set": "ogw",
+          "collector_number": "143",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "ed4a32ed485f52bf0c8b9ccbb08a36db6d0fe6d407ceb445d90b0d8396ecd4a2",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "2659cc53-d20d-476f-bc64-4b35a4288d0e",
+        "name": "Stalking Drone",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "2",
+        "toughness": "2",
+        "colors": [],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Devoid"
+        ],
+        "oracle_text_sha256": "90bd097eaa8fc7dd156e3e06c005031b7190f590f0a465afa4f4cd783ddb28ce",
+        "reference_printing": {
+          "id": "12bc5b4c-a809-43f0-8848-38812ce865c2",
+          "set": "ogw",
+          "collector_number": "124",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "8e2c3f4f83b44f0c53a38cc8c32bb88dd8e446d74948722be74e6cf72d6669f5",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "32902854-2c64-431e-9d9c-9a23e52afb1b",
+        "name": "Stormchaser Mage",
+        "layout": "normal",
+        "mana_cost": "{U}{R}",
+        "cmc": 2.0,
+        "type_line": "Creature — Human Wizard",
+        "power": "1",
+        "toughness": "3",
+        "colors": [
+          "R",
+          "U"
+        ],
+        "color_identity": [
+          "R",
+          "U"
+        ],
+        "keywords": [
+          "Flying",
+          "Prowess",
+          "Haste"
+        ],
+        "oracle_text_sha256": "f20e09ca47e96974c7ed373b6b7ffe4f3e8c97bd95ff7fb9ad0a57e89ce3c5c5",
+        "reference_printing": {
+          "id": "7bba1b45-d8ae-42fd-b30f-c904640ab173",
+          "set": "ogw",
+          "collector_number": "159",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "efa53bb5d4c539a976ec793461c62dc4711f9f3fd1d7f66cb31ceb740647d481",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "beaf7a85-426a-4a33-80c8-33ad01614ad3",
+        "name": "Sylvan Advocate",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Creature — Elf Druid Ally",
+        "power": "2",
+        "toughness": "3",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Vigilance"
+        ],
+        "oracle_text_sha256": "11ab56335bb2703ee76ded4f6a0a7601f5de0e5c4abe96e8600a32b80725fcda",
+        "reference_printing": {
+          "id": "4ad1ff9b-306d-47c3-9334-371e4482370b",
+          "set": "ogw",
+          "collector_number": "144",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "4791449966c2ca5e574e19d61a33876d6dd5d9b9f09921d25b89489df3b31db7",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "a7a88bcc-eac2-4f74-804f-b49d16560184",
+        "name": "Vile Redeemer",
+        "layout": "normal",
+        "mana_cost": "{2}{G}",
+        "cmc": 3.0,
+        "type_line": "Creature — Eldrazi",
+        "power": "3",
+        "toughness": "3",
+        "colors": [],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Devoid",
+          "Flash"
+        ],
+        "all_parts": [
+          {
+            "id": "20b7443e-7eb2-4fcb-8114-23bad3b3bf51",
+            "component": "token",
+            "name": "Eldrazi Scion",
+            "type_line": "Token Creature — Eldrazi Scion"
+          },
+          {
+            "id": "f48b0613-127a-4338-aea4-ad0b8aa96d77",
+            "component": "combo_piece",
+            "name": "Vile Redeemer",
+            "type_line": "Creature — Eldrazi"
+          }
+        ],
+        "oracle_text_sha256": "3ae04a93e05eace0a71690fe1d8558b1d92224c238db2c94140b1c024c62c7f7",
+        "produced_mana": [
+          "C"
+        ],
+        "reference_printing": {
+          "id": "f48b0613-127a-4338-aea4-ad0b8aa96d77",
+          "set": "ogw",
+          "collector_number": "125",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "4ee1f802ee658088bbc4551f8e35661213c63cfe07383a53c5f6c8d15fe04392",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "01d202b9-1ac6-484c-a208-a8bc69bccdb2",
+        "name": "Void Grafter",
+        "layout": "normal",
+        "mana_cost": "{1}{G}{U}",
+        "cmc": 3.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "2",
+        "toughness": "4",
+        "colors": [],
+        "color_identity": [
+          "G",
+          "U"
+        ],
+        "keywords": [
+          "Devoid",
+          "Flash"
+        ],
+        "oracle_text_sha256": "63c5a4d7c1139eb456c128e1310ed11e68a0e3b02732a40774c7d4986dd41f6f",
+        "reference_printing": {
+          "id": "6c2e37e2-a4bd-4f90-9191-3125784a3369",
+          "set": "ogw",
+          "collector_number": "150",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "7ca5408b2038991537f3e6da5a60f2694ba797ea4051be55a66d4bfb4ff8dc04",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "d193f3b7-d205-4c49-ae52-6a095282e0b3",
+        "name": "Weapons Trainer",
+        "layout": "normal",
+        "mana_cost": "{R}{W}",
+        "cmc": 2.0,
+        "type_line": "Creature — Human Soldier Ally",
+        "power": "3",
+        "toughness": "2",
+        "colors": [
+          "R",
+          "W"
+        ],
+        "color_identity": [
+          "R",
+          "W"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "e99c73b25c43881a7c7c1e042eeb7c760db6321a67ba0f1ee4374b789ebd692d",
+        "reference_printing": {
+          "id": "7d47bcb1-b028-4be8-9710-7c390cb984ce",
+          "set": "ogw",
+          "collector_number": "160",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "c4b8aad96729d88bc93e08b2ba72573107530fb73ebb2effc5ce56da73a27df8",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "deeb7e22-b207-42de-b9d4-f790403d52a9",
+        "name": "World Breaker",
+        "layout": "normal",
+        "mana_cost": "{6}{G}",
+        "cmc": 7.0,
+        "type_line": "Creature — Eldrazi",
+        "power": "5",
+        "toughness": "7",
+        "colors": [],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Reach",
+          "Devoid"
+        ],
+        "oracle_text_sha256": "cda5f4f96e89466b9e013c15415ef01adc281ef038f2e82aad9f923d064149f7",
+        "reference_printing": {
+          "id": "0020a124-ba76-4d40-84e9-9803268d9f16",
+          "set": "ogw",
+          "collector_number": "126",
+          "released_at": "2016-01-22"
+        }
+      }
+    },
+    {
+      "facts_sha256": "ca650a2d2f5a848f5e3e82e0b01e1675456d025b5763ea50d24b5bc457bb73e5",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+      "source_response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+      "facts": {
+        "oracle_id": "a0af158b-f42a-4022-a438-e0a2e1fd6d9e",
+        "name": "Zendikar Resurgent",
+        "layout": "normal",
+        "mana_cost": "{5}{G}{G}",
+        "cmc": 7.0,
+        "type_line": "Enchantment",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "oracle_text_sha256": "391b1c74ee9201826a24eb0822386d2820be8399ce1b48f94e786414f5a3979d",
+        "produced_mana": [
+          "B",
+          "G",
+          "R",
+          "U",
+          "W"
+        ],
+        "reference_printing": {
+          "id": "67f02bc3-b565-4a38-8313-eb47ff31db8d",
+          "set": "ogw",
+          "collector_number": "147",
+          "released_at": "2016-01-22"
+        }
+      }
     }
   ]
 }
