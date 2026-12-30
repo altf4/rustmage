@@ -62,6 +62,12 @@ impl QualifiedBlocks {
     }
 }
 
+enum BlockTargetCandidates {
+    Started,
+    Ordinary,
+    RemainingQualified,
+}
+
 struct TargetProgress<'a> {
     card: CardId,
     minimum: usize,
@@ -493,20 +499,44 @@ impl Game {
         let mut targets = Vec::new();
         let mut rows = 1;
         let mut start = 0;
-        // Keep started bundles first so every witness completes its prefix.
+        // Keep the original prefix, including every started bundle. Reserve a
+        // second bounded set of pair checks for required subtype targets that
+        // the ordinary prefix did not reach. These optional targets can only
+        // improve its known legal score.
+        let mut considered = linear::IdSet::default();
         let mut visited = 0;
-        for started in [true, false] {
-            for a in &self.state.attackers {
+        for candidate_kind in [
+            BlockTargetCandidates::Started,
+            BlockTargetCandidates::Ordinary,
+            BlockTargetCandidates::RemainingQualified,
+        ] {
+            let additional = matches!(candidate_kind, BlockTargetCandidates::RemainingQualified);
+            if additional && !has_qualified {
+                continue;
+            }
+            let limit = if additional {
+                MAX_TARGETS.min(visited + limit)
+            } else {
+                limit
+            };
+            for a in legality_work::rows(&self.state.attackers) {
                 let n = counts[a.card as usize];
-                if (n != 0) != started {
+                let required = qualified.weights(a.card);
+                let eligible = match candidate_kind {
+                    BlockTargetCandidates::Started => n != 0,
+                    BlockTargetCandidates::Ordinary => n == 0,
+                    BlockTargetCandidates::RemainingQualified => {
+                        n == 0 && !required.is_empty() && !considered.contains(a.card)
+                    }
+                };
+                if !eligible {
                     continue;
                 }
                 if visited >= limit {
-                    complete = false;
-                    if started {
+                    if n != 0 {
                         return Score {
                             possible: None,
-                            complete,
+                            complete: false,
                         };
                     }
                     break;
@@ -521,24 +551,27 @@ impl Game {
                             complete: true,
                         };
                     }
+                    considered.insert(a.card);
                     continue;
                 }
-                let required = qualified.weights(a.card);
                 let new_rows = 1usize
                     .checked_shl(required.len() as u32)
                     .and_then(|states| states.checked_mul(minimum + 1))
                     .and_then(|states| states.checked_mul(rows))
                     .filter(|&total| total <= MAX_ROWS);
                 let Some(new_rows) = new_rows else {
-                    complete = false;
-                    if started {
+                    if n != 0 {
                         return Score {
                             possible: None,
-                            complete,
+                            complete: false,
                         };
+                    }
+                    if additional {
+                        continue;
                     }
                     break;
                 };
+                considered.insert(a.card);
                 let progress = TargetProgress {
                     card: a.card,
                     minimum,
@@ -556,6 +589,7 @@ impl Game {
                 rows = new_rows;
             }
         }
+        complete &= considered.len() == self.state.attackers.len();
         let company = match selections.distinct_count() {
             0 => 0,
             1 => 1 + usize::from(self.combat_requires_company(selected[0].0)),

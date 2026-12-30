@@ -672,11 +672,16 @@ fn a_late_typed_blocker_remains_required_and_protection_remains_a_restriction() 
 #[test]
 fn late_typed_attackers_are_counted_with_a_wide_blocker_pool() {
     let equipment = named("Short Bow");
-    let _rules = fixture_rules::activate(&[(equipment, &SUBTYPE_BLOCK_EQUIPMENT)]);
+    let _rules = fixture_rules::activate(&[
+        (equipment, &SUBTYPE_BLOCK_EQUIPMENT),
+        (named("Opt"), &MUST_BE_BLOCKED),
+    ]);
     let p = Player::P0;
-    for required in [1, 2] {
+    for (width, required) in [(4, 1), (7, 2)] {
         let mut game = scenario(p);
-        let attackers = [(); 4].map(|_| put(&mut game, p, "Hill Giant", Zone::Battlefield));
+        let attackers: Vec<_> = (0..width)
+            .map(|_| put(&mut game, p, "Hill Giant", Zone::Battlefield))
+            .collect();
         let first_required = attackers.len() - required;
         for &attacker in &attackers[first_required..] {
             let bow = spawn(&mut game, p, equipment, Zone::Battlefield);
@@ -695,11 +700,18 @@ fn late_typed_attackers_are_counted_with_a_wide_blocker_pool() {
                 )
             })
             .collect();
+        cast_requirement(&mut game, p, "Opt", attackers[0]);
         declare(&mut game, &attackers);
         pass_pair(&mut game);
         assert!(game.legal_action_space().manual_actions);
         assert!(!game.legal_actions().contains(&Action::FinishBlockers));
         reject(&mut game, Action::FinishBlockers);
+        let mut no_ordinary_block = game.clone();
+        for (&blocker, &attacker) in eldrazi.iter().zip(&attackers[first_required..]) {
+            act(&mut no_ordinary_block, block(blocker, attacker));
+        }
+        reject(&mut no_ordinary_block, Action::FinishBlockers);
+
         act(&mut game, block(ordinary[0], attackers[0]));
         for (&blocker, &attacker) in eldrazi.iter().zip(&attackers[first_required..]) {
             reject(&mut game, Action::FinishBlockers);
