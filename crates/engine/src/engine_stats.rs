@@ -492,6 +492,7 @@ impl Game {
                         | TriggerCondition::SelfBecomesUnattachedFromPermanent
                         | TriggerCondition::BattlefieldDeparture(_)
                         | TriggerCondition::BattlefieldDepartureBatch(_)
+                        | TriggerCondition::CreatureDiesWithMinimumToughness { .. }
                         | TriggerCondition::CreatureBlockingSourceDies
                         | TriggerCondition::OpponentHighestPowerCreatureDies
                         | TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies

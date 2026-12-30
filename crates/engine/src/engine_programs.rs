@@ -1298,7 +1298,6 @@ impl Game {
                 | TriggerCondition::OtherControlledCreatureEntersOrDiesIfGreaterPower
                 | TriggerCondition::CreatureDiesWithMaximumStat { .. }
                 | TriggerCondition::CreatureDiesWithMaximumToughness { .. }
-                | TriggerCondition::CreatureDiesWithMinimumToughness { .. }
                 | TriggerCondition::Sacrificed { .. }
                 | TriggerCondition::SacrificedByOpponent { .. }
                 | TriggerCondition::NontokenSacrificedOrPermanentDiscarded(_)
@@ -1469,10 +1468,6 @@ impl Game {
                                     .is_none_or(|token| event.before.is_token() == token)
                                 && f.subtype
                                     .is_none_or(|subtype| event.before.has_subtype(subtype))
-                        }
-                        TriggerCondition::CreatureDiesWithMinimumToughness { relation, .. } => {
-                            event.before.is_creature()
-                                && relation.matches(source.controller, event.before.controller)
                         }
                         condition @ (TriggerCondition::CreatureDiesWithMaximumStat {
                             relation,
@@ -1920,7 +1915,6 @@ impl Game {
                     | TriggerCondition::CreatureDiesWithPowerGreaterThanSource
                     | TriggerCondition::CreatureDiesWithMaximumStat { .. }
                     | TriggerCondition::CreatureDiesWithMaximumToughness { .. }
-                    | TriggerCondition::CreatureDiesWithMinimumToughness { .. }
                     | TriggerCondition::Sacrificed { .. }
                     | TriggerCondition::SacrificedByOpponent { .. }
                     | TriggerCondition::SacrificedByAny { .. }
