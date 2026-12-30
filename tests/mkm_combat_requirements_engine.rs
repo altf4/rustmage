@@ -571,3 +571,35 @@ fn a_named_blocker_requirement_does_not_follow_the_source_into_another_combat() 
     act(&mut game, Action::FinishBlockers);
     assert!(game.state.blocks.is_empty());
 }
+
+const SUBTYPE_BLOCK_EQUIPMENT: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::AttachedAttackerMustBeBlocked],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_subtype_block_requirement_only_counts_a_qualifying_blocker() {
+    let equipment = named("Short Bow");
+    let _rules = fixture_rules::activate(&[(equipment, &SUBTYPE_BLOCK_EQUIPMENT)]);
+    let player = Player::P0;
+    let defender = player.other();
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, equipment, Zone::Battlefield);
+    let attacker = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let other = put(&mut game, defender, "Bear Cub", Zone::Battlefield);
+    let eldrazi = put(&mut game, defender, "Kozilek's Predator", Zone::Battlefield);
+    assert!(game.attach_equipment(game.object_ref(source), game.object_ref(attacker)));
+    declare(&mut game, &[attacker]);
+    pass_pair(&mut game);
+    reject(&mut game, Action::FinishBlockers);
+    act(&mut game, block(other, attacker));
+    reject(&mut game, Action::FinishBlockers);
+    act(&mut game, block(eldrazi, attacker));
+    act(&mut game, Action::FinishBlockers);
+    assert_eq!(game.state.blocks, [(other, attacker), (eldrazi, attacker)]);
+}
