@@ -3,97 +3,29 @@ use crate::flows::{apply_raw_and_index, choose_targets, resolve};
 use crate::keywords::pass_pair;
 use crate::sacrifices::pay_flashback;
 use crate::support::*;
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;
 const RR: Mana = [0, 0, 0, 2, 0, 0];
 
-const CHAIN: &str = "Lava Spike";
-const STRANDS: &str = "Bandage";
-const FIEND: &str = "Bear Cub";
-
-fn rules() -> fixture_rules::Guard {
-    const BURN: CardRules = CardRules {
-        effect: Effect::Spell(
-            one(TargetRule::Any),
-            &[
-                Instruction::damage(3),
-                Instruction::MayPayCosts {
-                    payer: PlayerSet::TargetOrController,
-                    costs: &[ResolutionCost::mana(ManaCost::with_symbols(
-                        0,
-                        &[ChoiceColor::Red, ChoiceColor::Red],
-                    ))],
-                    skip: 2,
-                },
-                Instruction::may_for(PlayerSet::TargetOrController, 1),
-                Instruction::CopyResolvingSpell(PlayerSet::TargetOrController),
-            ],
-        ),
-        ..CardRules::EMPTY
-    };
-    const PREVENT: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::NONE,
-            &[
-                Instruction::ChooseColor,
-                Instruction::PreventChosenColorSourceDamageThisTurn,
-            ],
-        ),
-        extras: &CardExtras {
-            flashback_additional: Some(AdditionalCost {
-                kind: EffectChoiceKind::FilteredCost {
-                    action: CostAction::TapPermanents(1),
-                    any: &[CostMatch::Color(ChoiceColor::White)],
-                },
-                filter: SacrificeFilter::CREATURE,
-            }),
-            flashback_cost: Some(ManaCost::ZERO),
-            ..CardExtras::EMPTY
-        },
-        ..CardRules::EMPTY
-    };
-    const EXILE: CardRules = CardRules {
-        effect: Effect::Creature(1, 1),
-        triggers: &[
-            TriggeredAbility {
-                condition: TriggerCondition::SelfEnters,
-                targets: one(TargetRule::OPPONENT),
-                program: &[Instruction::RevealTargetHandExileLinkedForReturn],
-            },
-            TriggeredAbility::untargeted(
-                TriggerCondition::SelfLeaves,
-                &[Instruction::ReturnLinkedExileToHand],
-            ),
-        ],
-        ..CardRules::EMPTY
-    };
-    fixture_rules::activate(&[
-        (Card::from_name(CHAIN).unwrap(), &BURN),
-        (Card::from_name(STRANDS).unwrap(), &PREVENT),
-        (Card::from_name(FIEND).unwrap(), &EXILE),
-    ])
-}
-
 #[test]
 fn chain_lightning_pays_after_damage_and_each_copy_can_be_copied() {
-    let _rules = rules();
     let mut g = scenario(P);
-    let spell = put(&mut g, P, CHAIN, Zone::Hand);
+    let spell = put(&mut g, P, "Chain Lightning", Zone::Hand);
     let land = put(&mut g, Q, "Forest", Zone::Battlefield);
     cast(&mut g, spell, Some(Target::Player(Q)));
+    let mut short = g.clone();
+    let payment = [0, 0, 0, 1, 0, 1];
+    short.state.players[Q.index()].mana = payment;
+    pass_pair(&mut short);
+    reject(&mut short, Action::PayResolutionMana { payment });
+    assert_eq!(short.state.players[Q.index()].mana, payment);
+
     g.state.players[Q.index()].mana = RR;
     pass_pair(&mut g);
     assert_eq!(g.state.players[Q.index()].life, 17);
     assert_eq!(g.actor(), Some(Q));
-    reject(
-        &mut g,
-        Action::PayResolutionMana {
-            payment: [0, 0, 0, 1, 0, 1],
-        },
-    );
     let mut skip = g.clone();
     apply_raw_and_index(&mut skip, Action::DeclineResolutionMana);
     assert_eq!(skip.state.players[Q.index()].mana, RR);
@@ -147,13 +79,12 @@ fn chain_lightning_pays_after_damage_and_each_copy_can_be_copied() {
 
 #[test]
 fn chain_lightning_uses_the_permanents_controller_and_requires_a_legal_target() {
-    let _rules = rules();
     let mut g = scenario(P);
     let creature = put(&mut g, P, "Grizzly Bears", Zone::Hand);
     let mut entry = g.entry_move(creature, Zone::Battlefield, false);
     entry.controller = Q;
     g.stage_entries(vec![entry], None);
-    let spell = put(&mut g, P, CHAIN, Zone::Hand);
+    let spell = put(&mut g, P, "Chain Lightning", Zone::Hand);
     cast(&mut g, spell, Some(Target::Card(creature)));
     let mut removed = g.clone();
     removed.move_object(creature, Zone::Hand);
@@ -183,9 +114,8 @@ fn chain_lightning_uses_the_permanents_controller_and_requires_a_legal_target() 
 
 #[test]
 fn strands_checks_source_color_for_each_hit_and_expires_at_cleanup() {
-    let _rules = rules();
     let mut g = scenario(P);
-    let shield = put(&mut g, P, STRANDS, Zone::Hand);
+    let shield = put(&mut g, P, "Prismatic Strands", Zone::Hand);
     cast(&mut g, shield, None);
     pass_pair(&mut g);
     for color in ChoiceColor::ALL {
@@ -202,7 +132,7 @@ fn strands_checks_source_color_for_each_hit_and_expires_at_cleanup() {
     );
     assert_eq!(g.object_view(shield).zone, Zone::Graveyard);
     // Even a fully prevented Chain still offers the targeted player a payment.
-    let burn = put(&mut g, P, CHAIN, Zone::Hand);
+    let burn = put(&mut g, P, "Chain Lightning", Zone::Hand);
     cast(&mut g, burn, Some(Target::Player(Q)));
     pass_pair(&mut g);
     assert_eq!(g.actor(), Some(Q));
@@ -236,9 +166,8 @@ fn strands_checks_source_color_for_each_hit_and_expires_at_cleanup() {
 
 #[test]
 fn strands_flashback_accepts_a_summoning_sick_white_creature_and_exiles_the_spell() {
-    let _rules = rules();
     let mut g = scenario(P);
-    let card = put(&mut g, P, STRANDS, Zone::Graveyard);
+    let card = put(&mut g, P, "Prismatic Strands", Zone::Graveyard);
     g.state.players[P.index()].mana = [0; 6];
     let wrong = put(&mut g, P, "Grizzly Bears", Zone::Battlefield);
     let foreign = put(&mut g, Q, "Elite Vanguard", Zone::Battlefield);
@@ -251,6 +180,16 @@ fn strands_flashback_accepts_a_summoning_sick_white_creature_and_exiles_the_spel
     pay_flashback(&mut g, &[white]);
     assert!(g.object_view(white).tapped);
     assert!(!g.object_view(wrong).tapped && !g.object_view(foreign).tapped);
+
+    let mut countered = g.clone();
+    let dispel = put(&mut countered, Q, "Dispel", Zone::Hand);
+    act(&mut countered, Action::Pass);
+    cast(&mut countered, dispel, Some(Target::Spell(card)));
+    resolve(&mut countered);
+    assert_eq!(countered.object_view(card).zone, Zone::Exile);
+    assert!(countered.object_view(white).tapped);
+    assert!(countered.observe(P).creature_damage_shields.is_empty());
+
     pass_pair(&mut g);
     apply_raw_and_index(
         &mut g,
@@ -274,6 +213,8 @@ fn strands_flashback_accepts_a_summoning_sick_white_creature_and_exiles_the_spel
 fn cast_fiend(g: &mut Game, card: CardId) {
     cast(g, card, None);
     pass_pair(g);
+    assert_eq!(stats(g, card), (1, 1));
+    assert!(g.has_subtype(card, "Nightmare") && g.has_subtype(card, "Horror"));
     reject(
         g,
         Action::ChooseTarget {
@@ -286,9 +227,8 @@ fn cast_fiend(g: &mut Game, card: CardId) {
 
 #[test]
 fn fiend_reveals_the_whole_hand_and_returns_only_the_linked_exile_on_resolution() {
-    let _rules = rules();
     let mut g = scenario(P);
-    let fiend = put(&mut g, P, FIEND, Zone::Hand);
+    let fiend = put(&mut g, P, "Mesmeric Fiend", Zone::Hand);
     let land = put(&mut g, Q, "Island", Zone::Hand);
     let card = put(&mut g, Q, "Shock", Zone::Hand);
     let other = put(&mut g, Q, "Grizzly Bears", Zone::Hand);
@@ -329,9 +269,8 @@ fn fiend_reveals_the_whole_hand_and_returns_only_the_linked_exile_on_resolution(
 
 #[test]
 fn fiend_leaving_before_entry_resolves_cannot_return_that_exile_even_after_recast() {
-    let _rules = rules();
     let mut g = scenario(P);
-    let fiend = put(&mut g, P, FIEND, Zone::Hand);
+    let fiend = put(&mut g, P, "Mesmeric Fiend", Zone::Hand);
     let bounce = put(&mut g, P, "Unsummon", Zone::Hand);
     let card = put(&mut g, Q, "Shock", Zone::Hand);
     let land = put(&mut g, Q, "Forest", Zone::Hand);

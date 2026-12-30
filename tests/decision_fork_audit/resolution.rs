@@ -238,31 +238,11 @@ fn controlled_players_own_discard(audit: &mut Audit) {
 
 #[test]
 fn targeted_player_can_pay_for_and_retarget_a_resolving_spell_copy_in_a_fork() {
-    const COPY: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
-            &[
-                Instruction::damage(3),
-                MayPayCosts {
-                    payer: PlayerSet::TargetOrController,
-                    costs: &[ResolutionCost::mana(ManaCost::with_symbols(
-                        0,
-                        &[ChoiceColor::Red, ChoiceColor::Red],
-                    ))],
-                    skip: 2,
-                },
-                Instruction::may_for(PlayerSet::TargetOrController, 1),
-                CopyResolvingSpell(PlayerSet::TargetOrController),
-            ],
-        ),
-        ..CardRules::EMPTY
-    };
     let mut audit = Audit::default();
-    let mut t = Deal::new(&["Shock"])
+    let mut t = Deal::new(&["Chain Lightning"])
         .other(&[STARTER])
-        .rules("Shock", &COPY)
         .start(&mut audit);
-    t.cast("Shock", Some(Target::Player(P1)));
+    t.cast("Chain Lightning", Some(Target::Player(P1)));
     t.act(Action::Pass);
     t.pick(|a| matches!(a, Action::ActivateMana { .. }));
     t.until(K::ResolutionMana);
