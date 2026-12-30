@@ -335,6 +335,7 @@ fn spell_discard_and_sacrifice_require_both_materials_and_preserve_ordered_choic
 fn compound_spell_material_menus_share_one_funding_witness() {
     let _rules = fixture_rules::activate(&[(Card::Shock, &COMPOUND_SPELL)]);
     let p = Player::P0;
+    let mut narrow_work = [[0; 2]; 2];
     for width in [24, 96] {
         let mut g = scenario(p);
         let spell = put(&mut g, p, "Shock", Zone::Hand);
@@ -345,12 +346,11 @@ fn compound_spell_material_menus_share_one_funding_witness() {
             .map(|_| put(&mut g, p, "Forest", Zone::Hand))
             .collect::<Vec<_>>();
         let opposing = put(&mut g, p.other(), "Forest", Zone::Hand);
-        let limit = 40 * g.state.objects.len() + 800;
         act(&mut g, Action::AnnounceCast { card: spell });
         act(&mut g, Action::BeginOrderedCosts);
         let checkpoint = g.snapshot();
 
-        for (clause, expected) in [
+        for (order, (clause, expected)) in [
             (CastCostClause::Additional, &donors),
             (
                 CastCostClause::PrintedDiscard {
@@ -359,7 +359,10 @@ fn compound_spell_material_menus_share_one_funding_witness() {
                 },
                 &cards,
             ),
-        ] {
+        ]
+        .into_iter()
+        .enumerate()
+        {
             g.restore(&checkpoint).unwrap();
             let index = g
                 .state
@@ -401,12 +404,49 @@ fn compound_spell_material_menus_share_one_funding_witness() {
                 object: g.object_ref(*expected.last().unwrap()),
             };
             let position = actions.iter().position(|row| *row == action).unwrap();
+            let work = [false, true].map(|by_index| {
+                let can_pay = |allowance| {
+                    let mut branch = g.clone();
+                    Game::limit_next_legality_check(allowance);
+                    if by_index {
+                        branch.apply_index(p, branch.revision(), position).is_ok()
+                    } else {
+                        branch.apply(p, action.clone()).is_ok()
+                    }
+                };
+                let (mut low, mut high) = (0, 1 << 18);
+                assert!(
+                    can_pay(high),
+                    "{clause:?} at width {width}, indexed {by_index}"
+                );
+                while low < high {
+                    let middle = (low + high) / 2;
+                    if can_pay(middle) {
+                        high = middle;
+                    } else {
+                        low = middle + 1;
+                    }
+                }
+                low
+            });
+            if width == 24 {
+                narrow_work[order] = work;
+            } else {
+                assert!(
+                    work.into_iter()
+                        .zip(narrow_work[order])
+                        .all(|(wide, narrow)| wide <= 5 * narrow),
+                    "{clause:?} at width {width} needs {work:?} raw/index work, compared with {:?} at width 24",
+                    narrow_work[order],
+                );
+            }
+            println!("{clause:?} at width {width} uses raw/index work {work:?}");
             let mut indexed = g.clone();
-            Game::limit_next_legality_check(limit);
+            Game::limit_next_legality_check(work[1]);
             indexed
                 .apply_index(p, indexed.revision(), position)
                 .unwrap();
-            Game::limit_next_legality_check(limit);
+            Game::limit_next_legality_check(work[0]);
             act(&mut g, action);
             assert_eq!(g.snapshot(), indexed.snapshot());
         }
