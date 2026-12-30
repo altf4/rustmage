@@ -640,9 +640,11 @@ fn stack_sweep_visits_wide_spell_and_ability_cohorts_once_per_phase() {
         cast(&mut game, sweep_card, None);
         act(&mut game, Action::Pass);
         Game::take_stack_spell_batch_rows();
+        Game::take_source_departure_witness_rows();
         act(&mut game, Action::Pass);
         let work = Game::take_stack_spell_batch_rows();
-        widths.push((spells, abilities, work));
+        let witnesses = Game::take_source_departure_witness_rows();
+        widths.push((spells, abilities, work, witnesses));
         assert!(game.state.stack.is_empty());
         assert!(
             targets
@@ -652,5 +654,6 @@ fn stack_sweep_visits_wide_spell_and_ability_cohorts_once_per_phase() {
         assert!(!game.keywords(pegasus).contains(Keywords::VIGILANCE));
         assert!(work >= spells + abilities, "{widths:?}");
         assert!(work <= 40 * (spells + abilities) + 128, "{widths:?}");
+        assert!(witnesses < 8 * (spells + abilities) + 32, "{widths:?}");
     }
 }

@@ -863,6 +863,7 @@ impl Game {
         {
             legality_work::charge(state.shields.by_id.len());
             for shield in Arc::make_mut(&mut state.shields).by_id.values_mut() {
+                legality_work::source_departure_witness_rows(1);
                 if shield
                     .item
                     .source

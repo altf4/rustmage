@@ -537,6 +537,7 @@ impl Game {
     pub(super) fn capture_turn_callback_source_departure(&mut self, before: &ObjectView) {
         if let Some(rules) = &mut self.state.combat_rules {
             for row in &mut rules.turn_callbacks {
+                legality_work::source_departure_witness_rows(1);
                 let item = &mut row.item;
                 if item
                     .source

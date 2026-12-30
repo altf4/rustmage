@@ -170,6 +170,7 @@ impl Game {
             )
         {
             item.visit_with_captured_copies_mut(|item| {
+                legality_work::source_departure_witness_rows(1);
                 if item
                     .source
                     .is_some_and(|source| source.object == before.reference)

@@ -1217,6 +1217,7 @@ impl Game {
         };
         for lots in &mut state.pools {
             for lot in lots.iter_mut() {
+                legality_work::source_departure_witness_rows(1);
                 if let Some(source) = &mut lot.quality.copy_source
                     && source.object == before.reference
                 {
