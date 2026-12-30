@@ -429,3 +429,49 @@ fn alternative_materials_still_require_the_guard_and_cost_modifiers() {
         assert_eq!(game.hand_count(player), 1);
     }
 }
+
+#[test]
+fn creature_donor_reduces_the_alternative_generic_cost_and_preserves_its_color() {
+    const PRICE: ManaCost = ManaCost {
+        colored: [0, 1, 0, 0, 0, 0],
+        generic: 2,
+    };
+    const CREATURE: CardRules = CardRules {
+        effect: Effect::Creature(5, 5),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::SelfAlternativeWithPayment {
+                mana: PRICE,
+                guard: &StepGuard::Always,
+                payment: &AdditionalCost {
+                    kind: EffectChoiceKind::Sacrifice,
+                    filter: SacrificeFilter::CREATURE,
+                },
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &CREATURE)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    game.state.players[player.index()].mana = [0; 6];
+    let spell = spawn(&mut game, player, Card::HillGiant, Zone::Hand);
+    let action = Action::AnnouncePrintedManaAlternative {
+        object: game.object_ref(spell),
+        face: CastFace::Normal,
+        cost: PRICE,
+        flash_surcharge: false,
+        origin: PaidCastOrigin::Ordinary,
+    };
+    put(
+        &mut game,
+        player.other(),
+        "Grizzly Bears",
+        Zone::Battlefield,
+    );
+    put(&mut game, player, "Island", Zone::Battlefield);
+    reject(&mut game, action.clone());
+    put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    assert!(game.legal_actions().contains(&action));
+}
