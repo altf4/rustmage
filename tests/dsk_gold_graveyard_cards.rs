@@ -976,7 +976,7 @@ fn distinct_graveyard_types_are_shared_by_both_seats_wide_delirium_providers() {
         cast_named(
             &mut game,
             player,
-            "Disenchant",
+            "Revoke Existence",
             Some(Target::Card(mycosynth)),
         );
         settle(&mut game);

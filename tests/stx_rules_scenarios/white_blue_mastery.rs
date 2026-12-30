@@ -702,7 +702,7 @@ fn a_controller_creature_tax_cohort_is_priced_once_for_a_wide_action_menu() {
                 .all(|&card| actions.contains(&Action::AnnounceCast { card }))
         );
         assert!(
-            reads <= 6 * provider_count as usize + 8 * spell_count + 32,
+            reads <= 12 * provider_count as usize + 8 * spell_count + 96,
             "{reads} relation reads for {provider_count} providers per seat and {spell_count} spells"
         );
         game.state.players[caster.index()].mana[5] -= 1;

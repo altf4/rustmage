@@ -525,7 +525,7 @@ const SOURCE_COMBAT_BLOCK: CardRules = CardRules {
     effect: Effect::Creature(6, 1),
     keywords: Keywords::VIGILANCE,
     triggers: &[TriggeredAbility {
-        condition: TriggerCondition::SelfAttacks,
+        condition: TriggerCondition::SelfAttacksDefendingPlayer,
         targets: TargetPlan::Single(TargetSpec::up_to(1, TargetRule::DEFENDING_CREATURE)),
         program: &[Instruction::RequireSubjectCombat {
             subject: Subject::Targets,
@@ -554,6 +554,9 @@ fn a_named_blocker_requirement_does_not_follow_the_source_into_another_combat() 
             target: Target::Card(friendly),
         },
     );
+    assert!(game.legal_actions().contains(&Action::ChooseTarget {
+        target: Target::Card(required),
+    }));
     resolve_attack_triggers(&mut game, required);
     pass_pair(&mut game);
     reject(&mut game, Action::FinishBlockers);
