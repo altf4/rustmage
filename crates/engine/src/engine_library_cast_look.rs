@@ -31,6 +31,7 @@ enum LibraryCastMode {
     PrivateCast,
     PrivatePlayOrHand,
     PublicCast,
+    PublicSpellOrHand,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -138,6 +139,31 @@ impl Game {
         true
     }
 
+    pub(super) fn reveal_library_top_spell_below_mana_value_else_hand(
+        &mut self,
+        player: Player,
+        exclusive_maximum: Option<u64>,
+    ) -> bool {
+        if self.top_library_card(player).is_none() {
+            return false;
+        }
+        self.offer_library_cast_look(
+            player,
+            1,
+            exclusive_maximum,
+            0,
+            0,
+            LibraryCastMode::PublicSpellOrHand,
+        );
+        if self.visit_resolution_casts(player, &mut |action| {
+            matches!(action, Action::CastRevealedDuringResolution { .. })
+        }) {
+            return true;
+        }
+        self.finish_resolution_free_casts();
+        false
+    }
+
     fn offer_library_cast_look(
         &mut self,
         player: Player,
@@ -151,8 +177,14 @@ impl Game {
             .into_iter()
             .map(|id| self.object_ref(id))
             .collect::<Vec<_>>();
-        let play_or_hand = matches!(mode, LibraryCastMode::PrivatePlayOrHand);
-        let public = matches!(mode, LibraryCastMode::PublicCast);
+        let uncast_to_hand = matches!(
+            mode,
+            LibraryCastMode::PrivatePlayOrHand | LibraryCastMode::PublicSpellOrHand
+        );
+        let public = matches!(
+            mode,
+            LibraryCastMode::PublicCast | LibraryCastMode::PublicSpellOrHand
+        );
         if public && let Some(&top) = objects.first() {
             self.remember_library_top(player, top);
             for object in &objects {
@@ -173,10 +205,10 @@ impl Game {
             objects: objects.clone().into(),
         }));
         self.offer_resolution_casts(ResolutionFreeCasts {
-            uncast_to_hand: play_or_hand,
+            uncast_to_hand,
             spell_kinds,
             maximum_mana_value,
-            allow_lands: play_or_hand,
+            allow_lands: matches!(mode, LibraryCastMode::PrivatePlayOrHand),
             ..ResolutionFreeCasts::new(player, Zone::Library, objects, Some(1))
         });
     }
@@ -237,9 +269,12 @@ impl Game {
         remaining: &[ObjectRef],
         destination: Zone,
     ) {
-        if let Some(choices) = &mut self.state.linked_choices {
-            choices.library_cast = None;
-        }
+        let revealed = self
+            .state
+            .linked_choices
+            .as_mut()
+            .and_then(|choices| choices.library_cast.take())
+            .is_some_and(|looked| looked.public);
         let ids: Vec<_> = remaining
             .iter()
             .filter(|&&object| {
@@ -251,6 +286,13 @@ impl Game {
             .collect();
         if !ids.is_empty() {
             let events = self.move_objects_raw(&ids, destination);
+            if revealed && destination == Zone::Hand {
+                for event in &events {
+                    if event.moved && event.destination == Zone::Hand {
+                        self.remember_public_hand(event.after);
+                    }
+                }
+            }
             self.finish_zone_events(&events, &[]);
         }
     }

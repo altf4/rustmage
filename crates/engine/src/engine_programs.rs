@@ -12055,7 +12055,15 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::RevealLibraryTopSpellBelowManaValueElseHand(_) => {}
+                Instruction::RevealLibraryTopSpellBelowManaValueElseHand(bound) => {
+                    let exclusive_maximum = u64::try_from(self.item_amount(bound, &item)).ok();
+                    if self.reveal_library_top_spell_below_mana_value_else_hand(
+                        item.controller,
+                        exclusive_maximum,
+                    ) {
+                        return Ok(());
+                    }
+                }
                 Instruction::RevealLibraryTopPlayFreeElseExile => {
                     if self.reveal_library_top_play_free_else_exile(item.controller) {
                         return Ok(());
