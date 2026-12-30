@@ -113,6 +113,8 @@ pub(super) struct RoleState {
     pub damage_life_floors: legality_work::Rows<life_loss::DamageLifeFloorView>,
     pub player_damage_shields: legality_work::Rows<return_links::PlayerDamageShieldView>,
     pub creature_damage_shields: legality_work::Rows<CreatureDamageShieldView>,
+    /// A Human source cannot see any candidate from this independent family.
+    pub nonhuman_source_damage_shields: legality_work::Rows<CreatureDamageShieldView>,
     pub damage_doublers: legality_work::Rows<DamageDoublerView>,
     pub controlled_damage_doublers: legality_work::Rows<ControlledDamageDoublerView>,
     pub creature_damage_redirections: Option<SharedVec<CreatureDamageRedirectionView>>,
@@ -215,6 +217,8 @@ impl RoleState {
             + self.player_damage_shields.len()
                 * std::mem::size_of::<return_links::PlayerDamageShieldView>()
             + self.creature_damage_shields.len() * std::mem::size_of::<CreatureDamageShieldView>()
+            + self.nonhuman_source_damage_shields.len()
+                * std::mem::size_of::<CreatureDamageShieldView>()
             + self.damage_doublers.len() * std::mem::size_of::<DamageDoublerView>()
             + self.controlled_damage_doublers.len()
                 * std::mem::size_of::<ControlledDamageDoublerView>()

@@ -975,6 +975,59 @@ fn nonhuman_prevention_matches_damage_sources_of_both_players_through_cleanup() 
     assert_eq!(game.state.players[P.index()].life, 16);
 }
 
+#[test]
+fn human_damage_skips_the_nonhuman_shield_cohort() {
+    let spell = Card::from_name("Fog").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &NONHUMAN_PREVENTION)]);
+    let measure = |hits, shields| {
+        let mut game = scenario(P);
+        game.state.players[P.index()].mana = [96; 6];
+        for _ in 0..shields {
+            let protection = spawn(&mut game, P, spell, Zone::Hand);
+            cast(&mut game, protection, None);
+            settle(&mut game);
+        }
+        assert_eq!(game.observe(P).creature_damage_shields.len(), shields);
+        let creatures = (0..hits)
+            .map(|_| put(&mut game, Q, "Hill Giant", Zone::Battlefield))
+            .collect::<Vec<_>>();
+        let human = put(&mut game, P, "Fencing Ace", Zone::Battlefield);
+        let source = game.damage_source(human);
+        let damage = creatures
+            .iter()
+            .map(|&target| DamageEvent {
+                source,
+                target: Target::Card(target),
+                amount: 1,
+                combat: false,
+                preventable: true,
+            })
+            .collect::<Vec<_>>();
+
+        Game::take_relation_reads();
+        game.apply_damage_batch(&damage);
+        assert!(!game.advance_replacements(false));
+        let reads = Game::take_relation_reads();
+        assert!(
+            creatures
+                .iter()
+                .all(|&card| game.object_view(card).damage == 1)
+        );
+        assert!(
+            reads < 2 * hits + 48,
+            "{hits} Human hits and {shields} shields read {reads} rows"
+        );
+        reads
+    };
+    let narrow = measure(12, 8);
+    let more_hits = measure(48, 8);
+    let more_shields = measure(12, 48);
+    let wide = measure(48, 48);
+    eprintln!(
+        "non-Human shield reads across Human hits: {narrow}, {more_hits}, {more_shields}, {wide}"
+    );
+    assert!(wide <= more_hits + more_shields + 48);
+
 const EQUIPMENT_AID: CardRules = CardRules {
     effect: Effect::Permanent,
     static_groups: &[StaticAbilityGroup {

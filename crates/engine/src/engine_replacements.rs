@@ -247,6 +247,7 @@ pub enum CreatureDamageShieldScope {
     CombatFromOrTo(ObjectRef),
     CombatToPermanent(ObjectRef),
     CreatureSources,
+    NonhumanSources,
     AllCreatures,
     CombatWithoutKeyword(Keywords),
     CombatWithoutColor(u8),
@@ -2666,15 +2667,18 @@ impl Game {
         let source = item.source.or_rollback("prevention source");
         let roles = self.state.roles.get_or_insert_default();
         let id = roles.next_acquisition();
-        roles
-            .creature_damage_shields
-            .push(CreatureDamageShieldView {
-                id,
-                source: source.object,
-                source_card: source.card,
-                controller: item.controller,
-                scope,
-            });
+        let shields = if scope == CreatureDamageShieldScope::NonhumanSources {
+            &mut roles.nonhuman_source_damage_shields
+        } else {
+            &mut roles.creature_damage_shields
+        };
+        shields.push(CreatureDamageShieldView {
+            id,
+            source: source.object,
+            source_card: source.card,
+            controller: item.controller,
+            scope,
+        });
     }
     fn damage_recipient_controller(&self, event: &DamageEvent) -> Player {
         match event.target {
@@ -3278,6 +3282,20 @@ impl Game {
             }
         }
         if let Some(roles) = &self.state.roles {
+            if !roles.nonhuman_source_damage_shields.is_empty()
+                && !event.source.facts.has_subtype("Human")
+            {
+                legality_work::relation_reads(roles.nonhuman_source_damage_shields.len());
+                out.extend(
+                    legality_work::rows(&roles.nonhuman_source_damage_shields)
+                        .iter()
+                        .map(|shield| DamagePreventionView {
+                            source: shield.source,
+                            source_card: shield.source_card,
+                            kind: DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
+                        }),
+                );
+            }
             if !roles.creature_damage_shields.is_empty() {
                 let creature_controller = match event.target {
                     Target::Card(id) if self.on_battlefield(id) && self.is_creature(id) => {
@@ -3318,6 +3336,7 @@ impl Game {
                             creature_source,
                             DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
                         ),
+                        CreatureDamageShieldScope::NonhumanSources => unreachable!("non-Human shields have their own candidate list"),
                         CreatureDamageShieldScope::CombatWithoutKeyword(keyword) => (
                             event.combat && creature_source && !event.source.keywords.contains(keyword),
                             DamagePreventionKind::CreatureSourcesThisTurn(shield.id),

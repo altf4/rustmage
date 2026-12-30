@@ -16084,6 +16084,7 @@ impl Game {
             roles
                 .creature_damage_shields
                 .retain(|shield| shield.scope.lasts_until_next_turn());
+            roles.nonhuman_source_damage_shields.clear();
             if let Some(rows) = &mut roles.creature_damage_redirections {
                 rows.retain(|effect| !effect.player_and_permanents_this_turn);
                 if rows.is_empty() {
@@ -18494,10 +18495,14 @@ impl Game {
                 .roles
                 .as_ref()
                 .map_or_else(Vec::new, |roles| roles.player_damage_shields.to_vec()),
-            creature_damage_shields: s
-                .roles
-                .as_ref()
-                .map_or_else(Vec::new, |roles| roles.creature_damage_shields.to_vec()),
+            creature_damage_shields: s.roles.as_ref().map_or_else(Vec::new, |roles| {
+                roles
+                    .creature_damage_shields
+                    .iter()
+                    .chain(&roles.nonhuman_source_damage_shields)
+                    .copied()
+                    .collect()
+            }),
             token_redirections: s
                 .roles
                 .as_ref()

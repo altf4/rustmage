@@ -10166,7 +10166,11 @@ impl Game {
                         }
                     }
                 }
-                Instruction::PreventNonhumanSourceDamageThisTurn => {}
+                Instruction::PreventNonhumanSourceDamageThisTurn => self
+                    .prevent_creature_damage_this_turn(
+                        &item,
+                        CreatureDamageShieldScope::NonhumanSources,
+                    ),
                 Instruction::PreventAllCreatureDamageThisTurn => self
                     .prevent_creature_damage_this_turn(
                         &item,
