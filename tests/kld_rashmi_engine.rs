@@ -171,3 +171,38 @@ fn zero_land_and_restricted_fallbacks_are_exact_revealed_moves_not_draws() {
         assert!(public.resolution_free_casts.is_none());
     }
 }
+
+#[test]
+fn a_countered_x_spell_retains_its_cast_mana_value_for_the_public_offer() {
+    let observer = named("Grizzly Bears");
+    let _rules = fixture_rules::activate(&[(observer, &RASHMI)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    spawn(&mut game, player, observer, Zone::Battlefield);
+    let top = put(&mut game, player, "Solemn Simulacrum", Zone::Library);
+    let original = put(&mut game, player, "Exsanguinate", Zone::Hand);
+    let counter = put(&mut game, player.other(), "Counterspell", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: original });
+    act(&mut game, Action::ChooseX { value: 3 });
+    pay(&mut game);
+    let original_spell = game
+        .state
+        .stack
+        .iter()
+        .find(|item| item.source.is_some_and(|source| source.id == original))
+        .unwrap();
+    assert_eq!(original_spell.mana_value(), 5);
+    let original_id = original_spell.id;
+    act(&mut game, Action::Pass);
+    cast(&mut game, counter, Some(Target::Stack(original_id)));
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(original).zone, Zone::Graveyard);
+    pass_pair(&mut game);
+    assert_eq!(game.decision_kind(), Some(DecisionKind::ResolutionCasts));
+    assert!(
+        game.legal_actions()
+            .contains(&revealed_cast(&game, top, CastFace::Normal))
+    );
+    act(&mut game, Action::FinishResolutionCasts);
+    assert_eq!(game.object_view(top).zone, Zone::Hand);
+}
