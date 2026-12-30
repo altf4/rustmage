@@ -5787,6 +5787,18 @@ impl Game {
         } else {
             self.move_objects_raw(&ids, Zone::Library)
         };
+        if !bottom {
+            for event in &events {
+                let owner = event.before.owner;
+                if event.moved
+                    && event.destination == Zone::Library
+                    && self.top_library_card(owner) == Some(event.after.card)
+                    && self.object_ref(event.after.card) == event.after
+                {
+                    self.remember_private_library_top(owner, owner, event.after);
+                }
+            }
+        }
         self.finish_zone_events(&events, &[]);
     }
 

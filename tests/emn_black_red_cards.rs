@@ -878,6 +878,13 @@ fn prying_questions_reveals_no_private_topdeck_choice_to_caster() {
     assert_eq!(g.state.players[1].life, 17);
     assert_eq!(g.object_view(hidden).zone, Zone::Library);
     assert_eq!(g.state.players[1].library.last(), Some(&hidden));
+    assert_eq!(
+        g.observe(P.other()).known_library_top[P.other().index()]
+            .unwrap()
+            .object,
+        g.object_ref(hidden)
+    );
+    assert!(g.observe(P).known_library_top[P.other().index()].is_none());
     assert_eq!(g.object_view(spare).zone, Zone::Hand);
 }
 
