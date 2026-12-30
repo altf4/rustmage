@@ -16,6 +16,8 @@ mod tap_trace;
 thread_local! {
     /// Whole-world source checks across all inventory builds on this thread.
     pub static TEST_SOURCE_PROBES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    /// Arena rows visited to make initial projections for Crew.
+    pub static TEST_CREW_FUNDING_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 use planner::linked_planner;
 pub(super) use tap_trace::TapTrace;
@@ -1336,6 +1338,16 @@ impl<'g> FundingState<'g> {
     }
     fn from_game_with_convoke(game: &'g Game, goal: &FundingGoal, convoke: bool) -> Self {
         legality_work::charge(game.state.objects.len());
+        #[cfg(feature = "test-support")]
+        if goal
+            .source
+            .as_ref()
+            .is_some_and(|(_, slot, _, definition, ..)| {
+                definition.activation(*slot).crew_minimum().is_some()
+            })
+        {
+            TEST_CREW_FUNDING_ROWS.set(TEST_CREW_FUNDING_ROWS.get() + game.state.objects.len());
+        }
         let activation_tap_payment =
             goal.source
                 .as_ref()

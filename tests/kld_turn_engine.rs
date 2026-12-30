@@ -716,3 +716,94 @@ fn plain_priority_crew_excludes_its_source_and_preserves_activation_taxes() {
     assert_eq!(crew.contributors, [object]);
     assert_eq!(crew.paid_power, Some(4));
 }
+
+fn peacekeeper_names_for_crew(chosen: &str) -> Game {
+    let actor = Player::P0;
+    let mut game = scenario(actor.other());
+    let peacekeeper = put(&mut game, actor.other(), "Anointed Peacekeeper", Zone::Hand);
+    cast(&mut game, peacekeeper, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::ChooseEntryValue {
+            value: EntryChoiceValue::CardName(rustmage::CardName::from_name(chosen).unwrap()),
+        },
+    );
+    assert!(game.on_battlefield(peacekeeper));
+    game.state.active = actor;
+    game.state.priority = actor;
+    game.state.players[actor.index()].mana = [0; 6];
+    game
+}
+
+#[test]
+fn unrelated_named_activation_tax_does_not_build_funding_for_each_unpayable_crew() {
+    use rustmage_core::engine::funding::TEST_CREW_FUNDING_ROWS;
+    let actor = Player::P0;
+    let widths = [(8, 8), (32, 8), (8, 32), (32, 32)];
+    let observations = widths.map(|(vehicles, creatures)| {
+        let mut game = peacekeeper_names_for_crew("Lightning Bolt");
+        let sources: Vec<_> = (0..vehicles)
+            .map(|_| put(&mut game, actor, "Irontread Crusher", Zone::Battlefield))
+            .collect();
+        for _ in 0..creatures {
+            put(&mut game, actor, "Ornithopter", Zone::Battlefield);
+        }
+        TEST_CREW_FUNDING_ROWS.set(0);
+        let actions = game.legal_actions();
+        let rows = TEST_CREW_FUNDING_ROWS.replace(0);
+        assert!(actions.contains(&Action::Pass));
+        assert!(
+            sources
+                .iter()
+                .all(|&source| !actions.contains(&activate(source, 0)))
+        );
+        (rows, game.state.objects.len())
+    });
+    eprintln!(
+        "zero-offer Vehicle and Ornithopter widths {widths:?}, funding and arena rows {observations:?}"
+    );
+    for ((vehicles, creatures), (rows, arena)) in widths.into_iter().zip(observations) {
+        assert!(
+            rows <= arena,
+            "{vehicles} Vehicles and {creatures} Ornithopters built {rows} funding rows"
+        );
+    }
+}
+
+#[test]
+fn a_named_activation_tax_still_applies_to_the_exact_crew_payment() {
+    let actor = Player::P0;
+    let mut game = peacekeeper_names_for_crew("Irontread Crusher");
+    let source = put(&mut game, actor, "Irontread Crusher", Zone::Battlefield);
+    let pilot = put(&mut game, actor, "Hill Giant", Zone::Battlefield);
+    let action = activate(source, 0);
+    game.state.players[actor.index()].mana[5] = 1;
+    reject(&mut game, action.clone());
+    game.state.players[actor.index()].mana[5] = 2;
+    act(&mut game, action);
+    let object = game.object_ref(pilot);
+    for _ in 0..4 {
+        if game
+            .state
+            .stack
+            .last()
+            .is_some_and(|item| item.crew.is_some())
+        {
+            break;
+        }
+        let actions = game.legal_actions();
+        if actions.contains(&Action::ChooseCrewer { object }) {
+            act(&mut game, Action::ChooseCrewer { object });
+        } else if actions.contains(&Action::FinishCrew) {
+            act(&mut game, Action::FinishCrew);
+        } else {
+            assert_eq!(game.mana_payment_domain().unwrap().generic, 2);
+            pay(&mut game);
+        }
+    }
+    let crew = game.state.stack.last().unwrap().crew.as_ref().unwrap();
+    assert_eq!(crew.contributors, [object]);
+    assert_eq!(game.state.players[actor.index()].mana[5], 0);
+}
