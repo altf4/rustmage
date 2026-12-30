@@ -665,3 +665,55 @@ fn a_late_typed_blocker_remains_required_and_protection_remains_a_restriction() 
         }
     }
 }
+
+#[test]
+fn late_typed_attackers_are_counted_with_a_wide_blocker_pool() {
+    let equipment = named("Short Bow");
+    let _rules = fixture_rules::activate(&[(equipment, &SUBTYPE_BLOCK_EQUIPMENT)]);
+    let p = Player::P0;
+    for required in [1, 2] {
+        let mut game = scenario(p);
+        let attackers = [(); 4].map(|_| put(&mut game, p, "Hill Giant", Zone::Battlefield));
+        let first_required = attackers.len() - required;
+        for &attacker in &attackers[first_required..] {
+            let bow = spawn(&mut game, p, equipment, Zone::Battlefield);
+            assert!(game.attach_equipment(game.object_ref(bow), game.object_ref(attacker)));
+        }
+        let ordinary: Vec<_> = (0..66)
+            .map(|_| put(&mut game, p.other(), "Bear Cub", Zone::Battlefield))
+            .collect();
+        let eldrazi: Vec<_> = (0..required)
+            .map(|_| {
+                put(
+                    &mut game,
+                    p.other(),
+                    "Kozilek's Predator",
+                    Zone::Battlefield,
+                )
+            })
+            .collect();
+        declare(&mut game, &attackers);
+        pass_pair(&mut game);
+        assert!(game.legal_action_space().manual_actions);
+        assert!(!game.legal_actions().contains(&Action::FinishBlockers));
+        reject(&mut game, Action::FinishBlockers);
+        act(&mut game, block(ordinary[0], attackers[0]));
+        for (&blocker, &attacker) in eldrazi.iter().zip(&attackers[first_required..]) {
+            reject(&mut game, Action::FinishBlockers);
+            act(&mut game, block(blocker, attacker));
+        }
+
+        let mut indexed = game.clone();
+        let finish = game
+            .legal_action_space()
+            .choices
+            .iter()
+            .position(|action| *action == Action::FinishBlockers);
+        indexed
+            .apply_index(p.other(), game.revision(), finish.unwrap())
+            .unwrap();
+        act(&mut game, Action::FinishBlockers);
+        assert_eq!(indexed.state.blocks, game.state.blocks);
+        assert_eq!(game.state.blocks.len(), required + 1);
+    }
+}
