@@ -9862,6 +9862,13 @@ pub enum Instruction {
     },
     /// Create the remembered token copies together.
     CreateRememberedCopies,
+    /// Freeze the graveyard creature blueprint and its independently sampled companion.
+    CaptureGraveyardCreatureCopyAndSizedToken {
+        exceptions: CopyExceptions,
+        sized_token: Card,
+    },
+    /// Create one exact remembered recipe as its own token-creation event.
+    CreateRememberedCopyAtIndex(u16),
     /// Grant the resulting tokens noncopiable keywords through cleanup.
     CreateRememberedCopiesWithKeywords(Keywords),
     /// Create the remembered token copies together and grant keywords to the actual entrants.

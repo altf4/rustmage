@@ -21265,6 +21265,8 @@ impl Game {
                 Instruction::DestroyTargetsRememberCopies { minimum_x } => {
                     self.destroy_targets_remember_copies(&item, minimum_x);
                 }
+                Instruction::CaptureGraveyardCreatureCopyAndSizedToken { .. }
+                | Instruction::CreateRememberedCopyAtIndex(_) => {}
                 Instruction::CreateRememberedCopies => {
                     self.create_remembered_copies(&item, None);
                 }

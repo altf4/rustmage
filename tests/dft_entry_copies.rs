@@ -860,3 +860,195 @@ fn a_simultaneously_departing_battlefield_blueprint_remains_copyable() {
         assert_eq!(stats(&g, incoming), (2, 1));
     }
 }
+
+const SEPARATOR_ZOMBIE: Card = Card::from_catalogue_id(5258);
+const SEPARATOR_FIXTURE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility::battlefield(
+        ActivationCost::mana_and_tap(ManaCost::with_symbols(5, &[])).with_self_sacrifice(),
+        TargetPlan::Single(TargetSpec::one(TargetRule::in_your_graveyard(
+            CREATURE_KIND,
+        ))),
+        &[
+            Instruction::CaptureGraveyardCreatureCopyAndSizedToken {
+                exceptions: CopyExceptions {
+                    base: Some((1, 1)),
+                    add_spirit_subtype: true,
+                    add_keywords: Keywords::FLYING,
+                    ..CopyExceptions::NONE
+                },
+                sized_token: SEPARATOR_ZOMBIE,
+            },
+            Instruction::EXILE,
+            Instruction::CreateRememberedCopyAtIndex(0),
+            Instruction::CreateRememberedCopyAtIndex(1),
+        ],
+    )],
+    ..CardRules::EMPTY
+};
+
+const CHOOSE_WITH_SIGNED_CDA: CardRules = CardRules {
+    effect: Effect::Creature(0, 0),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Cda,
+        fragments: &[StaticAbilityFragment::DynamicStats(DynamicStats {
+            power: Some(StatExpr {
+                value: StatValue::Count(CountFilter::in_your_graveyard(CREATURE_KIND)),
+                multiplier: -2,
+                offset: 1,
+            }),
+            toughness: Some(StatExpr {
+                value: StatValue::Fixed(0),
+                multiplier: 1,
+                offset: 70_000,
+            }),
+        })],
+    }],
+    extras: &CardExtras {
+        entry_choice: Some(EntryChoiceKind::CreatureType),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+fn activate_separator(game: &mut Game, separator: CardId, target: CardId) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card: separator,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(
+        game,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    pay(game);
+    assert_eq!(game.object_view(separator).zone, Zone::Graveyard);
+}
+
+#[test]
+fn a_graveyard_creature_copy_transforms_with_the_same_copiable_spirit_exceptions() {
+    let separator_definition = Card::from_name("Mind Stone").unwrap();
+    let _scope = fixture_rules::activate(&[(separator_definition, &SEPARATOR_FIXTURE)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let separator = spawn(&mut game, player, separator_definition, Zone::Battlefield);
+        let captive = put(&mut game, player, "Ulvenwald Captive", Zone::Graveyard);
+        activate_separator(&mut game, separator, captive);
+        settle(&mut game);
+        assert_eq!(game.object_view(captive).zone, Zone::Exile);
+        let spirit = game
+            .controlled_token_ids(player)
+            .find(|&id| game.object_view(id).name() == "Ulvenwald Captive")
+            .expect("one Spirit copy of the exact exiled front");
+        let zombie = game
+            .controlled_token_ids(player)
+            .find(|&id| game.object_view(id).card == SEPARATOR_ZOMBIE)
+            .expect("one independent Zombie");
+        assert_eq!(
+            game.stats(spirit),
+            Stats {
+                power: 1,
+                toughness: 1
+            }
+        );
+        assert_eq!(
+            game.stats(zombie),
+            Stats {
+                power: 1,
+                toughness: 2
+            }
+        );
+        let exact = game.object_ref(spirit);
+        act(
+            &mut game,
+            Action::AnnounceActivate {
+                card: spirit,
+                ability: 1,
+                counter_payment: Counters::default(),
+            },
+        );
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_ref(spirit), exact);
+        let back = game.object_view(spirit);
+        assert_eq!(back.name(), "Ulvenwald Abomination");
+        assert!(back.has_subtype("Spirit"));
+        assert!(back.has_subtype("Eldrazi"));
+        assert!(back.keywords.contains(Keywords::FLYING));
+        assert!(!back.keywords.contains(Keywords::DEFENDER));
+        assert_eq!(
+            game.stats(spirit),
+            Stats {
+                power: 1,
+                toughness: 1
+            }
+        );
+    }
+}
+
+#[test]
+fn the_sized_companion_waits_for_the_spirits_entry_and_keeps_full_signed_graveyard_stats() {
+    let separator_definition = Card::from_name("Mind Stone").unwrap();
+    let creature = Card::from_name("Grizzly Bears").unwrap();
+    let _scope = fixture_rules::activate(&[
+        (separator_definition, &SEPARATOR_FIXTURE),
+        (creature, &CHOOSE_WITH_SIGNED_CDA),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let separator = spawn(&mut game, player, separator_definition, Zone::Battlefield);
+    let original = spawn(&mut game, player, creature, Zone::Graveyard);
+    activate_separator(&mut game, separator, original);
+
+    reach_choice(&mut game);
+    assert!(matches!(game.state.pending, Pending::EntryChoice { .. }));
+    assert_eq!(game.object_view(original).zone, Zone::Exile);
+    assert_eq!(game.controlled_token_ids(player).count(), 0);
+    let choice = Action::ChooseEntryValue {
+        value: EntryChoiceValue::CreatureType(CreatureType::from_name("Bear").unwrap()),
+    };
+    let checkpoint = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == choice)
+        .unwrap();
+    let mut replay = game.clone();
+    replay.apply_index(player, game.revision(), index).unwrap();
+    act(&mut game, choice.clone());
+    settle(&mut replay);
+    settle(&mut game);
+    assert_eq!(game.snapshot(), replay.snapshot());
+    replay.restore(&checkpoint).unwrap();
+    act(&mut replay, choice);
+    settle(&mut replay);
+    assert_eq!(game.snapshot(), replay.snapshot());
+
+    let mut tokens = game.controlled_token_ids(player);
+    let spirit = tokens.next().unwrap();
+    let zombie = tokens.next().unwrap();
+    assert!(tokens.next().is_none());
+    assert!(game.object_view(spirit).has_subtype("Spirit"));
+    assert!(game.object_view(spirit).keywords.contains(Keywords::FLYING));
+    assert_eq!(
+        game.stats(spirit),
+        Stats {
+            power: 1,
+            toughness: 1
+        }
+    );
+    assert_eq!(game.object_view(zombie).card, SEPARATOR_ZOMBIE);
+    assert_eq!(
+        game.stats(zombie),
+        Stats {
+            power: -1,
+            toughness: 70_000
+        }
+    );
+}
