@@ -5284,6 +5284,7 @@ impl Game {
                     || card.room_parent().is_some()
                     || card.split_parent().is_some()
                     || card.prototype_parent().is_some()
+                    || card.bestow_parent().is_some()
                     || card.face_parent().is_some()
                     || card.is_meld_face()
                     || !card.is_supported()
@@ -5386,6 +5387,7 @@ impl Game {
                     || card.room_parent().is_some()
                     || card.split_parent().is_some()
                     || card.prototype_parent().is_some()
+                    || card.bestow_parent().is_some()
                     || card.face_parent().is_some()
                     || card.is_meld_face()
                 {
@@ -5394,6 +5396,8 @@ impl Game {
                             "back face definitions cannot be submitted in decks"
                         } else if card.inset_parent().is_some() {
                             "inset spell definitions cannot be submitted in decks"
+                        } else if card.bestow_parent().is_some() {
+                            "bestow characteristics cannot be submitted separately in decks"
                         } else if card.prototype_parent().is_some() {
                             "prototype characteristics cannot be submitted separately in decks"
                         } else if card.room_parent().is_some() {

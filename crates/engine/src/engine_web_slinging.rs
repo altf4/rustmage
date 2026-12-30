@@ -524,6 +524,52 @@ impl Game {
                         && offer.alternative_cost.is_none()
                         && !offer.discard_instead_of_mana
                 });
+        // CR 702.103. Check permissions, targets and funding using the Aura
+        // spell. Bestow is never a face selectable with another alternative.
+        if offers_normal_mana
+            && face == CastFace::Normal
+            && let Some((aura, cost)) = definition.bestow()
+            && !matches!(
+                origin,
+                PaidCastOrigin::BeamMeUp
+                    | PaidCastOrigin::BeamMeUpGranted(_)
+                    | PaidCastOrigin::GraveyardMutate
+            )
+            && let Some(terms) = self.paid_cast_terms(actor, card, CastFace::Bestow, origin)
+            && (origin != PaidCastOrigin::Ordinary
+                || match self.state.objects[card as usize].zone {
+                    Zone::Library => self.can_cast_library_face(actor, card, aura),
+                    Zone::Graveyard => self.has_graveyard_cast_face(actor, card, CastFace::Bestow),
+                    Zone::Exile => self.can_cast_exiled_face(actor, card, CastFace::Bestow, aura),
+                    _ => true,
+                })
+            && self.permitted_cast_with_alternative(
+                actor,
+                card,
+                PaidCastAlternative::Printed(cost).method(origin),
+                CastFace::Bestow,
+                sorcery,
+                false,
+                terms.counters,
+                terms.additional,
+                terms.life,
+                false,
+                cast_permissions::OriginAlternative {
+                    mana_base: Some(cost),
+                    printed_mana_alternative: true,
+                    ..terms.alternative
+                },
+            )
+            && emit(Action::AnnouncePrintedManaAlternative {
+                object: self.object_ref(card),
+                face: CastFace::Bestow,
+                cost,
+                flash_surcharge: false,
+                origin,
+            })
+        {
+            return true;
+        }
         if offers_normal_mana
             && emerge::printed_cost(definition).is_some()
             && !matches!(
@@ -599,6 +645,14 @@ impl Game {
                     if offers_normal_mana =>
                 {
                     PaidCastAlternative::PrintedGraveyardExile { mana, kinds }
+                }
+                StaticAbilityFragment::SelfAlternativeRevealHand {
+                    mana,
+                    excluded_kinds,
+                } if offers_normal_mana
+                    && ability_evaluation::hand_kinds(self, actor) & excluded_kinds == 0 =>
+                {
+                    PaidCastAlternative::Printed(mana)
                 }
                 StaticAbilityFragment::SelfAlternativeWithPayment { mana, guard, .. }
                     if offers_normal_mana
@@ -1017,6 +1071,9 @@ impl Game {
     }
 
     pub(super) fn set_fixed_alternative_x(item: &mut SpellView) {
+        if item.cast.is_some_and(|cast| cast.face == CastFace::Bestow) {
+            return;
+        }
         let card = item.source.or_rollback("object source").card;
         if item
             .cast

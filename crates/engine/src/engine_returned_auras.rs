@@ -12,13 +12,18 @@ use crate::cards::LandAuraSpec;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Spec {
+    /// Enchant creature, ending on detachment. The creature keeps its abilities.
+    Bestow,
     Land(&'static LandAuraSpec),
-    ControlledCreature { activation: u16 },
+    ControlledCreature {
+        activation: u16,
+    },
 }
 
 impl Spec {
     pub(super) fn activation(self) -> u16 {
         match self {
+            Self::Bestow => unreachable!("bestow grants no activation"),
             Self::Land(spec) => spec.activation,
             Self::ControlledCreature { activation } => activation,
         }
@@ -42,7 +47,9 @@ pub(super) fn install(
     definition: Card,
     spec: Spec,
 ) {
-    debug_assert!(definition.self_granted_activation_template(spec.activation()));
+    debug_assert!(
+        spec == Spec::Bestow || definition.self_granted_activation_template(spec.activation())
+    );
     if let Spec::ControlledCreature { .. } = spec {
         roles
             .resolved_ability_modifications
@@ -73,6 +80,27 @@ pub(super) fn install(
         attachments.push(object.card);
     }
 }
+/// End exactly the layer-four effect created by bestow. Preserve all
+/// independent effects, timestamps, and the permanent's object identity.
+pub(super) fn end_bestow(roles: &mut roles::RoleState, object: ObjectRef) {
+    let Some(rows) = &mut roles.returned_auras else {
+        return;
+    };
+    let Some(index) = rows
+        .iter()
+        .position(|row| row.object == object && row.spec == Spec::Bestow)
+    else {
+        return;
+    };
+    let timestamp = rows[index].timestamp;
+    rows.remove(index);
+    if rows.is_empty() {
+        roles.returned_auras = None;
+    }
+    roles.animations.retain(|row| {
+        !(row.object == object && row.timestamp == timestamp && row.enchantment_noncreature)
+    });
+}
 pub(super) fn has_rows<W: CharacteristicWorld + ?Sized>(world: &W) -> bool {
     world
         .roles()
@@ -101,16 +129,19 @@ pub(super) fn matches_recipient<W: CharacteristicWorld + ?Sized>(
     controller: Player,
     id: CardId,
 ) -> bool {
-    world.object(id).controller == controller
-        && match spec {
-            Spec::ControlledCreature { .. } => world.kinds(id) & 1 != 0,
-            Spec::Land(land) => {
-                world.kinds(id) & 2 != 0
-                    && world
-                        .subtypes(id)
-                        .has(world.definition(id), land.land_type.name())
-            }
+    match spec {
+        Spec::Bestow => world.kinds(id) & 1 != 0,
+        Spec::ControlledCreature { .. } => {
+            world.object(id).controller == controller && world.kinds(id) & 1 != 0
         }
+        Spec::Land(land) => {
+            world.object(id).controller == controller
+                && world.kinds(id) & 2 != 0
+                && world
+                    .subtypes(id)
+                    .has(world.definition(id), land.land_type.name())
+        }
+    }
 }
 #[allow(
     clippy::too_many_arguments,
@@ -154,7 +185,9 @@ pub(super) fn can_enchant<W: CharacteristicWorld + ?Sized>(
                 })))
 }
 pub(super) fn enchant_ability_available(game: &Game, id: CardId) -> bool {
-    if let Some(row) = row(game, id) {
+    if let Some(row) = row(game, id)
+        && row.spec != Spec::Bestow
+    {
         game.characteristic_query()
             .self_grant_available(row.object, row.timestamp)
     } else {

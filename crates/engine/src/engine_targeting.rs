@@ -5912,10 +5912,12 @@ impl Game {
             .source
             .or_rollback("payment announcement has object source");
         self.reveal_hand_activation_source(&item);
-        if item
-            .cast
-            .is_some_and(|cast| matches!(cast.face, CastFace::Back | CastFace::Prototype))
-        {
+        if item.cast.is_some_and(|cast| {
+            matches!(
+                cast.face,
+                CastFace::Back | CastFace::Prototype | CastFace::Bestow
+            )
+        }) {
             self.state.objects[source.id as usize].card = source.card;
         }
         // A copied card becomes a genuine token when its permanent spell resolves.

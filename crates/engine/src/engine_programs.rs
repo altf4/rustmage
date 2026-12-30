@@ -3474,6 +3474,21 @@ impl Game {
             .and_then(|i| self.state.stack[i].source.map(|source| source.card))
             .unwrap_or(card);
         if let Some(index) = stack {
+            // A hand reveal is a cost, not part of the spell's resolution.
+            // Publish it once payment succeeds, even if the spell is countered.
+            if let Some(cost) = self.state.stack[index]
+                .cast
+                .and_then(|cast| cast.printed_mana_alternative)
+                && card.static_fragments().any(|fragment| {
+                    matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::SelfAlternativeRevealHand { mana, .. }
+                            if *mana == cost
+                    )
+                })
+            {
+                self.remember_public_hand_batch(&self.exact_hand(caster));
+            }
             if card.records_modified_creatures_at_cast() {
                 let source = self.state.stack[index]
                     .source
@@ -5948,7 +5963,12 @@ impl Game {
                 return;
             }
             item.cast.as_mut().or_rollback("cast record").method = CastMethod::Normal;
-        } else if was_targeted && item.targets.is_empty() {
+        } else if was_targeted && item.targets.is_empty()
+            // A bestowed Aura with an illegal target resolves as the
+            // enchantment creature, retaining the announced value of X.
+            && !(item.kind == StackKind::Spell
+                && item.source.is_some_and(|source| source.card.bestow_parent().is_some()))
+        {
             if item.kind == StackKind::Spell {
                 if item.cast.is_some_and(|c| {
                     matches!(
@@ -6000,12 +6020,30 @@ impl Game {
                             self.state.objects[source.id as usize].card = source.card;
                         }
                         self.record_resolved_spell_name(&item);
-                        let target = item.targets[0];
                         let mut movement =
                             self.entry_move(source.id, Zone::Battlefield, enters_tapped);
-                        match target.target {
-                            Target::Player(player) => movement.player_attachment = Some(player),
-                            _ => movement.attachment = target.object,
+                        if let Some(creature) = source.card.bestow_parent() {
+                            // Bestow changes types, not copiable values. Preserve
+                            // the spell for last-known information, then apply
+                            // the Aura form on top of the creature's printed face.
+                            movement.project_printed_face(creature);
+                            if let Some(mut recipe) = self.copy_recipe(source.object) {
+                                recipe.definition = creature;
+                                self.set_copy_recipe(source.object, recipe);
+                                movement.before.copy_recipe = Some(recipe);
+                            }
+                            if let Some(target) = item.targets.first().and_then(|t| t.object) {
+                                movement.attachment = Some(target);
+                                movement.enchantment_return = true;
+                                movement.returned_aura =
+                                    Some((creature, returned_auras::Spec::Bestow));
+                            }
+                        } else {
+                            let target = item.targets[0];
+                            match target.target {
+                                Target::Player(player) => movement.player_attachment = Some(player),
+                                _ => movement.attachment = target.object,
+                            }
                         }
                         movement.cast_event = item.actual_cast_event().map(Box::new);
                         movement.x = item.x.unwrap_or(0);

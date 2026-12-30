@@ -1563,7 +1563,7 @@ impl Game {
         };
         let flashback_counter_x =
             method == CastMethod::Flashback && definition.flashback_uses_counter_x();
-        let fixed_x = source_alternative
+        let fixed_x = source_alternative && face != CastFace::Bestow
             || cleave.is_some_and(|spec| spec.x_symbols == 0)
             || matches!(
                 method,
@@ -1639,7 +1639,9 @@ impl Game {
             || waterbend_x
             || cleave.is_some_and(|spec| spec.x_symbols > 0)
             || cleave.is_none()
-                && (!source_alternative || matches!(method, CastMethod::BeamMeUpGranted(_)))
+                && (!source_alternative
+                    || face == CastFace::Bestow
+                    || matches!(method, CastMethod::BeamMeUpGranted(_)))
                 && scalar_x;
         let chooses_scalar_x = scalar_x
             || (!source_alternative
@@ -1722,6 +1724,7 @@ impl Game {
             return false;
         }
         if scalar_x
+            && face != CastFace::Bestow
             && !method.is_escape()
             && method != CastMethod::Foretell
             && !flashback_counter_x

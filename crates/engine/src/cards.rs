@@ -17853,7 +17853,14 @@ impl Card {
     pub fn front_face(self) -> Card {
         self.face_parent()
             .or_else(|| self.prototype_parent())
+            .or_else(|| self.bestow_parent())
             .unwrap_or(self)
+    }
+    pub fn bestow(self) -> Option<(Card, ManaCost)> {
+        authored::rules(self).and_then(|rules| rules.extras.bestow)
+    }
+    pub fn bestow_parent(self) -> Option<Card> {
+        authored::rules(self).and_then(|rules| rules.extras.bestow_parent)
     }
     pub fn prototype(self) -> Option<Card> {
         authored::rules(self).and_then(|rules| rules.extras.prototype)

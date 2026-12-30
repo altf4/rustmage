@@ -24,7 +24,12 @@ impl Announcement {
                 .map_or(0, |cost| cost.x_symbols)
                 + additional_x;
         }
-        if self.source_mana_alternative().is_some() {
+        if self.source_mana_alternative().is_some()
+            && !self
+                .item
+                .cast
+                .is_some_and(|cast| cast.face == CastFace::Bestow)
+        {
             return additional_x;
         }
         let base_x = match self.item.cast.map(|cast| cast.method) {
