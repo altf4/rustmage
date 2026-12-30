@@ -4786,8 +4786,8 @@ pub enum GroupDamagePlayers {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BattlefieldGroupEffect {
-    /// Sample the nonnegative amount once, then apply both signed changes
-    /// and the keyword grant to the same objects through cleanup.
+    /// Sample the stat multiplier once, then apply both changes and the keyword
+    /// grant through cleanup. `SourcePower` preserves its sign for this modifier.
     Modify {
         power: i32,
         toughness: i32,
