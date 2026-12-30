@@ -16,10 +16,7 @@ const CHOOSE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfEnters,
         targets: one(TargetRule::OPPONENT),
-        program: &[Instruction::SelectPlayerLibraryFaceDownCast {
-            player: PlayerSet::Targeted,
-            look: 4,
-        }],
+        program: &[Instruction::SelectTargetLibraryFaceDownCast { look: 4 }],
     }],
     ..CardRules::EMPTY
 };

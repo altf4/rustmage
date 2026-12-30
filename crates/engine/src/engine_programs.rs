@@ -16962,7 +16962,16 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::SelectPlayerLibraryFaceDownCast { player, look } => {
+                Instruction::SelectPlayerLibraryFaceDownCast { look, .. }
+                | Instruction::SelectTargetLibraryFaceDownCast { look } => {
+                    let (player, remainder) =
+                        if let Instruction::SelectPlayerLibraryFaceDownCast { player, .. } =
+                            instruction
+                        {
+                            (player, crate::cards::LibraryRemainder::Graveyard)
+                        } else {
+                            (PlayerSet::Targeted, crate::cards::LibraryRemainder::BottomRandom)
+                        };
                     if self.select_library_face_down(
                         &item,
                         player,
@@ -16971,7 +16980,7 @@ impl Game {
                         crate::cards::LibraryPickDestination::ExileFaceDownCast {
                             spend_any_mana: true,
                         },
-                        crate::cards::LibraryRemainder::Graveyard,
+                        remainder,
                     ) {
                         return Ok(());
                     }

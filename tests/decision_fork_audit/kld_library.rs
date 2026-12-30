@@ -8,10 +8,7 @@ fn kld_private_library_cast_choice_reconstructs_its_look_and_remainder() {
         triggers: &[TriggeredAbility {
             condition: TriggerCondition::SelfEnters,
             targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
-            program: &[Instruction::SelectPlayerLibraryFaceDownCast {
-                player: PlayerSet::Targeted,
-                look: 4,
-            }],
+            program: &[Instruction::SelectTargetLibraryFaceDownCast { look: 4 }],
         }],
         ..CardRules::EMPTY
     };

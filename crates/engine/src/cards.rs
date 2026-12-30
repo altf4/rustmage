@@ -9257,6 +9257,11 @@ pub enum Instruction {
         count: u16,
         spend_any_mana: bool,
     },
+    /// Privately choose one card from the targeted player's top cards to exile
+    /// and cast. Put the rest on the bottom in a random order.
+    SelectTargetLibraryFaceDownCast {
+        look: u16,
+    },
     /// Privately choose one card from this player's top cards to exile and cast;
     /// put the rest of the looked cards into their graveyard.
     SelectPlayerLibraryFaceDownCast {
