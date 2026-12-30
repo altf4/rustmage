@@ -1098,6 +1098,9 @@ impl Game {
             }
             StepGuard::ActiveHandEmpty => hand_count(self.state.active) == 0,
             StepGuard::EitherHandEmpty => world.hand_card_counts().contains(&0),
+            StepGuard::EachPlayerLifeAtMost(maximum) => [Player::P0, Player::P1]
+                .into_iter()
+                .all(|player| world.life(player) <= i128::from(maximum)),
             StepGuard::ControlsGreatestArtifactManaValue => {
                 controls_greatest_artifact(greatest_artifact_mana_values(world), player)
             }

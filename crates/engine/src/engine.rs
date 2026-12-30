@@ -16557,6 +16557,7 @@ impl Game {
             self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::LifeTotals {
                 losses: plans.clone(),
                 lifelink_events: results.gains.len(),
+                order: [Player::P0, Player::P1],
             });
         }
         self.commit_and_observe_loss_plans_caused_by(

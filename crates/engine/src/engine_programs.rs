@@ -635,6 +635,15 @@ impl Game {
     }
 
     pub(super) fn lose_life_simultaneously(&mut self, amounts: [i128; 2]) {
+        self.resolve_simultaneous_life_loss(amounts, false);
+    }
+
+    pub(super) fn lose_life_simultaneously_from_mana(&mut self, amount: i128) {
+        self.begin_cast_mana_damage();
+        self.resolve_simultaneous_life_loss([amount; 2], true);
+    }
+
+    fn resolve_simultaneous_life_loss(&mut self, amounts: [i128; 2], recording_mana: bool) {
         let mut plans = [
             life_loss::LossPlan::default(),
             life_loss::LossPlan::default(),
@@ -643,7 +652,16 @@ impl Game {
         for player in order {
             plans[player.index()] = self.plan_life_loss(player, amounts[player.index()], 0);
         }
-        self.commit_and_observe_loss_plans(&plans, order);
+        if recording_mana {
+            self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::LifeTotals {
+                losses: plans.clone(),
+                lifelink_events: 0,
+                order,
+            });
+            self.commit_and_observe_loss_plans_caused_by(&plans, order, false);
+        } else {
+            self.commit_and_observe_loss_plans(&plans, order);
+        }
     }
 
     /// Pay a life cost, as distinct from an instruction that causes life loss.

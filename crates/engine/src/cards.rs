@@ -14491,6 +14491,7 @@ pub enum StepGuard {
     OpponentHasMoreCardsInHand,
     ActiveHandEmpty,
     EitherHandEmpty,
+    EachPlayerLifeAtMost(u16),
     ControlsGreatestArtifactManaValue,
     OpponentControlsMoreCreatures,
     ControlsPermanentSubtypeAny(&'static [&'static str]),
@@ -16666,6 +16667,7 @@ pub struct ActivatedAbility {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ManaFollowup {
     DamageController(i32),
+    LoseLifeEach(u16),
     GainLife(u16),
     GainLifeIfControlsAny {
         filters: &'static [ControlledPermanentFilter],
@@ -16686,6 +16688,10 @@ impl ManaFollowup {
                 Instruction::AddMana(_),
                 Instruction::DamagePlayers(PlayerSet::Controller, AmountValue::Fixed(amount)),
             ] if *amount > 0 => Some(Self::DamageController(i32::from(*amount))),
+            [
+                Instruction::AddMana(_),
+                Instruction::LoseLife(PlayerSet::Each, AmountValue::Fixed(amount)),
+            ] if *amount > 0 => Some(Self::LoseLifeEach(*amount)),
             [
                 Instruction::AddMana(_),
                 Instruction::GainLife(PlayerSet::Controller, AmountValue::Fixed(amount)),
