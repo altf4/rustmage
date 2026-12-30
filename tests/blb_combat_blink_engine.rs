@@ -377,10 +377,9 @@ fn a_loyalty_watch_draws_for_exact_opposing_dealers_until_its_controllers_next_a
         let mut game = scenario(player);
         let source = spawn(&mut game, player, walker, Zone::Battlefield);
         game.add_counter(source, CounterKind::Loyalty, 4);
-        let double = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+        let double = put(&mut game, opponent, "Fencing Ace", Zone::Battlefield);
         let normal = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
         let unrelated = put(&mut game, opponent, "Runeclaw Bear", Zone::Battlefield);
-        game.state.objects[double as usize].gained_keywords = Keywords::DOUBLE_STRIKE;
         activate_loyalty_watch(&mut game, source, 0, &[double, normal]);
         assert_eq!(
             game.object_view(source).counters.get(CounterKind::Loyalty),
