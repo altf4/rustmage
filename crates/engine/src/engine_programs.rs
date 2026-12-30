@@ -19142,8 +19142,18 @@ impl Game {
                         self.prevent_next_controller_untaps(vec![event.object.card]);
                     }
                 }
-                Instruction::GrantTrampleToCreaturesBlockedByTarget
-                | Instruction::CopySourceOntoCombatDamageRecipient => {}
+                Instruction::GrantTrampleToCreaturesBlockedByTarget => {}
+                Instruction::CopySourceOntoCombatDamageRecipient => {
+                    if let Some(recipient) = item.event_subject(Subject::Event)
+                        && let Some(recipe) = self.recipe_for_subject(&item, Subject::Source)
+                    {
+                        self.apply_temporary_copy(
+                            recipient,
+                            recipe,
+                            temporary_copy::CopyDeadline::Permanent,
+                        );
+                    }
+                }
                 Instruction::RemoveFromCombat(subject) => {
                     for id in self.permanent_subjects(&item, subject) {
                         self.remove_from_combat(id, self.object_ref(id));

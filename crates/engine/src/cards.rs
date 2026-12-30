@@ -10974,7 +10974,8 @@ impl Instruction {
             Self::CreateCopyToken { subject, .. }
             | Self::CreateCounteredCopyToken { subject, .. }
             | Self::CreateCopyTokenUntilNextEndStep { subject, .. } => *subject == expected,
-            Self::CreateSourceCopyWithStartingLoyalty { .. } => expected == Subject::Source,
+            Self::CreateSourceCopyWithStartingLoyalty { .. }
+            | Self::CopySourceOntoCombatDamageRecipient => expected == Subject::Source,
             _ => false,
         }
     }
