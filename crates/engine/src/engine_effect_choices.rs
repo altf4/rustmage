@@ -138,6 +138,7 @@ struct EffectPicks<'a> {
     controllers: [usize; 2],
     targets: [bool; 2],
     graveyard_exile_allowed: bool,
+    library_search_prohibited: bool,
     sacrificed_creature_groups: u8,
     spent: u64,
     power: i128,
@@ -298,6 +299,12 @@ impl Game {
                 .then(|| Box::new(self.characteristic_query().with_stat_provider_index())),
             graveyard_exile_allowed: choice.kind == K::ExileFromHandGraveyardOrControlledPermanent
                 && !self.graveyard_exiles_prohibited(),
+            library_search_prohibited: match choice.kind.payment_kind() {
+                K::NamedSearch { owner, .. } | K::CoverUpSearch { owner, .. } => {
+                    self.resolution_library_search_prohibited(player, owner)
+                }
+                _ => false,
+            },
             ..EffectPicks::default()
         };
         for r in chosen {
@@ -1031,7 +1038,7 @@ impl Game {
                 && matches!(o.zone, Zone::Graveyard | Zone::Hand | Zone::Library)
                 && (o.zone != Zone::Library
                     || (self.library_search_contains(owner, object.card)
-                        && !self.resolution_library_search_prohibited(player, owner)))
+                        && !picks.library_search_prohibited))
                 && self.object_ref(object.card) == object
                 && outside_names::matches(o.card, name)
                 && !picks.contains(object);
@@ -1042,7 +1049,7 @@ impl Game {
                 && matches!(o.zone, Zone::Graveyard | Zone::Hand | Zone::Library)
                 && (o.zone != Zone::Library
                     || (self.library_search_contains(owner, object.card)
-                        && !self.resolution_library_search_prohibited(player, owner)))
+                        && !picks.library_search_prohibited))
                 && self.object_ref(object.card) == object
                 && crate::card_names::same_name(o.card.name(), name)
                 && !picks.contains(object);

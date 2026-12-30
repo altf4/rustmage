@@ -88,6 +88,7 @@ struct Layers {
     type_providers: Option<Rc<characteristic_layers::TypeProviders>>,
     face_down: Option<linear::IdIndex>,
     provider_times: Option<linear::IdIndex>,
+    melded_permanents: Option<linear::IdIndex>,
     temporary_copies: Option<linear::IdIndex>,
     borrowed_links: Option<Rc<borrowed_activations::LinkIndex>>,
     source_slots: Option<linear::IdMap<Vec<usize>>>,
@@ -196,6 +197,7 @@ pub(super) fn during_visit<T>(
             type_providers: None,
             face_down: None,
             provider_times: None,
+            melded_permanents: None,
             temporary_copies: None,
             borrowed_links: None,
             source_slots: None,
@@ -1447,6 +1449,26 @@ pub(super) fn face_down_row<'a, W: CharacteristicWorld + ?Sized, T>(
         legality_work::relation_reads,
     )
 }
+pub(super) fn meld_entry<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    object: ObjectRef,
+) -> Option<meld::MeldEntry> {
+    let rows = &world.roles()?.melded_permanents;
+    if rows.is_empty() {
+        return None;
+    }
+    exact_reference_row(
+        world,
+        || rows.iter(),
+        |i| &rows[i],
+        object,
+        |layers| &mut layers.melded_permanents,
+        |row| row.object,
+        legality_work::relation_reads,
+    )
+    .map(|row| row.entry)
+}
+
 pub(super) fn provider_time<W: CharacteristicWorld + ?Sized>(
     world: &W,
     source: ObjectRef,

@@ -340,7 +340,7 @@ impl Game {
                     size -= i128::from(row.amount);
                 }
             }
-            usize::try_from(size.max(0)).capacity("maximum hand size exhausted")
+            usize::try_from(size.max(0)).unwrap_or(usize::MAX)
         })
     }
     fn hand_size_assignment(

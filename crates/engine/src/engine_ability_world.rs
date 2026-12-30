@@ -976,15 +976,8 @@ pub(super) trait CharacteristicWorld {
         }
         if object.zone == Zone::Battlefield
             && self.temporary_copy_view(self.reference(id)).is_none()
-            && let Some(entry) = self.roles().and_then(|roles| {
-                roles
-                    .melded_permanents
-                    .iter()
-                    .find(|row| {
-                        row.object == self.reference(id) && row.entry.combined == object.card
-                    })
-                    .map(|row| row.entry)
-            })
+            && let Some(entry) = ability_evaluation::meld_entry(self, self.reference(id))
+                .filter(|entry| entry.combined == object.card)
         {
             return entry
                 .front_cards
