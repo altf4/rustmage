@@ -540,3 +540,116 @@ fn off_turn_untap_commits_restrictions_once_across_independent_widths() {
         }
     }
 }
+
+#[test]
+fn crew_does_not_revisit_unrelated_opposing_static_rules_per_contributor() {
+    let actor = Player::P0;
+    let vehicle_card = named("Irontread Crusher");
+    let _rules = fixture_rules::activate(&[(vehicle_card, &VEHICLE)]);
+    for (creatures, restrictions) in [(8, 8), (32, 8), (8, 32), (32, 32)] {
+        let mut game = scenario(actor);
+        let vehicle = spawn(&mut game, actor, vehicle_card, Zone::Battlefield);
+        for _ in 0..restrictions {
+            put(&mut game, actor.other(), "Rule of Law", Zone::Battlefield);
+        }
+        let choices: Vec<_> = (0..creatures)
+            .map(|_| {
+                let pilot = put(&mut game, actor, "Hill Giant", Zone::Battlefield);
+                Action::ChooseCrewer {
+                    object: game.object_ref(pilot),
+                }
+            })
+            .collect();
+        act(&mut game, activate(vehicle, 0));
+        Game::take_layered_stat_work();
+        Game::take_contributor_keyword_rows();
+        let offered: Vec<_> = game
+            .legal_actions()
+            .into_iter()
+            .filter(|action| matches!(action, Action::ChooseCrewer { .. }))
+            .collect();
+        let (stat_rows, _) = Game::take_layered_stat_work();
+        let keyword_rows = Game::take_contributor_keyword_rows();
+        assert_eq!(offered, choices);
+
+        let action = choices.last().unwrap().clone();
+        let mut indexed = game.clone();
+        let index = indexed
+            .legal_actions()
+            .iter()
+            .position(|offered| *offered == action)
+            .unwrap();
+        indexed
+            .apply_index(actor, indexed.revision(), index)
+            .unwrap();
+        act(&mut game, action);
+        assert_eq!(indexed.snapshot(), game.snapshot());
+        act(&mut game, Action::FinishCrew);
+        assert_eq!(
+            game.state
+                .stack
+                .last()
+                .unwrap()
+                .crew
+                .as_ref()
+                .unwrap()
+                .paid_power,
+            Some(3)
+        );
+
+        let allowance = creatures + restrictions;
+        assert!(
+            stat_rows <= allowance && keyword_rows <= allowance,
+            "{creatures} contributors, {restrictions} opposing restrictions: {stat_rows} additive stat and {keyword_rows} keyword provider rows"
+        );
+    }
+}
+
+#[test]
+fn crew_retains_both_contributions_from_an_overlapping_static_source() {
+    const BOOST: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[
+            StaticAbilityGroup {
+                line: 0,
+                first_layer: AbilityLayer::Modify,
+                fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+                    filters: &[CreatureFilter::YOURS],
+                    stats: Stats {
+                        power: 1,
+                        toughness: 1,
+                    },
+                }],
+            },
+            StaticAbilityGroup {
+                line: 1,
+                first_layer: AbilityLayer::Ability,
+                fragments: &[StaticAbilityFragment::KeywordGrant(KeywordGrant::matching(
+                    CreatureFilter::YOURS,
+                    Keywords::CREW_VEHICLES_PLUS_TWO,
+                ))],
+            },
+            StaticAbilityGroup {
+                line: 2,
+                first_layer: AbilityLayer::Rule,
+                fragments: &[StaticAbilityFragment::SpellCastLimit(1)],
+            },
+        ],
+        ..CardRules::EMPTY
+    };
+    let actor = Player::P0;
+    let mut game = scenario(actor);
+    let vehicle = named("Irontread Crusher");
+    let boost = named("Rule of Law");
+    let _rules = fixture_rules::activate(&[(vehicle, &VEHICLE), (boost, &BOOST)]);
+    let vehicle = spawn(&mut game, actor, vehicle, Zone::Battlefield);
+    spawn(&mut game, actor, boost, Zone::Battlefield);
+    let pilot = put(&mut game, actor, "Ornithopter", Zone::Battlefield);
+    let object = game.object_ref(pilot);
+    act(&mut game, activate(vehicle, 0));
+    act(&mut game, Action::ChooseCrewer { object });
+    act(&mut game, Action::FinishCrew);
+    let receipt = game.state.stack.last().unwrap().crew.as_ref().unwrap();
+    assert_eq!(receipt.contributors, [object]);
+    assert_eq!(receipt.paid_power, Some(3));
+}

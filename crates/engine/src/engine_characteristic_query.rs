@@ -11,12 +11,17 @@ use std::ops::RangeBounds;
 #[cfg(feature = "test-support")]
 thread_local! {
     static LAYERED_STAT_WORK: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) };
+    static CONTRIBUTOR_KEYWORD_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 #[cfg(feature = "test-support")]
 impl Game {
     pub fn take_layered_stat_work() -> (usize, usize) {
         LAYERED_STAT_WORK.replace((0, 0))
+    }
+
+    pub fn take_contributor_keyword_rows() -> usize {
+        CONTRIBUTOR_KEYWORD_ROWS.replace(0)
     }
 }
 
@@ -1125,7 +1130,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let subtypes = LazyCell::new(|| self.granted_subtypes(id));
         let sources = self.contributor_providers.as_deref().map_or_else(
             || std::borrow::Cow::Owned(CharacteristicWorld::static_source_candidates(self)),
-            |index| std::borrow::Cow::Borrowed(legality_work::rows(&index.keywords)),
+            |index| {
+                #[cfg(feature = "test-support")]
+                CONTRIBUTOR_KEYWORD_ROWS.set(CONTRIBUTOR_KEYWORD_ROWS.get() + index.keywords.len());
+                std::borrow::Cow::Borrowed(legality_work::rows(&index.keywords))
+            },
         );
         for &source in sources.iter() {
             let object = self.object(source);
