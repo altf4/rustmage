@@ -234,6 +234,67 @@ fn a_bound_spell_retarget_can_keep_its_originals_or_change_one_of_two_targets() 
 }
 
 #[test]
+fn a_wide_bound_retarget_walks_one_live_candidate_group() {
+    const WIDE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec {
+                rule: TargetRule::CREATURE,
+                min: 1,
+                max: 48,
+            }),
+            &[Instruction::DamageAllTargetsScaled(AmountValue::Fixed(2))],
+        ),
+        ..CardRules::EMPTY
+    };
+    const WIPE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::DestroyCreaturesWithPowerAtMost(2)],
+        ),
+        ..CardRules::EMPTY
+    };
+    let deal = Card::from_name("Shock").unwrap();
+    let redirect = Card::from_name("Opt").unwrap();
+    let wipe = Card::from_name("Disfigure").unwrap();
+    let _rules = fixture_rules::activate(&[(deal, &WIDE), (redirect, &REDIRECT), (wipe, &WIPE)]);
+    for width in [16, 48] {
+        let mut game = scenario(P);
+        let deal = spawn(&mut game, P, deal, Zone::Hand);
+        let redirect = spawn(&mut game, Q, redirect, Zone::Hand);
+        let wipe = spawn(&mut game, Q, wipe, Zone::Hand);
+        let targets: Vec<_> = (0..width)
+            .map(|_| Target::Card(put(&mut game, P, "Grizzly Bears", Zone::Battlefield)))
+            .collect();
+        for _ in 0..width {
+            put(&mut game, P, "Forest", Zone::Battlefield);
+        }
+        announce(&mut game, deal, &targets);
+        act(&mut game, Action::Pass);
+        cast(&mut game, redirect, Some(Target::Spell(deal)));
+        cast(&mut game, wipe, None);
+        passes(&mut game);
+        passes(&mut game);
+        assert!(matches!(game.state.pending, Pending::Retarget { .. }));
+        Game::take_target_walks();
+        let menu = game.legal_actions();
+        assert!(menu.contains(&Action::FinishStackTargets));
+        assert!(
+            !menu
+                .iter()
+                .any(|a| matches!(a, Action::SetStackTarget { .. }))
+        );
+        assert_eq!(
+            Game::take_target_walks(),
+            1,
+            "candidate walks for {width} slots"
+        );
+        branch(&mut game, Action::FinishStackTargets);
+        settle(&mut game);
+        assert_eq!(game.object_view(deal).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
 fn chosen_source_shield_prevents_repeated_hits_to_its_recipient_this_turn() {
     let proxy = Card::from_name("Glorious Anthem").unwrap();
     let dealer = Card::from_name("Hill Giant").unwrap();
