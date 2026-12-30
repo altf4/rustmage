@@ -732,3 +732,58 @@ fn late_typed_attackers_are_counted_with_a_wide_blocker_pool() {
         assert_eq!(game.state.blocks.len(), required + 1);
     }
 }
+
+#[test]
+fn late_typed_target_checks_preserve_the_ordinary_block_witness() {
+    const ALL_BLOCKERS: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::MustBeBlockedByAll],
+        }],
+        ..CardRules::EMPTY
+    };
+    const UNBLOCKABLE: CardRules = CardRules {
+        effect: Effect::Creature(2, 1),
+        keywords: Keywords::CANT_BE_BLOCKED,
+        ..CardRules::EMPTY
+    };
+    const ORDINARY_REQUIREMENT: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::AttachedAttackerMustBeBlocked],
+        }],
+        ..CardRules::EMPTY
+    };
+
+    let _rules = fixture_rules::activate(&[
+        (named("Hill Giant"), &ALL_BLOCKERS),
+        (named("Goblin Piker"), &UNBLOCKABLE),
+        (named("Short Bow"), &SUBTYPE_BLOCK_EQUIPMENT),
+        (named("Swiftfoot Boots"), &ORDINARY_REQUIREMENT),
+    ]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let ordinary = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let unrelated = [(); 2].map(|_| put(&mut game, p, "Grizzly Bears", Zone::Battlefield));
+    let late = put(&mut game, p, "Goblin Piker", Zone::Battlefield);
+    let subtype = put(&mut game, p, "Short Bow", Zone::Battlefield);
+    assert!(game.attach_equipment(game.object_ref(subtype), game.object_ref(late)));
+    for _ in 0..192 {
+        let source = put(&mut game, p, "Swiftfoot Boots", Zone::Battlefield);
+        assert!(game.attach_equipment(game.object_ref(source), game.object_ref(late)));
+    }
+    for _ in 0..65 {
+        put(&mut game, p.other(), "Bear Cub", Zone::Battlefield);
+    }
+    declare(&mut game, &[ordinary, unrelated[0], unrelated[1], late]);
+    pass_pair(&mut game);
+
+    Game::take_block_pair_checks();
+    assert_eq!(game.maximum_weighted_block_requirements(&[]), Some(64));
+    assert!(Game::take_block_pair_checks() <= 2 * 192);
+    reject(&mut game, Action::FinishBlockers);
+}
