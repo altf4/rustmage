@@ -316,7 +316,7 @@ impl Game {
             return domain;
         };
         let minimum = u64::from(
-            minimum.max(counter_x).max(cast_minimum).max(
+            minimum.max(u32::from(counter_x)).max(cast_minimum).max(
                 current
                     .and_then(Announcement::kicker_x_minimum)
                     .unwrap_or(0),

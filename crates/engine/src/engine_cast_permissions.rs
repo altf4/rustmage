@@ -158,7 +158,9 @@ impl Game {
                     for &fragment in provider.card.static_fragments() {
                         if let OpponentSpellMinimumManaValue(minimum) = fragment
                             && minimum > restrictions.minimum_mana_value
-                            && self.active_rule_fragment(source, |candidate| *candidate == fragment)
+                            && self.active_rule_fragment(source, |candidate| {
+                                matches!(*candidate, OpponentSpellMinimumManaValue(value) if value == minimum)
+                            })
                         {
                             restrictions.minimum_mana_value = minimum;
                         }

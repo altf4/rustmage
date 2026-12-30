@@ -81,6 +81,16 @@ impl<T> Rows<T> {
         charge(1);
         <[T]>::get(&self.0, index)
     }
+    pub(super) fn search_ordered_key<K: Ord>(
+        &self,
+        key: &K,
+        mut read: impl FnMut(&T) -> K,
+    ) -> Result<usize, usize> {
+        self.0.binary_search_by_key(key, |row| {
+            charge(1);
+            read(row)
+        })
+    }
     /// Popping the last row reads no other element in the owned list.
     pub(super) fn pop_last(&mut self) -> Option<T> {
         charge(1);
