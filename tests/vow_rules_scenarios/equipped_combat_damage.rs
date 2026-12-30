@@ -1,4 +1,5 @@
 use crate::support::*;
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 #[test]
@@ -118,7 +119,6 @@ fn dropkick_bomber_grants_a_sacrifice_to_the_exact_goblin_that_dealt_damage() {
 
 #[test]
 fn a_conditional_grant_checks_its_provider_at_damage_time() {
-    use rustmage_core::cards::authored::CardRules;
     const CONDITIONAL: CardRules = CardRules {
         effect: Effect::Permanent,
         triggers: &[TriggeredAbility {
