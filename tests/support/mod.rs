@@ -139,6 +139,7 @@ pub(crate) fn spawn(g: &mut Game, owner: Player, card: Card, zone: Zone) -> Card
         damage: 0,
         damaged_this_turn: false,
         dealt_damage_this_turn: false,
+        dealt_combat_damage_to_creature_this_turn: false,
         targeted_this_turn_by: 0,
         exerted_this_turn: false,
         dealt_damage_this_incarnation: false,
