@@ -8776,6 +8776,7 @@ impl Game {
                         || obj.card.spell_nonmana_x()
                         || obj.card.waterbend_additional().is_some()
                         || obj.card.explicit_additional_mana().is_some()
+                        || obj.card.modal_material_cost().is_some()
                         || obj.card.has_kicker()
                         || obj.card.bargain_targets().is_some()
                         || self.cast_requires_target_payment(actor, obj.card)

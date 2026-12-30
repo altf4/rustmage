@@ -17998,6 +17998,10 @@ impl Card {
         authored::rules(self).and_then(|rules| rules.mode_costs)
     }
     #[doc(hidden)]
+    pub fn modal_material_cost(self) -> Option<authored::ModalMaterialCost> {
+        authored::rules(self)?.mode_material_cost
+    }
+    #[doc(hidden)]
     pub fn selected_mode_count(self, index: u16) -> Option<u8> {
         let Effect::Modal(modes) = self.effect() else {
             return None;

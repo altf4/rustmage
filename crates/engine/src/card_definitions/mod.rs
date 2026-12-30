@@ -531,6 +531,23 @@ impl CardRules {
                 _ => panic!("mode counts require modal behavior"),
             }
         }
+        if self.mode_material_cost.is_some() {
+            let Some(counts) = self.mode_counts else {
+                panic!("modal material costs require positive printed mode counts");
+            };
+            assert!(
+                self.extras.additional_cost.is_none(),
+                "modal and fixed material costs conflict"
+            );
+            let mut index = 0;
+            while index < counts.len() {
+                assert!(
+                    counts[index] > 0,
+                    "modal material costs need at least one mode"
+                );
+                index += 1;
+            }
+        }
         if !self.extras.cast_mode_requirements.is_empty() {
             let Effect::Modal(modes) = self.effect else {
                 panic!("mode requirements require modal behavior");

@@ -712,6 +712,7 @@ impl Announcement {
                     .filter(|cast| cast.kicker == Some(true))
                     .and_then(|_| card.kicker_additional_cost())
                     .or_else(|| self.printed_alternative_payment())
+                    .or_else(|| self.selected_modal_material())
                     .or_else(|| {
                         (self.item.cast?.additional_cost_route != Some(AdditionalCostRoute::Mana))
                             .then(|| card.additional_cost())

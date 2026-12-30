@@ -622,6 +622,7 @@ fn modal_materials_charge_each_extra_mode_and_allow_one_without_a_donor() {
                     action,
                     Action::PayCosts { .. }
                         | Action::ChooseCastCost { .. }
+                        | Action::BeginOrderedCosts
                         | Action::TapMana { .. }
                 )
             });
@@ -655,6 +656,7 @@ fn modal_materials_charge_each_extra_mode_and_allow_one_without_a_donor() {
                     action,
                     Action::PayCosts { .. }
                         | Action::ChooseCastCost { .. }
+                        | Action::BeginOrderedCosts
                         | Action::TapMana { .. }
                 )
             });

@@ -5839,7 +5839,9 @@ impl Game {
             || a.needs_mana_cost()
             || a.activation_order_costs().is_some()
             || a.spell_order_costs.is_some()
-            || (a.item.source?.card.tiered_costs().is_some() && a.item.mode.is_none())
+            || ((a.item.source?.card.tiered_costs().is_some()
+                || a.item.source?.card.modal_material_cost().is_some())
+                && a.item.mode.is_none())
             || (additional.is_some_and(|spec| {
                 !forage::is_forage_cost(spec)
                     && evidence::threshold(spec).is_none()
@@ -6209,6 +6211,9 @@ impl Game {
         }
         if a.blight_x_cost() {
             return self.blight_x_cost_fundable(a, cost, a.item.x.unwrap_or(0));
+        }
+        if a.selected_modal_material().is_some() {
+            return self.behold_announcement_fundable(a, cost);
         }
         if a.nonmana_x() {
             if a.item.kind == StackKind::Spell {
@@ -7176,6 +7181,7 @@ impl Game {
                 .is_some_and(|c| c.method.is_harmonize() || c.blight == Some(true))
             || announcement.ordered_craft()
             || announcement.nonmana_x()
+            || announcement.selected_modal_material().is_some()
             || announcement
                 .cost_discount_count()
                 .is_some_and(|count| count != 0)
