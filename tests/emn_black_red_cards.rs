@@ -82,20 +82,17 @@ fn token_count(g: &Game, player: Player, name: &str) -> usize {
 fn madness_offer(g: &mut Game, card: CardId, payment: Mana, targets: &[Target]) {
     let outlet = put(g, P, "Olivia's Dragoon", Zone::Battlefield);
     activate(g, outlet, 0);
-    act(
-        g,
-        Action::ChooseAdditionalCost {
-            object: g.object_ref(card),
-        },
-    );
+    let in_hand = g.object_ref(card);
+    act(g, Action::ChooseAdditionalCost { object: in_hand });
     pay_if_pending(g);
     assert_eq!(g.object_view(card).zone, Zone::Exile);
     g.state.players[P.index()].mana = payment;
     passes(g);
+    let in_exile = g.object_ref(card);
     act(
         g,
         Action::CastExiledDuringResolution {
-            object: g.object_ref(card),
+            object: in_exile,
             face: CastFace::Normal,
         },
     );
@@ -226,7 +223,7 @@ fn bloodhall_priest_rechecks_empty_hand_on_entry_and_attack() {
 fn certain_death_drains_even_when_destruction_fails() {
     let mut g = scenario(P);
     let spell = emn(&mut g, P, "Certain Death", Zone::Hand);
-    let victim = put(&mut g, P.other(), "Darksteel Myr", Zone::Battlefield);
+    let victim = put(&mut g, P.other(), "Seraph of the Suns", Zone::Battlefield);
     cast(&mut g, spell, Some(Target::Card(victim)));
     settle(&mut g);
     assert_eq!(g.object_view(victim).zone, Zone::Battlefield);
@@ -474,17 +471,622 @@ fn oath_of_liliana_uses_actual_planeswalker_entry_and_opponent_choice() {
     cast(&mut g, oath, None);
     passes(&mut g);
     passes(&mut g);
-    act(
-        &mut g,
-        Action::Sacrifice {
-            object: g.object_ref(victim),
-        },
-    );
+    let victim = g.object_ref(victim);
+    act(&mut g, Action::Sacrifice { object: victim });
     settle(&mut g);
-    assert_eq!(g.object_view(victim).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(victim.card).zone, Zone::Graveyard);
     assert_eq!(g.object_view(spare).zone, Zone::Battlefield);
     g.begin_step(Step::End);
     g.prepare_triggers();
     settle(&mut g);
     assert_eq!(token_count(&g, P, "Zombie Token"), 1);
+}
+
+fn pay_materials(g: &mut Game, materials: &[CardId]) {
+    let mut paid = 0;
+    for _ in 0..16 {
+        if g.state.announcing.is_none() {
+            assert_eq!(paid, materials.len());
+            return;
+        }
+        if matches!(g.state.pending, Pending::AdditionalCost { .. }) {
+            assert!(
+                g.observe(g.actor().unwrap().other())
+                    .additional_cost
+                    .is_none()
+            );
+            let object = g.object_ref(materials[paid]);
+            act(g, Action::ChooseAdditionalCost { object });
+            paid += 1;
+        } else {
+            choose(g, |action| {
+                matches!(
+                    action,
+                    Action::PayCosts { .. }
+                        | Action::ChooseCastCost { .. }
+                        | Action::BeginOrderedCosts
+                )
+            });
+        }
+    }
+    panic!("payment did not complete");
+}
+
+fn cast_mode(g: &mut Game, spell: CardId, mode: u16, subjects: &[Target]) {
+    act(g, Action::AnnounceCast { card: spell });
+    act(g, Action::ChooseMode { mode });
+    choose_targets(g, subjects);
+}
+
+fn choose_card(g: &mut Game, id: CardId) {
+    let object = g.object_ref(id);
+    choose_object(g, object);
+}
+
+fn choose_object(g: &mut Game, object: ObjectRef) {
+    choose(g, |action| match *action {
+        Action::ChooseEffectObject { object: chosen }
+        | Action::ChooseRevealedDiscard { object: chosen }
+        | Action::Sacrifice { object: chosen } => chosen == object,
+        Action::ChooseHandCard { object: chosen } => chosen == Some(object),
+        Action::Discard { card } | Action::ChooseSearchGraveyard { card } => card == object.card,
+        _ => false,
+    });
+}
+
+#[test]
+fn escalate_pumps_each_chosen_target_at_the_printed_cost() {
+    for (name, color, extra) in [("Borrowed Hostility", 3, 3), ("Borrowed Malevolence", 2, 2)] {
+        let mut g = scenario(P);
+        let spell = emn(&mut g, P, name, Zone::Hand);
+        let a = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+        let b = put(&mut g, P.other(), "Hill Giant", Zone::Battlefield);
+        let mut one = g.clone();
+        cast_mode(&mut one, spell, 0, &[Target::Card(a)]);
+        let mut payment = [0; 6];
+        payment[color] = 1;
+        act(&mut one, Action::PayCosts { payment });
+        settle(&mut one);
+        assert_eq!(stats(&one, a), if color == 3 { (6, 3) } else { (4, 4) });
+        assert_eq!(stats(&one, b), (3, 3));
+
+        cast_mode(&mut g, spell, 2, &[Target::Card(a), Target::Card(b)]);
+        payment[5] = extra;
+        act(&mut g, Action::PayCosts { payment });
+        settle(&mut g);
+        if color == 3 {
+            assert_eq!(stats(&g, a), (6, 3));
+            assert!(g.keywords(b).contains(Keywords::FIRST_STRIKE));
+            assert!(!g.keywords(a).contains(Keywords::FIRST_STRIKE));
+        } else {
+            assert_eq!(stats(&g, a), (4, 4));
+            assert_eq!(stats(&g, b), (2, 2));
+        }
+    }
+}
+
+#[test]
+fn collective_brutality_requires_distinct_material_and_resolves_all_modes() {
+    let mut g = scenario(P);
+    let spell = emn(&mut g, P, "Collective Brutality", Zone::Hand);
+    let a = put(&mut g, P, "Forest", Zone::Hand);
+    let b = put(&mut g, P, "Island", Zone::Hand);
+    let bolt = put(&mut g, P.other(), "Shock", Zone::Hand);
+    let land = put(&mut g, P.other(), "Swamp", Zone::Hand);
+    let victim = put(&mut g, P.other(), "Hill Giant", Zone::Battlefield);
+    let mut one = g.clone();
+    cast_mode(&mut one, spell, 3, &[Target::Player(P.other())]);
+    pay_materials(&mut one, &[]);
+    settle(&mut one);
+    assert_eq!(one.object_view(a).zone, Zone::Hand);
+    assert_eq!(one.object_view(b).zone, Zone::Hand);
+    assert_eq!(one.state.players[1].life, 18);
+
+    cast_mode(
+        &mut g,
+        spell,
+        6,
+        &[
+            Target::Player(P.other()),
+            Target::Card(victim),
+            Target::Player(P.other()),
+        ],
+    );
+    pay_materials(&mut g, &[a, b]);
+    assert_eq!(g.object_view(a).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(b).zone, Zone::Graveyard);
+    passes(&mut g);
+    assert!(g.observe(P).known_hand.contains(&g.object_ref(land)));
+    let discarded = g.object_ref(bolt);
+    choose_object(&mut g, discarded);
+    settle(&mut g);
+    assert_eq!(g.object_view(bolt).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(land).zone, Zone::Hand);
+    assert_eq!(stats(&g, victim), (1, 1));
+    assert_eq!([g.state.players[0].life, g.state.players[1].life], [22, 18]);
+}
+
+#[test]
+fn collective_defiance_and_savage_alliance_keep_distinct_groups() {
+    let mut defiance = scenario(P);
+    let spell = emn(&mut defiance, P, "Collective Defiance", Zone::Hand);
+    let held = put(&mut defiance, P.other(), "Shock", Zone::Hand);
+    let victim = put(&mut defiance, P.other(), "Hill Giant", Zone::Battlefield);
+    cast_mode(
+        &mut defiance,
+        spell,
+        6,
+        &[
+            Target::Player(P.other()),
+            Target::Card(victim),
+            Target::Player(P.other()),
+        ],
+    );
+    act(
+        &mut defiance,
+        Action::PayCosts {
+            payment: [0, 0, 0, 2, 0, 3],
+        },
+    );
+    settle(&mut defiance);
+    assert_eq!(defiance.object_view(held).zone, Zone::Graveyard);
+    assert_eq!(defiance.hand_count(P.other()), 1);
+    assert_eq!(defiance.object_view(victim).zone, Zone::Graveyard);
+    assert_eq!(defiance.state.players[1].life, 17);
+
+    let mut savage = scenario(P);
+    let spell = emn(&mut savage, P, "Savage Alliance", Zone::Hand);
+    let friend = put(&mut savage, P, "Hill Giant", Zone::Battlefield);
+    let victim = put(&mut savage, P.other(), "Serra Angel", Zone::Battlefield);
+    let collateral = put(&mut savage, P.other(), "Hill Giant", Zone::Battlefield);
+    cast_mode(
+        &mut savage,
+        spell,
+        6,
+        &[
+            Target::Player(P),
+            Target::Card(victim),
+            Target::Player(P.other()),
+        ],
+    );
+    act(
+        &mut savage,
+        Action::PayCosts {
+            payment: [0, 0, 0, 1, 0, 4],
+        },
+    );
+    settle(&mut savage);
+    assert!(savage.keywords(friend).contains(Keywords::TRAMPLE));
+    assert!(!savage.keywords(collateral).contains(Keywords::TRAMPLE));
+    assert_eq!(savage.object_view(victim).damage, 3);
+    assert_eq!(savage.object_view(collateral).damage, 1);
+}
+
+#[test]
+fn cryptbreaker_pays_exact_discards_and_three_untapped_zombies() {
+    let mut g = scenario(P);
+    let source = emn(&mut g, P, "Cryptbreaker", Zone::Battlefield);
+    let staged = put(&mut g, P, "Forest", Zone::Hand);
+    let zombie = put(&mut g, P, "Wailing Ghoul", Zone::Battlefield);
+    let other = put(&mut g, P, "Gravedigger", Zone::Battlefield);
+    activate(&mut g, source, 0);
+    pay_materials(&mut g, &[staged]);
+    settle(&mut g);
+    assert!(g.object_view(source).tapped);
+    assert_eq!(g.object_view(staged).zone, Zone::Graveyard);
+    let token = g.controlled_token_ids(P).next().unwrap();
+    assert_eq!(g.object_view(token).name(), "Zombie Token");
+    activate(&mut g, source, 1);
+    let invalid = g.object_ref(source);
+    reject(&mut g, Action::ChooseAdditionalCost { object: invalid });
+    pay_materials(&mut g, &[zombie, other, token]);
+    assert!(g.object_view(token).tapped);
+    settle(&mut g);
+    assert_eq!(g.hand_count(P), 1);
+    assert_eq!(g.state.players[0].life, 19);
+}
+
+#[test]
+fn dark_salvation_counts_the_target_players_zombies_after_creating_them() {
+    let mut g = scenario(P);
+    let spell = emn(&mut g, P, "Dark Salvation", Zone::Hand);
+    put(&mut g, P.other(), "Wailing Ghoul", Zone::Battlefield);
+    let victim = put(&mut g, P, "Shivan Dragon", Zone::Battlefield);
+    act(&mut g, Action::AnnounceCast { card: spell });
+    act(&mut g, Action::ChooseX { value: 2 });
+    choose_targets(&mut g, &[Target::Player(P.other()), Target::Card(victim)]);
+    act(
+        &mut g,
+        Action::PayCosts {
+            payment: [0, 0, 1, 0, 0, 4],
+        },
+    );
+    settle(&mut g);
+    assert_eq!(token_count(&g, P.other(), "Zombie Token"), 2);
+    assert_eq!(token_count(&g, P, "Zombie Token"), 0);
+    assert_eq!(stats(&g, victim), (2, 2));
+}
+
+#[test]
+fn furyblade_vampire_pumps_only_after_its_optional_discard() {
+    let mut g = scenario(P);
+    let vampire = emn(&mut g, P, "Furyblade Vampire", Zone::Battlefield);
+    let material = put(&mut g, P, "Forest", Zone::Hand);
+    g.begin_step(Step::BeginCombat);
+    g.prepare_triggers();
+    passes(&mut g);
+    let mut declined = g.clone();
+    choose(&mut declined, |action| {
+        matches!(
+            action,
+            Action::FinishEffectChoice | Action::ChooseOptional { accept: false }
+        )
+    });
+    settle(&mut declined);
+    assert_eq!(stats(&declined, vampire), (1, 2));
+    assert_eq!(declined.object_view(material).zone, Zone::Hand);
+    if g.legal_actions()
+        .contains(&Action::ChooseOptional { accept: true })
+    {
+        act(&mut g, Action::ChooseOptional { accept: true });
+    }
+    choose_card(&mut g, material);
+    settle(&mut g);
+    assert_eq!(stats(&g, vampire), (4, 2));
+    assert_eq!(g.object_view(material).zone, Zone::Graveyard);
+    assert!(g.keywords(vampire).contains(Keywords::TRAMPLE));
+}
+
+#[test]
+fn graf_harvest_grants_menace_and_exiles_an_owned_graveyard_creature() {
+    let mut g = scenario(P);
+    let enchantment = emn(&mut g, P, "Graf Harvest", Zone::Battlefield);
+    let ours = put(&mut g, P, "Wailing Ghoul", Zone::Battlefield);
+    let theirs = put(&mut g, P.other(), "Wailing Ghoul", Zone::Battlefield);
+    let material = put(&mut g, P, "Bear Cub", Zone::Graveyard);
+    let wrong = put(&mut g, P, "Forest", Zone::Graveyard);
+    assert!(g.keywords(ours).contains(Keywords::MENACE));
+    assert!(!g.keywords(theirs).contains(Keywords::MENACE));
+    activate(&mut g, enchantment, 0);
+    let invalid = g.object_ref(wrong);
+    reject(&mut g, Action::ChooseAdditionalCost { object: invalid });
+    pay_materials(&mut g, &[material]);
+    assert_eq!(g.object_view(material).zone, Zone::Exile);
+    settle(&mut g);
+    assert_eq!(token_count(&g, P, "Zombie Token"), 1);
+}
+
+#[test]
+fn haunted_dead_returns_tapped_for_two_discards_and_creates_a_spirit() {
+    let mut g = scenario(P);
+    let source = emn(&mut g, P, "Haunted Dead", Zone::Graveyard);
+    let a = put(&mut g, P, "Forest", Zone::Hand);
+    let b = put(&mut g, P, "Island", Zone::Hand);
+    activate(&mut g, source, 0);
+    pay_materials(&mut g, &[a, b]);
+    settle(&mut g);
+    assert_eq!(g.object_view(a).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(b).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(source).zone, Zone::Battlefield);
+    assert!(g.object_view(source).tapped);
+    let spirit = g.controlled_token_ids(P).next().unwrap();
+    assert_eq!(g.object_view(spirit).name(), "Spirit Token");
+    assert_eq!(g.object_view(spirit).colors, 1);
+    assert!(g.keywords(spirit).contains(Keywords::FLYING));
+}
+
+#[test]
+fn nahiris_wrath_uses_paid_mana_value_and_independent_target_limit() {
+    let mut g = scenario(P);
+    let wrath = emn(&mut g, P, "Nahiri's Wrath", Zone::Hand);
+    let first = put(&mut g, P, "Forest", Zone::Hand);
+    let second = put(&mut g, P, "Divination", Zone::Hand);
+    let a = put(&mut g, P.other(), "Serra Angel", Zone::Battlefield);
+    let b = put(&mut g, P.other(), "Shivan Dragon", Zone::Battlefield);
+    let extra = put(&mut g, P.other(), "Hill Giant", Zone::Battlefield);
+    let mut zero = g.clone();
+    act(&mut zero, Action::AnnounceCast { card: wrath });
+    act(&mut zero, Action::ChooseX { value: 0 });
+    choose_targets(&mut zero, &[]);
+    pay_materials(&mut zero, &[]);
+    settle(&mut zero);
+    assert_eq!(zero.object_view(a).damage, 0);
+
+    act(&mut g, Action::AnnounceCast { card: wrath });
+    act(&mut g, Action::ChooseX { value: 2 });
+    choose_targets(&mut g, &[Target::Card(a), Target::Card(b)]);
+    pay_materials(&mut g, &[first, second]);
+    settle(&mut g);
+    assert_eq!(g.object_view(a).damage, 3);
+    assert_eq!(g.object_view(b).damage, 3);
+    assert_eq!(g.object_view(extra).damage, 0);
+}
+
+#[test]
+fn noosegraf_mob_spends_an_entry_counter_for_each_cast() {
+    let mut g = scenario(P);
+    let mob = emn(&mut g, P, "Noosegraf Mob", Zone::Hand);
+    cast(&mut g, mob, None);
+    settle(&mut g);
+    assert_eq!(g.counter_count(mob, CounterKind::PlusOne), 5);
+    for player in [P, P.other()] {
+        if g.actor() != Some(player) {
+            act(&mut g, Action::Pass);
+        }
+        let spell = put(&mut g, player, "Shock", Zone::Hand);
+        cast(&mut g, spell, Some(Target::Player(player.other())));
+        settle(&mut g);
+    }
+    assert_eq!(g.counter_count(mob, CounterKind::PlusOne), 3);
+    assert_eq!(token_count(&g, P, "Zombie Token"), 2);
+}
+
+#[test]
+fn prying_questions_reveals_no_private_topdeck_choice_to_caster() {
+    let mut g = scenario(P);
+    let spell = emn(&mut g, P, "Prying Questions", Zone::Hand);
+    let hidden = put(&mut g, P.other(), "Bear Cub", Zone::Hand);
+    let spare = put(&mut g, P.other(), "Forest", Zone::Hand);
+    cast(&mut g, spell, Some(Target::Player(P.other())));
+    passes(&mut g);
+    assert_eq!(g.actor(), Some(P.other()));
+    assert!(g.observe(P).actions.is_empty());
+    assert!(g.observe(P).objects.iter().all(|row| row.id != hidden));
+    choose_card(&mut g, hidden);
+    settle(&mut g);
+    assert_eq!(g.state.players[1].life, 17);
+    assert_eq!(g.object_view(hidden).zone, Zone::Library);
+    assert_eq!(g.state.players[1].library.last(), Some(&hidden));
+    assert_eq!(g.object_view(spare).zone, Zone::Hand);
+}
+
+#[test]
+fn ruthless_disposal_pays_both_costs_and_affects_two_targets() {
+    let mut g = scenario(P);
+    let spell = emn(&mut g, P, "Ruthless Disposal", Zone::Hand);
+    let material = put(&mut g, P, "Forest", Zone::Hand);
+    let creature = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let survivor = put(&mut g, P.other(), "Seraph of the Suns", Zone::Battlefield);
+    let unrelated = put(&mut g, P.other(), "Hill Giant", Zone::Battlefield);
+    let mut no_material = g.clone();
+    no_material.move_object(material, Zone::Graveyard);
+    reject(&mut no_material, Action::AnnounceCast { card: spell });
+
+    act(&mut g, Action::AnnounceCast { card: spell });
+    choose_targets(&mut g, &[Target::Card(creature), Target::Card(survivor)]);
+    pay_materials(&mut g, &[creature, material]);
+    assert_eq!(g.object_view(creature).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(material).zone, Zone::Graveyard);
+    settle(&mut g);
+    assert_eq!(g.object_view(survivor).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(unrelated).zone, Zone::Battlefield);
+}
+
+#[test]
+fn shreds_of_sanity_returns_each_type_and_exiles_its_own_spell() {
+    let mut g = scenario(P);
+    let spell = emn(&mut g, P, "Shreds of Sanity", Zone::Hand);
+    let instant = put(&mut g, P, "Shock", Zone::Graveyard);
+    let sorcery = put(&mut g, P, "Divination", Zone::Graveyard);
+    announce(
+        &mut g,
+        spell,
+        &[Target::Card(instant), Target::Card(sorcery)],
+    );
+    passes(&mut g);
+    assert_eq!(g.object_view(instant).zone, Zone::Hand);
+    assert_eq!(g.object_view(sorcery).zone, Zone::Hand);
+    choose_card(&mut g, sorcery);
+    settle(&mut g);
+    assert_eq!(g.object_view(instant).zone, Zone::Hand);
+    assert_eq!(g.object_view(sorcery).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(spell).zone, Zone::Exile);
+}
+
+#[test]
+fn smoldering_werewolf_transforms_and_the_dreadwolf_deals_attack_damage() {
+    let mut g = scenario(P);
+    let source = emn(&mut g, P, "Smoldering Werewolf", Zone::Hand);
+    let a = put(&mut g, P.other(), "Bear Cub", Zone::Battlefield);
+    let b = put(&mut g, P.other(), "Hill Giant", Zone::Battlefield);
+    cast(&mut g, source, None);
+    passes(&mut g);
+    choose_targets(&mut g, &[Target::Card(a), Target::Card(b)]);
+    settle(&mut g);
+    assert_eq!(g.object_view(a).damage, 1);
+    assert_eq!(g.object_view(b).damage, 1);
+    let reference = g.object_ref(source);
+    activate(&mut g, source, 0);
+    act(
+        &mut g,
+        Action::PayCosts {
+            payment: [0, 0, 0, 2, 0, 4],
+        },
+    );
+    settle(&mut g);
+    assert_eq!(g.object_ref(source), reference);
+    assert_eq!(g.object_view(source).name(), "Erupting Dreadwolf");
+    assert_eq!(stats(&g, source), (6, 4));
+    g.state.objects[source as usize].summoning_sick = false;
+    start_attackers(&mut g);
+    attack(&mut g, source);
+    target(&mut g, Target::Player(P.other()));
+    settle(&mut g);
+    assert_eq!(g.state.players[1].life, 18);
+}
+
+#[test]
+fn spreading_flames_divides_the_exact_six_and_allows_zero_creatures() {
+    let mut g = scenario(P);
+    let spell = emn(&mut g, P, "Spreading Flames", Zone::Hand);
+    let a = put(&mut g, P.other(), "Shivan Dragon", Zone::Battlefield);
+    let b = put(&mut g, P.other(), "Shivan Dragon", Zone::Battlefield);
+    let mut none = g.clone();
+    announce(&mut none, spell, &[]);
+    settle(&mut none);
+    assert_eq!(none.object_view(a).damage, 0);
+    act(&mut g, Action::AnnounceCast { card: spell });
+    choose_targets(&mut g, &[Target::Card(a), Target::Card(b)]);
+    reject(&mut g, Action::AllocateTargetAmount { amount: 6 });
+    act(&mut g, Action::AllocateTargetAmount { amount: 4 });
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(g.object_view(a).damage, 4);
+    assert_eq!(g.object_view(b).damage, 2);
+}
+
+#[test]
+fn stromkirk_condemned_pumps_the_current_vampires_once() {
+    let mut g = scenario(P);
+    let source = emn(&mut g, P, "Stromkirk Condemned", Zone::Battlefield);
+    let friend = put(&mut g, P, "Olivia's Dragoon", Zone::Battlefield);
+    let opponent = put(&mut g, P.other(), "Olivia's Dragoon", Zone::Battlefield);
+    let discard = put(&mut g, P, "Forest", Zone::Hand);
+    put(&mut g, P, "Mountain", Zone::Hand);
+    activate(&mut g, source, 0);
+    pay_materials(&mut g, &[discard]);
+    settle(&mut g);
+    assert_eq!(stats(&g, source), (3, 3));
+    assert_eq!(stats(&g, friend), (3, 3));
+    assert_eq!(stats(&g, opponent), (2, 2));
+    let later = put(&mut g, P, "Olivia's Dragoon", Zone::Battlefield);
+    assert_eq!(stats(&g, later), (2, 2));
+    reject(
+        &mut g,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+}
+
+#[test]
+fn stromkirk_occultist_madness_and_combat_grant_exact_public_play() {
+    let mut g = scenario(P);
+    let vampire = emn(&mut g, P, "Stromkirk Occultist", Zone::Hand);
+    let top = put(&mut g, P, "Mountain", Zone::Library);
+    madness_offer(&mut g, vampire, [0, 0, 0, 1, 0, 1], &[]);
+    settle(&mut g);
+    assert!(g.keywords(vampire).contains(Keywords::TRAMPLE));
+    g.state.objects[vampire as usize].summoning_sick = false;
+    start_attackers(&mut g);
+    attack(&mut g, vampire);
+    passes(&mut g);
+    act(&mut g, Action::FinishBlockers);
+    passes(&mut g);
+    settle(&mut g);
+    assert_eq!(g.object_view(top).zone, Zone::Exile);
+    g.begin_step(Step::Main2);
+    g.prepare_triggers();
+    choose(
+        &mut g,
+        |action| matches!(action, Action::PlayLand { card } if *card == top),
+    );
+    assert_eq!(g.object_view(top).zone, Zone::Battlefield);
+}
+
+#[test]
+fn voldaren_pariah_pays_three_other_creatures_and_opponent_sacrifices_three() {
+    let mut g = scenario(P);
+    let source = emn(&mut g, P, "Voldaren Pariah", Zone::Hand);
+    madness_offer(&mut g, source, [0, 0, 3, 0, 0, 0], &[]);
+    settle(&mut g);
+    let allies = [(); 3].map(|_| put(&mut g, P, "Bear Cub", Zone::Battlefield));
+    let opponents = [(); 4].map(|_| put(&mut g, P.other(), "Bear Cub", Zone::Battlefield));
+    let before = g.object_ref(source);
+    activate(&mut g, source, 0);
+    reject(&mut g, Action::ChooseAdditionalCost { object: before });
+    pay_materials(&mut g, &allies);
+    passes(&mut g);
+    target(&mut g, Target::Player(P.other()));
+    passes(&mut g);
+    assert_eq!(g.actor(), Some(P.other()));
+    for &id in &opponents[..3] {
+        choose_card(&mut g, id);
+    }
+    settle(&mut g);
+    assert_eq!(g.object_ref(source), before);
+    assert_eq!(g.object_view(source).name(), "Abolisher of Bloodlines");
+    assert_eq!(stats(&g, source), (6, 5));
+    assert!(g.keywords(source).contains(Keywords::FLYING));
+    assert!(
+        allies
+            .iter()
+            .chain(&opponents[..3])
+            .all(|&id| g.object_view(id).zone == Zone::Graveyard)
+    );
+    assert_eq!(g.object_view(opponents[3]).zone, Zone::Battlefield);
+}
+
+#[test]
+fn whispers_of_emrakul_discards_by_seed_at_each_delirium_boundary() {
+    for delirium in [false, true] {
+        let mut g = scenario(P);
+        let spell = emn(&mut g, P, "Whispers of Emrakul", Zone::Hand);
+        for name in ["Forest", "Bear Cub", "Shock"] {
+            put(&mut g, P, name, Zone::Graveyard);
+        }
+        put(
+            &mut g,
+            P,
+            if delirium {
+                "Divination"
+            } else {
+                "Giant Growth"
+            },
+            Zone::Graveyard,
+        );
+        for name in ["Swamp", "Mountain", "Forest"] {
+            put(&mut g, P.other(), name, Zone::Hand);
+        }
+        cast(&mut g, spell, Some(Target::Player(P.other())));
+        let mut replay = g.clone();
+        settle(&mut g);
+        settle(&mut replay);
+        assert_eq!(g.hand_count(P.other()), if delirium { 1 } else { 2 });
+        assert_eq!(g.snapshot(), replay.snapshot());
+    }
+}
+
+#[test]
+fn liliana_the_last_hope_loyalty_and_emblem_use_current_zombies() {
+    let mut g = scenario(P);
+    let walker = emn(&mut g, P, "Liliana, the Last Hope", Zone::Hand);
+    let victim = put(&mut g, P.other(), "Bear Cub", Zone::Battlefield);
+    let recovery = put(&mut g, P, "Hill Giant", Zone::Library);
+    put(&mut g, P, "Mountain", Zone::Library);
+    put(&mut g, P, "Wailing Ghoul", Zone::Battlefield);
+    put(&mut g, P, "Gravedigger", Zone::Battlefield);
+    cast(&mut g, walker, None);
+    settle(&mut g);
+    assert_eq!(g.counter_count(walker, CounterKind::Loyalty), 3);
+
+    let mut up = g.clone();
+    activate(&mut up, walker, 0);
+    choose_targets(&mut up, &[Target::Card(victim)]);
+    pay_if_pending(&mut up);
+    settle(&mut up);
+    assert_eq!(up.counter_count(walker, CounterKind::Loyalty), 4);
+    assert_eq!(stats(&up, victim), (0, 1));
+
+    let mut down = g.clone();
+    activate(&mut down, walker, 1);
+    pay_if_pending(&mut down);
+    passes(&mut down);
+    assert_eq!(down.object_view(recovery).zone, Zone::Graveyard);
+    choose_card(&mut down, recovery);
+    settle(&mut down);
+    assert_eq!(down.object_view(recovery).zone, Zone::Hand);
+    assert_eq!(down.counter_count(walker, CounterKind::Loyalty), 1);
+
+    g.add_counter(walker, CounterKind::Loyalty, 4);
+    activate(&mut g, walker, 2);
+    pay_if_pending(&mut g);
+    settle(&mut g);
+    assert_eq!(g.object_view(walker).zone, Zone::Graveyard);
+    g.begin_step(Step::End);
+    g.prepare_triggers();
+    settle(&mut g);
+    assert_eq!(token_count(&g, P, "Zombie Token"), 4);
 }

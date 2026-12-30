@@ -1,0 +1,61 @@
+{
+  "name": "Stromkirk Condemned",
+  "catalogue_id": 18125,
+  "oracle_id": "67b87332-44e1-4948-9269-5fc8f6107d0e",
+  "facts_sha256": "c391d06c477e62f7d958d4e125d81c77490a439c03e6f98a3b4a513009e0e117",
+  "physical_metadata_sha256": "e9e0d3f8d5cee15d8a4d614bdba34655b07b928659a155798fa0580d1f40c092",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/StromkirkCondemned.java",
+  "java_sha256": "2558175b2d271898cd874ba1ed42dbaaa587389f75704ed40b3e5c85cd4d7388",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/LimitedTimesPerTurnActivatedAbility.java",
+      "sha256": "11b6039cca03fb60836b3339e38e2b2dccfb7a47bfa599964d14ebf12696cdf7"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/DiscardCardCost.java",
+      "sha256": "085ef2bd42c1943cba6d91100388647826c8d236f4bacfc79140b806a340d189"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostAllEffect.java",
+      "sha256": "207759bf847022c212e713d520d0899243c37ef89c90c19473082c0ddd03099e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/eldritch-moon-release-notes-2016-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "c4a8403e-bf4c-4aae-9102-188f49c61ddf",
+    "set": "emn",
+    "collector_number": "106",
+    "uri": "https://scryfall.com/card/emn/106/stromkirk-condemned?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c4a8403e-bf4c-4aae-9102-188f49c61ddf",
+    "type_line": "Creature — Vampire Horror",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aemn+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
+    "oracle_text_sha256": "951d017a9af77bce8e6ba6c460875d34dc65bc4c4ae33cb1bfd43a268dda56cf"
+  },
+  "complete": false,
+  "rules_tests": "tests/emn_black_red_cards.rs::stromkirk_condemned_pumps_the_current_vampires_once"
+}

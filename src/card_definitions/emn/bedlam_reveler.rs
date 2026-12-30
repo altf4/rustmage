@@ -15,14 +15,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         })],
     }],
     triggers: &[
-        TriggeredAbility::untargeted(
-            TriggerCondition::SpellCast {
-                relation: CastRelation::You,
-                filter: CastFilter::Noncreature,
-                ordinal: None,
-            },
-            &[Instruction::grow(Subject::Source, 1, 1)],
-        ),
+        TriggeredAbility::PROWESS,
         TriggeredAbility::enters(&[
             Instruction::discard_hand(PlayerSet::Controller),
             Instruction::draw(3),

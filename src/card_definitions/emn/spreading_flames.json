@@ -1,0 +1,51 @@
+{
+  "name": "Spreading Flames",
+  "catalogue_id": 18124,
+  "oracle_id": "95bedd11-ed01-4cb1-bcdb-c5f9fdba8c79",
+  "facts_sha256": "5663b2598d905f6e6d7f6db9214ab5dad51f021629ca6ff9e7515d8c8d75a2ad",
+  "physical_metadata_sha256": "4500442a0f0c11ecefb73ea01919ea4b37137b07e3410f40c039e8a8afecc1d6",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SpreadingFlames.java",
+  "java_sha256": "cfbe0c55c3f89343b2cf995933f13d83cbef7eb037c8f640e4ee97e3fb7e9931",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageMultiEffect.java",
+      "sha256": "8abe9d89813203699d21532058cc5a3ffb2fc4cd247dc3cd960a076863a96818"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanentAmount.java",
+      "sha256": "39059e7727fb6a2d73dd37bf6e148419181fa315f60da40642d94c49adff7fb0"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/eldritch-moon-release-notes-2016-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "c655b1dc-8df1-44c8-a963-bd0a671ec7e5",
+    "set": "emn",
+    "collector_number": "143",
+    "uri": "https://scryfall.com/card/emn/143/spreading-flames?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c655b1dc-8df1-44c8-a963-bd0a671ec7e5",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aemn+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
+    "oracle_text_sha256": "93c26b0701128518bb408223fe9c78599a28a9e5b01ccdb0b1323fa7490c298d"
+  },
+  "complete": false,
+  "rules_tests": "tests/emn_black_red_cards.rs::spreading_flames_divides_the_exact_six_and_allows_zero_creatures"
+}
