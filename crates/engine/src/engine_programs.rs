@@ -17407,7 +17407,7 @@ impl Game {
                     let mut size = copies::SampledTokenSize::new(self.item_amount(power, &item));
                     if let Instruction::CreateSizedTokenThenCleanup { toughness, .. } = instruction
                     {
-                        size = size.with_toughness(toughness);
+                        size = size.with_toughness(i128::from(toughness));
                     }
                     let recipe = CopyRecipe::new(token).with_sampled_size(size);
                     self.stage_copy_creation_inner(
@@ -21299,8 +21299,12 @@ impl Game {
                 Instruction::DestroyTargetsRememberCopies { minimum_x } => {
                     self.destroy_targets_remember_copies(&item, minimum_x);
                 }
-                Instruction::CaptureGraveyardCreatureCopyAndSizedToken { .. }
-                | Instruction::CreateRememberedCopyAtIndex(_) => {}
+                Instruction::CaptureGraveyardCreatureCopyAndSizedToken { exceptions, sized_token } => {
+                    self.capture_graveyard_creature_copy_and_sized_token(&item, exceptions, sized_token);
+                }
+                Instruction::CreateRememberedCopyAtIndex(index) => {
+                    self.create_remembered_copy_at_index(&item, index);
+                }
                 Instruction::CreateRememberedCopies => {
                     self.create_remembered_copies(&item, None);
                 }
