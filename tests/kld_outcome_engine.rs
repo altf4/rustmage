@@ -231,3 +231,48 @@ fn a_self_targeted_named_search_checks_library_prohibitions_once_per_menu() {
         "search relation reads grew from {narrow} to {wide}"
     );
 }
+
+#[test]
+fn indestructible_is_a_legal_trigger_target_but_an_impossible_optional_destruction() {
+    const OPTIONAL: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OTHER_CREATURE)),
+            program: &[
+                Instruction::may(1),
+                Instruction::DestroyTargetGainLifeIfDestroyed,
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    let source = Card::GrizzlyBears;
+    let _rules = fixture_rules::activate(&[(source, &OPTIONAL)]);
+    let controller = Player::P0;
+    let mut game = scenario(controller);
+    let victim = put(
+        &mut game,
+        controller.other(),
+        "Hill Giant",
+        Zone::Battlefield,
+    );
+    game.state.objects[victim as usize].gained_keywords = Keywords::INDESTRUCTIBLE;
+    let creature = spawn(&mut game, controller, source, Zone::Hand);
+    cast(&mut game, creature, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(victim),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    reject(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(game.object_view(victim).zone, Zone::Battlefield);
+    assert_eq!(game.state.players[controller.index()].life, 20);
+}
