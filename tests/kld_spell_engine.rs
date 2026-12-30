@@ -974,3 +974,89 @@ fn nonhuman_prevention_matches_damage_sources_of_both_players_through_cleanup() 
     settle(&mut game);
     assert_eq!(game.state.players[P.index()].life, 16);
 }
+
+const EQUIPMENT_AID: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[
+            StaticAbilityFragment::CastTiming(CastFilter::Subtype("Aura")),
+            StaticAbilityFragment::CastTiming(CastFilter::Subtype("Equipment")),
+        ],
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Equipment"])),
+        targets: one(TargetRule::YOUR_CREATURE),
+        program: &[
+            Instruction::may_if(OptionalCondition::EnteringEquipmentCanAttachToTarget, 1),
+            Instruction::AttachEnteringEquipmentToTarget,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn aid_targets_a_creature_for_the_exact_entering_equipment_at_off_turn_priority() {
+    let aid = Card::from_name("Glorious Anthem").unwrap();
+    let _rules = fixture_rules::activate(&[(aid, &EQUIPMENT_AID)]);
+    let mut game = scenario(Q);
+    spawn(&mut game, P, aid, Zone::Battlefield);
+    let recipient = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let enemy = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let equipment = put(&mut game, P, "Short Sword", Zone::Hand);
+    let old = put(&mut game, P, "Bone Saw", Zone::Battlefield);
+    let other_artifact = put(&mut game, P, "Mind Stone", Zone::Hand);
+    let aura = put(&mut game, P, "Pacifism", Zone::Hand);
+    let removal = put(&mut game, Q, "Naturalize", Zone::Hand);
+
+    act(&mut game, Action::Pass);
+    reject(
+        &mut game,
+        Action::AnnounceCast {
+            card: other_artifact,
+        },
+    );
+    cast(&mut game, aura, Some(Target::Card(enemy)));
+    settle(&mut game);
+    assert_eq!(game.object_view(aura).zone, Zone::Battlefield);
+    if game.actor() == Some(Q) {
+        act(&mut game, Action::Pass);
+    }
+    cast(&mut game, equipment, None);
+    passes(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(enemy),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(recipient),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    let mut stale = game.clone();
+    if stale.actor() == Some(P) {
+        act(&mut stale, Action::Pass);
+    }
+    cast(&mut stale, removal, Some(Target::Card(equipment)));
+    passes(&mut stale);
+    passes(&mut stale);
+    passes(&mut game);
+    let mut decline = game.clone();
+    branch(&mut decline, Action::ChooseOptional { accept: false });
+    assert_eq!(decline.state.objects[equipment as usize].attached_to, None);
+    branch(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(
+        game.state.objects[equipment as usize].attached_to,
+        Some(game.object_ref(recipient))
+    );
+    assert_eq!(game.state.objects[old as usize].attached_to, None);
+    assert_eq!(stale.state.pending, Pending::Priority);
+    assert_eq!(stale.object_view(equipment).zone, Zone::Graveyard);
+}

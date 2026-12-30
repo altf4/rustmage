@@ -6477,6 +6477,7 @@ impl Game {
             OptionalCondition::EventEquipmentCanAttach => {
                 self.event_equipment_for_source(item).is_some()
             }
+            OptionalCondition::EnteringEquipmentCanAttachToTarget => true,
             OptionalCondition::AttachmentEventLive => item
                 .attachment_trigger
                 .as_deref()
@@ -13025,6 +13026,7 @@ impl Game {
                         self.attach_equipment(source.object, target);
                     }
                 }
+                Instruction::AttachEnteringEquipmentToTarget => {}
                 Instruction::AttachTargetEquipmentToEntering => {
                     if let Some(recipient) = item.entering_object
                         && let Some(equipment) = item

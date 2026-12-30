@@ -5068,6 +5068,7 @@ pub enum OptionalCondition {
     EventPermanentOnBattlefield,
     EventCardCanReturnFromGraveyard,
     EventEquipmentCanAttach,
+    EnteringEquipmentCanAttachToTarget,
     AttachmentEventLive,
     CombatDamageDealerOnBattlefield,
     RememberedExiledCreature,
@@ -8605,6 +8606,8 @@ pub enum Instruction {
     /// Attach the resolving Equipment to an exact, previously determined permanent.
     AttachSourceTo(AttachmentRecipient),
     AttachTargetEquipmentToEntering,
+    /// Attach the exact Equipment that caused this entry trigger to its target.
+    AttachEnteringEquipmentToTarget,
     UnattachEventObject,
     ExileAttached,
     /// One optional nontargeting Equipment attachment to the selected target group.
