@@ -79,6 +79,7 @@
   "complete": false,
   "rules_tests": [
     "tests/kld_green_gold_cards.rs::printed_fabricate_cards_resolve_both_branches_and_prohibited_placement",
-    "tests/kld_green_gold_cards.rs::cultivator_samples_its_power_and_boosts_only_other_attackers"
+    "tests/kld_green_gold_cards.rs::cultivator_samples_its_power_and_boosts_only_other_attackers",
+    "tests/kld_green_gold_cards.rs::cultivator_may_shrink_other_attackers_using_live_or_last_known_negative_power"
   ]
 }
