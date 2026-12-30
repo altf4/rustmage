@@ -29,6 +29,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     distribution(audit);
     distributed_removal(audit);
     distributed_movement(audit);
+    simultaneous_sacrifice_x(audit);
     recipient(audit);
     existing_player_counter(audit);
     player_recipient(audit);
@@ -224,6 +225,63 @@ fn distributed_removal(audit: &mut Audit) {
         t.game()
             .counter_count(t.id("Hill Giant"), CounterKind::PlusOne),
         262
+    );
+}
+
+fn simultaneous_sacrifice_x(audit: &mut Audit) {
+    const SPELL: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::up_to(usize::MAX, TargetRule::CREATURE),
+            &[TargetsExactlyX, Instruction::DESTROY],
+        ),
+        extras: &CardExtras {
+            additional_cost: Some(AdditionalCost {
+                kind: EffectChoiceKind::SacrificeXPermanents,
+                filter: SacrificeFilter::CREATURE,
+            }),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Grizzly Bears", "Bear Cub", "Tidy Conclusion"])
+        .rules("Tidy Conclusion", &SPELL)
+        .start(audit);
+    t.resolve("Grizzly Bears");
+    t.resolve("Bear Cub");
+    t.announce("Tidy Conclusion");
+    assert_eq!(t.kind(), K::X);
+    t.reject(Action::ChooseX { value: 3 });
+    t.act(Action::ChooseX { value: 2 });
+    t.target_card("Grizzly Bears");
+    t.target_card("Bear Cub");
+    if t.game().legal_actions().contains(&Action::FinishTargets) {
+        t.act(Action::FinishTargets);
+    }
+
+    let first = t.game().object_ref(t.id("Grizzly Bears"));
+    let second = t.game().object_ref(t.id("Bear Cub"));
+    let mut chosen = [first, second].into_iter();
+    for _ in 0..12 {
+        if t.kind() == K::Priority {
+            break;
+        }
+        match t.kind() {
+            K::CastCosts => t.pick(|action| matches!(action, Action::ChooseCastCost { .. })),
+            K::AdditionalCost => t.act(Action::ChooseAdditionalCost {
+                object: chosen.next().expect("exactly two sacrifice selections"),
+            }),
+            K::PayCosts => t.pay(),
+            other => panic!("unexpected nonmana X cost decision {other:?}"),
+        }
+    }
+    assert_eq!(t.kind(), K::Priority);
+    assert!(chosen.next().is_none());
+    assert_eq!(t.game().object_view(first.card).zone, Zone::Graveyard);
+    assert_eq!(t.game().object_view(second.card).zone, Zone::Graveyard);
+    t.pass();
+    assert_eq!(
+        t.game().object_view(t.id("Tidy Conclusion")).zone,
+        Zone::Graveyard
     );
 }
 

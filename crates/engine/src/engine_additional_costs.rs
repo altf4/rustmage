@@ -1254,6 +1254,66 @@ impl Game {
                 })
         })
     }
+    pub(super) fn visit_independent_sacrifice_count_choices(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> Option<bool> {
+        let a = self.state.announcing.as_ref()?;
+        if !a.spell_sacrifice_count_x() {
+            return None;
+        }
+        let source = a.item.source?.object;
+        let spec = a.additional_cost()?;
+        let EffectChoiceKind::SacrificePermanents(amount) = spec.kind else {
+            return None;
+        };
+        let costs = a.cast_costs.as_ref()?;
+        let selected = a
+            .additional_group
+            .as_deref()
+            .map_or(&[][..], |group| group.as_slice());
+        let unpaid = || {
+            legality_work::rows(&costs.clauses)
+                .iter()
+                .filter(|row| !row.paid)
+        };
+        let independent = unpaid().all(|row| row.clause == CastCostClause::Additional)
+            || (unpaid().all(|row| {
+                matches!(
+                    row.clause,
+                    CastCostClause::Mana | CastCostClause::Additional
+                )
+            }) && self.sacrifice_count_group_preserves_mana(a));
+        if !independent {
+            return None;
+        }
+        if selected.len() >= amount as usize || !self.cast_cost_group_fundable(selected, false) {
+            return Some(false);
+        }
+        let valid = |object| self.additional_candidate(spec, a.item.controller, source, object);
+        if let Some(action) = proposed {
+            return Some(matches!(action, Action::ChooseAdditionalCost { object }
+                if !legality_work::rows(selected).contains(object)
+                    && valid(*object) && emit(Action::ChooseAdditionalCost { object: *object })));
+        }
+        let selected = linear::IdSet::objects(selected);
+        Some(
+            legality_work::rows(&self.state.objects)
+                .iter()
+                .enumerate()
+                .any(|(id, object)| {
+                    if object.zone != Zone::Battlefield || object.controller != a.item.controller {
+                        return false;
+                    }
+                    let object = self.object_ref(id as CardId);
+                    valid(object)
+                        && !selected.contains(linear::identity(Some(object)))
+                        && emit(Action::ChooseAdditionalCost { object })
+                }),
+        )
+    }
+
     pub(super) fn additional_choice_available(&self, object: ObjectRef) -> bool {
         #[cfg(feature = "test-support")]
         legality_work::choice_check();

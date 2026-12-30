@@ -7688,6 +7688,9 @@ impl Game {
                 if let Some(done) = self.visit_nested_sacrifice_cost(proposed, &mut emit) {
                     return done;
                 }
+                if let Some(done) = self.visit_independent_sacrifice_count_choices(proposed, emit) {
+                    return done;
+                }
                 for (id, _) in s.objects.iter().enumerate() {
                     let object = self.object_ref(id as CardId);
                     if proposed.is_some_and(|a| !matches!(a, Action::ChooseAdditionalCost {object:wanted} if *wanted == object)) {continue;}

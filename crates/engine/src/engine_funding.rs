@@ -5339,6 +5339,33 @@ impl Game {
         Some(u32::try_from(count).unwrap_or(u32::MAX))
     }
 
+    /// A common payment witness covers every donor only when sacrificing any
+    /// eligible creature leaves the stationary mana inventory untouched.
+    pub(super) fn sacrifice_count_group_preserves_mana(&self, a: &Announcement) -> bool {
+        if self.stationary_sacrifice_spell_ceiling(a).is_none() {
+            return false;
+        }
+        let query = self.characteristic_query();
+        legality_work::rows(&self.state.objects)
+            .iter()
+            .enumerate()
+            .all(|(id, object)| {
+                if object.zone != Zone::Battlefield || object.controller != a.item.controller {
+                    return true;
+                }
+                let kinds = query.kinds(id as CardId);
+                kinds & crate::cards::CREATURE_KIND == 0
+                    || (kinds & crate::cards::LAND_KIND == 0
+                        && object
+                            .card
+                            .activations()
+                            .iter()
+                            .all(|ability| ability.mana_production().is_none())
+                        && ability_world::CharacteristicWorld::granted_mana(self, id as CardId)
+                            .is_empty())
+            })
+    }
+
     pub(super) fn can_fund_sacrifice_group(
         &self,
         goal: FundingGoal,
