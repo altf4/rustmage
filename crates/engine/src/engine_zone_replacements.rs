@@ -561,10 +561,22 @@ impl Game {
         }
     }
     pub(super) fn marked_for_exile_on_exit(&self, object: ObjectRef) -> bool {
-        self.state.zone_rules.as_ref().is_some_and(|state| {
-            legality_work::stack_spell_batch_rows(state.exile_on_exit.len());
-            state.exile_on_exit.contains(&object)
-        })
+        let Some(rules) = &self.state.zone_rules else {
+            return false;
+        };
+        let rows = &rules.exile_on_exit;
+        !rows.is_empty()
+            && ability_evaluation::stack_exile_on_exit_mark(self, object).unwrap_or_else(|| {
+                legality_work::stack_spell_batch_rows(rows.len());
+                rows.contains(&object)
+            })
+    }
+
+    pub(super) fn stack_exile_on_exit_marks(&self) -> &[ObjectRef] {
+        self.state
+            .zone_rules
+            .as_ref()
+            .map_or(&[], |rules| rules.exile_on_exit.as_slice())
     }
 
     pub(super) fn mark_exile_on_exit(&mut self, object: ObjectRef) {
@@ -611,34 +623,49 @@ impl Game {
             })
     }
 
+    /// Retire exact marks after planning the whole sweep, while preserving
+    /// unrelated or prevented moves and the ordered keyed return receipts.
+    pub(super) fn forget_stack_zone_replacement_marks(
+        &mut self,
+        departed: impl Fn(ObjectRef) -> bool,
+    ) {
+        if let Some(rules) = &mut self.state.zone_rules {
+            legality_work::stack_spell_batch_rows(rules.dream_exiles.len());
+            rules.dream_exiles.retain(|mark| !departed(mark.object));
+            for rows in [
+                &mut rules.exile_on_exit,
+                &mut rules.graveyard_exile_spells,
+                &mut rules.graveyard_bottom_spells,
+                &mut rules.plot_spells,
+            ] {
+                legality_work::stack_spell_batch_rows(rows.len());
+                rows.retain(|reference| !departed(*reference));
+            }
+        }
+    }
+
     pub(super) fn forget_object_zone_replacements(
         &mut self,
         object: ObjectRef,
         completion: Option<ZoneMoveCompletion>,
+        stack_departures_prepared: bool,
     ) -> Option<SpellResolutionReturn> {
-        self.forget_dream_exile(object);
+        if !stack_departures_prepared {
+            self.forget_dream_exile(object);
+        }
         if let Some(rules) = &mut self.state.zone_rules {
-            legality_work::stack_spell_batch_rows(
-                rules.exile_on_exit.len()
-                    + rules.graveyard_exile_spells.len()
-                    + rules.graveyard_bottom_spells.len()
-                    + rules.plot_spells.len(),
-            );
-            if rules.exile_on_exit.contains(&object) {
-                rules.exile_on_exit.retain(|reference| *reference != object);
-            }
-            if rules.graveyard_exile_spells.contains(&object) {
-                rules
-                    .graveyard_exile_spells
-                    .retain(|reference| *reference != object);
-            }
-            if rules.graveyard_bottom_spells.contains(&object) {
-                rules
-                    .graveyard_bottom_spells
-                    .retain(|reference| *reference != object);
-            }
-            if rules.plot_spells.contains(&object) {
-                rules.plot_spells.retain(|reference| *reference != object);
+            if !stack_departures_prepared {
+                for rows in [
+                    &mut rules.exile_on_exit,
+                    &mut rules.graveyard_exile_spells,
+                    &mut rules.graveyard_bottom_spells,
+                    &mut rules.plot_spells,
+                ] {
+                    legality_work::stack_spell_batch_rows(rows.len());
+                    if rows.contains(&object) {
+                        rows.retain(|reference| *reference != object);
+                    }
+                }
             }
             if let Some(groups) = &mut rules.spell_resolution_returns
                 && groups.contains_key(&object)

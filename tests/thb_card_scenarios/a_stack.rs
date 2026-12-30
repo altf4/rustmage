@@ -714,8 +714,9 @@ fn stack_sweep_retires_aftermath_exit_marks_with_linear_work() {
         let sweep_card = spawn(&mut game, p, sweep, Zone::Hand);
         let unrelated = put(&mut game, p, "Bear Cub", Zone::Battlefield);
         game.mark_exile_on_exit(game.object_ref(unrelated));
+        let dreamer = put(&mut game, p, "Goliath Daydreamer", Zone::Battlefield);
         let mut spells = Vec::new();
-        for _ in 0..width {
+        for _ in 0..width / 2 {
             let card = put(&mut game, p, "Spring // Mind", Zone::Graveyard);
             act(
                 &mut game,
@@ -736,13 +737,31 @@ fn stack_sweep_retires_aftermath_exit_marks_with_linear_work() {
             assert_eq!(view.zone, Zone::Stack);
             assert!(view.exile_on_exit);
             spells.push(view.reference);
+            let dreamt = put(&mut game, p, "Opt", Zone::Hand);
+            cast(&mut game, dreamt, None);
+            passes(&mut game);
+            assert_eq!(game.object_view(dreamt).zone, Zone::Stack);
+            spells.push(game.object_ref(dreamt));
         }
+        assert_eq!(
+            game.state.zone_rules.as_ref().unwrap().dream_exiles.len(),
+            width / 2
+        );
+        game.move_object(dreamer, Zone::Graveyard);
         cast(&mut game, sweep_card, None);
         act(&mut game, Action::Pass);
         Game::take_stack_spell_batch_rows();
         act(&mut game, Action::Pass);
         let rows = Game::take_stack_spell_batch_rows();
         assert!(game.state.stack.is_empty());
+        assert!(
+            game.state
+                .zone_rules
+                .as_ref()
+                .unwrap()
+                .dream_exiles
+                .is_empty()
+        );
         for spell in spells {
             let after = game.object_view(spell.card);
             assert_eq!(after.zone, Zone::Exile);

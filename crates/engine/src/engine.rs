@@ -14825,7 +14825,11 @@ impl Game {
                             && matches!(row.origin, KeywordEffectOrigin::Resolution { .. })))
             });
         }
-        let spell_return = self.forget_object_zone_replacements(before.reference, plan.completion);
+        let spell_return = self.forget_object_zone_replacements(
+            before.reference,
+            plan.completion,
+            stack_departures_prepared,
+        );
         self.forget_cast_entry_counters(before.reference);
         if !stack_departures_prepared {
             self.capture_turn_callback_source_departure(&before);

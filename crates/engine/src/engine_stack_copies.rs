@@ -293,6 +293,7 @@ impl Game {
         self.capture_turn_callback_source_departures(exact);
         self.capture_source_prevention_departures(exact);
         self.capture_source_counter_departures(exact);
+        self.forget_stack_zone_replacement_marks(|object| exact(object).is_some());
     }
 
     pub(super) fn stack_target_rule_matches<W: ability_world::CharacteristicWorld + ?Sized>(

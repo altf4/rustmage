@@ -44,6 +44,11 @@ struct MoxColorFacts {
 
 type ExactRecipientRows = Rc<linear::IdMap<Vec<usize>>>;
 
+struct StackSpellLookups {
+    slots: linear::IdIndex,
+    exile_on_exit: linear::IdSet,
+}
+
 struct Layers {
     owner: LayerOwner,
     needed: Option<bool>,
@@ -89,7 +94,7 @@ struct Layers {
     characteristic_attachments: Option<ExactRecipientRows>,
     source_linked_characteristics: Option<ExactRecipientRows>,
     stack_target_types: linear::IdMap<(u16, u16)>,
-    stack_spell_slots: Option<linear::IdIndex>,
+    stack_spell_lookups: Option<StackSpellLookups>,
     creature_type_rows: Option<ExactRecipientRows>,
     type_providers: Option<Rc<characteristic_layers::TypeProviders>>,
     face_down: Option<linear::IdIndex>,
@@ -205,7 +210,7 @@ pub(super) fn during_visit<T>(
             characteristic_attachments: None,
             source_linked_characteristics: None,
             stack_target_types: linear::IdMap::default(),
-            stack_spell_slots: None,
+            stack_spell_lookups: None,
             creature_type_rows: None,
             type_providers: None,
             face_down: None,
@@ -247,10 +252,10 @@ pub(super) fn during_visit<T>(
 /// Borrow an indexed stack while freezing the pre-event views of the spells
 /// in one move. Restore the previous scope before any zone move commits.
 pub(super) fn during_stack_spell_lookup<T>(game: &Game, read: impl FnOnce() -> T) -> T {
-    struct Restore<'a>(&'a Game, Option<linear::IdIndex>);
+    struct Restore<'a>(&'a Game, Option<StackSpellLookups>);
     impl Drop for Restore<'_> {
         fn drop(&mut self) {
-            current(self.0, |layers| layers.stack_spell_slots = self.1.take());
+            current(self.0, |layers| layers.stack_spell_lookups = self.1.take());
         }
     }
 
@@ -264,7 +269,13 @@ pub(super) fn during_stack_spell_lookup<T>(game: &Game, read: impl FnOnce() -> T
                 slots.insert(u128::from(source.id), index);
             }
         }
-        let previous = current(game, |layers| layers.stack_spell_slots.replace(slots)).flatten();
+        let marks = game.stack_exile_on_exit_marks();
+        legality_work::stack_spell_batch_rows(marks.len());
+        let lookup = StackSpellLookups {
+            slots,
+            exile_on_exit: linear::IdSet::objects(marks),
+        };
+        let previous = current(game, |layers| layers.stack_spell_lookups.replace(lookup)).flatten();
         let _restore = Restore(game, previous);
         read()
     })
@@ -273,9 +284,20 @@ pub(super) fn during_stack_spell_lookup<T>(game: &Game, read: impl FnOnce() -> T
 pub(super) fn stack_spell_slot(game: &Game, card: CardId) -> Option<Option<usize>> {
     current(game, |layers| {
         layers
-            .stack_spell_slots
+            .stack_spell_lookups
             .as_ref()
-            .map(|slots| slots.get(u128::from(card)))
+            .map(|lookup| lookup.slots.get(u128::from(card)))
+    })
+    .flatten()
+}
+
+pub(super) fn stack_exile_on_exit_mark(game: &Game, object: ObjectRef) -> Option<bool> {
+    current(game, |layers| {
+        layers.stack_spell_lookups.as_ref().map(|lookup| {
+            lookup
+                .exile_on_exit
+                .contains(linear::identity(Some(object)))
+        })
     })
     .flatten()
 }
