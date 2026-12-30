@@ -819,3 +819,110 @@ fn disjunctive_external_sacrifice_is_manual_and_uses_the_chosen_destination() {
     drain(&mut g);
     assert_eq!(g.object_view(spell).zone, Zone::Battlefield);
 }
+
+const PAID_HORROR: Card = Card::from_catalogue_id(15992);
+const SELF_AND_OTHER_CREATURES: CardRules = CardRules {
+    effect: Effect::Creature(3, 2),
+    activated: &[ability(
+        ActivationCost {
+            tap: true,
+            sacrifice: true,
+            additional: Some(AdditionalCost {
+                kind: EffectChoiceKind::FilteredCost {
+                    action: CostAction::SacrificeRange { minimum: 0 },
+                    any: &[CostMatch::WithoutSubtype("Eldrazi")],
+                },
+                filter: SacrificeFilter {
+                    other: true,
+                    ..SacrificeFilter::CREATURE
+                },
+            }),
+            ..ActivationCost::ZERO
+        },
+        TargetPlan::NONE,
+        &[Instruction::CreateTokens {
+            players: PlayerSet::Controller,
+            token: PAID_HORROR,
+            amount: AmountValue::PaidAdditionalCostCount,
+            tapped: false,
+        }],
+    )],
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::CreatureGroupBonus {
+            filters: &[CreatureFilter::OTHER_YOURS],
+            stats: Stats {
+                power: 0,
+                toughness: 1,
+            },
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+const PREDEATH_TOUGHNESS_OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CreatureDiesWithMinimumToughness {
+            relation: CastRelation::You,
+            minimum: 4,
+        },
+        &[Instruction::draw(1)],
+    )],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_fixed_source_sacrifice_and_optional_creatures_share_one_payment_batch() {
+    let source = named("Bear Cub");
+    let observer = named("Savannah Lions");
+    let _fixture = fixture_rules::activate(&[
+        (source, &SELF_AND_OTHER_CREATURES),
+        (observer, &PREDEATH_TOUGHNESS_OBSERVER),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let evangel = spawn(&mut game, player, source, Zone::Battlefield);
+        spawn(&mut game, player, observer, Zone::Battlefield);
+        let donor = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let foreign = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+        let changeling = put(&mut game, player, "Masked Vandal", Zone::Battlefield);
+        game.state.players[player.index()].mana = [0; 6];
+        assert_eq!(game.stats(donor).toughness, 4);
+        begin(&mut game, evangel, None);
+        for illegal in [evangel, foreign, changeling] {
+            reject_selection(&mut game, illegal);
+        }
+
+        let exact = game.object_ref(donor);
+        let select = Action::ChooseAdditionalCost { object: exact };
+        let choice = game.snapshot();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == select)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, game.revision(), index).unwrap();
+        act(&mut game, select.clone());
+        assert_eq!(indexed.snapshot(), game.snapshot());
+        indexed.restore(&choice).unwrap();
+        act(&mut indexed, select);
+        assert_eq!(indexed.snapshot(), game.snapshot());
+
+        finish(&mut game);
+        assert_eq!(game.object_view(evangel).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(donor).zone, Zone::Graveyard);
+        assert!(game.on_battlefield(foreign));
+        assert!(game.on_battlefield(changeling));
+        drain(&mut game);
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+        assert_eq!(
+            game.controlled_token_ids(player)
+                .filter(|&id| game.object_view(id).card == PAID_HORROR)
+                .count(),
+            2
+        );
+    }
+}
