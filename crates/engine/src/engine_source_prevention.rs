@@ -817,6 +817,7 @@ impl Game {
         else {
             return Vec::new();
         };
+        legality_work::relation_reads(state.shields.len());
         state
             .shields
             .iter()

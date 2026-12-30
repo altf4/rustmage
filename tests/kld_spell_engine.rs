@@ -589,3 +589,92 @@ fn new_retarget_bindings_skip_unrelated_attached_observers() {
     );
     measure(8, 12, true);
 }
+
+#[test]
+fn simultaneous_damage_skips_shields_for_other_sources_and_recipients() {
+    const NEXT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::PreventNextSourceDamageToController { color: None }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let proxy = Card::from_name("Glorious Anthem").unwrap();
+    let next = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(proxy, &SOURCE_SHIELD), (next, &NEXT)]);
+    let measure = |width, shields, with_match| {
+        let mut game = scenario(P);
+        let protection = spawn(&mut game, P, proxy, Zone::Battlefield);
+        game.state.players[P.index()].add_player_counter(PlayerCounterKind::Energy, 2 * shields);
+        for _ in 0..shields {
+            let unrelated = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+            let source = game.object_ref(unrelated);
+            activate(&mut game, protection, None);
+            passes(&mut game);
+            act(&mut game, Action::ChooseDamageSource { source });
+        }
+        let dealer = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+        let shield = spawn(&mut game, P, next, Zone::Hand);
+        cast(&mut game, shield, None);
+        passes(&mut game);
+        let source = game.object_ref(dealer);
+        act(&mut game, Action::ChooseDamageSource { source });
+
+        let cards: Vec<_> = (0..width)
+            .map(|_| put(&mut game, P, "Hill Giant", Zone::Battlefield))
+            .collect();
+        let source = game.damage_source(dealer);
+        let hit = |target| DamageEvent {
+            source,
+            target,
+            amount: 1,
+            combat: false,
+            preventable: true,
+        };
+        let mut events = cards
+            .iter()
+            .copied()
+            .map(Target::Card)
+            .map(hit)
+            .collect::<Vec<_>>();
+        if with_match {
+            // Put the one live candidate last, so the no-candidate prefix must
+            // be checked before the replacement batch processes that prefix.
+            events.push(hit(Target::Player(P)));
+        }
+        Game::take_relation_reads();
+        game.apply_damage_batch(&events);
+        assert!(!game.advance_replacements(false));
+        let reads = Game::take_relation_reads();
+
+        assert!(cards.iter().all(|&card| game.object_view(card).damage == 1));
+        assert_eq!(game.state.players[P.index()].life, 20);
+        assert_eq!(
+            game.chosen_source_shields().unwrap().len(),
+            shields as usize + usize::from(!with_match)
+        );
+        game.apply_damage_batch(&[hit(Target::Player(P))]);
+        assert!(!game.advance_replacements(false));
+        assert_eq!(
+            game.state.players[P.index()].life,
+            if with_match { 19 } else { 20 }
+        );
+        reads
+    };
+    let measurements = [false, true].map(|with_match| {
+        let narrow = measure(8, 8, with_match);
+        let more_hits = measure(24, 8, with_match);
+        let more_shields = measure(8, 24, with_match);
+        let wide = measure(24, 24, with_match);
+        eprintln!(
+            "shield reads with_match={with_match}: {narrow}, {more_hits}, {more_shields}, {wide}"
+        );
+        (with_match, narrow, more_hits, more_shields, wide)
+    });
+    for (with_match, narrow, more_hits, more_shields, wide) in measurements {
+        assert!(
+            wide <= more_hits + more_shields + 48,
+            "chosen-source shield reads with hits and shields scaled separately and with_match={with_match}: {narrow}, {more_hits}, {more_shields}, {wide}"
+        );
+    }
+}
