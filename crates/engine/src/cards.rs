@@ -4831,6 +4831,7 @@ pub enum BattlefieldGroupEffect {
     DoubleCounters(CounterKind),
     Destroy,
     Exile,
+    ReturnToHand,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -5201,6 +5202,8 @@ pub enum TargetMove {
         require_exile: bool,
     },
     Hand,
+    /// Count physical cards that reach the resolving object's controller's hand.
+    HandCountedForController,
     Battlefield(ReturnSpec),
 }
 

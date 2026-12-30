@@ -19,10 +19,10 @@ const ANCIENT: CardRules = CardRules {
                     kind: PlayerCounterKind::Energy,
                     amount: 8,
                 }),
-                Instruction::ReturnBattlefield {
-                    filters: &[BattlefieldFilter::CREATURE],
-                    attacking: false,
-                    players: None,
+                Instruction::AffectBattlefieldGroup {
+                    group: BattlefieldGroup::OTHER_CREATURES,
+                    predicates: &[],
+                    effect: BattlefieldGroupEffect::ReturnToHand,
                 },
             ],
         )
@@ -53,7 +53,7 @@ const OUTCOME: CardRules = CardRules {
             },
         ),
         &[
-            Instruction::ReturnToHandCounted,
+            Instruction::all_targets(TargetMove::HandCountedForController),
             Instruction::Draw(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
