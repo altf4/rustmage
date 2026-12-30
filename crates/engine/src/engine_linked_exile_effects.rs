@@ -83,7 +83,12 @@ impl Game {
         if candidates.is_empty() {
             return false;
         }
-        self.offer_resolution_casts(ResolutionFreeCasts::new(owner, Zone::Exile, candidates, None));
+        self.offer_resolution_casts(ResolutionFreeCasts::new(
+            owner,
+            Zone::Exile,
+            candidates,
+            None,
+        ));
         true
     }
 

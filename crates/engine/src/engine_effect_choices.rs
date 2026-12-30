@@ -5756,14 +5756,18 @@ impl Game {
         let mut ids = Vec::new();
         for player in [self.state.active, self.state.active.other()] {
             let previous_len = ids.len();
-            ids.extend(choice.selected[player.index()].iter().filter_map(|reference| {
-                let object = &self.state.objects[reference.card as usize];
-                (object.zone == Zone::Hand
-                    && object.owner == player
-                    && object.generation == reference.generation
-                    && object.is_card())
-                .then_some(reference.card)
-            }));
+            ids.extend(
+                choice.selected[player.index()]
+                    .iter()
+                    .filter_map(|reference| {
+                        let object = &self.state.objects[reference.card as usize];
+                        (object.zone == Zone::Hand
+                            && object.owner == player
+                            && object.generation == reference.generation
+                            && object.is_card())
+                        .then_some(reference.card)
+                    }),
+            );
             if ids.len() != previous_len {
                 self.obscure_private_hand_selection(player);
                 if !bottom {

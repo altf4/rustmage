@@ -292,7 +292,9 @@ impl FundingState<'_> {
                 colors,
                 amount as u128,
             );
-            self.resources[idx].object.record_dealt_damage_this_turn(false);
+            self.resources[idx]
+                .object
+                .record_dealt_damage_this_turn(false);
             self.resources[idx].object.dealt_damage_this_incarnation = true;
             self.life = self
                 .life
