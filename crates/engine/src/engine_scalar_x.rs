@@ -374,16 +374,7 @@ impl Game {
                         .min(SCALAR_X_END),
                 )
             };
-            for &id in &self.state.static_sources {
-                let source = &self.state.objects[id as usize];
-                if source.controller != actor {
-                    for fragment in source.card.static_fragments() {
-                        if let crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellTaxAtManaValue { minimum, .. } = fragment {
-                            add_minimum(*minimum);
-                        }
-                    }
-                }
-            }
+            self.visit_spell_tax_mana_value_thresholds(actor, source, card, &mut add_minimum);
             if let Some(state) = &self.state.mana_lots {
                 for lot in &state.pools[actor.index()] {
                     if let mana_lots::ManaRestrictionView::SpellManaValueAtLeast(minimum) =
