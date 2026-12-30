@@ -656,7 +656,8 @@ fn crew_retains_both_contributions_from_an_overlapping_static_source() {
 
 #[test]
 fn priority_crew_offers_share_contributors_across_animated_vehicle_sources() {
-    for (vehicles, creatures) in [(8, 8), (32, 8), (8, 32), (32, 32)] {
+    let widths = [(8, 8), (32, 8), (8, 32), (32, 32)];
+    let measurements = widths.map(|(vehicles, creatures)| {
         let actor = Player::P0;
         let mut game = scenario(actor);
         let airships: Vec<_> = (0..vehicles)
@@ -668,13 +669,19 @@ fn priority_crew_offers_share_contributors_across_animated_vehicle_sources() {
         Game::take_named_type_condition_rows();
         let offered = game.legal_actions();
         let work = Game::take_named_type_condition_rows();
+        let missing = airships
+            .iter()
+            .filter(|&&source| !offered.contains(&activate(source, 0)))
+            .count();
+        (work, game.state.objects.len(), missing)
+    });
+    eprintln!(
+        "Airship/Crew widths {widths:?}, named-type reads, arena sizes, and missing offers {measurements:?}"
+    );
+    for ((vehicles, creatures), (work, arena, missing)) in widths.into_iter().zip(measurements) {
+        assert_eq!(missing, 0, "all {vehicles} Airships can offer Crew");
         assert!(
-            airships
-                .iter()
-                .all(|&source| offered.contains(&activate(source, 0)))
-        );
-        assert!(
-            (game.state.objects.len()..=2 * game.state.objects.len()).contains(&work),
+            (arena..=2 * arena).contains(&work),
             "{vehicles} Vehicle sources, {creatures} other creatures: {work} named-type reads"
         );
     }
