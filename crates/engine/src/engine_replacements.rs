@@ -16,7 +16,10 @@ impl PartialOrd for DamageHitKey<'_> {
 impl Ord for DamageHitKey<'_> {
     fn cmp(&self, other: &Self) -> Ordering {
         legality_work::damage_batch_key_comparison();
-        (self.0, self.1, self.2, self.3).cmp(&(other.0, other.1, other.2, other.3))
+        Ord::cmp(
+            &(self.0, self.1, self.2, self.3),
+            &(other.0, other.1, other.2, other.3),
+        )
     }
 }
 

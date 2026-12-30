@@ -298,8 +298,14 @@ locked.
 An immutable cast menu shares battlefield mana-value, devotion, and named-card
 counts. These earlier-layer facts remain valid when a proposed cast takes an
 off-battlefield card to the stack. Payment worlds evaluate their own changed
-battlefield sources. Source-specific prevention uses the exact source and
-recipient keys of each event and retains the applicable shields in stable order.
+battlefield sources. A plain Crew menu shares current controlled-name counts
+with its characteristic queries and computes eligible contributions once. Each
+Vehicle excludes its own exact contribution from that total.
+
+Source-specific prevention uses the exact source and recipient keys of each
+event and retains the applicable shields in stable order. Committing a multi-hit
+replacement batch uses an ordered index to combine identical positive hits in
+O(h log h) comparisons for h hits. Single-hit mana damage skips that index.
 
 ## Regression gates
 
