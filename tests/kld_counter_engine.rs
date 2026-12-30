@@ -1,6 +1,6 @@
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const ENERGY: PlayerCounterKind = PlayerCounterKind::Energy;
@@ -261,4 +261,87 @@ fn energy_receipts_preserve_distinct_positive_replacement_descendants() {
     assert_eq!(energy(&game, caster.other()), 3);
     assert_eq!(stats(&game, diverted), (4, 4));
     assert_eq!(stats(&game, original), (6, 6));
+}
+
+const PERMANENT_OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledCreatureCounterPlaced(CounterKind::PlusOne),
+        &[
+            Instruction::grow(Subject::Source, 2, 0),
+            Instruction::GainLife(PlayerSet::Controller, AmountValue::CounterPlacementAmount),
+        ],
+    )],
+    ..CardRules::EMPTY
+};
+
+const ARTIFACT_WITH_COUNTER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    extras: &CardExtras {
+        entry_counter_rules: &[EntryCounterRule {
+            guard: StepGuard::Always,
+            amount: EntryCounterAmount::FixedCounters(&[(CounterKind::PlusOne, 1)]),
+        }],
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+const GROW_ARTIFACTS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::put_group_counters(
+            BattlefieldGroup::ARTIFACTS,
+            CounterKind::PlusOne,
+            2,
+        )],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn controlled_permanent_counters_include_nontoken_artifact_entry_and_each_group_recipient() {
+    let observer = Card::from_name("Grizzly Bears").unwrap();
+    let artifact = Card::from_name("Mind Stone").unwrap();
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (observer, &PERMANENT_OBSERVER),
+        (artifact, &ARTIFACT_WITH_COUNTER),
+        (spell, &GROW_ARTIFACTS),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let watcher = spawn(&mut game, player, observer, Zone::Battlefield);
+    let opposing_watcher = spawn(&mut game, player.other(), observer, Zone::Battlefield);
+    let first = spawn(&mut game, player, artifact, Zone::Battlefield);
+    let second = spawn(&mut game, player, artifact, Zone::Hand);
+    let spell = spawn(&mut game, player, spell, Zone::Hand);
+    put(&mut game, player.other(), "Torpor Orb", Zone::Battlefield);
+
+    let mut prohibited = game.clone();
+    put(
+        &mut prohibited,
+        player.other(),
+        "Solemnity",
+        Zone::Battlefield,
+    );
+    cast(&mut prohibited, second, None);
+    settle(&mut prohibited);
+    assert_eq!(prohibited.counter_count(second, CounterKind::PlusOne), 0);
+    assert_eq!(stats(&prohibited, watcher), (2, 2));
+    assert_eq!(prohibited.state.players[player.index()].life, 20);
+
+    cast(&mut game, second, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(second, CounterKind::PlusOne), 1);
+    assert_eq!(stats(&game, watcher), (4, 2));
+    assert_eq!(game.state.players[player.index()].life, 21);
+
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(first, CounterKind::PlusOne), 2);
+    assert_eq!(game.counter_count(second, CounterKind::PlusOne), 3);
+    assert_eq!(stats(&game, watcher), (8, 2));
+    assert_eq!(stats(&game, opposing_watcher), (2, 2));
+    assert_eq!(game.state.players[player.index()].life, 25);
 }
