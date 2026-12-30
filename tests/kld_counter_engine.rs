@@ -546,7 +546,7 @@ const SACRIFICE_AND_DESTROY: CardRules = CardRules {
     ),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
-            kind: EffectChoiceKind::SacrificePermanents(2),
+            kind: EffectChoiceKind::SacrificeXPermanents,
             filter: SacrificeFilter::CREATURE,
         }),
         ..CardExtras::EMPTY

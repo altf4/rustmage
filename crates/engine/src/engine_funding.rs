@@ -5311,6 +5311,34 @@ impl Game {
         state.cost_group = Some((spec, group.into()));
         state.reachable(&goal)
     }
+    pub(super) fn stationary_sacrifice_spell_ceiling(&self, a: &Announcement) -> Option<u32> {
+        let source = a.item.source?;
+        let spec = source.card.additional_cost()?;
+        if spec.filter != SacrificeFilter::CREATURE
+            || !self.state.static_sources.is_empty()
+            || !self.state.tap_sources.is_empty()
+        {
+            return None;
+        }
+        let goal = self.funding_goal(a);
+        let world = FundingState::from_game(self, &goal);
+        if !world.fixed_payment_inventory(FundingState::only_tap_mana) {
+            return None;
+        }
+        let query = self.characteristic_query();
+        let actor = a.item.controller;
+        let count = legality_work::rows(&self.state.objects)
+            .iter()
+            .enumerate()
+            .filter(|(id, object)| {
+                object.zone == Zone::Battlefield
+                    && object.controller == actor
+                    && query.kinds(*id as CardId) & crate::cards::CREATURE_KIND != 0
+            })
+            .count();
+        Some(u32::try_from(count).unwrap_or(u32::MAX))
+    }
+
     pub(super) fn can_fund_sacrifice_group(
         &self,
         goal: FundingGoal,

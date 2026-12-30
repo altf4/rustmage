@@ -15,6 +15,7 @@ impl NonmanaSpell for Card {
                 EffectChoiceKind::SacrificeManaValue { value: None }
                     | EffectChoiceKind::DiscardXCards(None)
                     | EffectChoiceKind::ExileXGraveyardCards
+                    | EffectChoiceKind::SacrificeXPermanents
             )
         })
     }
@@ -23,7 +24,9 @@ impl NonmanaSpell for Card {
         self.additional_cost().is_some_and(|cost| {
             matches!(
                 cost.kind,
-                EffectChoiceKind::DiscardXCards(None) | EffectChoiceKind::ExileXGraveyardCards
+                EffectChoiceKind::DiscardXCards(None)
+                    | EffectChoiceKind::ExileXGraveyardCards
+                    | EffectChoiceKind::SacrificeXPermanents
             )
         })
     }
@@ -117,6 +120,16 @@ impl Announcement {
                 .is_some_and(|source| source.card.spell_card_count_x())
     }
 
+    pub(super) fn spell_sacrifice_count_x(&self) -> bool {
+        self.item.kind == StackKind::Spell
+            && self.item.source.is_some_and(|source| {
+                source
+                    .card
+                    .additional_cost()
+                    .is_some_and(|cost| cost.kind == EffectChoiceKind::SacrificeXPermanents)
+            })
+    }
+
     pub(super) fn spell_sacrifice_mana_value_x(&self) -> bool {
         self.item.kind == StackKind::Spell
             && self
@@ -139,14 +152,26 @@ impl Game {
     }
 
     /// Each larger declaration requires one more distinct card at payment.
-    /// Use the funded packet for both discard and graveyard exile. A mana
-    /// ability can change either zone before the player selects the cards.
+    /// A mana ability can change the cost inventory before the player
+    /// selects the payment group. Price each probe through the owned cast
+    /// transaction so the target and cost cohorts remain independent.
     pub(super) fn card_count_spell_x_intervals(&self, a: &Announcement) -> Vec<XInterval> {
         if !self.card_count_spell_x_fundable(a, 0) {
             return Vec::new();
         }
         let mut maximum = 0u32;
         let mut high = u32::try_from(self.state.objects.len()).unwrap_or(u32::MAX);
+        if a.spell_sacrifice_count_x() {
+            high = self.sacrifice_spell_target_ceiling(a).unwrap_or(high);
+            if let Some(stationary) = self.stationary_sacrifice_spell_ceiling(a) {
+                high = high.min(stationary);
+            }
+            // The typical bound is attainable using ordinary taps. Verify
+            // that witness once before falling back to controlled-cost probes.
+            if high != 0 && self.card_count_spell_x_fundable(a, high) {
+                maximum = high;
+            }
+        }
         while maximum < high {
             let probe = maximum + (high - maximum).div_ceil(2);
             if self.card_count_spell_x_fundable(a, probe) {
@@ -159,6 +184,24 @@ impl Game {
             minimum: 0,
             maximum,
         }]
+    }
+
+    fn sacrifice_spell_target_ceiling(&self, a: &Announcement) -> Option<u32> {
+        let (plan, _) = a.item.program()?;
+        let (group, _) = self.exact_x_target_group(&a.item)?;
+        let spec = plan.group(group)?;
+        if spec.rule != TargetRule::CREATURE {
+            return None;
+        }
+        let mut count = 0u32;
+        self.visit_item_targets(&a.item, spec.rule, |_| {
+            count = count.saturating_add(1);
+            false
+        });
+        if spec.max != 0 {
+            count = count.min(u32::try_from(spec.max).unwrap_or(u32::MAX));
+        }
+        Some(count)
     }
 
     pub(super) fn visit_sacrifice_value_x(

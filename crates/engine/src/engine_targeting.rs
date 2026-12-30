@@ -735,6 +735,11 @@ impl Announcement {
                             let count = std::num::NonZeroU32::new(self.item.x?)?;
                             cost.kind = EffectChoiceKind::DiscardXCards(Some(count));
                         }
+                        if cost.kind == EffectChoiceKind::SacrificeXPermanents {
+                            cost.kind = EffectChoiceKind::SacrificePermanents(
+                                std::num::NonZeroU32::new(self.item.x?)?.get(),
+                            );
+                        }
                         if cost.kind == EffectChoiceKind::ExileXGraveyardCards {
                             // Zero has no selectable payment object.
                             cost.kind = EffectChoiceKind::ExileGraveyardCards(

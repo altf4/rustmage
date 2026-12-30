@@ -2193,6 +2193,7 @@ impl Game {
             | EffectChoiceKind::DiscardXCards(None)
             | EffectChoiceKind::DiscardTwoIncludingSubtype(_)
             | EffectChoiceKind::ExileXGraveyardCards
+            | EffectChoiceKind::SacrificeXPermanents
             | EffectChoiceKind::TapXPermanents
             | EffectChoiceKind::UntapLands { .. }
             | EffectChoiceKind::HandExileCopy

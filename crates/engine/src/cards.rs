@@ -3272,6 +3272,9 @@ pub enum EffectChoiceKind {
     ExileGraveyardCards(u32),
     /// Nonmana spell X. Bind to an exact filtered group at declaration.
     ExileXGraveyardCards,
+    /// Nonmana spell X. Declare the count, then sacrifice that many
+    /// distinct permanents matching the additional cost's filter.
+    SacrificeXPermanents,
     /// Exile exactly the announced positive X and link successful exile objects to the paying ability.
     ExileGraveyardLinkedPositiveX(Option<std::num::NonZeroU32>),
     /// Exile the ability's graveyard source or the resolving spell and the
