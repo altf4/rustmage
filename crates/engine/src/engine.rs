@@ -7279,7 +7279,9 @@ impl Game {
             }
             Pending::ResolutionCardType { choices, .. } => {
                 for card_type in crate::cards::CardTypeChoice::all() {
-                    if choices.is_some_and(|allowed| !allowed.contains(&card_type)) {
+                    if choices
+                        .is_some_and(|allowed| !legality_work::rows(allowed).contains(&card_type))
+                    {
                         continue;
                     }
                     if emit(Action::ChooseResolutionCardType { card_type }) {
