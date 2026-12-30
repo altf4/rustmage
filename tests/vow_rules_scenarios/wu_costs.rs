@@ -175,3 +175,42 @@ fn created_zombie_uses_sacrificed_creature_toughness_at_payment_after_the_source
         .unwrap() as CardId;
     assert_eq!(stats(&g, token), (4, 4));
 }
+
+#[test]
+fn unrelated_noncreature_tax_providers_do_not_multiply_creature_cast_pricing() {
+    let caster = Player::P0;
+    let wingmare = Card::from_name("Vryn Wingmare").unwrap();
+    let creature = Card::HillGiant;
+    let mut runs = Vec::new();
+    for (providers, proposals) in [(8, 8), (8, 48), (48, 8), (48, 48)] {
+        let mut game = scenario(caster);
+        for i in 0..providers {
+            let controller = if i % 2 == 0 { caster } else { caster.other() };
+            spawn(&mut game, controller, wingmare, Zone::Battlefield);
+        }
+        let spells = (0..proposals)
+            .map(|_| Action::AnnounceCast {
+                card: spawn(&mut game, caster, creature, Zone::Hand),
+            })
+            .collect::<Vec<_>>();
+        game.state.players[caster.index()].mana = [0, 0, 0, 1, 0, 3];
+        Game::take_static_spell_tax_rows();
+        let actions = game.legal_actions();
+        let payable = Game::take_static_spell_tax_rows();
+        assert!(spells.iter().all(|action| actions.contains(action)));
+
+        game.state.players[caster.index()].mana[5] -= 1;
+        Game::take_static_spell_tax_rows();
+        let actions = game.legal_actions();
+        let unaffordable = Game::take_static_spell_tax_rows();
+        assert!(spells.iter().all(|action| !actions.contains(action)));
+        runs.push((providers, proposals, payable, unaffordable));
+    }
+    eprintln!("spell tax rows (providers, proposals, payable, unaffordable) = {runs:?}");
+    for (providers, proposals, payable, unaffordable) in runs {
+        assert!(
+            payable.max(unaffordable) <= 3 * providers + 5 * proposals + 24,
+            "{providers} tax providers and {proposals} offers: {payable} payable and {unaffordable} unaffordable rows",
+        );
+    }
+}
