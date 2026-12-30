@@ -1,0 +1,186 @@
+use crate::support::*;
+use rustmage as _;
+use rustmage_core::cards::authored::CardRules;
+use rustmage_core::{cards::*, engine::*};
+
+const ENERGY: PlayerCounterKind = PlayerCounterKind::Energy;
+const TWO: PlayerCounterCost = PlayerCounterCost {
+    kind: ENERGY,
+    amount: 2,
+};
+
+const GAIN_THREE: Instruction = Instruction::PutPlayerCountersScaled {
+    players: PlayerSet::Controller,
+    kind: ENERGY,
+    amount: AmountValue::Fixed(3),
+};
+
+const VARIABLE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            GAIN_THREE,
+            Instruction::MayPayPlayerCounters { cost: TWO, skip: 1 },
+            Instruction::gain_life(2),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+const SCALED: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[
+            GAIN_THREE,
+            Instruction::MayPayPlayerCounters { cost: TWO, skip: 1 },
+            Instruction::gain_life(2),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+const OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CountersPlacedOnRecipientByYou,
+        &[Instruction::grow(Subject::Source, 2, 2)],
+    )],
+    ..CardRules::EMPTY
+};
+
+const GIVEN: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::PutPlayerCountersScaled {
+                players: PlayerSet::Opponent,
+                kind: ENERGY,
+                amount: AmountValue::Fixed(3),
+            },
+            Instruction::PutPlayerCountersScaled {
+                players: PlayerSet::Opponent,
+                kind: PlayerCounterKind::Experience,
+                amount: AmountValue::Fixed(3),
+            },
+            Instruction::PutPlayerCountersScaled {
+                players: PlayerSet::Opponent,
+                kind: ENERGY,
+                amount: AmountValue::Fixed(2),
+            },
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn start_resolution(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+fn energy(game: &Game, player: Player) -> u64 {
+    game.state.players[player.index()].player_counter(ENERGY)
+}
+
+fn payment(amount: u64) -> Action {
+    serde_json::from_value(serde_json::json!({
+        "kind": "ChoosePlayerCounterAmount",
+        "amount": amount,
+    }))
+    .expect("the exact variable counter payment action")
+}
+
+#[test]
+fn variable_energy_uses_actual_balance_and_freezes_exact_payment() {
+    let template = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(template, &VARIABLE)]);
+    let payer = Player::P0;
+    let mut game = scenario(payer);
+    let spell = spawn(&mut game, payer, template, Zone::Hand);
+    put(&mut game, payer, "Winding Constrictor", Zone::Battlefield);
+    let prior = (u64::MAX / 2) + 4;
+    game.state.players[payer.index()].add_player_counter(ENERGY, prior);
+    game.state.players[payer.other().index()].add_player_counter(ENERGY, 11);
+    cast(&mut game, spell, None);
+    start_resolution(&mut game);
+    assert_eq!(energy(&game, payer), prior + 4);
+
+    let rows = game.legal_actions();
+    assert!(rows.len() <= 4);
+    assert!(
+        rows.iter().any(|action| serde_json::to_value(action).unwrap()["kind"]
+            == "ChoosePlayerCounterAmount"),
+        "expected a variable payment decision, got {rows:?}"
+    );
+    let minimum = payment(0);
+    let maximum = payment(prior + 4);
+    let indexed = rows.iter().position(|action| *action == minimum).unwrap();
+    assert!(rows.contains(&maximum));
+    reject(&mut game, payment(prior + 5));
+    let raw = payment(19);
+    assert!(!rows.contains(&raw));
+    check_numeric_proposal(&game, raw.clone(), true);
+
+    let before = game.snapshot();
+    let mut skipped = game.clone();
+    let mut raw_skip = game.clone();
+    skipped.apply_index(payer, skipped.revision(), indexed).unwrap();
+    act(&mut raw_skip, minimum);
+    assert_eq!(skipped.snapshot(), raw_skip.snapshot());
+    assert_eq!(energy(&skipped, payer), prior + 4);
+    assert_eq!(skipped.state.players[payer.index()].life, 20);
+
+    act(&mut game, raw);
+    assert_eq!(energy(&game, payer), prior + 4 - 19);
+    assert_eq!(energy(&game, payer.other()), 11);
+    assert_eq!(game.state.players[payer.index()].life, 39);
+    game.restore(&before).unwrap();
+    assert_eq!(game.snapshot(), before);
+}
+
+#[test]
+fn scaled_energy_cost_can_pay_zero_even_when_gain_is_prevented() {
+    let template = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(template, &SCALED)]);
+    let payer = Player::P0;
+    let mut game = scenario(payer);
+    let spell = spawn(&mut game, payer, template, Zone::Hand);
+    put(&mut game, payer.other(), "Solemnity", Zone::Battlefield);
+    let target = put(&mut game, payer.other(), "Ornithopter", Zone::Battlefield);
+    cast(&mut game, spell, Some(Target::Card(target)));
+    start_resolution(&mut game);
+
+    assert_eq!(energy(&game, payer), 0);
+    assert!(game.legal_actions().contains(&Action::ChooseOptional { accept: true }));
+    let mut declined = game.clone();
+    act(&mut declined, Action::ChooseOptional { accept: false });
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(energy(&game, payer), 0);
+    assert_eq!(game.state.players[payer.index()].life, 22);
+    assert_eq!(declined.state.players[payer.index()].life, 20);
+}
+
+#[test]
+fn energy_observer_uses_actual_recipient_and_once_per_gain_event() {
+    let spell = Card::from_name("Opt").unwrap();
+    let watcher = Card::from_name("Grizzly Bears").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &GIVEN), (watcher, &OBSERVER)]);
+    let caster = Player::P0;
+    let mut game = scenario(caster);
+    let spell = spawn(&mut game, caster, spell, Zone::Hand);
+    let wrong = spawn(&mut game, caster, watcher, Zone::Battlefield);
+    let right = spawn(&mut game, caster.other(), watcher, Zone::Battlefield);
+    let mut prohibited = game.clone();
+    put(&mut prohibited, caster, "Solemnity", Zone::Battlefield);
+
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    assert_eq!(energy(&game, caster.other()), 5);
+    assert_eq!(stats(&game, right), (6, 6));
+    assert_eq!(stats(&game, wrong), (2, 2));
+
+    cast(&mut prohibited, spell, None);
+    settle(&mut prohibited);
+    assert_eq!(energy(&prohibited, caster.other()), 0);
+    assert_eq!(stats(&prohibited, right), (2, 2));
+    assert_eq!(stats(&prohibited, wrong), (2, 2));
+}
