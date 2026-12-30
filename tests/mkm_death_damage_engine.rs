@@ -1412,7 +1412,7 @@ fn a_surviving_combat_recipient_becomes_the_departed_dealers_copiable_form() {
     let recipient = put(&mut game, defender, "Hill Giant", Zone::Battlefield);
     let exact_recipient = game.object_ref(recipient);
     let blink = put(&mut game, defender, "Cloudshift", Zone::Hand);
-    put(&mut game, defender, "Plains", Zone::Battlefield);
+    let plains = put(&mut game, defender, "Plains", Zone::Battlefield);
     game.add_counter(recipient, CounterKind::PlusOne, 1);
     cast(&mut game, dealer, None);
     pass_pair(&mut game);
@@ -1464,6 +1464,10 @@ fn a_surviving_combat_recipient_becomes_the_departed_dealers_copiable_form() {
     // defender, who can return a fresh incarnation before the copy resolves.
     assert_eq!(game.actor(), Some(defender));
     let mut reentered = game.clone();
+    choose(
+        &mut reentered,
+        |action| matches!(action, Action::TapMana { card, .. } if *card == plains),
+    );
     cast(&mut reentered, blink, Some(Target::Card(recipient)));
     settle(&mut reentered);
     assert_ne!(reentered.object_ref(recipient), exact_recipient);

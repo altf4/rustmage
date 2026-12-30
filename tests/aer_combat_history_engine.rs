@@ -175,9 +175,9 @@ fn blocker_spell_grants_trample_to_exact_declared_attackers_after_one_leaves_com
         let unrelated_blocker = put(&mut game, defender, "Bear Cub", Zone::Battlefield);
         let labyrinth = put(&mut game, active, "Labyrinth of Skophos", Zone::Battlefield);
         let forests = [(); 4].map(|_| put(&mut game, active, "Forest", Zone::Battlefield));
-        put(&mut game, active, "Mountain", Zone::Battlefield);
-        put(&mut game, active, "Plains", Zone::Battlefield);
-        put(&mut game, active, "Island", Zone::Battlefield);
+        let mountain = put(&mut game, active, "Mountain", Zone::Battlefield);
+        let plains = put(&mut game, active, "Plains", Zone::Battlefield);
+        let island = put(&mut game, active, "Island", Zone::Battlefield);
         let bounce = put(&mut game, active, "Unsummon", Zone::Hand);
         let spell = spawn(&mut game, active, spell, Zone::Hand);
 
@@ -240,6 +240,12 @@ fn blocker_spell_grants_trample_to_exact_declared_attackers_after_one_leaves_com
         assert!(game.on_battlefield(leaves_combat));
         assert!(!game.state.attackers.iter().any(|a| a.card == leaves_combat));
         assert_eq!(game.state.blocks.len(), 2);
+        for land in [mountain, plains] {
+            choose(
+                &mut game,
+                |action| matches!(action, Action::TapMana { card, .. } if *card == land),
+            );
+        }
 
         let mut indestructible = game.clone();
         indestructible.state.objects[blocker as usize].gained_keywords = Keywords::INDESTRUCTIBLE;
@@ -254,6 +260,10 @@ fn blocker_spell_grants_trample_to_exact_declared_attackers_after_one_leaves_com
 
         let mut stale = game.clone();
         cast(&mut stale, spell, Some(Target::Card(blocker)));
+        choose(
+            &mut stale,
+            |action| matches!(action, Action::TapMana { card, .. } if *card == island),
+        );
         cast(&mut stale, bounce, Some(Target::Card(blocker)));
         settle(&mut stale);
         assert_eq!(stale.object_view(blocker).zone, Zone::Hand);
