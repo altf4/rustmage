@@ -635,6 +635,7 @@ fn docent_builds_a_wizard_cohort_then_its_back_boosts_the_exact_factory() {
     for id in tokens {
         let token = game.object_view(id);
         assert_eq!(token.card, Card::from_catalogue_id(18019));
+        assert!(!token.card.has_rules_abilities());
         assert_eq!(token.colors, 2);
         assert!(game.has_subtype(id, "Human") && game.has_subtype(id, "Wizard"));
         assert!(game.keywords(id).contains(Keywords::FLYING));
