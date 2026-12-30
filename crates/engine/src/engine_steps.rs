@@ -986,6 +986,7 @@ impl Game {
             }
             StepGuard::VoidActive => world.void_active_this_turn(),
             StepGuard::ArtifactEnteredThisTurn => p.turn_facts.artifact_entered,
+            StepGuard::PlaneswalkerEnteredThisTurn => false,
             StepGuard::EquipmentOrSpacecraftEnteredThisTurn => {
                 self.state.entered_this_turn.as_ref().is_some_and(|rows| {
                     rows.iter()

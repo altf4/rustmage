@@ -14452,6 +14452,8 @@ pub enum StepGuard {
     /// Either player warped a spell or a nonland permanent left this turn.
     VoidActive,
     ArtifactEnteredThisTurn,
+    /// A planeswalker actually entered under this controller during the current turn.
+    PlaneswalkerEnteredThisTurn,
     /// An Equipment or Spacecraft permanent entered under this player this turn.
     EquipmentOrSpacecraftEnteredThisTurn,
     HeroEnteredOrAttackedThisTurn,
