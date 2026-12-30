@@ -1,0 +1,737 @@
+{
+  "decks": [
+    {
+      "id": "wr_vehicles",
+      "name": "White-red Vehicles",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Inspiring Vantage",
+          "oracle_id": "3f17c60e-923a-4392-9da8-87d9ded009b7",
+          "count": 4
+        },
+        {
+          "name": "Thriving Ibex",
+          "oracle_id": "3f523026-beda-4549-96c0-e92108170261",
+          "count": 4
+        },
+        {
+          "name": "Gearshift Ace",
+          "oracle_id": "dde61c4c-1815-45b3-9e68-3097c28c363c",
+          "count": 4
+        },
+        {
+          "name": "Veteran Motorist",
+          "oracle_id": "3e6f51ae-7239-4fcc-919f-aa2437e8ef15",
+          "count": 4
+        },
+        {
+          "name": "Renegade Freighter",
+          "oracle_id": "5e73c8d2-5cad-4201-b9ef-32be82797e3b",
+          "count": 4
+        },
+        {
+          "name": "Smuggler's Copter",
+          "oracle_id": "49136bdc-bc50-49a2-999a-1ef9c16ea130",
+          "count": 4
+        },
+        {
+          "name": "Speedway Fanatic",
+          "oracle_id": "5e7e1b23-ac4b-4f95-9388-feb099d6779f",
+          "count": 4
+        },
+        {
+          "name": "Aerial Responder",
+          "oracle_id": "69b1b0ec-9db0-48d1-a7b5-71281aca16fe",
+          "count": 4
+        },
+        {
+          "name": "Welding Sparks",
+          "oracle_id": "82db3a7e-ec3f-4f25-996e-9e1c23c86003",
+          "count": 4
+        },
+        {
+          "name": "Skysovereign, Consul Flagship",
+          "oracle_id": "50b14338-9318-4327-a1dd-c0ef38903cc4",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "ur_energy",
+      "name": "Blue-red Energy and Thopters",
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Aether Hub",
+          "oracle_id": "61c89b11-65c9-4fda-bbcd-d84de25df801",
+          "count": 4
+        },
+        {
+          "name": "Aether Theorist",
+          "oracle_id": "b07ef53e-46db-457e-a5a2-846bb9805b70",
+          "count": 4
+        },
+        {
+          "name": "Harnessed Lightning",
+          "oracle_id": "d8dd7e7f-0053-44bb-bac0-1a08843d4c49",
+          "count": 4
+        },
+        {
+          "name": "Thriving Grubs",
+          "oracle_id": "30ec09e4-82bf-4a6b-b6c8-ff267447e0a9",
+          "count": 4
+        },
+        {
+          "name": "Whirler Virtuoso",
+          "oracle_id": "f82da236-e567-4221-a0bc-439a0c7e2b03",
+          "count": 4
+        },
+        {
+          "name": "Dynavolt Tower",
+          "oracle_id": "59f56dd9-cc82-4f0d-a522-0d8ed274fa40",
+          "count": 4
+        },
+        {
+          "name": "Glint-Nest Crane",
+          "oracle_id": "1983478a-cedb-4053-adab-ac5f1a163296",
+          "count": 4
+        },
+        {
+          "name": "Aethertorch Renegade",
+          "oracle_id": "7db864fe-e0b7-4b32-8706-2ad01f93f7ca",
+          "count": 4
+        },
+        {
+          "name": "Terror of the Fairgrounds",
+          "oracle_id": "75a20db5-5ce8-4e5d-a815-e69bc3dd8d4c",
+          "count": 4
+        },
+        {
+          "name": "Experimental Aviator",
+          "oracle_id": "47f221a4-b51a-46b9-a4fc-46bc8ec7ddd3",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "bg_counters",
+      "name": "Black-green Fabricate and Counters",
+      "cards": [
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Blooming Marsh",
+          "oracle_id": "66fa2326-1b5d-41fb-b919-83bf9f383577",
+          "count": 4
+        },
+        {
+          "name": "Fretwork Colony",
+          "oracle_id": "95f5ddb6-e3e5-4b35-88ac-eae192783eda",
+          "count": 4
+        },
+        {
+          "name": "Longtusk Cub",
+          "oracle_id": "d2e78392-096a-4bd0-be19-9c54dfb8451f",
+          "count": 4
+        },
+        {
+          "name": "Maulfist Squad",
+          "oracle_id": "2a8ec988-b513-4e66-b7f5-b2196b4bbff2",
+          "count": 4
+        },
+        {
+          "name": "Weaponcraft Enthusiast",
+          "oracle_id": "7c27136a-bf9d-4f42-9c37-abe347fad1bb",
+          "count": 4
+        },
+        {
+          "name": "Bristling Hydra",
+          "oracle_id": "b3b23c58-0b7a-4fe4-a8e8-5320a7605724",
+          "count": 4
+        },
+        {
+          "name": "Armorcraft Judge",
+          "oracle_id": "d7f49243-a96e-499f-b2d7-8e9842432420",
+          "count": 4
+        },
+        {
+          "name": "Aetherborn Marauder",
+          "oracle_id": "ff6427f6-d2b1-4e33-984d-c06bd15d7c2c",
+          "count": 4
+        },
+        {
+          "name": "Die Young",
+          "oracle_id": "4bcc54d1-8ab6-4ad3-91b6-97fb02b88cc0",
+          "count": 4
+        },
+        {
+          "name": "Durable Handicraft",
+          "oracle_id": "8b85a5d4-1cc3-412d-99e7-778af68d79a5",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "gw_servos",
+      "name": "Green-white Servos",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Aether Hub",
+          "oracle_id": "61c89b11-65c9-4fda-bbcd-d84de25df801",
+          "count": 4
+        },
+        {
+          "name": "Glint-Sleeve Artisan",
+          "oracle_id": "b5f35577-3d94-4835-bfca-3090cb0c63ff",
+          "count": 4
+        },
+        {
+          "name": "Propeller Pioneer",
+          "oracle_id": "d17a9750-a89f-4ad1-9c15-7ccffc554ee5",
+          "count": 4
+        },
+        {
+          "name": "Cultivator of Blades",
+          "oracle_id": "ca4c0945-7035-47dc-aba8-fbda351d9b7b",
+          "count": 4
+        },
+        {
+          "name": "Peema Outrider",
+          "oracle_id": "7747e94c-35a7-4e3b-956b-339a16634502",
+          "count": 4
+        },
+        {
+          "name": "Highspire Artisan",
+          "oracle_id": "fc8c54c4-a436-43cc-888b-f4ba3e751c16",
+          "count": 4
+        },
+        {
+          "name": "Impeccable Timing",
+          "oracle_id": "102bbedf-9f84-433a-bd01-e1a4c05fbedb",
+          "count": 4
+        },
+        {
+          "name": "Skywhaler's Shot",
+          "oracle_id": "f3d4e48e-5f98-44a6-ad5c-a1c068aa01eb",
+          "count": 4
+        },
+        {
+          "name": "Arborback Stomper",
+          "oracle_id": "a3f35e0f-bf7a-42bf-b612-ac3af3a33727",
+          "count": 4
+        },
+        {
+          "name": "Nissa, Vital Force",
+          "oracle_id": "31d4d8ce-36ba-4297-8c7a-34a83ba25255",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "ub_artifacts",
+      "name": "Blue-black Artifacts and Library Choices",
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Aether Hub",
+          "oracle_id": "61c89b11-65c9-4fda-bbcd-d84de25df801",
+          "count": 4
+        },
+        {
+          "name": "Contraband Kingpin",
+          "oracle_id": "680da572-6cd5-482a-b01d-32944566d8c4",
+          "count": 4
+        },
+        {
+          "name": "Foundry Inspector",
+          "oracle_id": "18f22960-87ec-43cd-82ea-ec5cabf49ad3",
+          "count": 4
+        },
+        {
+          "name": "Chief of the Foundry",
+          "oracle_id": "4fdfa41a-75a5-4b36-8c9e-083e26d137e2",
+          "count": 4
+        },
+        {
+          "name": "Gonti, Lord of Luxury",
+          "oracle_id": "d5be0ff6-39d9-4f9f-a028-e62dc38463f2",
+          "count": 4
+        },
+        {
+          "name": "Panharmonicon",
+          "oracle_id": "76678885-3674-443d-b9a2-2a460cf6aac0",
+          "count": 4
+        },
+        {
+          "name": "Confiscation Coup",
+          "oracle_id": "c246cdb4-2fd8-487e-944e-3e52fbd1bbaa",
+          "count": 4
+        },
+        {
+          "name": "Noxious Gearhulk",
+          "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac",
+          "count": 4
+        },
+        {
+          "name": "Dhund Operative",
+          "oracle_id": "e025c802-9862-4dee-8c2a-b875eb001714",
+          "count": 4
+        },
+        {
+          "name": "Glint-Nest Crane",
+          "oracle_id": "1983478a-cedb-4053-adab-ac5f1a163296",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "wg_quality",
+      "name": "White-green Battlefield Control",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 12
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 12
+        },
+        {
+          "name": "Aviary Mechanic",
+          "oracle_id": "b47d37ee-2bb2-4ca8-b245-94d2cc4b6684",
+          "count": 4
+        },
+        {
+          "name": "Fairgrounds Warden",
+          "oracle_id": "388b7b0f-b26d-4de9-bfa6-8c3cbcc2e284",
+          "count": 4
+        },
+        {
+          "name": "Fairgrounds Trumpeter",
+          "oracle_id": "3dfc6a52-d58c-4455-96fe-ec193743d67a",
+          "count": 4
+        },
+        {
+          "name": "Attune with Aether",
+          "oracle_id": "b337c241-f2c4-48e3-a303-371b172fcd18",
+          "count": 4
+        },
+        {
+          "name": "Creeping Mold",
+          "oracle_id": "59180e94-ccdf-4d9f-9a4a-fe55497d0d63",
+          "count": 4
+        },
+        {
+          "name": "Master Trinketeer",
+          "oracle_id": "aa57f607-c5eb-45a7-bfb1-adce0aef49c7",
+          "count": 4
+        },
+        {
+          "name": "Peema Outrider",
+          "oracle_id": "7747e94c-35a7-4e3b-956b-339a16634502",
+          "count": 4
+        },
+        {
+          "name": "Built to Last",
+          "oracle_id": "403e554b-72a5-48b3-acea-0b4062ffb913",
+          "count": 4
+        },
+        {
+          "name": "Arborback Stomper",
+          "oracle_id": "a3f35e0f-bf7a-42bf-b612-ac3af3a33727",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "br_artifacts",
+      "name": "Black-red Artifact Sacrifice",
+      "cards": [
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Aether Hub",
+          "oracle_id": "61c89b11-65c9-4fda-bbcd-d84de25df801",
+          "count": 4
+        },
+        {
+          "name": "Bomat Courier",
+          "oracle_id": "a88f3881-4f43-4473-965f-f5c24ae5752f",
+          "count": 4
+        },
+        {
+          "name": "Pia Nalaar",
+          "oracle_id": "715336f5-a708-488b-9f30-5702a9013af0",
+          "count": 4
+        },
+        {
+          "name": "Night Market Lookout",
+          "oracle_id": "5f5c5f59-1cc0-4a72-863c-c26db411f114",
+          "count": 4
+        },
+        {
+          "name": "Quicksmith Genius",
+          "oracle_id": "bca0c136-3845-4cb9-8d80-f504a01ad50a",
+          "count": 4
+        },
+        {
+          "name": "Marionette Master",
+          "oracle_id": "dabbf796-3b88-499e-8839-06fa36fe01ac",
+          "count": 4
+        },
+        {
+          "name": "Ovalchase Daredevil",
+          "oracle_id": "a33961bb-fff0-4f4a-aa35-f904dbf2b075",
+          "count": 4
+        },
+        {
+          "name": "Unlicensed Disintegration",
+          "oracle_id": "eaa2ff39-c3cf-428b-a2f1-a6a99a2c806b",
+          "count": 4
+        },
+        {
+          "name": "Reckless Fireweaver",
+          "oracle_id": "180e1a7e-890d-477c-80a5-da8a5f2857b3",
+          "count": 4
+        },
+        {
+          "name": "Syndicate Trafficker",
+          "oracle_id": "2eb8397a-ba8b-497d-b1f5-a1b09c686597",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "ug_energy",
+      "name": "Blue-green Artifact Energy",
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Botanical Sanctum",
+          "oracle_id": "88f8f683-738e-48f3-afff-c8f73f1033a2",
+          "count": 4
+        },
+        {
+          "name": "Servant of the Conduit",
+          "oracle_id": "df1a8846-b4da-4e9b-8cf3-ee687e4c606b",
+          "count": 4
+        },
+        {
+          "name": "Bristling Hydra",
+          "oracle_id": "b3b23c58-0b7a-4fe4-a8e8-5320a7605724",
+          "count": 4
+        },
+        {
+          "name": "Rashmi, Eternities Crafter",
+          "oracle_id": "01a79429-7d57-4a51-9815-a20905ed4707",
+          "count": 4
+        },
+        {
+          "name": "Thriving Turtle",
+          "oracle_id": "85dda096-48b2-414e-8c4d-4ffa6e5dac11",
+          "count": 4
+        },
+        {
+          "name": "Longtusk Cub",
+          "oracle_id": "d2e78392-096a-4bd0-be19-9c54dfb8451f",
+          "count": 4
+        },
+        {
+          "name": "Attune with Aether",
+          "oracle_id": "b337c241-f2c4-48e3-a303-371b172fcd18",
+          "count": 4
+        },
+        {
+          "name": "Aethersquall Ancient",
+          "oracle_id": "47c685b1-6e1e-4e08-8a52-9da6902df113",
+          "count": 4
+        },
+        {
+          "name": "Malfunction",
+          "oracle_id": "d2f98983-f395-4166-aa5a-309b4769baab",
+          "count": 4
+        },
+        {
+          "name": "Empyreal Voyager",
+          "oracle_id": "e7112d60-1154-4770-9ec4-c7038157be8a",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "wr_vehicles",
+      "p1": "ur_energy",
+      "runs": [
+        {
+          "seed": 20261229000,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20261229000,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20261229002,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20261229002,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "bg_counters",
+      "p1": "gw_servos",
+      "runs": [
+        {
+          "seed": 20261229004,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20261229004,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20261229006,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20261229006,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ub_artifacts",
+      "p1": "wg_quality",
+      "runs": [
+        {
+          "seed": 20261229008,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20261229008,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20261229010,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20261229010,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "br_artifacts",
+      "p1": "ug_energy",
+      "runs": [
+        {
+          "seed": 20261229012,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20261229012,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20261229014,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20261229014,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "wr_vehicles",
+      "p1": "ub_artifacts",
+      "runs": [
+        {
+          "seed": 20261229016,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20261229016,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20261229018,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20261229018,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ur_energy",
+      "p1": "wg_quality",
+      "runs": [
+        {
+          "seed": 20261229020,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20261229020,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20261229022,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20261229022,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "bg_counters",
+      "p1": "br_artifacts",
+      "runs": [
+        {
+          "seed": 20261229024,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20261229024,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20261229026,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20261229026,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "gw_servos",
+      "p1": "ug_energy",
+      "runs": [
+        {
+          "seed": 20261229028,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 20261229028,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 20261229030,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 20261229030,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}

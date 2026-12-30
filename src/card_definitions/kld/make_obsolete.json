@@ -1,0 +1,50 @@
+{
+  "name": "Make Obsolete",
+  "catalogue_id": 17958,
+  "oracle_id": "3ce755f5-855f-4b88-aa10-22f4ee76b28a",
+  "facts_sha256": "2d8520f1d5ed1275b43ba86fb6fdd856035397626b5d1d76332e09391aea77de",
+  "physical_metadata_sha256": "744fa3f54c760fb55cd4f87f6221cb6236ac9751c51321c4fdfbc93a9c22e5d7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MakeObsolete.java",
+  "java_sha256": "4619641cf91b30d8a499b1232c17ac74bca6753355e17033601c191305f69a8c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostOpponentsEffect.java",
+      "sha256": "fed30082a1510f3ff32c1a43420dbd6da2c5bf7a7b1e3d3775c0087f85653d00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaladesh-release-notes-2016-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "e0a96feb-accc-4c30-8ecd-7d9272ebd45b",
+    "set": "kld",
+    "collector_number": "89",
+    "uri": "https://scryfall.com/card/kld/89/make-obsolete?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e0a96feb-accc-4c30-8ecd-7d9272ebd45b",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Akld+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
+    "oracle_text_sha256": "755c622b7ac54e3bd4eb3a60d0efc62db0d9f47c20922abea5425d937930a6b6"
+  },
+  "complete": false
+}

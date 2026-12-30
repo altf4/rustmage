@@ -1,0 +1,60 @@
+{
+  "name": "Peema Outrider",
+  "catalogue_id": 18005,
+  "oracle_id": "7747e94c-35a7-4e3b-956b-339a16634502",
+  "facts_sha256": "97a2a0492ad75e428e1b6932512d15f0cf99b6c8a2a5e548ec6c76ff55167734",
+  "physical_metadata_sha256": "db07b955fc69bd14fd8b3529e024e30cb75c8ab1e0c0faf1ac9c0440da611393",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PeemaOutrider.java",
+  "java_sha256": "fb76681165a094b1f4e57b22c50da3fa3c99c48efbce005523621cca0908b8aa",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FabricateAbility.java",
+      "sha256": "d2de92798af7a33da55b4d6b3c630ba0a5e1e35f6cf8501db2fc104c756c4979"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaladesh-release-notes-2016-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "2ab38bd5-64bb-41aa-851b-c6bc6b44bcf0",
+    "set": "kld",
+    "collector_number": "166",
+    "uri": "https://scryfall.com/card/kld/166/peema-outrider?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2ab38bd5-64bb-41aa-851b-c6bc6b44bcf0",
+    "type_line": "Creature — Elf Artificer",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Akld+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
+    "oracle_text_sha256": "05dbd513bf97b5328edba36ded84f9189afe13707b4a242f6a81222f9ac2ec33"
+  },
+  "complete": false
+}

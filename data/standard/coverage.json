@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "catalogue_version": "06f2eba84dd954afeb38f6f348924d7c95b3be3b8fca0c43900efd35576f17d8",
+  "catalogue_version": "3d0596790fd6820b859c6d5f7552d5290675c6bd225e1297fc46a15c6e4ee01d",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
   "implemented_total": 16624,
-  "token_definitions": 452,
-  "emblem_definitions": 51,
+  "token_definitions": 454,
+  "emblem_definitions": 53,
   "adventure_definitions": 116,
   "omen_definitions": 13,
   "definition_ownership": {
@@ -133174,6 +133174,1326 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/aer/winding_constrictor.rs",
       "set": "aer"
+    },
+    {
+      "name": "Accomplished Automaton",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/accomplished_automaton.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Aether Hub",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/aether_hub.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Aetherflux Reservoir",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/aetherflux_reservoir.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Aetherworks Marvel",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/aetherworks_marvel.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Animation Module",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/animation_module.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Ballista Charger",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/ballista_charger.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Bomat Bazaar Barge",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/bomat_bazaar_barge.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Bomat Courier",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/bomat_courier.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Chief of the Foundry",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/chief_of_the_foundry.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Deadlock Trap",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/deadlock_trap.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Decoction Module",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/decoction_module.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Demolition Stomper",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/demolition_stomper.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Dynavolt Tower",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/dynavolt_tower.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Eager Construct",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/eager_construct.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Electrostatic Pummeler",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/electrostatic_pummeler.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Fabrication Module",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/fabrication_module.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Fleetwheel Cruiser",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/fleetwheel_cruiser.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Ghirapur Orrery",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/ghirapur_orrery.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Glassblower's Puzzleknot",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/glassblower_s_puzzleknot.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Inventors' Fair",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/inventors_fair.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Iron League Steed",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/iron_league_steed.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Key to the City",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/key_to_the_city.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Metalwork Colossus",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/metalwork_colossus.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Multiform Wonder",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/multiform_wonder.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Ovalchase Dragster",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/ovalchase_dragster.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Panharmonicon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/panharmonicon.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Perpetual Timepiece",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/perpetual_timepiece.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Scrapheap Scrounger",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/scrapheap_scrounger.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Sequestered Stash",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/sequestered_stash.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Skysovereign, Consul Flagship",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/skysovereign_consul_flagship.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Smuggler's Copter",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/smuggler_s_copter.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Snare Thopter",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/snare_thopter.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Whirlermaker",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/whirlermaker.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Woodweaver's Puzzleknot",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/woodweaver_s_puzzleknot.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Aerial Responder",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/aerial_responder.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Aether Meltdown",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/aether_meltdown.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Aether Theorist",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/aether_theorist.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Aethersquall Ancient",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/aethersquall_ancient.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Aetherstorm Roc",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/aetherstorm_roc.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Angel of Invention",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/angel_of_invention.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Built to Last",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/built_to_last.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Captured by the Consulate",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/captured_by_the_consulate.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Cataclysmic Gearhulk",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/cataclysmic_gearhulk.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Ceremonious Rejection",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/ceremonious_rejection.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Confiscation Coup",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/confiscation_coup.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Consul's Shieldguard",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/consul_s_shieldguard.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Consulate Surveillance",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/consulate_surveillance.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Disappearing Act",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/disappearing_act.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Dovin Baan",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/dovin_baan.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Eddytrail Hawk",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/eddytrail_hawk.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Era of Innovation",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/era_of_innovation.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Experimental Aviator",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/experimental_aviator.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Fairgrounds Warden",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/fairgrounds_warden.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Gearshift Ace",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/gearshift_ace.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Glimmer of Genius",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/glimmer_of_genius.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Glint-Nest Crane",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/glint_nest_crane.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Glint-Sleeve Artisan",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/glint_sleeve_artisan.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Hightide Hermit",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/hightide_hermit.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Insidious Will",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/insidious_will.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Janjeet Sentry",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/janjeet_sentry.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Long-Finned Skywhale",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/long_finned_skywhale.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Master Trinketeer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/master_trinketeer.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Metallurgic Summonings",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/metallurgic_summonings.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Minister of Inquiries",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/minister_of_inquiries.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Padeem, Consul of Innovation",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/padeem_consul_of_innovation.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Paradoxical Outcome",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/paradoxical_outcome.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Propeller Pioneer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/propeller_pioneer.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Refurbish",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/refurbish.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Revoke Privileges",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/revoke_privileges.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Saheeli's Artistry",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/saheeli_s_artistry.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Servo Exhibition",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/servo_exhibition.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Shrewd Negotiation",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/shrewd_negotiation.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Thriving Ibex",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/thriving_ibex.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Thriving Turtle",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/thriving_turtle.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Toolcraft Exemplar",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/toolcraft_exemplar.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Torrential Gearhulk",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/torrential_gearhulk.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Trusty Companion",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/trusty_companion.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Visionary Augmenter",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/visionary_augmenter.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Wispweaver Angel",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/wispweaver_angel.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Aetherborn Marauder",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/aetherborn_marauder.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Aethertorch Renegade",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/aethertorch_renegade.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Ambitious Aetherborn",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/ambitious_aetherborn.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Built to Smash",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/built_to_smash.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Chandra, Pyrogenius",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/chandra_pyrogenius.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Combustible Gearhulk",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/combustible_gearhulk.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Demon of Dark Schemes",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/demon_of_dark_schemes.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Diabolic Tutor",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/diabolic_tutor.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Die Young",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/die_young.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Eliminate the Competition",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/eliminate_the_competition.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Embraal Bruiser",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/embraal_bruiser.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Essence Extraction",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/essence_extraction.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Fateful Showdown",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/fateful_showdown.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Fretwork Colony",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/fretwork_colony.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Furious Reprisal",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/furious_reprisal.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Gonti, Lord of Luxury",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/gonti_lord_of_luxury.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Harnessed Lightning",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/harnessed_lightning.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Harsh Scrutiny",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/harsh_scrutiny.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Incendiary Sabotage",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/incendiary_sabotage.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Inventor's Apprentice",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/inventor_s_apprentice.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Lathnu Hellion",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/lathnu_hellion.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Liberating Combustion",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/liberating_combustion.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Live Fast",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/live_fast.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Lost Legacy",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/lost_legacy.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Madcap Experiment",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/madcap_experiment.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Make Obsolete",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/make_obsolete.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Marionette Master",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/marionette_master.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Maulfist Doorbuster",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/maulfist_doorbuster.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Maulfist Squad",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/maulfist_squad.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Midnight Oil",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/midnight_oil.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Morbid Curiosity",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/morbid_curiosity.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Noxious Gearhulk",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/noxious_gearhulk.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Ovalchase Daredevil",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/ovalchase_daredevil.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Pia Nalaar",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/pia_nalaar.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Quicksmith Genius",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/quicksmith_genius.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Renegade Firebrand",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/renegade_firebrand.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Skyship Stalker",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/skyship_stalker.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Spark of Creativity",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/spark_of_creativity.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Speedway Fanatic",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/speedway_fanatic.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Spontaneous Artist",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/spontaneous_artist.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Start Your Engines",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/start_your_engines.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Syndicate Trafficker",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/syndicate_trafficker.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Territorial Gorger",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/territorial_gorger.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Thriving Grubs",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/thriving_grubs.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Thriving Rats",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/thriving_rats.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Underhanded Designs",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/underhanded_designs.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Unlicensed Disintegration",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/unlicensed_disintegration.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Weaponcraft Enthusiast",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/weaponcraft_enthusiast.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Arborback Stomper",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/arborback_stomper.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Architect of the Untamed",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/architect_of_the_untamed.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Armorcraft Judge",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/armorcraft_judge.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Attune with Aether",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/attune_with_aether.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Bristling Hydra",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/bristling_hydra.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Commencement of Festivities",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/commencement_of_festivities.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Contraband Kingpin",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/contraband_kingpin.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Creeping Mold",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/creeping_mold.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Cultivator of Blades",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/cultivator_of_blades.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Depala, Pilot Exemplar",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/depala_pilot_exemplar.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Dubious Challenge",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/dubious_challenge.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Durable Handicraft",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/durable_handicraft.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Elegant Edgecrafters",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/elegant_edgecrafters.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Empyreal Voyager",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/empyreal_voyager.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Engineered Might",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/engineered_might.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Guardian of the Great Conduit",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/guardian_of_the_great_conduit.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Hazardous Conditions",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/hazardous_conditions.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Highspire Artisan",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/highspire_artisan.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Kambal, Consul of Allocation",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/kambal_consul_of_allocation.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Longtusk Cub",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/longtusk_cub.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Nature's Way",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/nature_s_way.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Nissa, Nature's Artisan",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/nissa_nature_s_artisan.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Nissa, Vital Force",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/nissa_vital_force.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Oviya Pashiri, Sage Lifecrafter",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/oviya_pashiri_sage_lifecrafter.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Peema Outrider",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/peema_outrider.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Rashmi, Eternities Crafter",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/rashmi_eternities_crafter.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Restoration Gearsmith",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/restoration_gearsmith.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Riparian Tiger",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/riparian_tiger.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Sage of Shaila's Claim",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/sage_of_shaila_s_claim.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Saheeli Rai",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/saheeli_rai.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Servant of the Conduit",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/servant_of_the_conduit.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Thriving Rhino",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/thriving_rhino.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Verdant Crescendo",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/verdant_crescendo.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Verdurous Gearhulk",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/verdurous_gearhulk.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Veteran Motorist",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/veteran_motorist.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Voltaic Brawler",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/voltaic_brawler.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Whirler Virtuoso",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/whirler_virtuoso.rs",
+      "set": "kld"
+    },
+    {
+      "name": "Wildest Dreams",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/kld/wildest_dreams.rs",
+      "set": "kld"
     }
   ]
 }

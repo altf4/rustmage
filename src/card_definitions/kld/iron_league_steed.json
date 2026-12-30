@@ -1,0 +1,60 @@
+{
+  "name": "Iron League Steed",
+  "catalogue_id": 17874,
+  "oracle_id": "bafeab74-918b-4fcd-8057-55922dbc1784",
+  "facts_sha256": "c331a978bf911dea1278089c031eb0af99fb7151e033a35f725539782ea190ab",
+  "physical_metadata_sha256": "37ed456f7a0eb1d6495238028bdcb4fd05c2c89c43e603bdd62e20daa95fa001",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/IronLeagueSteed.java",
+  "java_sha256": "859c45c3c3edbed35f02b55014b97c586815ac1ce610a806fb1ba850f6b9e3af",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FabricateAbility.java",
+      "sha256": "d2de92798af7a33da55b4d6b3c630ba0a5e1e35f6cf8501db2fc104c756c4979"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaladesh-release-notes-2016-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "c47993b2-694d-4697-8b06-64aa5663598b",
+    "set": "kld",
+    "collector_number": "219",
+    "uri": "https://scryfall.com/card/kld/219/iron-league-steed?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c47993b2-694d-4697-8b06-64aa5663598b",
+    "type_line": "Artifact Creature — Construct",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Akld+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
+    "oracle_text_sha256": "44baf5f628c6143f765ad7053701b8433c626e07b54d88b0543c7bceb6f1eb8a"
+  },
+  "complete": false
+}

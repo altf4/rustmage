@@ -1,0 +1,55 @@
+{
+  "name": "Visionary Augmenter",
+  "catalogue_id": 17931,
+  "oracle_id": "1782bfd7-7d8f-4ed2-9d45-ba9adb41e996",
+  "facts_sha256": "579bbbb359fa5771d97e11f92116413f1c08eb5821c608e600c6d667f6d45be5",
+  "physical_metadata_sha256": "eab31ff81b49ec3bbc0c35867f96f9010761977ff3879d04b27f6d40013ef820",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VisionaryAugmenter.java",
+  "java_sha256": "11475e37996eae7c3a525adeb130ee3deeb49116691f7cf633a37d38d95a5904",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FabricateAbility.java",
+      "sha256": "d2de92798af7a33da55b4d6b3c630ba0a5e1e35f6cf8501db2fc104c756c4979"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaladesh-release-notes-2016-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "918691b1-f927-4027-a444-adc418f3ab16",
+    "set": "kld",
+    "collector_number": "34",
+    "uri": "https://scryfall.com/card/kld/34/visionary-augmenter?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/918691b1-f927-4027-a444-adc418f3ab16",
+    "type_line": "Creature — Dwarf Artificer",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Akld+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
+    "oracle_text_sha256": "c5bc6f69154cee4cd89c7cccba75596783f18b4269e733bf56de325b734f90af"
+  },
+  "complete": false
+}

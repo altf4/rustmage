@@ -1,0 +1,55 @@
+{
+  "name": "Ambitious Aetherborn",
+  "catalogue_id": 17935,
+  "oracle_id": "31f54f88-85a6-43f4-a6de-fb6ef5f0c38d",
+  "facts_sha256": "2fdc1e328fe6e99893c27ba20f3897a2557fc4c58d5ecda1a593f81812f8ce28",
+  "physical_metadata_sha256": "2b72476f3cd3b063095f568e9e5ea6be61f11e5873dbd5e50f532ecbd9eb4b99",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AmbitiousAetherborn.java",
+  "java_sha256": "b088c43a254a36ec5cb7b94031f90e651992c2941a3a754f9df587a42b13c195",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FabricateAbility.java",
+      "sha256": "d2de92798af7a33da55b4d6b3c630ba0a5e1e35f6cf8501db2fc104c756c4979"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaladesh-release-notes-2016-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "80cb628e-fa83-4d7e-92cb-8779ea02193f",
+    "set": "kld",
+    "collector_number": "72",
+    "uri": "https://scryfall.com/card/kld/72/ambitious-aetherborn?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/80cb628e-fa83-4d7e-92cb-8779ea02193f",
+    "type_line": "Creature — Aetherborn Artificer",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Akld+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
+    "oracle_text_sha256": "00e19e307cb6c21b5b6b6a1f3f1478dee5a9b50533b4f8873424475b25186dda"
+  },
+  "complete": false
+}

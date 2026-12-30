@@ -1,0 +1,50 @@
+{
+  "name": "Commencement of Festivities",
+  "catalogue_id": 17986,
+  "oracle_id": "56ea8f6b-a765-44e7-bf0e-4d4a2405684b",
+  "facts_sha256": "dcc2038070a1b269605ee4b4c02ddf386c0ffcd41b4b76e6ce94d6e32cc9b125",
+  "physical_metadata_sha256": "83f44836261ed3ead55c19c7419d1cb2b42b9fb8063dedab5565472b60ddfac7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CommencementOfFestivities.java",
+  "java_sha256": "8be243fbca2b3962b07b8fc825a90f5306022b316e727a4e92895cefbecbf757",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventAllDamageToPlayersEffect.java",
+      "sha256": "a9386a8286811301358500d52c89a4d44e749c3506c14024c1c58ba0df498f1e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaladesh-release-notes-2016-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "f1724602-2ae1-40a4-aeb0-51a483a6948c",
+    "set": "kld",
+    "collector_number": "148",
+    "uri": "https://scryfall.com/card/kld/148/commencement-of-festivities?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f1724602-2ae1-40a4-aeb0-51a483a6948c",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Akld+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
+    "oracle_text_sha256": "39f1b2789c75c3cd94f467c96ef7be586747fc23e81488631d7d909160829df7"
+  },
+  "complete": false
+}

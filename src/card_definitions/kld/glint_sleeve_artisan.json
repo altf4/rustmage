@@ -1,0 +1,55 @@
+{
+  "name": "Glint-Sleeve Artisan",
+  "catalogue_id": 17910,
+  "oracle_id": "b5f35577-3d94-4835-bfca-3090cb0c63ff",
+  "facts_sha256": "27c565a84905ab382217a377c516eb669efce2c4c6a42724ca07408afb264a2e",
+  "physical_metadata_sha256": "8268068bf124f8a21c1adbf1250268d2693f9819cb0035583302630049dae7c1",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GlintSleeveArtisan.java",
+  "java_sha256": "8d4b4380a7b3265c4b9fb28c1ead2f84a6f3ca90e45d4e7faf02ed71e1c61b47",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FabricateAbility.java",
+      "sha256": "d2de92798af7a33da55b4d6b3c630ba0a5e1e35f6cf8501db2fc104c756c4979"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaladesh-release-notes-2016-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "7e39e79b-2755-4fb4-86b5-b6e350ce9514",
+    "set": "kld",
+    "collector_number": "17",
+    "uri": "https://scryfall.com/card/kld/17/glint-sleeve-artisan?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/7e39e79b-2755-4fb4-86b5-b6e350ce9514",
+    "type_line": "Creature — Dwarf Artificer",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Akld+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
+    "oracle_text_sha256": "00e19e307cb6c21b5b6b6a1f3f1478dee5a9b50533b4f8873424475b25186dda"
+  },
+  "complete": false
+}
