@@ -406,6 +406,19 @@ check_record!(
     ]
 );
 
+// The exact damage index is reconstructed when shields are granted, followed
+// through permanent spell entry, and removed on consumption or expiry.
+check_record!(
+    source_prevention::SourcePreventionState,
+    switch [],
+    replay [choice, shields]
+);
+check_record!(
+    source_prevention::SourceShields,
+    switch [],
+    replay [by_id, by_hit]
+);
+
 // The source and recipient indexes describe the same played counter prohibition.
 check_record!(
     source_linked_effects::CounterProhibitions,
