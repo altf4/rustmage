@@ -616,3 +616,38 @@ fn emerge_admits_an_exact_raw_donor_beyond_the_indexed_prefix() {
         assert_eq!(game.object_view(last.card).zone, Zone::Graveyard);
     }
 }
+
+const CREATURE_TAX: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::OpponentSpellKindTax {
+            kinds: CREATURE_KIND,
+            generic: 1,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_creature_spell_tax_can_apply_only_to_its_sources_controller() {
+    let provider = Card::from_name("Walking Ballista").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &CREATURE_TAX)]);
+    for caster in [Player::P0, Player::P1] {
+        let mut game = scenario(caster);
+        let spell = spawn(&mut game, caster, Card::HillGiant, Zone::Hand);
+        spawn(&mut game, Player::P0, provider, Zone::Battlefield);
+        game.state.players[caster.index()].mana = [0, 0, 0, 1, 0, 3];
+        let action = Action::AnnounceCast { card: spell };
+        if caster == Player::P0 {
+            reject(&mut game, action.clone());
+            game.state.players[caster.index()].mana[5] += 1;
+        }
+        assert!(game.legal_actions().contains(&action));
+        act(&mut game, action);
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(spell).zone, Zone::Battlefield);
+    }
+}
