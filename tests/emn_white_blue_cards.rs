@@ -725,7 +725,9 @@ fn extricator_sacrifices_other_permanents_then_its_back_uses_non_eldrazi() {
     assert_eq!(game.state.active, Q);
     assert_eq!(game.object_view(source).name, "Extricator of Sin");
     game.finish_cleanup();
-    assert_eq!(game.state.active, P);
+    assert_eq!((game.state.active, game.state.step), (P, Step::Upkeep));
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
     settle(&mut game);
     assert_eq!(game.object_view(source).name, "Extricator of Flesh");
     assert!(game.keywords(first).contains(Keywords::VIGILANCE));
@@ -803,7 +805,18 @@ fn wanderer_uses_last_power_and_sanctifier_pays_an_exact_exile() {
     passes(&mut game);
     assert_eq!(game.actor(), Some(Q));
     assert_eq!(game.observe(Q).resolution_payment.unwrap().cost.generic, 3);
-    act(&mut game, Action::DeclineEffectPayment);
+
+    let mut paid = game.clone();
+    act(
+        &mut paid,
+        Action::PayResolutionMana {
+            payment: [0, 0, 0, 0, 3, 0],
+        },
+    );
+    settle(&mut paid);
+    assert_eq!(paid.state.players[P.index()].life, 18);
+
+    act(&mut game, Action::DeclineResolutionMana);
     settle(&mut game);
     assert_eq!(game.object_view(shot).zone, Zone::Graveyard);
     assert_eq!(game.state.players[P.index()].life, 20);
