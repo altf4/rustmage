@@ -5813,9 +5813,8 @@ impl Game {
         // can be paid while the identities of those creatures are still open.
         let sacrifice_after_mana = matches!(self.state.pending, Pending::PayCosts { .. })
             && a.spell_sacrifice_count_x()
-            && additional.is_some_and(|spec| {
-                matches!(spec.kind, EffectChoiceKind::SacrificePermanents(_))
-            })
+            && additional
+                .is_some_and(|spec| matches!(spec.kind, EffectChoiceKind::SacrificePermanents(_)))
             && a.cast_costs.as_ref().is_some_and(|costs| {
                 !costs.mana_paid
                     && (!costs.mana_closed || costs.active_clause() == Some(CastCostClause::Mana))
@@ -5842,11 +5841,10 @@ impl Game {
             || a.spell_order_costs.is_some()
             || (a.item.source?.card.tiered_costs().is_some() && a.item.mode.is_none())
             || (additional.is_some_and(|spec| {
-                    !forage::is_forage_cost(spec)
-                        && evidence::threshold(spec).is_none()
-                        && !matches!(spec.kind, EffectChoiceKind::UntapCreatures(_))
-                })
-                && !sacrifice_after_mana
+                !forage::is_forage_cost(spec)
+                    && evidence::threshold(spec).is_none()
+                    && !matches!(spec.kind, EffectChoiceKind::UntapCreatures(_))
+            }) && !sacrifice_after_mana
                 && a.additional.is_none()
                 && !a.additional_group_complete)
             || a.evidence.as_ref().is_some_and(|e| !e.complete)

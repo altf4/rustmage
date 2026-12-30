@@ -3953,7 +3953,8 @@ impl Game {
         let mut first_slots: BTreeMap<DamageHitKey<'_>, usize> = BTreeMap::new();
         for event in events {
             if events.len() > 1 && event.amount > 0 {
-                let key = DamageHitKey(event.target, event.combat, event.preventable, &event.source);
+                let key =
+                    DamageHitKey(event.target, event.combat, event.preventable, &event.source);
                 match first_slots.entry(key) {
                     Entry::Occupied(slot) => {
                         let existing = &mut combined[*slot.get()];
