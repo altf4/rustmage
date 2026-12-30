@@ -460,3 +460,53 @@ fn player_combat_fog_keeps_combat_damage_to_creatures() {
     assert_eq!(game.object_view(blocked).zone, Zone::Graveyard);
     assert_eq!(game.object_view(blocker).zone, Zone::Graveyard);
 }
+
+#[test]
+fn confirming_an_unchanged_wide_spell_does_not_rescan_its_target_set_per_slot() {
+    const MANY: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec {
+                rule: TargetRule::CREATURE,
+                min: 1,
+                max: 80,
+            }),
+            &[Instruction::DamageAllTargetsScaled(AmountValue::Fixed(1))],
+        ),
+        ..CardRules::EMPTY
+    };
+    let spell = Card::from_name("Shock").unwrap();
+    let redirect = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &MANY), (redirect, &REDIRECT)]);
+    let measure = |width| {
+        let mut game = scenario(P);
+        let spell = spawn(&mut game, P, spell, Zone::Hand);
+        let redirect = spawn(&mut game, Q, redirect, Zone::Hand);
+        let targets: Vec<_> = (0..width)
+            .map(|_| Target::Card(put(&mut game, P, "Hill Giant", Zone::Battlefield)))
+            .collect();
+        announce(&mut game, spell, &targets);
+        act(&mut game, Action::Pass);
+        cast(&mut game, redirect, Some(Target::Spell(spell)));
+        passes(&mut game);
+        assert_eq!(game.decision_kind(), Some(DecisionKind::Retarget));
+        Game::take_relation_reads();
+        act(&mut game, Action::FinishStackTargets);
+        let reads = Game::take_relation_reads();
+        let spell = game.state.stack.last().unwrap();
+        assert_eq!(
+            spell
+                .targets
+                .iter()
+                .map(|bound| bound.target)
+                .collect::<Vec<_>>(),
+            targets
+        );
+        reads
+    };
+    let narrow = measure(12);
+    let wide = measure(48);
+    assert!(
+        wide <= narrow * 4 + 64,
+        "retarget acquisition reads grew {narrow} to {wide}"
+    );
+}

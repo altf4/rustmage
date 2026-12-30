@@ -474,6 +474,7 @@ impl Game {
         let mut before = item.clone();
         before.targets = previous.to_vec();
         for bound in &item.targets {
+            legality_work::relation_reads(before.targets.len());
             if !before
                 .targets
                 .iter()
