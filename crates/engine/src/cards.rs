@@ -6696,6 +6696,8 @@ pub enum Instruction {
     /// Prevent all combat damage to these exact permanents through cleanup.
     PreventCombatDamageTo(Subject),
     PreventAllCreatureDamageThisTurn,
+    /// Prevent damage from sources without the Human subtype through cleanup.
+    PreventNonhumanSourceDamageThisTurn,
     PreventDamageFromCreaturesThisTurn,
     PreventCombatFromCreaturesWithoutKeywordThisTurn(Keywords),
     PreventAttackerCombatDamageThisTurn,

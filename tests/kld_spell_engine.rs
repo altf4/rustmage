@@ -909,3 +909,68 @@ fn staged_damage_combines_only_exact_positive_hits_in_first_occurrence_order() {
     assert_eq!(game.state.players[P.index()].life, 16);
     assert_eq!(game.state.players[Q.index()].life, 19);
 }
+
+const NONHUMAN_PREVENTION: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::PreventNonhumanSourceDamageThisTurn],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn nonhuman_prevention_matches_damage_sources_of_both_players_through_cleanup() {
+    let spell = Card::from_name("Fog").unwrap();
+    let human = Card::from_name("Fencing Ace").unwrap();
+    let goblin = Card::from_name("Goblin Piker").unwrap();
+    let changeling = Card::from_name("Universal Automaton").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (spell, &NONHUMAN_PREVENTION),
+        (human, &DAMAGE_DEALER),
+        (goblin, &DAMAGE_DEALER),
+        (changeling, &DAMAGE_DEALER),
+    ]);
+    let mut game = scenario(P);
+    let prevention = spawn(&mut game, P, spell, Zone::Hand);
+    let human_source = spawn(&mut game, P, human, Zone::Battlefield);
+    let nonhuman_source = spawn(&mut game, P, goblin, Zone::Battlefield);
+    let changeling_source = spawn(&mut game, Q, changeling, Zone::Battlefield);
+    let human_recipient = spawn(&mut game, Q, human, Zone::Battlefield);
+    let opponent_damage = put(&mut game, Q, "Shock", Zone::Hand);
+    let after_cleanup = put(&mut game, Q, "Shock", Zone::Hand);
+
+    cast(&mut game, prevention, None);
+    settle(&mut game);
+    activate(
+        &mut game,
+        nonhuman_source,
+        Some(Target::Card(human_recipient)),
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(human_recipient).damage, 0);
+    activate(&mut game, nonhuman_source, Some(Target::Player(Q)));
+    settle(&mut game);
+    assert_eq!(game.state.players[Q.index()].life, 20);
+    activate(&mut game, human_source, Some(Target::Player(Q)));
+    settle(&mut game);
+    assert_eq!(game.state.players[Q.index()].life, 18);
+
+    act(&mut game, Action::Pass);
+    cast(&mut game, opponent_damage, Some(Target::Player(P)));
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 20);
+    if game.actor() == Some(P) {
+        act(&mut game, Action::Pass);
+    }
+    activate(&mut game, changeling_source, Some(Target::Player(P)));
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 18);
+
+    game.finish_cleanup();
+    if game.actor() == Some(P) {
+        act(&mut game, Action::Pass);
+    }
+    cast(&mut game, after_cleanup, Some(Target::Player(P)));
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 16);
+}
