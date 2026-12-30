@@ -81,6 +81,8 @@ pub(super) struct DiscardContext {
     cycled: Option<ObjectRef>,
     cycling_x: Option<u32>,
     shuffles: legality_work::Rows<ObjectRef>,
+    /// Exact pre-event incarnations, ordered from highest to lowest.
+    library_top_order: legality_work::Rows<ObjectRef>,
     pub after: Option<DiscardAfter>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -93,7 +95,8 @@ impl DiscardContext {
                 .iter()
                 .map(ObjectView::owned_bytes)
                 .sum::<usize>()
-            + self.shuffles.len() * std::mem::size_of::<ObjectRef>()
+            + (self.shuffles.len() + self.library_top_order.len())
+                * std::mem::size_of::<ObjectRef>()
     }
 }
 
@@ -358,12 +361,16 @@ impl Game {
     ) -> Vec<ZoneChange> {
         // Discard moves cards from hand; transient copies in the hand are not
         // eligible even when an effect supplies a broad object list.
+        let mut prohibited = [None; 2];
         let cards: Vec<_> = cards
             .iter()
             .copied()
             .filter(|&id| {
                 let card = &self.state.objects[id as usize];
-                card.is_card() && !discard_or_sacrifice_prohibited(self, card.owner, cause)
+                card.is_card()
+                    && !*prohibited[card.owner.index()].get_or_insert_with(|| {
+                        discard_or_sacrifice_prohibited(self, card.owner, cause)
+                    })
             })
             .collect();
         if cards.is_empty() {
@@ -387,6 +394,7 @@ impl Game {
             cycled,
             cycling_x,
             shuffles: Default::default(),
+            library_top_order: Default::default(),
             after,
         };
         let redirected_entry = cards.iter().any(|&id| {
@@ -395,19 +403,46 @@ impl Game {
                 == Some(crate::cards::ZoneReplacementRule::OpponentDiscardToBattlefield)
                 && cause.is_some_and(|source| source != o.owner)
         });
-        if redirected_entry {
+        let library_top_player = cause.map(Player::other).filter(|&owner| {
+            cards.iter().any(|&id| self.state.objects[id as usize].owner == owner)
+                && cast_origins::has_fragment(self, owner, |fragment| {
+                    matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::OpponentCausedDiscardMayRevealToLibraryTop
+                    )
+                })
+        });
+        if redirected_entry || library_top_player.is_some() {
             let frozen = cards
                 .iter()
                 .map(|&id| {
                     let before = self.object_view(id);
-                    let rules =
+                    let mut rules =
                         self.freeze_discard_rules(&before, cause, cycled == Some(before.reference));
+                    rules.reveal_discard_to_library_top = library_top_player == Some(before.owner);
                     (before, Zone::Graveyard, rules, ())
                 })
                 .collect();
             let mut moves = Vec::new();
             let mut context = context;
-            for (before, mut plan, ()) in self.plan_zone_batch(frozen) {
+            let planned = self.plan_zone_batch(frozen);
+            if let Some(owner) = library_top_player {
+                let top = planned
+                    .iter()
+                    .filter(|(_, plan, ())| {
+                        plan.completion
+                            == Some(
+                                zone_replacements::ZoneMoveCompletion::RevealDiscardToLibraryTop,
+                            )
+                    })
+                    .map(|(before, _, ())| before.reference)
+                    .collect::<Vec<_>>();
+                // Choices about the final order remain private even though
+                // the moved cards themselves are revealed.
+                self.remember_public_hand_batch(&top);
+                context.library_top_order = self.order_discarded_library_top(owner, top).into();
+            }
+            for (before, mut plan, ()) in planned {
                 let mut movement = self.entry_move(before.id, plan.destination, false);
                 if plan.shuffle == Some(zone_replacements::ZoneShuffle::Reveal) {
                     context.shuffles.push(before.reference);
@@ -433,12 +468,17 @@ impl Game {
             cycled,
             cycling_x,
             shuffles,
+            library_top_order,
             after,
         } = context;
         for event in events {
             if event.destination == Zone::Library && shuffles.contains(&event.before.reference) {
                 self.shuffle_zone_card(&event.before, zone_replacements::ZoneShuffle::Reveal);
             }
+        }
+        if !library_top_order.is_empty() {
+            let owner = cause.or_rollback("opposing discard effect").other();
+            self.finish_ordered_discard_library_top(owner, &library_top_order, events);
         }
         let mut counts = [0u32; 2];
         for event in events.iter().filter(|event| event.moved) {
@@ -675,6 +715,50 @@ impl Game {
         }
         self.finish_discard_after(after, counts, events);
     }
+    fn finish_ordered_discard_library_top(
+        &mut self,
+        owner: Player,
+        order: &[ObjectRef],
+        events: &[ZoneChange],
+    ) {
+        let mut arrivals = linear::IdIndex::default();
+        for (index, event) in events.iter().enumerate() {
+            if event.moved && event.destination == Zone::Library && event.before.owner == owner {
+                arrivals.insert(linear::identity(Some(event.before.reference)), index);
+            }
+        }
+        let ordered = order
+            .iter()
+            .rev()
+            .filter_map(|&before| {
+                let object = events[arrivals.get(linear::identity(Some(before)))?].after;
+                (self.object_ref(object.card) == object
+                    && self.state.objects[object.card as usize].zone == Zone::Library)
+                    .then_some(object)
+            })
+            .collect::<Vec<_>>();
+        let Some(&top) = ordered.last() else {
+            return;
+        };
+        if ordered.len() > 1 || self.top_library_card(owner) != Some(top.card) {
+            let mut selected = linear::IdSet::default();
+            for object in &ordered {
+                selected.insert(object.card);
+            }
+            self.forget_library_top(owner);
+            let library = &mut self.state.players[owner.index()].library;
+            let tail = library.len().saturating_sub(ordered.len());
+            if library[tail..].iter().all(|&card| selected.contains(card)) {
+                library.truncate(tail);
+            } else {
+                // A competing simultaneous discard replacement may have shuffled.
+                library.retain(|card| !selected.contains(*card));
+            }
+            library.extend(ordered.iter().map(|object| object.card));
+        }
+        self.remember_private_library_top(owner, owner, top);
+    }
+
     fn finish_discard_after(
         &mut self,
         after: Option<DiscardAfter>,

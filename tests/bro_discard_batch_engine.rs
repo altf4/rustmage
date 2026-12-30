@@ -187,11 +187,16 @@ const FORCE_DISCARD: CardRules = CardRules {
 fn opposing_effect_discard_offers_private_replacement_to_the_holder() {
     let redirect = Card::from_name("Forest").unwrap();
     let spell = Card::from_name("Duress").unwrap();
-    let _rules = fixture_rules::activate(&[(redirect, &DISCARD_REDIRECT), (spell, &FORCE_DISCARD)]);
+    let _rules = fixture_rules::activate(&[
+        (redirect, &DISCARD_REDIRECT),
+        (spell, &FORCE_DISCARD),
+        (Card::HillGiant, &WATCHER),
+    ]);
     let actor = Player::P0;
     let victim = actor.other();
     let mut game = scenario(actor);
     spawn(&mut game, victim, redirect, Zone::Battlefield);
+    put(&mut game, victim, "Hill Giant", Zone::Battlefield);
     let spell = spawn(&mut game, actor, spell, Zone::Hand);
     let chosen = put(&mut game, victim, "Solemn Simulacrum", Zone::Hand);
     let held = put(&mut game, victim, "Island", Zone::Hand);
@@ -209,6 +214,184 @@ fn opposing_effect_discard_offers_private_replacement_to_the_holder() {
     );
     assert!(game.observe(actor).zone_replacement_choice.is_none());
     assert!(game.observe(actor).zone_reveals.is_empty());
+
+    let mut declined = game.clone();
+    act(
+        &mut declined,
+        Action::ChooseZoneReplacement {
+            effect: ZoneReplacementKind::DeclineDiscardToLibraryTop,
+        },
+    );
+    assert_eq!(declined.object_view(chosen).zone, Zone::Graveyard);
+    assert!(declined.observe(actor).zone_reveals.is_empty());
+    assert_eq!(declined.state.stack[0].discard_event.unwrap().amount, 1);
+
+    act(
+        &mut game,
+        Action::ChooseZoneReplacement {
+            effect: ZoneReplacementKind::RevealDiscardToLibraryTop,
+        },
+    );
+    assert_eq!(game.top_library_card(victim), Some(chosen));
+    assert_eq!(game.object_view(chosen).zone, Zone::Library);
+    assert_eq!(game.state.stack[0].discard_event.unwrap().amount, 1);
+    let reveals = game.observe(actor).zone_reveals;
+    assert_eq!(reveals.len(), 1);
+    assert_eq!(
+        reveals[0].card,
+        Card::from_name("Solemn Simulacrum").unwrap()
+    );
+    assert_eq!(reveals[0].from, Zone::Hand);
+}
+
+#[test]
+fn opposing_discard_library_replacement_competes_with_madness() {
+    let redirect = Card::from_name("Forest").unwrap();
+    let spell = Card::from_name("Duress").unwrap();
+    let self_discard = Card::from_name("Opt").unwrap();
+    const OWN_DISCARD: CardRules = CardRules {
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::discard(1)]),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (redirect, &DISCARD_REDIRECT),
+        (spell, &FORCE_DISCARD),
+        (self_discard, &OWN_DISCARD),
+    ]);
+    let actor = Player::P0;
+    let victim = actor.other();
+    let mut game = scenario(actor);
+    spawn(&mut game, victim, redirect, Zone::Battlefield);
+    let spell = spawn(&mut game, actor, spell, Zone::Hand);
+    let chosen = put(&mut game, victim, "Fiery Temper", Zone::Hand);
+    put(&mut game, victim, "Island", Zone::Hand);
+    cast(&mut game, spell, Some(Target::Player(victim)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Discard { card: chosen });
+    let view = game.observe(victim).zone_replacement_choice.unwrap();
+    assert_eq!(
+        view.choices,
+        [
+            ZoneReplacementKind::Madness,
+            ZoneReplacementKind::RevealDiscardToLibraryTop
+        ]
+    );
+    reject(
+        &mut game,
+        Action::ChooseZoneReplacement {
+            effect: ZoneReplacementKind::DeclineDiscardToLibraryTop,
+        },
+    );
+    let mut exile = game.clone();
+    act(
+        &mut exile,
+        Action::ChooseZoneReplacement {
+            effect: ZoneReplacementKind::Madness,
+        },
+    );
+    assert_eq!(exile.object_view(chosen).zone, Zone::Exile);
+    assert_eq!(exile.state.stack.len(), 1);
+    act(
+        &mut game,
+        Action::ChooseZoneReplacement {
+            effect: ZoneReplacementKind::RevealDiscardToLibraryTop,
+        },
+    );
+    assert_eq!(game.top_library_card(victim), Some(chosen));
+    assert!(game.state.stack.is_empty());
+
+    let mut own = scenario(victim);
+    spawn(&mut own, victim, redirect, Zone::Battlefield);
+    let spell = spawn(&mut own, victim, self_discard, Zone::Hand);
+    let chosen = put(&mut own, victim, "Fiery Temper", Zone::Hand);
+    put(&mut own, victim, "Island", Zone::Hand);
+    cast(&mut own, spell, None);
+    act(&mut own, Action::Pass);
+    act(&mut own, Action::Pass);
+    act(&mut own, Action::Discard { card: chosen });
+    assert_eq!(own.object_view(chosen).zone, Zone::Exile);
+    assert_eq!(own.state.stack.len(), 1);
+    assert!(own.observe(victim).zone_replacement_choice.is_none());
+}
+
+#[test]
+fn simultaneous_library_top_discards_leave_the_revealed_order_private() {
+    const DISCARD_TWO: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+            &[Instruction::discard_from(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(2),
+            )],
+        ),
+        ..CardRules::EMPTY
+    };
+    let redirect = Card::from_name("Forest").unwrap();
+    let spell = Card::from_name("Duress").unwrap();
+    let _rules = fixture_rules::activate(&[(redirect, &DISCARD_REDIRECT), (spell, &DISCARD_TWO)]);
+    let actor = Player::P0;
+    let victim = actor.other();
+    let mut game = scenario(actor);
+    spawn(&mut game, victim, redirect, Zone::Battlefield);
+    let spell = spawn(&mut game, actor, spell, Zone::Hand);
+    let first = put(&mut game, victim, "Mind Stone", Zone::Hand);
+    let second = put(&mut game, victim, "Solemn Simulacrum", Zone::Hand);
+    let third = put(&mut game, victim, "Island", Zone::Hand);
+    cast(&mut game, spell, Some(Target::Player(victim)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Discard { card: first });
+    act(&mut game, Action::Discard { card: second });
+    for _ in 0..2 {
+        let view = game.observe(victim).zone_replacement_choice.unwrap();
+        assert_eq!(view.owner, victim);
+        act(
+            &mut game,
+            Action::ChooseZoneReplacement {
+                effect: ZoneReplacementKind::RevealDiscardToLibraryTop,
+            },
+        );
+    }
+    assert_eq!(game.actor(), Some(victim));
+    let choices = [first, second].map(|card| Action::OrderDiscardedLibraryTop {
+        object: game.object_ref(card),
+    });
+    let mut menu = game.legal_actions();
+    menu.retain(|a| *a != Action::Concede);
+    assert_eq!(menu, choices);
+    let unchosen = game.object_ref(third);
+    reject(
+        &mut game,
+        Action::OrderDiscardedLibraryTop { object: unchosen },
+    );
+    let before = game.snapshot();
+    let first_index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == choices[0])
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(victim, indexed.revision(), first_index)
+        .unwrap();
+    let mut different = game.clone();
+    act(&mut game, choices[0].clone());
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    indexed.restore(&before).unwrap();
+    assert_eq!(indexed.snapshot(), before);
+    act(&mut different, choices[1].clone());
+    assert_eq!(game.top_library_card(victim), Some(first));
+    assert_eq!(different.top_library_card(victim), Some(second));
+    assert_eq!(
+        game.state.players[victim.index()].cards_discarded_this_turn,
+        2
+    );
+    assert_eq!(game.observe(actor).zone_reveals.len(), 2);
+    assert_eq!(
+        serde_json::to_value(game.observe(actor)).unwrap(),
+        serde_json::to_value(different.observe(actor)).unwrap(),
+    );
 }
 
 #[test]

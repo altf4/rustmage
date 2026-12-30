@@ -126,6 +126,11 @@ impl Game {
                     self.remember_library_top(before.owner, object);
                 }
             }
+            zone_replacements::ZoneMoveCompletion::RevealDiscardToLibraryTop => {
+                if was_card {
+                    self.record_zone_reveal(before.card, before.owner, before.zone);
+                }
+            }
             zone_replacements::ZoneMoveCompletion::Madness => {
                 if was_card {
                     self.queue_madness_trigger(object);

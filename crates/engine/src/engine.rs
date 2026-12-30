@@ -9939,6 +9939,9 @@ impl Game {
             }
             Action::ChooseOutsideSelfReplacement { effect } => self.choose_outside_self(effect),
             Action::ChooseZoneReplacement { effect } => self.choose_zone_replacement(effect)?,
+            Action::OrderDiscardedLibraryTop { object } => {
+                self.choose_discard_library_order(object)?
+            }
             Action::ChooseManaExpiryReplacement { color } => {
                 self.choose_mana_expiry_replacement(color)?
             }
@@ -15485,7 +15488,9 @@ impl Game {
             merged_after,
             token_created: false,
             shuffled_in_place: false,
-            revealed_by_move: plan.shuffle == Some(zone_replacements::ZoneShuffle::Reveal),
+            revealed_by_move: plan.shuffle == Some(zone_replacements::ZoneShuffle::Reveal)
+                || plan.completion
+                    == Some(zone_replacements::ZoneMoveCompletion::RevealDiscardToLibraryTop),
             cast_event: None,
             convokers: None,
             entry_counter_player: (destination == Zone::Battlefield).then_some(entry_identity.0),

@@ -451,6 +451,10 @@ pub enum ZoneReplacementKind {
     AdventureExile,
     OmenShuffle,
     LibraryBottom,
+    /// Reveal the discarded card and put it on top of its owner's library.
+    RevealDiscardToLibraryTop,
+    /// Carry out the original discard when the optional library move is declined.
+    DeclineDiscardToLibraryTop,
     /// The event is prevented; the object remains in its original zone.
     Prevent,
     /// Consume a shield counter instead of destroying a permanent.
@@ -552,6 +556,8 @@ define_actions! {
     ChooseBattlefieldPile { pile: BattlefieldPile },
     KeepPermanentType { object: ObjectRef },
     ChooseZoneReplacement { effect: ZoneReplacementKind },
+    /// Choose the next highest exact card among a simultaneous library-top discard batch.
+    OrderDiscardedLibraryTop { object: ObjectRef },
     ChooseGameLossReplacement { source: ObjectRef },
     ChooseGameLossDestination { exile: bool },
     ChooseManaExpiryReplacement { color: ChoiceColor },
