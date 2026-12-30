@@ -194,6 +194,10 @@ fn blood_mist_targets_only_its_controllers_creature_at_combat() {
     settle(&mut g);
     assert!(g.keywords(ours).contains(Keywords::DOUBLE_STRIKE));
     assert!(!g.keywords(theirs).contains(Keywords::DOUBLE_STRIKE));
+    g.begin_step(Step::End);
+    g.prepare_triggers();
+    passes(&mut g);
+    assert!(!g.keywords(ours).contains(Keywords::DOUBLE_STRIKE));
 }
 
 #[test]
@@ -696,6 +700,23 @@ fn dark_salvation_counts_the_target_players_zombies_after_creating_them() {
     let spell = emn(&mut g, P, "Dark Salvation", Zone::Hand);
     put(&mut g, P.other(), "Wailing Ghoul", Zone::Battlefield);
     let victim = put(&mut g, P, "Shivan Dragon", Zone::Battlefield);
+    let mut zero = g.clone();
+    act(&mut zero, Action::AnnounceCast { card: spell });
+    act(&mut zero, Action::ChooseX { value: 0 });
+    choose_targets(
+        &mut zero,
+        &[Target::Player(P.other()), Target::Card(victim)],
+    );
+    act(
+        &mut zero,
+        Action::PayCosts {
+            payment: [0, 0, 1, 0, 0, 0],
+        },
+    );
+    settle(&mut zero);
+    assert_eq!(token_count(&zero, P.other(), "Zombie Token"), 0);
+    assert_eq!(stats(&zero, victim), (4, 4));
+
     act(&mut g, Action::AnnounceCast { card: spell });
     act(&mut g, Action::ChooseX { value: 2 });
     choose_targets(&mut g, &[Target::Player(P.other()), Target::Card(victim)]);
@@ -836,7 +857,21 @@ fn prying_questions_reveals_no_private_topdeck_choice_to_caster() {
     assert_eq!(g.actor(), Some(P.other()));
     assert!(g.observe(P).actions.is_empty());
     assert!(g.observe(P).objects.iter().all(|row| row.id != hidden));
-    choose_card(&mut g, hidden);
+    let choice = Action::Sacrifice {
+        object: g.object_ref(hidden),
+    };
+    let index = g
+        .legal_actions()
+        .iter()
+        .position(|action| *action == choice)
+        .unwrap();
+    let mut indexed = g.clone();
+    indexed.apply_index(P.other(), g.revision(), index).unwrap();
+    let snapshot = g.snapshot();
+    act(&mut g, choice.clone());
+    assert_eq!(g.snapshot(), indexed.snapshot());
+    g.restore(&snapshot).unwrap();
+    act(&mut g, choice);
     settle(&mut g);
     assert_eq!(g.state.players[1].life, 17);
     assert_eq!(g.object_view(hidden).zone, Zone::Library);
