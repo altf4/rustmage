@@ -2871,6 +2871,8 @@ pub enum DelayedTargetEvent {
     CombatDamageToPlayer,
     /// One event per exact dealer, regardless of which recipients it damages.
     CombatDamage,
+    /// Combat damage by the exact dealer, until the ability controller's next turn.
+    CombatDamageUntilControllerNextTurn,
     /// Each loss this turn, if the subject is attached to a creature you control.
     ControlLostWhileAttached,
     /// Each batch in which this exact permanent actually deals positive damage.

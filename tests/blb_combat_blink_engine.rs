@@ -305,3 +305,150 @@ fn class_triggers_for_each_creature_that_hits_a_player_and_blink_ends_its_attack
     assert_eq!(game.state.players[player.other().index()].life, 16);
     assert!(game.state.stack.is_empty());
 }
+
+const FREE_HAND_EMBLEM: Card = Card::from_catalogue_id(17853);
+const COMMAND_FREE_HAND_RULES: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::FreeHandCast],
+    }],
+    ..CardRules::EMPTY
+};
+
+const LOYALTY_WATCH: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[
+        ActivatedAbility::loyalty(
+            1,
+            TargetPlan::up_to(2, TargetRule::CREATURE),
+            &[Instruction::DelayTargetEvent {
+                event: DelayedTargetEvent::CombatDamageUntilControllerNextTurn,
+                ability: 0,
+            }],
+        ),
+        ActivatedAbility::loyalty(
+            -7,
+            TargetPlan::NONE,
+            &[
+                Instruction::draw(3),
+                Instruction::CreateEmblem(FREE_HAND_EMBLEM),
+            ],
+        ),
+    ],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::DelayedTargetEvent,
+        &[Instruction::draw(1)],
+    )],
+    ..CardRules::EMPTY
+};
+
+fn activate_loyalty_watch(game: &mut Game, walker: CardId, ability: u16, targets: &[CardId]) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card: walker,
+            ability,
+            counter_payment: Counters::default(),
+        },
+    );
+    for &id in targets {
+        act(
+            game,
+            Action::ChooseTarget {
+                target: Target::Card(id),
+            },
+        );
+    }
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+    pay(game);
+    settle(game);
+}
+
+#[test]
+fn a_loyalty_watch_draws_for_exact_opposing_dealers_until_its_controllers_next_actual_turn() {
+    let walker = named("Dovin Baan");
+    let _rules = fixture_rules::activate(&[(walker, &LOYALTY_WATCH)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let source = spawn(&mut game, player, walker, Zone::Battlefield);
+        game.add_counter(source, CounterKind::Loyalty, 4);
+        let double = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+        let normal = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+        let unrelated = put(&mut game, opponent, "Runeclaw Bear", Zone::Battlefield);
+        game.state.objects[double as usize].gained_keywords = Keywords::DOUBLE_STRIKE;
+        activate_loyalty_watch(&mut game, source, 0, &[double, normal]);
+        assert_eq!(
+            game.object_view(source).counters.get(CounterKind::Loyalty),
+            5
+        );
+        game.move_object(source, Zone::Graveyard);
+        game.finish_cleanup();
+        assert_eq!(game.state.active, opponent);
+        first_strike(&mut game, &[double, normal, unrelated]);
+        place_triggers(&mut game);
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 1);
+
+        pass_pair(&mut game);
+        place_triggers(&mut game);
+        assert_eq!(game.state.step, Step::CombatDamage);
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 3);
+        assert!(game.observe(player).delayed_target_events.is_some());
+
+        game.finish_cleanup();
+        assert_eq!(game.state.active, player);
+        assert!(game.observe(player).delayed_target_events.is_none());
+    }
+}
+
+#[test]
+fn a_created_command_emblem_supplies_actual_free_hand_casts_for_its_controller() {
+    let walker = named("Dovin Baan");
+    let _rules = fixture_rules::activate(&[
+        (walker, &LOYALTY_WATCH),
+        (FREE_HAND_EMBLEM, &COMMAND_FREE_HAND_RULES),
+    ]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let source = spawn(&mut game, player, walker, Zone::Battlefield);
+        game.add_counter(source, CounterKind::Loyalty, 7);
+        let hand_spell = put(&mut game, player, "Divination", Zone::Hand);
+        let graveyard_spell = put(&mut game, player, "Divination", Zone::Graveyard);
+        let opposite_spell = put(&mut game, player.other(), "Divination", Zone::Hand);
+        game.state.players[player.index()].mana = [0; 6];
+        game.state.players[player.other().index()].mana = [0; 6];
+        activate_loyalty_watch(&mut game, source, 1, &[]);
+        assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 3);
+        assert!(game.observe(player).objects.iter().any(|object| {
+            object.card == FREE_HAND_EMBLEM
+                && object.zone == Zone::Command
+                && object.controller == player
+        }));
+        let free_action = |card| Action::AnnounceFree {
+            card,
+            face: CastFace::Normal,
+            flash_surcharge: false,
+        };
+        reject(&mut game, free_action(graveyard_spell));
+        let mut opposite = game.clone();
+        opposite.finish_cleanup();
+        assert_eq!(opposite.state.active, player.other());
+        reject(&mut opposite, free_action(opposite_spell));
+
+        choose(
+            &mut game,
+            |action| matches!(action, Action::AnnounceFree { card, .. } if *card == hand_spell),
+        );
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(hand_spell).zone, Zone::Graveyard);
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 5);
+    }
+}

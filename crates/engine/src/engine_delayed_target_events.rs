@@ -413,6 +413,7 @@ impl Game {
                     }
                     DelayedTargetEvent::CombatDamageToPlayer
                     | DelayedTargetEvent::CombatDamage
+                    | DelayedTargetEvent::CombatDamageUntilControllerNextTurn
                     | DelayedTargetEvent::DealsDamage
                     | DelayedTargetEvent::LinkedExileReturnUnderController
                     | DelayedTargetEvent::ControlLostWhileAttached => false,
@@ -498,9 +499,13 @@ impl Game {
         let Some(rows) = self.state.delayed_target_events.as_ref() else {
             return;
         };
-        let watch_combat = rows
-            .iter()
-            .any(|row| row.event == DelayedTargetEvent::CombatDamage);
+        let watch_combat = rows.iter().any(|row| {
+            matches!(
+                row.event,
+                DelayedTargetEvent::CombatDamage
+                    | DelayedTargetEvent::CombatDamageUntilControllerNextTurn
+            )
+        });
         let watch_any = rows
             .iter()
             .any(|row| row.event == DelayedTargetEvent::DealsDamage);
@@ -552,7 +557,8 @@ impl Game {
                             }),
                     );
                 }
-                DelayedTargetEvent::CombatDamage => {
+                DelayedTargetEvent::CombatDamage
+                | DelayedTargetEvent::CombatDamageUntilControllerNextTurn => {
                     if let Some(&amount) = amounts.get(&row.subject) {
                         let mut packet = row.packet.clone();
                         packet.creature_combat_event = Some(Box::new(CreatureCombatEventView {
