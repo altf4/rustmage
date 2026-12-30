@@ -138,6 +138,7 @@ impl EffectChoice {
 struct EffectPicks<'a> {
     selected: linear::IdSet,
     cohort: linear::IdSet,
+    mana_values: linear::IdSet,
     names: std::collections::BTreeSet<&'static str>,
     owners: [usize; 2],
     controllers: [usize; 2],
@@ -329,6 +330,11 @@ impl Game {
                         .power
                         .checked_add(query.stats(r.card).power.max(0))
                         .capacity("combined creature power exhausted")
+                }
+                K::ReturnDistinctManaValuesToHand => {
+                    picks
+                        .mana_values
+                        .insert(u128::from(self.object_mana_value(r.card)));
                 }
                 K::CopyDifferentNamedPermanents | K::ReturnDifferentNamedPermanents => picks
                     .names
@@ -1164,6 +1170,15 @@ impl Game {
             return o.owner == player
                 && self.graveyard_return_kind_matches(object, 1)
                 && current == Some(self.object_mana_value(object.card));
+        }
+        if choice.kind == EffectChoiceKind::ReturnDistinctManaValuesToHand {
+            return o.owner == player
+                && o.zone == Zone::Graveyard
+                && o.is_card()
+                && self.object_ref(object.card) == object
+                && !picks
+                    .mana_values
+                    .contains(u128::from(self.object_mana_value(object.card)));
         }
         if choice.kind == EffectChoiceKind::ReturnDifferentNamedPermanents {
             if o.owner != player

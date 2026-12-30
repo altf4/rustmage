@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::PartitionRevealedLibraryPiles(5),
+            Instruction::PartitionRevealedLibraryPiles(AmountValue::Fixed(5)),
             Instruction::CreateTokensThenCounters {
                 token: Card::from_catalogue_id(5680),
                 amount: 1,

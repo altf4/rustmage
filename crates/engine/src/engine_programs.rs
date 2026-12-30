@@ -1696,17 +1696,27 @@ impl Game {
                             && event.before.owner == entered.controller
                     }
                     condition @ (TriggerCondition::SelfEntersIfCastFromYourGraveyard
-                    | TriggerCondition::SelfEntersFromOrCastFromYourGraveyard) => {
-                        same && event.before.owner == source.controller
-                            && ((condition
-                                == TriggerCondition::SelfEntersFromOrCastFromYourGraveyard
+                    | TriggerCondition::SelfEntersFromOrCastFromYourGraveyard
+                    | TriggerCondition::CreatureEntersFromOrCastFromYourGraveyard) => {
+                        let subject = if condition
+                            == TriggerCondition::CreatureEntersFromOrCastFromYourGraveyard
+                        {
+                            entered.is_creature()
+                        } else {
+                            same
+                        };
+                        // The graveyard belongs to the owner. Control of the
+                        // resulting permanent can differ from the caster.
+                        subject
+                            && event.before.owner == source.controller
+                            && ((condition != TriggerCondition::SelfEntersIfCastFromYourGraveyard
                                 && event.before.zone == Zone::Graveyard)
                                 || (event.was_cast
                                     && event.cast_origin == Some(Zone::Graveyard)
-                                    && event
-                                        .cast_event
-                                        .as_ref()
-                                        .is_some_and(|cast| cast.controller == source.controller)))
+                                    && event.cast_event.as_ref().is_some_and(|cast| {
+                                        cast.object == event.before.reference
+                                            && cast.controller == source.controller
+                                    })))
                     }
                     TriggerCondition::SelfEntersWithWebSlinging => {
                         same && event
@@ -1786,6 +1796,7 @@ impl Game {
                     | TriggerCondition::ControlledCreatureTargetedByBackup
                     | TriggerCondition::ControlledCreatureTargetedBySpell
                     | TriggerCondition::ControlledCreatureSubtypeTargeted(_)
+                    | TriggerCondition::ControlledTypeTargetedByInstantSorcery(_)
                     | TriggerCondition::CommittedCrime
                     | TriggerCondition::YouCreateTokenWithSubtype(_)
                     | TriggerCondition::TokensEnterYou
@@ -3922,6 +3933,9 @@ impl Game {
                             || ability.condition.requires_snow_mana_matching_spell_color()
                             || ability.condition.creature_mana_spent_minimum().is_some()
                             || ability.condition.cast_mana_value_source_counter(false).is_some()
+                            || ability.targets.visit_target_predicates(|predicate| {
+                                predicate == TargetPredicate::SharesNameWithCastSpell
+                            })
                             || cast_symbol_quantities::selected(ability.program)
                             || ability.program.iter().any(|instruction| {
                                 matches!(
@@ -6843,6 +6857,16 @@ impl Game {
                 ]
             }
             PlayerSet::Each => [Some(self.state.active), Some(self.state.active.other())],
+            PlayerSet::RememberedControllers => {
+                let counts = self
+                    .state
+                    .resolving
+                    .as_ref()
+                    .and_then(|resolution| resolution.facts.as_ref())
+                    .map_or([0; 2], |facts| facts.remembered_controller_counts);
+                [self.state.active, self.state.active.other()]
+                    .map(|player| (counts[player.index()] > 0).then_some(player))
+            }
             PlayerSet::PlayersAttackedBySource => {
                 let attacked = item
                     .source
@@ -7531,15 +7555,8 @@ impl Game {
                     self.start_exiled_piles(item.controller, size);
                     return Ok(());
                 }
-                Instruction::PartitionLibraryPiles(maximum)
-                | Instruction::PartitionRevealedLibraryPiles(maximum) => {
-                    let partition = if matches!(instruction, Instruction::PartitionLibraryPiles(_))
-                    {
-                        linked_choices::PilePartition::Hidden
-                    } else {
-                        linked_choices::PilePartition::Revealed
-                    };
-                    if self.start_library_piles(item.controller, u128::from(maximum), partition) {
+                Instruction::PartitionLibraryPiles(maximum) => {
+                    if self.start_library_piles(item.controller, u128::from(maximum), linked_choices::PilePartition::Hidden) {
                         return Ok(());
                     }
                 }
@@ -7556,13 +7573,15 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::OpponentPartitionsRevealedLibraryPiles(amount) => {
+                Instruction::PartitionRevealedLibraryPiles(amount)
+                | Instruction::OpponentPartitionsRevealedLibraryPiles(amount) => {
                     let amount = self.item_amount(amount, &item);
-                    if self.start_library_piles(
-                        item.controller,
-                        amount,
-                        linked_choices::PilePartition::RevealedByOpponent,
-                    ) {
+                    let partition = if matches!(instruction, Instruction::PartitionRevealedLibraryPiles(_)) {
+                        linked_choices::PilePartition::Revealed
+                    } else {
+                        linked_choices::PilePartition::RevealedByOpponent
+                    };
+                    if self.start_library_piles(item.controller, amount, partition) {
                         return Ok(());
                     }
                 }
@@ -12283,6 +12302,11 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::RevealTopOpponentMayMillForDamage => {
+                    if self.start_revealed_top_damage_offer(&item) {
+                        return Ok(());
+                    }
+                }
                 Instruction::RevealTopOpponentMayPayLifeOrHand { count, life } => {
                     self.start_revealed_library_life(item.controller, count, life);
                 }
@@ -13910,6 +13934,13 @@ impl Game {
                 }
                 Instruction::CopyOtherControlledNonlands => {
                     self.copy_other_controlled_nonlands(&item);
+                }
+                Instruction::CopyControlledTokens => {
+                    let recipes = self
+                        .controlled_token_ids(item.controller)
+                        .map(|id| self.copiable_recipe(self.object_ref(id)))
+                        .collect();
+                    self.stage_copy_recipes(item.controller, recipes, 1, false);
                 }
                 Instruction::BecomeSourceLandUntilNextTurn => {
                     self.source_land_until_next_turn(&item)
@@ -19612,6 +19643,9 @@ impl Game {
                     };
                     self.apply_damage_batch_recording(&events, remembering);
                 }
+                Instruction::RemoveKeywordsAndExileDamagedCreaturesIfTheyDie(keywords) => {
+                    self.remove_keywords_and_exile_damaged_creatures_if_they_die(&item, keywords);
+                }
                 Instruction::GrowRememberedDamagedCreatures { power, toughness } => {
                     let recipients = self
                         .state
@@ -20164,7 +20198,10 @@ impl Game {
                     );
                 }
                 Instruction::GrantSourceKeywordsFromControlledCreatures(allowed) => {
-                    self.grant_source_keywords_from_controlled_creatures(&item, allowed);
+                    self.grant_keywords_from_controlled_creatures(&item, allowed, false);
+                }
+                Instruction::ShareControlledCreatureKeywords(allowed) => {
+                    self.grant_keywords_from_controlled_creatures(&item, allowed, true);
                 }
                 Instruction::GrantKeywordsForIncarnation { subject, keywords } => {
                     let mut ids = self.permanent_subjects(&item, subject);

@@ -36,6 +36,10 @@ pub enum CastCostClause {
     BeamMeUpReturn(Option<ObjectRef>, Option<ObjectRef>),
     /// Exile the activated craft source as its own ordered cost component.
     CraftSource,
+    /// Sacrifice the exact activated source in its own payment step.
+    SacrificeSource,
+    /// Mill from the controller's library only on commitment.
+    Mill(u16),
     Harmonize(ObjectRef),
     Behold(&'static str),
     RevealHandSubtype(&'static str),
@@ -46,6 +50,22 @@ pub enum CastCostClause {
 }
 
 impl CastCostClause {
+    /// Use the same cost packet during proposal and after locking the
+    /// activation's total. Additional handles the ordinary private discard.
+    pub(super) fn activation_mill(cost: ActivationCost) -> impl Iterator<Item = Self> {
+        let mill = cost.additional.and_then(|spec| match spec.kind {
+            EffectChoiceKind::MillAndDiscard(cards) => Some(Self::Mill(cards)),
+            _ => None,
+        });
+        [
+            mill,
+            (mill.is_some() && cost.life != 0).then_some(Self::Life(u32::from(cost.life))),
+            (mill.is_some() && cost.sacrifice).then_some(Self::SacrificeSource),
+        ]
+        .into_iter()
+        .flatten()
+    }
+
     pub(super) fn activation_discard(kind: EffectChoiceKind) -> Option<Self> {
         match kind {
             EffectChoiceKind::SacrificeAndDiscardCard => Some(Self::OriginDiscard(None)),
@@ -265,6 +285,14 @@ impl Announcement {
             && definition
                 .program
                 .contains(&Instruction::ReturnCraftedSourceTransformed)
+    }
+    pub(super) fn ordered_mill(&self) -> bool {
+        self.cast_costs.as_ref().is_some_and(|costs| {
+            costs
+                .clauses
+                .iter()
+                .any(|row| matches!(row.clause, CastCostClause::Mill(_)))
+        })
     }
     pub(super) fn craft_source_paid(&self) -> bool {
         self.cast_costs.as_ref().is_some_and(|costs| {
@@ -503,6 +531,21 @@ impl Announcement {
             self.add_cast_cost_clause(CastCostClause::Mana);
             self.add_cast_cost_clause(discard);
         }
+        if let StackKind::ActivatedAbility { ability } = self.item.kind
+            && !self.activation_cost_route.replaces_printed_cost()
+        {
+            let cost = self
+                .item
+                .source
+                .or_rollback("activation source")
+                .card
+                .activation(ability)
+                .cost;
+            for clause in CastCostClause::activation_mill(cost) {
+                self.add_cast_cost_clause(CastCostClause::Mana);
+                self.add_cast_cost_clause(clause);
+            }
+        }
         if self.ordered_craft() {
             self.add_cast_cost_clause(CastCostClause::Mana);
             self.add_cast_cost_clause(CastCostClause::CraftSource);
@@ -665,6 +708,27 @@ impl Game {
             CastCostClause::Mana => {
                 self.state.pending = self.open_mana_clause(&mut a);
                 self.state.announcing = Some(a);
+            }
+            CastCostClause::Mill(_) | CastCostClause::SacrificeSource => {
+                let costs = a.cast_costs.as_mut().or_rollback("declared costs");
+                costs.clauses[usize::from(index)].paid = true;
+                costs.active = None;
+                if let CastCostClause::Mill(cards) = kind {
+                    self.mill_without_resolution_results(a.item.controller, usize::from(cards));
+                } else {
+                    let StackKind::ActivatedAbility { ability } = a.item.kind else {
+                        unreachable!("source sacrifice is an activation cost")
+                    };
+                    let source = a.item.source.or_rollback("sacrifice source");
+                    self.finish_activation_source_costs(
+                        &mut a.item,
+                        source.card.activation(ability),
+                    );
+                }
+                self.state.announcing = Some(a);
+                if self.state.entry_batch.is_none() && self.state.replacements.is_none() {
+                    self.finish_announcement();
+                }
             }
             CastCostClause::CraftSource => {
                 let source = a.item.source.or_rollback("craft has source");

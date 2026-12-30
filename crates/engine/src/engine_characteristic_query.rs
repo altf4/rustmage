@@ -61,9 +61,59 @@ struct LiveStatIndex {
     blockers: Vec<(usize, usize)>,
 }
 
-struct ContributorProviders {
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+pub(super) struct ContributorProviders {
     attachments: linear::IdMap<Vec<CardId>>,
     keywords: Vec<CardId>,
+    pub(super) protections: Vec<CardId>,
+}
+
+impl ContributorProviders {
+    pub(super) fn new(world: &(impl CharacteristicWorld + ?Sized)) -> std::rc::Rc<Self> {
+        let mut attachments: linear::IdMap<Vec<CardId>> = linear::IdMap::default();
+        for &source in legality_work::rows(world.attachment_sources()) {
+            let object = world.object(source);
+            if object.zone == Zone::Battlefield
+                && let Some(target) = object.attached_to
+            {
+                attachments
+                    .entry(linear::identity(Some(target)))
+                    .push(source);
+            }
+        }
+        let keywords = world
+            .static_source_candidates()
+            .into_iter()
+            .filter(|&source| {
+                world
+                    .recipe(source)
+                    .definition
+                    .static_fragments()
+                    .any(supplies_battlefield_keywords)
+            })
+            .collect();
+        let protections = world
+            .static_sources()
+            .iter()
+            .copied()
+            .filter(|&source| {
+                world.definition(source).static_fragments().any(|fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::PlayerProtectionFromOpponents
+                            | StaticAbilityFragment::PlayerProtectionFromChosenName
+                            | StaticAbilityFragment::AttachmentProtectionFromSubtype(_)
+                            | StaticAbilityFragment::OtherControlledSubtypeProtection { .. }
+                    )
+                })
+            })
+            .collect();
+        std::rc::Rc::new(Self {
+            attachments,
+            keywords,
+            protections,
+        })
+    }
 }
 
 // These are the printed fragments interpreted by the additive provider loop
@@ -126,7 +176,7 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     attackers: OnceCell<linear::IdIndex>,
     source_terms: RefCell<linear::IdMap<Vec<(StatValue, i128)>>>,
     stat_providers: Option<StatProviderIndex>,
-    contributor_providers: Option<Box<ContributorProviders>>,
+    contributor_providers: Option<std::rc::Rc<ContributorProviders>>,
     live_stat_index: OnceCell<LiveStatIndex>,
     legendary_creature_counts: [OnceCell<i128>; 2],
     hand_card_counts: OnceCell<[usize; 2]>,
@@ -282,31 +332,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     /// Crew and saddle use the same derived characteristics for a whole exact cohort.
     pub(super) fn with_contributor_index(self) -> Self {
         let mut query = self.with_stat_provider_index();
-        let mut attachments: linear::IdMap<Vec<CardId>> = linear::IdMap::default();
-        for &source in legality_work::rows(query.attachment_sources()) {
-            let object = query.object(source);
-            if object.zone == Zone::Battlefield
-                && let Some(target) = object.attached_to
-            {
-                attachments
-                    .entry(linear::identity(Some(target)))
-                    .push(source);
-            }
-        }
-        let keywords = CharacteristicWorld::static_source_candidates(&query)
-            .into_iter()
-            .filter(|&source| {
-                query
-                    .recipe(source)
-                    .definition
-                    .static_fragments()
-                    .any(supplies_battlefield_keywords)
-            })
-            .collect();
-        query.contributor_providers = Some(Box::new(ContributorProviders {
-            attachments,
-            keywords,
-        }));
+        query.contributor_providers = Some(
+            query
+                .world
+                .contributor_providers()
+                .unwrap_or_else(|| ContributorProviders::new(query.world)),
+        );
         query
     }
 
@@ -1050,7 +1081,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         if let Some(evaluation) = evaluation {
             stats += evaluation.equipped_creature_bonus(id);
         }
-        let sources = self.contributor_providers.as_deref().map_or_else(
+        let contributors = self.contributor_providers();
+        let sources = contributors.as_deref().map_or_else(
             || self.attachment_sources(),
             |index| {
                 let key = linear::identity(Some(self.reference(id)));
@@ -1220,7 +1252,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let target_kinds = LazyCell::new(|| self.current_kinds(id));
         let attacking = LazyCell::new(|| CharacteristicWorld::attacking(self, id));
         let subtypes = LazyCell::new(|| self.granted_subtypes(id));
-        let sources = self.contributor_providers.as_deref().map_or_else(
+        let contributors = self.contributor_providers();
+        let sources = contributors.as_deref().map_or_else(
             || std::borrow::Cow::Owned(CharacteristicWorld::static_source_candidates(self)),
             |index| {
                 #[cfg(feature = "test-support")]
@@ -2419,6 +2452,11 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     }
     fn static_sources(&self) -> &[CardId] {
         self.world.static_sources()
+    }
+    fn contributor_providers(&self) -> Option<std::rc::Rc<ContributorProviders>> {
+        self.contributor_providers
+            .clone()
+            .or_else(|| self.world.contributor_providers())
     }
     fn trigger_multiplier_sources(&self) -> &[CardId] {
         self.world.trigger_multiplier_sources()

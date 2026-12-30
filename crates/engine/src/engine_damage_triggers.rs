@@ -1081,8 +1081,11 @@ impl Game {
         if observers.is_empty() {
             return;
         }
-        let mut hits = [const { std::collections::BTreeMap::new() }; 2];
-        for event in events.iter().filter(|event| event.amount > 0) {
+        let mut rows = [Vec::new(), Vec::new()];
+        for event in legality_work::rows(events)
+            .iter()
+            .filter(|event| event.amount > 0)
+        {
             let recipient_controller = match event.target {
                 Target::Player(player) => player,
                 Target::Card(id) if self.can_receive_damage(id) => {
@@ -1093,20 +1096,41 @@ impl Game {
             if recipient_controller == event.source.controller {
                 continue;
             }
-            let (_, amount, combat) = hits[recipient_controller.index()]
-                .entry((event.target, event.source.reference))
-                .or_insert((event.source, 0u128, event.combat));
-            *amount = amount
-                .checked_add(event.amount as u128)
-                .capacity("opposing damage amount exhausted");
-            *combat &= event.combat;
+            rows[recipient_controller.index()].push(event);
         }
+        // Keep the old (recipient, dealer) order without growing a comparison
+        // tree. Collapse simultaneous hits once, before visiting observers.
+        let hits = rows.map(|mut rows| {
+            linear::order(&mut rows, |event| {
+                linear::identity(Some(event.source.reference))
+            });
+            linear::order(&mut rows, |event| linear::target(event.target));
+            let key = |event: &DamageEvent| (event.target, event.source.reference);
+            rows.chunk_by(|left, right| key(left) == key(right))
+                .map(|group| {
+                    let (amount, combat) =
+                        group.iter().fold((0u128, true), |(amount, combat), event| {
+                            (
+                                amount
+                                    .checked_add(event.amount as u128)
+                                    .capacity("opposing damage amount exhausted"),
+                                combat && event.combat,
+                            )
+                        });
+                    (group[0], amount, combat)
+                })
+                .collect::<Vec<_>>()
+        });
         for (source, grant) in self.indexed_trigger_sources(&observers) {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
                 if ability.condition.event() != condition {
                     continue;
                 }
-                for (&(target, _), &(dealer, amount, combat)) in &hits[source.controller.index()] {
+                for &(event, amount, combat) in
+                    legality_work::rows(&hits[source.controller.index()])
+                {
+                    let target = event.target;
+                    let dealer = event.source;
                     if !self.queue_trigger_from(&source, index, grant.map(Box::new)) {
                         continue;
                     }

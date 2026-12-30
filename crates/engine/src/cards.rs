@@ -963,6 +963,8 @@ pub enum TargetPredicate {
     WithoutName(&'static str),
     /// Match a present object's effective rules name.
     Name(&'static str),
+    /// Share a rules name with the spell face that caused the cast trigger.
+    SharesNameWithCastSpell,
     /// Exclude the source's physical card even after it changes zones.
     OtherThanPhysicalSource,
     OtherThanSourceAttachment,
@@ -1314,6 +1316,8 @@ pub enum PlayerSet {
     /// Current or last known controller of the first legal card, spell, or
     /// ability in the selected target group.
     TargetController,
+    /// Each player for whom a prior instruction remembered a positive count.
+    RememberedControllers,
     CastingPlayer,
     OtherThanCastingPlayer,
     /// Untargeted player frozen when the triggering event occurred.
@@ -2961,6 +2965,8 @@ pub enum EffectChoiceKind {
     ExileOwnedControlledPermanentsRemember,
     /// Return a chosen subset of the controller's graveyard permanents together.
     ReturnDifferentNamedPermanents,
+    /// Choose any number of cards in your graveyard with pairwise different mana values.
+    ReturnDistinctManaValuesToHand,
     /// Choose one instant or sorcery card in the chooser’s graveyard.
     GrantChosenGraveyardSpellCast,
     /// Copy a chosen subset of matching controlled permanents with different names in one batch.
@@ -3532,6 +3538,9 @@ pub enum EffectChoiceKind {
     /// Two independently ordered activation costs: sacrifice a permanent matching
     /// the specified filter and discard an unrestricted card from hand.
     SacrificeAndDiscardCard,
+    /// Ordered activation cost. The discard is chosen only when its clause
+    /// is paid, so a preceding mill can inform that choice.
+    MillAndDiscard(u16),
     /// Discard the named card and simultaneously sacrifice a matching group.
     /// The controller chooses which of these two costs to pay first.
     SacrificePermanentsAndDiscardNamed {
@@ -3705,6 +3714,7 @@ impl EffectChoiceKind {
                 | Self::ExileControlledPermanentsRemember
                 | Self::ExileOwnedControlledPermanentsRemember
                 | Self::ReturnDifferentNamedPermanents
+                | Self::ReturnDistinctManaValuesToHand
                 | Self::CopyDifferentNamedPermanents
                 | Self::ExileControlledUntilSourceLeaves { .. }
                 | Self::ExileFaceUpDisguiseCreatures
@@ -3838,6 +3848,7 @@ impl EffectChoiceKind {
                 Self::DiscardCards(std::num::NonZeroU16::MIN.saturating_add(1))
             }
             Self::SacrificeAndDiscardCard => Self::Sacrifice,
+            Self::MillAndDiscard(_) => Self::Discard,
             Self::SacrificePermanentsAndDiscardNamed { count, .. } => {
                 Self::SacrificePermanents(count)
             }
@@ -3899,7 +3910,9 @@ impl EffectChoiceKind {
             | Self::ReturnControllerGraveyardToHandRememberManaValue(_) => {
                 Self::ReturnGraveyardToHand { kinds: 0 }
             }
-            Self::ReturnManifestGraveyardToHand => Self::ReturnGraveyardToHand { kinds: 0 },
+            Self::ReturnManifestGraveyardToHand | Self::ReturnDistinctManaValuesToHand => {
+                Self::ReturnGraveyardToHand { kinds: 0 }
+            }
             Self::FilteredCost {
                 action: CostAction::Sacrifice,
                 ..
@@ -4079,6 +4092,15 @@ impl AdditionalCost {
         kind: EffectChoiceKind::Discard,
         filter: SacrificeFilter::ANY,
     };
+
+    /// Mill this many cards and discard one. Life and sacrifice of the
+    /// activated source, if printed, are independent payment clauses too.
+    pub const fn mill_and_discard(cards: u16) -> Self {
+        Self {
+            kind: EffectChoiceKind::MillAndDiscard(cards),
+            ..Self::DISCARD
+        }
+    }
 
     pub const fn sacrifice(filter: SacrificeFilter) -> Self {
         Self {
@@ -4830,6 +4852,11 @@ pub enum BattlefieldGroupEffect {
     },
     Tap,
     TapAndSkipNextUntap,
+    /// Apply the temporary modifier before attempting to untap this same group.
+    ModifyThenUntap {
+        stats: Stats,
+        keywords: Keywords,
+    },
     /// Any follow-up uses the same recipients, even when untapping changes their characteristics.
     Untap {
         power: i32,
@@ -4902,6 +4929,9 @@ pub enum EntryCopySource {
     /// Copy a battlefield blueprint and also freeze that donor's current
     /// counters as additional, noncopiable counters for the entrant.
     BattlefieldWithCounters,
+    /// Capture the entrant's chosen X as additional, noncopiable counters
+    /// before applying the donor's own entry abilities with their separate X.
+    BattlefieldWithXCounters(CounterKind),
     /// Grant copiable keywords and noncopiable counters if the resulting entrant is a creature.
     BattlefieldWithCreatureCopyBonus {
         keywords: Keywords,
@@ -5501,6 +5531,8 @@ pub enum Instruction {
     CopyControlledNontokenCreaturesNonlegendary,
     /// Simultaneously copy each other controlled nonland permanent.
     CopyOtherControlledNonlands,
+    /// Simultaneously create one copy per token the controller has on the battlefield.
+    CopyControlledTokens,
     /// A nonlegendary copy of the equipped creature gains independent permanent keywords.
     CreateNonlegendaryEquippedCopyWithKeywords(Keywords),
     CopyTargetPlayersCreaturesWithConditionalSacrifice,
@@ -5803,7 +5835,7 @@ pub enum Instruction {
     /// one, then an opponent chooses which goes into the controller's hand.
     ExileTopInTwoPiles(u16),
     /// Reveal both piles and remember the number of cards actually moved to the graveyard.
-    PartitionRevealedLibraryPiles(u16),
+    PartitionRevealedLibraryPiles(AmountValue),
     /// Reveal this many of the controller's top cards. Their opponent splits
     /// them between two piles, then the controller chooses the hand pile.
     OpponentPartitionsRevealedLibraryPiles(AmountValue),
@@ -8036,6 +8068,7 @@ pub enum Instruction {
     ExileTargetCreatureAndMatchingCardsFromController,
     /// Exile the targeted creature and its controller's same-named creatures.
     /// MovedCount is the number of original nontoken creatures actually exiled.
+    /// Remember this count for their controller before the batch as well.
     ExileSameNamedCreaturesRememberNontokens,
     RevealTargetHandExileHandAndGraveyardExceptKinds(u16),
     DestroyTargetNameGroup,
@@ -8333,6 +8366,9 @@ pub enum Instruction {
     /// Reveal this many cards and offer one spell with at most that mana value.
     /// Pair with BottomLookedLibraryRandom to move the exact uncast cards.
     RevealLibraryTopMayCastFreeUpTo(AmountValue),
+    /// The opponent may put the revealed top card into the graveyard and
+    /// take damage equal to its mana value. Otherwise put it into hand.
+    RevealTopOpponentMayMillForDamage,
     /// Reveal the cohort, then for each card the opponent may pay life.
     /// Put unpaid cards into hand as chosen, then exile all paid cards.
     RevealTopOpponentMayPayLifeOrHand {
@@ -9509,6 +9545,9 @@ pub enum Instruction {
         power: i32,
         toughness: i32,
     },
+    /// Apply both effects through cleanup to the exact creature recipients
+    /// of positive damage recorded by the preceding batch.
+    RemoveKeywordsAndExileDamagedCreaturesIfTheyDie(Keywords),
     PreventDamagedCreaturesBlockingThisTurn,
     /// Only players actually damaged by the preceding remembered batch discard.
     DiscardDamagedPlayers(u16),
@@ -9780,6 +9819,8 @@ pub enum Instruction {
     },
     /// The source gains the current union of allowed keywords among controlled creatures.
     GrantSourceKeywordsFromControlledCreatures(Keywords),
+    /// Each current controlled creature gains the same frozen union until cleanup.
+    ShareControlledCreatureKeywords(Keywords),
     /// Grant keywords to exact battlefield recipients for their current incarnations.
     GrantKeywordsForIncarnation {
         subject: Subject,
@@ -11375,6 +11416,7 @@ impl Instruction {
             | Self::MayPayLife { amount: value, .. }
             | Self::Mobilize { amount: value, .. }
             | Self::MoveCountersFromSource { amount: value, .. }
+            | Self::PartitionRevealedLibraryPiles(value)
             | Self::OpponentPartitionsRevealedLibraryPiles(value)
             | Self::SacrificeDiscardOrLoseLife {
                 repetitions: value, ..
@@ -13019,6 +13061,10 @@ pub enum ReplacementSpec {
     DoubleCreatureDamage,
     /// Double this permanent’s combat damage to a player after assignment.
     DoubleSelfCombatDamageToPlayer,
+    /// All damage to this permanent's controller, regardless of dealer.
+    DoubleDamageToController,
+    /// All damage to this exact permanent, regardless of dealer.
+    DoubleDamageToSelf,
     DoubleEnteredCreatureDamage,
     DoubleOpponentDamage,
     /// Double noncombat damage from a controlled source to an opponent or their permanent.
@@ -15153,6 +15199,9 @@ pub enum TriggerCondition {
     ControlledCreatureTargetedBySpell,
     /// Once per controlled creature of the specified subtype becoming a target.
     ControlledCreatureSubtypeTargeted(&'static str),
+    /// One trigger per controlled permanent with any of the specified creature
+    /// types newly targeted by an instant or sorcery spell, including a copy.
+    ControlledTypeTargetedByInstantSorcery(&'static [CreatureType]),
     OpponentTargetsControlledCreatureOrSpell,
     /// An opponent's spell or ability acquires a controlled creature permanent.
     OpponentTargetsControlledCreature,
@@ -15346,6 +15395,8 @@ pub enum TriggerCondition {
     SelfEntersIfCastFromYourGraveyard,
     /// The entrant moved from the ability controller's graveyard or that player cast it from there.
     SelfEntersFromOrCastFromYourGraveyard,
+    /// Each creature entering from your graveyard or resolving after you cast it from there.
+    CreatureEntersFromOrCastFromYourGraveyard,
     SelfEntersWithWebSlinging,
     SelfEvokedEnters,
     /// The selected alternative cost belongs to this exact spell or spell copy.

@@ -704,6 +704,8 @@ impl Game {
                 | F::SpellCastLimitExceptCreatureType { .. }
                 | F::OpponentSpellsTargetingSourceLifeCost(_)
                 | F::OpponentSpellsTargetingSourceGenericCost(_)
+                | F::OpponentSpellsTargetingSourceReduction(_)
+                | F::ControlledSpellsTargetingEnchantedPlayerReduction(_)
                 | F::OpposingSpellTaxPerControlledKeywordCreature { .. }
                 | F::ControlledPermanentTargetTax { .. }
                 | F::OpponentSpellTargetBundleTax { .. }

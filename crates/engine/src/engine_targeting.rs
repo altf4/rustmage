@@ -1761,6 +1761,7 @@ struct TargetSourceCharacteristics<'a> {
     source_quantities: Option<&'a SourceQuantityView>,
     source_counters: Option<&'a [SourceCounterQuantityView]>,
     event_object: Option<&'a EventObjectView>,
+    cast_spell: Option<Card>,
     damaged_player: Option<Player>,
     event_player: Option<Player>,
     defending_player: Option<Player>,
@@ -1787,6 +1788,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             source_quantities: None,
             source_counters: None,
             event_object: None,
+            cast_spell: None,
             damaged_player: None,
             event_player: None,
             defending_player: None,
@@ -1828,6 +1830,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             source_quantities: item.source_quantity_lki.as_deref(),
             source_counters: item.source_counter_lki.as_deref().map(Vec::as_slice),
             event_object: item.event_object.as_deref(),
+            cast_spell: item.cast_event.as_deref().map(|event| event.card),
             event_player: item.event_player,
             damaged_player: item.damage_event.map(|event| event.player),
             defending_player: item
@@ -4747,6 +4750,16 @@ impl Game {
                     TargetPredicate::Name(name) => {
                         crate::card_names::same_name(world.name(id), name)
                     }
+                    // The spell may have left the stack. Use its committed face
+                    // and the candidate's current names in its own zone.
+                    TargetPredicate::SharesNameWithCastSpell => qualification
+                        .and_then(|source| source.cast_spell)
+                        .is_some_and(|spell| {
+                            crate::CardName::from_name(spell.name()).map_or_else(
+                                || crate::card_names::same_name(world.name(id), spell.name()),
+                                |name| world.rules_name_matches(id, name),
+                            )
+                        }),
                     TargetPredicate::WithoutName(excluded) => {
                         !crate::card_names::same_name(world.name(id), excluded)
                     }

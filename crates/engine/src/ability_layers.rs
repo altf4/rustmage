@@ -510,6 +510,10 @@ pub enum StaticAbilityFragment {
     OpponentSpellsTargetingSourceLifeCost(u32),
     /// Opposing spells pay this generic increase once for targeting this permanent.
     OpponentSpellsTargetingSourceGenericCost(u32),
+    /// Opposing spells targeting this permanent cost less once per spell.
+    OpponentSpellsTargetingSourceReduction(u32),
+    /// Spells you cast targeting the player enchanted by this Aura cost less.
+    ControlledSpellsTargetingEnchantedPlayerReduction(u32),
     /// Each controlled creature with the specified keyword adds this tax
     /// once to an opposing spell that targets it, even across target groups.
     OpposingSpellTaxPerControlledKeywordCreature {

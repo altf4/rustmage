@@ -34,7 +34,7 @@ impl VariableResolutionManaPayment {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    fn previous_resolution_instruction(&self) -> Option<Instruction> {
+    pub(super) fn previous_resolution_instruction(&self) -> Option<Instruction> {
         let resolution = self.state.resolving.as_ref()?;
         resolution
             .program

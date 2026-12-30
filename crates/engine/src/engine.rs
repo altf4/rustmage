@@ -7699,7 +7699,7 @@ impl Game {
                 if s.active_announcement().paying_escape().is_some() {
                     return self.visit_escape_exiles(proposed, &mut emit);
                 }
-                if let Some(done) = self.visit_compound_spell_cost_choices(proposed, &mut emit) {
+                if let Some(done) = self.visit_compound_cost_choices(proposed, &mut emit) {
                     return done;
                 }
                 if let Some(clause) = s.active_announcement().ordered_origin_object_cost() {
@@ -12645,7 +12645,8 @@ impl Game {
                         self.finish_sacrifice_selection()
                     }
                     EffectChoiceKind::TapAnyUntappedPermanents => self.finish_tap_selection(),
-                    EffectChoiceKind::ReturnUpToPermanentsToHand { .. } => {
+                    EffectChoiceKind::ReturnDistinctManaValuesToHand
+                    | EffectChoiceKind::ReturnUpToPermanentsToHand { .. } => {
                         self.finish_permanent_return_selection();
                     }
                     EffectChoiceKind::PhaseOutControlledPermanents { .. } => {
@@ -12984,7 +12985,9 @@ impl Game {
                 if self.complete_optional_library_destination(accept) {
                     return Ok(());
                 }
-                if self.complete_library_entry_transform(accept) {
+                if self.complete_revealed_top_damage_offer(accept)
+                    || self.complete_library_entry_transform(accept)
+                {
                     self.try_run_program().map_err(Error::InvalidState)?;
                     return Ok(());
                 }
@@ -16301,33 +16304,8 @@ impl Game {
         }
     }
 
-    fn damage_prevention_prohibited(&self, event: Option<&DamageEvent>) -> bool {
-        use crate::cards::StaticAbilityFragment as Fragment;
-        self.state.damage_prevention_prohibited
-            || self.scheduled_damage_prevention_prohibited()
-            || self.state.static_sources.iter().any(|&id| {
-                let prohibits = |fragment: &Fragment| match fragment {
-                    Fragment::DamageCantBePrevented => true,
-                    Fragment::CombatDamageCantBePrevented => event.is_some_and(|e| e.combat),
-                    Fragment::ControlledCreatureCombatDamageCantBePrevented => {
-                        event.is_some_and(|e| {
-                            e.combat
-                                && e.source.facts.is_creature()
-                                && e.source.controller == self.state.objects[id as usize].controller
-                        })
-                    }
-                    _ => false,
-                };
-                self.state.objects[id as usize]
-                    .card
-                    .static_fragments()
-                    .any(prohibits)
-                    && self.continuous_fragment_available(id, prohibits)
-            })
-    }
-
     fn damage_prevention_allowed(&self, event: &DamageEvent) -> bool {
-        event.preventable && !self.damage_prevention_prohibited(Some(event))
+        event.preventable && ability_evaluation::damage_prohibitions(self).allows_prevention(event)
     }
 
     /// Prevention supplied by an attachment remains an ability of that
@@ -16351,8 +16329,12 @@ impl Game {
         }))
     }
 
-    fn damage_event_prevented(&self, event: &DamageEvent) -> bool {
-        if !self.damage_prevention_allowed(event) {
+    fn damage_event_prevented(
+        &self,
+        event: &DamageEvent,
+        rules: ability_evaluation::DamageProhibitions,
+    ) -> bool {
+        if !rules.allows_prevention(event) {
             return false;
         }
         if self.attached_damage_preventions(event).next().is_some() {
@@ -16409,29 +16391,38 @@ impl Game {
             .any()
     }
 
+    /// Sample the final live prevention effects once, after any replacements
+    /// or healing. Reuse the input when all hits survive unchanged.
+    fn sample_damage_prevention(
+        &self,
+        events: &[DamageEvent],
+        positive_only: bool,
+    ) -> Option<Vec<DamageEvent>> {
+        let sample = || {
+            let rules = ability_evaluation::damage_prohibitions(self);
+            let skip = |event: &DamageEvent| {
+                positive_only && event.amount <= 0 || self.damage_event_prevented(event, rules)
+            };
+            let mut hits = legality_work::rows(events).iter();
+            let first = hits.position(skip)?;
+            let mut dealt = events[..first].to_vec();
+            dealt.extend(hits.filter(|event| !skip(event)).copied());
+            Some(dealt)
+        };
+        if events.len() > 1 {
+            ability_evaluation::during_visit(self, sample)
+        } else {
+            sample()
+        }
+    }
+
     fn commit_damage_batch(
         &mut self,
         events: &[DamageEvent],
         remembering: Option<u64>,
         from_white_spell: bool,
     ) {
-        // Share one immutable layer world for prevention and retain the
-        // allocation-free path when nothing is prevented.
-        let sample = || {
-            let mut hits = events.iter();
-            let first_prevented = hits.position(|event| self.damage_event_prevented(event))?;
-            let mut dealt = events[..first_prevented].to_vec();
-            dealt.extend(
-                hits.copied()
-                    .filter(|event| !self.damage_event_prevented(event)),
-            );
-            Some(dealt)
-        };
-        let dealt = if events.len() > 1 {
-            ability_evaluation::during_visit(self, sample)
-        } else {
-            sample()
-        };
+        let dealt = self.sample_damage_prevention(events, false);
         let events = dealt.as_deref().unwrap_or(events);
         let results = self.prepare_damage_results(events, from_white_spell);
         self.commit_unprevented_damage_batch(events, remembering, &results);
@@ -17433,7 +17424,7 @@ impl Game {
                     .any(|&active| active)
                     .then_some(roles.prohibit_opponent_nonhand_casts)
             }),
-            damage_prevention_prohibited: self.damage_prevention_prohibited(None),
+            damage_prevention_prohibited: ability_evaluation::damage_prohibitions(self).all,
             life_gain_prohibited: s.players.iter().all(|p| p.cannot_gain_life_until_cleanup),
             replacement_choice: self.replacement_choice(viewer),
             mana_production_replacement: self.mana_production_replacement_view(),

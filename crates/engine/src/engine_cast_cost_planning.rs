@@ -228,7 +228,7 @@ impl CostContext {
                 .or(a.total_cost)
                 .or(a.cost)
                 .or_else(|| {
-                    if !a.ordered_craft() {
+                    if !a.ordered_craft() && !a.ordered_mill() {
                         return None;
                     }
                     let StackKind::ActivatedAbility { ability } = a.item.kind else {
@@ -362,7 +362,9 @@ impl FundingState<'_> {
                 .iter()
                 .filter(|row| !row.paid)
                 .any(|row| match row.clause {
-                    CastCostClause::CraftSource => c.source == source,
+                    CastCostClause::CraftSource | CastCostClause::SacrificeSource => {
+                        c.source == source
+                    }
                     CastCostClause::Additional => c.additional.is_some_and(|spec| {
                         !matches!(
                             spec.kind.payment_kind(),
@@ -565,6 +567,8 @@ impl FundingState<'_> {
                 | CastCostClause::Escape(_)
                 | CastCostClause::Additional
                 | CastCostClause::CraftSource
+                | CastCostClause::SacrificeSource
+                | CastCostClause::Mill(_)
                 | CastCostClause::Mana
                 | CastCostClause::Life(_)
                 | CastCostClause::AlternativeLife(_)
@@ -890,6 +894,8 @@ impl FundingState<'_> {
                             | SpellCastLimitExceptCreatureType { .. }
                             | SpellCostPerTarget { .. }
                             | OpponentSpellsTargetingSourceGenericCost(_)
+                            | OpponentSpellsTargetingSourceReduction(_)
+                            | ControlledSpellsTargetingEnchantedPlayerReduction(_)
                             | OpposingSpellTaxPerControlledKeywordCreature { .. }
                             | ControlledPermanentTargetTax { .. }
                             | OpponentSpellTargetBundleTax { .. }
@@ -2419,6 +2425,37 @@ impl FundingState<'_> {
                     }
                 }
             }
+            CastCostClause::Mill(cards) => {
+                // A projected life payment may already have exiled some
+                // cards. Count physical cards still in the library without
+                // moving them or checking any hidden characteristics.
+                let required = usize::from(cards);
+                let available = self.game.state.players[c.actor.index()]
+                    .library
+                    .iter()
+                    .rev()
+                    .filter(|&&id| {
+                        let object = self.object(id);
+                        object.zone == Zone::Library && object.is_card()
+                    })
+                    .take(required)
+                    .count();
+                if available == required && accept(self, &later, &rest) {
+                    return true;
+                }
+            }
+            CastCostClause::SacrificeSource => {
+                if self.reference(c.source.card) == c.source
+                    && self.object(c.source.card).zone == Zone::Battlefield
+                    && self.object(c.source.card).controller == c.actor
+                    && !self.sacrifice_payment_prohibited(c.source.card)
+                    && self.cost_departures(&[c.source], Zone::Graveyard, &mut |world| {
+                        accept(world, &later, &rest)
+                    })
+                {
+                    return true;
+                }
+            }
             CastCostClause::CraftSource => {
                 if self.reference(c.source.card) == c.source
                     && self.object(c.source.card).zone == Zone::Battlefield
@@ -3653,7 +3690,7 @@ impl Game {
         spec: AdditionalCost,
         craft: bool,
     ) -> bool {
-        let Some((source, ..)) = goal.source.as_ref() else {
+        let Some((source, ability, _, definition, ..)) = goal.source.as_ref() else {
             return false;
         };
         let purpose = self.funding_purpose(&goal);
@@ -3672,6 +3709,9 @@ impl Game {
             clauses: std::iter::once(CastCostClause::Mana)
                 .chain(craft.then_some(CastCostClause::CraftSource))
                 .chain(CastCostClause::activation_discard(spec.kind))
+                .chain(CastCostClause::activation_mill(
+                    definition.activation(*ability).cost,
+                ))
                 .chain(std::iter::once(CastCostClause::Additional))
                 .map(|clause| CastCostRow {
                     clause,
@@ -3867,25 +3907,25 @@ impl Game {
         false
     }
 
-    pub(in crate::engine) fn visit_compound_spell_cost_choices(
+    pub(in crate::engine) fn visit_compound_cost_choices(
         &self,
         proposed: Option<&Action>,
         emit: &mut dyn FnMut(Action) -> bool,
     ) -> Option<bool> {
         let a = self.state.announcing.as_ref()?;
-        if a.item.kind != StackKind::Spell {
-            return None;
-        }
-        let sacrifice = a.printed_additional_cost()?;
-        if sacrifice.kind != EffectChoiceKind::SacrificeAndDiscardCard {
-            return None;
-        }
         let costs = a.cast_costs.as_ref()?;
         let active = usize::from(costs.active?);
         let clause = costs.clauses[active].clause;
+        let printed = a.printed_additional_cost()?;
+        let mill = match (a.item.kind, printed.kind) {
+            (StackKind::Spell, EffectChoiceKind::SacrificeAndDiscardCard) => false,
+            (StackKind::ActivatedAbility { .. }, EffectChoiceKind::MillAndDiscard(_)) => true,
+            _ => return None,
+        };
         let (spec, zone) = match clause {
-            CastCostClause::Additional => (sacrifice, Zone::Battlefield),
-            CastCostClause::PrintedDiscard { .. } => {
+            CastCostClause::Additional if mill => (printed, Zone::Hand),
+            CastCostClause::Additional => (printed, Zone::Battlefield),
+            CastCostClause::PrintedDiscard { .. } if !mill => {
                 (clause.origin_object_payment()?.0, Zone::Hand)
             }
             _ => return None,
@@ -3915,13 +3955,19 @@ impl Game {
         };
         let mut world = self.cast_cost_world(a);
         let context = world.cast_costs.as_ref()?;
-        // After the mana window, an ordinary pool remains spendable after
-        // either choice. The only material obligations occupy disjoint zones,
-        // so one witness for the other clause suffices for the entire cohort.
-        // Individual mana grants are irrelevant once these funding facts hold.
+        // With the mana window closed and any unpaid mana already floated,
+        // the hand and battlefield payments occupy disjoint zones. A mill
+        // activation can only sacrifice its own source, if still unpaid.
+        // Exclude life replacements that could consume the same library.
+        // The stable-world check below rules out changes to cost permissions
+        // and linked returns. One completion then witnesses every discard.
         let independent = exact.is_none()
-            && sacrifice.filter == SacrificeFilter::CREATURE
             && context.mana_closed
+            && if mill {
+                printed.filter == SacrificeFilter::ANY && !world.life_replacement_possible
+            } else {
+                printed.filter == SacrificeFilter::CREATURE
+            }
             && legality_work::rows(&context.clauses).iter().all(|row| {
                 row.paid
                     || match row.clause {
@@ -3936,7 +3982,11 @@ impl Game {
                                     )
                                 })
                         }
-                        CastCostClause::PrintedDiscard { .. } | CastCostClause::Additional => true,
+                        CastCostClause::Additional => true,
+                        CastCostClause::PrintedDiscard { .. } => !mill,
+                        CastCostClause::Life(_)
+                        | CastCostClause::Mill(_)
+                        | CastCostClause::SacrificeSource => mill,
                         _ => false,
                     }
             })

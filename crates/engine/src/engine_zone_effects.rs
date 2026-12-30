@@ -581,7 +581,8 @@ impl Game {
 
     pub(super) fn exile_same_named_creatures_remember_nontokens(&mut self, item: &SpellView) {
         self.state.active_resolution_mut().moved_count = Some(0);
-        let Some((_, _, group)) = self.target_creature_name_group(item) else {
+        let Some((_, controller, group)) = self.target_creature_name_group(item) else {
+            self.remember_controller_counts([0; 2]);
             return;
         };
         let events = self.move_objects_raw(&group, Zone::Exile);
@@ -594,6 +595,11 @@ impl Game {
             })
             .count();
         self.state.active_resolution_mut().moved_count = Some(count as u64);
+        // Removing a member of this batch can end a control effect on a
+        // surviving target. “That player” is the controller of the group.
+        let mut counts = [0; 2];
+        counts[controller.index()] = count as u64;
+        self.remember_controller_counts(counts);
         self.finish_zone_events(&events, &[]);
     }
 

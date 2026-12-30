@@ -6860,23 +6860,31 @@ impl Game {
                     actor: announcement.item.controller,
                     required: cost.colored,
                     generic: cost.generic,
-                    source: (!announcement.ordered_craft() || !announcement.craft_source_paid())
-                        .then_some((
-                            announcement
-                                .item
-                                .source
-                                .or_rollback("cost announcement has object source")
-                                .object,
-                            ability,
-                            announcement.counter_payment.clone(),
-                            announcement
-                                .item
-                                .source
-                                .or_rollback("cost announcement has object source")
-                                .card,
-                            announcement.item.borrowed_slot,
-                            announcement.activation_cost_route,
-                        )),
+                    // Once ordered payment starts, the remaining mill packet
+                    // checks life and the exact sacrifice itself. Rechecking
+                    // the printed source would demand already-paid costs.
+                    source: (!(announcement.ordered_craft() && announcement.craft_source_paid()
+                        || announcement.ordered_mill()
+                            && announcement
+                                .cast_costs
+                                .as_ref()
+                                .is_some_and(|c| c.mana_closed)))
+                    .then_some((
+                        announcement
+                            .item
+                            .source
+                            .or_rollback("cost announcement has object source")
+                            .object,
+                        ability,
+                        announcement.counter_payment.clone(),
+                        announcement
+                            .item
+                            .source
+                            .or_rollback("cost announcement has object source")
+                            .card,
+                        announcement.item.borrowed_slot,
+                        announcement.activation_cost_route,
+                    )),
                 }
             }
             StackKind::TriggeredAbility { .. }
@@ -7260,6 +7268,7 @@ impl Game {
                 .cast
                 .is_some_and(|c| c.method.is_harmonize() || c.blight == Some(true))
             || announcement.ordered_craft()
+            || announcement.ordered_mill()
             || announcement.nonmana_x()
             || announcement.selected_modal_material().is_some()
             || announcement
