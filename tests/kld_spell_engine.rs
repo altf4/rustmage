@@ -1153,3 +1153,98 @@ fn static_flash_checks_reuse_matching_provider_filters_across_the_off_turn_menu(
         branch(&mut game, cast);
     }
 }
+
+const ATTACKING_COPY: CardRules = CardRules {
+    effect: Effect::Creature(0, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfAttacks,
+        targets: one(TargetRule::Filtered {
+            base: &TargetRule::Filtered {
+                base: &TargetRule::CREATURE,
+                predicate: &TargetPredicate::OtherThanSource,
+            },
+            predicate: &TargetPredicate::Nontoken,
+        }),
+        program: &[
+            Instruction::may(1),
+            Instruction::ExileTargetCopyOntoSourceUntilCleanup,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn attacking_copy_exiles_an_exact_target_then_returns_it_after_copying() {
+    let proxy = Card::from_name("Grizzly Bears").unwrap();
+    let _rules = fixture_rules::activate(&[(proxy, &ATTACKING_COPY)]);
+    let mut game = scenario(P);
+    let source = spawn(&mut game, P, proxy, Zone::Battlefield);
+    let target = put(&mut game, Q, "Wind Drake", Zone::Battlefield);
+    let answer = put(&mut game, Q, "Murder", Zone::Hand);
+    game.add_counter(target, CounterKind::PlusOne, 1);
+    let original_target = game.object_ref(target);
+
+    game.begin_step(Step::BeginCombat);
+    passes(&mut game);
+    act(&mut game, Action::Attack { card: source });
+    act(&mut game, Action::FinishAttackers);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(source),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+
+    let mut source_gone = game.clone();
+    if source_gone.actor() == Some(P) {
+        act(&mut source_gone, Action::Pass);
+    }
+    cast(&mut source_gone, answer, Some(Target::Card(source)));
+    passes(&mut source_gone);
+    passes(&mut source_gone);
+    branch(&mut source_gone, Action::ChooseOptional { accept: true });
+    assert_eq!(source_gone.object_view(source).zone, Zone::Graveyard);
+    assert_eq!(source_gone.object_view(target).zone, Zone::Exile);
+
+    passes(&mut game);
+    let mut decline = game.clone();
+    branch(&mut decline, Action::ChooseOptional { accept: false });
+    assert_eq!(decline.object_view(target).zone, Zone::Battlefield);
+    assert_eq!(decline.object_view(source).card, proxy);
+
+    branch(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(game.object_view(target).zone, Zone::Exile);
+    assert!(game.object_view(source).attacking);
+    assert!(game.keywords(source).contains(Keywords::FLYING));
+    assert_eq!(stats(&game, source), (2, 2));
+    assert_eq!(game.counter_count(source, CounterKind::PlusOne), 0);
+    assert_eq!(game.observe(P).delayed_returns.len(), 1);
+    assert_eq!(source_gone.observe(P).delayed_returns.len(), 1);
+
+    for _ in 0..20 {
+        if game.state.step == Step::End {
+            break;
+        }
+        choose(&mut game, |action| {
+            matches!(action, Action::Pass | Action::FinishBlockers)
+        });
+    }
+    assert_eq!(game.state.step, Step::End);
+    settle(&mut game);
+    assert_eq!(game.object_view(target).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(target).controller, Q);
+    assert_ne!(game.object_ref(target), original_target);
+    assert!(game.keywords(source).contains(Keywords::FLYING));
+    game.finish_cleanup();
+    assert_eq!(game.object_view(source).card, proxy);
+    assert_eq!(stats(&game, source), (0, 3));
+}

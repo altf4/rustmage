@@ -6012,6 +6012,8 @@ pub enum Instruction {
     /// Exile the target and copy its battlefield values onto controlled permanents
     /// of the named subtype until the next end step. Then return the exact exiled
     /// object under its owner's control with a delayed trigger.
+    /// Exile the target and copy its copiable values onto the exact source through cleanup.
+    ExileTargetCopyOntoSourceUntilCleanup,
     ExileTargetAndCopyToSubtypeUntilEndStep {
         subtype: &'static str,
     },
