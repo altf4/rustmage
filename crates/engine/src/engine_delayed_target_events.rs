@@ -286,7 +286,7 @@ impl Game {
         triggers: Vec<DelayedTargetTriggerView>,
         events: &[ZoneChange],
     ) {
-        let rules = self.entry_trigger_rules();
+        let rules = self.entry_trigger_rules(&[]);
         let first = self.state.pending_triggers.len();
         for row in triggers {
             let Some(event) = events.iter().find(|event| {

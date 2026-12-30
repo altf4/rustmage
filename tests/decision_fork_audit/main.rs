@@ -57,6 +57,7 @@ mod hou_green;
 mod hou_white;
 mod interruptions;
 mod kld_counter_payment;
+mod kld_dubious;
 mod kld_library;
 mod kld_outcomes;
 mod kld_rashmi;
@@ -504,4 +505,11 @@ fn kld_public_top_spell_forks() {
     let mut audit = Audit::default();
     kld_rashmi::exercise(&mut audit);
     audit.check(&[K::ResolutionCasts]);
+}
+
+#[test]
+fn kld_chosen_exiled_creature_forks() {
+    let mut audit = Audit::default();
+    kld_dubious::exercise(&mut audit);
+    audit.check(&[K::EffectLibrarySelection, K::EffectChoice]);
 }

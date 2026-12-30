@@ -1606,7 +1606,7 @@ impl Game {
             .iter()
             .any(|event| event.moved && event.destination == Zone::Battlefield)
         {
-            self.entry_trigger_rules()
+            self.entry_trigger_rules(events)
         } else {
             entry_batch_triggers::EntryTriggerRules::default()
         };
@@ -1647,10 +1647,10 @@ impl Game {
         } else {
             Vec::new()
         };
-        self.graveyard_departure_triggers(events, entry_rules, &sources);
+        self.graveyard_departure_triggers(events, &entry_rules, &sources);
         self.returned_hand_triggers(events);
         let first_batch_trigger = self.state.pending_triggers.len();
-        self.batch_entry_triggers(events, &sources, entry_rules);
+        self.batch_entry_triggers(events, &sources, &entry_rules);
         self.observe_entry_triggers(first_batch_trigger, &sources);
         for event in events {
             self.queue_room_entry_unlock(event);
@@ -1691,14 +1691,14 @@ impl Game {
                 let entrants = match ability.condition.event() {
                     TriggerCondition::TokensEnterYou => tokens,
                     TriggerCondition::TokensEnterOpponent => {
-                        self.queue_entry_copy_trigger(source, index, opponent_tokens, entry_rules);
+                        self.queue_entry_copy_trigger(source, index, opponent_tokens, &entry_rules);
                         continue;
                     }
                     TriggerCondition::NontokenCreaturesEnterFromExile => &exile_creatures,
                     _ => continue,
                 };
                 if !entrants.is_empty() && self.queue_trigger(source, index) {
-                    self.add_entry_trigger_multiplicity(source, entrants, entry_rules);
+                    self.add_entry_trigger_multiplicity(source, entrants, &entry_rules);
                     self.state
                         .pending_trigger_mut()
                         .refer_objects(entrants.iter().copied());
@@ -1741,7 +1741,7 @@ impl Game {
                 event,
                 death_sources,
                 &sources,
-                entry_rules,
+                &entry_rules,
                 entry_counts.as_mut(),
             );
             if event.moved && event.destination == Zone::Battlefield {

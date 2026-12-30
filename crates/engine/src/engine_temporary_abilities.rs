@@ -427,7 +427,7 @@ impl Game {
         &mut self,
         event: &ZoneChange,
         entered: &ObjectView,
-        entry_rules: entry_batch_triggers::EntryTriggerRules,
+        entry_rules: &entry_batch_triggers::EntryTriggerRules,
     ) {
         let land_entry = entered.kinds & 2 != 0;
         // These are the two origins that can carry an exact grant through entry.

@@ -24,9 +24,18 @@ pub(super) fn exercise(audit: &mut Audit) {
         trial.cast("Solemn Simulacrum", None);
         trial.pass();
         assert_eq!(trial.kind(), K::ResolutionCasts);
-        let card = trial.id("Mind Stone");
-        let object = trial.game().object_ref(card);
-        let remaining = trial.game().object_ref(trial.id("Opt"));
+        let reveal = trial.game().observe(P0).library_cast_look.unwrap();
+        let object = reveal.cards[0].reference;
+        let card = object.card;
+        assert_eq!(reveal.cards[0].card, named("Mind Stone"));
+        let next = trial.game().state.players[P0.index()]
+            .library
+            .iter()
+            .rev()
+            .nth(1)
+            .copied()
+            .unwrap();
+        let remaining = trial.game().object_ref(next);
         for viewer in [P0, P1] {
             let view = trial.game().observe(viewer);
             let looked = view.library_cast_look.unwrap();

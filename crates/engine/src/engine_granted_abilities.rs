@@ -525,7 +525,7 @@ impl Game {
         &mut self,
         source: &ObjectView,
         event: &ZoneChange,
-        entry_rules: Option<entry_batch_triggers::EntryTriggerRules>,
+        entry_rules: Option<&entry_batch_triggers::EntryTriggerRules>,
     ) {
         if !source.commander || !source.is_creature() {
             return;

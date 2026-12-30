@@ -1326,7 +1326,7 @@ impl Game {
         event: &ZoneChange,
         death_sources: &[ObjectView],
         sources: &[ObjectView],
-        entry_rules: entry_batch_triggers::EntryTriggerRules,
+        entry_rules: &entry_batch_triggers::EntryTriggerRules,
         mut entry_counts: Option<&mut steps::EntrySubtypeCounts>,
     ) {
         if !event.moved {

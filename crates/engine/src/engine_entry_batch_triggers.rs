@@ -1,33 +1,53 @@
 //! Exact entry-event cohorts with last battlefield copiable values, never new incarnations.
 use super::*;
-use crate::cards::StaticAbilityFragment;
+use crate::cards::{ARTIFACT_KIND, CREATURE_KIND, StaticAbilityFragment};
+use ability_world::CharacteristicWorld;
 
 /// Frozen immediately after a whole entry batch. A prohibition can depend on
 /// the entrant (Torpor Orb) or on the observing permanent's controller.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-#[derive(Clone, Copy, Default)]
+#[derive(Default)]
 pub(super) struct EntryTriggerRules {
     entrant_kind_mask: u16,
     suppressed_controllers: [bool; 2],
-    pub(super) artifact_or_creature_extras: [usize; 2],
+    artifact_or_creature_extras: [usize; 2],
+    artifact_or_creature_entrants: linear::IdSet,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl EntryTriggerRules {
-    pub(super) fn suppresses_entrant(self, entrant: &ObjectView) -> bool {
+    pub(super) fn suppresses_entrant(&self, entrant: &ObjectView) -> bool {
         entrant.kinds & self.entrant_kind_mask != 0
     }
 
     /// A card leaving another zone to enter as a creature cannot cause an
     /// ability to trigger either. Use its characteristics after entering.
-    pub(super) fn suppresses_departure(self, game: &Game, event: &ZoneChange) -> bool {
+    pub(super) fn suppresses_departure(&self, game: &Game, event: &ZoneChange) -> bool {
         self.entrant_kind_mask != 0
             && event.destination == Zone::Battlefield
             && game.current_kinds(event.after.card) & self.entrant_kind_mask != 0
     }
 
-    pub(super) fn suppresses_source(self, source: &ObjectView) -> bool {
+    pub(super) fn suppresses_source(&self, source: &ObjectView) -> bool {
         source.zone == Zone::Battlefield && self.suppressed_controllers[source.controller.index()]
+    }
+
+    pub(super) fn extra_artifact_or_creature_triggers(
+        &self,
+        source: &ObjectView,
+        entrants: &[ObjectRef],
+    ) -> usize {
+        let extra = self.artifact_or_creature_extras[source.controller.index()];
+        if extra != 0
+            && entrants.iter().any(|&object| {
+                self.artifact_or_creature_entrants
+                    .contains(linear::identity(Some(object)))
+            })
+        {
+            extra
+        } else {
+            0
+        }
     }
 }
 
@@ -126,11 +146,11 @@ impl EventObjectView {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    pub(super) fn entry_trigger_rules(&self) -> EntryTriggerRules {
-        ability_evaluation::during_visit(self, || self.freeze_entry_trigger_rules())
+    pub(super) fn entry_trigger_rules(&self, events: &[ZoneChange]) -> EntryTriggerRules {
+        ability_evaluation::during_visit(self, || self.freeze_entry_trigger_rules(events))
     }
 
-    fn freeze_entry_trigger_rules(&self) -> EntryTriggerRules {
+    fn freeze_entry_trigger_rules(&self, events: &[ZoneChange]) -> EntryTriggerRules {
         let mut rules = EntryTriggerRules::default();
         for &id in &self.state.static_sources {
             let source = &self.state.objects[id as usize];
@@ -147,7 +167,8 @@ impl Game {
                     StaticAbilityFragment::AdditionalArtifactOrCreatureEntryTriggers
                 )
             };
-            if source.card.static_fragments().any(adds_entry_trigger)
+            if !events.is_empty()
+                && source.card.static_fragments().any(adds_entry_trigger)
                 && self.continuous_fragment_available(id, adds_entry_trigger)
             {
                 rules.artifact_or_creature_extras[source.controller.index()] += 1;
@@ -160,6 +181,21 @@ impl Game {
                 && self.continuous_fragment_available(id, opponent_entry_trigger_prohibition)
             {
                 rules.suppressed_controllers[source.controller.other().index()] = true;
+            }
+        }
+        if rules.artifact_or_creature_extras != [0; 2] {
+            let query = self.characteristic_query();
+            for event in events {
+                if event.moved
+                    && event.destination == Zone::Battlefield
+                    && self.on_battlefield(event.after.card)
+                    && self.object_ref(event.after.card) == event.after
+                    && query.kinds(event.after.card) & (ARTIFACT_KIND | CREATURE_KIND) != 0
+                {
+                    rules
+                        .artifact_or_creature_entrants
+                        .insert(linear::identity(Some(event.after)));
+                }
             }
         }
         rules
@@ -433,7 +469,7 @@ impl Game {
         source: &ObjectView,
         index: usize,
         events: &[ZoneChange],
-        rules: EntryTriggerRules,
+        rules: &EntryTriggerRules,
     ) {
         let mut entrants = Vec::new();
         for event in events {
@@ -472,7 +508,7 @@ impl Game {
         source: &ObjectView,
         index: usize,
         entrants: &[ObjectRef],
-        rules: EntryTriggerRules,
+        rules: &EntryTriggerRules,
     ) {
         if entrants.is_empty() || !self.queue_trigger(source, index) {
             return;
@@ -662,7 +698,7 @@ impl Game {
         &mut self,
         events: &[ZoneChange],
         sources: &[ObjectView],
-        rules: EntryTriggerRules,
+        rules: &EntryTriggerRules,
     ) {
         for source in sources {
             if rules.suppresses_source(source) {

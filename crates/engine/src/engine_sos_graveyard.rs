@@ -167,7 +167,7 @@ impl Game {
     pub(super) fn graveyard_departure_triggers(
         &mut self,
         events: &[ZoneChange],
-        entry_rules: entry_batch_triggers::EntryTriggerRules,
+        entry_rules: &entry_batch_triggers::EntryTriggerRules,
         entry_sources: &[ObjectView],
     ) {
         let Some(observers) = events.iter().find_map(|e| e.graveyard_observers.as_ref()) else {
@@ -246,7 +246,7 @@ impl Game {
         &mut self,
         source: &ObjectView,
         entrants: &[ObjectRef],
-        entry_rules: entry_batch_triggers::EntryTriggerRules,
+        entry_rules: &entry_batch_triggers::EntryTriggerRules,
         entry_sources: &[ObjectView],
     ) {
         let first = self.state.pending_triggers.len() - 1;

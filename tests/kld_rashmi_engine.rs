@@ -192,9 +192,8 @@ fn a_countered_x_spell_retains_its_cast_mana_value_for_the_public_offer() {
         .find(|item| item.source.is_some_and(|source| source.id == original))
         .unwrap();
     assert_eq!(original_spell.mana_value(), 5);
-    let original_id = original_spell.id;
     act(&mut game, Action::Pass);
-    cast(&mut game, counter, Some(Target::Stack(original_id)));
+    cast(&mut game, counter, Some(Target::Spell(original)));
     pass_pair(&mut game);
     assert_eq!(game.object_view(original).zone, Zone::Graveyard);
     pass_pair(&mut game);
