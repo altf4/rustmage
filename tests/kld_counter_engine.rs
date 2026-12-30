@@ -538,3 +538,136 @@ fn distributed_counter_movement_selects_nontargeted_donors_and_commits_one_place
     assert_eq!(prohibited.counter_count(artifact.card, kind), 200);
     assert_eq!(prohibited.counter_count(creature.card, kind), 2);
 }
+
+const SACRIFICE_AND_DESTROY: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::up_to(usize::MAX, TargetRule::CREATURE),
+        &[Instruction::TargetsExactlyX, Instruction::DESTROY],
+    ),
+    extras: &CardExtras {
+        additional_cost: Some(AdditionalCost {
+            kind: EffectChoiceKind::SacrificePermanents(2),
+            filter: SacrificeFilter::CREATURE,
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+fn announce_sacrifice_x(game: &mut Game, spell: CardId) {
+    act(game, Action::AnnounceCast { card: spell });
+    assert_eq!(
+        game.decision_kind(),
+        Some(DecisionKind::X),
+        "the sacrifice count is declared before any targets and additional costs",
+    );
+}
+
+#[test]
+fn sacrifice_x_targets_distinct_creatures_independently_of_the_payment_group() {
+    let template = Card::from_name("Tidy Conclusion").unwrap();
+    let _rules = fixture_rules::activate(&[(template, &SACRIFICE_AND_DESTROY)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    game.state.players[player.index()].mana = [0; 6];
+    for _ in 0..5 {
+        put(&mut game, player, "Swamp", Zone::Battlefield);
+    }
+    let spell = spawn(&mut game, player, template, Zone::Hand);
+    let overlap = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let unpaid = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let victim = put(
+        &mut game,
+        player.other(),
+        "Grizzly Bears",
+        Zone::Battlefield,
+    );
+    let survivor = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+
+    announce_sacrifice_x(&mut game, spell);
+    let domain = game.legal_action_space().x_choice.unwrap();
+    assert!(domain.contains(0));
+    assert!(domain.contains(2));
+    assert!(!domain.contains(3));
+    reject(&mut game, Action::ChooseX { value: 3 });
+    act(&mut game, Action::ChooseX { value: 2 });
+    let target_overlap = Action::ChooseTarget {
+        target: Target::Card(overlap),
+    };
+    act(&mut game, target_overlap.clone());
+    reject(&mut game, target_overlap);
+    reject(&mut game, Action::FinishTargets);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(victim),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+
+    let overlap = game.object_ref(overlap);
+    let unpaid = game.object_ref(unpaid);
+    let mut selected_first = false;
+    let mut selected_second = false;
+    for _ in 0..24 {
+        if game.state.pending == Pending::Priority {
+            break;
+        }
+        match game.state.pending {
+            Pending::CastCosts { .. } => {
+                choose(&mut game, |a| matches!(a, Action::ChooseCastCost { .. }))
+            }
+            Pending::AdditionalCost { .. } => {
+                let object = if selected_first {
+                    selected_second = true;
+                    unpaid
+                } else {
+                    selected_first = true;
+                    overlap
+                };
+                act(&mut game, Action::ChooseAdditionalCost { object });
+            }
+            Pending::PayCosts { .. } => choose(&mut game, |a| {
+                matches!(a, Action::PayCosts { .. } | Action::TapMana { .. })
+            }),
+            ref pending => panic!("unexpected declaration step {pending:?}"),
+        }
+    }
+    assert!(selected_first && selected_second);
+    assert_eq!(game.object_view(spell).zone, Zone::Stack);
+    assert_eq!(game.object_view(overlap.card).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(unpaid.card).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(victim).zone, Zone::Battlefield);
+    settle_counter_triggers(&mut game);
+    assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(survivor).zone, Zone::Battlefield);
+}
+
+#[test]
+fn sacrifice_x_zero_needs_neither_a_target_nor_a_payment_chosen_object() {
+    let template = Card::from_name("Tidy Conclusion").unwrap();
+    let _rules = fixture_rules::activate(&[(template, &SACRIFICE_AND_DESTROY)]);
+    let mut game = scenario(Player::P0);
+    let spell = spawn(&mut game, Player::P0, template, Zone::Hand);
+    announce_sacrifice_x(&mut game, spell);
+    reject(&mut game, Action::ChooseX { value: 1 });
+    act(&mut game, Action::ChooseX { value: 0 });
+    for _ in 0..8 {
+        if game.state.pending == Pending::Priority {
+            break;
+        }
+        match game.state.pending {
+            Pending::CastCosts { .. } => {
+                choose(&mut game, |a| matches!(a, Action::ChooseCastCost { .. }))
+            }
+            Pending::PayCosts { .. } => pay(&mut game),
+            ref pending => panic!("X zero should not require object choices: {pending:?}"),
+        }
+    }
+    assert_eq!(game.object_view(spell).zone, Zone::Stack);
+    assert!(game.state.stack.last().unwrap().targets.is_empty());
+    settle_counter_triggers(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+}
