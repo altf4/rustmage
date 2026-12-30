@@ -1021,6 +1021,8 @@ pub enum StaticAbilityFragment {
         minimum: u16,
     },
     AdditionalLandPlays(u16),
+    /// Each player can play this many additional lands during their own turns.
+    AdditionalLandPlaysForEachPlayer(u16),
     /// A live earlier-layer condition; allowance consumption stays turn-wide.
     ConditionalAdditionalLandPlays {
         condition: StatValue,
@@ -1496,6 +1498,8 @@ pub enum StaticAbilityFragment {
     CreatureDeathTriggerSuppression,
     /// Permanents entering cannot cause opposing permanents' abilities to trigger.
     OpponentPermanentEntryTriggersProhibited,
+    /// Artifacts or creatures entering cause controlled permanents to trigger an additional time.
+    AdditionalArtifactOrCreatureEntryTriggers,
     OpponentEntryTapped(u16),
     /// Creatures enter tapped for either player unless they have this subtype.
     CreaturesEnterTappedExceptSubtype(&'static str),

@@ -1033,6 +1033,7 @@ impl Game {
                 };
                 count(player.other()) > count(player)
             }
+            StepGuard::ActiveHandEmpty | StepGuard::ControlsGreatestArtifactManaValue => false,
             StepGuard::OpponentHasMoreCardsInHand => {
                 hand_count(player.other()) > hand_count(player)
             }

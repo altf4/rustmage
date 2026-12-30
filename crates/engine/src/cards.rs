@@ -1323,6 +1323,7 @@ pub enum PlayerSet {
     RelatedStackController,
     DrawingPlayer,
     Active,
+    Nonactive,
     DamagedPlayer,
     Controller,
     Opponent,
@@ -14370,6 +14371,8 @@ pub enum StepGuard {
     CardExiledThisTurn,
     FaceDownCreatureEnteredThisTurn,
     OpponentHasMoreCardsInHand,
+    ActiveHandEmpty,
+    ControlsGreatestArtifactManaValue,
     OpponentControlsMoreCreatures,
     ControlsPermanentSubtypeAny(&'static [&'static str]),
     ControlsCreatureWithStats {
