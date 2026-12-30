@@ -70,6 +70,7 @@ enum BlockTargetCandidates {
 
 struct TargetProgress<'a> {
     card: CardId,
+    late: bool,
     minimum: usize,
     one: bool,
     weight: usize,
@@ -501,8 +502,10 @@ impl Game {
         let mut start = 0;
         // Keep the original prefix, including every started bundle. Reserve a
         // second bounded set of pair checks for required subtype targets that
-        // the ordinary prefix did not reach. These optional targets can only
-        // improve its known legal score.
+        // the ordinary prefix did not reach. Late target and pair weights
+        // spend their own static checks, so the earlier targets and shared
+        // blocker weights keep their original relative check order and budget.
+        let mut late_checks = StaticChecks::new(false);
         let mut considered = linear::IdSet::default();
         let mut visited = 0;
         for candidate_kind in [
@@ -572,11 +575,17 @@ impl Game {
                     break;
                 };
                 considered.insert(a.card);
+                let target_checks = if additional {
+                    &mut late_checks
+                } else {
+                    &mut checks
+                };
                 let progress = TargetProgress {
                     card: a.card,
+                    late: additional,
                     minimum,
                     one,
-                    weight: self.target_requirement_weight(a.card, &mut checks),
+                    weight: self.target_requirement_weight(a.card, target_checks),
                     stride: rows,
                     qualified: required,
                 };
@@ -612,9 +621,14 @@ impl Game {
                         && self.can_block_pair(blocker, target.card)
                 })
                 .map(|target| {
+                    let target_checks = if target.late {
+                        &mut late_checks
+                    } else {
+                        &mut checks
+                    };
                     (
                         target,
-                        self.pair_block_requirement_weight(blocker, target.card, &mut checks),
+                        self.pair_block_requirement_weight(blocker, target.card, target_checks),
                         target.qualified_bits(types),
                     )
                 })
@@ -706,7 +720,7 @@ impl Game {
             .max();
         Score {
             possible,
-            complete: complete && !checks.uncertain,
+            complete: complete && !checks.uncertain && !late_checks.uncertain,
         }
     }
 }
