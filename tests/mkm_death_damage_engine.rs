@@ -1470,11 +1470,47 @@ fn death_observer_uses_own_creatures_last_effective_toughness_before_the_batch()
 
         assert!(game.object_view(observer).zone == Zone::Graveyard);
         assert!(game.object_view(below).zone == Zone::Graveyard);
-        while game.legal_actions().iter().any(|a| matches!(a, Action::PutTrigger { .. })) {
+        while game
+            .legal_actions()
+            .iter()
+            .any(|a| matches!(a, Action::PutTrigger { .. }))
+        {
             choose(&mut game, |a| matches!(a, Action::PutTrigger { .. }));
         }
-        assert_eq!(game.state.stack.len(), 2, "observer and own 4-toughness creature");
+        assert_eq!(
+            game.state.stack.len(),
+            2,
+            "observer and own 4-toughness creature"
+        );
         settle(&mut game);
         assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
+    }
+}
+
+#[test]
+fn minimum_toughness_death_watchers_skip_a_wide_nonqualifying_batch() {
+    let definition = named("Bear Cub");
+    let _rules = fixture_rules::activate(&[(definition, &TOUGHNESS_DEATH_OBSERVER)]);
+    let player = Player::P0;
+    for (watchers, victims) in [(8, 8), (8, 32), (32, 8), (32, 32)] {
+        let mut game = scenario(player);
+        for _ in 0..watchers {
+            let observer = spawn(&mut game, player, definition, Zone::Battlefield);
+            game.state.objects[observer as usize].gained_keywords = Keywords::INDESTRUCTIBLE;
+        }
+        for _ in 0..victims {
+            put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        }
+        let sweep = put(&mut game, player, "Day of Judgment", Zone::Hand);
+        cast(&mut game, sweep, None);
+        Game::take_departure_observer_rows();
+        pass_pair(&mut game);
+        let checked = Game::take_departure_observer_rows();
+        assert!(game.state.stack.is_empty());
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+        assert!(
+            checked > 0 && checked <= 8 * victims + watchers,
+            "{watchers} observers and {victims} deaths examined {checked} observer rows"
+        );
     }
 }
