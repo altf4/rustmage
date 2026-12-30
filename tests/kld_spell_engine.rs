@@ -1266,3 +1266,40 @@ fn attacking_copy_exiles_an_exact_target_then_returns_it_after_copying() {
     assert_eq!(game.object_view(source).card, proxy);
     assert_eq!(stats(&game, source), (0, 3));
 }
+
+const SACRIFICE_ATTACKER: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::OPPONENT),
+        &[Instruction::ChooseObjects {
+            kind: EffectChoiceKind::SacrificeCurrentAttacker,
+            players: PlayerSet::Targeted,
+            filter: SacrificeFilter::CREATURE,
+            amount: AmountValue::Fixed(1),
+            optional_skip: None,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn targeted_opponent_does_not_sacrifice_a_blocker_to_an_attacking_creature_edict() {
+    let edict = Card::from_name("Fog").unwrap();
+    let _rules = fixture_rules::activate(&[(edict, &SACRIFICE_ATTACKER)]);
+    let mut game = scenario(P);
+    let attacker = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let blocker = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let spell = spawn(&mut game, P, edict, Zone::Hand);
+    game.begin_step(Step::BeginCombat);
+    passes(&mut game);
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    passes(&mut game);
+    act(&mut game, Action::Block { blocker, attacker });
+    act(&mut game, Action::FinishBlockers);
+    cast(&mut game, spell, Some(Target::Player(Q)));
+    passes(&mut game);
+    assert_eq!(game.decision_kind(), Some(DecisionKind::Priority));
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(blocker).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(attacker).zone, Zone::Battlefield);
+}

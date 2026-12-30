@@ -3447,6 +3447,8 @@ pub enum EffectChoiceKind {
     SacrificeDeclaredCombatants,
     /// Only those creatures still attacking or blocking when the effect resolves.
     SacrificeCurrentCombatant,
+    /// Only creatures still attacking when the effect resolves.
+    SacrificeCurrentAttacker,
     /// An unbounded resolution selection followed by one sacrifice batch.
     SacrificeSelection,
     /// A mandatory sacrifice batch that remembers how many events actually succeeded.
@@ -3862,6 +3864,7 @@ impl EffectChoiceKind {
             | Self::SacrificeBlockingEventAttacker
             | Self::SacrificeDeclaredCombatants
             | Self::SacrificeCurrentCombatant
+            | Self::SacrificeCurrentAttacker
             | Self::SacrificeMatchingCardTypes(_)
             | Self::SacrificeDistinctCardTypes(_)
             | Self::SacrificeArtifactAndNonartifactCreatures

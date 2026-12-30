@@ -2251,6 +2251,7 @@ impl Game {
             | EffectChoiceKind::KeepOneOfKindsThenSacrificeOthers(_)
             | EffectChoiceKind::SacrificeDeclaredCombatants
             | EffectChoiceKind::SacrificeCurrentCombatant
+            | EffectChoiceKind::SacrificeCurrentAttacker
             | EffectChoiceKind::KeepNonlandTypesThenSacrifice { .. }
             | EffectChoiceKind::KeepNonlandThenReturnOthers
             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)

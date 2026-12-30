@@ -775,8 +775,11 @@ impl Game {
         {
             return false;
         }
-        if choice.kind == EffectChoiceKind::SacrificeCurrentCombatant
-            && ability_evaluation::attacker(self, object.card).is_none()
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::SacrificeCurrentCombatant
+                | EffectChoiceKind::SacrificeCurrentAttacker
+        ) && ability_evaluation::attacker(self, object.card).is_none()
             && !ability_evaluation::blocking(self, object.card)
         {
             return false;
