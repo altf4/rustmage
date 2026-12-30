@@ -124,3 +124,62 @@ fn named_search_rejects_artifacts_and_lands_and_counts_each_actual_hand_exile() 
     game.restore(&before).unwrap();
     assert_eq!(game.snapshot(), before);
 }
+
+const MILL_DAMAGE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+        &[
+            Instruction::may_for(PlayerSet::Targeted, 2),
+            Instruction::draw(3),
+            Instruction::Skip(2),
+            Instruction::mill(PlayerSet::Controller, 3),
+            Instruction::DamagePlayers(PlayerSet::Targeted, AmountValue::Fixed(3)),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn declined_draw_uses_the_mana_values_of_only_the_actual_public_mill() {
+    let spell = Card::Divination;
+    let _rules = fixture_rules::activate(&[(spell, &MILL_DAMAGE)]);
+    let player = Player::P0;
+    for exiles_instead in [false, true] {
+        let mut game = scenario(player);
+        if exiles_instead {
+            put(
+                &mut game,
+                player.other(),
+                "Rest in Peace",
+                Zone::Battlefield,
+            );
+        }
+        let hill = put(&mut game, player, "Hill Giant", Zone::Library);
+        let opt = put(&mut game, player, "Opt", Zone::Library);
+        let forest = put(&mut game, player, "Forest", Zone::Library);
+        let source = spawn(&mut game, player, spell, Zone::Hand);
+        cast(&mut game, source, Some(Target::Player(player.other())));
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.actor(), Some(player.other()));
+        let before = game.snapshot();
+        let mut drawn = game.clone();
+        act(&mut drawn, Action::ChooseOptional { accept: true });
+        assert_eq!(drawn.state.players[player.other().index()].life, 20);
+        for object in [hill, opt, forest] {
+            assert_eq!(drawn.object_view(object).zone, Zone::Hand);
+        }
+        act(&mut game, Action::ChooseOptional { accept: false });
+        assert_eq!(game.state.players[player.other().index()].life, 15);
+        for object in [hill, opt, forest] {
+            let destination = if exiles_instead {
+                Zone::Exile
+            } else {
+                Zone::Graveyard
+            };
+            assert_eq!(game.object_view(object).zone, destination);
+        }
+        game.restore(&before).unwrap();
+        assert_eq!(game.snapshot(), before);
+    }
+}
