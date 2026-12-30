@@ -1,0 +1,173 @@
+//! Public, one-card free cast offers using the triggering spell's frozen mana value.
+
+use crate::support::*;
+use rustmage as _;
+use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
+
+const RASHMI: CardRules = CardRules {
+    effect: Effect::Creature(2, 3),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
+            filter: CastFilter::Any,
+            relation: CastRelation::You,
+            ordinal: Some(1),
+        },
+        &[Instruction::RevealLibraryTopSpellBelowManaValueElseHand(
+            AmountValue::CastSpellManaValue,
+        )],
+    )],
+    ..CardRules::EMPTY
+};
+
+const NOOP: CardRules = CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, &[]),
+    ..CardRules::EMPTY
+};
+
+fn named(name: &str) -> Card {
+    Card::from_name(name).unwrap()
+}
+
+fn pass_pair(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+fn revealed_cast(game: &Game, card: CardId, face: CastFace) -> Action {
+    Action::CastRevealedDuringResolution {
+        object: game.object_ref(card),
+        face,
+    }
+}
+
+#[test]
+fn first_cast_reveals_one_shared_exact_card_and_offers_only_its_cheaper_spell_face() {
+    let source = named("Grizzly Bears");
+    let spell = named("Counterspell");
+    let _rules = fixture_rules::activate(&[(source, &RASHMI), (spell, &NOOP)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player.other());
+        spawn(&mut game, player, source, Zone::Battlefield);
+        let hidden_next = put(&mut game, player, "Opt", Zone::Library);
+        let top = put(&mut game, player, "Discovery // Dispersal", Zone::Library);
+        let first = spawn(&mut game, player, spell, Zone::Hand);
+        let second = spawn(&mut game, player, spell, Zone::Hand);
+        act(&mut game, Action::Pass);
+        cast(&mut game, first, None);
+        pass_pair(&mut game);
+        // Discovery also costs two, so exact equality sends it straight to hand.
+        assert_eq!(game.object_view(top).zone, Zone::Hand);
+        assert!(
+            game.observe(player.other())
+                .known_hand
+                .contains(&game.object_ref(top))
+        );
+        assert_eq!(game.object_view(hidden_next).zone, Zone::Library);
+        assert!(game.observe(player.other()).library_cast_look.is_none());
+        settle(&mut game);
+        if game.actor() == Some(player.other()) {
+            act(&mut game, Action::Pass);
+        }
+        cast(&mut game, second, None);
+        settle(&mut game);
+        assert_eq!(game.object_view(hidden_next).zone, Zone::Library);
+    }
+
+    let player = Player::P0;
+    let mut game = scenario(player);
+    spawn(&mut game, player, source, Zone::Battlefield);
+    let hidden_next = put(&mut game, player, "Opt", Zone::Library);
+    let top = put(&mut game, player, "Discovery // Dispersal", Zone::Library);
+    let expensive_enabler = put(&mut game, player, "Solemn Simulacrum", Zone::Hand);
+    cast(&mut game, expensive_enabler, None);
+    pass_pair(&mut game);
+    assert_eq!(game.decision_kind(), Some(DecisionKind::ResolutionCasts));
+    for viewer in [player, player.other()] {
+        let view = game.observe(viewer);
+        let looked = view.library_cast_look.unwrap();
+        assert!(looked.public);
+        assert_eq!(looked.cards.len(), 1);
+        assert_eq!(looked.cards[0].reference, game.object_ref(top));
+        assert_eq!(
+            view.resolution_free_casts.unwrap().remaining,
+            [game.object_ref(top)]
+        );
+    }
+    let proposed = revealed_cast(&game, top, CastFace::SplitLeft);
+    for invalid in [
+        revealed_cast(&game, top, CastFace::SplitRight),
+        revealed_cast(&game, hidden_next, CastFace::Normal),
+    ] {
+        reject(&mut game, invalid);
+    }
+    let initial = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == proposed)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(player, indexed.revision(), index)
+        .unwrap();
+    act(&mut game, proposed);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    indexed.restore(&initial).unwrap();
+    act(&mut indexed, Action::FinishResolutionCasts);
+    assert_eq!(indexed.object_view(top).zone, Zone::Hand);
+    assert!(
+        indexed
+            .observe(player.other())
+            .known_hand
+            .contains(&indexed.object_ref(top))
+    );
+    assert_eq!(
+        indexed.state.players[player.index()].cards_drawn_this_turn,
+        0
+    );
+    pay(&mut game);
+    assert!(game.state.resolving.is_none());
+    let cast = game.state.stack.last().unwrap().cast.unwrap();
+    assert_eq!(
+        (cast.origin, cast.face, cast.method),
+        (Zone::Library, CastFace::SplitLeft, CastMethod::Free)
+    );
+    assert_eq!(game.object_view(hidden_next).zone, Zone::Library);
+}
+
+#[test]
+fn zero_land_and_restricted_fallbacks_are_exact_revealed_moves_not_draws() {
+    let observer = named("Grizzly Bears");
+    let _rules = fixture_rules::activate(&[(observer, &RASHMI)]);
+    let player = Player::P1;
+    for (spell, top, restricted) in [
+        ("Ornithopter", "Ornithopter", false),
+        ("Solemn Simulacrum", "Island", false),
+        ("Solemn Simulacrum", "Opt", true),
+    ] {
+        let mut game = scenario(player);
+        spawn(&mut game, player, observer, Zone::Battlefield);
+        if restricted {
+            put(
+                &mut game,
+                player.other(),
+                "Drannith Magistrate",
+                Zone::Battlefield,
+            );
+        }
+        let next = put(&mut game, player, "Mountain", Zone::Library);
+        let card = put(&mut game, player, top, Zone::Library);
+        let cast_card = put(&mut game, player, spell, Zone::Hand);
+        cast(&mut game, cast_card, None);
+        pass_pair(&mut game);
+        assert_eq!(game.decision_kind(), Some(DecisionKind::Priority));
+        assert_eq!(game.object_view(card).zone, Zone::Hand);
+        assert_eq!(game.top_library_card(player), Some(next));
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 0);
+        assert!(!game.state.land_played);
+        let public = game.observe(player.other());
+        assert!(public.known_hand.contains(&game.object_ref(card)));
+        assert!(public.library_cast_look.is_none());
+        assert!(public.resolution_free_casts.is_none());
+    }
+}

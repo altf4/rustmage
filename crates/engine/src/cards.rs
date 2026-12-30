@@ -8247,6 +8247,9 @@ pub enum Instruction {
     /// Privately look at the top card, allow one land play or a free spell
     /// within this inclusive bound, and move the unplayed card to hand.
     LookLibraryTopPlayFreeElseHand(AmountValue),
+    /// Reveal exactly the top card, offer its spell below the exclusive bound,
+    /// and move the exact uncast card to hand.
+    RevealLibraryTopSpellBelowManaValueElseHand(AmountValue),
     /// Reveal the exact top card and offer a land play or a free spell cast now.
     /// Exile the card if it is still in the library and was not played.
     RevealLibraryTopPlayFreeElseExile,
@@ -11193,6 +11196,7 @@ impl Instruction {
             | Self::IfAmountParity { value, .. }
             | Self::IfTargetManaValueAtMost { maximum: value, .. }
             | Self::LookLibraryTopPlayFreeElseHand(value)
+            | Self::RevealLibraryTopSpellBelowManaValueElseHand(value)
             | Self::LookTopOneToHandThenLandsTapped(value)
             | Self::LoseLife(_, value)
             | Self::ManifestDreadRepeated(value)

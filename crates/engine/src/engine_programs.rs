@@ -12028,6 +12028,7 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::RevealLibraryTopSpellBelowManaValueElseHand(_) => {}
                 Instruction::RevealLibraryTopPlayFreeElseExile => {
                     if self.reveal_library_top_play_free_else_exile(item.controller) {
                         return Ok(());
