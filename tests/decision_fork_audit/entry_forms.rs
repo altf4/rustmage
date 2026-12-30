@@ -14,6 +14,13 @@ const NONBASIC: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
+const NONARTIFACT_NONLAND: CardRules = CardRules {
+    extras: &CardExtras {
+        entry_choice: Some(E::NonartifactNonlandCardName),
+        ..CardExtras::EMPTY
+    },
+    ..NONBASIC
+};
 const ARTIFACT: CardRules = CardRules {
     extras: &CardExtras {
         entry_choice: Some(E::ArtifactCardName),
@@ -70,6 +77,7 @@ entry_cases! {
     NonlandCardName() => "Skyseer's Chariot",
     NonbasicCardName() => "Bear Cub" with NONBASIC,
     ArtifactCardName() => "Bear Cub" with ARTIFACT,
+    NonartifactNonlandCardName() => "Bear Cub" with NONARTIFACT_NONLAND,
     CardNameAfterOpponentHand() => "Sorcerous Spyglass",
     NoncreatureCardTypeAfterOpponentHand() => "Arachne, Psionic Weaver",
     NonlandNoncreatureCardType() => "Stenn, Paranoid Partisan",
@@ -127,9 +135,11 @@ fn check(audit: &mut Audit, deal: Deal, name: &str, expected: &str) {
     }
 
     let value = match entry.kind {
-        E::CardName | E::NonlandCardName | E::NonbasicCardName | E::CardNameAfterOpponentHand => {
-            V::CardName(CardName::from_name("Shock").unwrap())
-        }
+        E::CardName
+        | E::NonlandCardName
+        | E::NonbasicCardName
+        | E::NonartifactNonlandCardName
+        | E::CardNameAfterOpponentHand => V::CardName(CardName::from_name("Shock").unwrap()),
         E::LandCardName => V::CardName(CardName::from_name("Forest").unwrap()),
         E::ArtifactCardName => V::CardName(CardName::from_name("Mind Stone").unwrap()),
         E::NoncreatureCardTypeAfterOpponentHand => V::CardType(NoncreatureCardType::Instant),

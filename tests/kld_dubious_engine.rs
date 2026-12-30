@@ -106,7 +106,10 @@ fn an_opponent_gets_one_of_the_actual_exiles_before_the_rest_enter() {
         assert_eq!(game.actor(), Some(opponent));
         assert_eq!(game.decision_kind(), Some(DecisionKind::EffectChoice));
         assert_eq!(game.state.rng, expected_rng);
-        assert_eq!(game.state.players[player.index()].library, expected_library);
+        assert_eq!(
+            game.state.players[player.index()].library.as_slice(),
+            expected_library.as_slice()
+        );
         let first = game.object_ref(first);
         let second = game.object_ref(second);
         for viewer in [player, opponent] {
@@ -163,7 +166,10 @@ fn zero_or_one_selection_uses_the_same_full_shuffle() {
     rng.shuffle(&mut cards);
     act(&mut zero, Action::FinishLibrarySelection);
     assert_eq!(zero.state.rng, rng);
-    assert_eq!(zero.state.players[player.index()].library, cards);
+    assert_eq!(
+        zero.state.players[player.index()].library.as_slice(),
+        cards.as_slice()
+    );
     assert_eq!(zero.object_view(card).zone, Zone::Library);
     assert_eq!(zero.decision_kind(), Some(DecisionKind::Priority));
 
@@ -174,7 +180,10 @@ fn zero_or_one_selection_uses_the_same_full_shuffle() {
     act(&mut game, Action::SelectLibrary { card });
     act(&mut game, Action::FinishLibrarySelection);
     assert_eq!(game.state.rng, rng);
-    assert_eq!(game.state.players[player.index()].library, cards);
+    assert_eq!(
+        game.state.players[player.index()].library.as_slice(),
+        cards.as_slice()
+    );
     assert_eq!(game.actor(), Some(player.other()));
     assert_eq!(game.object_view(card).zone, Zone::Exile);
     act(&mut game, Action::DeclineEffectPayment);
