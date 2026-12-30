@@ -1149,7 +1149,17 @@ impl Game {
                     && object.owner == player
                     && object.is_card()
             }
-            StepGuard::ColorlessCreatureCardInYourGraveyard => false,
+            StepGuard::ColorlessCreatureCardInYourGraveyard => {
+                (0..self.state.objects.len()).any(|id| {
+                    let id = id as CardId;
+                    let object = world.object(id);
+                    object.zone == Zone::Graveyard
+                        && object.owner == player
+                        && object.is_card()
+                        && characteristic_layers::creature_kind(world, id)
+                        && world.colors(id) == 0
+                })
+            }
             StepGuard::YourMainPhase => {
                 self.state.active == player && matches!(self.state.step, Step::Main1 | Step::Main2)
             }
