@@ -902,7 +902,44 @@ fn ruthless_disposal_pays_both_costs_and_affects_two_targets() {
 
     act(&mut g, Action::AnnounceCast { card: spell });
     choose_targets(&mut g, &[Target::Card(creature), Target::Card(survivor)]);
-    pay_materials(&mut g, &[creature, material]);
+    act(&mut g, Action::BeginOrderedCosts);
+    for (clause, material) in [
+        (CastCostClause::Additional, Some(creature)),
+        (
+            CastCostClause::PrintedDiscard {
+                name: None,
+                selected: None,
+            },
+            Some(material),
+        ),
+        (CastCostClause::Mana, None),
+    ] {
+        let index = g
+            .state
+            .announcing
+            .as_ref()
+            .unwrap()
+            .cast_costs
+            .as_ref()
+            .unwrap()
+            .clauses
+            .iter()
+            .position(|row| !row.paid && row.clause == clause)
+            .unwrap();
+        act(
+            &mut g,
+            Action::ChooseCastCost {
+                clause: index as u16,
+            },
+        );
+        if let Some(material) = material {
+            let object = g.object_ref(material);
+            assert!(g.observe(P.other()).additional_cost.is_none());
+            act(&mut g, Action::ChooseAdditionalCost { object });
+        } else {
+            pay(&mut g);
+        }
+    }
     assert_eq!(g.object_view(creature).zone, Zone::Graveyard);
     assert_eq!(g.object_view(material).zone, Zone::Graveyard);
     settle(&mut g);
