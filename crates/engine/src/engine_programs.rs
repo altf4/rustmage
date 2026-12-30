@@ -14483,7 +14483,13 @@ impl Game {
                         self.sacrifice_exact_source(&item);
                     }
                 }
-                Instruction::SacrificePermanentSubject(_) => {}
+                Instruction::SacrificePermanentSubject(subject) => {
+                    if let Some(id) = self.single_permanent_subject(&item, subject)
+                        && self.state.objects[id as usize].controller == item.controller
+                    {
+                        self.sacrifice_batch(&[(item.controller, id)]);
+                    }
+                }
                 Instruction::SacrificeEntryChosenPermanent => {
                     if let Some(event) = item.event_object.as_ref()
                         && matches!(event.facts, EventObjectFacts::EntryChosenPermanent)
