@@ -329,6 +329,8 @@ pub enum StaticAbilityFragment {
     /// Opponents search only the top four cards of any library they search.
     OpponentLibrarySearchTopFour,
     OpponentCausedDiscardAndSacrificeProhibited,
+    /// You may reveal a card an opposing effect discarded and put it on top of your library.
+    OpponentCausedDiscardMayRevealToLibraryTop,
     /// No opposing player can play a land from any graveyard.
     OpponentGraveyardLandPlaysProhibited,
     /// Permanent cards cannot move directly from any graveyard to the battlefield.

@@ -638,6 +638,7 @@ impl Game {
                 | F::OpponentOwnLibrarySearchProhibited
                 | F::OpponentLibrarySearchTopFour
                 | F::OpponentCausedDiscardAndSacrificeProhibited
+                | F::OpponentCausedDiscardMayRevealToLibraryTop
                 | F::OpponentGraveyardLandPlaysProhibited
                 | F::GraveyardPermanentEntryProhibited
                 | F::GraveyardCreatureEntryProhibited

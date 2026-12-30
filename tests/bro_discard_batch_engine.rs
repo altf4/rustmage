@@ -161,3 +161,52 @@ fn revealed_mana_value_groups_choose_exact_cards_then_discard_once() {
         assert_eq!(game.object_view(card).zone, Zone::Hand);
     }
 }
+
+const DISCARD_REDIRECT: CardRules = CardRules {
+    effect: Effect::Land,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::OpponentCausedDiscardMayRevealToLibraryTop],
+    }],
+    ..CardRules::EMPTY
+};
+
+const FORCE_DISCARD: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+        &[Instruction::discard_from(
+            PlayerSet::Targeted,
+            AmountValue::Fixed(1),
+        )],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn opposing_effect_discard_offers_private_replacement_to_the_holder() {
+    let redirect = Card::from_name("Forest").unwrap();
+    let spell = Card::from_name("Duress").unwrap();
+    let _rules = fixture_rules::activate(&[(redirect, &DISCARD_REDIRECT), (spell, &FORCE_DISCARD)]);
+    let actor = Player::P0;
+    let victim = actor.other();
+    let mut game = scenario(actor);
+    spawn(&mut game, victim, redirect, Zone::Battlefield);
+    let spell = spawn(&mut game, actor, spell, Zone::Hand);
+    let chosen = put(&mut game, victim, "Solemn Simulacrum", Zone::Hand);
+    let held = put(&mut game, victim, "Island", Zone::Hand);
+    cast(&mut game, spell, Some(Target::Player(victim)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Discard { card: chosen });
+    assert_eq!(game.decision_kind(), Some(DecisionKind::ZoneReplacement));
+    assert_eq!(game.actor(), Some(victim));
+    assert_eq!(game.object_view(chosen).zone, Zone::Hand);
+    assert_eq!(game.object_view(held).zone, Zone::Hand);
+    assert!(
+        game.observe(victim).zone_replacement_choice.unwrap().card
+            == Some(Card::from_name("Solemn Simulacrum").unwrap())
+    );
+    assert!(game.observe(actor).zone_replacement_choice.is_none());
+    assert!(game.observe(actor).zone_reveals.is_empty());
+}
