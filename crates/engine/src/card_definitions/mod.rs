@@ -647,8 +647,10 @@ pub struct CardExtras {
     pub named_activation_lock: bool,
     pub zone_replacement: Option<ZoneReplacementRule>,
     pub opening_hand_battlefield: bool,
-    /// Reveal this exact card in the opening hand to trigger at the first own upkeep.
+    /// Delayed ability queued by revealing this exact card from the opening hand.
     pub opening_hand_upkeep_trigger: Option<u16>,
+    /// Use the first upkeep of the game rather than the revealer's own first upkeep.
+    pub opening_hand_first_global_upkeep: bool,
     /// Source-counter discounts for the specified nonmana activated slot.
     /// Slots bearing the Power-up keyword, independently limited per exact object.
     pub power_up_abilities: &'static [u16],
@@ -894,6 +896,7 @@ impl CardExtras {
         zone_replacement: None,
         opening_hand_battlefield: false,
         opening_hand_upkeep_trigger: None,
+        opening_hand_first_global_upkeep: false,
         power_up_abilities: &[],
         power_up_additional_uses: 0,
         power_up_other_creature_reduction: 0,
