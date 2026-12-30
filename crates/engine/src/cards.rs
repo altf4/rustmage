@@ -10195,6 +10195,9 @@ pub enum Instruction {
     /// Optionally remove this counter kind from any number of controlled creatures.
     /// Saves the actual total for later instructions in the same resolution.
     RemoveControlledCreatureCounters(CounterKind),
+    /// Move chosen +1/+1 counters from other controlled permanents to this
+    /// exact source as one placement and donor debit transaction.
+    MoveControlledPlusOneCountersToSource,
     /// Optional non-targeted source-counter removal; an actual removal queues the named reflexive trigger.
     MayRemoveAnySourceCounterReflexive(u16),
     CreateTokensWithCounters {

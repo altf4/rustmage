@@ -604,6 +604,9 @@ enum CounterCompletion {
         source: ObjectRef,
         requested: Counters,
     },
+    MovePlusOneFromCohort {
+        donors: SharedVec<(ObjectRef, u64)>,
+    },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1355,6 +1358,9 @@ impl ReplacementState {
                             | CounterCompletion::ColorRecipients { .. } => 0,
                             CounterCompletion::MoveFromSource { requested, .. } => {
                                 requested.owned_bytes()
+                            }
+                            CounterCompletion::MovePlusOneFromCohort { donors } => {
+                                donors.len() * std::mem::size_of::<(ObjectRef, u64)>()
                             }
                         }
                 })
@@ -4053,6 +4059,26 @@ impl Game {
         } else {
             None
         };
+        let move_cohort = if let Some(CounterCompletion::MovePlusOneFromCohort { donors }) =
+            completion.as_deref()
+            && let Some(placement) = placements.first_mut()
+            && placement.amount.plus_one != 0
+        {
+            let cohort_live = self.on_battlefield(placement.object.card)
+                && self.object_ref(placement.object.card) == placement.object
+                && donors.iter().all(|&(donor, amount)| {
+                    self.on_battlefield(donor.card)
+                        && self.object_ref(donor.card) == donor
+                        && self.state.objects[donor.card as usize].controller == placement.placed_by
+                        && self.counter_count(donor.card, CounterKind::PlusOne) >= amount
+                });
+            if !cohort_live {
+                placement.amount.plus_one = 0;
+            }
+            cohort_live.then_some(donors)
+        } else {
+            None
+        };
         let mut lore = Vec::new();
         // As-turned-face-up counters and the status change are one event.
         // Keep the object face down throughout replacement choices, then expose
@@ -4106,6 +4132,11 @@ impl Game {
         }
         if let Some((source, payment)) = move_from {
             self.pay_counters(source, &payment);
+        }
+        if let Some(donors) = move_cohort {
+            for &(donor, amount) in donors.iter() {
+                self.pay_counters(donor.card, &Counters::of(CounterKind::PlusOne, amount));
+            }
         }
         if let Some(CounterCompletion::ColorRecipients { packet }) = completion.as_deref() {
             let recipients = placements
@@ -4692,6 +4723,34 @@ impl Game {
             Vec::new(),
         );
     }
+    pub(super) fn move_plus_one_counters_from_cohort(
+        &mut self,
+        recipient: ObjectRef,
+        player: Player,
+        donors: SharedVec<(ObjectRef, u64)>,
+    ) {
+        let amount = donors
+            .iter()
+            .try_fold(0u64, |total, &(_, amount)| total.checked_add(amount))
+            .capacity("distributed counter movement total exhausted");
+        let placements = self.create_counter_placements(
+            vec![(recipient, Counters::of(CounterKind::PlusOne, amount))],
+            Some(player),
+        );
+        self.stage_counter_placements_inner(
+            placements,
+            [[0; 5]; 2],
+            None,
+            true,
+            None,
+            ResumeMode::Program,
+            Some(Box::new(CounterCompletion::MovePlusOneFromCohort {
+                donors,
+            })),
+            Vec::new(),
+        );
+    }
+
     pub(super) fn resolution_counter_subject(
         &self,
         item: &SpellView,

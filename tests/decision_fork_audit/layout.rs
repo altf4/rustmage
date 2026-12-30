@@ -477,7 +477,13 @@ check_record!(
 check_record!(
     counter_removal::DistributedCounterRemoval,
     switch [],
-    replay [kind, recipient, selected]
+    replay [kind, recipient, selected, movement]
+);
+
+check_record!(
+    counter_removal::DistributedCounterMove,
+    switch [],
+    replay [destination, remaining]
 );
 
 check_record!(

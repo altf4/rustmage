@@ -14971,6 +14971,11 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::MoveControlledPlusOneCountersToSource => {
+                    if self.start_distributed_counter_movement(&item) {
+                        return Ok(());
+                    }
+                }
                 Instruction::RemoveUpToTargetCounters(_)
                 | Instruction::RemoveAnyTargetCounters
                 | Instruction::RemoveTargetCountersEqualToReflexiveValue

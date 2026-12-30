@@ -447,9 +447,7 @@ const DISTRIBUTED_TRANSFER: CardRules = CardRules {
     },
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::SelfEnters,
-        &[Instruction::RemoveControlledCreatureCounters(
-            CounterKind::PlusOne,
-        )],
+        &[Instruction::MoveControlledPlusOneCountersToSource],
     )],
     ..CardRules::EMPTY
 };
@@ -496,6 +494,7 @@ fn distributed_counter_movement_selects_nontargeted_donors_and_commits_one_place
         counters: Counters::of(kind, quantity),
     };
     reject(&mut game, amount(201));
+    check_numeric_proposal(&game, amount(119), true);
     act(&mut game, amount(119));
     act(&mut game, Action::ChooseEffectObject { object: creature });
     act(&mut game, amount(2));

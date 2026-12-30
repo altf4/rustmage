@@ -36,6 +36,8 @@ pub struct DistributedCounterRemovalView {
     pub kind: CounterKind,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub recipient: Option<ObjectRef>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub move_destination: Option<ObjectRef>,
     /// Exact objects and requested amounts, sorted by object identity.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub selected: Vec<(ObjectRef, u64)>,
@@ -47,6 +49,14 @@ pub(super) struct DistributedCounterRemoval {
     kind: CounterKind,
     recipient: Option<ObjectRef>,
     selected: SharedVec<(ObjectRef, u64)>,
+    movement: Option<DistributedCounterMove>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct DistributedCounterMove {
+    destination: ObjectRef,
+    remaining: u64,
 }
 
 impl DistributedCounterRemoval {
@@ -54,6 +64,7 @@ impl DistributedCounterRemoval {
         DistributedCounterRemovalView {
             kind: self.kind,
             recipient: self.recipient,
+            move_destination: self.movement.map(|movement| movement.destination),
             selected: self.selected.as_slice().to_vec(),
         }
     }
@@ -182,6 +193,7 @@ impl Game {
                     resolution.item.controller,
                     recipient,
                     choice.kind,
+                    choice.movement,
                 );
                 Some(CounterRemovalDomain {
                     recipient,
@@ -236,7 +248,13 @@ impl Game {
         player: Player,
         object: ObjectRef,
         kind: CounterKind,
+        movement: Option<DistributedCounterMove>,
     ) -> u64 {
+        if movement
+            .is_some_and(|movement| movement.destination == object || movement.remaining == 0)
+        {
+            return 0;
+        }
         if self
             .state
             .objects
@@ -248,8 +266,8 @@ impl Game {
             })
         {
             let count = self.counter_count(object.card, kind);
-            if count != 0 && self.is_creature(object.card) {
-                return count;
+            if count != 0 && (movement.is_some() || self.is_creature(object.card)) {
+                return count.min(movement.map_or(u64::MAX, |movement| movement.remaining));
             }
         }
         0
@@ -259,14 +277,14 @@ impl Game {
         &self,
         player: Player,
         kind: CounterKind,
+        movement: Option<DistributedCounterMove>,
     ) -> impl Iterator<Item = ObjectRef> + '_ {
-        self.state
-            .objects
+        legality_work::rows(&self.state.objects)
             .iter()
             .enumerate()
             .filter_map(move |(id, _)| {
                 let object = self.object_ref(id as CardId);
-                (self.available_distributed_counter_removal(player, object, kind) != 0)
+                (self.available_distributed_counter_removal(player, object, kind, movement) != 0)
                     .then_some(object)
             })
     }
@@ -276,11 +294,43 @@ impl Game {
         player: Player,
         kind: CounterKind,
     ) -> bool {
+        self.start_distributed_counter_selection(player, kind, None)
+    }
+
+    pub(super) fn start_distributed_counter_movement(&mut self, item: &SpellView) -> bool {
+        let Some(source) = item.source else {
+            return false;
+        };
+        let destination = source.object;
+        let kind = CounterKind::PlusOne;
+        if !self.on_battlefield(destination.card)
+            || self.object_ref(destination.card) != destination
+            || replacements::counter_kind_prohibited(self, destination, kind)
+        {
+            return false;
+        }
+        let remaining = u64::MAX - self.counter_count(destination.card, kind);
+        self.start_distributed_counter_selection(
+            item.controller,
+            kind,
+            Some(DistributedCounterMove {
+                destination,
+                remaining,
+            }),
+        )
+    }
+
+    fn start_distributed_counter_selection(
+        &mut self,
+        player: Player,
+        kind: CounterKind,
+        movement: Option<DistributedCounterMove>,
+    ) -> bool {
         if let Some(facts) = &mut self.state.active_resolution_mut().facts {
             facts.removed_counter_amount = 0;
         }
         if self
-            .distributed_counter_donors(player, kind)
+            .distributed_counter_donors(player, kind, movement)
             .next()
             .is_none()
         {
@@ -292,6 +342,7 @@ impl Game {
                 kind,
                 recipient: None,
                 selected: SharedVec::default(),
+                movement,
             }),
         );
         true
@@ -305,15 +356,30 @@ impl Game {
         emit: &mut dyn FnMut(Action) -> bool,
     ) -> bool {
         if choice.recipient.is_some() {
-            return self
+            let domain = self
                 .read_counter_removal_domain()
-                .or_rollback("distributed counter removal domain")
-                .representatives(&mut |counters| emit(Action::ChooseCounterRemoval { counters }));
+                .or_rollback("distributed counter removal domain");
+            return match proposed {
+                Some(Action::ChooseCounterRemoval { counters }) => {
+                    domain.contains(counters)
+                        && emit(Action::ChooseCounterRemoval {
+                            counters: counters.clone(),
+                        })
+                }
+                Some(_) => false,
+                None => domain.representatives(&mut |counters| {
+                    emit(Action::ChooseCounterRemoval { counters })
+                }),
+            };
         }
         match proposed {
             Some(Action::ChooseEffectObject { object }) => {
-                return self.available_distributed_counter_removal(player, *object, choice.kind)
-                    != 0
+                return self.available_distributed_counter_removal(
+                    player,
+                    *object,
+                    choice.kind,
+                    choice.movement,
+                ) != 0
                     && choice
                         .selected
                         .search_ordered_key(object, |row| row.0)
@@ -332,7 +398,7 @@ impl Game {
         // Both streams are already ordered by exact object identity. Advance
         // through selected donors once while emitting the original menu order.
         let mut selected = choice.selected.iter().map(|row| row.0).peekable();
-        self.distributed_counter_donors(player, choice.kind)
+        self.distributed_counter_donors(player, choice.kind, choice.movement)
             .any(|object| {
                 while selected.peek().is_some_and(|&prior| prior < object) {
                     selected.next();
@@ -370,6 +436,9 @@ impl Game {
                         unreachable!("each donor is allocated once");
                     };
                     choice.selected.insert(position, (object, amount));
+                    if let Some(movement) = &mut choice.movement {
+                        movement.remaining -= amount;
+                    }
                 }
                 return Ok(());
             }
@@ -426,6 +495,17 @@ impl Game {
             .take()
             .or_rollback("target counter removal");
         match *choice {
+            TargetCounterRemoval::Distributed(choice) if choice.movement.is_some() => {
+                let movement = choice.movement.or_rollback("counter movement destination");
+                if !choice.selected.is_empty() {
+                    let player = self.state.active_resolution().item.controller;
+                    self.move_plus_one_counters_from_cohort(
+                        movement.destination,
+                        player,
+                        choice.selected,
+                    );
+                }
+            }
             TargetCounterRemoval::Distributed(mut choice) => {
                 let player = self.state.active_resolution().item.controller;
                 // Freeze all removable amounts before changing any object.
@@ -434,6 +514,7 @@ impl Game {
                         player,
                         *object,
                         choice.kind,
+                        None,
                     ));
                 }
                 let mut removed = 0;
