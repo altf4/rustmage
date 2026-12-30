@@ -72,6 +72,9 @@ mod m19_blue_gold;
 mod m19_combat;
 mod m19_white_artifact;
 mod mana;
+mod ogw_punishment;
+mod ogw_surge;
+mod ogw_zones;
 mod piles;
 mod pregame;
 mod replacement_forms;
@@ -90,6 +93,13 @@ mod xln_black_red;
 mod xln_green_gold;
 mod xln_white_blue;
 use fixture::*;
+
+#[test]
+fn ogw_surge_replay() {
+    let mut audit = Audit::default();
+    ogw_surge::exercise(&mut audit);
+    audit.check(&[K::X, K::Targets, K::PayCosts]);
+}
 
 #[test]
 fn soi_library_replay() {
@@ -551,4 +561,32 @@ fn kld_chosen_exiled_creature_forks() {
     let mut audit = Audit::default();
     kld_dubious::exercise(&mut audit);
     audit.check(&[K::EffectLibrarySelection, K::EffectChoice]);
+}
+
+mod ogw_discard;
+
+#[test]
+fn ogw_discard_replay() {
+    let mut audit = Audit::default();
+    ogw_discard::exercise(&mut audit);
+    audit.check(&[K::X, K::Targets, K::AdditionalCost]);
+}
+
+mod ogw_death;
+
+#[test]
+fn ogw_death_replay() {
+    let mut audit = Audit::default();
+    ogw_death::exercise(&mut audit);
+    audit.check(&[K::ZoneReplacement, K::Replacement]);
+}
+mod ogw_library;
+
+mod ogw_name;
+
+#[test]
+fn ogw_name_replay() {
+    let mut audit = Audit::default();
+    ogw_name::exercise(&mut audit);
+    audit.check(&[K::EffectSearch, K::EffectOptional]);
 }

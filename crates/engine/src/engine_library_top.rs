@@ -1138,6 +1138,67 @@ impl Game {
         }
     }
 
+    pub(super) fn reveal_top_for_copy(&mut self, item: &SpellView) -> bool {
+        let reveal = self.reveal_top_for(item);
+        self.state.active_resolution_mut().remembered_objects = reveal
+            .as_ref()
+            .map(|event| vec![event.revealed.object].into());
+        let Some(reveal) = reveal else { return false };
+        let card = reveal.revealed.card;
+        self.record_zone_reveal(card, item.controller, Zone::Library);
+        self.state.library_top.get_or_insert_default().reveal = Some(reveal);
+        card.is_creature()
+    }
+
+    pub(super) fn remembered_library_top(&self, player: Player) -> Option<ObjectRef> {
+        let object = *self
+            .state
+            .active_resolution()
+            .remembered_objects
+            .as_ref()?
+            .first()?;
+        (self.top_library_card(player) == Some(object.card)
+            && self.object_ref(object.card) == object)
+            .then_some(object)
+    }
+
+    pub(super) fn copy_revealed_top_to_others(&mut self, item: &SpellView) {
+        if let Some(top) = self.remembered_library_top(item.controller)
+            && let Some(source) = item.source
+        {
+            let card = self.state.objects[top.card as usize].card;
+            self.copy_to_controlled_cohort(
+                item.controller,
+                source.object,
+                CopyRecipe::new(card),
+                temporary_copy::ControlledCopyCohort::OtherCreatures {
+                    nonlegendary: false,
+                },
+            );
+        }
+    }
+
+    pub(super) fn start_public_top_deployment(&mut self, item: &SpellView, maximum: u64) -> bool {
+        let Some(reveal) = self.reveal_top_for(item) else {
+            return false;
+        };
+        let top = reveal.revealed.object;
+        self.record_zone_reveal(reveal.revealed.card, item.controller, Zone::Library);
+        self.state.library_top.get_or_insert_default().reveal = Some(reveal);
+        if self.object_mana_value(top.card) > maximum
+            || !self.can_offer_permanent_entry(top.card, item.controller)
+        {
+            self.move_revealed_top_to_hand(top.card);
+            return false;
+        }
+        self.start_top_type_selection(
+            item,
+            crate::cards::LibraryPickDestination::Battlefield,
+            crate::cards::PERMANENT_KINDS,
+            true,
+        )
+    }
+
     pub(super) fn reveal_top_copy_creature_on_source_until_end(
         &mut self,
         item: &SpellView,

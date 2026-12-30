@@ -247,6 +247,10 @@ impl SearchChoice {
     ) -> impl Iterator<Item = SearchDestination> {
         let other = match self.spec.destination {
             SearchDestination::HandOrGraveyard => Some(SearchDestination::Graveyard),
+            // Only suspended if the land condition held at the reveal.
+            SearchDestination::HandOrBattlefieldIfControlledLandNamed(_) => {
+                Some(SearchDestination::Battlefield)
+            }
             SearchDestination::HandOrBattlefieldIfArtifact => self
                 .selected
                 .first()
@@ -577,6 +581,39 @@ impl Game {
             return;
         }
         match choice.spec.destination {
+            SearchDestination::HandOrBattlefieldIfControlledLandNamed(land) => {
+                if let Some(&card) = choice.selected.first() {
+                    assert!(choice.spec.reveal && choice.selected.len() == 1);
+                    let found = self.object_ref(card);
+                    self.record_zone_reveal(
+                        self.state.objects[card as usize].card,
+                        player,
+                        Zone::Library,
+                    );
+                    let may_deploy = self.stat_value(
+                        StatValue::NamedCount {
+                            name: land.name(),
+                            filter: crate::cards::CountFilter::controlled(crate::cards::LAND_KIND),
+                        },
+                        found,
+                        player,
+                    ) > 0;
+                    let choice = self
+                        .state
+                        .active_resolution_mut()
+                        .search
+                        .as_mut()
+                        .or_rollback("search");
+                    // Retain the exact revealed object across the destination choice.
+                    // The commit path rechecks this identity and avoids revealing twice.
+                    choice.partition_cohort = Some(Box::new([found]));
+                    if may_deploy {
+                        choice.destination_pending = true;
+                        return;
+                    }
+                    choice.spec.destination = SearchDestination::Hand;
+                }
+            }
             SearchDestination::ControllerChosenHandRestGraveyard
             | SearchDestination::OpponentChosenHandRestGraveyard => {
                 if choice.partition_cohort.is_some() {
@@ -1195,7 +1232,8 @@ impl Game {
                         unreachable!("custom search committed before entry moves")
                     }
                     SearchDestination::HandOrGraveyard
-                    | SearchDestination::HandOrBattlefieldIfArtifact => {
+                    | SearchDestination::HandOrBattlefieldIfArtifact
+                    | SearchDestination::HandOrBattlefieldIfControlledLandNamed(_) => {
                         unreachable!("destination chosen before movement")
                     }
                     SearchDestination::ExileFaceDown => {

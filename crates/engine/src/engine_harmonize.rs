@@ -25,7 +25,7 @@ impl Announcement {
                 + additional_x;
         }
         if self.source_mana_alternative().is_some() {
-            return additional_x;
+            return self.item.surge_payment_symbols().unwrap_or(0) + additional_x;
         }
         let base_x = match self.item.cast.map(|cast| cast.method) {
             Some(CastMethod::Madness) => self.resolution_cast_x_symbols,

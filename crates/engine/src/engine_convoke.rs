@@ -301,12 +301,15 @@ impl Game {
             if !self.item_convoke(&a.item) {
                 return None;
             }
-            let pool = self.available_mana(a.item.controller, self.purpose_for_item(&a.item));
+            let purpose = self
+                .purpose_for_item(&a.item)
+                .with_required(f.remaining.colored);
+            let pool = self.available_mana(a.item.controller, purpose);
             let can_pay = self.mana_payment_domain().is_some()
                 && payable_in(
                     self,
                     a.item.controller,
-                    self.purpose_for_item(&a.item),
+                    purpose,
                     pool.map(u128::from),
                     self.mana_lots(a.item.controller),
                     f.remaining.colored,
@@ -476,7 +479,9 @@ impl Game {
                 .iter()
                 .any(|row| !row.paid && row.clause != CastCostClause::Mana)
         });
-        let purpose = self.purpose_for_item(&a.item);
+        let purpose = self
+            .purpose_for_item(&a.item)
+            .with_required(self.funding_goal(a).required);
         let pool = self.available_mana(actor, purpose).map(u128::from);
         let mut results = [[None; 33]; 9];
         let mut inspected = [0; 9];

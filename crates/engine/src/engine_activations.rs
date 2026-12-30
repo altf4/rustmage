@@ -43,12 +43,13 @@ impl ActivationManaPayment {
     }
 }
 
-/// The first unpaid phase after a counter-placement replacement batch.
+/// The first unpaid phase after an activation cost replacement batch.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum ActivationPaymentPhase {
     AfterLoyalty,
     AfterSourceCounter,
+    SourcePaid,
 }
 
 /// Caller-specific work that must happen only after every activation cost.
@@ -1463,7 +1464,8 @@ impl Game {
             return Some(ActivationPaymentPhase::AfterSourceCounter);
         }
         self.finish_activation_source_costs(item, definition);
-        None
+        self.wait_for_cost_tokens(replacements::ResumeMode::ActivationCosts)
+            .then_some(ActivationPaymentPhase::SourcePaid)
     }
 
     /// Continue only the unpaid source-cost phases after a replacement batch.
@@ -1474,6 +1476,9 @@ impl Game {
         definition: &ActivatedAbility,
         phase: ActivationPaymentPhase,
     ) -> Option<ActivationPaymentPhase> {
+        if phase == ActivationPaymentPhase::SourcePaid {
+            return None;
+        }
         if phase == ActivationPaymentPhase::AfterLoyalty {
             self.pay_activation_tap(item, definition);
             self.pay_activation_source_counter(item);
@@ -1482,7 +1487,8 @@ impl Game {
             }
         }
         self.finish_activation_source_costs(item, definition);
-        None
+        self.wait_for_cost_tokens(replacements::ResumeMode::ActivationCosts)
+            .then_some(ActivationPaymentPhase::SourcePaid)
     }
 
     /// Apply the receipt and removal phases exactly once, before placements.

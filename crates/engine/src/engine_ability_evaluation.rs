@@ -60,6 +60,7 @@ struct Layers {
     cycling_cards_in_graveyard: [Option<usize>; 2],
     graveyard_card_types: Option<stat_values::GraveyardCardTypes>,
     graveyard_card_colors: Option<[u8; 2]>,
+    colorless_creatures: Option<[usize; 2]>,
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
     filtered_counts: Vec<FilteredCount>,
     devotion: Vec<(Player, u8, u64)>,
@@ -180,6 +181,7 @@ pub(super) fn during_visit<T>(
             cycling_cards_in_graveyard: [None; 2],
             graveyard_card_types: None,
             graveyard_card_colors: None,
+            colorless_creatures: None,
             named_land_effects: None,
             filtered_counts: Vec::new(),
             devotion: Vec::new(),
@@ -636,13 +638,33 @@ pub(super) fn static_block_rules(game: &Game) -> Rc<blocking::StaticBlockRules> 
     rules
 }
 
+/// Reuse physical links in an immutable battlefield query. A projected entry
+/// may have additional providers and therefore uses its own source inventory.
+pub(super) fn equipped<W: CharacteristicWorld + ?Sized>(world: &W, recipient: ObjectRef) -> bool {
+    if !world.has_attachment_sources() {
+        return false;
+    }
+    if matches!(world.layer_owner(), Some(LayerOwner::Board(_))) && current(world, |_| ()).is_some()
+    {
+        return attached_objects(world, recipient).any(|source| world.is_equipment(source));
+    }
+    world
+        .attachment_sources()
+        .iter()
+        .any(|&source| world.equipment_attached_to(source, recipient))
+}
+
 /// Index only the physical links during this immutable world visit. Callers
 /// still evaluate each attachment's current types in their own layer.
 pub(super) fn attached_objects<W: CharacteristicWorld + ?Sized>(
     world: &W,
     recipient: ObjectRef,
 ) -> impl Iterator<Item = CardId> + '_ {
-    let index = current(world, |layers| layers.attachments.clone())
+    // Wrappers such as a characteristic query preserve exact attachment links
+    // even though their ability evaluation must remain distinct.
+    let owner = world.characteristic_row_owner();
+    let index = owner
+        .and_then(|owner| current_owner(owner, |layers| layers.attachments.clone()))
         .flatten()
         .unwrap_or_else(|| {
             let mut index = linear::IdMap::<Vec<CardId>>::default();
@@ -659,7 +681,9 @@ pub(super) fn attached_objects<W: CharacteristicWorld + ?Sized>(
                 }
             }
             let index = Rc::new(index);
-            current(world, |layers| layers.attachments = Some(Rc::clone(&index)));
+            if let Some(owner) = owner {
+                current_owner(owner, |layers| layers.attachments = Some(Rc::clone(&index)));
+            }
             index
         });
     let key = linear::identity(Some(recipient));
@@ -1067,6 +1091,29 @@ impl Game {
     pub fn take_graveyard_color_rows() -> usize {
         GRAVEYARD_COLOR_ROWS.replace(0)
     }
+}
+
+pub(super) fn colorless_creatures<W: CharacteristicWorld + ?Sized>(world: &W) -> [usize; 2] {
+    during_visit(world, || {
+        if let Some(counts) = current(world, |layers| layers.colorless_creatures).flatten() {
+            return counts;
+        }
+        let mut counts = [0; 2];
+        let count = world.game().state.objects.len();
+        legality_work::charge(count);
+        for id in 0..count {
+            let id = id as CardId;
+            let object = world.object(id);
+            if object.zone == Zone::Battlefield
+                && world.kinds(id) & crate::cards::CREATURE_KIND != 0
+                && world.colors(id) == 0
+            {
+                counts[object.controller.index()] += 1;
+            }
+        }
+        current(world, |layers| layers.colorless_creatures = Some(counts));
+        counts
+    })
 }
 
 pub(super) fn graveyard_card_colors<W: CharacteristicWorld + ?Sized>(world: &W) -> [u8; 2] {
@@ -3639,6 +3686,12 @@ pub(super) fn has_other_ability_effects<W: CharacteristicWorld + ?Sized>(world: 
                             | StaticAbilityFragment::ControlledCreatureActivation(_)
                         | StaticAbilityFragment::ControlledCreatureKeywordActivation { .. }
                         | StaticAbilityFragment::ControlledCreatureKeywordGrant { .. }
+                        // The full layer visits only the source for a self grant
+                        // and shares one colorless inventory across providers.
+                        | StaticAbilityFragment::KeywordGrant(crate::cards::KeywordGrant {
+                            condition: Some(StatValue::OtherControlledColorlessCreatures),
+                            ..
+                        })
                         | StaticAbilityFragment::OtherControlledCreatureKeywordGrant { .. }
                             | StaticAbilityFragment::ControlledSubtypeActivation { .. }
                             | StaticAbilityFragment::SubtypeActivation { .. }

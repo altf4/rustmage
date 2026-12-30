@@ -36,6 +36,7 @@ pub(super) struct ZoneChangeTurnHistory {
     pub(super) clue_sacrifices: [u64; 2],
     pub(super) permanent_put_into_graveyard: bool,
     pub(super) owned_permanent_graveyard_types: [u16; 2],
+    pub(super) controlled_nontoken_creature_deaths: [u64; 2],
     pub(super) controlled_non_skeleton_creature_died: [bool; 2],
     pub(super) death_names: DeathNames,
     pub(super) artifact_entries: [u64; 2],
@@ -127,6 +128,13 @@ impl ZoneChangeTurnHistory {
         *count = count
             .checked_add(1)
             .capacity("creature card arrival history exhausted");
+    }
+
+    pub(super) fn record_nontoken_death(&mut self, controller: Player) {
+        let deaths = &mut self.controlled_nontoken_creature_deaths[controller.index()];
+        *deaths = deaths
+            .checked_add(1)
+            .capacity("controlled nontoken death history exhausted");
     }
 
     pub(super) fn record_artifact_sacrifice(&mut self, payer: Player, clue: bool) {
@@ -308,6 +316,12 @@ impl Game {
                 .zone_changes
                 .removed_named_counters[controller.index()] |= kinds;
         }
+    }
+
+    pub(super) fn record_nontoken_death(&mut self, controller: Player) {
+        self.turn_event_history_mut()
+            .zone_changes
+            .record_nontoken_death(controller);
     }
 
     pub(super) fn record_graveyard_arrival(&mut self, id: CardId, before: &ObjectView) {

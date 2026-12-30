@@ -430,6 +430,15 @@ impl Game {
                 .get_or_insert(CopyOverrides::NONE)
                 .legendary = Some(false);
         }
+        self.copy_to_controlled_cohort(item.controller, blueprint, recipe, cohort);
+    }
+    pub(super) fn copy_to_controlled_cohort(
+        &mut self,
+        controller: Player,
+        excluded: ObjectRef,
+        recipe: CopyRecipe,
+        cohort: ControlledCopyCohort,
+    ) {
         let nonlands = cohort == ControlledCopyCohort::Nonlands;
         // Both the recipe and recipients precede any copy/provider changes.
         let query = std::cell::LazyCell::new(|| self.characteristic_query());
@@ -441,14 +450,14 @@ impl Game {
             .filter_map(|(id, object)| {
                 let id = id as CardId;
                 (object.zone == Zone::Battlefield
-                    && object.controller == item.controller
+                    && object.controller == controller
                     && match cohort {
                         ControlledCopyCohort::Nonlands => self.current_kinds(id) & 2 == 0,
                         ControlledCopyCohort::OtherCreatures { .. } => {
-                            self.is_creature(id) && self.object_ref(id) != blueprint
+                            query.kinds(id) & 1 != 0 && self.object_ref(id) != excluded
                         }
                         ControlledCopyCohort::OtherArtifacts => {
-                            query.kinds(id) & 16 != 0 && self.object_ref(id) != blueprint
+                            query.kinds(id) & 16 != 0 && self.object_ref(id) != excluded
                         }
                     })
                 .then_some(self.object_ref(id))

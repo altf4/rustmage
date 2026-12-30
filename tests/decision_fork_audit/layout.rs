@@ -17,7 +17,7 @@ macro_rules! check_record {
 
 // Resolving the earlier effect reconstructs combat_rules, including extra_blocks
 // (exact incarnation and cumulative permission through cleanup), frozen power
-// ceilings, exact blocker restrictions and player-wide unblockability. CastInfo's chosen creature
+// ceilings, live toughness checks, exact pair exclusions and player-wide unblockability. CastInfo's chosen creature
 // type is reconstructed by the corresponding declaration, including on spell copies.
 check_record!(
     State,
@@ -114,7 +114,7 @@ check_record!(
     replay [
         creature_card_arrivals, land_cards_entered_graveyard, artifact_permanent_arrivals,
         artifact_sacrifices, clue_sacrifices, permanent_put_into_graveyard, owned_permanent_graveyard_types,
-        controlled_non_skeleton_creature_died, death_names, artifact_entries,
+        controlled_nontoken_creature_deaths, controlled_non_skeleton_creature_died, death_names, artifact_entries,
         planeswalker_entered, removed_named_counters, graveyard_permanent_named_counters
     ]
 );
@@ -230,7 +230,7 @@ check_record!(
     entries::EntryBatch,
     switch [atomic_cost, resume_entry],
     replay [
-        temporary_copy, completion, captures_result, copying, offer, discard_context, moves, choices,
+        frozen, temporary_copy, completion, captures_result, copying, offer, discard_context, moves, choices,
         next, counter_next, entry_bonuses_ready, counter_order, timestamp_order,
         timestamps_ready, resume, shuffle_after, replacement_resume, tap_events, tap_next, riot
     ]
@@ -264,7 +264,7 @@ check_record!(
         sneak_paid, choose_attacking_defender, attacking_only_opponent_or_planeswalker,
         attacking_entry_creature, skipped, reveal_hand, exile_free_until_end, public_origin,
         played_land, life_paid, early_entry_choice, entry_replacement_selected, offspring_paid,
-        cast_payment, phyrexian_life, evoked, spectacle, cast_for_impending, linked_cast_exile,
+        cast_payment, phyrexian_life, evoked, spectacle, surged, cast_for_impending, linked_cast_exile,
         cast_event, convokers, cast_added_creature_types, cast_origin, warp_controller,
         blitz_paid, kicker_count, bargained, x, evidence_collected, counters
     ]
@@ -414,7 +414,7 @@ check_record!(
         next_enchantment_creature_entry_counters, next_entry_copies,
         creature_flash_and_entry_counters, creature_entry_counters_this_turn,
         prohibit_opponent_nonhand_casts, uncast_creature_entry_exile, opposing_noncreature_tax_until_next_turn,
-        prohibited_opponent_cast_values, prohibited_opponent_cast_names, attached,
+        prohibited_opponent_cast_values, prohibited_opponent_cast_names, owner_cast_prohibitions, attached,
         attachment_origins, base_stats, until_next_turn_stats, power_toughness_switches,
         live_static, stat_subjects, ability_timestamps, creature_types, basic_land_types,
         animations, returned_auras, attachment_copy_recipes, keyword_effects, source_linked_effects, counter_prohibitions, phase_in_holds,
@@ -791,7 +791,7 @@ check_record!(
 check_record!(
     replacements::TokenBatch,
     switch [],
-    replay [first_this_turn, optional, offered, recipes, player, original_player, groups, effect, used, completion]
+    replay [first_this_turn, optional, offered, frozen, recipes, player, original_player, groups, effect, used, completion]
 );
 
 check_record!(

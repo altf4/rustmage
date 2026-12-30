@@ -683,7 +683,8 @@ impl Game {
         };
         let purpose = pricing
             .purpose_for_item(&a.item)
-            .with_live_characteristics(pricing, a.item.controller);
+            .with_live_characteristics(pricing, a.item.controller)
+            .with_required(pricing.funding_goal(a).required);
         let mut pool = pricing.available_mana(a.item.controller, purpose);
         let reserved_life = self
             .auto_tap_obligations(a)

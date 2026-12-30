@@ -63,6 +63,18 @@ impl DepartureMatch for DepartureRule {
             DepartureSubject::OtherOrSourceKinds(kinds) => {
                 source.reference != before.reference || before.kinds & kinds != 0
             }
+            DepartureSubject::Equipped => {
+                before.is_creature()
+                    && event
+                        .battlefield_departure_observers
+                        .as_ref()
+                        .is_some_and(|batch| {
+                            batch
+                                .equipped_creatures
+                                .get(linear::identity(Some(before.reference)))
+                                .is_some()
+                        })
+            }
             DepartureSubject::EnchantedOrEquipped { other } => {
                 before.enchanted_or_equipped && (!other || source.reference != before.reference)
             }
@@ -130,7 +142,7 @@ pub(super) struct DepartureObservers {
     general_sources: Vec<usize>,
     minimum_toughness: [legality_work::Rows<MinimumToughnessObserver>; 2],
     exact_sources: Vec<Option<(ObjectRef, Vec<usize>)>>,
-    equipped_creatures: Vec<(ObjectRef, Vec<ObjectRef>)>,
+    equipped_creatures: linear::IdMap<Vec<ObjectRef>>,
     aura_counts: std::collections::BTreeMap<ObjectRef, [u32; 2]>,
 }
 
@@ -531,23 +543,34 @@ impl Game {
         }
         let reads_equipment = sources.iter().any(|observer| {
             observer.source.trigger_templates().any(|(_, trigger)| {
-                trigger.condition.event()
-                    == TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies
+                match trigger.condition.event() {
+                    TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies => true,
+                    TriggerCondition::BattlefieldDeparture(rule)
+                    | TriggerCondition::BattlefieldDepartureBatch(rule) => {
+                        rule.subject == DepartureSubject::Equipped
+                    }
+                    _ => false,
+                }
             })
         });
-        let mut equipped_creatures = Vec::new();
-        if reads_equipment {
+        let mut equipped_creatures = linear::IdMap::<Vec<ObjectRef>>::default();
+        if reads_equipment && !self.state.attachment_sources.is_empty() {
+            // Index the exact links once before either end can leave. An equipped
+            // creature counts once however many Equipment are attached to it.
+            let mut leaving = linear::IdSet::default();
             for object in departing {
-                if !self.on_battlefield(object.card) || self.object_ref(object.card) != object {
-                    continue;
-                }
-                if self.is_creature(object.card) {
-                    let equipment: Vec<_> = self.source_equipment_refs(object).collect();
-                    if !equipment.is_empty() {
-                        equipped_creatures.push((object, equipment));
+                legality_work::departure_observer_rows(1);
+                leaving.insert(linear::identity(Some(object)));
+            }
+            ability_evaluation::during_visit(self, || {
+                legality_work::departure_observer_rows(self.state.attachment_sources.len());
+                for (host, equipment) in self.live_equipment_links() {
+                    let key = linear::identity(Some(host));
+                    if leaving.contains(key) {
+                        equipped_creatures.entry(key).push(equipment);
                     }
                 }
-            }
+            });
         }
         Some(Arc::new(DepartureObservers {
             suppress_creature_deaths,
@@ -583,8 +606,7 @@ impl Game {
         }
         let equipment = sources
             .equipped_creatures
-            .iter()
-            .find_map(|(subject, equipment)| (*subject == before.reference).then_some(equipment));
+            .get(linear::identity(Some(before.reference)));
         for observer in sources.for_departure(before.reference) {
             legality_work::departure_observer_rows(1);
             let source = &observer.source;

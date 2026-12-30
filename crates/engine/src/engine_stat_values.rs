@@ -554,6 +554,18 @@ impl Game {
                 i128::from(devotion_in_world(world, owner, 1 << color.index()))
             }
             StatValue::PartySize => i128::from(party_size(world, owner)),
+            StatValue::OtherControlledColorlessCreatures => {
+                // Share the board count across providers but exclude only this
+                // generation, even when evaluating a trigger after a blink.
+                let count = ability_evaluation::colorless_creatures(world)[owner.index()];
+                let includes_source = source_object().is_some_and(|object| {
+                    object.zone == Zone::Battlefield
+                        && object.controller == owner
+                        && kinds(source.card, object) & CREATURE_KIND != 0
+                        && colors(source.card) == 0
+                });
+                (count - usize::from(includes_source)) as i128
+            }
             StatValue::ControlledCreatureKeywordCount(keyword)
             | StatValue::OtherControlledCreatureKeywordCount(keyword) => objects()
                 .filter(|&(id, object)| {
@@ -1478,6 +1490,9 @@ impl Game {
                 }).count() as i128
             }
             StatValue::CreaturesDiedThisTurn => i128::from(world.creatures_died()),
+            StatValue::ControlledNontokenCreaturesDiedThisTurn => {
+                i128::from(world.zone_change_turn_history().controlled_nontoken_creature_deaths[owner.index()])
+            }
             StatValue::NontokenCreaturesDiedThisTurn => i128::from(world.nontoken_creatures_died()),
             StatValue::LifeGainOccurredThisTurn => i128::from(world.gained_life(owner)),
             StatValue::OpponentNoncombatDamageThisTurn => {

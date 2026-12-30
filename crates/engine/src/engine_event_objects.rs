@@ -77,6 +77,11 @@ pub enum EventObjectFacts {
     DamageDealt {
         amount: u128,
     },
+    /// Preserve the amount while tracking the exact damage dealer's controller.
+    DamageDealtWithController {
+        amount: u128,
+        controller: Player,
+    },
     /// Portion of the simultaneous damage beyond this exact recipient's lethal threshold.
     ExcessDamage {
         amount: u128,
@@ -587,7 +592,7 @@ fn uses_event_subtype(program: &[Instruction]) -> bool {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn actor(view: &ObjectView) -> DamageSource {
+pub(super) fn actor(view: &ObjectView) -> DamageSource {
     DamageSource {
         exile_damaged_if_dies_this_turn: false,
         exile_damaged_creatures_only: false,
@@ -854,7 +859,27 @@ impl Game {
                 });
             }
         }
-        self.capture_owned_event_object_departures(&before);
+        // A packet held in a copy or a replacement choice also needs the
+        // dealer's last controller. Share the ordinary departure index.
+        let index = std::cell::OnceCell::new();
+        let departures = || {
+            index.get_or_init(|| {
+                let mut departures = linear::IdIndex::default();
+                for (index, view) in legality_work::rows(&before).iter().enumerate() {
+                    #[cfg(feature = "test-support")]
+                    record_event_departure_join_rows(1);
+                    if matches!(view.zone, Zone::Battlefield | Zone::Stack) {
+                        departures.insert(linear::identity(Some(view.reference)), index);
+                    }
+                }
+                departures
+            })
+        };
+        self.capture_owned_event_object_departures(&before, |object| {
+            departures()
+                .get(linear::identity(Some(object)))
+                .map(|i| before[i].controller)
+        });
         if !ordinary {
             return;
         }
@@ -884,14 +909,7 @@ impl Game {
                 Some((packet.id, attached, actor))
             })
             .collect();
-        let mut departures = linear::IdIndex::default();
-        for (index, view) in legality_work::rows(&before).iter().enumerate() {
-            #[cfg(feature = "test-support")]
-            record_event_departure_join_rows(1);
-            if matches!(view.zone, Zone::Battlefield | Zone::Stack) {
-                departures.insert(linear::identity(Some(view.reference)), index);
-            }
-        }
+        let departures = departures();
 
         // Collect only facts read by the ordinary packets before reattaching
         // Aura witnesses. Other packet stores have already captured their own facts.
@@ -984,6 +1002,7 @@ impl Game {
                     | EventObjectFacts::UntapStepCount(_)
                     | EventObjectFacts::ManaAbilityOutput(_)
                     | EventObjectFacts::DamageDealt { .. }
+                    | EventObjectFacts::DamageDealtWithController { .. }
                     | EventObjectFacts::ExcessDamage { .. }
                     | EventObjectFacts::CountersRemovedByPrevention { .. }
                     | EventObjectFacts::DamagePrevented { .. }
@@ -1557,7 +1576,8 @@ impl Game {
     pub(super) fn event_object_controller(&self, item: &SpellView) -> Option<Player> {
         let event = item.event_object.as_ref()?;
         let saved = match event.facts {
-            EventObjectFacts::Controller(controller) => controller,
+            EventObjectFacts::Controller(controller)
+            | EventObjectFacts::DamageDealtWithController { controller, .. } => controller,
             EventObjectFacts::DamageActor(source) => source.controller,
             EventObjectFacts::DamageActorAtEvent(source) => return Some(source.controller),
             _ => return None,

@@ -1253,6 +1253,7 @@ impl Game {
         }
         Some(zone_replacements::Plan {
             completion,
+            token_sources: None,
             destination,
             prevented,
             shuffle,

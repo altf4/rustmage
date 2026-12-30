@@ -93,6 +93,9 @@ impl Announcement {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone)]
 pub(super) struct EntryProjection {
+    /// The ordinary overlay borrows a fixed physical arena. Only a projected
+    /// creation can add slots or consume the game's reusable token slots.
+    pub token_game: Option<Rc<Game>>,
     /// Opt-in restoration origins; these are copy changes, never entry history.
     pub copy_origins: legality_work::Rows<(ObjectRef, Option<u64>)>,
     pub provided_origins: legality_work::Rows<(ObjectRef, Option<u64>)>,
@@ -163,6 +166,7 @@ impl EntryProjection {
             .linked
             .retain(|row| row.active(w.object(row.source.card)));
         Self {
+            token_game: None,
             copy_origins: Default::default(),
             provided_origins: Default::default(),
             temporary_copies: w.temporary_copy_rows_state().clone(),
@@ -550,6 +554,10 @@ impl FundingState<'_> {
                 );
                 next.void_active_this_turn |= m.before.kinds & 2 == 0;
                 if m.destination == Zone::Graveyard && m.before.is_creature() {
+                    if !m.before.is_token() {
+                        next.zone_change_turn_history
+                            .record_nontoken_death(m.before.controller);
+                    }
                     next.zone_change_turn_history
                         .death_names
                         .record(m.before.name());

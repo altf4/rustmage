@@ -824,7 +824,11 @@ impl Game {
         });
         self.run_program();
     }
-    pub(super) fn shield_target_combat_damage_for_tokens(&mut self, item: &SpellView, token: Card) {
+    pub(super) fn shield_next_target_damage(
+        &mut self,
+        item: &SpellView,
+        combat_token: Option<Card>,
+    ) {
         let Some(target) = item.targets.iter().find_map(|bound| {
             bound.object.filter(|object| {
                 self.same_target_object(*bound) && self.on_battlefield(object.card)
@@ -843,10 +847,10 @@ impl Game {
                 chosen: DamageSourceRef::Object(target),
                 permanent: None,
                 turn: self.state.turn,
-                combat_token: Some(token),
+                combat_token,
                 limit: None,
                 required_color: None,
-                all_recipients: false,
+                all_recipients: combat_token.is_none(),
                 through_end_of_turn: false,
             },
             item: item.clone(),

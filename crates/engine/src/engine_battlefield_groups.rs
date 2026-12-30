@@ -801,6 +801,7 @@ impl Game {
                     }
                 }
             }
+            DealPowerDamageToTarget => self.group_power_damage_to_target(item, &ids),
             Damage {
                 amount,
                 players,

@@ -666,17 +666,18 @@ impl Game {
             if matched && self.queue_trigger(&source, index) {
                 let packet = self.state.pending_trigger_mut();
                 packet.refer_sources(item.semantic_stack_reference());
-                let reads_controller = matches!(event, TriggerCondition::SelfTargeted { .. })
+                let reads_spell = matches!(event, TriggerCondition::SelfTargeted { .. })
                     && ability.program.iter().any(|op| {
                         matches!(
                             op,
                             Instruction::DamagePlayers(PlayerSet::RelatedStackController, _)
+                                | Instruction::CounterRelatedUnlessDiscard { .. }
                         )
                     });
                 if !matches!(
                     event,
                     TriggerCondition::Ward | TriggerCondition::FirstTargetedByEitherPlayer
-                ) && !reads_controller
+                ) && !reads_spell
                 {
                     continue;
                 }
@@ -805,7 +806,19 @@ impl Game {
         item: &SpellView,
         alternative: Option<ManaCost>,
     ) -> bool {
-        let related = item.related_stack.or_rollback("ward stack association");
+        // Ward refers to the triggering opponent. A spell's controller, in
+        // contrast, is determined when the discard payment is offered.
+        let subject = if matches!(
+            item.triggered_ability().condition.event(),
+            TriggerCondition::SelfTargeted { .. }
+        ) {
+            CounterSubject::RelatedAbilityController
+        } else {
+            CounterSubject::Related
+        };
+        let related = self
+            .resolution_payment_subject(item, subject)
+            .or_rollback("discard payment spell");
         let prohibited = self.resolution_discard_or_sacrifice_prohibited(related.controller);
         if prohibited && alternative.is_none() {
             self.counter_stack_item(related.id, false);
@@ -814,7 +827,7 @@ impl Game {
         if !self.start_resolution_payment(
             item,
             alternative.unwrap_or(ManaCost::ZERO),
-            CounterSubject::Related,
+            subject,
             false,
             0,
         ) {
@@ -1158,6 +1171,14 @@ impl Game {
         {
             return Vec::new();
         }
+        // Preserve the current payment projection while sharing the
+        // prohibition inventory across all candidates in this menu.
+        let query = characteristic_query::CharacteristicQuery::in_world(world);
+        let query = if required.kind.sacrifices_permanent_as_cost() {
+            query.with_contributor_index()
+        } else {
+            query
+        };
         self.state
             .objects
             .iter()
@@ -1165,7 +1186,7 @@ impl Game {
             .filter_map(|(id, _)| {
                 let object = world.reference(id as CardId);
                 self.additional_candidate_in_world(
-                    world,
+                    &query,
                     required,
                     payer,
                     source,

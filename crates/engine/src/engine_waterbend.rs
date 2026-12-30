@@ -238,6 +238,7 @@ impl Game {
                 let request = resolution.mana_payment.as_ref()?;
                 let selection = request.waterbend.as_ref()?.selected.as_ref()?;
                 let remaining = request.remaining_mana();
+                let purpose = mana_lots::Purpose::Other.with_required(remaining.colored);
                 return Some(WaterbendChoiceView {
                     source: resolution.item.source?.object,
                     selected: selection.to_vec(),
@@ -245,9 +246,8 @@ impl Game {
                     can_pay: convoke::payable_in(
                         self,
                         request.payer,
-                        mana_lots::Purpose::Other,
-                        self.available_mana(request.payer, mana_lots::Purpose::Other)
-                            .map(u128::from),
+                        purpose,
+                        self.available_mana(request.payer, purpose).map(u128::from),
                         self.mana_lots(request.payer),
                         remaining.colored,
                         remaining.generic,

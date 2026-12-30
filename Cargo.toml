@@ -643,3 +643,7 @@ path = "tests/suite_soi_scenarios.rs"
 [[test]]
 name = "soi_complete_games"
 path = "tests/soi_complete_games.rs"
+
+[[test]]
+name = "ogw_scenarios"
+path = "tests/suite_ogw_scenarios.rs"

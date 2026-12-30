@@ -566,7 +566,10 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
         self.day_night
     }
     fn game(&self) -> &Game {
-        self.game
+        self.entry_projection
+            .as_ref()
+            .and_then(|projection| projection.token_game.as_deref())
+            .unwrap_or(self.game)
     }
     fn object(&self, id: CardId) -> &Object {
         // Both tables already meter point access. Read only the selected
@@ -1142,7 +1145,7 @@ impl<'g> FundingState<'g> {
             ManaProduction::CountSubtype { color, .. } => {
                 let mut mana = [0; 6];
                 mana[usize::from(color)] =
-                    u32::try_from(self.game.state.objects.len()).unwrap_or(u32::MAX);
+                    u32::try_from(self.resource_by_id.len()).unwrap_or(u32::MAX);
                 ManaProduction::Fixed(mana)
             }
             ManaProduction::MonocoloredPermanentColors
@@ -1196,6 +1199,9 @@ impl<'g> FundingState<'g> {
     /// every ID in the growing projection or rescanning all attackers.
     /// An object absent from the projection still has its real game value.
     fn include_missing_resources(&mut self, include: impl Fn(CardId, &Object) -> bool) {
+        if self.resources.len() == self.resource_by_id.len() {
+            return;
+        }
         let state = &self.game.state;
         let mut indexed = legality_work::table((false, false), state.objects.len());
         for r in &self.resources {
@@ -2683,7 +2689,7 @@ impl<'g> FundingState<'g> {
         let eligible = |object| self.cost_object(spec, object, source);
         // Validate the supplied prefix and extend it at most once. This
         // never trades one proposed cost object for another.
-        let mut taken = legality_work::table(false, self.game.state.objects.len());
+        let mut taken = legality_work::table(false, self.resource_by_id.len());
         let mut selected = prefix.to_vec();
         for &object in prefix {
             if std::mem::replace(&mut taken[object.card as usize], true) || !eligible(object) {
@@ -3100,6 +3106,8 @@ impl<'g> FundingState<'g> {
                             .checked_add(1)
                             .capacity("virtual death history exhausted");
                         if !object.is_token() {
+                            self.zone_change_turn_history
+                                .record_nontoken_death(controller);
                             let count = &mut self.nontoken_creatures_died;
                             *count = count
                                 .checked_add(1)
@@ -4238,7 +4246,7 @@ impl<'g> FundingState<'g> {
         let mut excluded_mana = upper != self.mana;
         let query = characteristic_query::CharacteristicQuery::in_world(self);
         let mut committed_inputs = 0u128;
-        for (id, _) in self.game.state.objects.iter().enumerate() {
+        for (id, _) in self.game().state.objects.iter().enumerate() {
             let id = id as CardId;
             let object = self.object(id);
             if object.zone == Zone::Command {
@@ -4832,7 +4840,7 @@ impl<'g> FundingState<'g> {
                 || spell.color_payment_source.is_some()
                 || spell.linked_mana_source.is_some()
                 || self.static_sources().iter().any(|&id| {
-                    self.game.state.objects[id as usize]
+                    self.object(id)
                         .card
                         .static_fragments()
                         .any(cast_origins::is_cast_origin_effect)
@@ -5069,7 +5077,7 @@ impl<'g> FundingState<'g> {
         proposed: Option<&Action>,
         emit: impl FnMut([u64; 6]) -> bool,
     ) -> bool {
-        let purpose = self.live_mana_purpose();
+        let purpose = self.payment_purpose(goal);
         let adjusted = cast_origins::payment_goal(self, goal, purpose);
         let pool = mana_lots::available(self.mana, &self.lots, purpose);
         let supply = payment_symbols::Supply::eligible(pool, &self.lots, purpose);
@@ -5113,6 +5121,10 @@ impl<'g> FundingState<'g> {
     /// Final-purpose facts follow the speculative world, including subtype grants
     /// lost or gained while mana abilities are activated.
     fn payment_purpose(&self, goal: &FundingGoal) -> mana_lots::Purpose {
+        self.projected_purpose(goal).with_required(goal.required)
+    }
+
+    fn projected_purpose(&self, goal: &FundingGoal) -> mana_lots::Purpose {
         if self.lots.is_empty() || !matches!(self.purpose, mana_lots::Purpose::Activation(_)) {
             return self.live_mana_purpose();
         }
@@ -5651,6 +5663,7 @@ impl Game {
     }
 
     pub(super) fn can_fund_for(&self, goal: FundingGoal, purpose: mana_lots::Purpose) -> bool {
+        let purpose = purpose.with_required(goal.required);
         if let mana_lots::Purpose::Spell(spell) = purpose
             && legality_work::rows(self.prohibited_cast_values(goal.actor))
                 .contains(&spell.mana_value)
@@ -5809,6 +5822,7 @@ impl Game {
         purpose: mana_lots::Purpose,
         convoke: bool,
     ) -> bool {
+        let purpose = purpose.with_required(goal.required);
         let artifact = matches!(purpose, mana_lots::Purpose::Spell(spell) if improvise::available(self, goal.actor, spell.card));
         if convoke::payable_in(
             self,
@@ -6969,9 +6983,9 @@ impl Game {
         ) {
             return None;
         }
-        let purpose = self.purpose_for_item(&a.item);
-        let pool = self.available_mana(a.item.controller, purpose);
         let goal = self.funding_goal(a);
+        let purpose = self.purpose_for_item(&a.item).with_required(goal.required);
+        let pool = self.available_mana(a.item.controller, purpose);
         let snow = goal.snow_cost();
         let symbols = a
             .convoke
@@ -7322,11 +7336,12 @@ impl Game {
             && (if state.has_ordered_convoke() {
                 state.cost_completion()
             } else {
+                let purpose = state.payment_purpose(&goal);
                 convoke::payable_in(
                     &state,
                     goal.actor,
-                    state.live_mana_purpose(),
-                    mana_lots::available(state.mana, &state.lots, state.live_mana_purpose()),
+                    purpose,
+                    mana_lots::available(state.mana, &state.lots, purpose),
                     &state.lots,
                     goal.required,
                     goal.generic,
@@ -7660,15 +7675,14 @@ impl Game {
         if let Some(waterbend) = &request.waterbend {
             let payment = waterbend::TapPayment::waterbend(u64::from(waterbend.amount));
             let player = request.payer;
-            let pool = self
-                .available_mana(player, mana_lots::Purpose::Other)
-                .map(u128::from);
             let remaining = request.remaining_mana();
+            let purpose = mana_lots::Purpose::Other.with_required(remaining.colored);
+            let pool = self.available_mana(player, purpose).map(u128::from);
             let payable = |generic, masks: &[u64; 32]| {
                 convoke::payable_in(
                     self,
                     player,
-                    mana_lots::Purpose::Other,
+                    purpose,
                     pool,
                     self.mana_lots(player),
                     remaining.colored,

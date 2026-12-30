@@ -404,12 +404,37 @@ impl Game {
                 slots = slots.saturating_add(usize::from(extra));
             }
         }
+        if !self.state.attachment_sources.is_empty() {
+            for id in ability_evaluation::attached_objects(self, object) {
+                for fragment in ability_world::CharacteristicWorld::recipe(self, id)
+                    .definition
+                    .static_fragments()
+                {
+                    if let StaticAbilityFragment::AttachedAdditionalBlocks(extra) = *fragment
+                        && self.continuous_fragment_available(id, |active| {
+                            std::ptr::eq(active, fragment)
+                        })
+                    {
+                        slots = slots.saturating_add(usize::from(extra));
+                    }
+                }
+            }
+        }
         slots
     }
 
     pub(super) fn can_be_blocker(&self, id: CardId) -> bool {
+        self.can_be_blocker_with(id, || self.stats(id))
+    }
+
+    pub(super) fn can_be_blocker_with(
+        &self,
+        id: CardId,
+        read_stats: impl FnOnce() -> Stats,
+    ) -> bool {
         self.state.objects.get(id as usize).is_some_and(|b| {
             let rules = self.state.combat_rules.as_ref();
+            let stats = std::cell::LazyCell::new(read_stats);
             b.zone == Zone::Battlefield
                 && b.controller == self.state.active.other()
                 && !rules.is_some_and(|rules| {
@@ -436,13 +461,21 @@ impl Game {
                         rules.blocker_power_ceiling_by_controller_this_turn[b.controller.index()]
                     })
                     .is_none_or(|ceiling| {
-                        self.stats(id).power > i128::try_from(ceiling).unwrap_or(i128::MAX)
+                        stats.power > i128::try_from(ceiling).unwrap_or(i128::MAX)
                     })
+                && !rules.is_some_and(|rules| {
+                    rules.greater_toughness_cannot_block_this_turn && stats.toughness > stats.power
+                })
                 && !self.combat_restricted(id, false)
         })
     }
 
     pub(super) fn can_block_pair(&self, blocker: CardId, attacker: CardId) -> bool {
+        self.can_be_blocker(blocker) && self.can_block_eligible_pair(blocker, attacker)
+    }
+
+    /// The caller already checked blocker eligibility in this same immutable world.
+    pub(super) fn can_block_eligible_pair(&self, blocker: CardId, attacker: CardId) -> bool {
         #[cfg(feature = "test-support")]
         PAIR_CHECKS.set(PAIR_CHECKS.get() + 1);
         let Some(b) = self.state.objects.get(blocker as usize) else {
@@ -451,8 +484,7 @@ impl Game {
         let Some(a) = self.state.objects.get(attacker as usize) else {
             return false;
         };
-        if !self.can_be_blocker(blocker)
-            || a.zone != Zone::Battlefield
+        if a.zone != Zone::Battlefield
             || a.controller != self.state.active
             || !self.is_creature(attacker)
             || self.independent_block_restriction(attacker, blocker, a.controller)
@@ -600,10 +632,14 @@ impl Game {
                     .and_then(Option::as_ref)
                     .is_some_and(|row| {
                         row.attacker == self.object_ref(attacker)
-                            && row
-                                .required_subtypes
-                                .iter()
-                                .any(|subtype| !self.has_subtype(blocker, subtype))
+                            && (row
+                                .excluded_blockers
+                                .binary_search(&self.object_ref(blocker))
+                                .is_ok()
+                                || row
+                                    .required_subtypes
+                                    .iter()
+                                    .any(|subtype| !self.has_subtype(blocker, subtype)))
                     })
         })
     }

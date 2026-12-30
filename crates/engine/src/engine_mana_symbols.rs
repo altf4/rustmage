@@ -28,6 +28,10 @@ pub(super) struct Cost {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Cost {
+    pub(super) fn contains_colorless(self) -> bool {
+        self.symbols[5] != 0
+    }
+
     pub(super) fn adjusted(
         symbols: Mana,
         adjusted: cast_origins::PaymentRequirements,
@@ -99,6 +103,14 @@ pub(super) struct Supply {
     locked_snow: [u128; 6],
 }
 
+pub(super) fn checks_colorless_cost(lots: &[Lot]) -> bool {
+    legality_work::charge(lots.len());
+    lots.iter().any(|lot| {
+        lot.quality.restriction
+            == ManaRestrictionView::ColorlessSpellOrPermanentActivationOrColorlessCost
+    })
+}
+
 pub(super) fn restricted(lots: &[Lot]) -> bool {
     legality_work::charge(lots.len());
     lots.iter()
@@ -134,12 +146,18 @@ impl Supply {
         if !restricted(lots) {
             return None;
         }
+        let supply = Self::for_purpose(total, lots, purpose);
+        (supply.locked != [0; 6]).then_some(supply)
+    }
+    pub(super) fn for_purpose(total: [u128; 6], lots: &[Lot], purpose: Purpose) -> Self {
         let mut supply = Self::with_total(total);
-        legality_work::charge(lots.len());
-        for lot in lots.iter().filter(|lot| lot.quality.eligible(purpose)) {
+        for lot in legality_work::rows(lots)
+            .iter()
+            .filter(|lot| lot.quality.eligible(purpose))
+        {
             supply.add(lot, lot.amounts);
         }
-        (supply.locked != [0; 6]).then_some(supply)
+        supply
     }
     #[cfg(feature = "test-support")]
     pub(super) fn nongeneric(&self) -> [u128; 6] {
@@ -574,19 +592,35 @@ impl Game {
         }
     }
 
+    pub(super) fn symbol_supply(&self, actor: Player, purpose: Purpose) -> Supply {
+        let lots = self.mana_lots(actor);
+        let available = mana_lots::available(
+            self.state.players[actor.index()].mana.map(u128::from),
+            lots,
+            purpose,
+        );
+        Supply::for_purpose(available, lots, purpose)
+    }
+
     pub(super) fn payment_symbols_allow(
         &self,
         actor: Player,
         action: &Action,
         purpose: Purpose,
         payment: Mana,
-        supply: Option<Supply>,
+        supply: Option<&Supply>,
+        colorless_cost: Option<&Supply>,
     ) -> bool {
         let Some(supply) = supply else {
             return true;
         };
         self.payment_symbol_costs(actor, action, purpose, |cost| {
-            supply.accepts(cost, payment.map(u64::from))
+            let eligible = if cost.contains_colorless() {
+                colorless_cost.unwrap_or(supply)
+            } else {
+                supply
+            };
+            eligible.accepts(cost, payment.map(u64::from))
         })
     }
 
@@ -604,7 +638,8 @@ impl Game {
             && self
                 .mana_payment_domain()
                 .is_some_and(|d| d.snow.is_some() || d.snow_as_any_color.is_some());
-        if !snow && !restricted(lots) {
+        let checks_colorless = checks_colorless_cost(lots);
+        if !snow && !checks_colorless && !restricted(lots) {
             return;
         }
         let Ok(Some((payment, purpose))) = self.action_payment(actor, action) else {
@@ -613,22 +648,33 @@ impl Game {
         if payment == [0; 6] {
             return;
         }
-        let purpose = purpose.with_live_characteristics(self, actor);
-        let available = mana_lots::available(
-            self.state.players[actor.index()].mana.map(u128::from),
-            lots,
-            purpose,
-        );
-        let mut supply = Supply::with_total(available);
-        for lot in lots.iter().filter(|lot| lot.quality.eligible(purpose)) {
-            supply.add(lot, lot.amounts);
-        }
-        if !snow && supply.locked == [0; 6] {
+        let mut purpose = purpose.with_live_characteristics(self, actor);
+        // A spend vector alone cannot tell us whether the selected price
+        // contained {C}. Retain that fact across cost mutations and replay.
+        let supply = if checks_colorless {
+            let with_symbol = purpose.with_colorless_cost(true);
+            let tagged = self.symbol_supply(actor, with_symbol);
+            if self.payment_symbol_costs(actor, action, purpose, |cost| {
+                cost.contains_colorless() && tagged.accepts(cost, payment.map(u64::from))
+            }) {
+                purpose = with_symbol;
+                tagged
+            } else {
+                purpose = purpose.with_colorless_cost(false);
+                self.symbol_supply(actor, purpose)
+            }
+        } else {
+            self.symbol_supply(actor, purpose)
+        };
+        if !snow && !checks_colorless && supply.locked == [0; 6] {
             return;
         }
         let mut viable = Vec::new();
         self.payment_symbol_costs(actor, action, purpose, |cost| {
-            if supply.accepts(cost, payment.map(u64::from)) && !viable.contains(&cost) {
+            if (!checks_colorless || purpose.has_colorless_cost() == cost.contains_colorless())
+                && supply.accepts(cost, payment.map(u64::from))
+                && !viable.contains(&cost)
+            {
                 viable.push(cost);
             }
             false

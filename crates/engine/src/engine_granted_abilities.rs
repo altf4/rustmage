@@ -206,13 +206,33 @@ impl Game {
         &self,
         ids: &[CardId],
     ) -> Vec<(ObjectView, Option<AttachmentTriggerView>)> {
+        if ids.len() <= 1 {
+            return self.collect_trigger_sources(ids);
+        }
+        // A batch reads one immutable board. Share its layer-four grants and
+        // attachment rows while collecting witnesses, before any trigger queues.
+        ability_evaluation::during_visit(self, || self.collect_trigger_sources(ids))
+    }
+
+    fn collect_trigger_sources(
+        &self,
+        ids: &[CardId],
+    ) -> Vec<(ObjectView, Option<AttachmentTriggerView>)> {
         let mut out = Vec::new();
         let query = std::cell::OnceCell::new();
         for &id in ids {
             if self.state.objects[id as usize].zone == Zone::PhasedOut {
                 continue;
             }
-            let giver = self.object_view(id);
+            let world = query.get_or_init(|| {
+                let world = self.characteristic_query();
+                if ids.len() > 1 {
+                    world.with_contributor_index()
+                } else {
+                    world
+                }
+            });
+            let giver = world.object_view(id);
             if giver.trigger_templates().any(|(_, a)| {
                 !a.condition.is_granted()
                     && matches!(
@@ -259,6 +279,7 @@ impl Game {
                             | TriggerCondition::DiscoveredYou
                             | TriggerCondition::CaseSolved(_)
                             | TriggerCondition::SourceDealtCombatDamage
+                            | TriggerCondition::AttachedDealtDamage
                             | TriggerCondition::AttachedDealtCombatDamage
                             | TriggerCondition::PlayerDamaged { .. }
                             | TriggerCondition::AttachedPlayerDamaged
@@ -324,7 +345,6 @@ impl Game {
                     crate::cards::StaticAbilityFragment::OtherEnchantmentStepTrigger(_)
                 )
             }) {
-                let world = query.get_or_init(|| self.characteristic_query());
                 for index in 0..self.state.objects.len() {
                     let recipient = index as CardId;
                     if recipient == id
@@ -361,7 +381,6 @@ impl Game {
             if harnessed.is_none() && giver.attached_to.is_none() {
                 continue;
             }
-            let world = query.get_or_init(|| self.characteristic_query());
             let attachment = giver
                 .attached_to
                 .filter(|&recipient| self.live_attachment_grants_trigger(world, &giver, recipient));

@@ -489,6 +489,7 @@ impl Game {
                     | TriggerCondition::SourceDealtDamageToPlaneswalker
                     | TriggerCondition::SourceDealtCombatDamage
                     | TriggerCondition::SourceDealtCombatDamageToCreature
+                    | TriggerCondition::AttachedDealtDamage
                     | TriggerCondition::AttachedDealtCombatDamage
                     | TriggerCondition::AttachedDealtCombatDamageToCreature
                     | TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle
@@ -779,6 +780,7 @@ impl Game {
                 | F::OtherControlledNonHumanEntryCounter
                 | F::OtherControlledChosenCreatureEntryCounter
                 | F::ControlledLegendaryCreatureEntryCounter(_)
+                | F::ControlledPlaneswalkerEntryLoyalty
                 | F::ControlledPlaneswalkerLoyaltyTwice
                 | F::AttacksEachCombat
                 | F::AttacksEachCombatUnless(_)
@@ -1025,6 +1027,7 @@ impl Game {
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeathLinked
                         | crate::cards::ZoneReplacementRule::ExileOpposingCreatureDeathPlain
                         | crate::cards::ZoneReplacementRule::ExileOpposingNontokenCreatureDeathLinked { .. }
+                        | crate::cards::ZoneReplacementRule::ExileOpposingNontokenCreatureDeathCreateToken(_)
                         | crate::cards::ZoneReplacementRule::ExileOpposingNontokenCreatureDeathWithCounter(_)
                 )
             )
