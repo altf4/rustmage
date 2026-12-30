@@ -8328,6 +8328,8 @@ pub enum Instruction {
     },
     BottomLookedLibraryRandom,
     ControlTargetPlayerNextTurn,
+    /// The player takes an additional turn after the next actual turn.
+    ControlTargetPlayerNextTurnWithFollowUp,
     ControlTargetPlayerNextCombat,
     ExileAllCreaturesRemember,
     /// Remember the exact physical cards actually exiled by this target group.

@@ -17,10 +17,7 @@ const TURN_CONTROL: CardRules = CardRules {
 const TURN_CONTROL_WITH_FOLLOW_UP: CardRules = CardRules {
     effect: Effect::Spell(
         PLAYER,
-        &[
-            Instruction::ControlTargetPlayerNextTurn,
-            Instruction::ExtraTurnForTargetPlayer { group: 0 },
-        ],
+        &[Instruction::ControlTargetPlayerNextTurnWithFollowUp],
     ),
     ..CardRules::EMPTY
 };
@@ -238,15 +235,35 @@ fn each_turn_control_effect_inserts_a_turn_after_the_next_actual_controlled_turn
         let extra = put(&mut game, controller, "Giant Growth", Zone::Hand);
         let secret = put(&mut game, target, "Grizzly Bears", Zone::Hand);
         if skip {
-            put(&mut game, controller, "Edgar, King of Figaro", Zone::Battlefield);
+            put(
+                &mut game,
+                controller,
+                "Edgar, King of Figaro",
+                Zone::Battlefield,
+            );
             let skip_spell = put(&mut game, controller, "Negate", Zone::Hand);
-            resolve(&mut game, controller, skip_spell, Some(Target::Player(target)));
-            assert_eq!(game.observe(target).players[target.index()].turns_to_skip, 1);
+            resolve(
+                &mut game,
+                controller,
+                skip_spell,
+                Some(Target::Player(target)),
+            );
+            assert_eq!(
+                game.observe(target).players[target.index()].turns_to_skip,
+                1
+            );
         }
         resolve(&mut game, controller, first, Some(Target::Player(target)));
         resolve(&mut game, controller, second, Some(Target::Player(target)));
         assert!(!can_see(&game, controller, secret));
         assert!(game.observe(controller).turn_schedule.is_none());
+        assert_eq!(
+            game.observe(controller)
+                .player_control
+                .unwrap()
+                .pending_follow_up_turns[target.index()],
+            2
+        );
         reach(&mut game, |g| priority(g, target, Step::Main1));
         assert_eq!(game.semantic_actor(), Some(target));
         assert_eq!(game.actor(), Some(controller));
@@ -254,18 +271,28 @@ fn each_turn_control_effect_inserts_a_turn_after_the_next_actual_controlled_turn
         let schedule = game.observe(controller).turn_schedule.unwrap();
         assert!(schedule.current.is_none());
         assert_eq!(
-            schedule.pending.iter().map(|turn| turn.player).collect::<Vec<_>>(),
+            schedule
+                .pending
+                .iter()
+                .map(|turn| turn.player)
+                .collect::<Vec<_>>(),
             [target, target]
         );
 
         let checkpoint = game.snapshot();
         let view = game.observe(controller);
-        let index = view.actions.iter().position(|a| *a == Action::Pass).unwrap();
+        let index = view
+            .actions
+            .iter()
+            .position(|a| *a == Action::Pass)
+            .unwrap();
         let mut raw = game.clone();
         let mut indexed = game.clone();
         let mut restored = game;
         act(&mut raw, Action::Pass);
-        indexed.apply_index(controller, view.revision, index).unwrap();
+        indexed
+            .apply_index(controller, view.revision, index)
+            .unwrap();
         restored.restore(&checkpoint).unwrap();
         act(&mut restored, Action::Pass);
         assert_eq!(raw.snapshot(), indexed.snapshot());
@@ -275,7 +302,9 @@ fn each_turn_control_effect_inserts_a_turn_after_the_next_actual_controlled_turn
             resolve(game, controller, extra, None);
             for player in [controller, target, target, controller] {
                 let previous = game.state.turn;
-                reach(game, |g| g.state.turn > previous && g.state.step == Step::Main1);
+                reach(game, |g| {
+                    g.state.turn > previous && g.state.step == Step::Main1
+                });
                 assert_eq!(game.state.active, player);
                 assert_eq!(game.actor(), Some(player));
                 assert!(!can_see(game, controller, secret));

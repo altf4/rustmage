@@ -12252,13 +12252,20 @@ impl Game {
                 }
                 Instruction::BottomLookedLibraryRandom => self.finish_library_cast_look(),
                 Instruction::ControlTargetPlayerNextTurn
+                | Instruction::ControlTargetPlayerNextTurnWithFollowUp
                 | Instruction::ControlTargetPlayerNextCombat => {
-                    let combat_only = instruction == Instruction::ControlTargetPlayerNextCombat;
                     for player in self
                         .program_players(PlayerSet::Targeted, &item)
                         .collect::<Vec<_>>()
                     {
-                        self.schedule_player_control(player, item.controller, combat_only);
+                        self.schedule_player_control(
+                            player,
+                            item.controller,
+                            instruction == Instruction::ControlTargetPlayerNextCombat,
+                        );
+                        if instruction == Instruction::ControlTargetPlayerNextTurnWithFollowUp {
+                            self.schedule_controlled_turn_follow_up(player);
+                        }
                     }
                 }
                 Instruction::ExileAllCreaturesRemember => self.exile_all_creatures_remember(),
