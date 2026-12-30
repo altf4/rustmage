@@ -168,6 +168,10 @@ fn bedlam_reveler_discounts_spells_discards_and_has_prowess() {
         g.state.stack.last().unwrap().cast.unwrap().payment,
         [0, 0, 0, 2, 0, 4]
     );
+    passes(&mut g);
+    passes(&mut g);
+    assert_eq!(g.actor(), Some(P));
+    act(&mut g, Action::Discard { card: discard });
     settle(&mut g);
     assert_eq!(g.object_view(discard).zone, Zone::Graveyard);
     assert_eq!(g.hand_count(P), 3);
@@ -636,6 +640,9 @@ fn collective_defiance_and_savage_alliance_keep_distinct_groups() {
             payment: [0, 0, 0, 2, 0, 3],
         },
     );
+    passes(&mut defiance);
+    assert_eq!(defiance.actor(), Some(P.other()));
+    act(&mut defiance, Action::Discard { card: held });
     settle(&mut defiance);
     assert_eq!(defiance.object_view(held).zone, Zone::Graveyard);
     assert_eq!(defiance.hand_count(P.other()), 1);
