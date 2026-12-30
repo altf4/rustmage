@@ -2,6 +2,14 @@
 use super::InitialCounters as Counters;
 use super::*;
 
+/// Additional material paid for each selected printed mode beyond the first.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ModalMaterialCost {
+    DiscardCard,
+    TapPermanent(SacrificeFilter),
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub struct CardRules {
     pub deck_limit: Option<u8>,
@@ -14,6 +22,7 @@ pub struct CardRules {
     pub entry: EntryTapped,
     /// Fixed additional mana for each predeclared modal combination.
     pub mode_costs: Option<&'static [ManaCost]>,
+    pub mode_material_cost: Option<ModalMaterialCost>,
     /// Number of printed modes in each predeclared combination. Single-mode
     /// selections omit this table.
     pub mode_counts: Option<&'static [u8]>,
@@ -38,6 +47,7 @@ impl CardRules {
         },
         entry: EntryTapped::Never,
         mode_costs: None,
+        mode_material_cost: None,
         mode_counts: None,
         aura: None,
         static_groups: &[],

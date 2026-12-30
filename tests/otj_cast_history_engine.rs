@@ -1,7 +1,7 @@
 //! Committed cast origins, per-turn casting limits, and exact zone cost increases.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::cards::authored::{CardExtras, CardRules, ModalMaterialCost};
 use rustmage_core::engine::ability_world::CharacteristicWorld;
 use rustmage_core::engine::funding::{FundingGoal, FundingState};
 use rustmage_core::{cards::*, engine::*};
@@ -564,5 +564,112 @@ fn subtype_exclusion_agrees_for_live_projected_and_token_entries() {
             .map(|(id, _)| game.object_view(id as CardId))
             .expect("created token");
         assert!(entrant.tapped);
+    }
+}
+
+const DISCARD_FOR_EXTRA_MODES: CardRules = CardRules {
+    effect: Effect::Modal(&[
+        SpellMode {
+            text: "First mode",
+            targets: TargetPlan::NONE,
+            program: &[Instruction::damage_players(PlayerSet::Opponent, 1)],
+        },
+        SpellMode {
+            text: "Two modes",
+            targets: TargetPlan::NONE,
+            program: &[Instruction::damage_players(PlayerSet::Opponent, 2)],
+        },
+        SpellMode {
+            text: "Three modes",
+            targets: TargetPlan::NONE,
+            program: &[Instruction::damage_players(PlayerSet::Opponent, 3)],
+        },
+    ]),
+    mode_counts: Some(&[1, 2, 3]),
+    mode_material_cost: Some(ModalMaterialCost::DiscardCard),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn modal_materials_charge_each_extra_mode_and_allow_one_without_a_donor() {
+    let card = Card::from_name("Feed the Swarm").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &DISCARD_FOR_EXTRA_MODES)]);
+    let player = Player::P1;
+    let opponent = player.other();
+    for donors in 0..=2 {
+        let mut game = scenario(player);
+        let spell = put(&mut game, player, "Feed the Swarm", Zone::Hand);
+        let foreign = put(&mut game, opponent, "Forest", Zone::Hand);
+        let cards: Vec<_> = (0..donors)
+            .map(|_| put(&mut game, player, "Forest", Zone::Hand))
+            .collect();
+        for _ in 0..2 {
+            put(&mut game, player, "Swamp", Zone::Battlefield);
+        }
+        act(&mut game, Action::AnnounceCast { card: spell });
+        for mode in donors + 1..3 {
+            reject(&mut game, Action::ChooseMode { mode });
+        }
+        act(&mut game, Action::ChooseMode { mode: donors });
+        for _ in 0..8 {
+            if matches!(game.state.pending, Pending::AdditionalCost { .. })
+                || game.state.announcing.is_none()
+            {
+                break;
+            }
+            choose(&mut game, |action| {
+                matches!(
+                    action,
+                    Action::PayCosts { .. }
+                        | Action::ChooseCastCost { .. }
+                        | Action::TapMana { .. }
+                )
+            });
+        }
+        for &id in &cards {
+            assert!(game.observe(opponent).additional_cost.is_none());
+            let invalid = Action::ChooseAdditionalCost {
+                object: game.object_ref(foreign),
+            };
+            reject(&mut game, invalid);
+            let selected = Action::ChooseAdditionalCost {
+                object: game.object_ref(id),
+            };
+            let mut indexed = game.clone();
+            let index = game
+                .legal_actions()
+                .iter()
+                .position(|action| *action == selected)
+                .unwrap();
+            indexed.apply_index(player, game.revision(), index).unwrap();
+            act(&mut game, selected.clone());
+            assert_eq!(game.snapshot(), indexed.snapshot());
+            reject(&mut game, selected);
+        }
+        for _ in 0..8 {
+            if game.state.announcing.is_none() {
+                break;
+            }
+            choose(&mut game, |action| {
+                matches!(
+                    action,
+                    Action::PayCosts { .. }
+                        | Action::ChooseCastCost { .. }
+                        | Action::TapMana { .. }
+                )
+            });
+        }
+        assert!(game.state.announcing.is_none());
+        assert!(
+            cards
+                .iter()
+                .all(|&id| game.object_view(id).zone == Zone::Graveyard)
+        );
+        assert_eq!(game.object_view(foreign).zone, Zone::Hand);
+        settle(&mut game);
+        assert_eq!(
+            game.state.players[opponent.index()].life,
+            19 - i128::from(donors)
+        );
     }
 }
