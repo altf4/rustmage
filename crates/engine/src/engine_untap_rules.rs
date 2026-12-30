@@ -391,6 +391,7 @@ impl Game {
         &self,
         query: &CharacteristicQuery<'_, Self>,
         player: Player,
+        recipients: Option<&linear::IdSet>,
     ) -> linear::IdSet {
         let mut blocked = linear::IdSet::default();
         let cause = UntapCause::ControllerStep(player);
@@ -424,7 +425,10 @@ impl Game {
                 && let Some(recipient) = object.attached_to
                 && self.object_ref(recipient.card) == recipient
                 && self.on_battlefield(recipient.card)
-                && self.state.objects[recipient.card as usize].controller == player
+                && recipients.map_or_else(
+                    || self.state.objects[recipient.card as usize].controller == player,
+                    |recipients| recipients.contains(recipient.card),
+                )
                 && !blocked.contains(linear::identity(Some(recipient)))
                 && Self::printed_untap_prohibited(
                     self,
@@ -439,6 +443,18 @@ impl Game {
             }
         }
         blocked
+    }
+
+    fn step_untap_allowed(
+        &self,
+        query: &CharacteristicQuery<'_, Self>,
+        blocked: &linear::IdSet,
+        recipient: ObjectRef,
+        cause: UntapCause,
+    ) -> bool {
+        !blocked.contains(linear::identity(Some(recipient)))
+            && !Self::untap_kind_locked(self, recipient.card, cause)
+            && !Self::printed_untap_prohibited(self, query, recipient, recipient, cause, false)
     }
 
     /// Return actual untaps controlled by the player taking this untap step.
@@ -462,11 +478,25 @@ impl Game {
         }
         // Decide the entire group before removing any stun counter. Untaps
         // caused by the turn-based action or one effect occur simultaneously.
-        let allowed: Vec<_> = ids
-            .iter()
-            .copied()
-            .filter(|&id| self.on_battlefield(id) && self.untap_allowed(id, cause))
-            .collect();
+        let allowed: Vec<_> = match cause {
+            UntapCause::Effect => ids
+                .iter()
+                .copied()
+                .filter(|&id| self.on_battlefield(id) && self.untap_allowed(id, cause))
+                .collect(),
+            UntapCause::ControllerStep(player) => {
+                let query = self.characteristic_query();
+                let recipients = linear::card_ids(ids);
+                let blocked = self.untap_step_blocked_objects(&query, player, Some(&recipients));
+                ids.iter()
+                    .copied()
+                    .filter(|&id| {
+                        self.on_battlefield(id)
+                            && self.step_untap_allowed(&query, &blocked, self.object_ref(id), cause)
+                    })
+                    .collect()
+            }
+        };
         let mut count = 0;
         let mut untapped = Vec::new();
         for id in allowed {
@@ -553,14 +583,9 @@ impl Game {
         if !remaining.is_empty() {
             let query = query.get_or_init(|| self.characteristic_query());
             let cause = UntapCause::ControllerStep(active);
-            let blocked = self.untap_step_blocked_objects(query, active);
-            remaining.retain(|&recipient| {
-                !blocked.contains(linear::identity(Some(recipient)))
-                    && !Self::untap_kind_locked(self, recipient.card, cause)
-                    && !Self::printed_untap_prohibited(
-                        self, query, recipient, recipient, cause, false,
-                    )
-            });
+            let blocked = self.untap_step_blocked_objects(query, active, None);
+            remaining
+                .retain(|&recipient| self.step_untap_allowed(query, &blocked, recipient, cause));
         }
         drop(query);
         if remaining.is_empty() {
@@ -604,7 +629,7 @@ impl Game {
             }
             let active = self.state.active;
             let query = self.characteristic_query();
-            let mut blocked = self.untap_step_blocked_objects(&query, active);
+            let mut blocked = self.untap_step_blocked_objects(&query, active, None);
             for &recipient in declined {
                 blocked.insert(linear::identity(Some(recipient)));
             }
@@ -622,11 +647,7 @@ impl Game {
                     (object.zone == Zone::Battlefield
                         && object.controller == active
                         && object.tapped
-                        && !blocked.contains(linear::identity(Some(reference)))
-                        && !Self::untap_kind_locked(self, id, cause)
-                        && !Self::printed_untap_prohibited(
-                            self, &query, reference, reference, cause, false,
-                        ))
+                        && self.step_untap_allowed(&query, &blocked, reference, cause))
                     .then_some(reference)
                 })
                 .collect();
@@ -722,6 +743,10 @@ impl Game {
             }
         }
         if other_permanents || other_creatures {
+            // Visit the union in object order. An individual off-turn
+            // ability and a controller-wide one share one untap attempt.
+            let individual = linear::card_ids(&other);
+            other.clear();
             other.extend(
                 self.state
                     .objects
@@ -732,14 +757,12 @@ impl Game {
                         (object.zone == Zone::Battlefield
                             && object.controller != active
                             && object.tapped
-                            && (other_permanents || self.is_creature(id)))
+                            && (other_permanents
+                                || individual.contains(id)
+                                || self.is_creature(id)))
                         .then_some(id)
                     }),
             );
-            // One simultaneous untap attempt per permanent, even when it has
-            // an individual off-turn untap ability and a controller-wide one.
-            other.sort_unstable();
-            other.dedup();
         }
         let count = if selected.is_none()
             && declined.is_empty()
