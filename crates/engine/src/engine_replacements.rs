@@ -3931,6 +3931,7 @@ impl Game {
         for &event in events {
             if event.amount > 0
                 && let Some(existing) = combined.iter_mut().find(|existing| {
+                    legality_work::damage_batch_key_comparison();
                     existing.amount > 0
                         && existing.source == event.source
                         && existing.target == event.target

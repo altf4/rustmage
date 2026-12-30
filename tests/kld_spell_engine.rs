@@ -649,9 +649,20 @@ fn simultaneous_damage_skips_shields_for_other_sources_and_recipients() {
             events.push(hit(Target::Player(P)));
         }
         Game::take_relation_reads();
+        Game::take_damage_batch_key_comparisons();
         game.apply_damage_batch(&events);
         assert!(!game.advance_replacements(false));
         let reads = Game::take_relation_reads();
+        let comparisons = Game::take_damage_batch_key_comparisons();
+        let hits = events.len();
+        if with_match {
+            assert!(
+                (1..=12 * hits).contains(&comparisons),
+                "staging {hits} exact damage hits made {comparisons} key comparisons",
+            );
+        } else {
+            assert_eq!(comparisons, 0, "unstaged damage must not combine hits");
+        }
 
         assert!(cards.iter().all(|&card| game.object_view(card).damage == 1));
         assert_eq!(game.state.players[P.index()].life, 20);
@@ -668,10 +679,10 @@ fn simultaneous_damage_skips_shields_for_other_sources_and_recipients() {
         reads
     };
     let measurements = [false, true].map(|with_match| {
-        let narrow = measure(8, 8, with_match);
-        let more_hits = measure(24, 8, with_match);
-        let more_shields = measure(8, 24, with_match);
-        let wide = measure(24, 24, with_match);
+        let narrow = measure(12, 6, with_match);
+        let more_hits = measure(36, 6, with_match);
+        let more_shields = measure(12, 18, with_match);
+        let wide = measure(36, 18, with_match);
         eprintln!(
             "shield reads with_match={with_match}: {narrow}, {more_hits}, {more_shields}, {wide}"
         );
