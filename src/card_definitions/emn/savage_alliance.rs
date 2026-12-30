@@ -93,13 +93,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     ]),
     mode_counts: Some(&[1, 1, 2, 1, 2, 2, 3]),
     mode_costs: Some(&[
+        generic(0),
+        generic(0),
+        generic(1),
+        generic(0),
+        generic(1),
+        generic(1),
         generic(2),
-        generic(2),
-        generic(3),
-        generic(2),
-        generic(3),
-        generic(3),
-        generic(4),
     ]),
     ..CardRules::EMPTY
 };

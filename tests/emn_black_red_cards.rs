@@ -158,12 +158,15 @@ fn bedlam_reveler_discounts_spells_discards_and_has_prowess() {
     put(&mut g, P, "Divination", Zone::Graveyard);
     put(&mut g, P, "Forest", Zone::Graveyard);
     act(&mut g, Action::AnnounceCast { card: devil });
-    assert_eq!(g.observe(P).announcing_cost.unwrap().generic, 4);
     act(
         &mut g,
         Action::PayCosts {
             payment: [0, 0, 0, 2, 0, 4],
         },
+    );
+    assert_eq!(
+        g.state.stack.last().unwrap().cast.unwrap().payment,
+        [0, 0, 0, 2, 0, 4]
     );
     settle(&mut g);
     assert_eq!(g.object_view(discard).zone, Zone::Graveyard);
@@ -261,18 +264,14 @@ fn dusk_feaster_discount_counts_four_distinct_graveyard_types() {
     for name in ["Forest", "Forest", "Shock", "Bear Cub"] {
         put(&mut g, P, name, Zone::Graveyard);
     }
+    let reduced = [0, 0, 2, 0, 0, 3];
+    g.state.players[P.index()].mana = reduced;
     let mut three = g.clone();
-    act(&mut three, Action::AnnounceCast { card: vampire });
-    assert_eq!(three.observe(P).announcing_cost.unwrap().generic, 5);
+    reject(&mut three, Action::AnnounceCast { card: vampire });
     put(&mut g, P, "Divination", Zone::Graveyard);
     act(&mut g, Action::AnnounceCast { card: vampire });
-    assert_eq!(g.observe(P).announcing_cost.unwrap().generic, 3);
-    act(
-        &mut g,
-        Action::PayCosts {
-            payment: [0, 0, 2, 0, 0, 3],
-        },
-    );
+    act(&mut g, Action::PayCosts { payment: reduced });
+    assert_eq!(g.state.stack.last().unwrap().cast.unwrap().payment, reduced);
     settle(&mut g);
     assert!(g.keywords(vampire).contains(Keywords::FLYING));
     assert_eq!(stats(&g, vampire), (4, 5));
@@ -535,6 +534,7 @@ fn choose_object(g: &mut Game, object: ObjectRef) {
     choose(g, |action| match *action {
         Action::ChooseEffectObject { object: chosen }
         | Action::ChooseRevealedDiscard { object: chosen }
+        | Action::SelectGraveyardReturn { object: chosen }
         | Action::Sacrifice { object: chosen } => chosen == object,
         Action::ChooseHandCard { object: chosen } => chosen == Some(object),
         Action::Discard { card } | Action::ChooseSearchGraveyard { card } => card == object.card,
@@ -744,7 +744,9 @@ fn furyblade_vampire_pumps_only_after_its_optional_discard() {
     choose(&mut declined, |action| {
         matches!(
             action,
-            Action::FinishEffectChoice | Action::ChooseOptional { accept: false }
+            Action::FinishEffectChoice
+                | Action::DeclineEffectPayment
+                | Action::ChooseOptional { accept: false }
         )
     });
     settle(&mut declined);
@@ -968,6 +970,7 @@ fn spreading_flames_divides_the_exact_six_and_allows_zero_creatures() {
     choose_targets(&mut g, &[Target::Card(a), Target::Card(b)]);
     reject(&mut g, Action::AllocateTargetAmount { amount: 6 });
     act(&mut g, Action::AllocateTargetAmount { amount: 4 });
+    act(&mut g, Action::AllocateTargetAmount { amount: 2 });
     pay(&mut g);
     let mut blinked = g.clone();
     blinked.move_object(a, Zone::Exile);
