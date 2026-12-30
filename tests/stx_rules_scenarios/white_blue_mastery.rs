@@ -561,6 +561,35 @@ fn sacrifice_observer_checks_the_ordinary_mana_window_of_a_spell_with_emerge() {
             life + if during_cast { 3 } else { 0 }
         );
     }
+
+    let mut game = scenario(player);
+    game.state.players[player.index()].mana = EMERGE_PRICE.colored;
+    let donor = spawn(&mut game, player, watcher, Zone::Battlefield);
+    let donor = game.object_ref(donor);
+    let spell = spawn(&mut game, player, Card::HillGiant, Zone::Hand);
+    let object = game.object_ref(spell);
+    let life = game.state.players[player.index()].life;
+    act(
+        &mut game,
+        Action::AnnounceEmerge {
+            object,
+            face: CastFace::Normal,
+            sacrifice: donor,
+            flash_surcharge: false,
+            origin: PaidCastOrigin::Ordinary,
+        },
+    );
+    act(&mut game, Action::BeginOrderedCosts);
+    ordered_clause(&mut game, CastCostClause::Mana);
+    pay(&mut game);
+    ordered_clause(
+        &mut game,
+        CastCostClause::OriginSacrificeCreature(Some(donor)),
+    );
+    assert_eq!(game.object_view(donor.card).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].life, life);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, life + 3);
 }
 
 #[test]

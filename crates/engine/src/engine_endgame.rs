@@ -296,6 +296,7 @@ impl Game {
         self.state.stack.clear();
         self.state.resolving = None;
         self.state.announcing = None;
+        self.state.emerge_caster = None;
         self.state.entry_batch = None;
         self.state.replacements = None;
         self.state.mobilize = None;

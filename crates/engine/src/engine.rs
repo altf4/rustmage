@@ -757,11 +757,11 @@ pub mod return_ability_modification;
 #[path = "engine_source_linked_effects.rs"]
 pub mod source_linked_effects;
 pub use return_ability_modification::ResolvedAbilityModificationView;
+#[path = "engine_emerge.rs"]
+mod emerge;
 #[doc(hidden)]
 #[path = "engine_sneak.rs"]
 pub mod sneak;
-#[path = "engine_emerge.rs"]
-mod emerge;
 #[path = "engine_web_slinging.rs"]
 pub mod web_slinging;
 pub use source_linked_effects::{SourceLinkedEffectKind, SourceLinkedEffectView};
@@ -3360,6 +3360,7 @@ struct State {
     outside_game: Option<Box<OutsideGameState>>,
     library_top: Option<Box<library_top::LibraryTopState>>,
     cast_rollback: Option<Box<cast_rollback::CastRollback>>,
+    emerge_caster: Option<Player>,
     paradigm: Option<Box<paradigm::ParadigmState>>,
     linked_choices: Option<Box<linked_choices::ChoiceState>>,
     combat_rules: Option<Box<combat_allocations::CombatRulesState>>,
@@ -5506,6 +5507,7 @@ impl Game {
                 }),
                 library_top: None,
                 cast_rollback: None,
+                emerge_caster: None,
                 paradigm: None,
                 ending_turn: false,
                 turn_skips: None,
@@ -6291,6 +6293,7 @@ impl Game {
         }
         if self.state.outcome.is_some() {
             self.state.cast_rollback = None;
+            self.state.emerge_caster = None;
         }
         self.finish_library_visibility();
         self.refresh_copy_grant_availability();
@@ -10418,7 +10421,12 @@ impl Game {
                     .selected_emerge_alternative(actor, object.card, face, sacrifice)
                     .or_rollback("selected emerge donor");
                 self.start_paid_cast_alternative(
-                    actor, object.card, face, choice, flash_surcharge, origin,
+                    actor,
+                    object.card,
+                    face,
+                    choice,
+                    flash_surcharge,
+                    origin,
                 );
             }
             Action::AnnouncePrintedManaAlternative {

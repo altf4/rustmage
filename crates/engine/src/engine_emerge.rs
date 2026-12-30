@@ -224,37 +224,26 @@ impl Game {
     }
 
     pub(super) fn mark_emerge_announcement(&mut self, item: &SpellView) {
-        if item.kind == StackKind::Spell
-            && let Some(source) = item.source
-            && let Some(rollback) = self.state.cast_rollback.as_mut()
-            && rollback.spell == source.id
-            && printed_cost(source.card).is_some()
-        {
-            rollback.emerge_spell = Some(source.object);
+        if item.kind == StackKind::Spell {
+            self.state.emerge_caster = item
+                .source
+                .is_some_and(|source| printed_cost(source.card).is_some())
+                .then_some(item.controller);
         }
     }
 
     pub(super) fn clear_emerge_announcement(&mut self, item: &SpellView) {
-        if item.kind == StackKind::Spell
-            && let Some(rollback) = self.state.cast_rollback.as_mut()
-            && item
-                .source
-                .is_some_and(|source| Some(source.object) == rollback.emerge_spell)
-        {
-            rollback.emerge_spell = None;
+        if item.kind == StackKind::Spell {
+            self.state.emerge_caster = None;
         }
     }
 
     pub(super) fn observe_emerge_sacrifices(&mut self, events: &[ZoneChange]) {
-        let Some(cast) = self
-            .state
-            .cast_rollback
-            .as_ref()
-            .filter(|cast| cast.emerge_spell.is_some() && cast.replay.is_none())
-        else {
+        // The ordinary announcement can be suspended inside a mana ability or
+        // temporarily owned by the payment code while it pays its own costs.
+        let Some(payer) = self.state.emerge_caster else {
             return;
         };
-        let payer = cast.player;
         for event in events {
             if event.sacrificed_by != Some(payer) || event.before.controller != payer {
                 continue;

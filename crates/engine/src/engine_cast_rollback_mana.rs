@@ -1031,6 +1031,13 @@ impl Game {
             .turn_facts
             .artifact_activated_this_turn |= event.artifact_activation;
         for trigger in &event.triggers {
+            if matches!(trigger.kind, StackKind::TriggeredAbility { .. })
+                && trigger.triggered_ability().condition.event()
+                    == TriggerCondition::SelfSacrificedDuringEmergeCast
+            {
+                // A retained sacrifice survives the reversal of the cast it was funding.
+                continue;
+            }
             // Retained mana carries its actual observer packet and consumed limit;
             // an undone event carries neither. Do not recompute its past witnesses.
             self.restore_retained_trigger_use(trigger);
