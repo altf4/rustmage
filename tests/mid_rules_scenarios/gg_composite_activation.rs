@@ -330,3 +330,80 @@ fn spell_discard_and_sacrifice_require_both_materials_and_preserve_ordered_choic
         assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, before + 2);
     }
 }
+
+#[test]
+fn compound_spell_material_menus_share_one_funding_witness() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &COMPOUND_SPELL)]);
+    let p = Player::P0;
+    for width in [24, 96] {
+        let mut g = scenario(p);
+        let spell = put(&mut g, p, "Shock", Zone::Hand);
+        let donors = (0..width)
+            .map(|_| put(&mut g, p, "Grizzly Bears", Zone::Battlefield))
+            .collect::<Vec<_>>();
+        let cards = (0..width)
+            .map(|_| put(&mut g, p, "Forest", Zone::Hand))
+            .collect::<Vec<_>>();
+        let opposing = put(&mut g, p.other(), "Forest", Zone::Hand);
+        let limit = 40 * g.state.objects.len() + 800;
+        act(&mut g, Action::AnnounceCast { card: spell });
+        act(&mut g, Action::BeginOrderedCosts);
+        let checkpoint = g.snapshot();
+
+        for (clause, expected) in [
+            (CastCostClause::Additional, &donors),
+            (
+                CastCostClause::PrintedDiscard {
+                    name: None,
+                    selected: None,
+                },
+                &cards,
+            ),
+        ] {
+            g.restore(&checkpoint).unwrap();
+            let index = g
+                .state
+                .announcing
+                .as_ref()
+                .unwrap()
+                .cast_costs
+                .as_ref()
+                .unwrap()
+                .clauses
+                .iter()
+                .position(|row| row.clause == clause)
+                .unwrap();
+            act(
+                &mut g,
+                Action::ChooseCastCost {
+                    clause: index as u16,
+                },
+            );
+            Game::limit_next_legality_check(limit);
+            let actions = g.legal_actions();
+            let offered = actions
+                .iter()
+                .filter_map(|action| match action {
+                    Action::ChooseAdditionalCost { object } => Some(object.card),
+                    _ => None,
+                })
+                .collect::<Vec<_>>();
+            assert_eq!(offered, *expected, "{clause:?} at width {width}");
+
+            let object = g.object_ref(opposing);
+            reject(&mut g, Action::ChooseAdditionalCost { object });
+            let action = Action::ChooseAdditionalCost {
+                object: g.object_ref(*expected.last().unwrap()),
+            };
+            let position = actions.iter().position(|row| *row == action).unwrap();
+            let mut indexed = g.clone();
+            Game::limit_next_legality_check(limit);
+            indexed
+                .apply_index(p, indexed.revision(), position)
+                .unwrap();
+            Game::limit_next_legality_check(limit);
+            act(&mut g, action);
+            assert_eq!(g.snapshot(), indexed.snapshot());
+        }
+    }
+}
