@@ -223,7 +223,7 @@ fn named_discard_and_group_sacrifice_require_distinct_matching_objects_in_either
 
 const COMPOUND_SPELL: CardRules = CardRules {
     effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(2)]),
-    extras: rustmage_core::cards::authored::CardExtras {
+    extras: &rustmage_core::cards::authored::CardExtras {
         additional_cost: Some(AdditionalCost {
             kind: EffectChoiceKind::SacrificeAndDiscardCard,
             filter: SacrificeFilter::CREATURE,
