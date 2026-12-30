@@ -111,5 +111,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "c334fdd6b9ca4cfd9d5f169967352bf1e4c29f406f93b7d471ceedd7f7893319"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_black_red_cards.rs::marauder_moves_counters_from_a_noncreature_and_excludes_opposing_donors"
+  ]
 }

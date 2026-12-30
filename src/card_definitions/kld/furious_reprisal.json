@@ -46,5 +46,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "b4cb37a16afba3b317fd4bde029f931b2669bb12be9da19003dc0cc9015c0d30"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_black_red_cards.rs::furious_reprisal_hits_two_exact_targets"
+  ]
 }

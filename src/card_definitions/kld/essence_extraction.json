@@ -56,5 +56,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "91ac40d5476c335b950fa66efb2fe342a0cdd145b707a56ef15575d2b6821327"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_black_red_cards.rs::essence_extraction_gains_life_independently_of_damage"
+  ]
 }

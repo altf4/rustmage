@@ -81,5 +81,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "5957b79272ea309ea9763fd9a6641d26efa2926eac5fe625b04a54857a31db2d"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_black_red_cards.rs::conditional_bonuses_follow_control_and_the_correct_permanent_kind"
+  ]
 }

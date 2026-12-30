@@ -46,5 +46,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "755c622b7ac54e3bd4eb3a60d0efc62db0d9f47c20922abea5425d937930a6b6"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_black_red_cards.rs::make_obsolete_weakens_only_opposing_creatures_in_the_resolving_cohort"
+  ]
 }

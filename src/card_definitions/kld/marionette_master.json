@@ -86,5 +86,9 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "9bf8dff6a97e0164818d0bf17dfe091fc1defc630ced7d21e6ae4d3c63bb3a31"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_black_red_cards.rs::marionette_master_drains_only_for_own_artifacts_leaving_for_graveyard",
+    "tests/kld_black_red_cards.rs::fabricate_elects_exact_counter_or_servo_branches"
+  ]
 }

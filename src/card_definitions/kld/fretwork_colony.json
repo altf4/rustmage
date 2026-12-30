@@ -81,5 +81,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "754caf6d7f075900e14b1f733eb4a5e8255f70aad409527533782d9dfe0649c0"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_black_red_cards.rs::colony_upkeep_grows_and_loses_life_with_its_printed_block_restriction"
+  ]
 }
