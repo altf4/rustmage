@@ -5,6 +5,7 @@ use ability_world::CharacteristicWorld;
 
 #[cfg(feature = "test-support")]
 thread_local! {
+    static TOTAL_MANA_VALUE_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static BASIC_LAND_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CONTROLLED_ARTIFACT_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CONTROLLED_PIRATE_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -14,6 +15,10 @@ thread_local! {
 
 #[cfg(feature = "test-support")]
 impl Game {
+    pub fn take_total_mana_value_rows() -> usize {
+        TOTAL_MANA_VALUE_ROWS.replace(0)
+    }
+
     pub fn take_basic_land_count_rows() -> usize {
         BASIC_LAND_COUNT_ROWS.replace(0)
     }
@@ -1681,14 +1686,20 @@ impl Game {
                     .max()
                     .unwrap_or(0),
             ),
-            StatValue::TotalManaValue(filter) => objects()
-                .filter(|&(id, o)| {
-                    Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
-                })
-                .try_fold(0i128, |total, (id, _)| {
-                    total.checked_add(i128::from(mana_value(id)))
-                })
-                .capacity("total mana value exhausted"),
+            StatValue::TotalManaValue(filter) => {
+                let rows = self.state.objects.len();
+                legality_work::charge(rows);
+                #[cfg(feature = "test-support")]
+                TOTAL_MANA_VALUE_ROWS.set(TOTAL_MANA_VALUE_ROWS.get().saturating_add(rows));
+                objects()
+                    .filter(|&(id, o)| {
+                        Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
+                    })
+                    .try_fold(0i128, |total, (id, _)| {
+                        total.checked_add(i128::from(mana_value(id)))
+                    })
+                    .capacity("total mana value exhausted")
+            }
             StatValue::GraveyardPermanentTypes => objects()
                 .filter(|(_, o)| o.zone == Zone::Graveyard && o.owner == owner && o.is_card())
                 .fold(0u16, |mask, (id, o)| {
