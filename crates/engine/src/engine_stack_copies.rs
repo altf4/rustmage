@@ -2115,7 +2115,7 @@ impl Game {
                 };
                 observers.push(SpellCopyObserver {
                     source: source.clone(),
-                    grant: grant.clone(),
+                    grant,
                     ability,
                     instant_or_sorcery_only,
                 });
@@ -2141,14 +2141,14 @@ impl Game {
                     self.queue_instant_sorcery_trigger(
                         &observer.source,
                         observer.ability,
-                        observer.grant.clone(),
+                        observer.grant,
                         position,
                     );
                 }
             } else if self.queue_trigger_from(
                 &observer.source,
                 observer.ability,
-                observer.grant.clone().map(Box::new),
+                observer.grant.map(Box::new),
             ) {
                 self.state.pending_trigger_mut().event_player = Some(player);
             }
