@@ -434,3 +434,104 @@ fn choose_existing_counter_on_exact_permanent_or_player_before_later_placement()
     indexed.restore(&checkpoint).unwrap();
     assert_eq!(indexed.snapshot(), checkpoint);
 }
+
+const DISTRIBUTED_TRANSFER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    enters: InitialCounters {
+        plus_one: 1,
+        ..CardRules::EMPTY.enters
+    },
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfEnters,
+        &[Instruction::RemoveControlledCreatureCounters(
+            CounterKind::PlusOne,
+        )],
+    )],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn distributed_counter_movement_selects_nontargeted_donors_and_commits_one_placement() {
+    let template = Card::from_name("Grizzly Bears").unwrap();
+    let _rules = fixture_rules::activate(&[(template, &DISTRIBUTED_TRANSFER)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, template, Zone::Hand);
+    let artifact = put(&mut game, player, "Mind Stone", Zone::Battlefield);
+    let creature = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let opposing = put(&mut game, player.other(), "Mind Stone", Zone::Battlefield);
+    put(&mut game, player, "Winding Constrictor", Zone::Battlefield);
+    let kind = CounterKind::PlusOne;
+    game.add_counter(artifact, kind, 200);
+    game.add_counter(creature, kind, 2);
+    game.add_counter(opposing, kind, 7);
+    let before_move = game.clone();
+    cast(&mut game, source, None);
+    start_resolution(&mut game);
+    start_resolution(&mut game);
+    let menu = game.legal_actions();
+    let artifact = game.object_ref(artifact);
+    let creature = game.object_ref(creature);
+    let source = game.object_ref(source);
+    let opposing = game.object_ref(opposing);
+    let score = Action::ChooseEffectObject { object: artifact };
+    assert!(
+        menu.contains(&score),
+        "the noncreature artifact is an eligible donor"
+    );
+    reject(&mut game, Action::ChooseEffectObject { object: source });
+    reject(&mut game, Action::ChooseEffectObject { object: opposing });
+
+    let mut none = game.clone();
+    act(&mut none, Action::FinishTargetCounterRemoval);
+    assert_eq!(none.counter_count(source.card, kind), 2);
+    assert_eq!(none.counter_count(artifact.card, kind), 200);
+
+    act(&mut game, score);
+    let amount = |quantity| Action::ChooseCounterRemoval {
+        counters: Counters::of(kind, quantity),
+    };
+    reject(&mut game, amount(201));
+    act(&mut game, amount(119));
+    act(&mut game, Action::ChooseEffectObject { object: creature });
+    act(&mut game, amount(2));
+    assert_eq!(game.counter_count(artifact.card, kind), 200);
+    assert_eq!(game.counter_count(creature.card, kind), 2);
+    assert!(
+        game.observe(player.other())
+            .distributed_counter_removal
+            .is_none()
+    );
+
+    let checkpoint = game.snapshot();
+    let finish = Action::FinishTargetCounterRemoval;
+    let menu = game.legal_actions();
+    let index = menu.iter().position(|action| *action == finish).unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(player, indexed.revision(), index)
+        .unwrap();
+    act(&mut game, finish);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(game.counter_count(artifact.card, kind), 81);
+    assert_eq!(game.counter_count(creature.card, kind), 0);
+    assert_eq!(game.counter_count(opposing.card, kind), 7);
+    assert_eq!(
+        game.counter_count(source.card, kind),
+        124,
+        "initial two plus 121 moved together plus one Constrictor counter",
+    );
+    indexed.restore(&checkpoint).unwrap();
+    assert_eq!(indexed.snapshot(), checkpoint);
+    let mut prohibited = before_move;
+    put(
+        &mut prohibited,
+        player.other(),
+        "Solemnity",
+        Zone::Battlefield,
+    );
+    cast(&mut prohibited, source.card, None);
+    settle(&mut prohibited);
+    assert_eq!(prohibited.counter_count(artifact.card, kind), 200);
+    assert_eq!(prohibited.counter_count(creature.card, kind), 2);
+}
