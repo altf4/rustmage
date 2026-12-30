@@ -1314,6 +1314,17 @@ impl Game {
             limited_free_library_top,
         } = alternative;
         let object = &self.state.objects[card as usize];
+        // Checking a paid route does not also authorize an ordinary or free
+        // cast of the Aura. The bestow cost is inseparable from that face.
+        if face == CastFace::Bestow
+            && (!printed_mana_alternative
+                || !object
+                    .card
+                    .bestow()
+                    .is_some_and(|(_, cost)| mana_base == Some(cost)))
+        {
+            return false;
+        }
         let intrinsic_alternative = if method == CastMethod::GraveyardAdditionalCosts {
             object.card.self_graveyard_alternative_mana()
         } else {
@@ -1634,14 +1645,13 @@ impl Game {
                 || definition.foretell_x_symbols() > 0,
                 |face| face.x_symbols() > 0,
             );
-        let scalar_x = foretell_x
+        let scalar_x = face == CastFace::Bestow && definition.x_symbols() > 0
+            || foretell_x
             || flashback_counter_x
             || waterbend_x
             || cleave.is_some_and(|spec| spec.x_symbols > 0)
             || cleave.is_none()
-                && (!source_alternative
-                    || face == CastFace::Bestow
-                    || matches!(method, CastMethod::BeamMeUpGranted(_)))
+                && (!source_alternative || matches!(method, CastMethod::BeamMeUpGranted(_)))
                 && scalar_x;
         let chooses_scalar_x = scalar_x
             || (!source_alternative

@@ -208,7 +208,7 @@ impl Game {
                 let physical = top.card;
                 let disguise = self.disguise_cast_definition(card);
                 let faces = || {
-                    CastFace::choices(physical)
+                    CastFace::paid_choices(physical)
                         .filter_map(|face| {
                             let definition = face.definition(physical)?;
                             (!definition.is_land()

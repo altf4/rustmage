@@ -1172,7 +1172,7 @@ impl Game {
     ) -> bool {
         let physical = self.state.objects[object.card as usize].card;
         for (face, definition) in
-            CastFace::choices(physical).map(|face| (face, face.definition(physical)))
+            CastFace::paid_choices(physical).map(|face| (face, face.definition(physical)))
         {
             let Some(definition) = definition.filter(|card| !card.is_land()) else {
                 continue;

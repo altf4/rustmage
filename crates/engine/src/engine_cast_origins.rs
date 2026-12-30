@@ -745,7 +745,7 @@ impl Game {
             return false;
         }
         let physical = self.state.objects[card as usize].card;
-        CastFace::choices(physical)
+        CastFace::paid_choices(physical)
             .filter(|&face| face != CastFace::Back || !physical.transforming_double_face())
             .filter_map(|face| face.definition(physical))
             .chain(physical.disguise_spec().map(|_| {
@@ -1027,9 +1027,11 @@ impl Game {
                 if casting_prohibited {
                     continue;
                 }
-                for face in CastFace::choices(object.card).filter(|&face| {
-                    matches!(face, CastFace::Back | CastFace::Prototype)
-                        || face.room_door().is_some()
+                for face in CastFace::paid_choices(object.card).filter(|&face| {
+                    matches!(
+                        face,
+                        CastFace::Back | CastFace::Prototype | CastFace::Bestow
+                    ) || face.room_door().is_some()
                 }) {
                     let Some(definition) = face.definition(object.card).filter(|d| !d.is_land())
                     else {
@@ -2414,7 +2416,7 @@ impl Game {
             }
             let granted_harmonize = paid_graveyard
                 && self.has_graveyard_cast(player, object.card, GraveyardCastKind::Harmonize);
-            for face in CastFace::choices(self.state.objects[object.card as usize].card) {
+            for face in CastFace::paid_choices(self.state.objects[object.card as usize].card) {
                 if free.siege_transformed && face != CastFace::Back {
                     continue;
                 }

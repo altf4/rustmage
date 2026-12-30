@@ -1,6 +1,6 @@
 use crate::flows::{apply_raw_and_index, choose_targets};
 use crate::support::*;
-use rustmage::PaidCastOrigin;
+use rustmage::{PaidCastOrigin, PermanentType};
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
 use rustmage_core::{cards::*, engine::*};
 
@@ -60,8 +60,7 @@ const BESTOW_COST: ManaCost = ManaCost {
     generic: 0,
 };
 
-#[test]
-fn bestow_prices_the_aura_and_keeps_x_on_both_resolution_paths() {
+fn bestow_fixture() -> fixture_rules::Guard {
     // Independent spell and permanent fixtures, so the engine can be checked
     // before any bestow card is linked into the catalogue.
     const CREATURE: CardRules = CardRules {
@@ -84,10 +83,64 @@ fn bestow_prices_the_aura_and_keeps_x_on_both_resolution_paths() {
         },
         ..CardRules::EMPTY
     };
-    let _guard = fixture_rules::activate(&[
+    fixture_rules::activate(&[
         (Card::from_name("Ivy Elemental").unwrap(), &CREATURE),
         (Card::from_name("Awakened Awareness").unwrap(), &AURA),
-    ]);
+    ])
+}
+
+#[test]
+fn bestow_checks_cast_permissions_against_the_aura() {
+    let _guard = bestow_fixture();
+    let mut g = scenario(P);
+    let card = put(&mut g, P, "Ivy Elemental", Zone::Graveyard);
+    let host = put(&mut g, P, "Leonardo, Sewer Samurai", Zone::Battlefield);
+    let spell = g.object_ref(card);
+    let announce = |origin| Action::AnnouncePrintedManaAlternative {
+        object: spell,
+        face: CastFace::Bestow,
+        cost: BESTOW_COST,
+        flash_surcharge: false,
+        origin,
+    };
+    reject(&mut g, announce(PaidCastOrigin::GraveyardFinality));
+    assert!(
+        g.legal_actions()
+            .contains(&Action::AnnounceGraveyardFinality { card, sneak: false })
+    );
+    let source = put(&mut g, P, "Muldrotha, the Gravetide", Zone::Battlefield);
+    let permission = g.object_ref(source);
+    let route = |permanent_type| {
+        announce(PaidCastOrigin::GraveyardType {
+            permission,
+            permanent_type,
+        })
+    };
+    reject(&mut g, route(PermanentType::Creature));
+    apply_raw_and_index(&mut g, route(PermanentType::Enchantment));
+    act(&mut g, Action::ChooseX { value: 1 });
+    choose_targets(&mut g, &[Target::Card(host)]);
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(g.object_view(card).attached_to, Some(g.object_ref(host)));
+    let second = put(&mut g, P, "Ivy Elemental", Zone::Graveyard);
+    assert!(g.legal_actions().contains(&Action::PlayGraveyardPermanent {
+        card: second,
+        permission,
+        permanent_type: PermanentType::Creature
+    }));
+    assert!(!g.legal_actions().iter().any(|a| matches!(
+        a,
+        Action::AnnouncePrintedManaAlternative {
+            face: CastFace::Bestow,
+            ..
+        }
+    )));
+}
+
+#[test]
+fn bestow_prices_the_aura_and_keeps_x_on_both_resolution_paths() {
+    let _guard = bestow_fixture();
     let mut game = scenario(P);
     let card = put(&mut game, P, "Ivy Elemental", Zone::Hand);
     let bestow = alternative(&game, card, CastFace::Bestow, BESTOW_COST);

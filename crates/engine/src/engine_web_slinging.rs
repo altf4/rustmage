@@ -263,7 +263,7 @@ impl Game {
             return false;
         }
         for (face, definition) in
-            CastFace::choices(object.card).map(|face| (face, face.definition(object.card)))
+            CastFace::paid_choices(object.card).map(|face| (face, face.definition(object.card)))
         {
             let Some(definition) = definition.filter(|card| !card.is_land()) else {
                 continue;
@@ -524,51 +524,40 @@ impl Game {
                         && offer.alternative_cost.is_none()
                         && !offer.discard_instead_of_mana
                 });
-        // CR 702.103. Check permissions, targets and funding using the Aura
-        // spell. Bestow is never a face selectable with another alternative.
-        if offers_normal_mana
-            && face == CastFace::Normal
-            && let Some((aura, cost)) = definition.bestow()
-            && !matches!(
-                origin,
-                PaidCastOrigin::BeamMeUp
-                    | PaidCastOrigin::BeamMeUpGranted(_)
-                    | PaidCastOrigin::GraveyardMutate
-            )
-            && let Some(terms) = self.paid_cast_terms(actor, card, CastFace::Bestow, origin)
-            && (origin != PaidCastOrigin::Ordinary
-                || match self.state.objects[card as usize].zone {
-                    Zone::Library => self.can_cast_library_face(actor, card, aura),
-                    Zone::Graveyard => self.has_graveyard_cast_face(actor, card, CastFace::Bestow),
-                    Zone::Exile => self.can_cast_exiled_face(actor, card, CastFace::Bestow, aura),
-                    _ => true,
-                })
-            && self.permitted_cast_with_alternative(
-                actor,
-                card,
-                PaidCastAlternative::Printed(cost).method(origin),
-                CastFace::Bestow,
-                sorcery,
-                false,
-                terms.counters,
-                terms.additional,
-                terms.life,
-                false,
-                cast_permissions::OriginAlternative {
-                    mana_base: Some(cost),
-                    printed_mana_alternative: true,
-                    ..terms.alternative
-                },
-            )
-            && emit(Action::AnnouncePrintedManaAlternative {
-                object: self.object_ref(card),
-                face: CastFace::Bestow,
-                cost,
-                flash_surcharge: false,
-                origin,
-            })
-        {
-            return true;
+        // CR 702.103. The permission was checked against the selected Aura
+        // face. Bestow is the only alternative that can produce that face.
+        if face == CastFace::Bestow {
+            let Some((_, cost)) = physical.bestow() else {
+                return false;
+            };
+            let Some(terms) = self.paid_cast_terms(actor, card, face, origin) else {
+                return false;
+            };
+            return offers_normal_mana
+                && self.permitted_cast_with_alternative(
+                    actor,
+                    card,
+                    PaidCastAlternative::Printed(cost).method(origin),
+                    face,
+                    sorcery,
+                    false,
+                    terms.counters,
+                    terms.additional,
+                    terms.life,
+                    false,
+                    cast_permissions::OriginAlternative {
+                        mana_base: Some(cost),
+                        printed_mana_alternative: true,
+                        ..terms.alternative
+                    },
+                )
+                && emit(Action::AnnouncePrintedManaAlternative {
+                    object: self.object_ref(card),
+                    face,
+                    cost,
+                    flash_surcharge: false,
+                    origin,
+                });
         }
         if offers_normal_mana
             && emerge::printed_cost(definition).is_some()

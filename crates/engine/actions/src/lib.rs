@@ -48,6 +48,12 @@ impl CastFace {
         faces.iter().copied()
     }
 
+    /// Include bestow only for routes that permit payment of an alternative
+    /// cost. Restrictions on the proposed spell see the Aura characteristics.
+    pub fn paid_choices(card: Card) -> impl Iterator<Item = Self> {
+        Self::choices(card).chain(card.bestow().map(|_| Self::Bestow))
+    }
+
     pub fn definition(self, card: Card) -> Option<Card> {
         match self {
             Self::Normal => (card.room().is_none() && card.split_faces().is_none()).then_some(card),
