@@ -1222,6 +1222,23 @@ fn attacking_copy_exiles_an_exact_target_then_returns_it_after_copying() {
     assert_eq!(decline.object_view(target).zone, Zone::Battlefield);
     assert_eq!(decline.object_view(source).card, proxy);
 
+    {
+        struct PreventedExile;
+        impl Drop for PreventedExile {
+            fn drop(&mut self) {
+                zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(None));
+            }
+        }
+        let _prevented_exile = PreventedExile;
+        zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(Some(original_target)));
+        let mut replaced = game.clone();
+        branch(&mut replaced, Action::ChooseOptional { accept: true });
+        assert_eq!(replaced.object_view(target).zone, Zone::Battlefield);
+        assert_eq!(replaced.object_ref(target), original_target);
+        assert_eq!(stats(&replaced, source), (2, 2));
+        assert!(replaced.keywords(source).contains(Keywords::FLYING));
+    }
+
     branch(&mut game, Action::ChooseOptional { accept: true });
     assert_eq!(game.object_view(target).zone, Zone::Exile);
     assert!(game.object_view(source).attacking);

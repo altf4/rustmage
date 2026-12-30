@@ -17461,7 +17461,7 @@ impl Game {
             immediate_blink_return: self.state.resolving.as_ref().and_then(|r| {
                 match r.exile_continuation.as_deref()? {
                     return_links::ExileContinuation::Blink(blink) => Some(blink.rows.to_vec()),
-                    return_links::ExileContinuation::CopyToSubtype { .. } => None,
+                    return_links::ExileContinuation::Copy { .. } => None,
                 }
             }),
             earthbend_returns: self.earthbend_views(),

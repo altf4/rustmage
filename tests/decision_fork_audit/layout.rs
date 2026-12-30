@@ -561,6 +561,20 @@ check_record!(
     ]
 );
 
+// A pending exact copy recipient and return receipt are reconstructed
+// by resolving the original exile, including its replacement continuation.
+const _: fn(&return_links::ExileContinuation) = |continuation| match continuation {
+    return_links::ExileContinuation::Blink(_) => (),
+    return_links::ExileContinuation::Copy {
+        recipient,
+        recipe: _,
+        returning: _,
+    } => match recipient {
+        return_links::ExileCopyRecipient::ControlledSubtype(_)
+        | return_links::ExileCopyRecipient::Source(_) => (),
+    },
+};
+
 check_record!(search::LibrarySearchWindow, switch [], replay [owner, cards]);
 
 check_record!(

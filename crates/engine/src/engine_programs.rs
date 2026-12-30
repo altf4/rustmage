@@ -9967,9 +9967,19 @@ impl Game {
                 Instruction::BlinkExiledTargetsUntilEndStep => {
                     self.blink_group_until_end_step(&item, true, false, true, None)
                 }
-                Instruction::ExileTargetCopyOntoSourceUntilCleanup => {}
+                Instruction::ExileTargetCopyOntoSourceUntilCleanup => {
+                    if let Some(source) = item.source {
+                        self.exile_target_and_copy(
+                            &item,
+                            return_links::ExileCopyRecipient::Source(source.object),
+                        );
+                    }
+                }
                 Instruction::ExileTargetAndCopyToSubtypeUntilEndStep { subtype } => {
-                    self.exile_target_and_copy_to_subtype_until_end_step(&item, subtype)
+                    self.exile_target_and_copy(
+                        &item,
+                        return_links::ExileCopyRecipient::ControlledSubtype(subtype),
+                    );
                 }
                 Instruction::ReturnTargetToHandRememberCopy => {
                     let recipe = self.recipe_for_subject(&item, Subject::Targets);
