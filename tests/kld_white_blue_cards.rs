@@ -922,15 +922,11 @@ fn dovins_loyalty_abilities_lock_one_source_draw_and_create_the_exact_untap_embl
     assert_eq!(stats(&lock, other), (1, 1));
     assert_eq!(lock.counter_count(dovin, CounterKind::Loyalty), 4);
     act(&mut lock, Action::Pass);
-    let mana = |card| Action::ActivateMana {
-        card,
-        ability: 0,
-        payment: [0; 6],
-        counter_payment: Counters::default(),
-        production: [0, 0, 0, 0, 1, 0],
-    };
-    reject(&mut lock, mana(target));
-    act(&mut lock, mana(other));
+    assert_eq!(lock.actor(), Some(Q));
+    reject(&mut lock, Action::TapMana { card: target });
+    act(&mut lock, Action::TapMana { card: other });
+    assert!(!lock.object_view(target).tapped);
+    assert!(lock.object_view(other).tapped);
 
     game.add_counter(dovin, CounterKind::Loyalty, 4);
     activate(&mut game, dovin, 2, None);
@@ -1203,11 +1199,9 @@ fn revoke_privileges_blocks_combat_and_crew_but_keeps_activated_abilities() {
     let foe = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
     let vehicle = put(&mut game, P, "Mobile Garrison", Zone::Battlefield);
     resolved_spell(&mut game, revoke, Some(Target::Card(restricted)));
-    assert!(
-        game.legal_actions().iter().any(
-            |action| matches!(action, Action::ActivateMana { card, .. } if *card == restricted)
-        )
-    );
+    let mut mana_path = game.clone();
+    act(&mut mana_path, Action::TapMana { card: restricted });
+    assert!(mana_path.object_view(restricted).tapped);
     let mut attack_path = game.clone();
     begin_combat(&mut attack_path);
     reject(&mut attack_path, Action::Attack { card: restricted });
@@ -1322,7 +1316,7 @@ fn torrential_gearhulk_recasts_only_an_own_instant_and_exiles_the_result() {
     let object = game.object_ref(instant);
     act(
         &mut game,
-        Action::CastFreeDuringResolution {
+        Action::CastExiledDuringResolution {
             object,
             face: CastFace::Normal,
         },
