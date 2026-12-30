@@ -3220,6 +3220,8 @@ pub enum EffectChoiceKind {
     /// Return one card of a remembered face-up exile batch to its owner's library.
     /// The instruction following the choice performs any required shuffle.
     ReturnRememberedExileToLibrary,
+    /// Optionally deploy one exact remembered face-up exiled card under the chooser.
+    DeployRememberedExileUnderChooser,
     /// Exclude a nonland card from this resolution's exact free-cast offer.
     ExcludeExiledCardFromCast {
         maximum_casts: u16,

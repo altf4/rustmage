@@ -536,6 +536,9 @@ impl Game {
                 _ => unreachable!(),
             };
         }
+        if choice.kind == EffectChoiceKind::DeployRememberedExileUnderChooser {
+            return false;
+        }
         if discard_events::is_discard_or_sacrifice(choice.kind)
             && self.resolution_discard_or_sacrifice_prohibited(player)
         {
