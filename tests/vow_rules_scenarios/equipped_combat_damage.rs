@@ -161,3 +161,48 @@ fn a_conditional_grant_checks_its_provider_at_damage_time() {
     }
     assert_eq!(g.state.players[p.index()].life, 22);
 }
+
+const COMBAT_RECIPIENT_EQUIPMENT: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::YOUR_END_STEP,
+        &[Instruction::SacrificeSource],
+    )],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn an_equipped_creature_is_spared_after_hitting_a_creature_before_attachment() {
+    let short_bow = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[(short_bow, &COMBAT_RECIPIENT_EQUIPMENT)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let equipment = put(&mut g, p, "Short Bow", Zone::Battlefield);
+    let wearer = put(&mut g, p, "Giant Spider", Zone::Battlefield);
+    let blocker = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    g.begin_step(Step::BeginCombat);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Attack { card: wearer });
+    act(&mut g, Action::FinishAttackers);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    act(
+        &mut g,
+        Action::Block {
+            blocker,
+            attacker: wearer,
+        },
+    );
+    act(&mut g, Action::FinishBlockers);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    assert_eq!(g.state.step, Step::CombatDamage);
+    assert_eq!(g.object_view(blocker).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(wearer).damage, 2);
+
+    assert!(g.attach_equipment(g.object_ref(equipment), g.object_ref(wearer)));
+    g.begin_step(Step::End);
+    assert!(g.state.stack.is_empty());
+    assert_eq!(g.object_view(wearer).zone, Zone::Battlefield);
+}
