@@ -5007,6 +5007,8 @@ pub enum CombatRequirement {
     Block,
     AttackOrBlock,
     BlockEventAttacker,
+    /// Block the exact source creature in this combat if able.
+    BlockSource,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

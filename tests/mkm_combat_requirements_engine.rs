@@ -527,7 +527,11 @@ const SOURCE_COMBAT_BLOCK: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfAttacks,
         targets: TargetPlan::Single(TargetSpec::up_to(1, TargetRule::DEFENDING_CREATURE)),
-        program: &[Instruction::RequireTargetBlockSource],
+        program: &[Instruction::RequireSubjectCombat {
+            subject: Subject::Targets,
+            requirement: CombatRequirement::BlockSource,
+            duration: CombatRequirementDuration::ThisCombat,
+        }],
     }],
     ..CardRules::EMPTY
 };
