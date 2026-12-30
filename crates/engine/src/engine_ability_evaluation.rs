@@ -841,12 +841,17 @@ pub(super) fn named_land_effects<W: CharacteristicWorld + ?Sized>(
 
 #[cfg(feature = "test-support")]
 thread_local! {
+    static HAND_KIND_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static HAND_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static NAMED_BATTLEFIELD_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 #[cfg(feature = "test-support")]
 impl Game {
+    pub fn take_hand_kind_rows() -> usize {
+        HAND_KIND_ROWS.replace(0)
+    }
+
     pub fn take_hand_count_rows() -> usize {
         HAND_COUNT_ROWS.replace(0)
     }
@@ -897,6 +902,8 @@ pub(super) fn hand_kinds(world: &Game, player: Player) -> u16 {
     if let Some(kinds) = current(world, |layers| layers.hand_kinds).flatten() {
         return kinds[player.index()];
     }
+    #[cfg(feature = "test-support")]
+    HAND_KIND_ROWS.set(HAND_KIND_ROWS.get() + world.state.objects.len());
     let mut kinds = [0; 2];
     for (index, object) in legality_work::rows(&world.state.objects).iter().enumerate() {
         if object.zone == Zone::Hand && object.is_card() {

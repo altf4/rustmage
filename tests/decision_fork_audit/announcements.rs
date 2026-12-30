@@ -1,8 +1,12 @@
 use super::*;
 
+#[path = "../support/bestow.rs"]
+mod bestow;
+
 const BODY: CardRules = opener(3, 4);
 
 pub(super) fn exercise(audit: &mut Audit) {
+    bestow_with_x(audit);
     dom_green::exercise(audit);
     super::grn_black::exercise(audit);
     loyalty_copy_retargets(audit);
@@ -259,4 +263,31 @@ fn sacrifice_or_life(audit: &mut Audit) {
         Zone::Graveyard
     );
     assert_eq!(t.game().object_view(t.id("Bear Cub")).zone, Zone::Graveyard);
+}
+
+fn bestow_with_x(audit: &mut Audit) {
+    let mut t = Deal::new(&["Grizzly Bears", "Ivy Elemental"])
+        .rules("Grizzly Bears", &BODY)
+        .rules("Ivy Elemental", &bestow::CREATURE)
+        .rules("Awakened Awareness", &bestow::AURA)
+        .start(audit);
+    let card = t.id("Ivy Elemental");
+    t.pick(|a| {
+        matches!(
+            a,
+            Action::AnnouncePrintedManaAlternative {
+                face: CastFace::Bestow,
+                ..
+            }
+        )
+    });
+    t.act(Action::ChooseX { value: 2 });
+    t.target_card("Grizzly Bears");
+    t.pay();
+    t.pass();
+    assert_eq!(t.game().counter_count(card, CounterKind::PlusOne), 2);
+    assert_eq!(
+        t.game().object_view(card).attached_to,
+        Some(t.game().object_ref(t.id("Grizzly Bears")))
+    );
 }

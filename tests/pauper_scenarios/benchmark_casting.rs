@@ -1,7 +1,7 @@
 use crate::flows::{apply_raw_and_index, choose_targets};
 use crate::support::*;
 use rustmage::{PaidCastOrigin, PermanentType};
-use rustmage_core::cards::authored::{CardExtras, CardRules, one};
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const P: Player = Player::P0;
@@ -17,21 +17,61 @@ fn alternative(g: &Game, card: CardId, face: CastFace, cost: ManaCost) -> Action
     }
 }
 
+const REVEAL_HAND: CardRules = CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::SelfAlternativeRevealHand {
+            mana: ManaCost::ZERO,
+            excluded_kinds: LAND_KIND,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn reveal_hand_alternatives_share_one_scan_per_menu() {
+    let definition = Card::from_name("Quick Study").unwrap();
+    let _guard = fixture_rules::activate(&[(definition, &REVEAL_HAND)]);
+    for width in [8, 96] {
+        let mut game = scenario(P);
+        game.state.players[0].mana = [0; 6];
+        let mut offers = Vec::new();
+        for _ in 0..width {
+            let id = spawn(&mut game, P, definition, Zone::Hand);
+            offers.push(alternative(&game, id, CastFace::Normal, ManaCost::ZERO));
+            put(&mut game, Q, "Forest", Zone::Hand);
+        }
+        let land = put(&mut game, P, "Island", Zone::Hand);
+        for blocked in [true, false] {
+            if !blocked {
+                game.move_object(land, Zone::Graveyard);
+            }
+            Game::take_hand_kind_rows();
+            let menu = game.legal_actions();
+            assert_eq!(
+                Game::take_hand_kind_rows(),
+                game.state.objects.len(),
+                "expected one scan with {width} alternative costs, blocked={blocked}"
+            );
+            let found: Vec<_> = menu
+                .into_iter()
+                .filter(|a| matches!(a, Action::AnnouncePrintedManaAlternative { .. }))
+                .collect();
+            if blocked {
+                assert!(found.is_empty());
+            } else {
+                assert_eq!(found, offers);
+            }
+        }
+    }
+}
+
 #[test]
 fn reveal_hand_alternative_waits_for_successful_payment() {
-    const SPELL: CardRules = CardRules {
-        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(1)]),
-        static_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::SelfAlternativeRevealHand {
-                mana: ManaCost::ZERO,
-                excluded_kinds: LAND_KIND,
-            }],
-        }],
-        ..CardRules::EMPTY
-    };
-    let _guard = fixture_rules::activate(&[(Card::from_name("Quick Study").unwrap(), &SPELL)]);
+    let _guard =
+        fixture_rules::activate(&[(Card::from_name("Quick Study").unwrap(), &REVEAL_HAND)]);
     let mut game = scenario(P);
     let spell = put(&mut game, P, "Quick Study", Zone::Hand);
     let hand = put(&mut game, P, "Grizzly Bears", Zone::Hand);
@@ -55,34 +95,11 @@ fn reveal_hand_alternative_waits_for_successful_payment() {
     assert_eq!(game.observe(Q).known_hand.len(), 1);
 }
 
-const BESTOW_COST: ManaCost = ManaCost {
-    colored: [0, 0, 0, 0, 2, 0],
-    generic: 0,
-};
+#[path = "../support/bestow.rs"]
+mod bestow;
+use bestow::{AURA, BESTOW_COST, CREATURE};
 
 fn bestow_fixture() -> fixture_rules::Guard {
-    // Independent spell and permanent fixtures, so the engine can be checked
-    // before any bestow card is linked into the catalogue.
-    const CREATURE: CardRules = CardRules {
-        effect: Effect::Creature(0, 1),
-        extras: &CardExtras {
-            bestow: Some((Card::from_catalogue_id(7560), BESTOW_COST)),
-            x_symbols: 1,
-            x_entry_counters: true,
-            ..CardExtras::EMPTY
-        },
-        ..CardRules::EMPTY
-    };
-    const AURA: CardRules = CardRules {
-        effect: Effect::Aura(one(TargetRule::CREATURE)),
-        aura: Some(AuraSpec::CREATURE),
-        extras: &CardExtras {
-            bestow_parent: Some(Card::from_catalogue_id(9996)),
-            x_symbols: 1,
-            ..CardExtras::EMPTY
-        },
-        ..CardRules::EMPTY
-    };
     fixture_rules::activate(&[
         (Card::from_name("Ivy Elemental").unwrap(), &CREATURE),
         (Card::from_name("Awakened Awareness").unwrap(), &AURA),
