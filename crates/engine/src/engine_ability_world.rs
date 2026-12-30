@@ -673,49 +673,6 @@ pub(super) trait CharacteristicWorld {
                 || rules.once_per_turn
                 || rules.exhaust && !exhaust::reuse_available(self, actor))
     }
-    fn crew_saddle_eligible(
-        &self,
-        source: ObjectRef,
-        actor: Player,
-        object: ObjectRef,
-        restricted: &linear::IdSet,
-    ) -> bool {
-        let o = self.object(object.card);
-        object != source
-            && self.reference(object.card) == object
-            && o.zone == Zone::Battlefield
-            && o.controller == actor
-            && !o.tapped
-            && self.kinds(object.card) & 1 != 0
-            && !restricted.contains(linear::identity(Some(object)))
-    }
-    /// Collect the affected incarnations once for this immutable contributor world.
-    fn crew_restricted_contributors(&self, subject: crew::ContributorSubject) -> linear::IdSet {
-        let mut restricted = linear::IdSet::default();
-        if subject != crew::ContributorSubject::Vehicle {
-            return restricted;
-        }
-        let prohibits = |fragment: &StaticAbilityFragment| {
-            matches!(fragment, StaticAbilityFragment::AttachedCannotCrewVehicles)
-        };
-        let query = std::cell::OnceCell::new();
-        legality_work::charge(self.attachment_sources().len());
-        for &source in self.attachment_sources() {
-            let provider = self.object(source);
-            if let Some(recipient) = provider.attached_to
-                && !restricted.contains(linear::identity(Some(recipient)))
-                && provider.card.static_fragments().any(prohibits)
-                && self.reference(recipient.card) == recipient
-                && self.attached(self.reference(source), recipient.card)
-                && query
-                    .get_or_init(|| characteristic_query::CharacteristicQuery::in_world(self))
-                    .continuous_fragment_available(source, prohibits)
-            {
-                restricted.insert(linear::identity(Some(recipient)));
-            }
-        }
-        restricted
-    }
     fn departed_source_subtypes(&self, source: ObjectRef) -> Option<(Card, GrantedSubtypes)> {
         self.game()
             .contributor_source_facts(source)
@@ -743,40 +700,10 @@ pub(super) trait CharacteristicWorld {
             .subtypes(subject)
             .has(self.definition(subject), subtype);
         let subject = crew::ContributorSubject::for_cost(subtype == "Mount", has_subtype);
-        let (base, bonus) = self.crew_saddle_contribution_terms(card, subject);
+        let query = characteristic_query::CharacteristicQuery::in_world(self);
+        let (base, bonus) = crew::contribution_terms(self, &query, card, subject);
         base.checked_add(bonus)
             .capacity("individual crew/saddle quantity representation exhausted")
-    }
-    fn crew_saddle_contribution_terms(
-        &self,
-        card: CardId,
-        subject: crew::ContributorSubject,
-    ) -> (i128, i128) {
-        let query = characteristic_query::CharacteristicQuery::in_world(self);
-        let uses_toughness = |fragment: &crate::cards::StaticAbilityFragment| {
-            matches!(
-                fragment,
-                crate::cards::StaticAbilityFragment::CrewSaddleWithToughness
-            ) || (subject == crew::ContributorSubject::Vehicle
-                && matches!(fragment, StaticAbilityFragment::CrewVehiclesWithToughness))
-        };
-        if subject != crew::ContributorSubject::Other
-            && self.definition(card).static_fragments().any(uses_toughness)
-            && query.continuous_fragment_available(card, uses_toughness)
-        {
-            return (query.stats(card).toughness, 0);
-        }
-        let bonus = match subject {
-            crew::ContributorSubject::Other => 0,
-            crew::ContributorSubject::Mount | crew::ContributorSubject::Vehicle => {
-                let keywords = query.keywords(card);
-                let both = keywords.contains(Keywords::CREW_SADDLE_PLUS_TWO);
-                let vehicles = subject == crew::ContributorSubject::Vehicle
-                    && keywords.contains(Keywords::CREW_VEHICLES_PLUS_TWO);
-                2 * (i128::from(both) + i128::from(vehicles))
-            }
-        };
-        (query.stats(card).power, bonus)
     }
     fn mana_activation_life_increase(&self, id: CardId) -> u64 {
         if self.object(id).zone != Zone::Battlefield {

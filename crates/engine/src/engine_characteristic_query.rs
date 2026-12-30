@@ -56,6 +56,28 @@ struct LiveStatIndex {
     blockers: Vec<(usize, usize)>,
 }
 
+struct ContributorProviders {
+    attachments: linear::IdMap<Vec<CardId>>,
+    keywords: Vec<CardId>,
+}
+
+fn purely_attached_rules(card: Card) -> bool {
+    let mut fragments = card.static_fragments();
+    fragments.clone().next().is_some()
+        && fragments.all(|fragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::AttachedCannotCrewVehicles
+                    | StaticAbilityFragment::AttachedActivationsProhibited
+                    | StaticAbilityFragment::AttachedNonmanaActivationsProhibited
+                    | StaticAbilityFragment::CombatRestriction(crate::cards::CombatRestriction {
+                        subject: Subject::Attached,
+                        ..
+                    })
+            )
+        })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game> {
     world: &'a W,
@@ -64,6 +86,7 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     attackers: OnceCell<linear::IdIndex>,
     source_terms: RefCell<linear::IdMap<Vec<(StatValue, i128)>>>,
     stat_providers: Option<StatProviderIndex>,
+    contributor_providers: Option<Box<ContributorProviders>>,
     live_stat_index: OnceCell<LiveStatIndex>,
     legendary_creature_counts: [OnceCell<i128>; 2],
     hand_card_counts: OnceCell<[usize; 2]>,
@@ -99,6 +122,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             attackers: OnceCell::new(),
             source_terms: Default::default(),
             stat_providers: None,
+            contributor_providers: None,
             live_stat_index: OnceCell::new(),
             legendary_creature_counts: Default::default(),
             hand_card_counts: OnceCell::new(),
@@ -146,7 +170,8 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                     | StaticAbilityFragment::EnchantedPlayerNonmanaNonloyaltyActivationsProhibited
                 )
             });
-            if source_only || cda_only || enchanted_player_base_only {
+            if source_only || cda_only || enchanted_player_base_only || purely_attached_rules(card)
+            {
                 let index = index.get_or_insert_with(|| StatProviderIndex {
                     shared: sources[..slot].to_vec(),
                     ..StatProviderIndex::default()
@@ -161,6 +186,31 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         self.stat_providers = index;
         self
+    }
+
+    /// Crew and saddle use the same derived characteristics for a whole exact cohort.
+    pub(super) fn with_contributor_index(self) -> Self {
+        let mut query = self.with_stat_provider_index();
+        let mut attachments: linear::IdMap<Vec<CardId>> = linear::IdMap::default();
+        for &source in legality_work::rows(query.attachment_sources()) {
+            let object = query.object(source);
+            if object.zone == Zone::Battlefield
+                && let Some(target) = object.attached_to
+            {
+                attachments
+                    .entry(linear::identity(Some(target)))
+                    .push(source);
+            }
+        }
+        let keywords = CharacteristicWorld::static_source_candidates(&query)
+            .into_iter()
+            .filter(|&source| !purely_attached_rules(query.recipe(source).definition))
+            .collect();
+        query.contributor_providers = Some(Box::new(ContributorProviders {
+            attachments,
+            keywords,
+        }));
+        query
     }
 
     fn stat_providers_for(&self, id: CardId) -> impl Iterator<Item = CardId> + '_ {
@@ -903,7 +953,17 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         if let Some(evaluation) = evaluation {
             stats += evaluation.equipped_creature_bonus(id);
         }
-        for &source in self.attachment_sources() {
+        let sources = self.contributor_providers.as_deref().map_or_else(
+            || self.attachment_sources(),
+            |index| {
+                let key = linear::identity(Some(self.reference(id)));
+                index
+                    .attachments
+                    .get(key)
+                    .map_or(&[][..], |sources| legality_work::rows(sources))
+            },
+        );
+        for &source in sources {
             let object = self.object(source);
             if object.zone != Zone::Battlefield {
                 continue;
@@ -1063,7 +1123,11 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let target_kinds = LazyCell::new(|| self.current_kinds(id));
         let attacking = LazyCell::new(|| CharacteristicWorld::attacking(self, id));
         let subtypes = LazyCell::new(|| self.granted_subtypes(id));
-        for source in CharacteristicWorld::static_source_candidates(self) {
+        let sources = self.contributor_providers.as_deref().map_or_else(
+            || std::borrow::Cow::Owned(CharacteristicWorld::static_source_candidates(self)),
+            |index| std::borrow::Cow::Borrowed(legality_work::rows(&index.keywords)),
+        );
+        for &source in sources.iter() {
             let object = self.object(source);
             if object.zone != Zone::Battlefield
                 && !(object.zone == Zone::Command && object.card.is_emblem())
