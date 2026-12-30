@@ -56,5 +56,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "05dbd513bf97b5328edba36ded84f9189afe13707b4a242f6a81222f9ac2ec33"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_green_gold_cards.rs::printed_fabricate_cards_resolve_both_branches_and_prohibited_placement"
+  ]
 }

@@ -96,5 +96,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "e83b357a00556c229d991d8b140ad80c7eb87734bb66cf196e4dea2768fa5d78"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_green_gold_cards.rs::oviya_pays_both_tap_costs_and_the_construct_keeps_its_sampled_size"
+  ]
 }
