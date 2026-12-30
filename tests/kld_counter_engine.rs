@@ -766,7 +766,9 @@ fn sacrifice_x_ordinary_donor_menus_share_the_funding_witness() {
         }
         let clause = game
             .state
-            .active_announcement()
+            .announcing
+            .as_ref()
+            .unwrap()
             .cast_costs
             .as_ref()
             .unwrap()
@@ -783,7 +785,9 @@ fn sacrifice_x_ordinary_donor_menus_share_the_funding_witness() {
         assert!(
             !game
                 .state
-                .active_announcement()
+                .announcing
+                .as_ref()
+                .unwrap()
                 .cast_costs
                 .as_ref()
                 .unwrap()
