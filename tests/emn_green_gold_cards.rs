@@ -330,6 +330,41 @@ fn hamlet_captain_and_herons_grace_champion_buff_other_current_humans() {
     assert!(!game.keywords(arriving).contains(Keywords::LIFELINK));
 }
 
+fn animate_kindred_human(game: &mut Game, core: CardId) {
+    assert!(!game.is_creature(core));
+    assert!(game.object_view(core).has_subtype("Human"));
+    announce_activation(game, core, 1);
+    pay_if_needed(game);
+    drain(game);
+    assert!(game.is_creature(core));
+}
+
+#[test]
+fn hamlet_captain_buffs_a_kindred_human_before_it_animates() {
+    let mut game = scenario(P);
+    let captain = played(&mut game, P, "Hamlet Captain", Zone::Battlefield);
+    let core = put(&mut game, P, "Firdoch Core", Zone::Battlefield);
+
+    attackers(&mut game, &[captain]);
+    drain(&mut game);
+    assert_eq!(stat(&game, captain), (2, 2));
+    fund(&mut game, P, [0, 0, 0, 0, 0, 4]);
+    animate_kindred_human(&mut game, core);
+    assert_eq!(stat(&game, core), (5, 5));
+}
+
+#[test]
+fn herons_grace_champion_buffs_a_kindred_human_before_it_animates() {
+    let mut game = scenario(P);
+    let core = put(&mut game, P, "Firdoch Core", Zone::Battlefield);
+    let champion = enter(&mut game, P, "Heron's Grace Champion");
+    assert_eq!(stat(&game, champion), (3, 3));
+
+    animate_kindred_human(&mut game, core);
+    assert_eq!(stat(&game, core), (5, 5));
+    assert!(game.keywords(core).contains(Keywords::LIFELINK));
+}
+
 #[test]
 fn mercurial_geists_pump_on_their_controllers_cast_and_expire() {
     let mut game = scenario(P);
