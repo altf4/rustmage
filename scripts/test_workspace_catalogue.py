@@ -33,6 +33,30 @@ class WorkspaceCatalogueTests(unittest.TestCase):
         self.assertIn('rustmage-cards-cache-probe = ', after[root/'crates/catalogue/Cargo.toml'])
         self.assertEqual(before[root/'src/catalogue.rs'], after[root/'src/catalogue.rs'])
 
+    def test_bestow_has_an_aura_identity_but_no_second_deck_entry(self):
+        metadata, records, _ = link_catalogue.load()
+        parent = next(c for c in metadata['cards'] if c['name'] == 'Ivy Elemental')
+        aura_id = len(metadata['cards'])
+        aura = dict(parent, category='bestow_face', index=aura_id, standard_legal=False,
+                    module=f'card_{aura_id}', path='synthetic/bestow_ivy_elemental.rs',
+                    type_line='Enchantment — Aura', kind=32)
+        metadata['cards'].append(aura)
+        metadata['colors'].append(metadata['colors'][parent['index']])
+        records[aura_id] = dict(records[parent['index']], catalogue_id=aura_id)
+        with self.assertRaisesRegex(ValueError, 'synthetic factory alias'):
+            link_catalogue.validate_synthetic_aliases(metadata)
+        metadata['aliases'] = sorted(metadata['aliases'] + [['@bestow/ivy-elemental', aura_id]])
+        output = link_catalogue.render(metadata, records, 'bestow-fixture')
+        root = link_catalogue.ROOT
+        assembly = output[root/'src/generated/catalogue.rs']
+        self.assertIn(f'{aura_id} => Some("@bestow/ivy-elemental")', assembly)
+        self.assertNotIn(f'Card::from_catalogue_id({aura_id}),', assembly)
+        self.assertEqual(dict(metadata['aliases'])['Ivy Elemental'], parent['index'])
+        self.assertIn(f"RULES.extras.bestow_parent, Some(card) if card.index() == {parent['index']}",
+                      output[root/'crates/cards/synthetic/src/lib.rs'])
+        self.assertIn(f'RULES.extras.bestow, Some((card, _)) if card.index() == {aura_id}',
+                      output[root/'crates/cards/iko/src/lib.rs'])
+
     def test_prototype_inset_keeps_the_physical_name_and_one_deck_identity(self):
         metadata, records, _ = link_catalogue.load()
         parent = next(c for c in metadata['cards'] if c['name'] == 'Meteor Golem')
