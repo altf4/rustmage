@@ -5513,7 +5513,22 @@ impl Game {
         alone: Option<ObjectRef>,
         declared_attacks: Option<&[AttackDeclaration]>,
     ) {
+        if self.state.attachment_sources.is_empty() {
+            return;
+        }
         let blocking = declared_attacks.is_none();
+        let mut combatants = linear::IdSet::default();
+        if let Some(declared) = declared_attacks {
+            legality_work::relation_reads(declared.len());
+            for attack in legality_work::rows(declared) {
+                combatants.insert(attack.card);
+            }
+        } else {
+            legality_work::relation_reads(self.state.blocking.len());
+            for &id in &self.state.blocking {
+                combatants.insert(id);
+            }
+        }
         let grants: Vec<_> = self
             .state
             .attachment_sources
@@ -5525,21 +5540,13 @@ impl Game {
                     || !self.on_battlefield(recipient.card)
                     || self.object_ref(recipient.card) != recipient
                     || self.state.objects[recipient.card as usize].controller != actor
-                    || if let Some(declared) = declared_attacks {
-                        !declared.iter().any(|attack| {
-                            legality_work::relation_reads(1);
-                            attack.card == recipient.card
-                        })
-                    } else {
-                        !self.state.blocking.iter().any(|&blocker| {
-                            legality_work::relation_reads(1);
-                            blocker == recipient.card
-                        })
-                    }
                 {
                     return None;
                 }
-                Some((id, recipient))
+                legality_work::relation_reads(1);
+                combatants
+                    .contains(recipient.card)
+                    .then_some((id, recipient))
             })
             .collect();
         for (id, recipient) in grants {
