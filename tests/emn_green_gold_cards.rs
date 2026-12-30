@@ -213,22 +213,19 @@ fn gisa_and_geralf_mill_four_and_allow_one_zombie_creature_cast_per_own_turn() {
     let second = put(&mut game, P, "Walking Corpse", Zone::Library);
     let other = put(&mut game, P, "Grizzly Bears", Zone::Library);
     let land = put(&mut game, P, "Swamp", Zone::Library);
-    enter(&mut game, P, "Gisa and Geralf");
+    let gisa = enter(&mut game, P, "Gisa and Geralf");
     for id in [first, second, other, land] {
         assert_eq!(game.object_view(id).zone, Zone::Graveyard);
     }
-    let offered = |game: &Game, id| {
-        game.legal_actions().iter().any(
-        |action| matches!(action, Action::AnnounceGraveyardPaid { object, .. } if object.card == id),
-    )
+    let is_source_cast = |action: &Action, id| {
+        matches!(action, Action::AnnounceSourceGraveyard { card, source, .. }
+            if *card == id && source.card == gisa)
     };
+    let offered = |game: &Game, id| game.legal_actions().iter().any(|a| is_source_cast(a, id));
     assert!(offered(&game, first));
     assert!(offered(&game, second));
     assert!(!offered(&game, other));
-    choose(
-        &mut game,
-        |a| matches!(a, Action::AnnounceGraveyardPaid { object, .. } if object.card == first),
-    );
+    choose(&mut game, |a| is_source_cast(a, first));
     pay(&mut game);
     settle(&mut game);
     assert!(game.on_battlefield(first));
@@ -260,6 +257,18 @@ fn dryad_and_flayer_gain_delirium_from_a_private_combat_surveil() {
     to_blockers(&mut game);
     block(&mut game, blocker, flayer);
     act(&mut game, Action::FinishBlockers);
+    advance_to(&mut game, |g| g.state.pending == Pending::Damage);
+    let damage = game.damage_assignment_range().unwrap();
+    assert_eq!(damage.source, game.object_ref(flayer));
+    assert_eq!(damage.target, Target::Card(blocker));
+    assert_eq!(damage.minimum, 1);
+    act(
+        &mut game,
+        Action::AssignDamage {
+            target: damage.target,
+            amount: damage.minimum,
+        },
+    );
     advance_to(&mut game, |g| g.observe(P).library_choice.is_some());
     assert_eq!(life(&game, Q), 19);
     assert!(game.observe(Q).library_choice.is_none());
@@ -561,6 +570,18 @@ fn evangel_sacrifices_itself_and_only_chosen_other_non_eldrazi() {
     }
 }
 
+fn choose_cost_clause(game: &mut Game, wanted: CastCostClause) {
+    let clause = game
+        .observe(P)
+        .cast_costs
+        .unwrap()
+        .clauses
+        .iter()
+        .position(|row| row.clause == wanted && !row.paid)
+        .unwrap() as u16;
+    act(game, Action::ChooseCastCost { clause });
+}
+
 fn cast_gryff_for_emerge(game: &mut Game, donor: CardId) -> CardId {
     let gryff = played(game, P, "Wretched Gryff", Zone::Hand);
     let object = game.object_ref(gryff);
@@ -575,7 +596,14 @@ fn cast_gryff_for_emerge(game: &mut Game, donor: CardId) -> CardId {
             origin: PaidCastOrigin::Ordinary,
         },
     );
+    act(game, Action::BeginOrderedCosts);
+    choose_cost_clause(game, CastCostClause::Mana);
     pay(game);
+    assert!(game.on_battlefield(donor));
+    choose_cost_clause(
+        game,
+        CastCostClause::OriginSacrificeCreature(Some(sacrifice)),
+    );
     assert_eq!(game.object_view(donor).zone, Zone::Graveyard);
     gryff
 }

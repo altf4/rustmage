@@ -66,9 +66,15 @@ fn sanitarium_draws_both_cards_before_private_discard_choices() {
     let drawn_by_opponent = put(&mut game, Q, "Hill Giant", Zone::Library);
     let mut mana = game.clone();
     let pool = mana.state.players[P.index()].mana[5];
-    choose(
+    act(
         &mut mana,
-        |action| matches!(action, Action::TapMana { card, .. } if *card == land),
+        Action::ActivateMana {
+            card: land,
+            ability: 0,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+            production: [0, 0, 0, 0, 0, 1],
+        },
     );
     assert_eq!(mana.state.players[P.index()].mana[5], pool + 1);
 
