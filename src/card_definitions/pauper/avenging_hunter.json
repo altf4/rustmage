@@ -1,0 +1,69 @@
+{
+  "name": "Avenging Hunter",
+  "catalogue_id": 18164,
+  "oracle_id": "e0aa5e3d-17c0-4ac7-9d76-9ce579d1eb2b",
+  "facts_sha256": "20b9f935b344dec9b0445e9e0c118446647cf6df70422e56078bcfe32e1a4e93",
+  "physical_metadata_sha256": "5d502ea6cf922f72306023c2d1c5a8f83d5d372eeba284c697aedb386b48ff6b",
+  "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+  "java_source": "Mage.Sets/src/mage/cards/a/AvengingHunter.java",
+  "java_sha256": "87a1508de2c05cf4cb1e2cd4a718d20fc9c0d39af1f9618ead4695e5a5618636",
+  "xmage_dependencies": [
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TakeTheInitiativeEffect.java",
+      "sha256": "f8647b51521d10f721105af3da9146c8b0a8a2a22f105ff58d43206f4b68a665"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/InitiativeHint.java",
+      "sha256": "5535d2a15473eb3baeb791f69ff473d12425fc2f205f9935b0dc3b86918fc02e"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "813af932d3940c452989cbfc1b7f1d38c1de8a78b29497814bbf8d0ee11b9282"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "6a5e8ffb329a4c0558c741e3e61cfbf5f30ac799c53990239e7b3b6cc540e569"
+    }
+  ],
+  "scryfall_reference": {
+    "scryfall_id": "f4072640-0f9b-4f0a-84cc-eda415cc92e7",
+    "set": "clb",
+    "collector_number": "215",
+    "uri": "https://scryfall.com/card/clb/215/avenging-hunter?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f4072640-0f9b-4f0a-84cc-eda415cc92e7",
+    "type_line": "Creature — Dragon Ranger",
+    "oracle_text_sha256": "49407a3baa44e68bb73e3b83749cf333a5fb93a8eb6bbcc49f40ac712aa82162",
+    "response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c"
+  },
+  "complete": true,
+  "rules_tests": "tests/pauper_scenarios/benchmark_initiative.rs::avenging_hunter_takes_the_initiative_and_advances_undercity"
+}

@@ -344,13 +344,19 @@ fn enter_secret_entrance(g: &mut Game) {
         (UNDERCITY, "Secret Entrance")
     );
     assert_eq!(g.object_view(entry.object.card).zone, Zone::Command);
+    assert!(entry.dungeon.has_subtype("Undercity"));
     pass_pair(g); // Secret Entrance
     assert!(g.observe(P).search_choice.is_some());
     assert!(g.observe(Q).search_choice.is_none());
 }
 
 fn open_door(g: &mut Game, door: CardId) {
-    g.state.players[0].mana = [0, 1, 0, 0, 0, 4];
+    // Preserve the Treasure's tagged mana if Stash supplied the blue.
+    let mana = &mut g.state.players[0].mana;
+    if mana[1] == 0 {
+        mana[1] = 1;
+    }
+    mana[5] += 4;
     announce_activation(g, door, 0);
     pay(g);
     pass_pair(g);
@@ -585,11 +591,12 @@ fn undercity_creates_treasure_and_menace_skeleton() {
     assert_eq!(treasure.len(), 1);
     choose(
         &mut g,
-        |a| matches!(a, Action::ActivateMana { card, .. } if *card == treasure[0]),
+        |a| matches!(a, Action::ActivateMana { card, production: [0,1,0,0,0,0], .. } if *card == treasure[0]),
     );
     assert!(!g.on_battlefield(treasure[0]));
     assert_eq!(g.state.players[0].mana.iter().sum::<u32>(), 1);
     visit(&mut g, door, 7, "Catacombs");
+    assert_eq!(g.state.players[0].mana, [0; 6]);
     settle(&mut g);
     let skeletons = tokens(&g, P, SKELETON);
     assert_eq!(skeletons.len(), 1);

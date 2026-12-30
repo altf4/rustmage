@@ -392268,6 +392268,425 @@
           "released_at": "2016-07-22"
         }
       }
+    },
+    {
+      "facts_sha256": "20b9f935b344dec9b0445e9e0c118446647cf6df70422e56078bcfe32e1a4e93",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "e0aa5e3d-17c0-4ac7-9d76-9ce579d1eb2b",
+        "name": "Avenging Hunter",
+        "layout": "normal",
+        "mana_cost": "{4}{G}",
+        "cmc": 5.0,
+        "type_line": "Creature — Dragon Ranger",
+        "power": "5",
+        "toughness": "4",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Trample"
+        ],
+        "all_parts": [
+          {
+            "id": "2c65185b-6cf0-451d-985e-56aa45d9a57d",
+            "component": "combo_piece",
+            "name": "Undercity // The Initiative",
+            "type_line": "Dungeon — Undercity // Card"
+          },
+          {
+            "id": "f4072640-0f9b-4f0a-84cc-eda415cc92e7",
+            "component": "combo_piece",
+            "name": "Avenging Hunter",
+            "type_line": "Creature — Dragon Ranger"
+          }
+        ],
+        "reference_printing": {
+          "id": "f4072640-0f9b-4f0a-84cc-eda415cc92e7",
+          "set": "clb",
+          "collector_number": "215",
+          "released_at": "2022-06-10"
+        },
+        "oracle_text_sha256": "49407a3baa44e68bb73e3b83749cf333a5fb93a8eb6bbcc49f40ac712aa82162"
+      }
+    },
+    {
+      "facts_sha256": "365c5f82d4803662cc7ba737ecf9a20321b205c9bdf5f150b8825232f86eae99",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "39b4a47a-df51-4bd9-9a20-43ac80a5d352",
+        "name": "Balustrade Spy",
+        "layout": "normal",
+        "mana_cost": "{3}{B}",
+        "cmc": 4.0,
+        "type_line": "Creature — Vampire Rogue",
+        "power": "2",
+        "toughness": "3",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Flying"
+        ],
+        "reference_printing": {
+          "id": "dbd40dc5-26b3-4244-bfb8-62a0d88a2253",
+          "set": "j25",
+          "collector_number": "402",
+          "released_at": "2024-11-15"
+        },
+        "oracle_text_sha256": "584114cf015cf1984d2840722bf0aa52c883eea5ce302367ab679a6ffefccd56"
+      }
+    },
+    {
+      "facts_sha256": "ff161a19fccf384592bbd7657c2dfe8117c92910e1104cec097c24b03680725c",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "8785f42f-87b9-4a0a-89ce-ea423649ba9c",
+        "name": "Chain Lightning",
+        "layout": "normal",
+        "mana_cost": "{R}",
+        "cmc": 1.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "R"
+        ],
+        "color_identity": [
+          "R"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "2105a0d9-ea2e-4ffc-be08-424b5617205d",
+          "set": "dmr",
+          "collector_number": "113",
+          "released_at": "2023-01-13"
+        },
+        "oracle_text_sha256": "353cc00d7e85f1295c243744c1ff92a47450395ded2773de92f976c41bcf2d22"
+      }
+    },
+    {
+      "facts_sha256": "15611f0cd9ecd3f600c6b9736dda9ad908b0ce4eec99c029243a1ca00ec72ebf",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "e36f4649-934d-4e8a-bd5f-39f164ea6937",
+        "name": "Land Grant",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "d6862005-32d1-473e-a28b-5dfc4b7782cd",
+          "set": "mmq",
+          "collector_number": "255",
+          "released_at": "1999-10-04"
+        },
+        "oracle_text_sha256": "0544ddcf117562030b9509b9ae2e8d25b1d2b9f781a5635cbf29a46c25400cd7"
+      }
+    },
+    {
+      "facts_sha256": "33bff9f5576eb52f5cb1c02c21aa9db1ff97b88eda720d3105ed4346d89c0364",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "fb46b300-8a39-40d2-8bc7-31b90c822e22",
+        "name": "Mesmeric Fiend",
+        "layout": "normal",
+        "mana_cost": "{1}{B}",
+        "cmc": 2.0,
+        "type_line": "Creature — Nightmare Horror",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "864930ce-7c56-4ad2-9b90-57b10e5a0842",
+          "set": "a25",
+          "collector_number": "97",
+          "released_at": "2018-03-16"
+        },
+        "oracle_text_sha256": "dd95b130c312d2ecc9d210b8f9128b8cb2a96a25e96aa263626fef83439061dd"
+      }
+    },
+    {
+      "facts_sha256": "1ee8d3509ddbcb2cb53a102e18b0d32deaabbc2de84727dc800c2e356db427c4",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "4d1b655f-05b8-4b82-9cb9-67660f570a9b",
+        "name": "Nyxborn Hydra",
+        "layout": "normal",
+        "mana_cost": "{X}{G}",
+        "cmc": 1.0,
+        "type_line": "Enchantment Creature — Hydra",
+        "power": "0",
+        "toughness": "1",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [
+          "Reach",
+          "Trample",
+          "Bestow"
+        ],
+        "reference_printing": {
+          "id": "902a969e-9f22-4e92-93eb-9d4536ca82e5",
+          "set": "mh3",
+          "collector_number": "164",
+          "released_at": "2024-06-14"
+        },
+        "oracle_text_sha256": "6acb73e765934f76cf4797efbac1a15ec6dc6d1710dc1a262d7b7fefa6f2249a"
+      }
+    },
+    {
+      "facts_sha256": "66434859178a5f4fc593c2deef63d99f69162793022050c45f003445f3a456cd",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "8e414ad6-ba19-44a1-a291-2e420734a6dd",
+        "name": "Prismatic Strands",
+        "layout": "normal",
+        "mana_cost": "{2}{W}",
+        "cmc": 3.0,
+        "type_line": "Instant",
+        "colors": [
+          "W"
+        ],
+        "color_identity": [
+          "W"
+        ],
+        "keywords": [
+          "Flashback"
+        ],
+        "reference_printing": {
+          "id": "efd85985-abc1-430a-9210-63109c90a82d",
+          "set": "c19",
+          "collector_number": "69",
+          "released_at": "2019-08-23"
+        },
+        "oracle_text_sha256": "cdefdefc5ff235b8f47c1bb9b25397bb56b1c4144dab3af482f511328923e476"
+      }
+    },
+    {
+      "facts_sha256": "632b1f962b32b8c05e0a182160245c8e877fa1107364211f412759aa3bf9526d",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "009e1638-9055-4872-93e1-85841bce4648",
+        "name": "Refurbished Familiar",
+        "layout": "normal",
+        "mana_cost": "{3}{B}",
+        "cmc": 4.0,
+        "type_line": "Artifact Creature — Zombie Rat",
+        "power": "2",
+        "toughness": "1",
+        "colors": [
+          "B"
+        ],
+        "color_identity": [
+          "B"
+        ],
+        "keywords": [
+          "Flying",
+          "Affinity"
+        ],
+        "reference_printing": {
+          "id": "b338e078-629c-4cac-bd1d-e1f0a132728d",
+          "set": "mh3",
+          "collector_number": "105",
+          "released_at": "2024-06-14"
+        },
+        "oracle_text_sha256": "adc5c6e5988a24b3a1c4279e2c756a2a52b640ef17675302fdefd28960c8604f"
+      }
+    },
+    {
+      "facts_sha256": "d090f9d939261e6cd8c4184228d1b066fb8e6634562640783a30e72c7172c40b",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "32e60fb4-e841-4f82-9c83-5e63766e8e6f",
+        "name": "Spellstutter Sprite",
+        "layout": "normal",
+        "mana_cost": "{1}{U}",
+        "cmc": 2.0,
+        "type_line": "Creature — Faerie Wizard",
+        "power": "1",
+        "toughness": "1",
+        "colors": [
+          "U"
+        ],
+        "color_identity": [
+          "U"
+        ],
+        "keywords": [
+          "Flying",
+          "Flash"
+        ],
+        "reference_printing": {
+          "id": "3899605d-2203-4ab6-9ff5-69490382eea4",
+          "set": "mma",
+          "collector_number": "65",
+          "released_at": "2013-06-07"
+        },
+        "oracle_text_sha256": "95cd69d09551a138b5931079e36aea2c2d3adb11c5356c1d1e0d2413b10cc9b8"
+      }
+    },
+    {
+      "facts_sha256": "2c4d4500ae9362a58530aee05def50711d6f044526cfa579e7ac443c44bbcdd3",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "dd2f698c-b3b4-4dc8-9950-9be03ca7dc9e",
+        "name": "Tinder Wall",
+        "layout": "normal",
+        "mana_cost": "{G}",
+        "cmc": 1.0,
+        "type_line": "Creature — Plant Wall",
+        "power": "0",
+        "toughness": "3",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G",
+          "R"
+        ],
+        "keywords": [
+          "Defender"
+        ],
+        "produced_mana": [
+          "R"
+        ],
+        "reference_printing": {
+          "id": "1e62598f-0a91-4cfd-9a28-c3bda61c9ead",
+          "set": "me2",
+          "collector_number": "184",
+          "released_at": "2008-09-22"
+        },
+        "oracle_text_sha256": "514c322521c12faebdcb03519b41d94620e23182d3a0766d0d2c61e47237505e"
+      }
+    },
+    {
+      "facts_sha256": "80e4f430862f41488e8d392fb513a04b2c86806e6eecac21e0abb246de96f225",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "4e48e76c-8756-4378-a722-2e2929feb74f",
+        "name": "Winding Way",
+        "layout": "normal",
+        "mana_cost": "{1}{G}",
+        "cmc": 2.0,
+        "type_line": "Sorcery",
+        "colors": [
+          "G"
+        ],
+        "color_identity": [
+          "G"
+        ],
+        "keywords": [],
+        "reference_printing": {
+          "id": "d3340062-3071-4d8e-98f8-fd3343a011ad",
+          "set": "otc",
+          "collector_number": "213",
+          "released_at": "2024-04-19"
+        },
+        "oracle_text_sha256": "b3bc0dd0881ca0c2c080eb163752f1bb34d55d7e4f2b8639c207e6838cee7289"
+      }
+    },
+    {
+      "facts_sha256": "6d63fca1bd09f86f0f025f6968cf2bff4e100958eb33bb2755ed1a332b2556cf",
+      "standard_legal": false,
+      "standard_status": "not_legal",
+      "source": "https://api.scryfall.com/bulk-data/oracle-cards",
+      "source_response_sha256": "1999a59cf0bb545c1ec03df5212bed6ac2afa7430bae12157dd80c1cec3e923c",
+      "facts": {
+        "oracle_id": "d27bebc9-348d-4b8e-816a-a4da66fb5618",
+        "name": "Writhing Chrysalis",
+        "layout": "normal",
+        "mana_cost": "{2}{R}{G}",
+        "cmc": 4.0,
+        "type_line": "Creature — Eldrazi Drone",
+        "power": "2",
+        "toughness": "3",
+        "colors": [],
+        "color_identity": [
+          "G",
+          "R"
+        ],
+        "keywords": [
+          "Reach",
+          "Devoid"
+        ],
+        "produced_mana": [
+          "C"
+        ],
+        "all_parts": [
+          {
+            "id": "e32795e1-5548-43ef-8cd6-c605a19ef708",
+            "component": "token",
+            "name": "Eldrazi Spawn",
+            "type_line": "Token Creature — Eldrazi Spawn"
+          },
+          {
+            "id": "f54dbeb1-51f8-40e2-912a-ec25457de5a2",
+            "component": "combo_piece",
+            "name": "Writhing Chrysalis",
+            "type_line": "Creature — Eldrazi Drone"
+          }
+        ],
+        "reference_printing": {
+          "id": "f54dbeb1-51f8-40e2-912a-ec25457de5a2",
+          "set": "mh3",
+          "collector_number": "208",
+          "released_at": "2024-06-14"
+        },
+        "oracle_text_sha256": "5a7663998b1e89ee919e8a864582d91977426285d7a95c2d3f1cbbe4211a8052"
+      }
     }
   ]
 }

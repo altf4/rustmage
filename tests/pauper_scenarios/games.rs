@@ -208,11 +208,17 @@ fn pauper_burn_and_white_creatures_play_from_both_starts() {
 
 // The eight 60-card maindecks from Spellbench at
 // https://github.com/jackmaiorino/spellbench/blob/51b826a4f9489cbc2b74911fc92da51ba7e74de2/python/spellbench/human/manabrew/pauper_decks.json
-// with the printed accents restored in Lórien Revealed and Troll of Khazad-dûm.
+// Keep the two unaccented input names to check lookup against the original lists.
 // Two legacy cards have no Oracle ID, so exercise the public name and deck
 // APIs directly, as the benchmark does.
 #[test]
 fn spellbench_maindecks_play_from_both_starts() {
+    for (input, printed) in [
+        ("Lorien Revealed", "Lórien Revealed"),
+        ("Troll of Khazad-dum", "Troll of Khazad-dûm"),
+    ] {
+        assert_eq!(Card::from_name(input).unwrap().name(), printed);
+    }
     let mut pool = std::collections::BTreeSet::new();
     let decks = include_str!("spellbench.txt")
         .trim()

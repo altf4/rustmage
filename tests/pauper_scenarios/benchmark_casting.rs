@@ -380,3 +380,51 @@ fn nyxborn_hydra() {
     assert!(game.keywords(card).contains(abilities));
     assert_eq!(stats(&game, card), (3, 4));
 }
+
+#[test]
+fn copied_bestow_spell_retains_x_and_detaches_as_a_token_creature() {
+    const COPY: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
+            &[Instruction::CopyTargetSpell {
+                group: 0,
+                retarget: false,
+                exceptions: CopyExceptions::NONE,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::from_name("Shock").unwrap(), &COPY)]);
+    let mut g = scenario(P);
+    let host = put(&mut g, P, "Bear Cub", Zone::Battlefield);
+    let hydra = put(&mut g, P, "Nyxborn Hydra", Zone::Hand);
+    let copy = put(&mut g, P, "Shock", Zone::Hand);
+    let bestow = alternative(&g, hydra, CastFace::Bestow, BESTOW_COST);
+    act(&mut g, bestow);
+    act(&mut g, Action::ChooseX { value: 2 });
+    choose_targets(&mut g, &[Target::Card(host)]);
+    pay(&mut g);
+    cast(&mut g, copy, Some(Target::Spell(hydra)));
+    super::keywords::pass_pair(&mut g);
+    let duplicate = g.state.stack.last().unwrap();
+    assert!(duplicate.is_copy);
+    assert_eq!(duplicate.mana_value(), 3);
+    let token = duplicate.source.unwrap().id;
+    settle(&mut g);
+    assert_eq!(stats(&g, host), (6, 6));
+    let forms = [hydra, token].map(|id| g.object_ref(id));
+    for aura in forms {
+        let view = g.object_view(aura.card);
+        assert_eq!(view.attached_to, Some(g.object_ref(host)));
+        assert_eq!(view.counters.plus_one, 2);
+    }
+    g.move_object(host, Zone::Graveyard);
+    g.state_based_actions();
+    for aura in forms {
+        let view = g.object_view(aura.card);
+        assert_eq!(g.object_ref(aura.card), aura);
+        assert_eq!(view.is_token(), aura.card == token);
+        assert!(view.has_subtype("Hydra"));
+        assert_eq!(stats(&g, aura.card), (2, 3));
+    }
+}

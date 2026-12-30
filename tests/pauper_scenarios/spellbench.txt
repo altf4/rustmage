@@ -47,7 +47,7 @@ CawGates
 1 Idyllic Beachfront
 4 Island
 4 Journey to Nowhere
-3 Lórien Revealed
+3 Lorien Revealed
 2 Outlaw Medic
 2 Preordain
 4 Prismatic Strands
@@ -125,7 +125,7 @@ Spy
 4 Saruli Caretaker
 1 Swamp
 2 Tinder Wall
-1 Troll of Khazad-dûm
+1 Troll of Khazad-dum
 3 Wall of Roots
 4 Winding Way
 
