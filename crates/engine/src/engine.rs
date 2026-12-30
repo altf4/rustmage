@@ -14269,7 +14269,7 @@ impl Game {
         self.capture_waiting_source_changes(Some(before), None, phasing_out);
     }
 
-    pub(super) fn capture_waiting_stack_source_types(
+    fn capture_waiting_stack_source_types(
         &mut self,
         departures: &linear::IdMap<Option<&ObjectView>>,
     ) {
