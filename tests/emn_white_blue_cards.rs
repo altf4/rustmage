@@ -456,6 +456,53 @@ fn chilling_grasp_taps_two_then_locks_each_next_untap() {
             .count(),
         2
     );
+
+    game.finish_cleanup();
+    assert_eq!(game.state.active, Q);
+    assert!(game.object_view(targets[1]).tapped);
+    game.finish_cleanup();
+    assert_eq!(game.state.active, P);
+    assert!(game.object_view(targets[0]).tapped);
+    game.finish_cleanup();
+    assert!(!game.object_view(targets[1]).tapped);
+    game.finish_cleanup();
+    assert!(!game.object_view(targets[0]).tapped);
+
+    let mut game = scenario(P);
+    let outlet = put(&mut game, P, "Olivia's Dragoon", Zone::Battlefield);
+    let spell = put(&mut game, P, "Chilling Grasp", Zone::Hand);
+    let target = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    start(&mut game, outlet, 0);
+    let in_hand = game.object_ref(spell);
+    act(&mut game, Action::ChooseAdditionalCost { object: in_hand });
+    pay_if_requested(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Exile);
+    let payment = [0, 1, 0, 0, 0, 3];
+    game.state.players[P.index()].mana = payment;
+    passes(&mut game);
+    let object = game.object_ref(spell);
+    act(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object,
+            face: CastFace::Normal,
+        },
+    );
+    aim(&mut game, Target::Card(target));
+    act(&mut game, Action::PayCosts { payment });
+    if game
+        .legal_actions()
+        .contains(&Action::FinishResolutionCasts)
+    {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    assert_eq!(
+        game.state.stack.last().unwrap().cast.unwrap().method,
+        CastMethod::Madness
+    );
+    settle(&mut game);
+    assert!(game.object_view(target).tapped);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
 }
 
 #[test]
