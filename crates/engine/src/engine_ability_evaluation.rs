@@ -98,6 +98,7 @@ struct Layers {
     acquisitions: Option<Rc<linear::IdMap<graveyard_borrowing::History>>>,
     donors: linear::IdMap<Option<Rc<Vec<CardId>>>>,
     crewed: Option<linear::IdSet>,
+    plain_crew: [Option<Option<Rc<crew::PlainCrewPreflight>>>; 2],
     resolution_offers: Option<linear::IdSet>,
     graveyard_entries: Option<linear::IdSet>,
     ordinary_graveyard_plays: Option<Vec<usize>>,
@@ -209,6 +210,7 @@ pub(super) fn during_visit<T>(
             acquisitions: None,
             donors: linear::IdMap::default(),
             crewed: None,
+            plain_crew: [None, None],
             resolution_offers: None,
             graveyard_entries: None,
             ordinary_graveyard_plays: None,
@@ -878,6 +880,21 @@ pub(super) fn controlled_creature_power_at_least(
             .is_some_and(|&power| power >= minimum)
     });
     powers.ordered.len() - below - usize::from(excludes_source)
+}
+
+pub(super) fn plain_crew_preflight(
+    game: &Game,
+    actor: Player,
+) -> Option<Rc<crew::PlainCrewPreflight>> {
+    let seat = actor.index();
+    if let Some(preflight) = current(game, |layers| layers.plain_crew[seat].clone()).flatten() {
+        return preflight;
+    }
+    let preflight = crew::PlainCrewPreflight::new(game, actor).map(Rc::new);
+    current(game, |layers| {
+        layers.plain_crew[seat] = Some(preflight.clone());
+    });
+    preflight
 }
 
 /// Share a source-independent count across providers in this one world.

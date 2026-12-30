@@ -905,27 +905,32 @@ impl Game {
                 continue;
             }
             if ability.crew_minimum().is_some() || ability.saddle_minimum().is_some() {
-                if self
-                    .activation_mana_costs(actor, card, object.card, index as u16, 0)
-                    .any(|cost| {
-                        self.initial_activation_target_fundable(
-                            FundingGoal {
-                                reserve: None,
-                                actor,
-                                required: cost.colored,
-                                generic: cost.generic,
-                                source: Some((
-                                    self.object_ref(card),
-                                    index as u16,
-                                    Counters::default(),
-                                    object.card,
-                                    None,
-                                    ActivationCostRoute::Printed,
-                                )),
-                            },
-                            ability.targets,
-                        )
-                    })
+                let source = self.object_ref(card);
+                let fundable = self
+                    .plain_crew_fundable(actor, source, object.card, index as u16, ability)
+                    .unwrap_or_else(|| {
+                        self.activation_mana_costs(actor, card, object.card, index as u16, 0)
+                            .any(|cost| {
+                                self.initial_activation_target_fundable(
+                                    FundingGoal {
+                                        reserve: None,
+                                        actor,
+                                        required: cost.colored,
+                                        generic: cost.generic,
+                                        source: Some((
+                                            source,
+                                            index as u16,
+                                            Counters::default(),
+                                            object.card,
+                                            None,
+                                            ActivationCostRoute::Printed,
+                                        )),
+                                    },
+                                    ability.targets,
+                                )
+                            })
+                    });
+                if fundable
                     && emit(Action::AnnounceActivate {
                         card,
                         ability: index as u16,
