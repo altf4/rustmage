@@ -220,6 +220,21 @@ impl Game {
                 self.spell_face_kinds_for(item.controller, source.object, source.card)
             })
         };
+        let spell_colors = || {
+            let source = item.source?;
+            let live = self
+                .state
+                .objects
+                .get(source.id as usize)
+                .is_some_and(|object| {
+                    object.zone == Zone::Stack && object.generation == source.object.generation
+                });
+            Some(if live {
+                characteristic_layers::stack_colors(world, source.id, source.card)
+            } else {
+                source.card.colors()
+            })
+        };
         // Inspect each packet's bindings directly. A projected permanent
         // must still be the exact object targeted by that spell.
         let targets_permanent = |relation: CastRelation, kinds: u16| {
@@ -327,28 +342,16 @@ impl Game {
                     && !excluded_subtypes.iter().any(matches)
                     && (!targets_controlled_permanent || targets_permanent(CastRelation::You, 0))
             }
+            TargetRule::ColorlessSpell => {
+                item.kind == StackKind::Spell && spell_colors() == Some(0)
+            }
             TargetRule::SpellCharacteristics {
                 colors,
                 min_mana,
                 max_mana,
             } => {
                 item.kind == StackKind::Spell
-                    && (colors == 0
-                        || item.source.is_some_and(|source| {
-                            let actual_colors = if self
-                                .state
-                                .objects
-                                .get(source.id as usize)
-                                .is_some_and(|object| {
-                                    object.zone == Zone::Stack
-                                        && object.generation == source.object.generation
-                                }) {
-                                characteristic_layers::stack_colors(self, source.id, source.card)
-                            } else {
-                                source.card.colors()
-                            };
-                            actual_colors & colors != 0
-                        }))
+                    && (colors == 0 || spell_colors().is_some_and(|actual| actual & colors != 0))
                     && (min_mana..=max_mana).contains(&item.mana_value())
             }
             _ => false,
@@ -1389,19 +1392,23 @@ impl Game {
         else {
             return false;
         };
-        let id = victim.id;
-        self.state
-            .stack_copy_data
-            .get_or_insert_with(Default::default)
-            .retarget = Some(Retarget {
-            item: victim.clone(),
-            template: victim,
-            remaining: 0,
-            victim: Some((id, false)),
-            keywords: Keywords::NONE,
-        });
-        self.advance_copy_targets()
+        self.start_existing_spell_retarget(victim, false)
     }
+
+    pub(super) fn change_target_spell_targets(&mut self, item: &SpellView) -> bool {
+        let [bound] = item.targets.as_slice() else {
+            return false;
+        };
+        let Some(victim) = self
+            .bound_stack_item(bound)
+            .filter(|victim| victim.kind == StackKind::Spell && !victim.targets.is_empty())
+            .cloned()
+        else {
+            return false;
+        };
+        self.start_existing_spell_retarget(victim, true)
+    }
+
     /// Targeting copy callbacks retain the exact source's departure types.
     /// Callbacks that read source power also retain the remaining facts.
     pub(super) fn capture_delayed_copy_source_departure(&mut self, before: &ObjectView) {
@@ -1434,16 +1441,61 @@ impl Game {
         else {
             return false;
         };
+        self.start_existing_spell_retarget(victim, true)
+    }
+
+    fn start_existing_spell_retarget(&mut self, victim: SpellView, optional: bool) -> bool {
         let id = victim.id;
         self.state.stack_copy_data.get_or_insert_default().retarget = Some(Retarget {
             item: victim.clone(),
             template: victim,
             remaining: 0,
-            victim: Some((id, true)),
+            victim: Some((id, optional)),
             keywords: Keywords::NONE,
         });
         self.advance_copy_targets()
     }
+
+    pub(super) fn change_single_cast_spell_target_to_attached(&mut self, item: &SpellView) {
+        let (Some(cast), Some(recipient)) = (&item.cast_event, self.attached_permanent(item))
+        else {
+            return;
+        };
+        let Some(index) = legality_work::rows(&self.state.stack)
+            .iter()
+            .position(|spell| spell.kind == StackKind::Spell && spell.id == cast.stack_id)
+        else {
+            return;
+        };
+        let template = &self.state.stack[index];
+        let [old] = template.targets.as_slice() else {
+            return;
+        };
+        let target = Target::Card(recipient);
+        let mut new = self.bind_target(target);
+        new.group = old.group;
+        if new == *old {
+            return;
+        }
+        let Some(spec) = self.target_spec(template).group(old.group) else {
+            return;
+        };
+        if !self.item_target_matches(template, spec.rule, target)
+            || self.target_fits_assigned_slot(template, 0, spec.rule, target) == Some(false)
+        {
+            return;
+        }
+        let previous = [*old];
+        let mut changed = template.clone();
+        changed.retarget_allocation(template, 0, new);
+        changed.targets[0] = new;
+        if !self.stack_target_relations_hold(&changed, 0) {
+            return;
+        }
+        self.acquire_stack_target_set(&changed, &previous);
+        self.state.stack[index] = changed;
+    }
+
     pub(super) fn delayed_spell_copy_view(&self) -> Vec<SpellView> {
         self.state
             .stack_copy_data
@@ -1561,10 +1613,12 @@ impl Game {
             .iter()
             .zip(&r.template.targets)
             .any(|(a, b)| a != b);
-        if r.victim.is_some_and(|(_, optional)| !optional) && !changed {
-            return false;
+        if !changed {
+            // CR 115.7d permits retaining the complete original binding set,
+            // even if individual inherited targets have become illegal.
+            return r.victim.is_none_or(|(_, optional)| optional);
         }
-        if changed && !Self::distinct_stack_targets(&r.item, Some(&r.template)) {
+        if !Self::distinct_stack_targets(&r.item, Some(&r.template)) {
             return false;
         }
         let plan = self.target_spec(&r.item);

@@ -33,27 +33,20 @@ const CAPTURE: CardRules = CardRules {
             },
             ordinal: None,
         },
-        &[Instruction::ChangeCastSpellTargets],
+        &[Instruction::ChangeSingleCastSpellTargetToAttached],
     )],
     ..CardRules::EMPTY
 };
 
 const COLORLESS_COUNTER: CardRules = CardRules {
-    effect: Effect::Spell(
-        one(TargetRule::SpellCharacteristics {
-            colors: 0,
-            min_mana: 0,
-            max_mana: u64::MAX,
-        }),
-        &[Instruction::Counter],
-    ),
+    effect: Effect::Spell(one(TargetRule::ColorlessSpell), &[Instruction::Counter]),
     ..CardRules::EMPTY
 };
 
 const REDIRECT: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::SPELL),
-        &[Instruction::ChangeSingleStackTarget],
+        &[Instruction::ChangeTargetSpellTargets],
     ),
     ..CardRules::EMPTY
 };

@@ -146,7 +146,8 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         | Instruction::Explore(subject)
         | Instruction::GrantAllCreatureTypes(subject)
         | Instruction::RemoveAllCountersFrom(subject) => *subject == Subject::Attached,
-        Instruction::CreateNonlegendaryEquippedCopyWithKeywords(_)
+        Instruction::ChangeSingleCastSpellTargetToAttached
+        | Instruction::CreateNonlegendaryEquippedCopyWithKeywords(_)
         | Instruction::FightAttached
         | Instruction::AttachEquipmentToAttached { .. }
         | Instruction::SacrificeSourceIfAttachedCounters { .. }

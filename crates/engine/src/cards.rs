@@ -667,6 +667,8 @@ pub enum TargetRule {
         excluded_subtypes: &'static [&'static str],
         targets_controlled_permanent: bool,
     },
+    /// A spell with no colors in its effective stack characteristics.
+    ColorlessSpell,
     SpellCharacteristics {
         colors: u8,
         min_mana: u64,
@@ -6299,6 +6301,11 @@ pub enum Instruction {
     CopyRelatedTriggeredAbility,
     /// Optionally choose new targets for the exact spell captured by this cast trigger.
     ChangeCastSpellTargets,
+    /// The resolving controller may change any target of the exact target spell.
+    ChangeTargetSpellTargets,
+    /// An opponent's actual single-target cast must target this Aura's
+    /// enchanted permanent instead, if the spell can legally target it.
+    ChangeSingleCastSpellTargetToAttached,
     GrantGraveyardCast(GraveyardCastKind),
     /// Allow the controller to cast this exact source from their graveyard until cleanup.
     GrantSourceGraveyardCast,

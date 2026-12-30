@@ -3804,6 +3804,7 @@ impl Game {
                                 matches!(
                                     instruction,
                                     Instruction::ChangeCastSpellTargets
+                                        | Instruction::ChangeSingleCastSpellTargetToAttached
                                         | Instruction::CastHandFreeSharingCastType
                                         | Instruction::ExileUntilLesserLegendaryCastFree
                                         | Instruction::MarkCastDreamExile
@@ -8020,6 +8021,14 @@ impl Game {
                     if self.change_cast_spell_targets(&item) {
                         return Ok(());
                     }
+                }
+                Instruction::ChangeTargetSpellTargets => {
+                    if self.change_target_spell_targets(&item) {
+                        return Ok(());
+                    }
+                }
+                Instruction::ChangeSingleCastSpellTargetToAttached => {
+                    self.change_single_cast_spell_target_to_attached(&item);
                 }
                 Instruction::CopyRelatedTriggeredAbility => {
                     if self.copy_related_triggered_ability(&item) {
