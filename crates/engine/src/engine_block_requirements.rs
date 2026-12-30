@@ -3,6 +3,9 @@
 //! over assignments, combinations of menace attackers, or residual graph.
 use super::blocking::BlockSelections;
 use super::*;
+use crate::cards::{CREATURE_TYPES, CreatureType};
+use ability_world::CharacteristicWorld;
+use subtypes::CreatureTypeSet;
 
 // The pair predicate can itself read the whole board. Bound *calls* to it,
 // including the case in which every candidate fails. A larger declaration
@@ -40,29 +43,74 @@ impl StaticChecks {
     }
 }
 
-struct TargetProgress {
+type TypeWeights = legality_work::Rows<(CreatureType, usize)>;
+
+struct QualifiedBlocks {
+    by_attacker: linear::IdMap<TypeWeights>,
+    required_types: [bool; CREATURE_TYPES.len()],
+}
+
+impl QualifiedBlocks {
+    fn relevant(&self, types: CreatureTypeSet) -> bool {
+        types.indices().any(|index| self.required_types[index])
+    }
+
+    fn weights(&self, attacker: CardId) -> &[(CreatureType, usize)] {
+        self.by_attacker
+            .get(u128::from(attacker))
+            .map_or(&[], |rows| rows.as_slice())
+    }
+}
+
+struct TargetProgress<'a> {
     card: CardId,
     minimum: usize,
     one: bool,
     weight: usize,
     stride: usize,
+    qualified: &'a [(CreatureType, usize)],
 }
 
-impl TargetProgress {
+impl TargetProgress<'_> {
     fn count(&self, row: usize) -> usize {
         row / self.stride % (self.minimum + 1)
     }
-    fn advance(&self, row: usize) -> Option<(usize, usize)> {
+
+    fn qualified_bits(&self, types: CreatureTypeSet) -> usize {
+        self.qualified
+            .iter()
+            .enumerate()
+            .fold(0, |bits, (index, &(kind, _))| {
+                bits | (usize::from(types.contains_type(kind)) << index)
+            })
+    }
+
+    fn qualified_score(&self, bits: usize) -> usize {
+        self.qualified
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| bits & (1 << index) != 0)
+            .map(|(_, &(_, weight))| weight)
+            .sum()
+    }
+
+    fn qualified_stride(&self) -> usize {
+        self.stride * (self.minimum + 1)
+    }
+
+    fn advance(&self, row: usize, qualifiers: usize) -> Option<(usize, usize)> {
         let count = self.count(row);
         if self.one && count != 0 {
             return None;
         }
-        let next = if count < self.minimum {
-            row + self.stride
-        } else {
-            row
-        };
-        Some((next, if count == 0 { self.weight } else { 0 }))
+        let stride = self.qualified_stride();
+        let new_qualifiers = qualifiers & !(row / stride);
+        let next =
+            row + (if count < self.minimum { self.stride } else { 0 }) + new_qualifiers * stride;
+        Some((
+            next,
+            if count == 0 { self.weight } else { 0 } + self.qualified_score(new_qualifiers),
+        ))
     }
 }
 
@@ -120,6 +168,7 @@ impl Game {
                             fragment,
                             StaticAbilityFragment::MustBeBlocked
                                 | StaticAbilityFragment::AttachedAttackerMustBeBlocked
+                                | StaticAbilityFragment::AttachedAttackerMustBeBlockedByType(_)
                                 | StaticAbilityFragment::BlocksEachCombat
                                 | StaticAbilityFragment::MustBeBlockedByAll
                         )
@@ -163,6 +212,93 @@ impl Game {
                     && query.attached(self.object_ref(source), recipient.card)
                     && query.continuous_fragment_available(source, applies)
             })
+    }
+
+    fn qualified_block_requirements(
+        &self,
+        checks: &mut StaticChecks,
+        query: &characteristic_query::CharacteristicQuery<'_>,
+    ) -> QualifiedBlocks {
+        let mut requirements = QualifiedBlocks {
+            by_attacker: linear::IdMap::default(),
+            required_types: [false; CREATURE_TYPES.len()],
+        };
+        let mut attacking = linear::IdSet::default();
+        for attacker in &self.state.attackers {
+            attacking.insert(attacker.card);
+        }
+        for &source in &self.state.static_sources {
+            let object = &self.state.objects[source as usize];
+            let Some(attacker) = object.attached_to else {
+                continue;
+            };
+            if !attacking.contains(attacker.card) || self.object_ref(attacker.card) != attacker {
+                continue;
+            }
+            for (index, group) in query
+                .definition(source)
+                .static_ability_groups()
+                .iter()
+                .enumerate()
+            {
+                if !group.fragments.iter().any(|fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::AttachedAttackerMustBeBlockedByType(_)
+                    )
+                }) || !checks.applies(|| {
+                    query.is_equipment(source)
+                        && query.attached(self.object_ref(source), attacker.card)
+                        && query.continuous_group_available(self.object_ref(source), index, group)
+                }) {
+                    continue;
+                }
+                let weights = requirements.by_attacker.entry(u128::from(attacker.card));
+                for fragment in group.fragments {
+                    let StaticAbilityFragment::AttachedAttackerMustBeBlockedByType(kind) =
+                        *fragment
+                    else {
+                        continue;
+                    };
+                    requirements.required_types[kind.index()] = true;
+                    if let Some((_, count)) =
+                        weights.iter_mut().find(|(existing, _)| *existing == kind)
+                    {
+                        *count += 1;
+                    } else {
+                        weights.push((kind, 1));
+                    }
+                }
+            }
+        }
+        requirements
+    }
+
+    fn selected_block_types(
+        &self,
+        selected: &[(CardId, CardId)],
+        qualified: &QualifiedBlocks,
+        query: &characteristic_query::CharacteristicQuery<'_>,
+    ) -> linear::IdMap<CreatureTypeSet> {
+        let mut by_attacker = linear::IdMap::<CreatureTypeSet>::default();
+        let mut by_blocker = linear::IdMap::<CreatureTypeSet>::default();
+        for &(blocker, attacker) in legality_work::rows(selected) {
+            if qualified.weights(attacker).is_empty() {
+                continue;
+            }
+            let types = by_blocker
+                .get(u128::from(blocker))
+                .copied()
+                .unwrap_or_else(|| {
+                    let types = query
+                        .subtypes(blocker)
+                        .creature_type_set(query.definition(blocker));
+                    *by_blocker.entry(u128::from(blocker)) = types;
+                    types
+                });
+            by_attacker.entry(u128::from(attacker)).union(types);
+        }
+        by_attacker
     }
 
     #[cfg(feature = "test-support")]
@@ -284,6 +420,9 @@ impl Game {
         let selections = BlockSelections::from_pairs(selected);
         let mut seen = linear::IdSet::default();
         let mut checks = StaticChecks::new(false);
+        let query = self.characteristic_query();
+        let qualified = self.qualified_block_requirements(&mut checks, &query);
+        let selected_types = self.selected_block_types(selected, &qualified, &query);
         let mut score = 0;
         for &(blocker, attacker) in selected {
             if seen.insert(blocker) {
@@ -300,37 +439,54 @@ impl Game {
         let mut blockers = Vec::new();
         let mut inspected = 0;
         let mut extra = 0;
-        for (i, o) in self.state.objects.iter().enumerate() {
-            if paid.is_some_and(|rows| rows.used(i as CardId) == 0)
-                || o.zone != Zone::Battlefield
-                || o.tapped
-                || o.controller == self.state.active
-            {
+        // Put potential qualified witnesses before ordinary rows so a large
+        // unrelated army cannot hide its only eligible typed blocker.
+        let has_qualified = !qualified.by_attacker.values().is_empty();
+        'inventory: for subtype_priority in [true, false] {
+            if subtype_priority && !has_qualified {
                 continue;
             }
-            // Noncreatures must not hide an ordinary blocker later in the
-            // list. Check a bounded number for animation, then retain the
-            // witnesses found without claiming the maximum is exhaustive.
-            if o.card.kind_mask() & 1 == 0 && extra == MAX_BLOCKERS {
-                complete = false;
-                continue;
-            }
-            if !self.combat_candidate(i as CardId, 1, false, &mut extra) {
-                continue;
-            }
-            let blocker = i as CardId;
-            let used = selections.used(blocker);
-            let capacity = self.blocker_capacity(blocker).saturating_sub(used);
-            if capacity == 0 {
-                continue;
-            }
-            if inspected == MAX_BLOCKERS {
-                complete = false;
-                break;
-            }
-            inspected += 1;
-            if self.can_be_blocker(blocker) {
-                blockers.push((blocker, used, capacity));
+            for (i, o) in legality_work::rows(&self.state.objects).iter().enumerate() {
+                if paid.is_some_and(|rows| rows.used(i as CardId) == 0)
+                    || o.zone != Zone::Battlefield
+                    || o.tapped
+                    || o.controller == self.state.active
+                {
+                    continue;
+                }
+                let blocker = i as CardId;
+                let types = if has_qualified {
+                    query
+                        .subtypes(blocker)
+                        .creature_type_set(query.definition(blocker))
+                } else {
+                    CreatureTypeSet::default()
+                };
+                if subtype_priority != qualified.relevant(types) {
+                    continue;
+                }
+                // Noncreatures must not hide an ordinary blocker later in the
+                // list. Check a bounded set for animation.
+                if o.card.kind_mask() & 1 == 0 && extra == MAX_BLOCKERS {
+                    complete = false;
+                    continue;
+                }
+                if !self.combat_candidate(blocker, 1, false, &mut extra) {
+                    continue;
+                }
+                let used = selections.used(blocker);
+                let capacity = self.blocker_capacity(blocker).saturating_sub(used);
+                if capacity == 0 {
+                    continue;
+                }
+                if inspected == MAX_BLOCKERS {
+                    complete = false;
+                    break 'inventory;
+                }
+                inspected += 1;
+                if self.can_be_blocker(blocker) {
+                    blockers.push((blocker, used, capacity, types));
+                }
             }
         }
         let limit = MAX_TARGETS.min(MAX_PAIRS / blockers.len().max(1));
@@ -367,8 +523,13 @@ impl Game {
                     }
                     continue;
                 }
-                let new_rows = rows * (minimum + 1);
-                if new_rows > MAX_ROWS {
+                let required = qualified.weights(a.card);
+                let new_rows = 1usize
+                    .checked_shl(required.len() as u32)
+                    .and_then(|states| states.checked_mul(minimum + 1))
+                    .and_then(|states| states.checked_mul(rows))
+                    .filter(|&total| total <= MAX_ROWS);
+                let Some(new_rows) = new_rows else {
                     complete = false;
                     if started {
                         return Score {
@@ -377,15 +538,21 @@ impl Game {
                         };
                     }
                     break;
-                }
-                targets.push(TargetProgress {
+                };
+                let progress = TargetProgress {
                     card: a.card,
                     minimum,
                     one,
                     weight: self.target_requirement_weight(a.card, &mut checks),
                     stride: rows,
-                });
-                start += n.min(minimum) * rows;
+                    qualified: required,
+                };
+                let bits = selected_types
+                    .get(u128::from(a.card))
+                    .map_or(0, |&types| progress.qualified_bits(types));
+                score += progress.qualified_score(bits);
+                start += n.min(minimum) * rows + bits * progress.qualified_stride();
+                targets.push(progress);
                 rows = new_rows;
             }
         }
@@ -397,7 +564,7 @@ impl Game {
         let mut current = legality_work::table([None; 4], rows);
         let mut next = current.clone();
         current[start][company] = Some(score);
-        for (blocker, used, capacity) in blockers {
+        for (blocker, used, capacity, types) in blockers {
             let company = self.combat_requires_company(blocker);
             let blocker_weight = if used == 0 {
                 self.blocker_requirement_weight(blocker, &mut checks)
@@ -414,6 +581,7 @@ impl Game {
                     (
                         target,
                         self.pair_block_requirement_weight(blocker, target.card, &mut checks),
+                        target.qualified_bits(types),
                     )
                 })
                 .collect();
@@ -426,10 +594,10 @@ impl Game {
                 legality_work::charge(rows * eligible.len() * slots);
                 let mut layers = legality_work::table([None; 4], rows * (slots + 1));
                 layers[..rows].copy_from_slice(&current);
-                for (index, &(target, weight)) in eligible.iter().enumerate() {
+                for (index, &(target, weight, qualifiers)) in eligible.iter().enumerate() {
                     for n in (0..=index.min(slots - 1)).rev() {
                         for row in 0..rows {
-                            let Some((to, first)) = target.advance(row) else {
+                            let Some((to, first)) = target.advance(row, qualifiers) else {
                                 continue;
                             };
                             let from = layers[n * rows + row];
@@ -459,9 +627,9 @@ impl Game {
             if capacity == 2 {
                 legality_work::charge(rows * eligible.len() * eligible.len());
             }
-            for (index, &(target, pair)) in eligible.iter().enumerate() {
+            for (index, &(target, pair, qualifiers)) in eligible.iter().enumerate() {
                 for (row, &from) in current.iter().enumerate() {
-                    let Some((to, first)) = target.advance(row) else {
+                    let Some((to, first)) = target.advance(row, qualifiers) else {
                         continue;
                     };
                     add_block(
@@ -474,8 +642,8 @@ impl Game {
                     if capacity != 2 {
                         continue;
                     }
-                    for &(other, weight) in &eligible[index + 1..] {
-                        if let Some((both, second)) = other.advance(to) {
+                    for &(other, weight, other_qualifiers) in &eligible[index + 1..] {
+                        if let Some((both, second)) = other.advance(to, other_qualifiers) {
                             add_block(
                                 from,
                                 &mut next[both],
@@ -601,6 +769,19 @@ impl Game {
                 && self.attachment_requires_block(source, recipient, &mut checks)
             {
                 score += 1;
+            }
+        }
+        let query = self.characteristic_query();
+        let qualified = self.qualified_block_requirements(&mut checks, &query);
+        let selected_types = self.selected_block_types(chosen, &qualified, &query);
+        for attacker in &self.state.attackers {
+            if let Some(&types) = selected_types.get(u128::from(attacker.card)) {
+                score += qualified
+                    .weights(attacker.card)
+                    .iter()
+                    .filter(|&&(kind, _)| types.contains_type(kind))
+                    .map(|&(_, weight)| weight)
+                    .sum::<usize>();
             }
         }
         score

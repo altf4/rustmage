@@ -1154,6 +1154,8 @@ pub enum StaticAbilityFragment {
     AttachmentEntryTurnKeywords(Keywords),
     AttachmentAttackingKeywords(Keywords),
     AttachedAttackerMustBeBlocked,
+    /// At least one blocker must have this creature type if able.
+    AttachedAttackerMustBeBlockedByType(CreatureType),
     /// The attached creature cannot be blocked while it is the only attacker.
     AttachedCreatureUnblockableWhileAttackingAlone,
     /// No creature can block the equipped attacker while its current power is at most this amount.

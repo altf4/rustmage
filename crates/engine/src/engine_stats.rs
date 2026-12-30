@@ -601,6 +601,7 @@ impl Game {
                 | F::AdditionalTriggers { .. }
                 | F::AttachmentAttackingKeywords(..)
                 | F::AttachedAttackerMustBeBlocked
+                | F::AttachedAttackerMustBeBlockedByType(_)
                 | F::RequireAttacksAgainstAttachedController
                 | F::RequireAnAttackAgainstControllerOrPlaneswalker
                 | F::AttachedCreatureAttacksEachCombat

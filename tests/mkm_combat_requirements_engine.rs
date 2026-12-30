@@ -581,7 +581,9 @@ const SUBTYPE_BLOCK_EQUIPMENT: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::AttachedAttackerMustBeBlocked],
+        fragments: &[StaticAbilityFragment::AttachedAttackerMustBeBlockedByType(
+            CreatureType::printed("Eldrazi"),
+        )],
     }],
     ..CardRules::EMPTY
 };
@@ -606,4 +608,60 @@ fn a_subtype_block_requirement_only_counts_a_qualifying_blocker() {
     act(&mut game, block(eldrazi, attacker));
     act(&mut game, Action::FinishBlockers);
     assert_eq!(game.state.blocks, [(other, attacker), (eldrazi, attacker)]);
+}
+
+const ELDRAZI_PROTECTION: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::ProtectionFromCreatureSubtype(
+            "Eldrazi",
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_late_typed_blocker_remains_required_and_protection_remains_a_restriction() {
+    let equipment = named("Short Bow");
+    let attacker_card = named("Hill Giant");
+    for protected in [false, true] {
+        let rules = if protected {
+            vec![
+                (equipment, &SUBTYPE_BLOCK_EQUIPMENT),
+                (attacker_card, &ELDRAZI_PROTECTION),
+            ]
+        } else {
+            vec![(equipment, &SUBTYPE_BLOCK_EQUIPMENT)]
+        };
+        let _rules = fixture_rules::activate(&rules);
+        let player = Player::P0;
+        let defender = player.other();
+        let mut game = scenario(player);
+        let source = spawn(&mut game, player, equipment, Zone::Battlefield);
+        let attacker = spawn(&mut game, player, attacker_card, Zone::Battlefield);
+        for _ in 0..66 {
+            put(&mut game, defender, "Bear Cub", Zone::Battlefield);
+        }
+        let late = put(&mut game, defender, "Kozilek's Predator", Zone::Battlefield);
+        assert!(game.attach_equipment(game.object_ref(source), game.object_ref(attacker)));
+        declare(&mut game, &[attacker]);
+        pass_pair(&mut game);
+
+        let menu = game.legal_action_space();
+        assert!(menu.manual_actions);
+        let exact = block(late, attacker);
+        assert!(!menu.choices.contains(&exact));
+        if protected {
+            reject(&mut game, exact);
+            act(&mut game, Action::FinishBlockers);
+            assert!(game.state.blocks.is_empty());
+        } else {
+            reject(&mut game, Action::FinishBlockers);
+            act(&mut game, exact);
+            act(&mut game, Action::FinishBlockers);
+            assert_eq!(game.state.blocks, [(late, attacker)]);
+        }
+    }
 }
