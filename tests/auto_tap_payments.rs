@@ -1482,8 +1482,8 @@ fn reversal_reports_only_the_payers_failed_attempt() {
 #[test]
 fn a_tap_mana_ability_can_add_any_color_and_cause_simultaneous_life_loss() {
     use rustmage_core::cards::{
-        ActivatedAbility, AmountValue, Effect, Instruction, ManaProduction, PlayerSet,
-        authored::CardRules,
+        ActivatedAbility, AmountValue, Card, Effect, Instruction, ManaProduction, PlayerSet,
+        authored::CardRules, fixture_rules,
     };
     const MANA: CardRules = CardRules {
         effect: Effect::Permanent,

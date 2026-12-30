@@ -2,7 +2,10 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::{
-    cards::{authored::CardRules, *},
+    cards::{
+        authored::{CardExtras, CardRules},
+        *,
+    },
     engine::*,
 };
 
