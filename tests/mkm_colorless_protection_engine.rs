@@ -133,7 +133,13 @@ fn colorless_protection_checks_blockers_and_uses_damage_source_lki() {
 
 const INSTANT_PROTECTION: CardRules = CardRules {
     effect: Effect::Creature(4, 6),
-    keywords: Keywords::PROTECTION_INSTANT_SORCERY,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::ProtectionFrom(
+            ProtectionQuality::Instants,
+        )],
+    }],
     ..CardRules::EMPTY
 };
 

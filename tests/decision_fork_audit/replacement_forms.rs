@@ -66,6 +66,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     optional_tokens(audit);
     combat_damage(audit);
     split_damage_prevention(audit);
+    instant_protection_and_a_shield(audit);
 }
 
 fn counters(audit: &mut Audit) {
@@ -365,4 +366,66 @@ fn split_damage_prevention(audit: &mut Audit) {
     t.act(action);
     assert_eq!(t.game().object_view(attacker).damage, 2);
     assert!(t.game().observe(P0).creature_damage_shields.is_empty());
+}
+
+fn instant_protection_and_a_shield(audit: &mut Audit) {
+    const PROTECTED: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::ProtectionFrom(
+                ProtectionQuality::Instants,
+            )],
+        }],
+        ..opener(2, 4)
+    };
+    const SHIELD: CardRules = on_creature(&[Instruction::put_counters(
+        Subject::Targets,
+        CounterKind::Shield,
+        1,
+    )]);
+    // Use untargeted spell damage to reach the prevention choice through play.
+    const SWEEP: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::damage_group(
+                BattlefieldGroup::Matching(&[BattlefieldFilter::CREATURE]),
+                AmountValue::Fixed(2),
+            )],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Grizzly Bears", "Strangle", "Opt"])
+        .rules("Grizzly Bears", &PROTECTED)
+        .rules("Strangle", &SHIELD)
+        .rules("Opt", &SWEEP)
+        .start(audit);
+    let bear = t.id("Grizzly Bears");
+    t.cast("Strangle", Some(Target::Card(bear)));
+    t.pass();
+    assert_eq!(t.game().counter_count(bear, CounterKind::Shield), 1);
+    t.resolve("Opt");
+
+    let prevention = DamagePreventionKind::ProtectionFrom(ProtectionQuality::Instants);
+    let choice = view(&t, "Damage");
+    assert!(
+        choice
+            .damage_preventions
+            .iter()
+            .any(|row| row.kind == DamagePreventionKind::ShieldCounter)
+    );
+    let source = choice
+        .damage_preventions
+        .iter()
+        .find(|row| row.kind == prevention)
+        .unwrap()
+        .source;
+    let action = Action::ChooseDamagePrevention { source, prevention };
+    assert_eq!(
+        serde_json::from_value::<Action>(serde_json::to_value(&action).unwrap()).unwrap(),
+        action
+    );
+    t.act(action);
+    assert_eq!(t.game().counter_count(bear, CounterKind::Shield), 1);
+    assert_eq!(t.game().object_view(bear).damage, 0);
 }

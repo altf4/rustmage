@@ -1355,6 +1355,7 @@ pub enum ProtectionQuality {
     Monocolored,
     OpposingCreatures,
     NonHumanCreatures,
+    Instants,
 }
 
 /// A color choice excludes colorless (CR105.2).

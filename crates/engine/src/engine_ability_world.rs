@@ -89,6 +89,7 @@ impl ProtectionMatches {
             Monocolored,
             OpposingCreatures,
             NonHumanCreatures,
+            Instants,
         ]
         .into_iter()
         .filter(|&quality| self.qualities & (1 << quality as u8) != 0)
@@ -1902,6 +1903,7 @@ pub(super) trait CharacteristicWorld {
                 source.is_some_and(|(colors, kinds, controller)| match quality {
                     ProtectionQuality::Artifacts => kinds & 16 != 0,
                     ProtectionQuality::Enchantments => kinds & 32 != 0,
+                    ProtectionQuality::Instants => kinds & crate::cards::INSTANT_KIND != 0,
                     ProtectionQuality::Monocolored => colors.count_ones() == 1,
                     ProtectionQuality::OpposingCreatures => {
                         kinds & 1 != 0 && controller != self.object(target).controller
