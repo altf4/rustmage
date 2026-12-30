@@ -498,13 +498,11 @@ fn scourge_returns_from_exile_after_an_opponents_exact_target_event() {
     pass_pair(&mut game);
     assert_eq!(game.object_view(scourge).zone, Zone::Exile);
     settle(&mut game);
-    if game.actor() == Some(P) {
-        act(&mut game, Action::Pass);
-    }
-    reject(&mut game, Action::AnnounceExile { card: scourge });
-    if game.actor() != Some(P) {
-        act(&mut game, Action::Pass);
-    }
+    let mut opponent_turn = game.clone();
+    play_to(&mut opponent_turn, Q, Step::Main1);
+    opponent_turn.state.players[Q.index()].mana = [0, 0, 0, 0, 0, 3];
+    reject(&mut opponent_turn, Action::AnnounceExile { card: scourge });
+    assert_eq!((game.actor(), game.state.step), (Some(P), Step::Main1));
     act(&mut game, Action::AnnounceExile { card: scourge });
     pay(&mut game);
     settle(&mut game);
