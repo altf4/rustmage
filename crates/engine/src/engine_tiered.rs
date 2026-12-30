@@ -3,6 +3,25 @@ use super::*;
 use crate::cards::authored::ModalMaterialCost;
 
 impl Announcement {
+    pub(super) fn exact_cast_material_group(&self) -> Option<(AdditionalCost, Zone, usize)> {
+        if self.item.kind != StackKind::Spell {
+            return None;
+        }
+        let spec = self.additional_cost()?;
+        let modal = self.selected_modal_material() == Some(spec);
+        let (zone, count) = match spec.kind {
+            EffectChoiceKind::DiscardXCards(Some(count)) if self.nonmana_x() => {
+                (Zone::Hand, count.get() as usize)
+            }
+            EffectChoiceKind::DiscardCards(count) if modal => {
+                (Zone::Hand, usize::from(count.get()))
+            }
+            EffectChoiceKind::TapPermanents(count) if modal => (Zone::Battlefield, count as usize),
+            _ => return None,
+        };
+        Some((spec, zone, count))
+    }
+
     pub(super) fn selected_modal_material(&self) -> Option<AdditionalCost> {
         if self.item.kind != StackKind::Spell {
             return None;

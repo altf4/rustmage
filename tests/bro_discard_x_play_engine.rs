@@ -248,3 +248,88 @@ fn discarded_mana_values_are_frozen_separately_from_the_declared_target_limit() 
     }
     assert_eq!(game.object_view(targets[2]).zone, Zone::Battlefield);
 }
+
+#[test]
+fn discard_x_material_menu_indexes_one_payment_witness_across_the_hand() {
+    let _rules = fixture_rules::activate(&[(
+        Card::from_name("Seize the Spoils").unwrap(),
+        &PAID_DISCARD_DAMAGE,
+    )]);
+    let player = Player::P0;
+    let opponent = player.other();
+    for (width, unrelated) in [(12, 12), (36, 12), (12, 60), (36, 60)] {
+        let mut game = scenario(player);
+        let spell = put(&mut game, player, "Seize the Spoils", Zone::Hand);
+        for _ in 0..unrelated {
+            put(&mut game, opponent, "Island", Zone::Hand);
+            put(&mut game, opponent, "Forest", Zone::Battlefield);
+        }
+        let cards: Vec<_> = (0..width)
+            .map(|_| put(&mut game, player, "Mountain", Zone::Hand))
+            .collect();
+        game.state.players[player.index()].mana = [0, 0, 0, 1, 0, 2];
+        act(&mut game, Action::AnnounceCast { card: spell });
+        let maximum = u32::try_from(width).unwrap();
+        assert_eq!(
+            game.x_choice().unwrap().intervals,
+            [XInterval {
+                minimum: 0,
+                maximum
+            }]
+        );
+        reject(&mut game, Action::ChooseX { value: maximum + 1 });
+        act(&mut game, Action::ChooseX { value: maximum / 2 });
+        act(&mut game, Action::BeginOrderedCosts);
+        let clause = game
+            .state
+            .announcing
+            .as_ref()
+            .unwrap()
+            .cast_costs
+            .as_ref()
+            .unwrap()
+            .clauses
+            .iter()
+            .position(|row| row.clause == CastCostClause::Additional)
+            .unwrap();
+        act(
+            &mut game,
+            Action::ChooseCastCost {
+                clause: clause as u16,
+            },
+        );
+
+        let action_for = |game: &Game, card| Action::ChooseAdditionalCost {
+            object: game.object_ref(card),
+        };
+        let first = action_for(&game, cards[0]);
+        act(&mut game, first.clone());
+        reject(&mut game, first);
+        let last = action_for(&game, *cards.last().unwrap());
+        let _ = Game::take_choice_checks();
+        Game::limit_next_legality_check(2_048 + 256 * (width + 2 * unrelated));
+        let menu = game.legal_action_space();
+        assert!(!menu.manual_actions);
+        assert_eq!(
+            Game::take_choice_checks(),
+            0,
+            "whole-world funding per candidate"
+        );
+        assert_eq!(
+            menu.choices
+                .iter()
+                .filter(|action| matches!(action, Action::ChooseAdditionalCost { .. }))
+                .count(),
+            width - 1
+        );
+        let index = menu
+            .choices
+            .iter()
+            .position(|action| *action == last)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, game.revision(), index).unwrap();
+        act(&mut game, last);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+    }
+}

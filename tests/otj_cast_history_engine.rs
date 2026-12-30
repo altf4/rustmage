@@ -675,3 +675,78 @@ fn modal_materials_charge_each_extra_mode_and_allow_one_without_a_donor() {
         );
     }
 }
+
+const TAP_FOR_EXTRA_MODES: CardRules = CardRules {
+    mode_material_cost: Some(ModalMaterialCost::TapPermanent(SacrificeFilter::CREATURE)),
+    ..DISCARD_FOR_EXTRA_MODES
+};
+
+#[test]
+fn modal_tap_costs_preserve_mana_producers_and_use_distinct_untapped_creatures() {
+    let card = Card::from_name("Make a Stand").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &TAP_FOR_EXTRA_MODES)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Make a Stand", Zone::Hand);
+    for _ in 0..2 {
+        put(&mut game, player, "Plains", Zone::Battlefield);
+    }
+    let producer = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+    game.state.objects[producer as usize].summoning_sick = false;
+    let first = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    game.state.objects[first as usize].summoning_sick = true;
+    let tapped = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    game.state.objects[tapped as usize].tapped = true;
+    let other_player = put(&mut game, opponent, "Savannah Lions", Zone::Battlefield);
+
+    let mut short = game.clone();
+    act(&mut short, Action::AnnounceCast { card: spell });
+    reject(&mut short, Action::ChooseMode { mode: 2 });
+    assert!(
+        short
+            .legal_actions()
+            .contains(&Action::ChooseMode { mode: 1 })
+    );
+
+    let second = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    game.state.objects[second as usize].summoning_sick = true;
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::ChooseMode { mode: 2 });
+    assert!(game.observe(player).payment_request.is_some());
+    let mut replay = game.clone();
+    let attempt = game.attempt_view(player).unwrap().attempt_id;
+    let result = game
+        .auto_pay_mana(player, game.revision(), attempt, &AutoTapOptions::default())
+        .unwrap();
+    assert_eq!(result.status, AutoTapStatus::Paid);
+    assert!(game.object_view(producer).tapped);
+    assert!(!game.object_view(first).tapped);
+    assert!(!game.object_view(second).tapped);
+    for action in result.actions {
+        act(&mut replay, action);
+    }
+    assert_eq!(game.snapshot(), replay.snapshot());
+    assert!(matches!(game.state.pending, Pending::CastCosts { .. }));
+    choose(&mut game, |action| {
+        matches!(action, Action::ChooseCastCost { .. })
+    });
+
+    let payment = |game: &Game, id| Action::ChooseAdditionalCost {
+        object: game.object_ref(id),
+    };
+    for id in [producer, tapped, other_player] {
+        let invalid = payment(&game, id);
+        reject(&mut game, invalid);
+    }
+    let one = payment(&game, first);
+    act(&mut game, one.clone());
+    reject(&mut game, one);
+    let two = payment(&game, second);
+    act(&mut game, two);
+    assert!(game.object_view(first).tapped);
+    assert!(game.object_view(second).tapped);
+    assert!(!game.object_view(other_player).tapped);
+    settle(&mut game);
+    assert_eq!(game.state.players[opponent.index()].life, 17);
+}

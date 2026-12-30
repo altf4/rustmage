@@ -1228,7 +1228,7 @@ impl<'g> FundingState<'g> {
         }
     }
 
-    fn has_contributions(&self) -> bool {
+    pub(super) fn has_contributions(&self) -> bool {
         self.convoke_available()
             || self.improvise_available()
             || self.delve_available()
@@ -5323,6 +5323,33 @@ impl Game {
         state.cost_group = Some((spec, group.into()));
         state.reachable(&goal)
     }
+    pub(super) fn stationary_discard_spell_ceiling(&self, a: &Announcement) -> Option<u32> {
+        let source = a.item.source?;
+        let spec = source.card.additional_cost()?;
+        if spec.kind != EffectChoiceKind::DiscardXCards(None) || spec.filter != SacrificeFilter::ANY
+        {
+            return None;
+        }
+        let goal = self.funding_goal(a);
+        let world = FundingState::from_game(self, &goal);
+        // Ordinary independent mana taps neither add to the hand nor consume
+        // a card as a cost. Other routes keep exact projected funding.
+        if !world.fixed_payment_inventory(FundingState::only_tap_mana) {
+            return None;
+        }
+        let count = legality_work::rows(&self.state.objects)
+            .iter()
+            .enumerate()
+            .filter(|(id, object)| {
+                *id != source.id as usize
+                    && object.zone == Zone::Hand
+                    && object.owner == a.item.controller
+                    && object.is_card()
+            })
+            .count();
+        Some(u32::try_from(count).unwrap_or(u32::MAX))
+    }
+
     pub(super) fn stationary_sacrifice_spell_ceiling(&self, a: &Announcement) -> Option<u32> {
         let source = a.item.source?;
         let spec = source.card.additional_cost()?;
@@ -5809,12 +5836,14 @@ impl Game {
         }
         let a = self.state.announcing.as_ref()?;
         let additional = a.additional_cost();
-        // The declared sacrifice count has its own ordered cost clause. Mana
-        // can be paid while the identities of those creatures are still open.
-        let sacrifice_after_mana = matches!(self.state.pending, Pending::PayCosts { .. })
-            && a.spell_sacrifice_count_x()
-            && additional
-                .is_some_and(|spec| matches!(spec.kind, EffectChoiceKind::SacrificePermanents(_)))
+        // A declared material count has its own ordered clause. Mana can
+        // be paid while the player's exact material choices are still open.
+        let material_after_mana = matches!(self.state.pending, Pending::PayCosts { .. })
+            && (a.exact_cast_material_group().is_some()
+                || a.spell_sacrifice_count_x()
+                    && additional.is_some_and(|spec| {
+                        matches!(spec.kind, EffectChoiceKind::SacrificePermanents(_))
+                    }))
             && a.cast_costs.as_ref().is_some_and(|costs| {
                 !costs.mana_paid
                     && (!costs.mana_closed || costs.active_clause() == Some(CastCostClause::Mana))
@@ -5846,7 +5875,7 @@ impl Game {
                 !forage::is_forage_cost(spec)
                     && evidence::threshold(spec).is_none()
                     && !matches!(spec.kind, EffectChoiceKind::UntapCreatures(_))
-            }) && !sacrifice_after_mana
+            }) && !material_after_mana
                 && a.additional.is_none()
                 && !a.additional_group_complete)
             || a.evidence.as_ref().is_some_and(|e| !e.complete)

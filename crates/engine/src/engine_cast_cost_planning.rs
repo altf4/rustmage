@@ -2156,19 +2156,19 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
         remaining: &[usize],
         accept: &mut dyn FnMut(&Self, &CostContext, &[usize]) -> bool,
     ) -> bool {
-        let sacrifice_count_x = matches!(self.purpose, mana_lots::Purpose::Spell(spell)
-        if spell.card.additional_cost().is_some_and(|spec| {
-            spec.kind == EffectChoiceKind::SacrificeXPermanents
-        }));
+        let spell_card = match self.purpose {
+            mana_lots::Purpose::Spell(spell) => Some(spell.card),
+            _ => None,
+        };
+        let sacrifice_count_x = spell_card.is_some_and(|card| {
+            card.additional_cost()
+                .is_some_and(|spec| spec.kind == EffectChoiceKind::SacrificeXPermanents)
+        });
         if auto_tap::limits::active() {
             auto_tap::limits::charge();
             if remaining.len() > 2
                 || remaining.iter().any(|&i| {
-                    !auto_tap::limits::simple_clause(
-                        c.clauses[i].clause,
-                        c.additional,
-                        sacrifice_count_x,
-                    )
+                    !auto_tap::limits::simple_clause(c.clauses[i].clause, c.additional, spell_card)
                 })
             {
                 auto_tap::limits::hand_off();
@@ -2219,12 +2219,28 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                 .any(|&i| c.clauses[i].clause == CastCostClause::Mana)
             && self.delve_available()
             && self.mana_clause_payable(c);
+        // With ordinary mana and no other clauses, chosen discard identities
+        // cannot affect the price. Prove mana first, even for large hands.
+        let independent_discard = c
+            .additional
+            .is_some_and(|spec| matches!(spec.kind, EffectChoiceKind::DiscardXCards(Some(_))))
+            && !self.has_contributions()
+            && remaining.iter().all(|&i| {
+                matches!(
+                    c.clauses[i].clause,
+                    CastCostClause::Additional | CastCostClause::Mana
+                )
+            });
         let Some((position, &index)) = remaining
             .iter()
             .enumerate()
             .filter(|(_, i)| c.active.is_none_or(|active| usize::from(active) == **i))
             .min_by_key(|(_, i)| match c.clauses[**i].clause {
-                CastCostClause::Additional if keep_delve || sacrifice_count_x => 4,
+                CastCostClause::Additional
+                    if keep_delve || sacrifice_count_x || independent_discard =>
+                {
+                    4
+                }
                 CastCostClause::Additional
                     if c.additional
                         .is_some_and(|a| matches!(a.kind, EffectChoiceKind::UntapCreatures(_))) =>
@@ -3281,15 +3297,18 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                 return false;
             }
         }
-        // An unrestricted pool already covering the locked total makes an
-        // independent discard group a count check, even for a very large X.
+        // An already funded, independent mana clause leaves only an exact
+        // group count, even when the selected discard has many cards.
         let only_paid_mana = spec.kind.discard_group_size().is_some()
-            && matches!(remaining, [i] if c.clauses[*i].clause==CastCostClause::Mana)
-            && self.lots.is_empty()
-            && !self.purpose.treasure_only()
+            && matches!(remaining, [i] if c.clauses[*i].clause == CastCostClause::Mana)
             && !c.delve_selected
-            && c.mana
-                .is_some_and(|cost| payable(self.mana, cost.colored, u64::from(cost.generic)));
+            && (self.lots.is_empty()
+                && !self.purpose.treasure_only()
+                && c.mana
+                    .is_some_and(|cost| payable(self.mana, cost.colored, u64::from(cost.generic)))
+                || matches!(spec.kind, EffectChoiceKind::DiscardXCards(Some(_)))
+                    && !self.has_contributions()
+                    && self.mana_clause_payable(c));
         if (remaining.is_empty() || only_paid_mana) && counted_group {
             return c.selected.len() <= amount && (!c.exact || c.selected.len() == amount);
         }
