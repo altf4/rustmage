@@ -412,3 +412,92 @@ fn compound_spell_material_menus_share_one_funding_witness() {
         }
     }
 }
+
+const SACRIFICE_PROHIBITOR: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::ControlledPermanentsCannotBeSacrificed],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn compound_spell_material_handoff_preserves_the_late_exact_donor() {
+    let provider = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::Shock, &COMPOUND_SPELL),
+        (provider, &SACRIFICE_PROHIBITOR),
+    ]);
+    let p = Player::P0;
+    for width in [16, 17] {
+        let mut g = scenario(p);
+        let spell = put(&mut g, p, "Shock", Zone::Hand);
+        let hand = put(&mut g, p, "Forest", Zone::Hand);
+        let donors = (0..width)
+            .map(|_| put(&mut g, p, "Grizzly Bears", Zone::Battlefield))
+            .collect::<Vec<_>>();
+        let provider = put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+        let cast = Action::AnnounceCast { card: spell };
+        let mut controlled = g.clone();
+        let provider_object = controlled.object_ref(provider);
+        controlled.record_control(provider_object, p, None);
+        assert!(!controlled.legal_actions().contains(&cast));
+        reject(&mut controlled, cast.clone());
+
+        act(&mut g, cast);
+        act(&mut g, Action::BeginOrderedCosts);
+        let index = g
+            .state
+            .announcing
+            .as_ref()
+            .unwrap()
+            .cast_costs
+            .as_ref()
+            .unwrap()
+            .clauses
+            .iter()
+            .position(|row| row.clause == CastCostClause::Additional)
+            .unwrap();
+        act(
+            &mut g,
+            Action::ChooseCastCost {
+                clause: index as u16,
+            },
+        );
+
+        let menu = g.legal_action_space();
+        assert_eq!(menu.manual_actions, width == 17);
+        let offered = menu
+            .choices
+            .iter()
+            .filter_map(|action| match action {
+                Action::ChooseAdditionalCost { object } => Some(object.card),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(offered, donors[..16]);
+        let last = *donors.last().unwrap();
+        let raw = Action::ChooseAdditionalCost {
+            object: g.object_ref(last),
+        };
+        assert_eq!(menu.choices.contains(&raw), width == 16);
+        act(&mut g, raw);
+        assert_eq!(g.object_view(last).zone, Zone::Graveyard);
+
+        pay_clause(
+            &mut g,
+            CastCostClause::PrintedDiscard {
+                name: None,
+                selected: None,
+            },
+            Some(hand),
+        );
+        pay_clause(&mut g, CastCostClause::Mana, None);
+        assert_eq!(g.object_view(hand).zone, Zone::Graveyard);
+        assert_eq!(g.object_view(provider).zone, Zone::Battlefield);
+        settle(&mut g);
+        assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 2);
+    }
+}
