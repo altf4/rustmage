@@ -321,21 +321,28 @@ fn controlled_names_for_type<W: CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
     name: &'static str,
-    minimum: u16,
 ) -> usize {
-    (0..world.game().state.objects.len())
-        .map(|index| index as CardId)
-        .filter(|&id| {
-            legality_work::charge(1);
-            #[cfg(feature = "test-support")]
-            NAMED_TYPE_CONDITION_ROWS.set(NAMED_TYPE_CONDITION_ROWS.get().saturating_add(1));
-            let candidate = world.object(id);
-            candidate.zone == Zone::Battlefield
-                && candidate.controller == player
-                && crate::card_names::same_name(world.name(id), name)
-        })
-        .take(usize::from(minimum))
-        .count()
+    ability_evaluation::filtered_count(
+        world,
+        crate::cards::CountFilter::controlled(0),
+        player,
+        Some(name),
+        || {
+            (0..world.game().state.objects.len())
+                .map(|index| index as CardId)
+                .filter(|&id| {
+                    legality_work::charge(1);
+                    #[cfg(feature = "test-support")]
+                    NAMED_TYPE_CONDITION_ROWS
+                        .set(NAMED_TYPE_CONDITION_ROWS.get().saturating_add(1));
+                    let candidate = world.object(id);
+                    candidate.zone == Zone::Battlefield
+                        && candidate.controller == player
+                        && crate::card_names::same_name(world.name(id), name)
+                })
+                .count()
+        },
+    )
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -370,8 +377,8 @@ fn source_conditional_creature<W: CharacteristicWorld + ?Sized>(
                         StaticAbilityFragment::SourceArtifactCreatureWhileControlNamed {
                             name,
                             minimum,
-                        } if controlled_names_for_type(world, object.controller, name, minimum)
-                            == usize::from(minimum) =>
+                        } if controlled_names_for_type(world, object.controller, name)
+                            >= usize::from(minimum) =>
                         {
                             Some((17, true, None))
                         }

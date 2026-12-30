@@ -104,49 +104,51 @@ pub(super) fn devotion_in_world<W: CharacteristicWorld + ?Sized>(
     player: Player,
     colors: u8,
 ) -> u64 {
-    let rows = world.game().state.objects.len();
-    legality_work::charge(rows);
-    #[cfg(feature = "test-support")]
-    DEVOTION_ROWS.set(DEVOTION_ROWS.get().saturating_add(rows));
-    let prospective = world.prospective_entrant();
-    let mut total = 0;
-    for index in 0..world.game().state.objects.len() {
-        let id = index as CardId;
-        let object = world.object(id);
-        if object.zone != Zone::Battlefield
-            || object.controller != player
-            || prospective == Some(id)
-            || world.face_down(id)
-        {
-            continue;
-        }
-        for group in object.card.static_ability_groups() {
-            for fragment in group.fragments {
-                if let crate::cards::StaticAbilityFragment::DevotionIncrease(amount) = *fragment
-                    && entry_modes::group_enabled(world, world.reference(id), group)
-                {
-                    total += u64::from(amount);
+    ability_evaluation::devotion(world, player, colors, || {
+        let rows = world.game().state.objects.len();
+        legality_work::charge(rows);
+        #[cfg(feature = "test-support")]
+        DEVOTION_ROWS.set(DEVOTION_ROWS.get().saturating_add(rows));
+        let prospective = world.prospective_entrant();
+        let mut total = 0;
+        for index in 0..world.game().state.objects.len() {
+            let id = index as CardId;
+            let object = world.object(id);
+            if object.zone != Zone::Battlefield
+                || object.controller != player
+                || prospective == Some(id)
+                || world.face_down(id)
+            {
+                continue;
+            }
+            for group in object.card.static_ability_groups() {
+                for fragment in group.fragments {
+                    if let crate::cards::StaticAbilityFragment::DevotionIncrease(amount) = *fragment
+                        && entry_modes::group_enabled(world, world.reference(id), group)
+                    {
+                        total += u64::from(amount);
+                    }
                 }
             }
+            let recipe = world.recipe(id);
+            if recipe.exceptions.has_no_mana_cost() {
+                continue;
+            }
+            // A lower merged component contributes abilities but no symbols.
+            let top = recipe.top();
+            if let Some(room) = top.room()
+                && let Some(doors) = rooms::doors(world, id)
+            {
+                total += doors
+                    .active_halves(room)
+                    .map(|half| half.mana_symbols_of_colors(colors))
+                    .sum::<u64>();
+            } else {
+                total += top.mana_symbols_of_colors(colors);
+            }
         }
-        let recipe = world.recipe(id);
-        if recipe.exceptions.has_no_mana_cost() {
-            continue;
-        }
-        // A lower merged component contributes abilities but no symbols.
-        let top = recipe.top();
-        if let Some(room) = top.room()
-            && let Some(doors) = rooms::doors(world, id)
-        {
-            total += doors
-                .active_halves(room)
-                .map(|half| half.mana_symbols_of_colors(colors))
-                .sum::<u64>();
-        } else {
-            total += top.mana_symbols_of_colors(colors);
-        }
-    }
-    total
+        total
+    })
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

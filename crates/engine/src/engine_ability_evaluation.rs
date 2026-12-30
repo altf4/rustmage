@@ -54,6 +54,7 @@ struct Layers {
     cycling_cards_in_graveyard: [Option<usize>; 2],
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
     filtered_counts: Vec<FilteredCount>,
+    devotion: Vec<(Player, u8, u64)>,
     noncreature_artifact_mana_values: Option<[i128; 2]>,
     hand_card_counts: Option<[usize; 2]>,
     continuous_land_plays: [Option<u64>; 2],
@@ -164,6 +165,7 @@ pub(super) fn during_visit<T>(
             cycling_cards_in_graveyard: [None; 2],
             named_land_effects: None,
             filtered_counts: Vec::new(),
+            devotion: Vec::new(),
             noncreature_artifact_mana_values: None,
             hand_card_counts: None,
             continuous_land_plays: [None; 2],
@@ -911,6 +913,30 @@ pub(super) fn filtered_count<W: CharacteristicWorld + ?Sized>(
             name,
             value,
         });
+    });
+    value
+}
+
+/// Earlier-layer devotion is independent of the permanent whose type is being tested.
+pub(super) fn devotion<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    controller: Player,
+    colors: u8,
+    compute: impl FnOnce() -> u64,
+) -> u64 {
+    if let Some(value) = current(world, |layers| {
+        legality_work::rows(&layers.devotion)
+            .iter()
+            .find(|&&(player, mask, _)| player == controller && mask == colors)
+            .map(|&(_, _, value)| value)
+    })
+    .flatten()
+    {
+        return value;
+    }
+    let value = compute();
+    current(world, |layers| {
+        layers.devotion.push((controller, colors, value))
     });
     value
 }
