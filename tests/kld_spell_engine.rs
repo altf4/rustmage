@@ -1,0 +1,315 @@
+//! Kaladesh exact stack targets and damage-prevention choices.
+use crate::support::*;
+use rustmage as _;
+use rustmage_core::{
+    cards::{authored::CardRules, *},
+    engine::*,
+};
+
+const P: Player = Player::P0;
+const Q: Player = Player::P1;
+
+const CAPTURE: CardRules = CardRules {
+    effect: Effect::Aura(one(TargetRule::OPPOSING_CREATURE)),
+    aura: Some(AuraSpec {
+        kinds: CREATURE_KIND,
+        relation: CastRelation::Opponent,
+    }),
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::ATTACHED_CANT_ATTACK],
+    }],
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SpellCast {
+            relation: CastRelation::Opponent,
+            filter: CastFilter::TargetCount {
+                filter: &CastFilter::Any,
+                count: 1,
+            },
+            ordinal: None,
+        },
+        &[Instruction::ChangeCastSpellTargets],
+    )],
+    ..CardRules::EMPTY
+};
+
+const COLORLESS_COUNTER: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::SpellCharacteristics {
+            colors: 0,
+            min_mana: 0,
+            max_mana: u64::MAX,
+        }),
+        &[Instruction::Counter],
+    ),
+    ..CardRules::EMPTY
+};
+
+const REDIRECT: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::SPELL),
+        &[Instruction::ChangeSingleStackTarget],
+    ),
+    ..CardRules::EMPTY
+};
+
+const TWO_HITS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec {
+            rule: TargetRule::CREATURE,
+            min: 2,
+            max: 2,
+        }),
+        &[Instruction::DamageAllTargetsScaled(AmountValue::Fixed(2))],
+    ),
+    ..CardRules::EMPTY
+};
+
+const SOURCE_SHIELD: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::ZERO,
+        &[
+            Instruction::ActivationPlayerCounterCost(PlayerCounterCost {
+                kind: PlayerCounterKind::Energy,
+                amount: 2,
+            }),
+            Instruction::PreventNextSourceDamageToController { color: None },
+        ],
+    )],
+    ..CardRules::EMPTY
+};
+
+const DAMAGE_DEALER: CardRules = CardRules {
+    effect: Effect::Creature(3, 6),
+    activated: &[ActivatedAbility {
+        targets: one(TargetRule::Any),
+        ..ActivatedAbility::untargeted(ActivationCost::ZERO, &[Instruction::damage(2)])
+    }],
+    ..CardRules::EMPTY
+};
+
+const PLAYER_FOG: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::PreventAttackerCombatDamageThisTurn],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn passes(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+fn branch(game: &mut Game, action: Action) {
+    let original = game.snapshot();
+    let mut indexed = game.clone();
+    let actor = game.actor().unwrap();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|a| *a == action)
+        .unwrap();
+    indexed.apply_index(actor, game.revision(), index).unwrap();
+    act(game, action);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    indexed.restore(&original).unwrap();
+    assert_eq!(indexed.snapshot(), original);
+}
+
+fn activate(game: &mut Game, source: CardId, target: Option<Target>) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    if let Some(target) = target {
+        act(game, Action::ChooseTarget { target });
+    }
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(game);
+    }
+}
+
+#[test]
+fn capture_changes_the_exact_opposing_spells_target_before_priority() {
+    let aura = Card::from_name("Pacifism").unwrap();
+    let _rules = fixture_rules::activate(&[(aura, &CAPTURE)]);
+    let mut game = scenario(P);
+    let enchanted = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let offered = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let aura = spawn(&mut game, P, aura, Zone::Hand);
+    let shot = put(&mut game, Q, "Shock", Zone::Hand);
+    cast(&mut game, aura, Some(Target::Card(enchanted)));
+    settle(&mut game);
+    assert_eq!(
+        game.object_view(aura).attached_to,
+        Some(game.object_ref(enchanted))
+    );
+    act(&mut game, Action::Pass);
+    cast(&mut game, shot, Some(Target::Card(offered)));
+    assert_eq!(game.observe(P).stack.len(), 2);
+    passes(&mut game);
+    assert_eq!(game.state.pending, Pending::Priority);
+    assert_eq!(
+        game.observe(P).stack[0].targets[0].object,
+        Some(game.object_ref(enchanted))
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(enchanted).damage, 2);
+    assert_eq!(game.object_view(offered).damage, 0);
+}
+
+#[test]
+fn colorless_counter_distinguishes_effective_color_from_spell_type() {
+    let proxy = Card::from_name("Counterspell").unwrap();
+    let _rules = fixture_rules::activate(&[(proxy, &COLORLESS_COUNTER)]);
+    let mut game = scenario(P);
+    let counter = spawn(&mut game, Q, proxy, Zone::Hand);
+    let colored = put(&mut game, P, "Grizzly Bears", Zone::Hand);
+    let uncolored = put(&mut game, P, "Mind Stone", Zone::Hand);
+
+    let mut wrong = game.clone();
+    cast(&mut wrong, colored, None);
+    act(&mut wrong, Action::Pass);
+    reject(&mut wrong, Action::AnnounceCast { card: counter });
+
+    cast(&mut game, uncolored, None);
+    act(&mut game, Action::Pass);
+    cast(&mut game, counter, Some(Target::Spell(uncolored)));
+    settle(&mut game);
+    assert_eq!(game.object_view(uncolored).zone, Zone::Graveyard);
+}
+
+#[test]
+fn a_bound_spell_retarget_can_keep_its_originals_or_change_one_of_two_targets() {
+    let dealer = Card::from_name("Shock").unwrap();
+    let retarget = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(dealer, &TWO_HITS), (retarget, &REDIRECT)]);
+    let mut game = scenario(P);
+    let first = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let second = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let third = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let dealer = spawn(&mut game, P, dealer, Zone::Hand);
+    let redirect = spawn(&mut game, Q, retarget, Zone::Hand);
+    announce(
+        &mut game,
+        dealer,
+        &[Target::Card(first), Target::Card(second)],
+    );
+    act(&mut game, Action::Pass);
+    cast(&mut game, redirect, Some(Target::Spell(dealer)));
+    passes(&mut game);
+    assert!(matches!(game.state.pending, Pending::Retarget { .. }));
+    assert_eq!(game.actor(), Some(Q));
+
+    let mut unchanged = game.clone();
+    branch(&mut unchanged, Action::FinishStackTargets);
+    settle(&mut unchanged);
+    assert_eq!(unchanged.object_view(first).zone, Zone::Graveyard);
+    assert_eq!(unchanged.object_view(second).zone, Zone::Graveyard);
+    assert_eq!(unchanged.object_view(third).zone, Zone::Battlefield);
+
+    reject(
+        &mut game,
+        Action::SetStackTarget {
+            index: 2,
+            target: Target::Card(third),
+        },
+    );
+    branch(
+        &mut game,
+        Action::SetStackTarget {
+            index: 1,
+            target: Target::Card(third),
+        },
+    );
+    branch(&mut game, Action::FinishStackTargets);
+    settle(&mut game);
+    assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(second).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(third).zone, Zone::Graveyard);
+}
+
+#[test]
+fn chosen_source_shield_prevents_repeated_hits_to_its_recipient_this_turn() {
+    let proxy = Card::from_name("Glorious Anthem").unwrap();
+    let dealer = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(proxy, &SOURCE_SHIELD), (dealer, &DAMAGE_DEALER)]);
+    let mut game = scenario(P);
+    let enchantment = spawn(&mut game, P, proxy, Zone::Battlefield);
+    let source = spawn(&mut game, P, dealer, Zone::Battlefield);
+    let other = spawn(&mut game, P, dealer, Zone::Battlefield);
+    let recipient = spawn(&mut game, P, dealer, Zone::Battlefield);
+    let source = game.object_ref(source);
+    game.state.players[P.index()].add_player_counter(PlayerCounterKind::Energy, 2);
+    activate(&mut game, enchantment, None);
+    passes(&mut game);
+    assert!(
+        game.observe(P)
+            .damage_source_choice
+            .unwrap()
+            .candidates
+            .contains(&source)
+    );
+    assert!(game.observe(Q).damage_source_choice.is_none());
+    branch(&mut game, Action::ChooseDamageSource { source });
+    settle(&mut game);
+
+    for _ in 0..2 {
+        activate(&mut game, source.card, Some(Target::Player(P)));
+        settle(&mut game);
+        assert_eq!(game.state.players[P.index()].life, 20);
+    }
+    activate(&mut game, source.card, Some(Target::Card(recipient)));
+    settle(&mut game);
+    assert_eq!(game.object_view(recipient).damage, 2);
+    activate(&mut game, source.card, Some(Target::Player(Q)));
+    settle(&mut game);
+    assert_eq!(game.state.players[Q.index()].life, 18);
+    activate(&mut game, other, Some(Target::Player(P)));
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 18);
+}
+
+#[test]
+fn player_combat_fog_keeps_combat_damage_to_creatures() {
+    let proxy = Card::from_name("Fog").unwrap();
+    let _rules = fixture_rules::activate(&[(proxy, &PLAYER_FOG)]);
+    let mut game = scenario(P);
+    let blocked = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let unblocked = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let blocker = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let spell = spawn(&mut game, P, proxy, Zone::Hand);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    game.begin_step(Step::BeginCombat);
+    passes(&mut game);
+    act(&mut game, Action::Attack { card: blocked });
+    act(&mut game, Action::Attack { card: unblocked });
+    act(&mut game, Action::FinishAttackers);
+    passes(&mut game);
+    act(
+        &mut game,
+        Action::Block {
+            blocker,
+            attacker: blocked,
+        },
+    );
+    act(&mut game, Action::FinishBlockers);
+    for _ in 0..8 {
+        if game.state.step == Step::EndCombat {
+            break;
+        }
+        act(&mut game, Action::Pass);
+    }
+    assert_eq!(game.state.step, Step::EndCombat);
+    assert_eq!(game.state.players[Q.index()].life, 20);
+    assert_eq!(game.object_view(blocked).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(blocker).zone, Zone::Graveyard);
+}
