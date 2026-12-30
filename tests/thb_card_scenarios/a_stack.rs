@@ -5,8 +5,10 @@ use super::a_grave::play;
 use crate::support::*;
 use crate::thb::{aim, branch};
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
-use rustmage_core::{cards::*, engine::*};
+use rustmage_core::{
+    cards::{authored::CardRules, *},
+    engine::*,
+};
 
 pub(super) fn priority(g: &mut Game, p: Player) {
     if g.actor() != Some(p) {
@@ -570,4 +572,80 @@ fn linked_spell_exile_offers_doubled_trigger_links_in_owner_order() {
     assert_eq!(game.state.players[other.index()].life, 18);
     assert_eq!(game.object_view(first.card).zone, Zone::Exile);
     assert_eq!(game.object_view(second.card).zone, Zone::Graveyard);
+}
+
+#[test]
+fn stack_sweep_removes_spell_copies_under_a_prohibition_on_countering() {
+    let p = Player::P0;
+    let sweep = Card::from_name("Negate").unwrap();
+    let _rules = fixture_rules::activate(&[(sweep, &SWEEP_STACK)]);
+    let mut game = scenario(p);
+    put(&mut game, p, "Spider-Punk", Zone::Battlefield);
+    let pegasus = put(&mut game, p, "Sunmane Pegasus", Zone::Battlefield);
+    let sweep_card = spawn(&mut game, p, sweep, Zone::Hand);
+    let (spell, copy) = copied_divination(&mut game, p);
+    let copied_card = game.state.stack.last().unwrap().source.unwrap().object.card;
+    act(&mut game, activation(pegasus, 0));
+    pay(&mut game);
+    let ability = game.state.stack.last().unwrap().id;
+    cast(&mut game, sweep_card, None);
+    passes(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Exile);
+    assert_eq!(game.object_view(copied_card).zone, Zone::Outside);
+    assert!(!game.state.stack.iter().any(|item| item.id == copy));
+    assert_eq!(game.state.stack.len(), 1);
+    assert_eq!(game.state.stack[0].id, ability);
+    settle(&mut game);
+    assert!(game.keywords(pegasus).contains(Keywords::VIGILANCE));
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 0);
+}
+
+#[test]
+fn stack_sweep_visits_wide_spell_and_ability_cohorts_once_per_phase() {
+    let p = Player::P0;
+    let sweep = Card::from_name("Negate").unwrap();
+    let _rules = fixture_rules::activate(&[(sweep, &SWEEP_STACK)]);
+    let mut widths = Vec::new();
+    for (spells, abilities) in [(8, 8), (72, 8), (8, 72), (72, 72)] {
+        let mut game = scenario(p);
+        game.state.players[p.index()].mana = [160; 6];
+        let sweep_card = spawn(&mut game, p, sweep, Zone::Hand);
+        let pegasus = put(&mut game, p, "Sunmane Pegasus", Zone::Battlefield);
+        let mut targets = Vec::new();
+        for _ in 0..abilities {
+            act(&mut game, activation(pegasus, 0));
+            act(
+                &mut game,
+                Action::PayCosts {
+                    payment: [1, 0, 0, 0, 0, 1],
+                },
+            );
+        }
+        for _ in 0..spells {
+            let id = put(&mut game, p, "Revitalize", Zone::Hand);
+            act(&mut game, Action::AnnounceCast { card: id });
+            act(
+                &mut game,
+                Action::PayCosts {
+                    payment: [1, 0, 0, 0, 0, 1],
+                },
+            );
+            targets.push(id);
+        }
+        cast(&mut game, sweep_card, None);
+        act(&mut game, Action::Pass);
+        Game::take_stack_spell_batch_rows();
+        act(&mut game, Action::Pass);
+        let work = Game::take_stack_spell_batch_rows();
+        widths.push((spells, abilities, work));
+        assert!(game.state.stack.is_empty());
+        assert!(
+            targets
+                .iter()
+                .all(|&card| game.object_view(card).zone == Zone::Exile)
+        );
+        assert!(!game.keywords(pegasus).contains(Keywords::VIGILANCE));
+        assert!(work >= spells + abilities, "{widths:?}");
+        assert!(work <= 40 * (spells + abilities) + 128, "{widths:?}");
+    }
 }

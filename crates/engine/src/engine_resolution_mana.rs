@@ -505,6 +505,44 @@ impl Game {
             self.queue_state_triggers();
         }
     }
+    pub(super) fn exile_spells_and_counter_abilities(&mut self) {
+        let mut spells = Vec::new();
+        legality_work::stack_spell_batch_rows(self.state.stack.len());
+        for item in &self.state.stack {
+            if item.kind == StackKind::Spell
+                && let Some(source) = item.source
+            {
+                spells.push(source.id);
+            }
+        }
+        if !spells.is_empty() {
+            let events = self.exile_stack_spell_batch(&spells);
+            self.finish_zone_events(&events, &[]);
+        }
+        // A spell exile is a move, not a counter. Only the ability part
+        // respects the one active rule that can forbid ability counters.
+        if self.state.static_sources.iter().any(|&id| {
+            self.active_rule_fragment(id, |fragment| {
+                matches!(
+                    fragment,
+                    crate::cards::StaticAbilityFragment::StackItemsCannotBeCountered
+                )
+            })
+        }) {
+            return;
+        }
+        legality_work::stack_spell_batch_rows(self.state.stack.len());
+        let abilities = self
+            .state
+            .stack
+            .extract_if(.., |item| item.kind != StackKind::Spell)
+            .collect::<Vec<_>>();
+        self.retain_stack_batch_for_triggers(&abilities);
+        if abilities.iter().any(SpellView::is_original_state_trigger) {
+            self.queue_state_triggers();
+        }
+    }
+
     /// Explicit counters share one check. Abilities are independent of their source spell.
     pub(super) fn counter_stack_item(&mut self, id: u64, exile: bool) -> bool {
         self.counter_stack_item_to(id, if exile { Zone::Exile } else { Zone::Graveyard })

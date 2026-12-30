@@ -162,41 +162,65 @@ impl SpellView {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    /// Retain the last controller of an associated stack object and the final
-    /// choices of an ability referenced by a nontargeting copy effect (CR 608.2h).
+    /// Retain the last controller and chosen spell or ability values for
+    /// pending packets without repeatedly traversing the remaining stack.
     pub(super) fn retain_departing_stack_for_triggers(&mut self, departed: &SpellView) {
-        let ability = matches!(
-            departed.kind,
-            StackKind::ActivatedAbility { .. }
-                | StackKind::TriggeredAbility { .. }
-                | StackKind::DecayedAttack
-        )
-        .then_some(departed);
-        let link = StackLink {
-            id: departed.id,
-            controller: departed.controller,
-        };
-        let retain = |packet: &mut SpellView| {
-            if packet.related_stack.is_some_and(|related| {
-                related.id == link.id && related.controller != link.controller
-            }) && packet.program().is_some_and(|(_, program)| {
-                program.iter().any(|instruction| {
-                    matches!(
-                        instruction,
-                        Instruction::CounterUnlessPay {
-                            subject: crate::cards::CounterSubject::RelatedAbilityController,
-                            ..
-                        } | Instruction::DamagePlayers(PlayerSet::RelatedStackController, _)
-                    )
+        self.retain_departing_stack_packets(|id| (departed.id == id).then_some(departed), false);
+    }
+
+    pub(super) fn retain_stack_batch_for_triggers(&mut self, departed: &[SpellView]) {
+        if departed.is_empty() {
+            return;
+        }
+        let mut packets = linear::IdMap::<Option<&SpellView>>::default();
+        for item in legality_work::rows(departed) {
+            legality_work::stack_spell_batch_rows(1);
+            *packets.entry(u128::from(item.id)) = Some(item);
+        }
+        self.retain_departing_stack_packets(
+            |id| packets.get(u128::from(id)).copied().flatten(),
+            true,
+        );
+    }
+
+    fn retain_departing_stack_packets<'a>(
+        &mut self,
+        departed: impl Fn(u64) -> Option<&'a SpellView>,
+        include_spells: bool,
+    ) {
+        let retain = |packet: &mut SpellView, spell_values: bool| {
+            legality_work::stack_spell_batch_rows(1);
+            if let Some(related) = packet.related_stack
+                && let Some(old) = departed(related.id)
+                && related.controller != old.controller
+                && packet.program().is_some_and(|(_, program)| {
+                    program.iter().any(|instruction| {
+                        matches!(
+                            instruction,
+                            Instruction::CounterUnlessPay {
+                                subject: crate::cards::CounterSubject::RelatedAbilityController,
+                                ..
+                            } | Instruction::DamagePlayers(PlayerSet::RelatedStackController, _)
+                        )
+                    })
                 })
-            }) {
-                packet.related_stack = Some(link);
-            }
-            if let Some(departed) = ability
-                && let Some(event) = packet.copy_event.as_mut()
-                && event.spell.id == link.id
             {
-                event.spell = departed.clone();
+                packet.related_stack = Some(StackLink {
+                    id: old.id,
+                    controller: old.controller,
+                });
+            }
+            if let Some(event) = packet.copy_event.as_mut()
+                && let Some(old) = departed(event.spell.id)
+                && (spell_values
+                    || matches!(
+                        old.kind,
+                        StackKind::ActivatedAbility { .. }
+                            | StackKind::TriggeredAbility { .. }
+                            | StackKind::DecayedAttack
+                    ))
+            {
+                event.spell = old.clone();
             }
         };
         for packet in self
@@ -206,18 +230,46 @@ impl Game {
             .chain(&mut self.state.pending_triggers)
             .chain(&mut self.state.ordering_triggers)
         {
-            retain(packet);
+            retain(packet, include_spells);
         }
         if let Some(copies) = self.state.stack_copy_data.as_mut() {
             for packet in &mut copies.delayed {
-                retain(packet);
+                retain(packet, false);
             }
             if let Some(retarget) = &mut copies.retarget {
-                retain(&mut retarget.item);
-                retain(&mut retarget.template);
+                retain(&mut retarget.item, false);
+                retain(&mut retarget.template, false);
             }
         }
     }
+
+    pub(super) fn prepare_stack_spell_departures<'a>(
+        &mut self,
+        views: impl Iterator<Item = &'a ObjectView>,
+    ) {
+        let mut departures = linear::IdMap::<Option<&ObjectView>>::default();
+        for view in views {
+            legality_work::stack_spell_batch_rows(1);
+            *departures.entry(linear::identity(Some(view.reference))) = Some(view);
+        }
+        if departures.values().is_empty() {
+            return;
+        }
+        self.capture_waiting_stack_source_types(&departures);
+        legality_work::stack_spell_batch_rows(self.state.stack.len());
+        let departed = self
+            .state
+            .stack
+            .extract_if(.., |packet| {
+                packet.kind == StackKind::Spell
+                    && departures
+                        .get(linear::identity(packet.source.map(|source| source.object)))
+                        .is_some()
+            })
+            .collect::<Vec<_>>();
+        self.retain_stack_batch_for_triggers(&departed);
+    }
+
     pub(super) fn stack_target_rule_matches<W: ability_world::CharacteristicWorld + ?Sized>(
         &self,
         world: &W,

@@ -3793,6 +3793,7 @@ struct ZoneObservers {
     library_arrangement: Option<Player>,
     library_top_witnesses: Option<LibraryTopWitnesses>,
     private_library_hand_pick: bool,
+    stack_departures_prepared: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -3806,6 +3807,7 @@ struct LibraryTopWitnesses {
 enum BatchMoveCause {
     Ordinary,
     ExileLibraryPrefix,
+    ExileStackSpells,
     BottomExiledCards,
     PrivateLibraryHandPick,
     SbaDeathsAndExiles([Option<CardId>; 2]),
@@ -13679,6 +13681,10 @@ impl Game {
         )
     }
 
+    pub(super) fn exile_stack_spell_batch(&mut self, ids: &[CardId]) -> Vec<ZoneChange> {
+        self.move_objects_raw_configured(ids, Zone::Exile, None, BatchMoveCause::ExileStackSpells)
+    }
+
     fn move_objects_raw_configured(
         &mut self,
         ids: &[CardId],
@@ -13738,54 +13744,64 @@ impl Game {
                 );
             }
         }
-        let before: Vec<_> = ids
-            .iter()
-            .map(|&id| {
-                let destination = match cause {
-                    BatchMoveCause::SbaDeathsAndExiles(exiles) if exiles.contains(&Some(id)) => {
-                        Zone::Exile
-                    }
-                    _ => destination,
-                };
-                assert!(
-                    destination != Zone::Battlefield
-                        || !matches!(
-                            self.state.objects[id as usize].card.entry_tapped(),
-                            EntryTapped::PayLife(_)
-                                | EntryTapped::UnlessBehold(_)
-                                | EntryTapped::UnlessRevealOrControlSubtype(_)
-                                | EntryTapped::UnlessRevealEitherSubtype(..)
-                        ),
-                    "choice-bearing entry must be staged"
-                );
-                let view = self.object_view(id);
-                let counters = self.pre_entry_counters(&view, destination);
-                let rules = match cause {
-                    BatchMoveCause::Ordinary
-                    | BatchMoveCause::ExileLibraryPrefix
-                    | BatchMoveCause::BottomExiledCards
-                    | BatchMoveCause::PrivateLibraryHandPick
-                    | BatchMoveCause::SbaDeathsAndExiles(_)
-                    | BatchMoveCause::PutOnLibrary { .. } => {
-                        self.freeze_zone_rules(&view, destination, None)
-                    }
-                    BatchMoveCause::Discard { cause, cycled } => {
-                        self.freeze_discard_rules(&view, cause, cycled == Some(view.reference))
-                    }
-                };
-                let controller = self.raw_entry_controller(&view, destination, None);
-                let tapped = destination == Zone::Battlefield
-                    && self.enters_tapped_for(id, controller.unwrap_or(view.controller));
-                let (establishes_day, entry_emblem) =
-                    self.raw_entry_designations(&view, destination, controller);
-                (
-                    view,
-                    destination,
-                    rules,
-                    (tapped, counters, establishes_day, entry_emblem, controller),
-                )
-            })
-            .collect();
+        let collect_before = || {
+            ids.iter()
+                .map(|&id| {
+                    let destination = match cause {
+                        BatchMoveCause::SbaDeathsAndExiles(exiles)
+                            if exiles.contains(&Some(id)) =>
+                        {
+                            Zone::Exile
+                        }
+                        _ => destination,
+                    };
+                    assert!(
+                        destination != Zone::Battlefield
+                            || !matches!(
+                                self.state.objects[id as usize].card.entry_tapped(),
+                                EntryTapped::PayLife(_)
+                                    | EntryTapped::UnlessBehold(_)
+                                    | EntryTapped::UnlessRevealOrControlSubtype(_)
+                                    | EntryTapped::UnlessRevealEitherSubtype(..)
+                            ),
+                        "choice-bearing entry must be staged"
+                    );
+                    let view = self.object_view(id);
+                    let counters = self.pre_entry_counters(&view, destination);
+                    let rules = match cause {
+                        BatchMoveCause::Ordinary
+                        | BatchMoveCause::ExileLibraryPrefix
+                        | BatchMoveCause::ExileStackSpells
+                        | BatchMoveCause::BottomExiledCards
+                        | BatchMoveCause::PrivateLibraryHandPick
+                        | BatchMoveCause::SbaDeathsAndExiles(_)
+                        | BatchMoveCause::PutOnLibrary { .. } => {
+                            self.freeze_zone_rules(&view, destination, None)
+                        }
+                        BatchMoveCause::Discard { cause, cycled } => {
+                            self.freeze_discard_rules(&view, cause, cycled == Some(view.reference))
+                        }
+                    };
+                    let controller = self.raw_entry_controller(&view, destination, None);
+                    let tapped = destination == Zone::Battlefield
+                        && self.enters_tapped_for(id, controller.unwrap_or(view.controller));
+                    let (establishes_day, entry_emblem) =
+                        self.raw_entry_designations(&view, destination, controller);
+                    (
+                        view,
+                        destination,
+                        rules,
+                        (tapped, counters, establishes_day, entry_emblem, controller),
+                    )
+                })
+                .collect::<Vec<_>>()
+        };
+        let stack_departures_prepared = matches!(cause, BatchMoveCause::ExileStackSpells);
+        let before = if stack_departures_prepared {
+            ability_evaluation::during_stack_spell_lookup(self, collect_before)
+        } else {
+            collect_before()
+        };
         self.capture_event_object_facts(before.iter().map(|(view, _, _, _)| view));
         self.capture_source_quantities(before.iter().map(|(view, _, _, _)| view));
         let planned = self.plan_zone_batch(before);
@@ -13856,6 +13872,14 @@ impl Game {
             BatchMoveCause::BottomExiledCards => [Some(0); 2],
             _ => [None; 2],
         };
+        if stack_departures_prepared {
+            self.prepare_stack_spell_departures(
+                planned
+                    .iter()
+                    .filter(|(_, plan, _)| !plan.prevented)
+                    .map(|(view, _, _)| view),
+            );
+        }
         let events = planned
             .into_iter()
             .map(
@@ -13891,6 +13915,7 @@ impl Game {
                                 cause,
                                 BatchMoveCause::PrivateLibraryHandPick
                             ),
+                            stack_departures_prepared,
                         },
                     );
                     if matches!(
@@ -14169,10 +14194,42 @@ impl Game {
     /// Waiting abilities may reach the stack after their exact sources leave.
     /// Preserve event facts while retaining source targeting LKI.
     pub(super) fn capture_waiting_source_types(&mut self, before: &ObjectView, phasing_out: bool) {
+        self.capture_waiting_source_changes(Some(before), None, phasing_out);
+    }
+
+    pub(super) fn capture_waiting_stack_source_types(
+        &mut self,
+        departures: &linear::IdMap<Option<&ObjectView>>,
+    ) {
+        self.capture_waiting_source_changes(None, Some(departures), false);
+    }
+
+    fn capture_waiting_source_changes<'a>(
+        &mut self,
+        single: Option<&'a ObjectView>,
+        departures: Option<&linear::IdMap<Option<&'a ObjectView>>>,
+        phasing_out: bool,
+    ) {
+        let source_view = |object: Option<ObjectRef>| {
+            single.or_else(|| *departures?.get(linear::identity(object))?)
+        };
+        let update_delayed = |item: &mut SpellView| {
+            if let Some(before) = source_view(item.source.map(|source| source.object)) {
+                item.remember_source_types_at_departure(before);
+                item.remember_source_target_lki_at_departure(before);
+            }
+            if departures.is_some()
+                && let Some(event) = &item.cast_event
+                && let Some(before) = source_view(Some(event.object))
+            {
+                item.remember_source_target_lki_at_departure(before);
+            }
+        };
         let state = &mut self.state;
         let blocks = &state.blocks;
         let objects = &state.objects;
         let combat_opponents = std::cell::LazyCell::new(|| {
+            let before = single.or_rollback("a battlefield source's combat opponents");
             let mut rows = Vec::new();
             for &(blocker, attacker) in blocks {
                 let (other, blocking) = if attacker == before.id {
@@ -14210,6 +14267,15 @@ impl Game {
             )
         {
             item.visit_with_captured_copies_mut(|packet| {
+                if departures.is_some()
+                    && let Some(event) = &packet.cast_event
+                    && let Some(before) = source_view(Some(event.object))
+                {
+                    packet.remember_source_target_lki_at_departure(before);
+                }
+                let Some(before) = source_view(packet.source.map(|source| source.object)) else {
+                    return;
+                };
                 // Phasing skips the zone-change hooks that normally retain source types
                 // and keywords. Capture them before any permanent in the batch phases out.
                 if phasing_out && packet.remember_source_types_at_departure(before) {
@@ -14269,8 +14335,7 @@ impl Game {
         .flatten()
         .flatten()
         {
-            item.remember_source_types_at_departure(before);
-            item.remember_source_target_lki_at_departure(before);
+            update_delayed(item);
         }
         for item in state
             .combat_rules
@@ -14280,8 +14345,7 @@ impl Game {
             .flatten()
             .map(|row| &mut row.trigger)
         {
-            item.remember_source_types_at_departure(before);
-            item.remember_source_target_lki_at_departure(before);
+            update_delayed(item);
         }
         for item in state
             .delayed_target_events
@@ -14313,12 +14377,13 @@ impl Game {
                     .map(|row| &mut row.source),
             )
         {
-            item.remember_source_types_at_departure(before);
-            item.remember_source_target_lki_at_departure(before);
+            update_delayed(item);
         }
         if let Some(batches) = &mut state.delayed_sacrifices {
             for batch in batches.iter_mut() {
-                if batch.view.source == before.reference {
+                if let Some(before) = source_view(Some(batch.view.source))
+                    && batch.view.source == before.reference
+                {
                     batch.facts.kinds = before.kinds;
                 }
             }
@@ -14465,6 +14530,7 @@ impl Game {
             library_arrangement,
             library_top_witnesses,
             private_library_hand_pick,
+            stack_departures_prepared,
         } = observers;
         let id = before.id;
         let was_card = self.merged_permanent(before.reference).map_or_else(
@@ -14523,7 +14589,7 @@ impl Game {
             self.capture_public_hand_exiles();
         }
         self.capture_mana_copy_source_departure(&before);
-        if before.zone == Zone::Stack {
+        if before.zone == Zone::Stack && !stack_departures_prepared {
             self.capture_stack_copy_departure(id);
         }
         let destination = plan.destination;
@@ -14853,7 +14919,7 @@ impl Game {
                 .exile_links
                 .retain(|link| link.exiled != before.reference);
         }
-        if before.zone == Zone::Stack {
+        if before.zone == Zone::Stack && !stack_departures_prepared {
             self.capture_waiting_source_types(&before, false);
             if let Some(index) = self.state.stack.iter().position(|spell| {
                 spell.kind == StackKind::Spell

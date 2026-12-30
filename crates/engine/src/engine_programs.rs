@@ -7515,7 +7515,7 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::ExileSpellsAndCounterAbilities => {}
+                Instruction::ExileSpellsAndCounterAbilities => self.exile_spells_and_counter_abilities(),
                 Instruction::ReturnLinkedExileToHand
                 | Instruction::ReturnLinkedExileToHandRememberCount => self.return_linked_exile(
                     &item,

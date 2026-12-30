@@ -86,6 +86,7 @@ struct Layers {
     characteristic_attachments: Option<ExactRecipientRows>,
     source_linked_characteristics: Option<ExactRecipientRows>,
     stack_target_types: linear::IdMap<(u16, u16)>,
+    stack_spell_slots: Option<linear::IdIndex>,
     creature_type_rows: Option<ExactRecipientRows>,
     type_providers: Option<Rc<characteristic_layers::TypeProviders>>,
     face_down: Option<linear::IdIndex>,
@@ -198,6 +199,7 @@ pub(super) fn during_visit<T>(
             characteristic_attachments: None,
             source_linked_characteristics: None,
             stack_target_types: linear::IdMap::default(),
+            stack_spell_slots: None,
             creature_type_rows: None,
             type_providers: None,
             face_down: None,
@@ -234,6 +236,42 @@ pub(super) fn during_visit<T>(
         })),
     );
     visit()
+}
+
+/// Borrow an indexed stack while freezing the pre-event views of the spells
+/// in one move. Restore the previous scope before any zone move commits.
+pub(super) fn during_stack_spell_lookup<T>(game: &Game, read: impl FnOnce() -> T) -> T {
+    struct Restore<'a>(&'a Game, Option<linear::IdIndex>);
+    impl Drop for Restore<'_> {
+        fn drop(&mut self) {
+            current(self.0, |layers| layers.stack_spell_slots = self.1.take());
+        }
+    }
+
+    during_visit(game, || {
+        let mut slots = linear::IdIndex::default();
+        for (index, item) in legality_work::rows(&game.state.stack).iter().enumerate() {
+            legality_work::stack_spell_batch_rows(1);
+            if item.kind == StackKind::Spell
+                && let Some(source) = item.source
+            {
+                slots.insert(u128::from(source.id), index);
+            }
+        }
+        let previous = current(game, |layers| layers.stack_spell_slots.replace(slots)).flatten();
+        let _restore = Restore(game, previous);
+        read()
+    })
+}
+
+pub(super) fn stack_spell_slot(game: &Game, card: CardId) -> Option<Option<usize>> {
+    current(game, |layers| {
+        layers
+            .stack_spell_slots
+            .as_ref()
+            .map(|slots| slots.get(u128::from(card)))
+    })
+    .flatten()
 }
 
 fn current<W: CharacteristicWorld + ?Sized, T>(

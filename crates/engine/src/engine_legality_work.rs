@@ -249,6 +249,7 @@ thread_local! {
     static CONTROL_BATCH_ROWS: Cell<usize> = const { Cell::new(0) };
     static DEPARTURE_OBSERVER_ROWS: Cell<usize> = const { Cell::new(0) };
     static LIBRARY_BOTTOM_SLOT_MOVES: Cell<usize> = const { Cell::new(0) };
+    static STACK_SPELL_BATCH_ROWS: Cell<usize> = const { Cell::new(0) };
 }
 #[inline]
 pub(super) fn departure_observer_rows(_rows: usize) {
@@ -285,8 +286,18 @@ pub(super) fn library_bottom_slot_moves(slots: usize) {
     LIBRARY_BOTTOM_SLOT_MOVES.set(LIBRARY_BOTTOM_SLOT_MOVES.get().saturating_add(slots));
 }
 
+#[inline]
+pub(super) fn stack_spell_batch_rows(_rows: usize) {
+    #[cfg(feature = "test-support")]
+    STACK_SPELL_BATCH_ROWS.set(STACK_SPELL_BATCH_ROWS.get().saturating_add(_rows));
+}
+
 #[cfg(feature = "test-support")]
 impl Game {
+    pub fn take_stack_spell_batch_rows() -> usize {
+        STACK_SPELL_BATCH_ROWS.replace(0)
+    }
+
     pub fn take_departure_observer_rows() -> usize {
         DEPARTURE_OBSERVER_ROWS.replace(0)
     }
