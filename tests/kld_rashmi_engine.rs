@@ -205,3 +205,86 @@ fn a_countered_x_spell_retains_its_cast_mana_value_for_the_public_offer() {
     act(&mut game, Action::FinishResolutionCasts);
     assert_eq!(game.object_view(top).zone, Zone::Hand);
 }
+
+const CAST_VALUE_FLOOR: CardRules = CardRules {
+    effect: Effect::Creature(9, 10),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::OpponentSpellMinimumManaValue(4)],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn spell_value_floor_checks_creatures_and_noncreatures_and_bounds_paid_x() {
+    let actor = Player::P0;
+    let other = actor.other();
+    let look = named("Hill Giant");
+    let _rules = fixture_rules::activate(&[(look, &CAST_VALUE_FLOOR)]);
+    let mut game = scenario(actor);
+    let restriction = spawn(&mut game, other, look, Zone::Battlefield);
+    let cheap_spell = put(&mut game, actor, "Opt", Zone::Hand);
+    let cheap_creature = put(&mut game, actor, "Grizzly Bears", Zone::Hand);
+    let allowed_creature = put(&mut game, actor, "Solemn Simulacrum", Zone::Hand);
+    let variable = put(&mut game, actor, "Exsanguinate", Zone::Hand);
+    let offers = |game: &Game, card| {
+        game.legal_actions().iter().any(|action| matches!(action,
+            Action::AnnounceCast { card: candidate } | Action::Cast { card: candidate, .. } if *candidate == card
+        ))
+    };
+    for card in [cheap_spell, cheap_creature] {
+        reject(&mut game, Action::AnnounceCast { card });
+        assert!(!offers(&game, card));
+    }
+    assert!(offers(&game, allowed_creature));
+    let mut restricted = game.clone();
+    restricted.state.players[actor.index()].mana = [0, 0, 2, 0, 0, 1];
+    reject(&mut restricted, Action::AnnounceCast { card: variable });
+
+    let mut departed = game.clone();
+    departed.move_object(restriction, Zone::Graveyard);
+    assert!(offers(&departed, cheap_spell));
+    assert!(offers(&departed, cheap_creature));
+
+    game.state.players[actor.index()].mana = [0, 0, 2, 0, 0, 2];
+    act(&mut game, Action::AnnounceCast { card: variable });
+    let domain = game.x_choice().unwrap();
+    assert_eq!(
+        domain.intervals,
+        [XInterval {
+            minimum: 2,
+            maximum: 2
+        }]
+    );
+    reject(&mut game, Action::ChooseX { value: 1 });
+    reject(&mut game, Action::ChooseX { value: 3 });
+    act(&mut game, Action::ChooseX { value: 2 });
+    pay(&mut game);
+    assert_eq!(game.state.stack.last().unwrap().mana_value(), 4);
+    settle(&mut game);
+    assert_eq!(game.state.players[other.index()].life, 18);
+    assert_eq!(game.state.players[actor.index()].life, 22);
+}
+
+#[test]
+fn spell_value_floor_rejects_an_x_zero_top_card_during_free_resolution_casting() {
+    let actor = Player::P0;
+    let cast_floor = named("Hill Giant");
+    let rashmi = named("Grizzly Bears");
+    let _rules = fixture_rules::activate(&[(cast_floor, &CAST_VALUE_FLOOR), (rashmi, &RASHMI)]);
+    let mut game = scenario(actor);
+    spawn(&mut game, actor.other(), cast_floor, Zone::Battlefield);
+    spawn(&mut game, actor, rashmi, Zone::Battlefield);
+    let card = put(&mut game, actor, "Exsanguinate", Zone::Library);
+    let trigger = put(&mut game, actor, "Solemn Simulacrum", Zone::Hand);
+    cast(&mut game, trigger, None);
+    pass_pair(&mut game);
+    assert_eq!(game.state.pending, Pending::Priority);
+    assert_eq!(game.object_view(card).zone, Zone::Hand);
+    assert!(
+        game.observe(actor.other())
+            .known_hand
+            .contains(&game.object_ref(card))
+    );
+}

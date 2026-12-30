@@ -364,6 +364,8 @@ pub enum StaticAbilityFragment {
     OpponentSorceryTimingOnly,
     /// A noncreature spell's mana value cannot exceed its opposing caster's land count.
     OpponentNoncreatureSpellManaValueLimitedByLands,
+    /// An opposing spell must have at least this mana value after declaration.
+    OpponentSpellMinimumManaValue(u64),
     /// This permanent's controller cannot cast noncreature spells.
     ControllerCannotCastNoncreatureSpells,
 

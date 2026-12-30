@@ -557,6 +557,7 @@ impl Game {
                 | F::OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast
                 | F::OpponentSorceryTimingOnly
                 | F::OpponentNoncreatureSpellManaValueLimitedByLands
+                | F::OpponentSpellMinimumManaValue(_)
                 | F::ControllerCannotCastNoncreatureSpells
                 | F::Storied
                 | F::Ascend
