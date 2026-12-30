@@ -224,6 +224,14 @@ check_record!(
     ]
 );
 
+// Accepted library placements and their private order are reconstructed from
+// the recipient's decisions before the discard context resumes.
+check_record!(
+    discard_events::DiscardContext,
+    switch [],
+    replay [cause, sources, cycled, cycling_x, shuffles, library_top_order, after]
+);
+
 // The copy blueprint and in-flight characteristics are reconstructed from
 // the chosen donor and current layer state before committing the entry batch.
 check_record!(
