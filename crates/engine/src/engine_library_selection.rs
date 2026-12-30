@@ -55,6 +55,7 @@ pub(super) enum LibrarySelectionCompletion {
     MayPutLookedTopLandOrCreature,
     InspectOnly,
     RememberHandCount,
+    RememberRevealedCount,
     RevealHandsInTurnOrder,
     GainLifeForLegendary(u16),
     RememberEnteredCount(u16),
@@ -521,6 +522,30 @@ impl Game {
         self.start_library_selection_for_owner(item, item.controller, effect, completion)
     }
 
+    pub(super) fn reveal_until_match_to_battlefield(
+        &mut self,
+        item: &SpellView,
+        filter: LibrarySelectionFilter,
+    ) -> bool {
+        self.start_library_selection_completion(
+            item,
+            LibrarySelectionEffect {
+                spec: LibrarySelectionSpec {
+                    count: LibrarySelectionCount::Fixed(1),
+                    filter,
+                    optional: false,
+                    reveal: true,
+                    remainder: LibraryRemainder::BottomRandom,
+                },
+                look: LibraryLook::UntilMatch(filter),
+                destination: LibraryPickDestination::Battlefield,
+                public: true,
+                maximum_mana_value: None,
+            },
+            LibrarySelectionCompletion::RememberRevealedCount,
+        )
+    }
+
     pub(super) fn start_opponent_nonland_exile(&mut self, item: &SpellView, look: u16) -> bool {
         self.start_library_selection_completion(
             item,
@@ -752,6 +777,7 @@ impl Game {
         completion: LibrarySelectionCompletion,
     ) -> bool {
         let remembers_hand = completion.tracks_hand_selection();
+        let remembers_reveal = completion == LibrarySelectionCompletion::RememberRevealedCount;
         match completion {
             LibrarySelectionCompletion::None
             | LibrarySelectionCompletion::MayPutLookedTopInGraveyard
@@ -767,7 +793,8 @@ impl Game {
             | LibrarySelectionCompletion::OpponentChoosesPublicHandCard => {
                 assert_eq!(effect.destination, LibraryPickDestination::Hand);
             }
-            LibrarySelectionCompletion::RememberEnteredCount(_) => {
+            LibrarySelectionCompletion::RememberEnteredCount(_)
+            | LibrarySelectionCompletion::RememberRevealedCount => {
                 assert!(matches!(
                     effect.destination,
                     LibraryPickDestination::Battlefield | LibraryPickDestination::BattlefieldTapped
@@ -927,6 +954,17 @@ impl Game {
                 self.shuffle_library_cards(owner);
             }
             return false;
+        }
+        if remembers_reveal {
+            for reference in &remaining {
+                let card = self.state.objects[reference.card as usize].card;
+                self.record_zone_reveal(card, owner, Zone::Library);
+            }
+            let count = remaining
+                .len()
+                .try_into()
+                .capacity("reveal count exhausted");
+            self.state.active_resolution_mut().moved_count = Some(count);
         }
         let public_color_pairs =
             effect.public && spec.count == LibrarySelectionCount::DistinctTwoColorPairs;
@@ -1162,6 +1200,22 @@ impl Game {
             random: spec.count == LibrarySelectionCount::RandomOne,
             available_colors,
         }));
+        if remembers_reveal {
+            let frame = self
+                .state
+                .active_resolution_mut()
+                .selection
+                .as_mut()
+                .or_rollback("selection");
+            if let Some(&first_match) = frame.eligible.first() {
+                // UntilMatch ends the revealed prefix at its first hit.
+                let final_card = frame.remaining.pop_last().or_rollback("revealed prefix");
+                assert_eq!(final_card, first_match);
+                frame.selected.push(first_match);
+            }
+            self.commit_library_selection();
+            return false;
+        }
         // Even a forced random remainder must expose the looked information
         // before it disappears into the library (there may be no eligible pick).
         if maximum == 0
@@ -2180,6 +2234,7 @@ impl Game {
             let public_origin = matches!(
                 f.completion,
                 LibrarySelectionCompletion::BattlefieldFallbackToHand { .. }
+                    | LibrarySelectionCompletion::RememberRevealedCount
             );
             let keywords_after = match f.completion {
                 LibrarySelectionCompletion::BattlefieldFallbackToHand { keywords, .. }

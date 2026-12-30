@@ -17126,6 +17126,11 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::RevealUntilMatchToBattlefieldRememberCount(filter) => {
+                    if self.reveal_until_match_to_battlefield(&item, filter) {
+                        return Ok(());
+                    }
+                }
                 Instruction::SelectLibraryToRememberEntryCount { effect, kinds } => {
                     if self.start_library_selection_completion(
                         &item,

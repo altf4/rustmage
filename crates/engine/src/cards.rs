@@ -9290,6 +9290,9 @@ pub enum Instruction {
         effect: LibrarySelectionEffect,
         life: u16,
     },
+    /// Reveal through the first match, attempt its normal entry, and put the
+    /// other revealed cards on the bottom at random. Remember the reveal count.
+    RevealUntilMatchToBattlefieldRememberCount(LibrarySelectionFilter),
     /// Select cards to enter and remember how many actual entrants have any of these kinds.
     SelectLibraryToRememberEntryCount {
         effect: LibrarySelectionEffect,

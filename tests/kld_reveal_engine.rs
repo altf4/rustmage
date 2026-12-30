@@ -15,22 +15,9 @@ const EXPERIMENT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::SelectLibraryToRememberEntryCount {
-                effect: LibrarySelectionEffect {
-                    spec: LibrarySelectionSpec {
-                        count: LibrarySelectionCount::Fixed(1),
-                        filter: LibrarySelectionFilter::Kinds(ARTIFACT_KIND),
-                        optional: false,
-                        reveal: true,
-                        remainder: LibraryRemainder::BottomRandom,
-                    },
-                    look: LibraryLook::UntilMatch(LibrarySelectionFilter::Kinds(ARTIFACT_KIND)),
-                    destination: LibraryPickDestination::Battlefield,
-                    public: true,
-                    maximum_mana_value: None,
-                },
-                kinds: ARTIFACT_KIND,
-            },
+            Instruction::RevealUntilMatchToBattlefieldRememberCount(LibrarySelectionFilter::Kinds(
+                ARTIFACT_KIND,
+            )),
             Instruction::DamagePlayers(PlayerSet::Controller, AmountValue::MovedCount),
         ],
     ),
@@ -74,20 +61,6 @@ fn begin(game: &mut Game) {
     act(game, Action::Pass);
 }
 
-fn finish_legacy_selection(game: &mut Game) {
-    if !matches!(game.state.pending, Pending::EffectLibrarySelection { .. }) {
-        return;
-    }
-    if let Some(pick) = game
-        .legal_actions()
-        .into_iter()
-        .find(|action| matches!(action, Action::SelectLibrary { .. }))
-    {
-        act(game, pick);
-    }
-    act(game, Action::FinishLibrarySelection);
-}
-
 fn public_reveals(game: &Game) -> Vec<Card> {
     game.observe(Q)
         .zone_reveals
@@ -113,7 +86,6 @@ fn reveal_count_survives_a_public_artifact_entry_and_precedes_its_trigger() {
     let first = put(&mut game, P, "Shock", Zone::Library);
 
     begin(&mut game);
-    finish_legacy_selection(&mut game);
     assert!(matches!(game.state.pending, Pending::EntryValue { .. }));
     assert_eq!(game.state.players[P.index()].life, 20);
     assert_eq!(game.object_view(first_artifact).zone, Zone::Library);
@@ -170,7 +142,6 @@ fn a_miss_randomizes_the_whole_library_and_uses_its_full_reveal_count() {
         .collect();
     let mut rng = game.state.rng;
     begin(&mut game);
-    finish_legacy_selection(&mut game);
     assert_eq!(
         game.state.players[P.index()].life,
         20 - revealed.len() as i128
@@ -205,7 +176,6 @@ fn the_found_artifact_prevents_damage_if_it_enters_and_counts_if_it_cannot() {
         zone_replacements::TEST_PREVENT_ZONE_MOVE
             .with(|slot| slot.set(Some(prevented.object_ref(artifact))));
         begin(&mut prevented);
-        finish_legacy_selection(&mut prevented);
     }
     assert_eq!(prevented.object_view(artifact).zone, Zone::Library);
     assert_eq!(prevented.top_library_card(P), Some(artifact));
@@ -213,7 +183,6 @@ fn the_found_artifact_prevents_damage_if_it_enters_and_counts_if_it_cannot() {
     assert_eq!(prevented.state.players[P.index()].life, 18);
 
     begin(&mut game);
-    finish_legacy_selection(&mut game);
     assert_eq!(game.object_view(artifact).zone, Zone::Battlefield);
     assert_eq!(game.state.players[P.index()].life, 20);
     assert_eq!(game.counter_count(artifact, CounterKind::Incarnation), 1);

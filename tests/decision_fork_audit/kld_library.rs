@@ -83,22 +83,9 @@ fn kld_reveal_count_survives_owned_artifact_entry() {
         effect: Effect::Spell(
             TargetPlan::NONE,
             &[
-                Instruction::SelectLibraryToRememberEntryCount {
-                    effect: LibrarySelectionEffect {
-                        spec: LibrarySelectionSpec {
-                            count: LibrarySelectionCount::Fixed(1),
-                            filter: LibrarySelectionFilter::Kinds(ARTIFACT_KIND),
-                            optional: false,
-                            reveal: true,
-                            remainder: LibraryRemainder::BottomRandom,
-                        },
-                        look: LibraryLook::UntilMatch(LibrarySelectionFilter::Kinds(ARTIFACT_KIND)),
-                        destination: LibraryPickDestination::Battlefield,
-                        public: true,
-                        maximum_mana_value: None,
-                    },
-                    kinds: ARTIFACT_KIND,
-                },
+                Instruction::RevealUntilMatchToBattlefieldRememberCount(
+                    LibrarySelectionFilter::Kinds(ARTIFACT_KIND),
+                ),
                 Instruction::DamagePlayers(PlayerSet::Controller, AmountValue::MovedCount),
             ],
         ),
@@ -121,10 +108,6 @@ fn kld_reveal_count_survives_owned_artifact_entry() {
             .start(&mut audit);
         trial.cast("Opt", None);
         trial.pass();
-        if trial.kind() == K::EffectLibrarySelection {
-            trial.pick(|action| matches!(action, Action::SelectLibrary { .. }));
-            trial.act(Action::FinishLibrarySelection);
-        }
         assert_eq!(trial.kind(), K::EntryValue);
         let public: Vec<_> = trial
             .game()
