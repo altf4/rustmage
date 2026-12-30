@@ -1478,3 +1478,57 @@ fn reversal_reports_only_the_payers_failed_attempt() {
         verified_payment(&mut game, &Default::default());
     }
 }
+
+#[test]
+fn a_tap_mana_ability_can_add_any_color_and_cause_simultaneous_life_loss() {
+    use rustmage_core::cards::{
+        ActivatedAbility, AmountValue, Effect, Instruction, ManaProduction, PlayerSet,
+        authored::CardRules,
+    };
+    const MANA: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[ActivatedAbility::tap(&[
+            Instruction::AddMana(ManaProduction::any_color(1)),
+            Instruction::LoseLife(PlayerSet::Each, AmountValue::Fixed(1)),
+        ])],
+        ..CardRules::EMPTY
+    };
+    let artifact = Card::from_name("Mind Stone").unwrap();
+    let _rules = fixture_rules::activate(&[(artifact, &MANA)]);
+    let player = Player::P0;
+    let mut game = window(player);
+    let source = spawn(&mut game, player, artifact, Zone::Battlefield);
+    let blue = [0, 1, 0, 0, 0, 0];
+    let action = game
+        .legal_actions()
+        .into_iter()
+        .find(|action| {
+            matches!(
+                action,
+                Action::AnnounceMana { card, ability: 0, production, .. }
+                    | Action::ActivateMana { card, ability: 0, production, .. }
+                    if *card == source && *production == blue
+            )
+        })
+        .expect("offered blue mana activation");
+    let life = game.state.players.each_ref().map(|p| p.life);
+    let view = game.observe(player);
+    let index = view.actions.iter().position(|a| *a == action).unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, view.revision, index).unwrap();
+    act(&mut game, action);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    for branch in [&mut game, &mut indexed] {
+        if branch.state.announcing.is_some() {
+            pay(branch);
+        }
+        assert_eq!(branch.state.players[player.index()].mana, blue);
+        assert_eq!(
+            branch.state.players.each_ref().map(|p| p.life),
+            life.map(|n| n - 1)
+        );
+        assert!(branch.object_view(source).tapped);
+        assert!(branch.state.stack.is_empty());
+    }
+    assert_eq!(game.snapshot(), indexed.snapshot());
+}
