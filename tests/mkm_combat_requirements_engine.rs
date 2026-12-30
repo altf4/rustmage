@@ -520,3 +520,54 @@ fn distinct_combatants_beyond_the_indexed_rows_are_checked_by_id() {
     game.apply(defender, choice).unwrap();
     assert_eq!(game.state.selected_blocks, vec![(last, attacker)]);
 }
+
+const SOURCE_COMBAT_BLOCK: CardRules = CardRules {
+    effect: Effect::Creature(6, 1),
+    keywords: Keywords::VIGILANCE,
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfAttacks,
+        targets: TargetPlan::Single(TargetSpec::up_to(1, TargetRule::DEFENDING_CREATURE)),
+        program: &[Instruction::RequireTargetBlockSource],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_named_blocker_requirement_does_not_follow_the_source_into_another_combat() {
+    let definition = named("Hill Giant");
+    let _rules = fixture_rules::activate(&[(definition, &SOURCE_COMBAT_BLOCK)]);
+    let player = Player::P0;
+    let defender = player.other();
+    let mut game = scenario(player);
+    let attacker = spawn(&mut game, player, definition, Zone::Battlefield);
+    let required = put(&mut game, defender, "Grizzly Bears", Zone::Battlefield);
+    let friendly = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+
+    declare(&mut game, &[attacker]);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(friendly),
+        },
+    );
+    resolve_attack_triggers(&mut game, required);
+    pass_pair(&mut game);
+    reject(&mut game, Action::FinishBlockers);
+    act(&mut game, block(required, attacker));
+    act(&mut game, Action::FinishBlockers);
+
+    let turn = game.state.turn;
+    game.begin_step(Step::EndCombat);
+    game.give_priority();
+    pass_pair(&mut game);
+    game.begin_step(Step::BeginCombat);
+    pass_pair(&mut game);
+    assert_eq!(game.state.turn, turn);
+    declare(&mut game, &[attacker]);
+    act(&mut game, Action::FinishTargets);
+    settle(&mut game);
+    pass_pair(&mut game);
+    assert_eq!(game.state.pending, Pending::Blockers);
+    act(&mut game, Action::FinishBlockers);
+    assert!(game.state.blocks.is_empty());
+}
