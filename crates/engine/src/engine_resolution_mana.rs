@@ -566,6 +566,7 @@ impl Game {
         item: &SpellView,
         bound: BoundTarget,
         previous: ability_target_events::PreviousTargetAcquisitions,
+        observers: Option<&std::cell::OnceCell<ability_target_events::TargetObserverIndex>>,
     ) {
         if !previous.binding {
             self.controlled_ability_target_acquired(item, bound);
@@ -574,7 +575,7 @@ impl Game {
             self.backup_target_acquired(item, bound);
         }
         if !previous.binding {
-            self.controlled_target_acquired(item, bound, previous.controller);
+            self.controlled_target_acquired(item, bound, previous.controller, observers);
         }
         let Target::Card(id) = bound.target else {
             return;
@@ -590,7 +591,7 @@ impl Game {
             && item
                 .source
                 .is_some_and(|source| source.card.has_subtype("Aura"));
-        self.enchanted_creature_targeted(item, reference, aura_spell);
+        self.enchanted_creature_targeted(item, reference, aura_spell, observers);
         let bit = 1 << item.controller.index();
         let history = &mut self.state.objects[id as usize].targeted_this_turn_by;
         let first_for_controller = *history & bit == 0;

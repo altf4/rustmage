@@ -1,5 +1,6 @@
 //! Target acquisition is an actual event; queries and provisional edits stay pure.
 use super::*;
+use std::cell::OnceCell;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Default)]
@@ -7,6 +8,88 @@ pub(super) struct PreviousTargetAcquisitions {
     pub(super) binding: bool,
     pub(super) object: bool,
     pub(super) controller: bool,
+}
+
+#[derive(Default)]
+pub(super) struct TargetObserverIndex {
+    attached: linear::IdMap<Vec<CardId>>,
+    controlled: [ControllerObservers; 2],
+}
+
+#[derive(Default)]
+struct ControllerObservers {
+    first_permanent: Vec<CardId>,
+    later_permanent: Vec<CardId>,
+    players: Vec<CardId>,
+    creature_spells: Vec<CardId>,
+}
+
+impl TargetObserverIndex {
+    fn build(game: &Game) -> Self {
+        let mut index = Self::default();
+        let Some(sources) = &game.state.ability_target_sources else {
+            return index;
+        };
+        legality_work::relation_reads(sources.len());
+        for &id in sources.iter() {
+            if !game.on_battlefield(id) {
+                continue;
+            }
+            let object = &game.state.objects[id as usize];
+            let has = |matches: fn(TriggerCondition) -> bool| {
+                game.has_trigger(id, |ability| matches(ability.condition.event()))
+            };
+            if let Some(recipient) = object.attached_to
+                && has(|event| {
+                    matches!(
+                        event,
+                        TriggerCondition::AttachedCreatureTargeted { .. }
+                            | TriggerCondition::SelfEntersOrTargetedByAuraSpell {
+                                enchanted_creature: true
+                            }
+                    )
+                })
+            {
+                index
+                    .attached
+                    .entry(linear::identity(Some(recipient)))
+                    .push(id);
+            }
+            let row = &mut index.controlled[object.controller.index()];
+            if has(|event| {
+                matches!(
+                    event,
+                    TriggerCondition::OpponentTargetsController
+                        | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
+                        | TriggerCondition::OpponentTargetsControllerOrPermanents
+                )
+            }) {
+                row.players.push(id);
+            }
+            if has(|event| event == TriggerCondition::OpponentTargetsControlledCreatureOrSpell) {
+                row.creature_spells.push(id);
+            }
+            if has(|event| {
+                matches!(
+                    event,
+                    TriggerCondition::ControlledCreatureSubtypeTargeted(_)
+                        | TriggerCondition::ControlledCreatureTargetedBySpell
+                        | TriggerCondition::OpponentTargetsControlledCreature
+                        | TriggerCondition::OpponentSpellTargetsControlledCreatureWithCounter(_)
+                        | TriggerCondition::OpponentTargetsControlledCreatureOrSpell
+                        | TriggerCondition::OpponentTargetsControlledPermanent
+                        | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
+                )
+            }) {
+                row.first_permanent.push(id);
+                row.later_permanent.push(id);
+            } else if has(|event| event == TriggerCondition::OpponentTargetsControllerOrPermanents)
+            {
+                row.first_permanent.push(id);
+            }
+        }
+        index
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -134,6 +217,7 @@ impl Game {
         item: &SpellView,
         target: ObjectRef,
         aura_spell: bool,
+        observers: Option<&OnceCell<TargetObserverIndex>>,
     ) {
         let Some(sources) = &self.state.ability_target_sources else {
             return;
@@ -141,8 +225,17 @@ impl Game {
         if !self.is_creature(target.card) {
             return;
         }
-        legality_work::relation_reads(sources.len());
-        let listeners: Vec<_> = sources
+        let ids = if let Some(observer_index) = observers {
+            observer_index
+                .get_or_init(|| TargetObserverIndex::build(self))
+                .attached
+                .get(linear::identity(Some(target)))
+                .map_or(&[][..], Vec::as_slice)
+        } else {
+            sources.as_slice()
+        };
+        legality_work::relation_reads(ids.len());
+        let listeners: Vec<_> = legality_work::rows(ids)
             .iter()
             .copied()
             .filter(|&id| {
@@ -324,10 +417,11 @@ impl Game {
         item: &SpellView,
         bound: BoundTarget,
         controller_already_targeted: bool,
+        observers: Option<&OnceCell<TargetObserverIndex>>,
     ) {
-        if self.state.ability_target_sources.is_none() {
+        let Some(sources) = &self.state.ability_target_sources else {
             return;
-        }
+        };
         let target = match bound.target {
             Target::Player(player) => Some((player, false)),
             Target::Card(id)
@@ -359,18 +453,22 @@ impl Game {
         if !opponent && (!permanent || !creature) {
             return;
         }
-        legality_work::relation_reads(
-            self.state
-                .ability_target_sources
-                .as_ref()
-                .map_or(0, |rows| rows.len()),
-        );
-        let sources: Vec<_> = self
-            .state
-            .ability_target_sources
-            .as_ref()
-            .into_iter()
-            .flat_map(|rows| rows.iter())
+        let ids = if let Some(observer_index) = observers {
+            let row = &observer_index
+                .get_or_init(|| TargetObserverIndex::build(self))
+                .controlled[controller.index()];
+            match bound.target {
+                Target::Player(_) => row.players.as_slice(),
+                Target::Card(_) if controller_already_targeted => row.later_permanent.as_slice(),
+                Target::Card(_) => row.first_permanent.as_slice(),
+                Target::Spell(_) | Target::Stack(_) => row.creature_spells.as_slice(),
+            }
+        } else {
+            sources.as_slice()
+        };
+        legality_work::relation_reads(ids.len());
+        let sources: Vec<_> = legality_work::rows(ids)
+            .iter()
             .filter(|&&id| {
                 self.on_battlefield(id)
                     && self.state.objects[id as usize].controller == controller
@@ -484,7 +582,7 @@ impl Game {
                     self.controller_of_targeted_player_or_permanent(old) == Some(controller);
             }
         }
-        self.target_acquisition_event(item, bound, previous);
+        self.target_acquisition_event(item, bound, previous, None);
     }
 
     /// Commit only final entity acquisitions, independent of target group/slot.
@@ -502,6 +600,10 @@ impl Game {
             }
         }
         let has_observers = self.state.ability_target_sources.is_some();
+        // Trigger dispatch can enqueue packets but does not change attachments,
+        // live controllers, or registered sources within this acquisition batch.
+        let observers = OnceCell::new();
+        let observers = (item.targets.len() > 1 && has_observers).then_some(&observers);
         let mut acquired_controllers = [false; 2];
         for &bound in legality_work::rows(&item.targets) {
             let object = linear::identity(bound.object);
@@ -516,7 +618,7 @@ impl Game {
                 object: bound.object.is_some() && !objects.insert(object),
                 controller: controller.is_some_and(|player| acquired_controllers[player.index()]),
             };
-            self.target_acquisition_event(item, bound, history);
+            self.target_acquisition_event(item, bound, history, observers);
             if let Some(controller) = controller {
                 acquired_controllers[controller.index()] = true;
             }
