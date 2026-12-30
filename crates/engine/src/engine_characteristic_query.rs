@@ -1880,34 +1880,6 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 .as_ref()
                 .is_none_or(|evaluation| evaluation.group_available(source, index))
     }
-    pub(super) fn printed_qualified_hexproof_keywords(
-        &self,
-        id: CardId,
-        allowed: Keywords,
-    ) -> Keywords {
-        let object = self.object_ref(id);
-        let mut found = Keywords::NONE;
-        for (index, group) in self
-            .recipe(id)
-            .definition
-            .static_ability_groups()
-            .iter()
-            .enumerate()
-        {
-            let mut group_keywords = Keywords::NONE;
-            for fragment in group.fragments {
-                if let StaticAbilityFragment::QualifiedHexproof(filter) = *fragment {
-                    group_keywords = group_keywords.union(filter.hexproof_keyword());
-                }
-            }
-            let eligible = group_keywords.intersection(allowed);
-            if eligible != Keywords::NONE && self.continuous_group_available(object, index, group) {
-                found = found.union(eligible);
-            }
-        }
-        found
-    }
-
     pub(super) fn continuous_fragment_available(
         &self,
         source: CardId,

@@ -105,6 +105,14 @@ fn spear_removes_protections_on_opposing_permanents_present_at_resolution() {
     let spear = put(&mut g, P, "Shadowspear", Zone::Battlefield);
     let bearer = put(&mut g, P, "Bear Cub", Zone::Battlefield);
     let divine = put(&mut g, D, "Nylea, Keen-Eyed", Zone::Battlefield);
+    let knight = put(&mut g, D, "Knight of Malice", Zone::Battlefield);
+    let strike = put(&mut g, P, "Defiant Strike", Zone::Hand);
+    let target = Action::ChooseTarget {
+        target: Target::Card(knight),
+    };
+    let mut before = g.clone();
+    act(&mut before, Action::AnnounceCast { card: strike });
+    reject(&mut before, target.clone());
     assert_eq!(g.object_view(divine).kinds, 32);
     assert!(g.keywords(divine).contains(Keywords::INDESTRUCTIBLE));
     equip(&mut g, spear, 1, 2, bearer);
@@ -133,11 +141,24 @@ fn spear_removes_protections_on_opposing_permanents_present_at_resolution() {
     assert!(g.keywords(bearer).contains(protection));
     assert!(!g.keywords(divine).contains(Keywords::INDESTRUCTIBLE));
     assert!(!g.keywords(land).intersects(protection));
+    assert!(g.keywords(knight).contains(Keywords::FIRST_STRIKE));
+    let mut during = g.clone();
+    during.state.players[P.index()].mana = [1, 0, 0, 0, 0, 0];
+    act(&mut during, Action::AnnounceCast { card: strike });
+    branch(&mut during, target.clone());
+    pay(&mut during);
+    settle(&mut during);
+    assert_eq!(during.state.players[P.index()].cards_drawn_this_turn, 1);
     let late = put(&mut g, D, "Island", Zone::Battlefield);
     g.grant_keyword_effects(&[late], g.object_ref(late), protection);
     assert!(g.keywords(late).contains(protection));
     g.finish_cleanup();
     assert!(g.keywords(divine).contains(Keywords::INDESTRUCTIBLE));
+    assert_eq!(g.actor(), Some(D));
+    act(&mut g, Action::Pass);
+    g.state.players[P.index()].mana = [1, 0, 0, 0, 0, 0];
+    act(&mut g, Action::AnnounceCast { card: strike });
+    reject(&mut g, target);
 }
 
 #[test]

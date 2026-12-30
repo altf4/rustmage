@@ -1018,7 +1018,23 @@ pub(super) trait CharacteristicWorld {
             .unwrap_or_else(|| recipe.top().name())
     }
     fn intrinsic_keywords(&self, id: CardId) -> Keywords {
-        self.recipe(id).intrinsic_keywords()
+        let recipe = self.recipe(id);
+        let mut keywords = recipe.intrinsic_keywords();
+        // Printed hexproof from a quality participates in layer six alongside
+        // ordinary hexproof. Reading the printed fragment again after that
+        // layer would resurrect an ability removed by a later effect.
+        if self.object(id).zone == Zone::Battlefield {
+            for group in recipe.definition.static_ability_groups() {
+                for fragment in group.fragments {
+                    if let StaticAbilityFragment::QualifiedHexproof(filter) = fragment
+                        && entry_modes::group_enabled(self, self.reference(id), group)
+                    {
+                        keywords = keywords.union(filter.hexproof_keyword());
+                    }
+                }
+            }
+        }
+        keywords
     }
     fn copied_keywords(&self, id: CardId) -> Keywords {
         let recipe = self.recipe(id);

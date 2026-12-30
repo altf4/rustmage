@@ -3835,15 +3835,6 @@ impl Game {
         if object.zone != Zone::Battlefield || object.controller == controller {
             return false;
         }
-        let filters = || {
-            object.card.static_fragments().filter_map(|f| {
-                if let crate::cards::StaticAbilityFragment::QualifiedHexproof(filter) = f {
-                    Some(*filter)
-                } else {
-                    None
-                }
-            })
-        };
         let monocolored = keywords.contains(Keywords::HEXPROOF_MONOCOLORED);
         let multicolored = keywords.contains(Keywords::HEXPROOF_MULTICOLORED);
         let instants = keywords.contains(Keywords::HEXPROOF_INSTANTS);
@@ -3854,13 +3845,7 @@ impl Game {
             } else {
                 0
             };
-        if filters().next().is_none()
-            && !monocolored
-            && !multicolored
-            && !instants
-            && !planeswalkers
-            && hexproof_colors == 0
-        {
+        if !monocolored && !multicolored && !instants && !planeswalkers && hexproof_colors == 0 {
             return false;
         }
         let Some((colors, kinds)) =
@@ -3868,30 +3853,11 @@ impl Game {
         else {
             return false;
         };
-        if (monocolored && colors.count_ones() == 1)
+        (monocolored && colors.count_ones() == 1)
             || (multicolored && colors.count_ones() >= 2)
             || (instants && Card::kinds_are_instant(kinds))
             || (planeswalkers && kinds & 64 != 0)
             || hexproof_colors & colors != 0
-        {
-            return true;
-        }
-        let query = characteristic_query::CharacteristicQuery::in_world(world);
-        filters().any(|filter| {
-            let matches = match filter {
-                crate::cards::SourceCharacteristicFilter::Color(color) => {
-                    colors & (1u8 << color.index()) != 0
-                }
-                crate::cards::SourceCharacteristicFilter::Instant => Card::kinds_are_instant(kinds),
-                crate::cards::SourceCharacteristicFilter::Multicolored => colors.count_ones() >= 2,
-                crate::cards::SourceCharacteristicFilter::Planeswalker => kinds & 64 != 0,
-            };
-            matches
-                && query.continuous_fragment_available(id, |fragment| {
-                    matches!(fragment,
-                crate::cards::StaticAbilityFragment::QualifiedHexproof(found) if *found == filter)
-                })
-        })
     }
 
     pub(super) fn item_target_matches(
