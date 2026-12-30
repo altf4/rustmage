@@ -205,15 +205,16 @@ fn initiative_continues_an_existing_dungeon_and_ordinary_venture_continues_under
     }
 }
 
+const GOAD: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::GoadTargets],
+    ),
+    ..CardRules::EMPTY
+};
+
 #[test]
 fn goad_requires_an_attack_and_prefers_other_players_only_when_possible() {
-    const GOAD: CardRules = CardRules {
-        effect: Effect::Spell(
-            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-            &[Instruction::GoadTargets],
-        ),
-        ..CardRules::EMPTY
-    };
     let _rules = fixture_rules::activate(&[(Card::GiantGrowth, &GOAD)]);
     for goader in [P, Q] {
         let mut g = scenario(P);
@@ -256,5 +257,61 @@ fn goad_requires_an_attack_and_prefers_other_players_only_when_possible() {
             g.state.active == Q && g.state.step == Step::Upkeep
         });
         assert_eq!(g.attacks_each_combat(card), goader == P);
+    }
+}
+
+#[test]
+fn goad_checks_the_last_required_attacker_with_bounded_work_on_both_board_sizes() {
+    const REQUIRE_ATTACK: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::RequireAnAttackAgainstControllerOrPlaneswalker],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules =
+        fixture_rules::activate(&[(Card::GiantGrowth, &GOAD), (Card::Plains, &REQUIRE_ATTACK)]);
+    for attackers in [8, 80] {
+        for providers in [1, 6] {
+            let mut g = scenario(P);
+            for _ in 0..providers {
+                spawn(&mut g, Q, Card::Plains, Zone::Battlefield);
+            }
+            let army: Vec<_> = (0..attackers)
+                .map(|_| put(&mut g, P, "Bear Cub", Zone::Battlefield))
+                .collect();
+            let required = &army[attackers - providers..];
+            for &card in required {
+                act(&mut g, Action::Pass);
+                let spell = spawn(&mut g, Q, Card::GiantGrowth, Zone::Hand);
+                cast(&mut g, spell, Some(Target::Card(card)));
+                settle(&mut g);
+            }
+            advance(&mut g, |g| g.state.pending == Pending::Attackers);
+            // A volunteer satisfies all defender requirements. Only the
+            // individual goads can prevent the declaration from finishing.
+            act(&mut g, Action::Attack { card: army[0] });
+            let (&last, others) = required.split_last().unwrap();
+            for &card in others {
+                act(&mut g, Action::Attack { card });
+            }
+            let before = g.snapshot();
+            Game::take_relation_reads();
+            assert_eq!(
+                g.apply(P, Action::FinishAttackers),
+                Err(Error::IllegalAction)
+            );
+            let rows = Game::take_relation_reads();
+            assert!(
+                (providers..=3 * providers).contains(&rows),
+                "{rows} provider probes for {providers} goads and {attackers} attackers"
+            );
+            assert_eq!(g.snapshot(), before);
+            act(&mut g, Action::Attack { card: last });
+            Game::limit_next_legality_check(512 * g.state.objects.len());
+            g.apply(P, Action::FinishAttackers).unwrap();
+        }
     }
 }
