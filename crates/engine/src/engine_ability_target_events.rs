@@ -1,6 +1,7 @@
 //! Target acquisition is an actual event; queries and provisional edits stay pure.
-use super::*;
-use std::cell::OnceCell;
+use super::{ability_world::CharacteristicWorld, *};
+use crate::cards::{CREATURE_KIND, CreatureType};
+use std::{cell::OnceCell, collections::BTreeMap};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Default)]
@@ -16,12 +17,170 @@ pub(super) struct TargetObserverIndex {
     controlled: [ControllerObservers; 2],
 }
 
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+enum ObserverEvent {
+    CreatureBySpell,
+    OpposingCreature,
+    OpposingCreatureOrSpell,
+    OpposingPermanent,
+    OpposingPlayer,
+    FirstOpposingPlayerOrPermanent,
+    OpposingPlayerOrOtherPermanent,
+}
+
+#[derive(Clone, Copy)]
+struct Observer {
+    source_order: usize,
+    source: CardId,
+    slot: usize,
+    condition: TriggerCondition,
+}
+
 #[derive(Default)]
 struct ControllerObservers {
-    first_permanent: Vec<CardId>,
-    later_permanent: Vec<CardId>,
-    players: Vec<CardId>,
-    creature_spells: Vec<CardId>,
+    events: BTreeMap<ObserverEvent, Vec<Observer>>,
+    counters: BTreeMap<CounterKind, Vec<Observer>>,
+    creature_types: BTreeMap<usize, Vec<Observer>>,
+    other_subtypes: BTreeMap<&'static str, Vec<Observer>>,
+}
+
+struct TargetObservation {
+    target: Target,
+    kind: StackKind,
+    opponent: bool,
+    creature: bool,
+    first_for_controller: bool,
+}
+
+impl ControllerObservers {
+    fn record(&mut self, observer: Observer) {
+        use ObserverEvent::*;
+        let event = match observer.condition {
+            TriggerCondition::ControlledCreatureSubtypeTargeted(subtype) => {
+                if let Some(creature_type) = CreatureType::from_name(subtype) {
+                    self.creature_types
+                        .entry(creature_type.index())
+                        .or_default()
+                        .push(observer);
+                } else {
+                    self.other_subtypes
+                        .entry(subtype)
+                        .or_default()
+                        .push(observer);
+                }
+                return;
+            }
+            TriggerCondition::OpponentSpellTargetsControlledCreatureWithCounter(kind) => {
+                self.counters.entry(kind).or_default().push(observer);
+                return;
+            }
+            TriggerCondition::ControlledCreatureTargetedBySpell => CreatureBySpell,
+            TriggerCondition::OpponentTargetsControlledCreature => OpposingCreature,
+            TriggerCondition::OpponentTargetsControlledCreatureOrSpell => OpposingCreatureOrSpell,
+            TriggerCondition::OpponentTargetsControlledPermanent => OpposingPermanent,
+            TriggerCondition::OpponentTargetsController => OpposingPlayer,
+            TriggerCondition::OpponentTargetsControllerOrPermanents => {
+                FirstOpposingPlayerOrPermanent
+            }
+            TriggerCondition::OpponentTargetsControllerOrOtherPermanent => {
+                OpposingPlayerOrOtherPermanent
+            }
+            _ => return,
+        };
+        self.events.entry(event).or_default().push(observer);
+    }
+
+    fn qualifying(&self, game: &Game, observation: TargetObservation) -> Vec<Observer> {
+        use ObserverEvent::*;
+        let TargetObservation {
+            target,
+            kind,
+            opponent,
+            creature,
+            first_for_controller,
+        } = observation;
+        let permanent = matches!(target, Target::Card(_));
+        let player = matches!(target, Target::Player(_));
+        let inherent = matches!(kind, StackKind::InherentRule { .. });
+        let spell = kind == StackKind::Spell;
+        let mut found = Vec::new();
+        for (key, uses_key) in [
+            (CreatureBySpell, creature && permanent && spell),
+            (OpposingCreature, opponent && creature && permanent),
+            (OpposingCreatureOrSpell, opponent && creature),
+            (OpposingPermanent, opponent && permanent),
+            (OpposingPlayer, opponent && player && !inherent),
+            (
+                FirstOpposingPlayerOrPermanent,
+                opponent && (player || permanent) && first_for_controller,
+            ),
+            (
+                OpposingPlayerOrOtherPermanent,
+                opponent && (player || permanent),
+            ),
+        ] {
+            if uses_key && let Some(rows) = self.events.get(&key) {
+                append_observers(&mut found, rows);
+            }
+        }
+        if creature && let Target::Card(id) = target {
+            if !inherent && (!self.creature_types.is_empty() || !self.other_subtypes.is_empty()) {
+                let subtypes = game.granted_subtypes(id);
+                let card = game.state.objects[id as usize].card;
+                if !self.creature_types.is_empty() {
+                    for creature_type in subtypes.creature_type_set(card).indices() {
+                        legality_work::charge(1);
+                        if let Some(rows) = self.creature_types.get(&creature_type) {
+                            append_observers(&mut found, rows);
+                        }
+                    }
+                }
+                // Preserve typed observers using the live noncreature subtype
+                // of a creature land, creature artifact, or similar object.
+                legality_work::charge(self.other_subtypes.len());
+                for (&name, rows) in &self.other_subtypes {
+                    if subtypes.has(card, name) {
+                        append_observers(&mut found, rows);
+                    }
+                }
+            }
+            if opponent && spell && !self.counters.is_empty() {
+                let counters = game.counter_amounts(id);
+                let hot = [
+                    CounterKind::PlusOne,
+                    CounterKind::MinusOne,
+                    CounterKind::Stun,
+                    CounterKind::Loyalty,
+                    CounterKind::Lore,
+                ];
+                let named = counters.named.into_iter().flat_map(|counts| {
+                    let entries = legality_work::rows(counts.entries());
+                    entries.iter().map(|&(kind, _)| kind)
+                });
+                for kind in hot
+                    .into_iter()
+                    .filter(|&kind| counters.get(kind) > 0)
+                    .chain(named)
+                {
+                    legality_work::charge(1);
+                    if let Some(rows) = self.counters.get(&kind) {
+                        append_observers(&mut found, rows);
+                    }
+                }
+            }
+        }
+        // The index partitions individual template slots. Merge in original
+        // registry order, then template order within each exact source.
+        linear::order(&mut found, |row| {
+            ((row.source_order as u128) << 64) | row.slot as u128
+        });
+        found
+    }
+}
+
+fn append_observers(found: &mut Vec<Observer>, rows: &[Observer]) {
+    legality_work::relation_reads(rows.len());
+    found.extend_from_slice(legality_work::rows(rows));
 }
 
 impl TargetObserverIndex {
@@ -31,61 +190,40 @@ impl TargetObserverIndex {
             return index;
         };
         legality_work::relation_reads(sources.len());
-        for &id in sources.iter() {
-            if !game.on_battlefield(id) {
+        let world = game.characteristic_query();
+        for (source_order, &id) in sources.iter().enumerate() {
+            if !game.on_battlefield(id) || !world.printed_abilities_available(id) {
                 continue;
             }
             let object = &game.state.objects[id as usize];
-            let has = |matches: fn(TriggerCondition) -> bool| {
-                game.has_trigger(id, |ability| matches(ability.condition.event()))
-            };
-            if let Some(recipient) = object.attached_to
-                && has(|event| {
-                    matches!(
-                        event,
-                        TriggerCondition::AttachedCreatureTargeted { .. }
-                            | TriggerCondition::SelfEntersOrTargetedByAuraSpell {
-                                enchanted_creature: true
-                            }
-                    )
-                })
+            let acquired =
+                borrowed_activations::chosen_trigger_donor(game, id).map(|grant| grant.definition);
+            let copied = copied_triggers::templates(game, id);
+            let mut observes_attachment = false;
+            for (slot, ability) in
+                granted_abilities::trigger_templates(object.card, acquired, copied)
             {
+                legality_work::charge(1);
+                let condition = ability.condition.event();
+                observes_attachment |= matches!(
+                    condition,
+                    TriggerCondition::AttachedCreatureTargeted { .. }
+                        | TriggerCondition::SelfEntersOrTargetedByAuraSpell {
+                            enchanted_creature: true
+                        }
+                );
+                index.controlled[object.controller.index()].record(Observer {
+                    source_order,
+                    source: id,
+                    slot,
+                    condition,
+                });
+            }
+            if observes_attachment && let Some(recipient) = object.attached_to {
                 index
                     .attached
                     .entry(linear::identity(Some(recipient)))
                     .push(id);
-            }
-            let row = &mut index.controlled[object.controller.index()];
-            if has(|event| {
-                matches!(
-                    event,
-                    TriggerCondition::OpponentTargetsController
-                        | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
-                        | TriggerCondition::OpponentTargetsControllerOrPermanents
-                )
-            }) {
-                row.players.push(id);
-            }
-            if has(|event| event == TriggerCondition::OpponentTargetsControlledCreatureOrSpell) {
-                row.creature_spells.push(id);
-            }
-            if has(|event| {
-                matches!(
-                    event,
-                    TriggerCondition::ControlledCreatureSubtypeTargeted(_)
-                        | TriggerCondition::ControlledCreatureTargetedBySpell
-                        | TriggerCondition::OpponentTargetsControlledCreature
-                        | TriggerCondition::OpponentSpellTargetsControlledCreatureWithCounter(_)
-                        | TriggerCondition::OpponentTargetsControlledCreatureOrSpell
-                        | TriggerCondition::OpponentTargetsControlledPermanent
-                        | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
-                )
-            }) {
-                row.first_permanent.push(id);
-                row.later_permanent.push(id);
-            } else if has(|event| event == TriggerCondition::OpponentTargetsControllerOrPermanents)
-            {
-                row.first_permanent.push(id);
             }
         }
         index
@@ -438,9 +576,9 @@ impl Game {
                 .bound_stack_item(&bound)
                 .filter(|target| {
                     target.kind == StackKind::Spell
-                        && target
-                            .source
-                            .is_some_and(|source| source.card.is_creature())
+                        && target.source.is_some_and(|source| {
+                            self.spell_face_kinds(source.object, source.card) & CREATURE_KIND != 0
+                        })
                 })
                 .map(|target| (target.controller, true)),
             _ => None,
@@ -453,19 +591,38 @@ impl Game {
         if !opponent && (!permanent || !creature) {
             return;
         }
-        let ids = if let Some(observer_index) = observers {
-            let row = &observer_index
+        if let Some(observer_index) = observers {
+            let rows = observer_index
                 .get_or_init(|| TargetObserverIndex::build(self))
-                .controlled[controller.index()];
-            match bound.target {
-                Target::Player(_) => row.players.as_slice(),
-                Target::Card(_) if controller_already_targeted => row.later_permanent.as_slice(),
-                Target::Card(_) => row.first_permanent.as_slice(),
-                Target::Spell(_) | Target::Stack(_) => row.creature_spells.as_slice(),
+                .controlled[controller.index()]
+            .qualifying(
+                self,
+                TargetObservation {
+                    target: bound.target,
+                    kind: item.kind,
+                    opponent,
+                    creature,
+                    first_for_controller: !controller_already_targeted,
+                },
+            );
+            let mut view: Option<ObjectView> = None;
+            for row in rows {
+                if row.condition == TriggerCondition::OpponentTargetsControllerOrOtherPermanent
+                    && permanent
+                    && bound.object == Some(self.object_ref(row.source))
+                {
+                    continue;
+                }
+                let source = if view.as_ref().is_some_and(|source| source.id == row.source) {
+                    view.as_ref().or_rollback("target observer view")
+                } else {
+                    view.insert(self.object_view(row.source))
+                };
+                self.queue_controlled_target_observer(item, bound, source, row.slot, row.condition);
             }
-        } else {
-            sources.as_slice()
-        };
+            return;
+        }
+        let ids = sources.as_slice();
         legality_work::relation_reads(ids.len());
         let sources: Vec<_> = legality_work::rows(ids)
             .iter()
@@ -526,44 +683,59 @@ impl Game {
                     }
                     _ => false,
                 };
-                if matched && self.queue_trigger(&source, index) {
-                    let packet = self.state.pending_trigger_mut();
-                    if matches!(
-                        event,
-                        TriggerCondition::ControlledCreatureSubtypeTargeted(_)
-                    ) {
-                        packet.entering_object = bound.object;
-                    }
-                    if event == TriggerCondition::OpponentTargetsControllerOrPermanents {
-                        packet.event_player = Some(item.controller);
-                    }
-                    if matches!(
-                        event,
-                        TriggerCondition::OpponentTargetsController
-                            | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
-                            | TriggerCondition::OpponentTargetsControllerOrPermanents
-                    ) {
-                        packet.related_stack = Some(StackLink {
-                            id: item.id,
-                            controller: item.controller,
-                        });
-                    }
-                    if matches!(
-                        event,
-                        TriggerCondition::OpponentTargetsControlledCreatureOrSpell
-                            | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
-                    ) {
-                        // These abilities refer to the stack object that acquired the target.
-                        packet.refer_sources(item.semantic_stack_reference());
-                        packet.refer_objects(bound.object);
-                    } else {
-                        packet.refer_objects(bound.object);
-                        packet.refer_sources(item.semantic_stack_reference());
-                    }
+                if matched {
+                    self.queue_controlled_target_observer(item, bound, &source, index, event);
                 }
             }
         }
     }
+
+    fn queue_controlled_target_observer(
+        &mut self,
+        item: &SpellView,
+        bound: BoundTarget,
+        source: &ObjectView,
+        index: usize,
+        event: TriggerCondition,
+    ) {
+        if !self.queue_trigger(source, index) {
+            return;
+        }
+        let packet = self.state.pending_trigger_mut();
+        if matches!(
+            event,
+            TriggerCondition::ControlledCreatureSubtypeTargeted(_)
+        ) {
+            packet.entering_object = bound.object;
+        }
+        if event == TriggerCondition::OpponentTargetsControllerOrPermanents {
+            packet.event_player = Some(item.controller);
+        }
+        if matches!(
+            event,
+            TriggerCondition::OpponentTargetsController
+                | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
+                | TriggerCondition::OpponentTargetsControllerOrPermanents
+        ) {
+            packet.related_stack = Some(StackLink {
+                id: item.id,
+                controller: item.controller,
+            });
+        }
+        if matches!(
+            event,
+            TriggerCondition::OpponentTargetsControlledCreatureOrSpell
+                | TriggerCondition::OpponentTargetsControllerOrOtherPermanent
+        ) {
+            // These abilities refer to the stack object that acquired the target.
+            packet.refer_sources(item.semantic_stack_reference());
+            packet.refer_objects(bound.object);
+        } else {
+            packet.refer_objects(bound.object);
+            packet.refer_sources(item.semantic_stack_reference());
+        }
+    }
+
     pub(super) fn target_becomes_bound(&mut self, item: &SpellView, bound: BoundTarget) {
         let mut previous = PreviousTargetAcquisitions::default();
         let controller = self
