@@ -518,6 +518,11 @@ fn linked_spell_exile_offers_doubled_trigger_links_in_owner_order() {
     assert_eq!(game.actor(), Some(active));
     cast(&mut game, queller, None);
     passes(&mut game);
+    if matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(&mut game, |action| {
+            matches!(action, Action::PutTrigger { .. })
+        });
+    }
     aim(&mut game, Target::Spell(first));
     aim(&mut game, Target::Spell(second));
     settle(&mut game);
