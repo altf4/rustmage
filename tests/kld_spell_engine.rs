@@ -938,6 +938,7 @@ fn nonhuman_prevention_matches_damage_sources_of_both_players_through_cleanup() 
     let human_recipient = spawn(&mut game, Q, human, Zone::Battlefield);
     let opponent_damage = put(&mut game, Q, "Shock", Zone::Hand);
     let after_cleanup = put(&mut game, Q, "Shock", Zone::Hand);
+    put(&mut game, Q, "Mountain", Zone::Battlefield);
 
     cast(&mut game, prevention, None);
     settle(&mut game);
@@ -966,10 +967,16 @@ fn nonhuman_prevention_matches_damage_sources_of_both_players_through_cleanup() 
     settle(&mut game);
     assert_eq!(game.state.players[P.index()].life, 18);
 
-    game.finish_cleanup();
-    if game.actor() == Some(P) {
-        act(&mut game, Action::Pass);
+    for _ in 0..24 {
+        if game.state.active == Q && game.state.step == Step::Upkeep {
+            break;
+        }
+        choose(&mut game, |action| {
+            matches!(action, Action::Pass | Action::FinishAttackers)
+        });
     }
+    assert_eq!((game.state.active, game.state.step), (Q, Step::Upkeep));
+    assert_eq!(game.actor(), Some(Q));
     cast(&mut game, after_cleanup, Some(Target::Player(P)));
     settle(&mut game);
     assert_eq!(game.state.players[P.index()].life, 16);
@@ -1182,6 +1189,9 @@ fn attacking_copy_exiles_an_exact_target_then_returns_it_after_copying() {
     let source = spawn(&mut game, P, proxy, Zone::Battlefield);
     let target = put(&mut game, Q, "Wind Drake", Zone::Battlefield);
     let answer = put(&mut game, Q, "Murder", Zone::Hand);
+    for _ in 0..3 {
+        put(&mut game, Q, "Swamp", Zone::Battlefield);
+    }
     game.add_counter(target, CounterKind::PlusOne, 1);
     let original_target = game.object_ref(target);
 
