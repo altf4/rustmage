@@ -1,0 +1,53 @@
+{
+  "name": "Shoulder to Shoulder",
+  "catalogue_id": 18427,
+  "oracle_id": "4ffa7cc8-4774-430d-b898-5bd26366e124",
+  "facts_sha256": "e8357cbdbe797ca9a85debf7e2a8b34fbb6fc83f41c9011c80174d2ad5ed5327",
+  "physical_metadata_sha256": "8d14baba8361bf03d6dd855a37bab55c5a7d79544e08e27f142d017b91684e2c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/ShoulderToShoulder.java",
+  "java_sha256": "304a5dd70032cbbbf3df360f6c8e96ccff7463ab89f571aaa5446f9e9fc9b766",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/SupportEffect.java",
+      "sha256": "de6d31136a42b23376cad0fe82316a36444a9b8b2a2f69f043dc25ada35a5fc4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "49d11865-a1ea-4f2e-b7da-31630c6d0272",
+    "set": "ogw",
+    "collector_number": "34",
+    "uri": "https://scryfall.com/card/ogw/34/shoulder-to-shoulder?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/49d11865-a1ea-4f2e-b7da-31630c6d0272",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "5367059fae0a9a5a5cae3571a2b391db8f393bf4cabe401be8ce1b61b370d5db"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_wu_support::shoulder_draws_with_zero_or_one_surviving_target_but_not_after_losing_all_targets"
+  ]
+}

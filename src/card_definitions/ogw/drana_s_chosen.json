@@ -1,0 +1,68 @@
+{
+  "name": "Drana's Chosen",
+  "catalogue_id": 18445,
+  "oracle_id": "185b3b9f-f798-4ca4-af99-b17a24fcc1c6",
+  "facts_sha256": "44d52f6024ef28fc1296963d839c653fb50c070e9a65c71aae1d1a3395dc2098",
+  "physical_metadata_sha256": "b00b102371091d6c5d5810757fbc3b6bc057adcacd05e17e5e3a5e14298c4266",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DranasChosen.java",
+  "java_sha256": "eb953d5fb37f61913dd4c84950412283a10ee5c29a6cf01d13699c0e1e1a4843",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/abilityword/CohortAbility.java",
+      "sha256": "d45f3b036bcc361f3e59e82065f1e3ee1de1eb0abad1731782dd226d63288ef8"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/ZombieToken.java",
+      "sha256": "5f597b5065b0c9b6edcef5cac9ca6a7a3018a1a7588ef4b983e700bc6a473e4d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "189abe2f-5899-438b-9f54-3c98e50f037a",
+    "set": "ogw",
+    "collector_number": "84",
+    "uri": "https://scryfall.com/card/ogw/84/dranas-chosen?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/189abe2f-5899-438b-9f54-3c98e50f037a",
+    "type_line": "Creature — Vampire Shaman Ally",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "b8b30da6e0eb697975387b9af8c8be3603550298346d02c1118f4ea4ace0702b"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_br_cohort::dranas_chosen_and_null_caller_make_tapped_zombies_from_distinct_costs"
+  ]
+}

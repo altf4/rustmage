@@ -1,0 +1,63 @@
+{
+  "name": "Pyromancer's Assault",
+  "catalogue_id": 18469,
+  "oracle_id": "87038d1b-0fa9-4604-b119-1de56db30144",
+  "facts_sha256": "27adf01e5338c9f1f17dfe4771ab7c84e798fdeebc88280b63952a5e78af3e9b",
+  "physical_metadata_sha256": "10ba39d32ed62cc035e35ecc8864521f7f0f3e16f439d75110e4012954851492",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PyromancersAssault.java",
+  "java_sha256": "8aae54a98644918845fe2e5755f14d2699981864db93b746aacc00e6d959cb5c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/CastSecondSpellTriggeredAbility.java",
+      "sha256": "a4e91db65304a2f0a017d34eb680d683186071207b0002b036e94fcdc773ddce"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAnyTarget.java",
+      "sha256": "94f28b8a4a9908ef9b7599805c0ac39faf0aae249231969cd51373db206ebf34"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "b2c8dad1-278c-4ced-8124-5593b140d361",
+    "set": "ogw",
+    "collector_number": "115",
+    "uri": "https://scryfall.com/card/ogw/115/pyromancers-assault?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b2c8dad1-278c-4ced-8124-5593b140d361",
+    "type_line": "Enchantment",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "eb0542d90d75d9a35872821d936020affcd7d63046a63f934c12d7d92c5c54d9"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_br_surge::pyromancers_assault_counts_itself_and_ignores_the_opponents_second_spell"
+  ]
+}

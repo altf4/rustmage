@@ -2,7 +2,7 @@
   "schema": 1,
   "baseline_revision": "e287b66bab60272ac7c043510fc0051a87a6b68a",
   "source_catalogue_sha256": "fc523880211a2f576ec8f37f6eab5a392cb02bfc8ca2bb488ebb352922e26914",
-  "physical_count": 17081,
+  "physical_count": 17220,
   "token_base": 5236,
   "emblem_base": 5333,
   "colors": [
@@ -18377,6 +18377,149 @@
     16,
     16,
     16,
+    16,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    0,
+    1,
+    0,
+    1,
+    2,
+    2,
+    2,
+    0,
+    2,
+    1,
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    0,
+    2,
+    2,
+    1,
+    1,
+    2,
+    1,
+    1,
+    1,
+    2,
+    1,
+    2,
+    0,
+    1,
+    2,
+    1,
+    0,
+    1,
+    1,
+    1,
+    1,
+    2,
+    0,
+    2,
+    0,
+    1,
+    8,
+    8,
+    0,
+    8,
+    8,
+    0,
+    8,
+    4,
+    0,
+    0,
+    0,
+    8,
+    0,
+    8,
+    0,
+    8,
+    8,
+    0,
+    0,
+    0,
+    4,
+    8,
+    0,
+    0,
+    0,
+    4,
+    0,
+    4,
+    8,
+    0,
+    8,
+    8,
+    0,
+    0,
+    8,
+    4,
+    0,
+    0,
+    0,
+    8,
+    8,
+    0,
+    0,
+    0,
+    8,
+    4,
+    20,
+    16,
+    0,
+    16,
+    5,
+    16,
+    0,
+    16,
+    16,
+    17,
+    10,
+    16,
+    24,
+    0,
+    16,
+    16,
+    16,
+    3,
+    24,
+    0,
+    16,
+    0,
+    16,
+    0,
+    10,
+    16,
+    0,
+    0,
+    9,
+    0,
     16
   ],
   "aliases": [
@@ -20345,6 +20488,22 @@
       5491
     ],
     [
+      "@token/ogw-knight-ally",
+      18394
+    ],
+    [
+      "@token/ogw-kor-ally",
+      18372
+    ],
+    [
+      "@token/ogw-octopus",
+      18395
+    ],
+    [
+      "@token/ogw-red-elemental",
+      18438
+    ],
+    [
       "@token/one-doublestrike-samurai",
       6676
     ],
@@ -21175,6 +21334,10 @@
     [
       "Abstract Paintmage",
       39
+    ],
+    [
+      "Abstruse Interference",
+      18396
     ],
     [
       "Abuelo's Awakening",
@@ -22181,6 +22344,10 @@
       7649
     ],
     [
+      "Akoum Flameseeker",
+      18439
+    ],
+    [
       "Akoum Hellhound",
       9449
     ],
@@ -22391,6 +22558,10 @@
     [
       "Allied Assault",
       9308
+    ],
+    [
+      "Allied Reinforcements",
+      18397
     ],
     [
       "Allies at Last",
@@ -25349,6 +25520,14 @@
       12076
     ],
     [
+      "Baloth Null",
+      18484
+    ],
+    [
+      "Baloth Pup",
+      18485
+    ],
+    [
       "Balthier and Fran",
       316
     ],
@@ -26077,6 +26256,10 @@
       18201
     ],
     [
+      "Bearer of Silence",
+      18440
+    ],
+    [
       "Beast Hunt",
       16383
     ],
@@ -26713,6 +26896,10 @@
       421
     ],
     [
+      "Birthing Hulk",
+      18486
+    ],
+    [
       "Birthright Boon",
       5556
     ],
@@ -27179,6 +27366,10 @@
     [
       "Blindblast",
       10936
+    ],
+    [
+      "Blinding Drone",
+      18398
     ],
     [
       "Blinding Fog",
@@ -27953,6 +28144,10 @@
       16355
     ],
     [
+      "Bonds of Mortality",
+      18487
+    ],
+    [
       "Bonds of Quicksilver",
       13545
     ],
@@ -28327,6 +28522,10 @@
     [
       "Boulder Rush",
       10500
+    ],
+    [
+      "Boulder Salvo",
+      18441
     ],
     [
       "Boulderborn Dragon",
@@ -29649,6 +29848,10 @@
       11907
     ],
     [
+      "Call the Gatewatch",
+      18399
+    ],
+    [
       "Call the Mountain Chocobo",
       621
     ],
@@ -29967,6 +30170,10 @@
     [
       "Captain's Call",
       6992
+    ],
+    [
+      "Captain's Claws",
+      18373
     ],
     [
       "Captain's Defense",
@@ -31013,6 +31220,10 @@
       10700
     ],
     [
+      "Chandra, Flamecaller",
+      18442
+    ],
+    [
       "Chandra, Flameshaper",
       715
     ],
@@ -31383,6 +31594,10 @@
     [
       "Chitin Gravestalker",
       738
+    ],
+    [
+      "Chitinous Cloak",
+      18374
     ],
     [
       "Chitinous Graspling",
@@ -31983,6 +32198,10 @@
     [
       "Cliffhaven Sell-Sword",
       9315
+    ],
+    [
+      "Cliffhaven Vampire",
+      18488
     ],
     [
       "Cliffside Lookout",
@@ -32653,6 +32872,10 @@
       17560
     ],
     [
+      "Comparative Analysis",
+      18400
+    ],
+    [
       "Compass Gnome",
       818
     ],
@@ -33037,6 +33260,10 @@
       5606
     ],
     [
+      "Consuming Sinkhole",
+      18443
+    ],
+    [
       "Consuming Tide",
       7871
     ],
@@ -33055,6 +33282,10 @@
     [
       "Containment Construct",
       7770
+    ],
+    [
+      "Containment Membrane",
+      18401
     ],
     [
       "Containment Priest",
@@ -33299,6 +33530,10 @@
     [
       "Corrupted Conviction",
       856
+    ],
+    [
+      "Corrupted Crossroads",
+      18375
     ],
     [
       "Corrupted Grafstone",
@@ -34037,6 +34272,10 @@
       10961
     ],
     [
+      "Crush of Tentacles",
+      18402
+    ],
+    [
       "Crush the Weak",
       9120
     ],
@@ -34255,6 +34494,10 @@
     [
       "Cultivator Colossus",
       8030
+    ],
+    [
+      "Cultivator Drone",
+      18403
     ],
     [
       "Cultivator of Blades",
@@ -34483,6 +34726,10 @@
     [
       "Cycle of Renewal",
       942
+    ],
+    [
+      "Cyclone Sire",
+      18404
     ],
     [
       "Cyclone Summoner",
@@ -35121,6 +35368,10 @@
       11513
     ],
     [
+      "Dazzling Reflection",
+      18405
+    ],
+    [
       "Dazzling Theater",
       5629
     ],
@@ -35473,6 +35724,10 @@
       15526
     ],
     [
+      "Deceiver of Form",
+      18376
+    ],
+    [
       "Deception",
       14972
     ],
@@ -35591,6 +35846,10 @@
     [
       "Deepfathom Echo",
       1022
+    ],
+    [
+      "Deepfathom Skulker",
+      18406
     ],
     [
       "Deepmuck Desperado",
@@ -36385,6 +36644,10 @@
       8518
     ],
     [
+      "Devour in Flames",
+      18444
+    ],
+    [
       "Devourer of Memory",
       10296
     ],
@@ -36515,6 +36778,10 @@
     [
       "Dimensional Exile",
       1078
+    ],
+    [
+      "Dimensional Infiltrator",
+      18407
     ],
     [
       "Diminish",
@@ -37785,6 +38052,10 @@
       6298
     ],
     [
+      "Drana's Chosen",
+      18445
+    ],
+    [
       "Drana's Silencer",
       9416
     ],
@@ -37827,6 +38098,10 @@
     [
       "Drawn from Dreams",
       10715
+    ],
+    [
+      "Dread Defiler",
+      18446
     ],
     [
       "Dread Drone",
@@ -39189,8 +39464,24 @@
       9156
     ],
     [
+      "Eldrazi Aggressor",
+      18447
+    ],
+    [
       "Eldrazi Devastator",
       12543
+    ],
+    [
+      "Eldrazi Displacer",
+      18408
+    ],
+    [
+      "Eldrazi Mimic",
+      18377
+    ],
+    [
+      "Eldrazi Obligator",
+      18448
     ],
     [
       "Eldritch Evolution",
@@ -39701,6 +39992,14 @@
       8283
     ],
     [
+      "Embodiment of Fury",
+      18449
+    ],
+    [
+      "Embodiment of Insight",
+      18489
+    ],
+    [
       "Embodiment of Spring",
       14508
     ],
@@ -39971,6 +40270,10 @@
     [
       "End-Raze Forerunners",
       11338
+    ],
+    [
+      "Endbringer",
+      18378
     ],
     [
       "Endless Detour",
@@ -40521,6 +40824,10 @@
       1372
     ],
     [
+      "Essence Depleter",
+      18450
+    ],
+    [
       "Essence Drain",
       12826
     ],
@@ -40991,6 +41298,10 @@
     [
       "Expedition Map",
       1402
+    ],
+    [
+      "Expedition Raptor",
+      18409
     ],
     [
       "Expedition Skulker",
@@ -41587,6 +41898,10 @@
     [
       "Fall of the Thran",
       11916
+    ],
+    [
+      "Fall of the Titans",
+      18451
     ],
     [
       "Fall to Earth",
@@ -43227,6 +43542,14 @@
     [
       "Flay",
       16680
+    ],
+    [
+      "Flayer Drone",
+      18490
+    ],
+    [
+      "Flaying Tendrils",
+      18452
     ],
     [
       "Fledgling Djinn",
@@ -45329,6 +45652,10 @@
       10021
     ],
     [
+      "General Tazri",
+      18410
+    ],
+    [
       "General Traag, Heart of Stone",
       1706
     ],
@@ -45905,6 +46232,10 @@
       10258
     ],
     [
+      "Gift of Tusks",
+      18411
+    ],
+    [
       "Gift of Wrath",
       7661
     ],
@@ -46143,6 +46474,10 @@
     [
       "Gladecover Scout",
       12564
+    ],
+    [
+      "Gladehart Cavalry",
+      18491
     ],
     [
       "Gladewalker Ritualist",
@@ -46745,6 +47080,10 @@
       11456
     ],
     [
+      "Goblin Dark-Dwellers",
+      18453
+    ],
+    [
       "Goblin Deathraiders",
       12568
     ],
@@ -46775,6 +47114,10 @@
     [
       "Goblin Fireslinger",
       12866
+    ],
+    [
+      "Goblin Freerunner",
+      18454
     ],
     [
       "Goblin Gardener",
@@ -47681,6 +48024,10 @@
       11458
     ],
     [
+      "Gravity Negator",
+      18412
+    ],
+    [
       "Gravkill",
       1857
     ],
@@ -48019,6 +48366,10 @@
     [
       "Grinning Ignus",
       8798
+    ],
+    [
+      "Grip of the Roil",
+      18413
     ],
     [
       "Griptide",
@@ -49181,6 +49532,10 @@
       17025
     ],
     [
+      "Harvester Troll",
+      18492
+    ],
+    [
       "Harvester of Misery",
       1958
     ],
@@ -49303,6 +49658,10 @@
     [
       "Havoc Jester",
       9737
+    ],
+    [
+      "Havoc Sower",
+      18455
     ],
     [
       "Hawkeye's Bow",
@@ -49623,6 +49982,10 @@
     [
       "Hedgewitch's Mask",
       8148
+    ],
+    [
+      "Hedron Alignment",
+      18414
     ],
     [
       "Hedron Archive",
@@ -50295,6 +50658,10 @@
     [
       "Hissing Iguanar",
       15206
+    ],
+    [
+      "Hissing Quagmire",
+      18379
     ],
     [
       "Historian of Zhalfir",
@@ -51677,8 +52044,16 @@
       17447
     ],
     [
+      "Immobilizer Eldrazi",
+      18456
+    ],
+    [
       "Immobilizing Ink",
       16219
+    ],
+    [
+      "Immolating Glare",
+      18415
     ],
     [
       "Immolating Souleater",
@@ -53057,6 +53432,10 @@
       2215
     ],
     [
+      "Inverter of Truth",
+      18457
+    ],
+    [
       "Investigator's Journal",
       8106
     ],
@@ -53127,6 +53506,10 @@
     [
       "Involuntary Employment",
       2217
+    ],
+    [
+      "Iona's Blessing",
+      18416
     ],
     [
       "Iona's Judgment",
@@ -54085,12 +54468,20 @@
       6526
     ],
     [
+      "Joraga Auxiliary",
+      18493
+    ],
+    [
       "Joraga Invocation",
       2289
     ],
     [
       "Joraga Visionary",
       9508
+    ],
+    [
+      "Jori En, Ruin Diver",
+      18494
     ],
     [
       "Jorn, God of Winter",
@@ -54313,6 +54704,10 @@
       13335
     ],
     [
+      "Jwar Isle Avenger",
+      18417
+    ],
+    [
       "Jwari Disruption",
       9376
     ],
@@ -54435,6 +54830,10 @@
     [
       "Kaleidostone",
       13631
+    ],
+    [
+      "Kalitas, Traitor of Ghet",
+      18458
     ],
     [
       "Kamahl's Desire",
@@ -54835,6 +55234,10 @@
     [
       "Kazuul's Fury // Kazuul's Cliffs",
       9463
+    ],
+    [
+      "Kazuul's Toll Collector",
+      18459
     ],
     [
       "Kederekt Creeper",
@@ -55881,8 +56284,28 @@
       12898
     ],
     [
+      "Kozilek's Pathfinder",
+      18380
+    ],
+    [
       "Kozilek's Predator",
       14162
+    ],
+    [
+      "Kozilek's Return",
+      18460
+    ],
+    [
+      "Kozilek's Shrieker",
+      18461
+    ],
+    [
+      "Kozilek's Translator",
+      18462
+    ],
+    [
+      "Kozilek, the Great Distortion",
+      18381
     ],
     [
       "Kragma Butcher",
@@ -56687,6 +57110,10 @@
     [
       "Lead Pipe",
       2461
+    ],
+    [
+      "Lead by Example",
+      18495
     ],
     [
       "Lead the Stampede",
@@ -57503,6 +57930,10 @@
     [
       "Linvala, Shield of Sea Gate",
       9550
+    ],
+    [
+      "Linvala, the Preserver",
+      18418
     ],
     [
       "Lion Heart",
@@ -58957,6 +59388,10 @@
       9427
     ],
     [
+      "Malakir Soothsayer",
+      18463
+    ],
+    [
       "Malamet Battle Glyph",
       2636
     ],
@@ -59717,6 +60152,10 @@
       17171
     ],
     [
+      "Matter Reshaper",
+      18382
+    ],
+    [
       "Matterbending Mage",
       2687
     ],
@@ -59771,6 +60210,10 @@
     [
       "Mavren Fein, Dusk Apostle",
       17343
+    ],
+    [
+      "Maw of Kozilek",
+      18464
     ],
     [
       "Maw of the Mire",
@@ -60669,6 +61112,10 @@
       8668
     ],
     [
+      "Mina and Denn, Wildborn",
+      18496
+    ],
+    [
       "Minamo Scrollkeeper",
       17105
     ],
@@ -60759,6 +61206,10 @@
     [
       "Mindlink Mech",
       7577
+    ],
+    [
+      "Mindmelter",
+      18497
     ],
     [
       "Mindseeker Oculus",
@@ -61035,6 +61486,10 @@
     [
       "Mirrormind Crown",
       2786
+    ],
+    [
+      "Mirrorpool",
+      18383
     ],
     [
       "Mirrorshell Crab",
@@ -62217,6 +62672,10 @@
       15229
     ],
     [
+      "Munda's Vanguard",
+      18419
+    ],
+    [
       "Munitions Enthusiast",
       5872
     ],
@@ -62973,6 +63432,10 @@
       11663
     ],
     [
+      "Needle Spires",
+      18384
+    ],
+    [
       "Needlepeak Spider",
       12616
     ],
@@ -63597,6 +64060,10 @@
       17493
     ],
     [
+      "Nissa's Judgment",
+      18498
+    ],
+    [
       "Nissa's Triumph",
       11071
     ],
@@ -63627,6 +64094,10 @@
     [
       "Nissa, Vital Force",
       18003
+    ],
+    [
+      "Nissa, Voice of Zendikar",
+      18499
     ],
     [
       "Nissa, Who Shakes the World",
@@ -63897,6 +64368,10 @@
       2974
     ],
     [
+      "Null Caller",
+      18465
+    ],
+    [
       "Null Group Biological Assets",
       2975
     ],
@@ -64069,12 +64544,28 @@
       17835
     ],
     [
+      "Oath of Chandra",
+      18466
+    ],
+    [
+      "Oath of Gideon",
+      18420
+    ],
+    [
+      "Oath of Jace",
+      18421
+    ],
+    [
       "Oath of Kaya",
       11075
     ],
     [
       "Oath of Liliana",
       18117
+    ],
+    [
+      "Oath of Nissa",
+      18500
     ],
     [
       "Oath of Teferi",
@@ -64151,6 +64642,10 @@
     [
       "Oblivion Ring",
       15341
+    ],
+    [
+      "Oblivion Strike",
+      18467
     ],
     [
       "Oblivion's Hunger",
@@ -64755,6 +65250,10 @@
     [
       "Ondu Skyruins",
       9339
+    ],
+    [
+      "Ondu War Cleric",
+      18422
     ],
     [
       "One Last Job",
@@ -65503,6 +66002,10 @@
     [
       "Overwhelmed Archivist // Archive Haunt",
       8201
+    ],
+    [
+      "Overwhelming Denial",
+      18423
     ],
     [
       "Overwhelming Remorse",
@@ -67681,6 +68184,10 @@
       16500
     ],
     [
+      "Press into Service",
+      18468
+    ],
+    [
       "Pressure Point",
       9342
     ],
@@ -68119,6 +68626,10 @@
     [
       "Prophesied End",
       3259
+    ],
+    [
+      "Prophet of Distortion",
+      18424
     ],
     [
       "Prophet of the Peak",
@@ -68599,6 +69110,10 @@
     [
       "Pyroclastic Hellion",
       9470
+    ],
+    [
+      "Pyromancer's Assault",
+      18469
     ],
     [
       "Pyromancer's Goggles",
@@ -70065,8 +70580,16 @@
       7591
     ],
     [
+      "Reality Hemorrhage",
+      18470
+    ],
+    [
       "Reality Ripple",
       16310
+    ],
+    [
+      "Reality Smasher",
+      18385
     ],
     [
       "Realm of Koh",
@@ -70157,6 +70680,10 @@
       12249
     ],
     [
+      "Reaver Drone",
+      18471
+    ],
+    [
       "Rebel Salvo",
       6590
     ],
@@ -70199,6 +70726,10 @@
     [
       "Reckless Brute",
       14708
+    ],
+    [
+      "Reckless Bushwhacker",
+      18472
     ],
     [
       "Reckless Charge",
@@ -70501,6 +71032,10 @@
       8963
     ],
     [
+      "Reflector Mage",
+      18501
+    ],
+    [
       "Reflex Sliver",
       14709
     ],
@@ -70665,6 +71200,10 @@
       5904
     ],
     [
+      "Relentless Hunter",
+      18502
+    ],
+    [
       "Relentless Pursuit",
       10280
     ],
@@ -70721,6 +71260,10 @@
       3451
     ],
     [
+      "Relief Captain",
+      18425
+    ],
+    [
       "Reliquary Monk",
       14859
     ],
@@ -70763,6 +71306,10 @@
     [
       "Remorseful Cleric",
       11725
+    ],
+    [
+      "Remorseless Punishment",
+      18473
     ],
     [
       "Remote Farm",
@@ -72337,6 +72884,10 @@
       9474
     ],
     [
+      "Roiling Waters",
+      18426
+    ],
+    [
       "Roilmage's Trick",
       16833
     ],
@@ -72769,6 +73320,10 @@
       14861
     ],
     [
+      "Ruin in Their Wake",
+      18503
+    ],
+    [
       "Ruin-Lurker Bat",
       3612
     ],
@@ -72799,6 +73354,10 @@
     [
       "Ruins Recluse",
       6356
+    ],
+    [
+      "Ruins of Oran-Rief",
+      18386
     ],
     [
       "Rukh Egg",
@@ -73239,6 +73798,10 @@
     [
       "Sacred Wolf",
       12650
+    ],
+    [
+      "Saddleback Lagac",
+      18504
     ],
     [
       "Sadistic Glee",
@@ -74369,6 +74932,10 @@
       3723
     ],
     [
+      "Scion Summoner",
+      18505
+    ],
+    [
       "Scion of Stygia",
       8491
     ],
@@ -74769,6 +75336,10 @@
       9390
     ],
     [
+      "Sea Gate Wreckage",
+      18387
+    ],
+    [
       "Sea Gate, Reborn",
       9389
     ],
@@ -75083,6 +75654,10 @@
     [
       "See the Truth",
       9666
+    ],
+    [
+      "Seed Guardian",
+      18506
     ],
     [
       "Seed of Hope",
@@ -76521,6 +77096,10 @@
       8494
     ],
     [
+      "Shoulder to Shoulder",
+      18427
+    ],
+    [
       "Show of Confidence",
       8724
     ],
@@ -76807,6 +77386,10 @@
     [
       "Sifter Wurm",
       17513
+    ],
+    [
+      "Sifter of Skulls",
+      18474
     ],
     [
       "Sigarda's Aid",
@@ -77593,6 +78176,10 @@
       12668
     ],
     [
+      "Sky Scourer",
+      18475
+    ],
+    [
       "Sky Skiff",
       13008
     ],
@@ -77949,6 +78536,10 @@
       13012
     ],
     [
+      "Slaughter Drone",
+      18476
+    ],
+    [
       "Slaughter Singer",
       6613
     ],
@@ -78107,6 +78698,10 @@
     [
       "Slip Out the Back",
       7298
+    ],
+    [
+      "Slip Through Space",
+      18428
     ],
     [
       "Slippery Bogle",
@@ -79165,8 +79760,16 @@
       5930
     ],
     [
+      "Spatial Contortion",
+      18388
+    ],
+    [
       "Spawn of Mayhem",
       11306
+    ],
+    [
+      "Spawnbinder Mage",
+      18429
     ],
     [
       "Spawning Breath",
@@ -80269,6 +80872,10 @@
       4090
     ],
     [
+      "Stalking Drone",
+      18507
+    ],
+    [
       "Stalking Predator",
       8261
     ],
@@ -80773,6 +81380,10 @@
       16277
     ],
     [
+      "Steppe Glider",
+      18430
+    ],
+    [
       "Steppe Lynx",
       13025
     ],
@@ -81033,6 +81644,10 @@
       14095
     ],
     [
+      "Stone Haven Outfitter",
+      18431
+    ],
+    [
       "Stone Kavu",
       13948
     ],
@@ -81075,6 +81690,14 @@
     [
       "Stonefare Crocodile",
       13949
+    ],
+    [
+      "Stoneforge Acolyte",
+      18432
+    ],
+    [
+      "Stoneforge Masterwork",
+      18389
     ],
     [
       "Stonefury",
@@ -81247,6 +81870,10 @@
     [
       "Stormchaser Drake",
       7906
+    ],
+    [
+      "Stormchaser Mage",
+      18508
     ],
     [
       "Stormchaser's Talent",
@@ -82485,6 +83112,10 @@
       13395
     ],
     [
+      "Sweep Away",
+      18433
+    ],
+    [
       "Sweet Oblivion",
       10159
     ],
@@ -82647,6 +83278,10 @@
     [
       "Sygg, Wanderwine Wisdom // Sygg, Wanderbrine Shield",
       4299
+    ],
+    [
+      "Sylvan Advocate",
+      18509
     ],
     [
       "Sylvan Awakening",
@@ -83475,6 +84110,10 @@
     [
       "Teardrop Kami",
       15738
+    ],
+    [
+      "Tears of Valakut",
+      18477
     ],
     [
       "Technodrome",
@@ -85521,6 +86160,10 @@
       11562
     ],
     [
+      "Thought Harvester",
+      18434
+    ],
+    [
       "Thought Nibbler",
       17107
     ],
@@ -85535,6 +86178,10 @@
     [
       "Thought Vessel",
       13046
+    ],
+    [
+      "Thought-Knot Seer",
+      18390
     ],
     [
       "Thought-Stalker Warlock",
@@ -88057,6 +88704,10 @@
       6926
     ],
     [
+      "Tyrant of Valakut",
+      18478
+    ],
+    [
       "Tyrant's Machine",
       15379
     ],
@@ -88745,6 +89396,10 @@
       4786
     ],
     [
+      "Unity of Purpose",
+      18435
+    ],
+    [
       "Universal Automaton",
       13404
     ],
@@ -88811,6 +89466,10 @@
     [
       "Unmoored Ego",
       11565
+    ],
+    [
+      "Unnatural Endurance",
+      18479
     ],
     [
       "Unnatural Growth",
@@ -90329,6 +90988,10 @@
       14335
     ],
     [
+      "Vile Redeemer",
+      18510
+    ],
+    [
       "Vilespawn Spider",
       8097
     ],
@@ -90633,6 +91296,10 @@
       4917
     ],
     [
+      "Visions of Brutality",
+      18480
+    ],
+    [
       "Visions of Phyrexia",
       6938
     ],
@@ -90849,8 +91516,16 @@
       4928
     ],
     [
+      "Void Grafter",
+      18511
+    ],
+    [
       "Void Rend",
       7459
+    ],
+    [
+      "Void Shatter",
+      18436
     ],
     [
       "Void Snare",
@@ -91337,6 +92012,10 @@
       13415
     ],
     [
+      "Walker of the Wastes",
+      18391
+    ],
+    [
       "Walking Atlas",
       13076
     ],
@@ -91419,6 +92098,10 @@
     [
       "Wall of One Thousand Cuts",
       15143
+    ],
+    [
+      "Wall of Resurgence",
+      18437
     ],
     [
       "Wall of Roots",
@@ -91511,6 +92194,10 @@
     [
       "Wandering Champion",
       16188
+    ],
+    [
+      "Wandering Fumarole",
+      18392
     ],
     [
       "Wandering Goblins",
@@ -91775,6 +92462,10 @@
     [
       "Warped Tusker",
       13417
+    ],
+    [
+      "Warping Wail",
+      18393
     ],
     [
       "Warrant",
@@ -92151,6 +92842,10 @@
     [
       "Weapons Manufacturing",
       5020
+    ],
+    [
+      "Weapons Trainer",
+      18512
     ],
     [
       "Weapons Vendor",
@@ -93333,6 +94028,10 @@
       10171
     ],
     [
+      "Witness the End",
+      18481
+    ],
+    [
       "Witness the Future",
       7913
     ],
@@ -93547,6 +94246,10 @@
     [
       "Workshop Warchief",
       7394
+    ],
+    [
+      "World Breaker",
+      18513
     ],
     [
       "World Champion, Celestial Weapon",
@@ -94089,6 +94792,10 @@
       5150
     ],
     [
+      "Zada's Commando",
+      18482
+    ],
+    [
       "Zaffai and the Tempests",
       5151
     ],
@@ -94183,6 +94890,10 @@
     [
       "Zell Dincht",
       5156
+    ],
+    [
+      "Zendikar Resurgent",
+      18514
     ],
     [
       "Zenith Chronicler",
@@ -94431,6 +95142,10 @@
     [
       "Zul Ashur, Lich Lord",
       5179
+    ],
+    [
+      "Zulaport Chainmage",
+      18483
     ],
     [
       "Zulaport Duelist",
@@ -97219,6 +97934,30 @@
       "name": "Ooze Token",
       "subtypes": "Ooze",
       "colors": 16
+    },
+    {
+      "factory_identity": "@token/ogw-kor-ally",
+      "name": "Kor Ally Token",
+      "subtypes": "Kor Ally",
+      "colors": 1
+    },
+    {
+      "factory_identity": "@token/ogw-knight-ally",
+      "name": "Knight Ally Token",
+      "subtypes": "Knight Ally",
+      "colors": 1
+    },
+    {
+      "factory_identity": "@token/ogw-octopus",
+      "name": "Octopus Token",
+      "subtypes": "Octopus",
+      "colors": 2
+    },
+    {
+      "factory_identity": "@token/ogw-red-elemental",
+      "name": "Elemental Token",
+      "subtypes": "Elemental",
+      "colors": 8
     }
   ],
   "emblems": [
@@ -625298,6 +626037,4086 @@
         "Investigate",
         "Enchant"
       ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18372,
+      "module": "card_18372",
+      "path": "ogw/token_kor_ally.rs",
+      "set": "ogw",
+      "category": "token",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@token/ogw-kor-ally",
+      "mana_cost": "",
+      "type_line": "Creature — Kor Ally",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18373,
+      "module": "card_18373",
+      "path": "ogw/captain_s_claws.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "4cacd7de-83ac-4767-b6f2-f5a89f04a0b9",
+      "facts_sha256": "fd6bf19a7966d57f504c8c3d3399d65872ddc3f40efa25ac1e6b73af8969c140",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Captain's Claws",
+      "mana_cost": "{2}",
+      "type_line": "Artifact — Equipment",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Equip"
+      ],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18374,
+      "module": "card_18374",
+      "path": "ogw/chitinous_cloak.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "d5487098-fd24-49af-9634-4827a5c2eac4",
+      "facts_sha256": "bb354cad8f2979d256b51455fdefc6c88be8e086305340ad6512fa3aef85cbf0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Chitinous Cloak",
+      "mana_cost": "{3}",
+      "type_line": "Artifact — Equipment",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Equip"
+      ],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18375,
+      "module": "card_18375",
+      "path": "ogw/corrupted_crossroads.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "6276a985-7630-476d-a94f-6c6adc88f6c4",
+      "facts_sha256": "eec5a4d812bea9bd5cf70525718a867344061f4042976e90b5fe128606180c06",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Corrupted Crossroads",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18376,
+      "module": "card_18376",
+      "path": "ogw/deceiver_of_form.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "18c58328-518f-4228-bb1b-2433f3fb21f2",
+      "facts_sha256": "37adffd36aeb1ae6de348079d3152bab95ebccbfaa55832334cb1cc9c00f69ef",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Deceiver of Form",
+      "mana_cost": "{6}{C}",
+      "type_line": "Creature — Eldrazi",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "generic": 6,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18377,
+      "module": "card_18377",
+      "path": "ogw/eldrazi_mimic.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "cddb3ec4-01a2-4f4d-a690-3486c73c3df8",
+      "facts_sha256": "be162b460c8d5456fa357b73d64b594307f4a939d3db974a487a8e22aa63bc10",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Eldrazi Mimic",
+      "mana_cost": "{2}",
+      "type_line": "Creature — Eldrazi",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18378,
+      "module": "card_18378",
+      "path": "ogw/endbringer.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "db1ea6e0-4076-49dd-92f7-7e6d7eb65a27",
+      "facts_sha256": "5e9b3503c2c4ca118f98015b641911ae74a8aeb0484e7b0b4694b4707bef6b3e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Endbringer",
+      "mana_cost": "{5}{C}",
+      "type_line": "Creature — Eldrazi",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "generic": 5,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18379,
+      "module": "card_18379",
+      "path": "ogw/hissing_quagmire.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "7fff5224-c002-4a32-86fe-9a4b18d78b50",
+      "facts_sha256": "0a9cbc6389ec9aa3e5257eee09ff363014af0aeadaf4b3291101b8d00e9962d0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Hissing Quagmire",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18380,
+      "module": "card_18380",
+      "path": "ogw/kozilek_s_pathfinder.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "de5a8edb-c41a-4f3a-9231-c54486ba7739",
+      "facts_sha256": "957e8f8cad77b63b3104ed7ae6c9f7536242bc91ab57f4623e595b3a21607fde",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Kozilek's Pathfinder",
+      "mana_cost": "{6}",
+      "type_line": "Creature — Eldrazi",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 6,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18381,
+      "module": "card_18381",
+      "path": "ogw/kozilek_the_great_distortion.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "4c1c1537-e519-4e2f-9bc2-d34b289d4487",
+      "facts_sha256": "85ca0e0faafd8c7d4069004df66da7d7571c04ded76acce434fcdd9d7c4e2298",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Kozilek, the Great Distortion",
+      "mana_cost": "{8}{C}{C}",
+      "type_line": "Legendary Creature — Eldrazi",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      "generic": 8,
+      "oracle_keywords": [
+        "Menace"
+      ],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 18382,
+      "module": "card_18382",
+      "path": "ogw/matter_reshaper.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "38538aff-b6f9-4c30-992e-7fd78da3c44a",
+      "facts_sha256": "8b888293460d29cef6b5587d6d8c86e79d0c1abda22c310f971219fb9c9234d6",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Matter Reshaper",
+      "mana_cost": "{2}{C}",
+      "type_line": "Creature — Eldrazi",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18383,
+      "module": "card_18383",
+      "path": "ogw/mirrorpool.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "57b86d5c-3269-44bc-a838-3c5439d820d9",
+      "facts_sha256": "cf57b8945757ed48da63b3dcfc4bd2a375f7a6ff4197c973aa68d88ad78c265c",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mirrorpool",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18384,
+      "module": "card_18384",
+      "path": "ogw/needle_spires.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "e7bb8160-0a4b-4e46-b196-7a19fb388d8e",
+      "facts_sha256": "447943d59f58bcceb64d594f703bf57f3b986f9908dcac3ebd5dcf5995d695fe",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Needle Spires",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18385,
+      "module": "card_18385",
+      "path": "ogw/reality_smasher.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "17c651c7-da4e-45e9-9a64-fad3e873123d",
+      "facts_sha256": "e330de2a886cddfe79e60f5ed1733e9706d91f0e58dbb0bf7c8bfa3964f257f3",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Reality Smasher",
+      "mana_cost": "{4}{C}",
+      "type_line": "Creature — Eldrazi",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Haste",
+        "Trample"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18386,
+      "module": "card_18386",
+      "path": "ogw/ruins_of_oran_rief.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "7140f396-1bfa-4b28-ba28-fa15eba74652",
+      "facts_sha256": "392f85c587ccb48da831be5b0ecf2aaacd0c5f1896122450ec711c80569a2a2e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ruins of Oran-Rief",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18387,
+      "module": "card_18387",
+      "path": "ogw/sea_gate_wreckage.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "91f34686-cb96-49c0-b4a7-49dd1fd076e2",
+      "facts_sha256": "658bffc31e9f372935522939dc3312095eec24787316f20b7481565ebe27410e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sea Gate Wreckage",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18388,
+      "module": "card_18388",
+      "path": "ogw/spatial_contortion.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "7346337e-ac12-4dd2-826d-77ec0013e74f",
+      "facts_sha256": "fd219149079c0ca9f0045690b7988242697e54387b4c9b041c52c734e5d2fde6",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Spatial Contortion",
+      "mana_cost": "{1}{C}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18389,
+      "module": "card_18389",
+      "path": "ogw/stoneforge_masterwork.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "83db5c28-e172-4a4d-9324-ed5ade5255bc",
+      "facts_sha256": "cb7a3da332eea1e3506b5698dbf4e483bece4408a1f8d166bba0423609df8161",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Stoneforge Masterwork",
+      "mana_cost": "{1}",
+      "type_line": "Artifact — Equipment",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Equip"
+      ],
+      "kind": 16,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18390,
+      "module": "card_18390",
+      "path": "ogw/thought_knot_seer.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "cef7396d-2168-4282-bf38-670ca9eebd91",
+      "facts_sha256": "5059f93aa2c55aedceab1d3e0b5e0818024e7447f97cc612bd1d56026248c68d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Thought-Knot Seer",
+      "mana_cost": "{3}{C}",
+      "type_line": "Creature — Eldrazi",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18391,
+      "module": "card_18391",
+      "path": "ogw/walker_of_the_wastes.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "fb818376-6e87-4aa3-a050-4b5f82942593",
+      "facts_sha256": "79bffac5354fd2facd6c74bed078515b2aac7935334a2bbcb86fcb3615c5c0d4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Walker of the Wastes",
+      "mana_cost": "{4}{C}",
+      "type_line": "Creature — Eldrazi",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Trample"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18392,
+      "module": "card_18392",
+      "path": "ogw/wandering_fumarole.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "741c51f1-cfbe-4c29-ac8f-ca6bcd2652f9",
+      "facts_sha256": "5d3b37439b335eeaaf25366570bf0d2bb258516b270b4909a0be7d7d93f6ab37",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Wandering Fumarole",
+      "mana_cost": "",
+      "type_line": "Land",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 2,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18393,
+      "module": "card_18393",
+      "path": "ogw/warping_wail.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "c8b9fa02-0a0c-4a87-9a00-3c1c7e2f4bfd",
+      "facts_sha256": "1c287dd55112db6a17e89ebd1d1f40616c1883462532e8f6bc8579b50c59eefc",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Warping Wail",
+      "mana_cost": "{1}{C}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18394,
+      "module": "card_18394",
+      "path": "ogw/token_knight_ally.rs",
+      "set": "ogw",
+      "category": "token",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@token/ogw-knight-ally",
+      "mana_cost": "",
+      "type_line": "Creature — Knight Ally",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18395,
+      "module": "card_18395",
+      "path": "ogw/token_octopus.rs",
+      "set": "ogw",
+      "category": "token",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@token/ogw-octopus",
+      "mana_cost": "",
+      "type_line": "Creature — Octopus",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18396,
+      "module": "card_18396",
+      "path": "ogw/abstruse_interference.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "e8ebf5cb-3a26-4bbd-812b-414c129e4bb7",
+      "facts_sha256": "87486f3bb678720ddc945cc0fce70000abef6b3b2484c349a6fd7f443a1b36e4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Abstruse Interference",
+      "mana_cost": "{2}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18397,
+      "module": "card_18397",
+      "path": "ogw/allied_reinforcements.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "2baf2ee6-e290-4a2b-89a0-0e725edde06d",
+      "facts_sha256": "45ab4d32ad1e999b6eedba514a950b9f47c04921175481a25cc656f0e54f4b40",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Allied Reinforcements",
+      "mana_cost": "{3}{W}",
+      "type_line": "Sorcery",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18398,
+      "module": "card_18398",
+      "path": "ogw/blinding_drone.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "c924e240-02a0-46b5-b004-d5c42db277ec",
+      "facts_sha256": "72d6a097bbd2631fa82c3fb5458e41c9051d290a265c49f1d4a3ea5006b326fc",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Blinding Drone",
+      "mana_cost": "{1}{U}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18399,
+      "module": "card_18399",
+      "path": "ogw/call_the_gatewatch.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "652bfa31-b2eb-4cba-850f-1db02a83bb35",
+      "facts_sha256": "9f9f73c87f3a31d2c22def6dd8df451e1c1c5aa07ba73036946a9fb18ceeb114",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Call the Gatewatch",
+      "mana_cost": "{2}{W}",
+      "type_line": "Sorcery",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18400,
+      "module": "card_18400",
+      "path": "ogw/comparative_analysis.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "59b869b9-cb48-4152-ad91-52f582e2df5b",
+      "facts_sha256": "e9868892482096d9c611ba008e0644acccbc0357c7b878d120ad740ae91f8b13",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Comparative Analysis",
+      "mana_cost": "{3}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Surge"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18401,
+      "module": "card_18401",
+      "path": "ogw/containment_membrane.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "e3bf1a95-4363-4915-8f43-b423714861ec",
+      "facts_sha256": "df71a0d69f9168190a6d74d20159ae28208b3c09ddf098f920dfa6fc4065be6a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Containment Membrane",
+      "mana_cost": "{2}{U}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Enchant",
+        "Surge"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18402,
+      "module": "card_18402",
+      "path": "ogw/crush_of_tentacles.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "4ede153c-89cb-4121-bf23-a1d213d6f238",
+      "facts_sha256": "b6dafe857d02ee58c0f20b14e2cfeabe21d3d7facee8c8f4da8e0a2beb5949d1",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Crush of Tentacles",
+      "mana_cost": "{4}{U}{U}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Surge"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18403,
+      "module": "card_18403",
+      "path": "ogw/cultivator_drone.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "6e62d553-d0d0-400e-a423-f0c3c1fdc911",
+      "facts_sha256": "a68cae41a3ac2d5a2c964bde4539c7897dc3aa15c58a9adf157fe10606379e8a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Cultivator Drone",
+      "mana_cost": "{2}{U}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18404,
+      "module": "card_18404",
+      "path": "ogw/cyclone_sire.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "4b1c5278-76a9-4c96-b13a-0737aefb79d9",
+      "facts_sha256": "0f77703fb462c68fe6bd260dbf9f69a218247c74787fcbe0ef17ca13d83ff3f6",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Cyclone Sire",
+      "mana_cost": "{4}{U}",
+      "type_line": "Creature — Elemental",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18405,
+      "module": "card_18405",
+      "path": "ogw/dazzling_reflection.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "44db1ff5-7082-4da4-8f4f-4a2d2e3d7666",
+      "facts_sha256": "976b9b4683a27064eaf764319cd76936c0fbc2f022efa2bfddf58da9fa0c7eb8",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dazzling Reflection",
+      "mana_cost": "{1}{W}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18406,
+      "module": "card_18406",
+      "path": "ogw/deepfathom_skulker.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "a09a4556-8913-495c-8768-e05413c48f0b",
+      "facts_sha256": "b3795bedb70ba2146cf6129fc781255599219bc3a7538604d0269539658040fc",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Deepfathom Skulker",
+      "mana_cost": "{5}{U}",
+      "type_line": "Creature — Eldrazi",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18407,
+      "module": "card_18407",
+      "path": "ogw/dimensional_infiltrator.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "b93732e4-7aeb-4c37-a415-2b0ff46e2056",
+      "facts_sha256": "ad861e3722be818bb3237d7b9a98ba9fd4eda0d9477a9c60ece2967705692e43",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dimensional Infiltrator",
+      "mana_cost": "{1}{U}",
+      "type_line": "Creature — Eldrazi",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Flying",
+        "Devoid",
+        "Flash"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18408,
+      "module": "card_18408",
+      "path": "ogw/eldrazi_displacer.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "9b1f552a-bddc-4fcb-ac67-b4a65b2f48ba",
+      "facts_sha256": "760ad1c2908551ff77bb132b208b431ff72549136a4621af12b80c97172b2a7f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Eldrazi Displacer",
+      "mana_cost": "{2}{W}",
+      "type_line": "Creature — Eldrazi",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18409,
+      "module": "card_18409",
+      "path": "ogw/expedition_raptor.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "0a44da1d-7914-4592-a00f-7e40e0d07f91",
+      "facts_sha256": "cb4a95644ace0a398d977a4811e4aec930a7c0a82444faf0ab8c50b8c8ddd9a5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Expedition Raptor",
+      "mana_cost": "{3}{W}{W}",
+      "type_line": "Creature — Bird",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Flying",
+        "Support"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18410,
+      "module": "card_18410",
+      "path": "ogw/general_tazri.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "b0f19cba-1339-4518-8320-d7b1dcaf2eb0",
+      "facts_sha256": "3a08db988bf69f840464bfa71283b16a22f929911fdb825ec9601274ba077099",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "General Tazri",
+      "mana_cost": "{4}{W}",
+      "type_line": "Legendary Creature — Human Ally",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 18411,
+      "module": "card_18411",
+      "path": "ogw/gift_of_tusks.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "c0307f8d-b39a-4180-8a45-ddc019ee39f6",
+      "facts_sha256": "76b5d3374cf2349d8a9009bfff125f3e0c0de1bcfe08d1801cd91ac2d047e93b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Gift of Tusks",
+      "mana_cost": "{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18412,
+      "module": "card_18412",
+      "path": "ogw/gravity_negator.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "18dcf3db-d6c6-4780-a931-546e71a3ae3f",
+      "facts_sha256": "e083053285bccabbf27f975c0146d4da1edaec5d530cb75f5e72ebb29d6b6e1b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Gravity Negator",
+      "mana_cost": "{3}{U}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Flying",
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18413,
+      "module": "card_18413",
+      "path": "ogw/grip_of_the_roil.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "c3c87292-2fc8-4759-b7b6-18a8b539b5d1",
+      "facts_sha256": "fcd69d49af85452f82aed8502d7a1353c58d14702fa0550677536acce5ffdc2d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Grip of the Roil",
+      "mana_cost": "{2}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Surge"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18414,
+      "module": "card_18414",
+      "path": "ogw/hedron_alignment.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "7cdc9df9-ac6c-49c7-a521-921588696b17",
+      "facts_sha256": "17d7d8efc9d41de9c9b6ecc1a7f64252f574b7d277762901e68c6c0809f192e1",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Hedron Alignment",
+      "mana_cost": "{2}{U}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Hexproof",
+        "Scry"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18415,
+      "module": "card_18415",
+      "path": "ogw/immolating_glare.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "046b6989-5b56-4b52-a655-109b1eb26a93",
+      "facts_sha256": "c37e43ac4c9c82d3993b05aa84beaccd80c3769795a04d66d8cdd6cd28e7ef52",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Immolating Glare",
+      "mana_cost": "{1}{W}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18416,
+      "module": "card_18416",
+      "path": "ogw/iona_s_blessing.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "fc5bde87-231e-424a-a8fa-cd9910a09d43",
+      "facts_sha256": "0dadec176794fd17bc1cb5f854b95051c6d0e964c2bec6df75a92e6174ad0209",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Iona's Blessing",
+      "mana_cost": "{3}{W}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18417,
+      "module": "card_18417",
+      "path": "ogw/jwar_isle_avenger.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "2db8fc61-13af-4227-83f9-9f426ab978d3",
+      "facts_sha256": "97c4ef4a008228894d489383ee813c7cc93b951933850559da055aefd7b01975",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Jwar Isle Avenger",
+      "mana_cost": "{4}{U}",
+      "type_line": "Creature — Sphinx",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Flying",
+        "Surge"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18418,
+      "module": "card_18418",
+      "path": "ogw/linvala_the_preserver.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "64f5689d-504d-40e9-bdb5-36dcefd257e2",
+      "facts_sha256": "2a4469f88ea5ee844daeffa186115b5ea479a91f3d532945a059515ef7673ce0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Linvala, the Preserver",
+      "mana_cost": "{4}{W}{W}",
+      "type_line": "Legendary Creature — Angel",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 18419,
+      "module": "card_18419",
+      "path": "ogw/munda_s_vanguard.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "1d7ee372-3a3d-4e23-a1ce-b8b8cdd4bdae",
+      "facts_sha256": "46e1692d266df55690f7622ce3a4640705c5e1493eda4b3c26267ba26f00a068",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Munda's Vanguard",
+      "mana_cost": "{4}{W}",
+      "type_line": "Creature — Kor Knight Ally",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Cohort"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18420,
+      "module": "card_18420",
+      "path": "ogw/oath_of_gideon.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "ea168acc-22a1-4ba5-affd-fb813b93535a",
+      "facts_sha256": "2eb80fd49613b2ba80a6a672e0b8c4dcbb5f4984d31060c84ee169d9ecde7283",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Oath of Gideon",
+      "mana_cost": "{2}{W}",
+      "type_line": "Legendary Enchantment",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 18421,
+      "module": "card_18421",
+      "path": "ogw/oath_of_jace.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "dc92b420-8ac7-4478-a287-3d897357be08",
+      "facts_sha256": "31201cc682c05852f712c5b2496fbeec0e17d6dac9716ceb2d994abbe16a3d77",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Oath of Jace",
+      "mana_cost": "{2}{U}",
+      "type_line": "Legendary Enchantment",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Scry"
+      ],
+      "kind": 32,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 18422,
+      "module": "card_18422",
+      "path": "ogw/ondu_war_cleric.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "d011153e-d12a-4eb1-b105-64729e37be12",
+      "facts_sha256": "7ac9282f1ce5e2b07937ba6e55c5a05a0fa0e3378a516105e0cdefc0f5e2e383",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ondu War Cleric",
+      "mana_cost": "{1}{W}",
+      "type_line": "Creature — Human Cleric Ally",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Cohort"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18423,
+      "module": "card_18423",
+      "path": "ogw/overwhelming_denial.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "45aa8bdb-54da-4069-bd6c-c63396154464",
+      "facts_sha256": "bdcf51be6740786c9152fd3004caa59ce314db75d5b76e024c2b25bf7113aec3",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Overwhelming Denial",
+      "mana_cost": "{2}{U}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Surge"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18424,
+      "module": "card_18424",
+      "path": "ogw/prophet_of_distortion.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "6bc82093-0246-4c60-bf30-0b605bef01cd",
+      "facts_sha256": "eb265f0f17ab321261a88893eebd5dfbdab41fae8465abe4acb00c53dbfbddd6",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Prophet of Distortion",
+      "mana_cost": "{U}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18425,
+      "module": "card_18425",
+      "path": "ogw/relief_captain.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "97e088a3-65eb-42f5-85b8-6aeb770a3f56",
+      "facts_sha256": "9c9b4415988bf3f7446d9601daf9e629dfed4e152d405008cdf14a4f02d622f5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Relief Captain",
+      "mana_cost": "{2}{W}{W}",
+      "type_line": "Creature — Kor Knight Ally",
+      "colored": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Support"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18426,
+      "module": "card_18426",
+      "path": "ogw/roiling_waters.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "77fef82d-e8d0-444b-8d76-68e9b533f38b",
+      "facts_sha256": "4ebb785affb64ddc5a1b19d3038227d7df6d2e8aa835466072a49c1bc403a24a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Roiling Waters",
+      "mana_cost": "{5}{U}{U}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18427,
+      "module": "card_18427",
+      "path": "ogw/shoulder_to_shoulder.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "4ffa7cc8-4774-430d-b898-5bd26366e124",
+      "facts_sha256": "e8357cbdbe797ca9a85debf7e2a8b34fbb6fc83f41c9011c80174d2ad5ed5327",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Shoulder to Shoulder",
+      "mana_cost": "{2}{W}",
+      "type_line": "Sorcery",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Support"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18428,
+      "module": "card_18428",
+      "path": "ogw/slip_through_space.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "2516949d-75bb-4aea-a41d-0298bb129471",
+      "facts_sha256": "89c25e6a6697b7f87ee648702d12d11dd61c12600eb7c45f8c1fb3f9f12a507a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Slip Through Space",
+      "mana_cost": "{U}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18429,
+      "module": "card_18429",
+      "path": "ogw/spawnbinder_mage.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "2d49c50b-3e2d-4e74-9b8a-c2f9a495e470",
+      "facts_sha256": "e57b96367b80e09fd1c5f3ec0370f9f3b1d34113d3a124dc7fa4fbc4d094557e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Spawnbinder Mage",
+      "mana_cost": "{3}{W}",
+      "type_line": "Creature — Human Wizard Ally",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Cohort"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18430,
+      "module": "card_18430",
+      "path": "ogw/steppe_glider.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "85eddd5e-1117-4d58-ac47-ba651050550f",
+      "facts_sha256": "35315b767116af7ab5af003cbea7d99104511f0e720fd50e67c4da2133af4c65",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Steppe Glider",
+      "mana_cost": "{4}{W}",
+      "type_line": "Creature — Elemental",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Flying",
+        "Vigilance"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18431,
+      "module": "card_18431",
+      "path": "ogw/stone_haven_outfitter.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "8e646a6b-77ba-4f7d-8ee9-b0b084453f77",
+      "facts_sha256": "58cd9139309d36d829d88aeac2e319bf0dfdf19274a5be2dd95374cf18f85341",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Stone Haven Outfitter",
+      "mana_cost": "{1}{W}",
+      "type_line": "Creature — Kor Artificer Ally",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18432,
+      "module": "card_18432",
+      "path": "ogw/stoneforge_acolyte.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "c3c40f93-7e10-4139-b9e0-b6dfff8b8038",
+      "facts_sha256": "bfe66757363494b013c72318eba1b841a6e93e007eec0348d70249f4f53befe9",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Stoneforge Acolyte",
+      "mana_cost": "{W}",
+      "type_line": "Creature — Kor Artificer Ally",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Cohort"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18433,
+      "module": "card_18433",
+      "path": "ogw/sweep_away.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "c6901a89-ac7d-4797-a027-97bb1cf42e60",
+      "facts_sha256": "8b8349a1cf79b244a92cd05e8c10227996e6b3040d2fab5f64871007cce394c4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sweep Away",
+      "mana_cost": "{2}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18434,
+      "module": "card_18434",
+      "path": "ogw/thought_harvester.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "13f9a845-d0e9-4790-99e0-b857204ad1da",
+      "facts_sha256": "e574454bace83ddc430b27504b77f06f450c4e7f7e0442ef4ffda68e2f7b7852",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Thought Harvester",
+      "mana_cost": "{3}{U}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Flying",
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18435,
+      "module": "card_18435",
+      "path": "ogw/unity_of_purpose.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "9fbcae6e-5523-47a3-b0ff-ab7a8bb72822",
+      "facts_sha256": "e0cebe9db737497de32ad357673e0a40d0da436187bb5e4b76ba7bc4e17fee0d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Unity of Purpose",
+      "mana_cost": "{3}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Support"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18436,
+      "module": "card_18436",
+      "path": "ogw/void_shatter.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "3d9f854e-1ee5-4aa1-a33b-d3ae08f15dd0",
+      "facts_sha256": "64ba76f3bcd48e22db9e7aeade7e972603bc3a563c2777e7252c21772890a3ad",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Void Shatter",
+      "mana_cost": "{1}{U}{U}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18437,
+      "module": "card_18437",
+      "path": "ogw/wall_of_resurgence.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "8771e241-e69b-4e21-9108-223a9488e9c7",
+      "facts_sha256": "97c06871d2f76abc05e9405fb9580b8fc2da64f51c00dd9ee9163b30186e79b0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Wall of Resurgence",
+      "mana_cost": "{2}{W}",
+      "type_line": "Creature — Wall",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Defender"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18438,
+      "module": "card_18438",
+      "path": "ogw/token_red_elemental.rs",
+      "set": "ogw",
+      "category": "token",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@token/ogw-red-elemental",
+      "mana_cost": "",
+      "type_line": "Creature — Elemental",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Haste"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18439,
+      "module": "card_18439",
+      "path": "ogw/akoum_flameseeker.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "efae637f-3232-46f2-9839-f3386e2f447d",
+      "facts_sha256": "d99ed10dd2764a94c88010a21d747e08c11d2b5b3b562157394fc44c1245a6e0",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Akoum Flameseeker",
+      "mana_cost": "{2}{R}",
+      "type_line": "Creature — Human Shaman Ally",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Cohort"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18440,
+      "module": "card_18440",
+      "path": "ogw/bearer_of_silence.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "d69c8c55-6433-4cc5-bdc7-9722f121b8e2",
+      "facts_sha256": "70d20bb0ac00d7fd39da06111d9147cee4d835b5d5848750cb53d33958304b2e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Bearer of Silence",
+      "mana_cost": "{1}{B}",
+      "type_line": "Creature — Eldrazi",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Flying",
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18441,
+      "module": "card_18441",
+      "path": "ogw/boulder_salvo.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "16df20e2-5228-4543-84b7-74a3170d9d31",
+      "facts_sha256": "c18520288abcada2f7b5c37808155c8e41834a58003ac358099e159c69f182e6",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Boulder Salvo",
+      "mana_cost": "{4}{R}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Surge"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18442,
+      "module": "card_18442",
+      "path": "ogw/chandra_flamecaller.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "0c2a9131-f3d7-4f71-8bcc-3c169574b2e3",
+      "facts_sha256": "bed45571ae06b1782763b097878ff1f04c368daafa555180deb84d7f7625387d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Chandra, Flamecaller",
+      "mana_cost": "{4}{R}{R}",
+      "type_line": "Legendary Planeswalker — Chandra",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 64,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 18443,
+      "module": "card_18443",
+      "path": "ogw/consuming_sinkhole.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "03fde598-5b6b-4c7f-ba13-c06ed1fa918a",
+      "facts_sha256": "9b0c6b0b71a1ab45782564db4f95efc672136927a166cd444ee7631940b88edd",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Consuming Sinkhole",
+      "mana_cost": "{3}{R}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18444,
+      "module": "card_18444",
+      "path": "ogw/devour_in_flames.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "ea1fc580-a640-4f49-8f29-405c2830eca8",
+      "facts_sha256": "fa07626eec3da55366b933894e25e8a8ded3e4248a991bb233be6d5f55755301",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Devour in Flames",
+      "mana_cost": "{2}{R}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18445,
+      "module": "card_18445",
+      "path": "ogw/drana_s_chosen.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "185b3b9f-f798-4ca4-af99-b17a24fcc1c6",
+      "facts_sha256": "44d52f6024ef28fc1296963d839c653fb50c070e9a65c71aae1d1a3395dc2098",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Drana's Chosen",
+      "mana_cost": "{3}{B}",
+      "type_line": "Creature — Vampire Shaman Ally",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Cohort"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18446,
+      "module": "card_18446",
+      "path": "ogw/dread_defiler.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "ebdd0027-3340-459e-a598-dd416e76744f",
+      "facts_sha256": "8dccedb9e6fbb3b47f0b73f8f4def70e9f57e2f778b73c137b3c9e62190b7ac7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Dread Defiler",
+      "mana_cost": "{6}{B}",
+      "type_line": "Creature — Eldrazi",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 6,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18447,
+      "module": "card_18447",
+      "path": "ogw/eldrazi_aggressor.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "aa0c6fea-c90c-4b65-aa1e-18e5b34ea6e3",
+      "facts_sha256": "8e585540e3bc54f8bf435a84538a65002b5911373f4dd3d63710b4c115a8f84e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Eldrazi Aggressor",
+      "mana_cost": "{2}{R}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18448,
+      "module": "card_18448",
+      "path": "ogw/eldrazi_obligator.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "d09402cb-cf64-493e-a82d-244b31700710",
+      "facts_sha256": "ba158c98a174e2fec59a03dbb9904388f5460972c73f70ba9957497fbf2332ee",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Eldrazi Obligator",
+      "mana_cost": "{2}{R}",
+      "type_line": "Creature — Eldrazi",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Devoid",
+        "Haste"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18449,
+      "module": "card_18449",
+      "path": "ogw/embodiment_of_fury.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "0e8adf34-0834-4027-9cda-18df69239e2b",
+      "facts_sha256": "2fb3b9faf47042a17e7062067dab2f6d617f1e47716fa62ccbc0e3862a0481b7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Embodiment of Fury",
+      "mana_cost": "{3}{R}",
+      "type_line": "Creature — Elemental",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Trample",
+        "Landfall"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18450,
+      "module": "card_18450",
+      "path": "ogw/essence_depleter.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "19ea37cc-e715-4a3c-87f3-5ed9d44f42d9",
+      "facts_sha256": "975ccd040a877ca30702969015e89eb0a0827a2aa3f909d8a84a82fd62525580",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Essence Depleter",
+      "mana_cost": "{2}{B}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18451,
+      "module": "card_18451",
+      "path": "ogw/fall_of_the_titans.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "55e564b4-7c08-4109-bd67-da5f31fe002e",
+      "facts_sha256": "ab88ad0c5020a90ffefc601af333f5e8c3edafeda564d231286745d4fb8b9c8c",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Fall of the Titans",
+      "mana_cost": "{X}{X}{R}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Surge"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18452,
+      "module": "card_18452",
+      "path": "ogw/flaying_tendrils.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "cc2d016a-af44-427b-a25a-593274369449",
+      "facts_sha256": "d26938672bd8f1f3b7014d8aeeb52ddcd56d4ec08118bff7b34f9c5b7ad804ca",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Flaying Tendrils",
+      "mana_cost": "{1}{B}{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18453,
+      "module": "card_18453",
+      "path": "ogw/goblin_dark_dwellers.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "bab0ab8d-74d2-49a3-b258-b93d19925d99",
+      "facts_sha256": "fa914741e725b7dcadaa6518b36b741391df0dcb0a499047fcd8454b0163521a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Goblin Dark-Dwellers",
+      "mana_cost": "{3}{R}{R}",
+      "type_line": "Creature — Goblin",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Menace"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18454,
+      "module": "card_18454",
+      "path": "ogw/goblin_freerunner.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "372094f8-86dc-4c78-a5d0-444ffbf02630",
+      "facts_sha256": "8387ad5cb687f9a6e50c43139a155c0902631b9b3ca5fa6572b601a6b8238af7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Goblin Freerunner",
+      "mana_cost": "{3}{R}",
+      "type_line": "Creature — Goblin Warrior Ally",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Menace",
+        "Surge"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18455,
+      "module": "card_18455",
+      "path": "ogw/havoc_sower.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "098e6926-4a6a-4bbb-96bc-1f35cc7982ae",
+      "facts_sha256": "91999f298ed8c74a06fe741a93550528db2369ecc995efebe2dec5cb237145e4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Havoc Sower",
+      "mana_cost": "{3}{B}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18456,
+      "module": "card_18456",
+      "path": "ogw/immobilizer_eldrazi.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "416f9656-9247-4ef2-971b-1515fc8e031b",
+      "facts_sha256": "4703dd19e3a34c801e00ebae692c46dfcdca0eeb16dc137b15608ce981d5b4e5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Immobilizer Eldrazi",
+      "mana_cost": "{1}{R}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18457,
+      "module": "card_18457",
+      "path": "ogw/inverter_of_truth.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "941350ba-30e2-4549-865f-ca1bd7626782",
+      "facts_sha256": "b4515c9277f7ba2356fce0e284bb858b1b21fc219d7b494608683030c13b85a3",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Inverter of Truth",
+      "mana_cost": "{2}{B}{B}",
+      "type_line": "Creature — Eldrazi",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Flying",
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18458,
+      "module": "card_18458",
+      "path": "ogw/kalitas_traitor_of_ghet.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "e1cfd1cb-44a5-429f-a5c1-e6d29bad1c71",
+      "facts_sha256": "7b6258f291fa31e379c2bef5010bf0d55ed51432722ad7a77e6ba5aea1395ea9",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Kalitas, Traitor of Ghet",
+      "mana_cost": "{2}{B}{B}",
+      "type_line": "Legendary Creature — Vampire Warrior",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Lifelink"
+      ],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 18459,
+      "module": "card_18459",
+      "path": "ogw/kazuul_s_toll_collector.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "3b0694ff-aa92-4a2e-a366-69fdf5a57c4b",
+      "facts_sha256": "eb8f6d3e360d19472b79b17a2e5a67dc851a63589fdcb7c8f1f5484a5b6a610a",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Kazuul's Toll Collector",
+      "mana_cost": "{2}{R}",
+      "type_line": "Creature — Ogre Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18460,
+      "module": "card_18460",
+      "path": "ogw/kozilek_s_return.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "6caafe5a-884d-49e8-a62a-7bf609f0ce53",
+      "facts_sha256": "be3b0ab3ca20bbd63a297a5120bf1159ba1652ff79ffe3c0e0d353fb58798cef",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Kozilek's Return",
+      "mana_cost": "{2}{R}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18461,
+      "module": "card_18461",
+      "path": "ogw/kozilek_s_shrieker.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "b2b5683b-f8ea-4af6-b847-953ab4a267c4",
+      "facts_sha256": "316e6f034eda6528fedbbfae19373db54f152cedb29b854e0ac2871d8c095468",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Kozilek's Shrieker",
+      "mana_cost": "{2}{B}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18462,
+      "module": "card_18462",
+      "path": "ogw/kozilek_s_translator.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "6766c5e4-baa7-4db4-a900-c08fbcd98f5d",
+      "facts_sha256": "5a201186c91991cc8244b03ea82a345bc657a8bd8c5d234098cfc1d68668b4ae",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Kozilek's Translator",
+      "mana_cost": "{4}{B}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18463,
+      "module": "card_18463",
+      "path": "ogw/malakir_soothsayer.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "6ebfce76-82a2-4168-bd64-99cf16882dee",
+      "facts_sha256": "f0f91a0f2d9cdea19d15d3a8742339bb2cef6804846069fe1ae46035d42e67ae",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Malakir Soothsayer",
+      "mana_cost": "{4}{B}",
+      "type_line": "Creature — Vampire Shaman Ally",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Cohort"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18464,
+      "module": "card_18464",
+      "path": "ogw/maw_of_kozilek.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "11b529f0-e365-4500-b54a-44e2ac6e709f",
+      "facts_sha256": "f70939e05cece194f3d9fa261b2ab56646daca7901e81abea066ef7604ce0121",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Maw of Kozilek",
+      "mana_cost": "{3}{R}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18465,
+      "module": "card_18465",
+      "path": "ogw/null_caller.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "b9d75969-15ac-4509-b95c-a762fc2b99f9",
+      "facts_sha256": "cac402db9338da3dc3f749b49614f50e0f88738a4734fe8fae1269abab95c734",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Null Caller",
+      "mana_cost": "{3}{B}",
+      "type_line": "Creature — Vampire Shaman",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18466,
+      "module": "card_18466",
+      "path": "ogw/oath_of_chandra.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "53a0923f-7da8-4e31-a231-9b275916e2a2",
+      "facts_sha256": "c20fa6aaf8a5599fd80eb40545179ec3928fa11754ab5db76505c2b96846df7f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Oath of Chandra",
+      "mana_cost": "{1}{R}",
+      "type_line": "Legendary Enchantment",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 18467,
+      "module": "card_18467",
+      "path": "ogw/oblivion_strike.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "ad3564f5-11f7-456b-8881-4db00a18a2ed",
+      "facts_sha256": "882d634b0abb991cd96a9dfda63504fb78c1c950c60d5a50d49889dcd9976d94",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Oblivion Strike",
+      "mana_cost": "{3}{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18468,
+      "module": "card_18468",
+      "path": "ogw/press_into_service.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "a729a684-9171-4ca9-83ad-1d199afad7bb",
+      "facts_sha256": "75f1cb844b0cfad219caa575fd1740b0beb2f57eb51debdcc2d50baa4ecb6ce5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Press into Service",
+      "mana_cost": "{4}{R}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Support"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18469,
+      "module": "card_18469",
+      "path": "ogw/pyromancer_s_assault.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "87038d1b-0fa9-4604-b119-1de56db30144",
+      "facts_sha256": "27adf01e5338c9f1f17dfe4771ab7c84e798fdeebc88280b63952a5e78af3e9b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Pyromancer's Assault",
+      "mana_cost": "{3}{R}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18470,
+      "module": "card_18470",
+      "path": "ogw/reality_hemorrhage.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "21465dcd-c93a-4a2c-ae10-e22ebd5cae2f",
+      "facts_sha256": "fcdb1e81eff9656d37ee24dd1ad5ac1071a5b16c78a5241a17d5358588488921",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Reality Hemorrhage",
+      "mana_cost": "{1}{R}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18471,
+      "module": "card_18471",
+      "path": "ogw/reaver_drone.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "6dd887be-484b-4ecc-8c02-8cce7e43ec89",
+      "facts_sha256": "23abf3b95147fdaf9a5a3660f7e0c29d6fdd3ab480d4900e3b9bfaa8fc3b882f",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Reaver Drone",
+      "mana_cost": "{B}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18472,
+      "module": "card_18472",
+      "path": "ogw/reckless_bushwhacker.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "4fb83127-00cf-4ce7-aedf-cb0b2740c66f",
+      "facts_sha256": "3bedf1e69e159934fe7654f3ac8ad8b8b7d0379814c32ac9bbd1c8db05dcb6b4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Reckless Bushwhacker",
+      "mana_cost": "{2}{R}",
+      "type_line": "Creature — Goblin Warrior Ally",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Haste",
+        "Surge"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18473,
+      "module": "card_18473",
+      "path": "ogw/remorseless_punishment.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "42e07167-b490-46ad-9b5c-b483a4bb64e3",
+      "facts_sha256": "a280d3ba16577682c880381f06da0a2349a4aaccb8b3f0a3e48f02c27982f7ac",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Remorseless Punishment",
+      "mana_cost": "{3}{B}{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18474,
+      "module": "card_18474",
+      "path": "ogw/sifter_of_skulls.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "688e5e19-8f28-45c4-ace4-a38144f494f1",
+      "facts_sha256": "0212be32728c470b74b4e3324a07b9aae3e23095b7d39fc6e6fd2c8d406657b4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sifter of Skulls",
+      "mana_cost": "{3}{B}",
+      "type_line": "Creature — Eldrazi",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18475,
+      "module": "card_18475",
+      "path": "ogw/sky_scourer.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "d816df03-c79b-4c63-913f-41b38afc173c",
+      "facts_sha256": "b3893554a8f3e87df23e9ff6958195898b4a4dccb07b2cc06de5faaeab33d976",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sky Scourer",
+      "mana_cost": "{1}{B}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Flying",
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18476,
+      "module": "card_18476",
+      "path": "ogw/slaughter_drone.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "047e09c0-cbd9-45ba-9729-bf35ebe24e69",
+      "facts_sha256": "ec6aef6c4f2a6a7de649757d4a725f6900576819c398501375dff17b83b2ab64",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Slaughter Drone",
+      "mana_cost": "{1}{B}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18477,
+      "module": "card_18477",
+      "path": "ogw/tears_of_valakut.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "fce335fb-bc67-4fa4-8d38-097f2a661332",
+      "facts_sha256": "44ae136165741f385bfc363ddb226f5fd9a9e4d386bd4d20b8d7ab873764d60e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Tears of Valakut",
+      "mana_cost": "{1}{R}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18478,
+      "module": "card_18478",
+      "path": "ogw/tyrant_of_valakut.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "a4ddd9e2-ea59-4bba-bb2f-a655cabbb65c",
+      "facts_sha256": "b382ca594d7bfd6e07deea9729f1c936f0b60cb9e1adf5f4959d184182dbd898",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Tyrant of Valakut",
+      "mana_cost": "{5}{R}{R}",
+      "type_line": "Creature — Dragon",
+      "colored": [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Flying",
+        "Surge"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18479,
+      "module": "card_18479",
+      "path": "ogw/unnatural_endurance.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "63701aa6-d3b8-4af2-96a4-2dec27d6a661",
+      "facts_sha256": "4d00c37251e376ea48ff78accde34c5a61a7cf6f1c5c8de26b6fe431976849ce",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Unnatural Endurance",
+      "mana_cost": "{B}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Devoid",
+        "Regenerate"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18480,
+      "module": "card_18480",
+      "path": "ogw/visions_of_brutality.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "66553485-4e9d-4049-9e80-3ac903f8127a",
+      "facts_sha256": "0324f58dd9125cba0ad8e71f9b1f4cd54673d77e52e8de3dbdecd0cadc1c819e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Visions of Brutality",
+      "mana_cost": "{1}{B}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Devoid",
+        "Enchant"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18481,
+      "module": "card_18481",
+      "path": "ogw/witness_the_end.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "340d2261-9454-4ab0-827c-49c7e76c7781",
+      "facts_sha256": "84e8a50894e08ab7e3fd0d0b89cb22a0bda77d33cc509ed05ff12bc4e1fd13d6",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Witness the End",
+      "mana_cost": "{3}{B}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18482,
+      "module": "card_18482",
+      "path": "ogw/zada_s_commando.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "d57d1988-5962-4df9-8342-cf04233fd6c7",
+      "facts_sha256": "38961b2817c63b314af6aa02e481af74a18c9d3cac46a21c6befc7b0e1f2552d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Zada's Commando",
+      "mana_cost": "{1}{R}",
+      "type_line": "Creature — Goblin Archer Ally",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "First strike",
+        "Cohort"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18483,
+      "module": "card_18483",
+      "path": "ogw/zulaport_chainmage.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "017f4471-db5a-4ad0-97b3-b1f12b52578a",
+      "facts_sha256": "4d3fbf836c8cf1c3a6413b02623e9703a0bb443c0b890fd431c2c88d1b1c3fd8",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Zulaport Chainmage",
+      "mana_cost": "{3}{B}",
+      "type_line": "Creature — Human Shaman Ally",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Cohort"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18484,
+      "module": "card_18484",
+      "path": "ogw/baloth_null.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "55a0a40c-cb40-469d-9bf3-9c33b378f4f7",
+      "facts_sha256": "e17cca980daa99cdee9463c81442222561451d501333c314603cf8cbdc0e1ca3",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Baloth Null",
+      "mana_cost": "{4}{B}{G}",
+      "type_line": "Creature — Zombie Beast",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18485,
+      "module": "card_18485",
+      "path": "ogw/baloth_pup.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "cb06cf58-3cc6-429a-9bb0-be4b1c53de30",
+      "facts_sha256": "7801fbdfacf9df3df167a8bdfa5b4c67fd74480bc1ab8bf820bceb37a1a178b1",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Baloth Pup",
+      "mana_cost": "{1}{G}",
+      "type_line": "Creature — Beast",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18486,
+      "module": "card_18486",
+      "path": "ogw/birthing_hulk.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "33899675-0de2-4adb-bf3f-55e18b493015",
+      "facts_sha256": "9bcb84819cff3a940db800454c69b13f345c76bf8c3cf1988046cbaf629c5525",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Birthing Hulk",
+      "mana_cost": "{6}{G}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 6,
+      "oracle_keywords": [
+        "Devoid",
+        "Regenerate"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18487,
+      "module": "card_18487",
+      "path": "ogw/bonds_of_mortality.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "d93ba2f2-bf9b-444b-adbb-3835662734e7",
+      "facts_sha256": "f2332ed092e4615789dcff77dec6dcc7005ecbfdceb50cd8110b247e62ff9140",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Bonds of Mortality",
+      "mana_cost": "{1}{G}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18488,
+      "module": "card_18488",
+      "path": "ogw/cliffhaven_vampire.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "1915a311-209b-4628-8122-af3055a78fed",
+      "facts_sha256": "86f55a9a7490d4e55c26e1c6de93c5a31bff8c152a8f071412acd6fb1f28d22c",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Cliffhaven Vampire",
+      "mana_cost": "{2}{W}{B}",
+      "type_line": "Creature — Vampire Warrior Ally",
+      "colored": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18489,
+      "module": "card_18489",
+      "path": "ogw/embodiment_of_insight.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "ee1c7532-dc97-432d-964f-1c4087ab5248",
+      "facts_sha256": "836b2ec9a837adfd764128504d6942496bf1fbf6f66dfdf020686279a664698c",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Embodiment of Insight",
+      "mana_cost": "{4}{G}",
+      "type_line": "Creature — Elemental",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Vigilance",
+        "Landfall"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18490,
+      "module": "card_18490",
+      "path": "ogw/flayer_drone.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "9e275428-3562-4ed6-8a49-3bb202a5130a",
+      "facts_sha256": "256e8a6fab95dd53a6902621f69651ad293cd95f8d5afaf45c88913f8377e7ee",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Flayer Drone",
+      "mana_cost": "{1}{B}{R}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Devoid",
+        "First strike"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18491,
+      "module": "card_18491",
+      "path": "ogw/gladehart_cavalry.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "4d937ea3-bfd4-4cdf-b722-08f2b99ea2a5",
+      "facts_sha256": "4b09346492256029f0f03ba9d538b2ac435ce03f187d7e9ae361b4fc090ace93",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Gladehart Cavalry",
+      "mana_cost": "{5}{G}{G}",
+      "type_line": "Creature — Elf Knight",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [
+        "Support"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18492,
+      "module": "card_18492",
+      "path": "ogw/harvester_troll.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "28c44f88-1d47-4894-86ce-4089bd761360",
+      "facts_sha256": "e526ee986bd75c4a2be9e625a5760ce4199365ddc3da2daf183448d3bab7f736",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Harvester Troll",
+      "mana_cost": "{3}{G}",
+      "type_line": "Creature — Troll",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18493,
+      "module": "card_18493",
+      "path": "ogw/joraga_auxiliary.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "b74082da-435c-4e45-9424-1188ad7ef5b3",
+      "facts_sha256": "5ecebef13deaebe955b023e125ba0e165c48e9473ab85ba595440eb2035a53fd",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Joraga Auxiliary",
+      "mana_cost": "{1}{G}{W}",
+      "type_line": "Creature — Elf Soldier Ally",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Support"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18494,
+      "module": "card_18494",
+      "path": "ogw/jori_en_ruin_diver.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "4cd9b48e-5774-4a1c-857f-9f4a92db9b41",
+      "facts_sha256": "a3f309bcc923fdbf868f19923a1a171be5f92ca68822627ce6e7d781fa7bbb02",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Jori En, Ruin Diver",
+      "mana_cost": "{1}{U}{R}",
+      "type_line": "Legendary Creature — Merfolk Wizard",
+      "colored": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 18495,
+      "module": "card_18495",
+      "path": "ogw/lead_by_example.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "9a50418c-3cdc-4e3e-b02c-6da646093120",
+      "facts_sha256": "20cda97fd2bc8bc61f75a4ad46ea0c0742c6c06b72c92dbadc76d9e0f93967b1",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Lead by Example",
+      "mana_cost": "{1}{G}",
+      "type_line": "Instant",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Support"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18496,
+      "module": "card_18496",
+      "path": "ogw/mina_and_denn_wildborn.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "e091718c-0c26-46d9-b694-f95effbac3e5",
+      "facts_sha256": "0c6d96c56e178574f8b8dfecb09f8eb9223d3072b1432cb10bf8ea7744540126",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mina and Denn, Wildborn",
+      "mana_cost": "{2}{R}{G}",
+      "type_line": "Legendary Creature — Elf Ally",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 18497,
+      "module": "card_18497",
+      "path": "ogw/mindmelter.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "dbcceed6-51a9-4ab4-b9a8-d65140661195",
+      "facts_sha256": "caa76c8ae1c526e14f9d92ed8086e63de713b002af7702417032bf444b958a15",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mindmelter",
+      "mana_cost": "{1}{U}{B}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18498,
+      "module": "card_18498",
+      "path": "ogw/nissa_s_judgment.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "14247820-5ecb-40bd-8dee-0625cc745ec2",
+      "facts_sha256": "f772cf035adc79cab17faf20649a884dc30a439324b2df5273aa75c174201e57",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Nissa's Judgment",
+      "mana_cost": "{4}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Support"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18499,
+      "module": "card_18499",
+      "path": "ogw/nissa_voice_of_zendikar.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "b0f36bf7-bdde-4576-9eca-ec02d41326ab",
+      "facts_sha256": "3a03fd92c003e633e600e041c2d81a377c877edefad26bf8f3b0a6cc2e3e6d3e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Nissa, Voice of Zendikar",
+      "mana_cost": "{1}{G}{G}",
+      "type_line": "Legendary Planeswalker — Nissa",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 64,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 18500,
+      "module": "card_18500",
+      "path": "ogw/oath_of_nissa.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "c4efdbab-711d-4269-9b24-b05d36f7e5c7",
+      "facts_sha256": "91a5e3e58747ca20130483b4d1c3fc49bdda7d83c29fbda0824380082f60c02e",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Oath of Nissa",
+      "mana_cost": "{G}",
+      "type_line": "Legendary Enchantment",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 32,
+      "legendary": true,
+      "basic": false
+    },
+    {
+      "index": 18501,
+      "module": "card_18501",
+      "path": "ogw/reflector_mage.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "5398362d-c45e-4d56-a622-8be1124730b9",
+      "facts_sha256": "8b40f413d26c997281fde778031ac5caf9b617c994e9ee35c16fe6e482348b29",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Reflector Mage",
+      "mana_cost": "{1}{W}{U}",
+      "type_line": "Creature — Human Wizard",
+      "colored": [
+        1,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18502,
+      "module": "card_18502",
+      "path": "ogw/relentless_hunter.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "6881e3ac-9e3d-49d2-b2ac-63feb6f0f2ff",
+      "facts_sha256": "894cff368770e10b2327526cd45aa962744158fe629f54634801364e5b651142",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Relentless Hunter",
+      "mana_cost": "{1}{R}{G}",
+      "type_line": "Creature — Human Warrior",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18503,
+      "module": "card_18503",
+      "path": "ogw/ruin_in_their_wake.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "68adbc52-34dd-47c4-bb1c-0c51033fe7cc",
+      "facts_sha256": "541d364f6f01f2569b2dce3e5144196c2b7874e6d7316a895dec41e19cc08498",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Ruin in Their Wake",
+      "mana_cost": "{1}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18504,
+      "module": "card_18504",
+      "path": "ogw/saddleback_lagac.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "3d720d55-3df8-40fd-bc93-ad99c1105249",
+      "facts_sha256": "9937ee5df1405f62cb66ec4114fb18d81450d0f82aa20b2f77c27e221ed430bd",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Saddleback Lagac",
+      "mana_cost": "{3}{G}",
+      "type_line": "Creature — Lizard",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Support"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18505,
+      "module": "card_18505",
+      "path": "ogw/scion_summoner.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "fa60f3a6-5834-4059-adea-dd17366b7885",
+      "facts_sha256": "c47987fa3ab608815ea38ae5500b4b3e2d544c514f4faaba53c00958b671e5a2",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Scion Summoner",
+      "mana_cost": "{2}{G}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18506,
+      "module": "card_18506",
+      "path": "ogw/seed_guardian.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "728045bf-0959-44ff-8de9-16ec35fd248f",
+      "facts_sha256": "fe508e915f2df4e7b1cf14226e1cec9afdebc41be9135e703f97460e24487b96",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Seed Guardian",
+      "mana_cost": "{2}{G}{G}",
+      "type_line": "Creature — Elemental",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Reach"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18507,
+      "module": "card_18507",
+      "path": "ogw/stalking_drone.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "2659cc53-d20d-476f-bc64-4b35a4288d0e",
+      "facts_sha256": "ed4a32ed485f52bf0c8b9ccbb08a36db6d0fe6d407ceb445d90b0d8396ecd4a2",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Stalking Drone",
+      "mana_cost": "{1}{G}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18508,
+      "module": "card_18508",
+      "path": "ogw/stormchaser_mage.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "32902854-2c64-431e-9d9c-9a23e52afb1b",
+      "facts_sha256": "8e2c3f4f83b44f0c53a38cc8c32bb88dd8e446d74948722be74e6cf72d6669f5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Stormchaser Mage",
+      "mana_cost": "{U}{R}",
+      "type_line": "Creature — Human Wizard",
+      "colored": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Flying",
+        "Prowess",
+        "Haste"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18509,
+      "module": "card_18509",
+      "path": "ogw/sylvan_advocate.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "beaf7a85-426a-4a33-80c8-33ad01614ad3",
+      "facts_sha256": "efa53bb5d4c539a976ec793461c62dc4711f9f3fd1d7f66cb31ceb740647d481",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Sylvan Advocate",
+      "mana_cost": "{1}{G}",
+      "type_line": "Creature — Elf Druid Ally",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Vigilance"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18510,
+      "module": "card_18510",
+      "path": "ogw/vile_redeemer.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "a7a88bcc-eac2-4f74-804f-b49d16560184",
+      "facts_sha256": "4791449966c2ca5e574e19d61a33876d6dd5d9b9f09921d25b89489df3b31db7",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Vile Redeemer",
+      "mana_cost": "{2}{G}",
+      "type_line": "Creature — Eldrazi",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Devoid",
+        "Flash"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18511,
+      "module": "card_18511",
+      "path": "ogw/void_grafter.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "01d202b9-1ac6-484c-a208-a8bc69bccdb2",
+      "facts_sha256": "4ee1f802ee658088bbc4551f8e35661213c63cfe07383a53c5f6c8d15fe04392",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Void Grafter",
+      "mana_cost": "{1}{G}{U}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Devoid",
+        "Flash"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18512,
+      "module": "card_18512",
+      "path": "ogw/weapons_trainer.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "d193f3b7-d205-4c49-ae52-6a095282e0b3",
+      "facts_sha256": "7ca5408b2038991537f3e6da5a60f2694ba797ea4051be55a66d4bfb4ff8dc04",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Weapons Trainer",
+      "mana_cost": "{R}{W}",
+      "type_line": "Creature — Human Soldier Ally",
+      "colored": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18513,
+      "module": "card_18513",
+      "path": "ogw/world_breaker.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "deeb7e22-b207-42de-b9d4-f790403d52a9",
+      "facts_sha256": "c4b8aad96729d88bc93e08b2ba72573107530fb73ebb2effc5ce56da73a27df8",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "World Breaker",
+      "mana_cost": "{6}{G}",
+      "type_line": "Creature — Eldrazi",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 6,
+      "oracle_keywords": [
+        "Reach",
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18514,
+      "module": "card_18514",
+      "path": "ogw/zendikar_resurgent.rs",
+      "set": "ogw",
+      "category": "physical",
+      "oracle_id": "a0af158b-f42a-4022-a438-e0a2e1fd6d9e",
+      "facts_sha256": "ca650a2d2f5a848f5e3e82e0b01e1675456d025b5763ea50d24b5bc457bb73e5",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Zendikar Resurgent",
+      "mana_cost": "{5}{G}{G}",
+      "type_line": "Enchantment",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "generic": 5,
+      "oracle_keywords": [],
       "kind": 32,
       "legendary": false,
       "basic": false

@@ -1,0 +1,53 @@
+{
+  "name": "Immolating Glare",
+  "catalogue_id": 18415,
+  "oracle_id": "046b6989-5b56-4b52-a655-109b1eb26a93",
+  "facts_sha256": "c37e43ac4c9c82d3993b05aa84beaccd80c3769795a04d66d8cdd6cd28e7ef52",
+  "physical_metadata_sha256": "ed114e5f30eba950c659a870aa1a7517104617dcc5a095cb775b8a457c2fa2cf",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/ImmolatingGlare.java",
+  "java_sha256": "d8f35aef9519e9b6950ea90f7586fc5d5582df367cd1fe891c3662039633d5d4",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAttackingCreature.java",
+      "sha256": "363350ad2acb98ab5c6c846d03056ec043afe46651ae395550f1c25d56314965"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "2f468338-bb66-4db0-a883-69095566092b",
+    "set": "ogw",
+    "collector_number": "20",
+    "uri": "https://scryfall.com/card/ogw/20/immolating-glare?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2f468338-bb66-4db0-a883-69095566092b",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "439bb47a2aac1dcebed127b967e50e97c6d1094ff7892b04732af12a772ef800"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_wu_white::glare_destroys_a_large_attacker_but_rechecks_combat_on_resolution"
+  ]
+}

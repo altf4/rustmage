@@ -1,0 +1,74 @@
+{
+  "name": "Witness the End",
+  "catalogue_id": 18481,
+  "oracle_id": "340d2261-9454-4ab0-827c-49c7e76c7781",
+  "facts_sha256": "84e8a50894e08ab7e3fd0d0b89cb22a0bda77d33cc509ed05ff12bc4e1fd13d6",
+  "physical_metadata_sha256": "81b542638846f868b614cbc8c1e6b0f50830aa99cf7e5aa148467b9e17630516",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WitnessTheEnd.java",
+  "java_sha256": "b99921181281ede4fff361687a2917b3bbe9747ff1d03afe80c812764a8a3a92",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileFromZoneTargetEffect.java",
+      "sha256": "07385217589d3065e3c6bdb4efea211f5e5ee33ded300168377012b4dd0f08ff"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeTargetEffect.java",
+      "sha256": "cb540577a835c69b5b4bd5182c58715215e03ee165d349a7d19d388c03224e37"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DevoidAbility.java",
+      "sha256": "5bebddc1fe63d83247d62266bd08698a48a10f9a0cc76927582a8ffdb8cc8778"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetOpponent.java",
+      "sha256": "7adc313a31365110b54db2054eba79059f3af8a5145f34591bb0272d9f1e304a"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "0c06d8ec-55ab-4be9-a470-77c79d643d1f",
+    "set": "ogw",
+    "collector_number": "82",
+    "uri": "https://scryfall.com/card/ogw/82/witness-the-end?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0c06d8ec-55ab-4be9-a470-77c79d643d1f",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "5f882ec4ffe6a0af7dd1cf0165a986775146cbedceca7d6be70c9ed54f8ac390"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_br_spells::witness_exiles_up_to_the_available_hand_without_discarding_and_always_drains_two",
+    "ogw_br_cards::devoid_keeps_colorless_characteristics_and_the_printed_colored_price_across_zones"
+  ]
+}

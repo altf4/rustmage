@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "catalogue_version": "b19bc6b471087ec2ead707a898927eba6ab270d14f96f8c56a1adba7fab7e430",
+  "catalogue_version": "d06f2214cf69676d0f9029da187b76aaba440ab04952abebc6f70cb379c56e6b",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 17088,
-  "token_definitions": 459,
+  "implemented_total": 17227,
+  "token_definitions": 463,
   "emblem_definitions": 57,
   "adventure_definitions": 116,
   "omen_definitions": 13,
@@ -136886,6 +136886,1118 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/soi/weirding_wood.rs",
       "set": "soi"
+    },
+    {
+      "name": "Captain's Claws",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/captain_s_claws.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Chitinous Cloak",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/chitinous_cloak.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Corrupted Crossroads",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/corrupted_crossroads.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Deceiver of Form",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/deceiver_of_form.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Eldrazi Mimic",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/eldrazi_mimic.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Endbringer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/endbringer.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Hissing Quagmire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/hissing_quagmire.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Kozilek's Pathfinder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/kozilek_s_pathfinder.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Kozilek, the Great Distortion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/kozilek_the_great_distortion.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Matter Reshaper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/matter_reshaper.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Mirrorpool",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/mirrorpool.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Needle Spires",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/needle_spires.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Reality Smasher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/reality_smasher.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Ruins of Oran-Rief",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/ruins_of_oran_rief.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Sea Gate Wreckage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/sea_gate_wreckage.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Spatial Contortion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/spatial_contortion.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Stoneforge Masterwork",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/stoneforge_masterwork.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Thought-Knot Seer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/thought_knot_seer.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Walker of the Wastes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/walker_of_the_wastes.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Wandering Fumarole",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/wandering_fumarole.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Warping Wail",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/warping_wail.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Abstruse Interference",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/abstruse_interference.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Allied Reinforcements",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/allied_reinforcements.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Blinding Drone",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/blinding_drone.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Call the Gatewatch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/call_the_gatewatch.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Comparative Analysis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/comparative_analysis.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Containment Membrane",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/containment_membrane.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Crush of Tentacles",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/crush_of_tentacles.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Cultivator Drone",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/cultivator_drone.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Cyclone Sire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/cyclone_sire.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Dazzling Reflection",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/dazzling_reflection.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Deepfathom Skulker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/deepfathom_skulker.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Dimensional Infiltrator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/dimensional_infiltrator.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Eldrazi Displacer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/eldrazi_displacer.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Expedition Raptor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/expedition_raptor.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "General Tazri",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/general_tazri.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Gift of Tusks",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/gift_of_tusks.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Gravity Negator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/gravity_negator.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Grip of the Roil",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/grip_of_the_roil.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Hedron Alignment",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/hedron_alignment.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Immolating Glare",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/immolating_glare.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Iona's Blessing",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/iona_s_blessing.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Jwar Isle Avenger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/jwar_isle_avenger.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Linvala, the Preserver",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/linvala_the_preserver.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Munda's Vanguard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/munda_s_vanguard.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Oath of Gideon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/oath_of_gideon.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Oath of Jace",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/oath_of_jace.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Ondu War Cleric",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/ondu_war_cleric.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Overwhelming Denial",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/overwhelming_denial.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Prophet of Distortion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/prophet_of_distortion.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Relief Captain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/relief_captain.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Roiling Waters",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/roiling_waters.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Shoulder to Shoulder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/shoulder_to_shoulder.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Slip Through Space",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/slip_through_space.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Spawnbinder Mage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/spawnbinder_mage.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Steppe Glider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/steppe_glider.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Stone Haven Outfitter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/stone_haven_outfitter.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Stoneforge Acolyte",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/stoneforge_acolyte.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Sweep Away",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/sweep_away.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Thought Harvester",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/thought_harvester.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Unity of Purpose",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/unity_of_purpose.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Void Shatter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/void_shatter.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Wall of Resurgence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/wall_of_resurgence.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Akoum Flameseeker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/akoum_flameseeker.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Bearer of Silence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/bearer_of_silence.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Boulder Salvo",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/boulder_salvo.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Chandra, Flamecaller",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/chandra_flamecaller.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Consuming Sinkhole",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/consuming_sinkhole.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Devour in Flames",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/devour_in_flames.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Drana's Chosen",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/drana_s_chosen.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Dread Defiler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/dread_defiler.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Eldrazi Aggressor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/eldrazi_aggressor.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Eldrazi Obligator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/eldrazi_obligator.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Embodiment of Fury",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/embodiment_of_fury.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Essence Depleter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/essence_depleter.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Fall of the Titans",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/fall_of_the_titans.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Flaying Tendrils",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/flaying_tendrils.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Goblin Dark-Dwellers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/goblin_dark_dwellers.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Goblin Freerunner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/goblin_freerunner.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Havoc Sower",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/havoc_sower.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Immobilizer Eldrazi",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/immobilizer_eldrazi.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Inverter of Truth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/inverter_of_truth.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Kalitas, Traitor of Ghet",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/kalitas_traitor_of_ghet.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Kazuul's Toll Collector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/kazuul_s_toll_collector.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Kozilek's Return",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/kozilek_s_return.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Kozilek's Shrieker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/kozilek_s_shrieker.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Kozilek's Translator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/kozilek_s_translator.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Malakir Soothsayer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/malakir_soothsayer.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Maw of Kozilek",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/maw_of_kozilek.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Null Caller",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/null_caller.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Oath of Chandra",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/oath_of_chandra.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Oblivion Strike",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/oblivion_strike.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Press into Service",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/press_into_service.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Pyromancer's Assault",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/pyromancer_s_assault.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Reality Hemorrhage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/reality_hemorrhage.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Reaver Drone",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/reaver_drone.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Reckless Bushwhacker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/reckless_bushwhacker.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Remorseless Punishment",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/remorseless_punishment.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Sifter of Skulls",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/sifter_of_skulls.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Sky Scourer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/sky_scourer.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Slaughter Drone",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/slaughter_drone.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Tears of Valakut",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/tears_of_valakut.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Tyrant of Valakut",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/tyrant_of_valakut.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Unnatural Endurance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/unnatural_endurance.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Visions of Brutality",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/visions_of_brutality.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Witness the End",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/witness_the_end.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Zada's Commando",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/zada_s_commando.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Zulaport Chainmage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/zulaport_chainmage.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Baloth Null",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/baloth_null.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Baloth Pup",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/baloth_pup.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Birthing Hulk",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/birthing_hulk.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Bonds of Mortality",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/bonds_of_mortality.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Cliffhaven Vampire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/cliffhaven_vampire.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Embodiment of Insight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/embodiment_of_insight.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Flayer Drone",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/flayer_drone.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Gladehart Cavalry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/gladehart_cavalry.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Harvester Troll",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/harvester_troll.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Joraga Auxiliary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/joraga_auxiliary.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Jori En, Ruin Diver",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/jori_en_ruin_diver.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Lead by Example",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/lead_by_example.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Mina and Denn, Wildborn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/mina_and_denn_wildborn.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Mindmelter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/mindmelter.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Nissa's Judgment",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/nissa_s_judgment.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Nissa, Voice of Zendikar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/nissa_voice_of_zendikar.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Oath of Nissa",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/oath_of_nissa.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Reflector Mage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/reflector_mage.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Relentless Hunter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/relentless_hunter.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Ruin in Their Wake",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/ruin_in_their_wake.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Saddleback Lagac",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/saddleback_lagac.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Scion Summoner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/scion_summoner.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Seed Guardian",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/seed_guardian.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Stalking Drone",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/stalking_drone.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Stormchaser Mage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/stormchaser_mage.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Sylvan Advocate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/sylvan_advocate.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Vile Redeemer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/vile_redeemer.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Void Grafter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/void_grafter.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Weapons Trainer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/weapons_trainer.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "World Breaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/world_breaker.rs",
+      "set": "ogw"
+    },
+    {
+      "name": "Zendikar Resurgent",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/ogw/zendikar_resurgent.rs",
+      "set": "ogw"
     }
   ]
 }

@@ -1,0 +1,58 @@
+{
+  "name": "Unity of Purpose",
+  "catalogue_id": 18435,
+  "oracle_id": "9fbcae6e-5523-47a3-b0ff-ab7a8bb72822",
+  "facts_sha256": "e0cebe9db737497de32ad357673e0a40d0da436187bb5e4b76ba7bc4e17fee0d",
+  "physical_metadata_sha256": "4fe5cb7f3bd8347eebfea133ac0edebda779d3cbc6fea4f44e4cd0df4b76a1ac",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UnityOfPurpose.java",
+  "java_sha256": "8960c8a009396e156733098c46b1dc7c2bdcf6f58105db77a6371b690a09a95b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/UntapAllControllerEffect.java",
+      "sha256": "664d70dc64894ba9e46838bace1e88036662b3daee12d0914aa7d8e02c975cc4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/SupportEffect.java",
+      "sha256": "de6d31136a42b23376cad0fe82316a36444a9b8b2a2f69f043dc25ada35a5fc4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "6f87292c-0140-44d7-881e-2e8c9ff737a1",
+    "set": "ogw",
+    "collector_number": "66",
+    "uri": "https://scryfall.com/card/ogw/66/unity-of-purpose?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6f87292c-0140-44d7-881e-2e8c9ff737a1",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "348212f9ae95fa5db49a8542c0c8af1213a76a0243368d87b2716cc5b1e40989"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_wu_support::unity_untaps_only_friendly_counter_bearers_after_support_and_respects_stun"
+  ]
+}

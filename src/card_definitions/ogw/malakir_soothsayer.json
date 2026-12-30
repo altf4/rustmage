@@ -1,0 +1,73 @@
+{
+  "name": "Malakir Soothsayer",
+  "catalogue_id": 18463,
+  "oracle_id": "6ebfce76-82a2-4168-bd64-99cf16882dee",
+  "facts_sha256": "f0f91a0f2d9cdea19d15d3a8742339bb2cef6804846069fe1ae46035d42e67ae",
+  "physical_metadata_sha256": "c6d167ca58b3ba10535e2476a06a330131ead9e4a1cdf1d38a83051fd9514ddb",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MalakirSoothsayer.java",
+  "java_sha256": "73d6ed2be7014b338353cf13954fcab3d741d5d00f13ca889a03b8c74bdfbd46",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/abilityword/CohortAbility.java",
+      "sha256": "d45f3b036bcc361f3e59e82065f1e3ee1de1eb0abad1731782dd226d63288ef8"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeSourceControllerEffect.java",
+      "sha256": "d384378167b3ab4285c39d5bfba2281fa4481005d6a5e11f6ba81aa2c49c07be"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "72cb3c2c-5d5a-4c9b-a381-ab4dd477d84d",
+    "set": "ogw",
+    "collector_number": "87",
+    "uri": "https://scryfall.com/card/ogw/87/malakir-soothsayer?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/72cb3c2c-5d5a-4c9b-a381-ab4dd477d84d",
+    "type_line": "Creature — Vampire Shaman Ally",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "244bc1eadb10bdea5201d7ef523e9e142d7bcc4b0c3ca321d021b956a930f2da"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_br_cohort::soothsayer_draws_and_loses_life_after_the_helper_tap_trigger"
+  ]
+}

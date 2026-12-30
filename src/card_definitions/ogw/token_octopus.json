@@ -1,0 +1,68 @@
+{
+  "name": "@token/ogw-octopus",
+  "catalogue_id": 18395,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "3f977259b95c6faae288389ff3f46e37a4f24d4141ac3ca6bdd7d68f7aa96245",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/OctopusToken.java",
+  "java_sha256": "d686f2f4077c138467225addb8105a1aee607ae9ba031b8c4427daad9d24d7aa",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "be1434e1-a0d6-4028-918b-1e2d17d3a227",
+    "set": "ogw",
+    "collector_number": "53",
+    "uri": "https://scryfall.com/card/ogw/53/crush-of-tentacles?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/be1434e1-a0d6-4028-918b-1e2d17d3a227",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "475fbda61a046d4d42233c3abad23c7053a337da20cddf79d3a33c1a94d76db2"
+  },
+  "complete": true,
+  "token_producers": [
+    {
+      "producer": "Crush of Tentacles",
+      "oracle_id": "4ede153c-89cb-4121-bf23-a1d213d6f238",
+      "source": {
+        "scryfall_id": "be1434e1-a0d6-4028-918b-1e2d17d3a227",
+        "set": "ogw",
+        "collector_number": "53",
+        "uri": "https://scryfall.com/card/ogw/53/crush-of-tentacles?utm_source=api",
+        "card_api": "https://api.scryfall.com/cards/be1434e1-a0d6-4028-918b-1e2d17d3a227",
+        "type_line": "Sorcery",
+        "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+        "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+        "oracle_text_sha256": "475fbda61a046d4d42233c3abad23c7053a337da20cddf79d3a33c1a94d76db2"
+      },
+      "related_token": {
+        "id": "9fc10475-5eaf-47ea-a45c-3948a632f365",
+        "name": "Octopus",
+        "type_line": "Token Creature — Octopus",
+        "uri": "https://api.scryfall.com/cards/9fc10475-5eaf-47ea-a45c-3948a632f365"
+      }
+    }
+  ],
+  "token_evidence": "Absent from TOGW. Facts follow the OGW producer and XMage token class. The all_parts reference identifies the associated printing.",
+  "has_rules_abilities": false,
+  "rules_tests": [
+    "ogw_wu_surge::crush_returns_nonlands_to_owners_and_only_actual_surge_leaves_an_octopus"
+  ]
+}

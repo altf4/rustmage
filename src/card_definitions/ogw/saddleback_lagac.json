@@ -1,0 +1,58 @@
+{
+  "name": "Saddleback Lagac",
+  "catalogue_id": 18504,
+  "oracle_id": "3d720d55-3df8-40fd-bc93-ad99c1105249",
+  "facts_sha256": "9937ee5df1405f62cb66ec4114fb18d81450d0f82aa20b2f77c27e221ed430bd",
+  "physical_metadata_sha256": "1d3d35d7f648be5f61bcbab18e32f7e1a66fb29b5ec71efd047600899ea90853",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SaddlebackLagac.java",
+  "java_sha256": "ee5ea78549499bcc33f3d8ad45d1c1ab105b46f1c0e93418a842f4473830afad",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SupportAbility.java",
+      "sha256": "eb94186884e48decff6178e69c9817657eeb7af7e66d95a9e0c1773802b53cd0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "33df4803-b32d-43ae-ac68-b72e45e10b0c",
+    "set": "ogw",
+    "collector_number": "142",
+    "uri": "https://scryfall.com/card/ogw/142/saddleback-lagac?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/33df4803-b32d-43ae-ac68-b72e45e10b0c",
+    "type_line": "Creature — Lizard",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "9e2107ea505d8fd61418fedaafb5091cf6d4f1c47329f7c2208c6cb9a425331f"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_gg_cards::lagac_supports_other_creatures_and_pup_only_tramples_while_countered"
+  ]
+}

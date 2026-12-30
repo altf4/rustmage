@@ -1,0 +1,63 @@
+{
+  "name": "Expedition Raptor",
+  "catalogue_id": 18409,
+  "oracle_id": "0a44da1d-7914-4592-a00f-7e40e0d07f91",
+  "facts_sha256": "cb4a95644ace0a398d977a4811e4aec930a7c0a82444faf0ab8c50b8c8ddd9a5",
+  "physical_metadata_sha256": "24e763c7fb72602db116888be53d024da8a1fa24e8356fb0a6f481b69e66a674",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/ExpeditionRaptor.java",
+  "java_sha256": "0406e318b2a1cad1f71734fb68bb25eb65d6ecf860558afb60f1e9a0a4768d2d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SupportAbility.java",
+      "sha256": "eb94186884e48decff6178e69c9817657eeb7af7e66d95a9e0c1773802b53cd0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/oath-gatewatch-mechanics-2015-12-28",
+  "scryfall_reference": {
+    "scryfall_id": "819d11eb-960b-4116-ba09-f03bff88b4e7",
+    "set": "ogw",
+    "collector_number": "18",
+    "uri": "https://scryfall.com/card/ogw/18/expedition-raptor?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/819d11eb-960b-4116-ba09-f03bff88b4e7",
+    "type_line": "Creature — Bird",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aogw+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "54ee8fdf0caeba31d53288d4dd7c7425cc9e8904558617cfe0708da46417ac00",
+    "oracle_text_sha256": "1d188bb4d2d0b8b036bf7b6dc545e52688fb2931fe57229926d67d6c8f6b252f"
+  },
+  "complete": true,
+  "rules_tests": [
+    "ogw_wu_support::entry_support_excludes_the_source_and_accepts_zero_or_distinct_creatures_up_to_the_limit"
+  ]
+}
