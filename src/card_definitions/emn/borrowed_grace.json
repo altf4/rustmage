@@ -1,0 +1,66 @@
+{
+  "name": "Borrowed Grace",
+  "catalogue_id": 18047,
+  "oracle_id": "e858d26f-db45-4c56-b40a-bbaeedbf5549",
+  "facts_sha256": "c77da9d2b274a2cb6a016a0e85ef248c45ecaac40990fafbcddcaec3bfbf9530",
+  "physical_metadata_sha256": "2d5b5181b15617f4dff011ebb7fd548190166b268c7742508e4f7953ebf3c2af",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/b/BorrowedGrace.java",
+  "java_sha256": "5b3e50342faace71bfef085f82c4c425d379a71a60ae3556d2566a4f95ca9796",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Mode.java",
+      "sha256": "cc76afebfd09b423d561e7d4b02efc38e7cd2f90ee24aee1d450075b961853cc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/BoostControlledEffect.java",
+      "sha256": "1bd579640c3b4a9c35e2160c6ec2ebf4624a096ff2cbd9566785c5da14577fbc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/EscalateAbility.java",
+      "sha256": "a372bb910fe5de0d26953b855e8e0ac6d0ca98594f66fa1a6da07b782ed12abb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/eldritch-moon-release-notes-2016-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "f0067567-3434-4c12-9d4d-04ffc98d012c",
+    "set": "emn",
+    "collector_number": "14",
+    "uri": "https://scryfall.com/card/emn/14/borrowed-grace?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f0067567-3434-4c12-9d4d-04ffc98d012c",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aemn+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
+    "oracle_text_sha256": "dc82a2b8ff02bbbdba0c462ef275c611b81b7c5fd6f7281b3c0363100167f39f"
+  },
+  "complete": false,
+  "rules_tests": "tests/emn_white_blue_cards.rs::borrowed_grace_needs_two_white_for_both_mode_effects"
+}

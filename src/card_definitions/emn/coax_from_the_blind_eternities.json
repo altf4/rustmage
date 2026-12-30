@@ -1,0 +1,61 @@
+{
+  "name": "Coax from the Blind Eternities",
+  "catalogue_id": 18050,
+  "oracle_id": "63488c95-c249-40d8-a579-3ca311ed57ca",
+  "facts_sha256": "3ab0d0b9235327eceafcaeddf873019a8922a8b8a2eaa22242c0211d109d0db8",
+  "physical_metadata_sha256": "4f06c61f412ef7a837e4edfe20b88a6266b809bc9b00ddc08c2e5baab95f804c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CoaxFromTheBlindEternities.java",
+  "java_sha256": "69adc9238cd855d954db66e8de3646cfccbe4f4211d5729e465529dd94da4551",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/WishEffect.java",
+      "sha256": "3bb158cdd2db62a102f8ef91482deb63c3989d1376bd6ca8f04ae1866345f847"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/hint/common/OpenSideboardHint.java",
+      "sha256": "bb32deb56fbb33da531a10de25630498df826bb287d3e28413d2817e9c627f99"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/eldritch-moon-release-notes-2016-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "740ad768-2be0-4e5a-9d60-6c7ec4bdc107",
+    "set": "emn",
+    "collector_number": "51",
+    "uri": "https://scryfall.com/card/emn/51/coax-from-the-blind-eternities?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/740ad768-2be0-4e5a-9d60-6c7ec4bdc107",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aemn+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
+    "oracle_text_sha256": "dce6d5c869351944722351e0d5b2c3b9075549345b7043b077afd6afcdf4791e"
+  },
+  "complete": false,
+  "rules_tests": "tests/emn_white_blue_cards.rs::coax_can_recover_own_face_up_eldrazi_from_exile"
+}
