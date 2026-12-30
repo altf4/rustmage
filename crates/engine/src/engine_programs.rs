@@ -16170,7 +16170,11 @@ impl Game {
                         SearchFilter::SharesSacrificedCreatureTypeAtManaValue(value),
                         |kinds| SearchFilter::KindsManaValue {
                             kinds,
-                            minimum: value,
+                            minimum: if matches!(instruction, Instruction::SearchSacrificedManaValueAtMost { .. }) {
+                                0
+                            } else {
+                                value
+                            },
                             maximum: value,
                         },
                     );
