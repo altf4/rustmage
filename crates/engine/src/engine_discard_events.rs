@@ -195,12 +195,34 @@ impl Game {
     }
     pub(super) fn discard_card_cost(&mut self, card: ObjectRef) -> Option<PaidAdditionalCostView> {
         assert_eq!(self.object_ref(card.card), card);
-        let paid = self.discard_cost_batch(&[card.card]);
+        let paid = self.discard_cost_batch(&[card.card], false);
         (paid.count != 0).then_some(paid)
     }
 
-    pub(super) fn discard_cost_batch(&mut self, cards: &[CardId]) -> PaidAdditionalCostView {
+    pub(super) fn discard_cost_batch(
+        &mut self,
+        cards: &[CardId],
+        record_mana_value: bool,
+    ) -> PaidAdditionalCostView {
         let events = self.discard_batch_with_cycle_x(cards, None, None, None, None);
+        // Movement freezes each exact card before it leaves the hand. Apply
+        // the same known-characteristics rule as discard type receipts.
+        let mut discarded_kinds = None;
+        let mut discarded_mana_value = None;
+        for event in legality_work::rows(&events) {
+            let Some(kinds) = self.discarded_card_kinds(event) else {
+                continue;
+            };
+            discarded_kinds = Some(discarded_kinds.unwrap_or(0) | kinds);
+            if record_mana_value {
+                discarded_mana_value = Some(
+                    discarded_mana_value
+                        .unwrap_or(0u64)
+                        .checked_add(event.before.source_mana_value)
+                        .capacity("discarded mana value exhausted"),
+                );
+            }
+        }
         PaidAdditionalCostView {
             count: events.iter().filter(|event| event.moved).count() as u64,
             selected: cards.len() as u64,
@@ -212,10 +234,8 @@ impl Game {
             sacrificed_legendary: false,
             sacrificed_characteristics: None,
             sacrificed_creature_types: None,
-            discarded_kinds: events
-                .iter()
-                .filter_map(|event| self.discarded_card_kinds(event))
-                .reduce(|all, kinds| all | kinds),
+            discarded_kinds,
+            discarded_mana_value,
         }
     }
 

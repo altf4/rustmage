@@ -1966,6 +1966,7 @@ impl Game {
             | AmountValue::RememberedControllerCount
             | AmountValue::RememberedExileManaValue
             | AmountValue::PaidAdditionalCostCount
+            | AmountValue::PaidDiscardManaValue
             | AmountValue::PaidPlayerCounters
             | AmountValue::PaidAdditionalCostSelectionCount
             | AmountValue::ChosenX

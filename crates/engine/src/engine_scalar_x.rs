@@ -1520,6 +1520,11 @@ impl Game {
             AmountValue::DeclaredAttackerCount => item.declared_attacker_count(),
             AmountValue::SourceEquipmentCount => self.source_equipment_quantity(item),
             AmountValue::SourceAuraOrEquipmentCount => self.source_aura_or_equipment_quantity(item),
+            AmountValue::PaidDiscardManaValue => item
+                .paid_additional_cost
+                .as_ref()
+                .and_then(|paid| paid.discarded_mana_value)
+                .map_or(0, u128::from),
             AmountValue::SourcePower => self.signed_source_power(item).max(0) as u128,
             AmountValue::SourceMutations => {
                 let source = item.source.or_rollback("source mutation quantity").object;

@@ -11772,6 +11772,8 @@ pub enum AmountValue {
     RememberedExileManaValue,
     /// Actual completed departure events of this packet's additional cost.
     PaidAdditionalCostCount,
+    /// Known mana values of the exact cards discarded for this packet's X cost.
+    PaidDiscardManaValue,
     /// Actual counters spent by the preceding optional player-counter payment.
     PaidPlayerCounters,
     /// Chosen cardinality for an X nonmana cost, retained even if replaced.

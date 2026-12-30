@@ -186,7 +186,10 @@ fn choose_x_before_the_target_and_pay_exact_discards_for_a_private_owned_branch(
 const PAID_DISCARD_DAMAGE: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::up_to(0, TargetRule::CREATURE_OR_PLANESWALKER)),
-        &[Instruction::UpToTargets(AmountValue::ChosenX)],
+        &[
+            Instruction::UpToTargets(AmountValue::ChosenX),
+            Instruction::DamageAllTargetsScaled(AmountValue::PaidDiscardManaValue),
+        ],
     ),
     extras: &CardExtras {
         additional_cost: Some(AdditionalCost {
@@ -238,4 +241,10 @@ fn discarded_mana_values_are_frozen_separately_from_the_declared_target_limit() 
     assert_eq!(receipt.count, 2);
     let receipt = serde_json::to_value(receipt).unwrap();
     assert_eq!(receipt["discarded_mana_value"].as_u64(), Some(9));
+    game.move_object(double_faced, Zone::Exile);
+    settle(&mut game);
+    for &target in &targets[..2] {
+        assert_eq!(game.object_view(target).zone, Zone::Graveyard);
+    }
+    assert_eq!(game.object_view(targets[2]).zone, Zone::Battlefield);
 }

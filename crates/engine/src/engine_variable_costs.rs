@@ -33,6 +33,9 @@ pub struct PaidAdditionalCostView {
     /// Union of effective card types of actual discards with defined characteristics.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub discarded_kinds: Option<u16>,
+    /// Sum of predeparture mana values of actual discard-X materials with known characteristics.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub discarded_mana_value: Option<u64>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -285,6 +288,7 @@ impl Game {
                 sacrificed_characteristics: None,
                 sacrificed_creature_types: None,
                 discarded_kinds: None,
+                discarded_mana_value: None,
             };
             self.stage_atomic_zone_cost(plans, checkpoint);
             paid
@@ -307,6 +311,7 @@ impl Game {
                 sacrificed_characteristics: None,
                 sacrificed_creature_types: None,
                 discarded_kinds: None,
+                discarded_mana_value: None,
             };
             self.finish_zone_events(&events, &[]);
             paid

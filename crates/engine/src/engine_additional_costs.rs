@@ -1675,13 +1675,16 @@ impl Game {
                 .or_rollback("cost has an object source")
                 .object;
             assert_eq!(group.len(), amount);
-            assert!(group.iter().enumerate().all(|(index, &object)| {
-                !group[..index].contains(&object)
+            let mut used = linear::IdSet::default();
+            assert!(legality_work::rows(group).iter().all(|&object| {
+                used.insert(linear::identity(Some(object)))
                     && self.additional_candidate(spec, a.item.controller, source, object)
             }));
             assert!(discard_group_matches(self, spec.kind, group));
             let cards = group.iter().map(|object| object.card).collect::<Vec<_>>();
-            a.item.paid_additional_cost = Some(Box::new(self.discard_cost_batch(&cards)));
+            let record_mana_value = matches!(spec.kind, EffectChoiceKind::DiscardXCards(_));
+            a.item.paid_additional_cost =
+                Some(Box::new(self.discard_cost_batch(&cards, record_mana_value)));
             a.additional_paid = true;
             return;
         }
@@ -1691,7 +1694,7 @@ impl Game {
             cards
                 .first()
                 .or_rollback("random discard requires a card in hand");
-            a.item.paid_additional_cost = Some(Box::new(self.discard_cost_batch(&cards)));
+            a.item.paid_additional_cost = Some(Box::new(self.discard_cost_batch(&cards, false)));
             a.additional_paid = true;
             return;
         }
