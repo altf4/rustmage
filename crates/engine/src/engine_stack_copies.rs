@@ -17,6 +17,23 @@ struct Retarget {
     victim: Option<(u64, bool)>,
     keywords: Keywords,
 }
+#[derive(Default)]
+struct RetargetRelations {
+    groups: Vec<RetargetGroup>,
+    mana_value_counts: linear::IdMap<usize>,
+}
+
+#[derive(Default)]
+struct RetargetGroup {
+    amount: i128,
+    seats: u8,
+    invalid_kind: bool,
+}
+
+fn retarget_mana_value(group: u16, value: u64) -> u128 {
+    (u128::from(group) << 64) | u128::from(value)
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct RetargetView {
@@ -1591,6 +1608,129 @@ impl Game {
         })
     }
 
+    fn retarget_relations(&self, item: &SpellView, plan: TargetPlan) -> RetargetRelations {
+        use TargetGroupConstraint::*;
+        let mut relations = RetargetRelations::default();
+        let stats = std::cell::OnceCell::new();
+        for &bound in &item.targets {
+            let Some(constraint) = plan
+                .group(bound.group)
+                .and_then(|spec| spec.rule.group_constraint())
+            else {
+                continue;
+            };
+            if !matches!(
+                constraint,
+                TotalPowerAtMost(_)
+                    | TotalManaValueAtMost(_)
+                    | DistinctManaValues
+                    | SameGraveyard
+                    | SameController
+            ) {
+                continue;
+            }
+            let group = usize::from(bound.group);
+            legality_work::grow_with(&mut relations.groups, group + 1, RetargetGroup::default);
+            let facts = &mut relations.groups[group];
+            // SameGraveyard uses the physical owner even when a target left.
+            // The other constraints count only retained live incarnations.
+            if constraint != SameGraveyard && !self.same_target_object(bound) {
+                continue;
+            }
+            let Target::Card(id) = bound.target else {
+                facts.invalid_kind = true;
+                continue;
+            };
+            match constraint {
+                TotalPowerAtMost(_) => {
+                    let query = stats
+                        .get_or_init(|| self.characteristic_query().with_stat_provider_index());
+                    facts.amount = facts
+                        .amount
+                        .checked_add(query.stats(id).power)
+                        .capacity("target power total exhausted");
+                }
+                TotalManaValueAtMost(_) => {
+                    facts.amount += i128::from(self.object_mana_value(id));
+                }
+                DistinctManaValues => {
+                    let key = retarget_mana_value(bound.group, self.object_mana_value(id));
+                    *relations.mana_value_counts.entry(key) += 1;
+                }
+                SameGraveyard => {
+                    if let Some(object) = self.state.objects.get(id as usize) {
+                        facts.seats |= 1 << object.owner.index();
+                    } else {
+                        facts.invalid_kind = true;
+                    }
+                }
+                SameController => {
+                    let object = &self.state.objects[id as usize];
+                    if object.zone == Zone::Battlefield {
+                        facts.seats |= 1 << object.controller.index();
+                    }
+                }
+                _ => unreachable!(),
+            }
+        }
+        relations
+    }
+
+    fn retarget_group_holds(
+        &self,
+        item: &SpellView,
+        index: usize,
+        rule: TargetRule,
+        relations: &RetargetRelations,
+    ) -> bool {
+        use TargetGroupConstraint::*;
+        let bound = item.targets[index];
+        let Some(constraint) = rule.group_constraint() else {
+            return true;
+        };
+        if !matches!(
+            constraint,
+            TotalPowerAtMost(_)
+                | TotalManaValueAtMost(_)
+                | DistinctManaValues
+                | SameGraveyard
+                | SameController
+        ) {
+            return self.stack_target_relations_hold(item, index);
+        }
+        let Some(facts) = relations.groups.get(usize::from(bound.group)) else {
+            return false;
+        };
+        let Target::Card(id) = bound.target else {
+            return false;
+        };
+        if facts.invalid_kind {
+            return false;
+        }
+        match constraint {
+            TotalPowerAtMost(maximum) => facts.amount <= i128::from(maximum),
+            TotalManaValueAtMost(maximum) => facts.amount <= i128::from(maximum),
+            DistinctManaValues => {
+                self.same_target_object(bound)
+                    && relations
+                        .mana_value_counts
+                        .get(retarget_mana_value(bound.group, self.object_mana_value(id)))
+                        == Some(&1)
+            }
+            SameGraveyard => {
+                let object = &self.state.objects[id as usize];
+                object.zone == Zone::Graveyard && facts.seats == 1 << object.owner.index()
+            }
+            SameController => {
+                let object = &self.state.objects[id as usize];
+                object.zone == Zone::Battlefield
+                    && self.same_target_object(bound)
+                    && facts.seats == 1 << object.controller.index()
+            }
+            _ => unreachable!(),
+        }
+    }
+
     fn stack_targets_finished(&self, r: &Retarget) -> bool {
         let changed = r
             .item
@@ -1607,6 +1747,11 @@ impl Game {
             return false;
         }
         let plan = self.target_spec(&r.item);
+        // CR 115.7d–e still counts a retained live target toward its
+        // group's budget, even if it gained hexproof. An incarnation that
+        // left does not consume the budget. Share these facts across slots.
+        let relations = self.retarget_relations(&r.item, plan);
+        let originals = self.retarget_relations(&r.template, plan);
         r.item.targets.iter().enumerate().all(|(index, bound)| {
             let spec = plan.group(bound.group).or_rollback("group");
             if *bound == r.template.targets[index] {
@@ -1614,10 +1759,12 @@ impl Game {
                 // invalidate an unchanged target that was legal before the edits.
                 let was_legal = self.same_target_object(*bound)
                     && self.item_target_matches(&r.template, spec.rule, bound.target)
-                    && self.stack_target_relations_hold(&r.template, index);
-                return !was_legal || self.stack_target_relations_hold(&r.item, index);
+                    && self.retarget_group_holds(&r.template, index, spec.rule, &originals);
+                return !was_legal
+                    || self.retarget_group_holds(&r.item, index, spec.rule, &relations);
             }
-            self.changed_stack_target_legal(&r.item, index, spec.rule)
+            self.item_target_matches(&r.item, spec.rule, bound.target)
+                && self.retarget_group_holds(&r.item, index, spec.rule, &relations)
         })
     }
 
