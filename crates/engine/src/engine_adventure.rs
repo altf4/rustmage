@@ -186,9 +186,15 @@ impl Game {
     }
     /// Real stack and announcement packets carry the chosen immutable definition.
     pub(super) fn effective_spell_card(&self, id: CardId) -> Card {
+        let object = &self.state.objects[id as usize];
+        // An allocated spell copy already stores the chosen face. Its source
+        // facts can be queried before its packet is inserted into the stack.
+        if object.copy_kind == CopyKind::Spell {
+            return object.card;
+        }
         self.effective_spell_packet(id)
             .and_then(|item| item.source)
-            .map_or(self.state.objects[id as usize].card, |source| source.card)
+            .map_or(object.card, |source| source.card)
     }
     pub(super) fn effective_spell_packet(&self, id: CardId) -> Option<&SpellView> {
         let matches = |item: &&SpellView| {
