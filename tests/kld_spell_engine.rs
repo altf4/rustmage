@@ -583,6 +583,9 @@ fn new_retarget_bindings_skip_unrelated_attached_observers() {
     let more_targets = measure(32, 12, false);
     let more_observers = measure(8, 48, false);
     let wide = measure(32, 48, false);
+    eprintln!(
+        "retarget observer reads for (8,12), (32,12), (8,48), (32,48): {narrow}, {more_targets}, {more_observers}, {wide}"
+    );
     assert!(
         wide <= more_targets + more_observers + 64,
         "retarget observer reads with targets/observers scaled separately: {narrow}, {more_targets}, {more_observers}, {wide}"
