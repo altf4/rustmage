@@ -9493,6 +9493,11 @@ pub enum Instruction {
         /// Optionally retain actual damage recipients that had this subtype.
         remember_subtype: Option<&'static str>,
     },
+    /// One damage event to the exact event object and its current or last-known controller.
+    DamageToEventObjectAndController {
+        permanent: u32,
+        controller: u32,
+    },
     /// Require a qualifying permanent to appear in the preceding damage receipt.
     IfDealtDamageToRememberedPermanent {
         skip: usize,

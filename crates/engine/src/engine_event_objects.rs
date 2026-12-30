@@ -1631,6 +1631,39 @@ impl Game {
         }]);
     }
 
+    pub(super) fn damage_to_event_object_and_controller(
+        &mut self,
+        item: &SpellView,
+        permanent_amount: i128,
+        controller_amount: i128,
+    ) {
+        let Some(event) = item.event_object.as_ref() else {
+            return;
+        };
+        let Some(controller) = self.event_object_controller(item) else {
+            return;
+        };
+        let source = self.program_damage_source(item);
+        let player_hit = DamageEvent {
+            source,
+            target: Target::Player(controller),
+            amount: controller_amount,
+            combat: false,
+            preventable: true,
+        };
+        let object = event.object;
+        if self.object_ref(object.card) == object && self.can_receive_damage(object.card) {
+            let permanent_hit = DamageEvent {
+                target: Target::Card(object.card),
+                amount: permanent_amount,
+                ..player_hit
+            };
+            self.apply_damage_batch(&[permanent_hit, player_hit]);
+        } else {
+            self.apply_damage_batch(&[player_hit]);
+        }
+    }
+
     pub(super) fn damage_to_event_object(
         &mut self,
         item: &SpellView,

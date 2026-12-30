@@ -177,13 +177,10 @@ const JOINT_BLOCK_PAIR_DAMAGE: CardRules = CardRules {
     triggers: &[TriggeredAbility {
         condition: TriggerCondition::SelfBlocksOrBecomesBlockedByCreature,
         targets: TargetPlan::NONE,
-        program: &[
-            Instruction::DamageToEventObject {
-                amount: AmountValue::Fixed(3),
-                remember_subtype: None,
-            },
-            Instruction::damage_players(PlayerSet::Opponent, 3),
-        ],
+        program: &[Instruction::DamageToEventObjectAndController {
+            permanent: 3,
+            controller: 3,
+        }],
     }],
     ..CardRules::EMPTY
 };
@@ -208,4 +205,37 @@ fn one_block_pair_deals_creature_and_controller_damage_in_one_lifelink_event() {
     assert_eq!(game.state.players[defender.index()].life, 17);
     assert_eq!(game.state.players[player.index()].life, 26);
     assert_eq!(game.counter_count(pridemate, CounterKind::PlusOne), 1);
+}
+
+#[test]
+fn the_block_pair_controller_takes_damage_when_the_creature_hit_cannot_land() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &JOINT_BLOCK_PAIR_DAMAGE)]);
+    let player = Player::P0;
+    let defender = player.other();
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let blocker = put(&mut game, defender, "Serra Angel", Zone::Battlefield);
+    let exact = game.object_ref(blocker);
+    declare_blocks(&mut game, source, &[blocker]);
+    announce_triggers(&mut game);
+
+    let mut shielded = game.clone();
+    shielded.add_counter(blocker, CounterKind::Shield, 1);
+    settle(&mut shielded);
+    assert_eq!(shielded.object_view(blocker).damage, 0);
+    assert_eq!(shielded.counter_count(blocker, CounterKind::Shield), 0);
+    assert_eq!(shielded.state.players[defender.index()].life, 17);
+    assert_eq!(shielded.state.players[player.index()].life, 23);
+
+    game.change_controller(exact, player);
+    game.move_object(blocker, Zone::Exile);
+    game.move_object(blocker, Zone::Battlefield);
+    game.move_object(source, Zone::Graveyard);
+    settle(&mut game);
+    assert_ne!(game.object_ref(blocker), exact);
+    assert_eq!(game.object_view(blocker).damage, 0);
+    assert_eq!(game.state.players[defender.index()].life, 20);
+    assert_eq!(game.state.players[player.index()].life, 20);
+    assert_eq!(game.state.players[player.index()].life_lost_this_turn, 3);
+    assert_eq!(game.state.players[player.index()].life_gained_this_turn, 3);
 }

@@ -5379,13 +5379,13 @@ impl Game {
     ) -> bool {
         if self.queue_trigger_from(source, index, grant.map(Box::new)) {
             let object = self.object_ref(id);
-            let controller = program
-                .iter()
+            let controller = linear::instructions(program)
                 .any(|instruction| {
                     matches!(
                         instruction,
                         Instruction::LoseLife(PlayerSet::EventObjectController, _)
                             | Instruction::Draw(PlayerSet::EventObjectController, _)
+                            | Instruction::DamageToEventObjectAndController { .. }
                     )
                 })
                 .then(|| self.state.objects[id as usize].controller);
@@ -15416,6 +15416,11 @@ impl Game {
                     let amount = i128::try_from(self.item_amount(amount, &item))
                         .capacity("damage amount representation exhausted");
                     self.damage_to_event_object(&item, amount, remember_subtype);
+                }
+                Instruction::DamageToEventObjectAndController { permanent, controller } => {
+                    self.damage_to_event_object_and_controller(
+                        &item, i128::from(permanent), i128::from(controller),
+                    );
                 }
                 Instruction::SwitchPowerToughnessUntilEndOfTurn(subject) => {
                     let targets = self.permanent_subjects(&item, subject);
