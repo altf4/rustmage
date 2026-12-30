@@ -126,6 +126,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "fecc39a655be37b5a4e7e3ca519d0bcc487cf5752212490688767c14d3a0a7f8"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_black_red_cards.rs::mirrorwing_dragon_copies_for_the_original_casters_other_creatures"
 }

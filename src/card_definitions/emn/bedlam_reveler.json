@@ -111,6 +111,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "01a6e25272dfcd3701d561bcbd2dbcf599a8991daab2960a9a16c9bc9e8599ec"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_black_red_cards.rs::bedlam_reveler_discounts_spells_discards_and_has_prowess"
 }

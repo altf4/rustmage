@@ -116,6 +116,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "8160bc12fa347889f02ef53afa6d39e7ea1efda2ab5d063041962975c9e9a1ee"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_black_red_cards.rs::collective_defiance_and_savage_alliance_keep_distinct_groups"
 }

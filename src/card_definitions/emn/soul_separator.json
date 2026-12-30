@@ -116,7 +116,7 @@
     "response_sha256": "903eebea503a560dce882d02d7cf126fe2c4446feefe60e05dade69c2d099b21",
     "oracle_text_sha256": "f5705c77773ba23fcd3fd6a74f47bebb1cb7bfa9adaf6a96ea2921c25cb578f5"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "emn_artifact_land_cards::separator_makes_a_transforming_spirit_and_a_separately_sampled_zombie"
   ]

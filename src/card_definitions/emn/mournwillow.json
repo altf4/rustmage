@@ -71,7 +71,7 @@
     "response_sha256": "903eebea503a560dce882d02d7cf126fe2c4446feefe60e05dade69c2d099b21",
     "oracle_text_sha256": "3d1f03ac56ca527fbd064346b84166c0476e25fef96095fc4fc64a0cef1c679e"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/emn_green_gold_cards.rs::mournwillow_rechecks_delirium_then_restricts_live_blocker_power"
   ]

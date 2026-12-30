@@ -91,6 +91,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "89e6f37297c982c350710e11b7d4526525c799694630cf519cbd910b38f52eac"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_white_blue_cards.rs::herald_taps_on_own_spirit_entry_and_niblis_on_instant_or_sorcery_cast"
 }

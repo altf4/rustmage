@@ -91,6 +91,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "003c2c663cc7d52a01b3c130b68f57885f7eecf68d9f0e4e0c395634bd4f78c6"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_white_blue_cards.rs::bruna_reanimates_on_cast_and_gisela_melds_both_owned_fronts"
 }

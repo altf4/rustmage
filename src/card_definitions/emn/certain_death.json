@@ -71,6 +71,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "0f986b63ff1184ea464f8ddbee5f6080bf384593eab15dee0760675b89629494"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_black_red_cards.rs::certain_death_drains_even_when_destruction_fails"
 }

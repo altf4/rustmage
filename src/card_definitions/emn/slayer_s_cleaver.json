@@ -66,7 +66,7 @@
     "response_sha256": "903eebea503a560dce882d02d7cf126fe2c4446feefe60e05dade69c2d099b21",
     "oracle_text_sha256": "6786fe4f1debf35557ebfcef46b8b87aeb34f017c95a6b2b9b909969e232e073"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "emn_colorless_cards::cleaver_pumps_its_bearer_and_requires_a_legal_eldrazi_blocker"
   ]

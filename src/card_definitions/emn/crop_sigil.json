@@ -101,7 +101,7 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "8a08148ebbcab86c94f1726b89cc645dbdf7bb93cfdf9d897bcabc35f51fcad6"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/emn_green_gold_cards.rs::crop_sigil_mills_optionally_and_returns_separate_graveyard_targets"
   ]

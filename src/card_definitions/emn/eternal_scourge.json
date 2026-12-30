@@ -76,7 +76,7 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "6a5f7dd593b292d94aed75ee36599ee4be2cdc434d8c38e2230306bef31fda08"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "emn_colorless_cards::scourge_returns_from_exile_after_an_opponents_exact_target_event"
   ]

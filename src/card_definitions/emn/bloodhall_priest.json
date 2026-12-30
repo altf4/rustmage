@@ -81,6 +81,6 @@
     "response_sha256": "903eebea503a560dce882d02d7cf126fe2c4446feefe60e05dade69c2d099b21",
     "oracle_text_sha256": "79c00117af2b20a5438206d1394616db5dcea0bb86185160317d25e68554e12a"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_black_red_cards.rs::bloodhall_priest_rechecks_empty_hand_on_entry_and_attack"
 }

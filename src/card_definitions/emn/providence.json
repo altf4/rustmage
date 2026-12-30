@@ -66,6 +66,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "74b85f2a9ddcc79d312b06afada17fd9535730c81aa3b770999382605d2fa479"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_white_blue_cards.rs::providence_sets_life_on_the_first_upkeep_even_when_its_owner_goes_second"
 }

@@ -116,7 +116,7 @@
     "response_sha256": "903eebea503a560dce882d02d7cf126fe2c4446feefe60e05dade69c2d099b21",
     "oracle_text_sha256": "7744ccab3751fbdf3f301823fd62e1113c4434657832a970ab53954c7acf7746"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "emn_artifact_land_cards::graft_skips_the_exact_bearers_untap_and_sacrifices_only_the_old_bearer"
   ]

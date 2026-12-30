@@ -96,6 +96,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "f00c45030b161d71b4962a2e3ef256f72cdd1ba70b3712affca61b53e1135290"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_black_red_cards.rs::shreds_of_sanity_returns_each_type_and_exiles_its_own_spell"
 }

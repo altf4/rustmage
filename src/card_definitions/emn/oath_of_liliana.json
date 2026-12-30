@@ -91,6 +91,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "3716af9c3385db2f0d55aec2c2b31c2fa435c06849d39d33f3ceeb11081817ba"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_black_red_cards.rs::oath_of_liliana_uses_actual_planeswalker_entry_and_opponent_choice"
 }

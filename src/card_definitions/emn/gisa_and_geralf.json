@@ -76,7 +76,7 @@
     "response_sha256": "903eebea503a560dce882d02d7cf126fe2c4446feefe60e05dade69c2d099b21",
     "oracle_text_sha256": "daf27249591af73a74878bf04eeb5447f9ee70b605fb844e1febe728d8572902"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/emn_green_gold_cards.rs::gisa_and_geralf_mill_four_and_allow_one_zombie_creature_cast_per_own_turn"
   ]

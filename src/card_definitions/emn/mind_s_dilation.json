@@ -116,6 +116,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "5847be171c3b358e7a45711bde51ec235536000785d5a6eecfa80dfcea0d35d7"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_white_blue_cards.rs::minds_dilation_exiles_only_for_the_opponents_first_spell_each_turn"
 }

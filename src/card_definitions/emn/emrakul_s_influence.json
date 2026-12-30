@@ -66,7 +66,7 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "d66a3ea201401ef05775b317853ce2ae7626d865a42a4722bafd89140c26eb07"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/emn_green_gold_cards.rs::influence_draws_for_a_high_value_eldrazi_creature_cast_for_emerge"
   ]

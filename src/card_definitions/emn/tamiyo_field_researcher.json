@@ -131,7 +131,7 @@
     "response_sha256": "903eebea503a560dce882d02d7cf126fe2c4446feefe60e05dade69c2d099b21",
     "oracle_text_sha256": "2b6ba97ce9d620b2690f311c470ef13946d2ae35440f3062dbf42e051e199bb3"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/emn_green_gold_cards.rs::tamiyo_watches_exact_dealers_taps_nonlands_and_grants_free_hand_casts"
   ]

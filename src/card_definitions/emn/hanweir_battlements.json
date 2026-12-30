@@ -86,7 +86,7 @@
     "response_sha256": "903eebea503a560dce882d02d7cf126fe2c4446feefe60e05dade69c2d099b21",
     "oracle_text_sha256": "70561be631cce557d8e1d3f42d53d4896fb97c432e77fd67ec5dd408e71b5ff9"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "emn_artifact_land_cards::battlements_grants_haste_and_melds_only_with_the_owned_garrison"
   ]

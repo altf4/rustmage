@@ -66,6 +66,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "d6a914164b15b477bd07aa0bca56aec6b27690c12d2df8497a3457443083194a"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_white_blue_cards.rs::peace_of_mind_discards_as_a_cost_before_gaining_life"
 }

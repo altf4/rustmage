@@ -81,6 +81,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "ef6732f920b5ec64f3fc90929fdb5cd78a287a0cec3252c98ac96a8eaac1e85b"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_black_red_cards.rs::escalate_pumps_each_chosen_target_at_the_printed_cost"
 }

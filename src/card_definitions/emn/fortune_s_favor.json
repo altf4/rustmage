@@ -96,6 +96,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "59c7ea4121bdfd6a634d6f6d9baf267725d10e4799d81193f5f1405c99dd4765"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_white_blue_cards.rs::fortune_s_favor_has_exact_opposing_partition_and_hidden_choice"
 }

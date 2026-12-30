@@ -81,6 +81,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "487ac74eefdbcd65fbeeb2d52a25e76fda1101f701d8d9c7559d80242e7fdbf1"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_white_blue_cards.rs::thalia_and_subjugator_tap_only_their_own_printed_cohorts"
 }

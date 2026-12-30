@@ -81,6 +81,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "20b86ec661ca442e5b5013f2b7de661196b894dd8c1942ae5cfc4642a0bb881e"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_white_blue_cards.rs::give_no_ground_enables_three_blocks_with_one_creature"
 }

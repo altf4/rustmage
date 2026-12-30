@@ -66,6 +66,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "0aa0c03ed7338d042d21b7c42e2aeed50c449183c79e00275b50f059ca8d606a"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_black_red_cards.rs::whispers_of_emrakul_discards_by_seed_at_each_delirium_boundary"
 }

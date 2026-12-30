@@ -76,6 +76,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "02f304ada2c7cef5494d61d003925ebe7069b9d0d599e5130bfb76bf75a8ebf5"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_black_red_cards.rs::nahiris_wrath_uses_paid_mana_value_and_independent_target_limit"
 }

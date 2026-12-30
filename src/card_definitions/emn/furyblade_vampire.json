@@ -81,6 +81,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "4a6b35866622b4517ff8db9489148920d9e137f4f04ab0190c8f9480e7eda3c5"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_black_red_cards.rs::furyblade_vampire_pumps_only_after_its_optional_discard"
 }

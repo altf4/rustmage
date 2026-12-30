@@ -101,7 +101,7 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "3c5ed0f7d11aa0e895feeca3b5ab1e162c77f4b91d01a8f33383689f6e9ac7a5"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/emn_green_gold_cards.rs::foul_emissary_selects_privately_and_makes_a_token_for_its_paid_emerge_sacrifice"
   ]

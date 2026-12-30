@@ -81,6 +81,6 @@
     "response_sha256": "038d1de6a3a42f5aadff81e193212918fc92fe69131117f1c0386f79cd47fd86",
     "oracle_text_sha256": "4503d8855bb37d28d049150054e4852a278e30072bd2aa88c46e4efba14cb454"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_black_red_cards.rs::liliana_the_last_hope_loyalty_and_emblem_use_current_zombies"
 }

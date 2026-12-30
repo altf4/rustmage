@@ -41,6 +41,6 @@
     "response_sha256": "038d1de6a3a42f5aadff81e193212918fc92fe69131117f1c0386f79cd47fd86",
     "oracle_text_sha256": "2e0c33b8a319e9780ecab3702f3ab27393051302820e626786859ff4ab2a3c3e"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_white_blue_cards.rs::tamiyo_emblem_casts_from_its_controllers_hand_for_free"
 }

@@ -121,7 +121,7 @@
     "response_sha256": "903eebea503a560dce882d02d7cf126fe2c4446feefe60e05dade69c2d099b21",
     "oracle_text_sha256": "c9f116f030faf9d55c1dc842f762f8cd4bf5e2ea03290c6a4cf0dcbdc6a0a6bb"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "emn_artifact_land_cards::academy_can_reveal_an_opponents_discard_but_does_not_intercept_own_costs"
   ]

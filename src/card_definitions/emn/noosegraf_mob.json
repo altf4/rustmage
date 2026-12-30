@@ -106,6 +106,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "722f30d4528db758b354e5158959c9b065617d43687506f1658f84cff52a33a6"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_black_red_cards.rs::noosegraf_mob_spends_an_entry_counter_for_each_cast"
 }

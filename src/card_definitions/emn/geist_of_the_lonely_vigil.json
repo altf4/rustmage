@@ -91,6 +91,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "823aba0596a9b1294f129adde495fcd17afba989d006a4298c90ca929978c9bc"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_white_blue_cards.rs::archive_scry_is_private_and_lonely_vigil_keeps_defender_at_delirium"
 }

@@ -56,6 +56,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "951d017a9af77bce8e6ba6c460875d34dc65bc4c4ae33cb1bfd43a268dda56cf"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_black_red_cards.rs::stromkirk_condemned_pumps_the_current_vampires_once"
 }

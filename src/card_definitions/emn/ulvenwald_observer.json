@@ -76,7 +76,7 @@
     "response_sha256": "903eebea503a560dce882d02d7cf126fe2c4446feefe60e05dade69c2d099b21",
     "oracle_text_sha256": "dd77d0731ccb3c41c29a6276f4cfc4c79e2deeb01a09f56e43adcce8ff9fcc55"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/emn_green_gold_cards.rs::ulvenwald_observer_draws_for_exact_owned_four_toughness_deaths"
   ]

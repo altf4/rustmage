@@ -76,6 +76,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "1ee7a11d3c0562a067e1039fbe49e8f8ce3c622d56efa77a6c3d1d88e4170377"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_white_blue_cards.rs::lunar_force_sacrifices_itself_against_an_uncounterable_spell"
 }

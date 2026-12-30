@@ -121,6 +121,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "64e7c5f2a83bd9ac43bfac6105f5f90f5d040dbcdeb6def05d1c7a6400a06169"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_white_blue_cards.rs::identity_thief_keeps_the_exact_target_out_until_the_end_step"
 }

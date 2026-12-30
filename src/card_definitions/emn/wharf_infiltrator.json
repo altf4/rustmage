@@ -111,6 +111,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "31c43d84e8acec2119d5e03dc837e0218a3c3bef56d45b6b155386156751befb"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_white_blue_cards.rs::wharf_infiltrator_loots_after_combat_and_turns_discarded_creatures_into_horrors"
 }

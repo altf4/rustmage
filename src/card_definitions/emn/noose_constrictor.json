@@ -76,7 +76,7 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "b9d6626639ae3cb29b53af1b24955dcffc79e29d064ba60ec166b9cc66bad201"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/emn_green_gold_cards.rs::noose_constrictor_discards_as_a_cost_and_each_paid_pump_expires"
   ]

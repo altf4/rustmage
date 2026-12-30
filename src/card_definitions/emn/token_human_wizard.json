@@ -36,7 +36,7 @@
     "response_sha256": "038d1de6a3a42f5aadff81e193212918fc92fe69131117f1c0386f79cd47fd86",
     "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
-  "complete": false,
+  "complete": true,
   "has_rules_abilities": false,
   "rules_tests": "tests/emn_white_blue_cards.rs::docent_builds_a_wizard_cohort_then_its_back_boosts_the_exact_factory"
 }

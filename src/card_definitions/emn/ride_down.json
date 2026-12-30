@@ -116,7 +116,7 @@
     "response_sha256": "903eebea503a560dce882d02d7cf126fe2c4446feefe60e05dade69c2d099b21",
     "oracle_text_sha256": "227542ddcbef0d3ddf87112f71b6b24c419798d4dc96f64ddbf8b69ad9053886"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/emn_green_gold_cards.rs::ride_down_destroys_a_blocker_and_grants_trample_only_to_its_attackers"
   ]

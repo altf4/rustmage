@@ -81,7 +81,7 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "ec22a76976c2638c23dd6e62d5044d448d28a1466043ea7fee9599595f23521f"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "emn_colorless_cards::emerge_uses_the_printed_price_for_each_creature",
     "emn_colorless_cards::deep_fiend_flashes_in_and_taps_four_distinct_permanents"

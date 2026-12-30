@@ -86,7 +86,7 @@
     "response_sha256": "903eebea503a560dce882d02d7cf126fe2c4446feefe60e05dade69c2d099b21",
     "oracle_text_sha256": "608f57d8c83a5b7e7d668461a62035a73b324c7ab3af61b1c70eb746a8050cc6"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/emn_green_gold_cards.rs::hamlet_captain_and_herons_grace_champion_buff_other_current_humans"
   ]

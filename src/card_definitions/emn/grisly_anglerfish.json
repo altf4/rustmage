@@ -116,7 +116,7 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "d736e1a9ae2cf2d9e9768c93b78713abe9d65ce42a2a9ee7e4c0a39ef44b0014"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "d37effd3-d194-4609-9994-6d70038a68f9",
     "index": 1,

@@ -81,6 +81,6 @@
     "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
     "oracle_text_sha256": "6e4646626a3eb5f70c18f9df51a8b30a9d519fb7b04b90c19a63eb185aae0ad5"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_black_red_cards.rs::weaver_of_lightning_targets_an_opponent_creature_on_own_spell"
 }

@@ -151,6 +151,6 @@
     "response_sha256": "903eebea503a560dce882d02d7cf126fe2c4446feefe60e05dade69c2d099b21",
     "oracle_text_sha256": "ff5b65f0e26cfa62b4fc4aaa1adb4c403a5289357c7f62c1154e53dd367cfb39"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": "tests/emn_white_blue_cards.rs::spell_queller_links_the_exact_spell_and_lets_its_owner_cast_it"
 }
