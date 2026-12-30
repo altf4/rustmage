@@ -657,3 +657,48 @@ fn stack_sweep_visits_wide_spell_and_ability_cohorts_once_per_phase() {
         assert!(witnesses < 8 * (spells + abilities) + 32, "{widths:?}");
     }
 }
+
+#[test]
+fn stack_sweep_preserves_exact_departure_facts_on_an_uncounterable_cast_trigger() {
+    const CAST_TRIGGER: CardRules = CardRules {
+        effect: Effect::Spell(TargetPlan::NONE, &[]),
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::SelfCast,
+            &[Instruction::GainLife(
+                PlayerSet::Controller,
+                AmountValue::SourceCounterQuantity(CounterKind::PlusOne),
+            )],
+        )],
+        ..CardRules::EMPTY
+    };
+    let p = Player::P0;
+    let source = Card::from_name("Revitalize").unwrap();
+    let sweep = Card::from_name("Negate").unwrap();
+    let _rules = fixture_rules::activate(&[(source, &CAST_TRIGGER), (sweep, &SWEEP_STACK)]);
+    let mut game = scenario(p);
+    put(&mut game, p, "Spider-Punk", Zone::Battlefield);
+    let watched = spawn(&mut game, p, source, Zone::Hand);
+    let other = put(&mut game, p, "Shock", Zone::Hand);
+    let sweep = spawn(&mut game, p, sweep, Zone::Hand);
+    cast(&mut game, watched, None);
+    let departure = game.object_ref(watched);
+    assert!(matches!(
+        game.state.stack.last().unwrap().kind,
+        StackKind::TriggeredAbility { .. }
+    ));
+    game.add_counter(watched, CounterKind::PlusOne, 3);
+    cast(&mut game, other, Some(Target::Player(p.other())));
+    game.add_counter(other, CounterKind::PlusOne, 5);
+    cast(&mut game, sweep, None);
+    act(&mut game, Action::Pass);
+    branch(&mut game, Action::Pass);
+    assert_eq!(game.object_view(watched).zone, Zone::Exile);
+    assert_eq!(game.object_view(other).zone, Zone::Exile);
+    assert_eq!(game.state.stack.len(), 1);
+    assert_eq!(game.state.stack[0].source.unwrap().object, departure);
+    assert_ne!(game.object_ref(watched), departure);
+    game.add_counter(watched, CounterKind::PlusOne, 8);
+    settle(&mut game);
+    assert_eq!(game.state.players[p.index()].life, 23);
+    assert_eq!(game.state.players[p.other().index()].life, 20);
+}

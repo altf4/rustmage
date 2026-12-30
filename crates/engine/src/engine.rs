@@ -14629,9 +14629,11 @@ impl Game {
         if before.zone == Zone::Exile {
             self.capture_public_hand_exiles();
         }
-        self.capture_mana_copy_source_departure(&before);
-        if before.zone == Zone::Stack && !stack_departures_prepared {
-            self.capture_stack_copy_departure(id);
+        if !stack_departures_prepared {
+            self.capture_mana_copy_source_departure(&before);
+            if before.zone == Zone::Stack {
+                self.capture_stack_copy_departure(id);
+            }
         }
         let destination = plan.destination;
         let departing_meld = self.melded_permanent(before.reference);
@@ -14817,12 +14819,14 @@ impl Game {
         }
         let spell_return = self.forget_object_zone_replacements(before.reference, plan.completion);
         self.forget_cast_entry_counters(before.reference);
-        self.capture_turn_callback_source_departure(&before);
-        self.capture_source_prevention_departure(&before);
-        if before.zone == Zone::Battlefield {
-            self.remember_damage_redirection_attachment(&before);
+        if !stack_departures_prepared {
+            self.capture_turn_callback_source_departure(&before);
+            self.capture_source_prevention_departure(&before);
+            if before.zone == Zone::Battlefield {
+                self.remember_damage_redirection_attachment(&before);
+            }
+            self.capture_source_counter_departure(&before);
         }
-        self.capture_source_counter_departure(&before);
         self.capture_target_types_departure(&before);
         self.clear_entry_value(before.reference);
         if before.zone == Zone::Battlefield {

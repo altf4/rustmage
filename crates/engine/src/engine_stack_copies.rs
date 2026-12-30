@@ -281,6 +281,18 @@ impl Game {
             })
             .collect::<Vec<_>>();
         self.retain_stack_batch_for_triggers(&departed);
+        let exact = |object| {
+            departures
+                .get(linear::identity(Some(object)))
+                .copied()
+                .flatten()
+        };
+        // Copy observers now retain their departing spell packets. Update those
+        // witnesses and the remaining independent sources before committing moves.
+        self.capture_mana_copy_source_departures(exact);
+        self.capture_turn_callback_source_departures(exact);
+        self.capture_source_prevention_departures(exact);
+        self.capture_source_counter_departures(exact);
     }
 
     pub(super) fn stack_target_rule_matches<W: ability_world::CharacteristicWorld + ?Sized>(

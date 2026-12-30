@@ -855,6 +855,15 @@ impl Game {
         });
     }
     pub(super) fn capture_source_prevention_departure(&mut self, before: &ObjectView) {
+        self.capture_source_prevention_departures(|object| {
+            (object == before.reference).then_some(before)
+        });
+    }
+
+    pub(super) fn capture_source_prevention_departures<'a>(
+        &mut self,
+        departing: impl Fn(ObjectRef) -> Option<&'a ObjectView>,
+    ) {
         if let Some(state) = self
             .state
             .roles
@@ -864,10 +873,10 @@ impl Game {
             legality_work::charge(state.shields.by_id.len());
             for shield in Arc::make_mut(&mut state.shields).by_id.values_mut() {
                 legality_work::source_departure_witness_rows(1);
-                if shield
+                if let Some(before) = shield
                     .item
                     .source
-                    .is_some_and(|source| source.object == before.reference)
+                    .and_then(|source| departing(source.object))
                 {
                     shield
                         .item

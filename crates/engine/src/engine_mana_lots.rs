@@ -1212,6 +1212,15 @@ fn payable_ordinary(pool: [u128; 6], lots: &[Lot], purpose: Purpose) -> [u128; 6
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn capture_mana_copy_source_departure(&mut self, before: &ObjectView) {
+        self.capture_mana_copy_source_departures(|object| {
+            (object == before.reference).then_some(before)
+        });
+    }
+
+    pub(super) fn capture_mana_copy_source_departures<'a>(
+        &mut self,
+        departing: impl Fn(ObjectRef) -> Option<&'a ObjectView>,
+    ) {
         let Some(state) = &mut self.state.mana_lots else {
             return;
         };
@@ -1219,7 +1228,7 @@ impl Game {
             for lot in lots.iter_mut() {
                 legality_work::source_departure_witness_rows(1);
                 if let Some(source) = &mut lot.quality.copy_source
-                    && source.object == before.reference
+                    && let Some(before) = departing(source.object)
                 {
                     source.facts = DamageFacts::from_view(before);
                     source.keywords = before.keywords;
