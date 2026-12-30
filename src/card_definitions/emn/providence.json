@@ -1,0 +1,71 @@
+{
+  "name": "Providence",
+  "catalogue_id": 18078,
+  "oracle_id": "43b164d5-2bff-4a03-a4fa-16ffad7e3164",
+  "facts_sha256": "a033edf9144960841d5c7ce983b64425a87d1c41bd5dc5c81ba1dcd81dabeb6f",
+  "physical_metadata_sha256": "f8f51a265129d9c2897315793177ad021aa66fa8b9a64c44cd90be39f59a1174",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/Providence.java",
+  "java_sha256": "9c02041ac06201ae03ce6369836ceed10f80f19d675604316d6b0ed2adbfa638",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/DelayedTriggeredAbility.java",
+      "sha256": "6f74a2ccfd069f65ed3ae7e7c99a7d6933043d586b0c43e1c11f0d557f9e41ff"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/ChancellorAbility.java",
+      "sha256": "5b1a2df2503a58bb176c50b71fa4a506af88fbc758bfebe3e33153dcfe2df56e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/SetPlayerLifeSourceEffect.java",
+      "sha256": "aa1bdc66d47056e483e0c026010bf16d9bfd67f1f81fbbdc1f12c863760b3fdb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/Game.java",
+      "sha256": "00346aa13d1605eb083c8f7687dbc04a64aa1cd3a7c3ea0e9252038ba10d0a6d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/events/GameEvent.java",
+      "sha256": "3df463d33eff295607e700578e547cef896cf183e1dba3c41131a353f53cb7dc"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/eldritch-moon-release-notes-2016-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "2e5edd8d-8e10-4414-a326-95a672dfcff7",
+    "set": "emn",
+    "collector_number": "37",
+    "uri": "https://scryfall.com/card/emn/37/providence?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2e5edd8d-8e10-4414-a326-95a672dfcff7",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aemn+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
+    "oracle_text_sha256": "74b85f2a9ddcc79d312b06afada17fd9535730c81aa3b770999382605d2fa479"
+  },
+  "complete": true,
+  "rules_tests": "tests/emn_white_blue_cards.rs::providence_sets_life_on_the_first_upkeep_even_when_its_owner_goes_second"
+}

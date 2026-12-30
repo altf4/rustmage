@@ -186,26 +186,40 @@ impl Game {
     }
     /// Real stack and announcement packets carry the chosen immutable definition.
     pub(super) fn effective_spell_card(&self, id: CardId) -> Card {
+        let object = &self.state.objects[id as usize];
+        // An allocated spell copy already stores the chosen face. Its source
+        // facts can be queried before its packet is inserted into the stack.
+        if object.copy_kind == CopyKind::Spell {
+            return object.card;
+        }
         self.effective_spell_packet(id)
             .and_then(|item| item.source)
-            .map_or(self.state.objects[id as usize].card, |source| source.card)
+            .map_or(object.card, |source| source.card)
     }
     pub(super) fn effective_spell_packet(&self, id: CardId) -> Option<&SpellView> {
-        self.state
-            .announcing
-            .iter()
-            .map(|a| &a.item)
-            .chain(&self.state.stack)
-            .chain(
-                self.state
-                    .mana_announcement_stack
-                    .iter()
-                    .flat_map(|frames| frames.iter().map(|frame| &frame.announcement.item)),
-            )
-            .chain(self.state.resolving.iter().map(|r| &r.item))
-            .find(|item| {
-                item.kind == StackKind::Spell && item.source.is_some_and(|source| source.id == id)
+        let matches = |item: &&SpellView| {
+            item.kind == StackKind::Spell && item.source.is_some_and(|source| source.id == id)
+        };
+        if let Some(item) = self.state.announcing.iter().map(|a| &a.item).find(matches) {
+            return Some(item);
+        }
+        let stacked = if let Some(slot) = ability_evaluation::stack_spell_slot(self, id) {
+            legality_work::stack_spell_batch_rows(1);
+            slot.and_then(|index| self.state.stack.get(index))
+        } else {
+            self.state.stack.iter().find(|item| {
+                legality_work::stack_spell_batch_rows(1);
+                matches(item)
             })
+        };
+        stacked.or_else(|| {
+            self.state
+                .mana_announcement_stack
+                .iter()
+                .flat_map(|frames| frames.iter().map(|frame| &frame.announcement.item))
+                .chain(self.state.resolving.iter().map(|r| &r.item))
+                .find(matches)
+        })
     }
     pub(super) fn alternate_cast_available(
         &self,

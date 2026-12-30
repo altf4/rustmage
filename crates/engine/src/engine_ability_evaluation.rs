@@ -8,7 +8,7 @@ use super::ability_order::{
 };
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use crate::cards::{AbilityLayer, CountFilter, StaticAbilityFragment};
+use crate::cards::{AbilityLayer, CastFilter, CountFilter, StaticAbilityFragment};
 
 // Share a layer result only for the duration of the immutable borrow
 // that produced it. The board, a proposed cast and a funding projection
@@ -44,6 +44,11 @@ struct MoxColorFacts {
 
 type ExactRecipientRows = Rc<linear::IdMap<Vec<usize>>>;
 
+struct StackSpellLookups {
+    slots: linear::IdIndex,
+    exile_on_exit: linear::IdSet,
+}
+
 struct Layers {
     owner: LayerOwner,
     needed: Option<bool>,
@@ -52,6 +57,7 @@ struct Layers {
     controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
     cross_zone_creature_subtypes: [Option<(bool, subtypes::CreatureTypeSet)>; 2],
     cycling_cards_in_graveyard: [Option<usize>; 2],
+    graveyard_card_types: Option<stat_values::GraveyardCardTypes>,
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
     filtered_counts: Vec<FilteredCount>,
     devotion: Vec<(Player, u8, u64)>,
@@ -63,6 +69,8 @@ struct Layers {
     controlled_land_mana_types: [Option<[u8; 3]>; 2],
     noncreature_cast_limits: [Option<cast_permissions::NoncreatureCastLimit>; 2],
     static_cast_restrictions: [Option<cast_permissions::StaticCastRestrictions>; 2],
+    static_cast_timing_filters: [Option<Rc<Vec<CastFilter>>>; 2],
+    spell_taxes: Option<Rc<spell_costs::StaticSpellTaxes>>,
     source_cast_name_bans: [Option<Rc<cast_permissions::SourceCastNameBans>>; 2],
     legendary_cast_enablers: [Option<bool>; 2],
     controlled_planeswalker_loyalty_twice: [Option<bool>; 2],
@@ -86,6 +94,7 @@ struct Layers {
     characteristic_attachments: Option<ExactRecipientRows>,
     source_linked_characteristics: Option<ExactRecipientRows>,
     stack_target_types: linear::IdMap<(u16, u16)>,
+    stack_spell_lookups: Option<StackSpellLookups>,
     creature_type_rows: Option<ExactRecipientRows>,
     type_providers: Option<Rc<characteristic_layers::TypeProviders>>,
     face_down: Option<linear::IdIndex>,
@@ -164,6 +173,7 @@ pub(super) fn during_visit<T>(
             controlled_subtypes: Vec::new(),
             cross_zone_creature_subtypes: [None; 2],
             cycling_cards_in_graveyard: [None; 2],
+            graveyard_card_types: None,
             named_land_effects: None,
             filtered_counts: Vec::new(),
             devotion: Vec::new(),
@@ -175,6 +185,8 @@ pub(super) fn during_visit<T>(
             controlled_land_mana_types: [None; 2],
             noncreature_cast_limits: [None; 2],
             static_cast_restrictions: [None; 2],
+            static_cast_timing_filters: [None, None],
+            spell_taxes: None,
             source_cast_name_bans: [None, None],
             legendary_cast_enablers: [None; 2],
             controlled_planeswalker_loyalty_twice: [None; 2],
@@ -198,6 +210,7 @@ pub(super) fn during_visit<T>(
             characteristic_attachments: None,
             source_linked_characteristics: None,
             stack_target_types: linear::IdMap::default(),
+            stack_spell_lookups: None,
             creature_type_rows: None,
             type_providers: None,
             face_down: None,
@@ -234,6 +247,59 @@ pub(super) fn during_visit<T>(
         })),
     );
     visit()
+}
+
+/// Borrow an indexed stack while freezing the pre-event views of the spells
+/// in one move. Restore the previous scope before any zone move commits.
+pub(super) fn during_stack_spell_lookup<T>(game: &Game, read: impl FnOnce() -> T) -> T {
+    struct Restore<'a>(&'a Game, Option<StackSpellLookups>);
+    impl Drop for Restore<'_> {
+        fn drop(&mut self) {
+            current(self.0, |layers| layers.stack_spell_lookups = self.1.take());
+        }
+    }
+
+    during_visit(game, || {
+        let mut slots = linear::IdIndex::default();
+        for (index, item) in legality_work::rows(&game.state.stack).iter().enumerate() {
+            legality_work::stack_spell_batch_rows(1);
+            if item.kind == StackKind::Spell
+                && let Some(source) = item.source
+            {
+                slots.insert(u128::from(source.id), index);
+            }
+        }
+        let marks = game.stack_exile_on_exit_marks();
+        legality_work::stack_spell_batch_rows(marks.len());
+        let lookup = StackSpellLookups {
+            slots,
+            exile_on_exit: linear::IdSet::objects(marks),
+        };
+        let previous = current(game, |layers| layers.stack_spell_lookups.replace(lookup)).flatten();
+        let _restore = Restore(game, previous);
+        read()
+    })
+}
+
+pub(super) fn stack_spell_slot(game: &Game, card: CardId) -> Option<Option<usize>> {
+    current(game, |layers| {
+        layers
+            .stack_spell_lookups
+            .as_ref()
+            .map(|lookup| lookup.slots.get(u128::from(card)))
+    })
+    .flatten()
+}
+
+pub(super) fn stack_exile_on_exit_mark(game: &Game, object: ObjectRef) -> Option<bool> {
+    current(game, |layers| {
+        layers.stack_spell_lookups.as_ref().map(|lookup| {
+            lookup
+                .exile_on_exit
+                .contains(linear::identity(Some(object)))
+        })
+    })
+    .flatten()
 }
 
 fn current<W: CharacteristicWorld + ?Sized, T>(
@@ -897,6 +963,18 @@ pub(super) fn plain_crew_preflight(
     preflight
 }
 
+pub(super) fn graveyard_card_types<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    compute: impl FnOnce() -> stat_values::GraveyardCardTypes,
+) -> stat_values::GraveyardCardTypes {
+    if let Some(types) = current(world, |layers| layers.graveyard_card_types).flatten() {
+        return types;
+    }
+    let types = compute();
+    current(world, |layers| layers.graveyard_card_types = Some(types));
+    types
+}
+
 /// Share a source-independent count across providers in this one world.
 /// The callback reads effective types and names, which may query other layers.
 pub(super) fn filtered_count<W: CharacteristicWorld + ?Sized>(
@@ -1085,6 +1163,25 @@ pub(super) fn noncreature_cast_limit(
 }
 
 /// All candidates in one visit see the same source availability and cast history.
+pub(super) fn static_cast_timing_filters(
+    game: &Game,
+    actor: Player,
+    collect: impl FnOnce() -> Vec<CastFilter>,
+) -> Rc<Vec<CastFilter>> {
+    if let Some(rows) = current(game, |layers| {
+        layers.static_cast_timing_filters[actor.index()].clone()
+    })
+    .flatten()
+    {
+        return rows;
+    }
+    let rows = Rc::new(collect());
+    current(game, |layers| {
+        layers.static_cast_timing_filters[actor.index()] = Some(rows.clone());
+    });
+    rows
+}
+
 pub(super) fn static_cast_restrictions(
     game: &Game,
     actor: Player,
@@ -1101,6 +1198,18 @@ pub(super) fn static_cast_restrictions(
         scope.static_cast_restrictions[index] = Some(restrictions)
     });
     restrictions
+}
+
+pub(super) fn spell_taxes(
+    game: &Game,
+    collect: impl FnOnce() -> spell_costs::StaticSpellTaxes,
+) -> Rc<spell_costs::StaticSpellTaxes> {
+    if let Some(taxes) = current(game, |scope| scope.spell_taxes.clone()).flatten() {
+        return taxes;
+    }
+    let taxes = Rc::new(collect());
+    current(game, |scope| scope.spell_taxes = Some(Rc::clone(&taxes)));
+    taxes
 }
 
 /// Resolve active named sources and exile identities once; each spell tests its own face name.

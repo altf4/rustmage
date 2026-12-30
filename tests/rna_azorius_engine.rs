@@ -2363,3 +2363,74 @@ fn a_lock_tied_to_your_untap_expires_even_under_different_control() {
     g.untap_active_player();
     assert!(!g.object_view(a).tapped);
 }
+
+#[test]
+fn a_global_opening_reveal_waits_for_the_first_upkeep_even_off_turn() {
+    const GLOBAL_REVEALER: CardRules = CardRules {
+        effect: Effect::Creature(4, 4),
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::Reflexive,
+            &[Instruction::gain_life(6)],
+        )],
+        extras: &CardExtras {
+            opening_hand_upkeep_trigger: Some(0),
+            opening_hand_first_global_upkeep: true,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let revealer = named("Air Elemental");
+    let _rules = fixture_rules::activate(&[(revealer, &GLOBAL_REVEALER)]);
+    for starter in [Player::P0, Player::P1] {
+        let holder = starter.other();
+        let mut decks = [vec![Card::Forest; 12], vec![Card::Forest; 12]];
+        decks[holder.index()] = vec![revealer; 12];
+        let mut game = Game::new(Config {
+            decks,
+            seed: 20261230,
+            starting_player: starter,
+            deck_rules: DeckRules::Freeform,
+        })
+        .unwrap();
+        act(&mut game, Action::Keep);
+        act(&mut game, Action::Keep);
+        if game.actor() == Some(starter) {
+            act(&mut game, Action::FinishOpeningHand);
+        }
+        assert_eq!(game.actor(), Some(holder));
+        let observation = game.observe(holder);
+        let (index, object) = observation
+            .actions
+            .iter()
+            .enumerate()
+            .find_map(|(index, action)| match *action {
+                Action::RevealOpeningHand { object } => Some((index, object)),
+                _ => None,
+            })
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed
+            .apply_index(holder, observation.revision, index)
+            .unwrap();
+        act(&mut game, Action::RevealOpeningHand { object });
+        assert_eq!(indexed.snapshot(), game.snapshot());
+        assert_eq!(game.observe(starter).known_hand, [object]);
+        assert_eq!(game.state.players[holder.index()].life, 20);
+        act(&mut game, Action::FinishOpeningHand);
+        assert_eq!(
+            (game.state.active, game.state.step),
+            (starter, Step::Upkeep)
+        );
+        let packet = game
+            .state
+            .stack
+            .last()
+            .expect("the game's first upkeep trigger");
+        assert_eq!(packet.controller, holder);
+        assert_eq!(packet.source_identity(), Some((object, revealer)));
+        pass_pair(&mut game);
+        assert_eq!(game.state.players[starter.index()].life, 20);
+        assert_eq!(game.state.players[holder.index()].life, 26);
+        assert_eq!(game.object_view(object.card).zone, Zone::Hand);
+    }
+}

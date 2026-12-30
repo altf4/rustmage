@@ -712,6 +712,7 @@ impl Announcement {
                     .filter(|cast| cast.kicker == Some(true))
                     .and_then(|_| card.kicker_additional_cost())
                     .or_else(|| self.printed_alternative_payment())
+                    .or_else(|| self.selected_modal_material())
                     .or_else(|| {
                         (self.item.cast?.additional_cost_route != Some(AdditionalCostRoute::Mana))
                             .then(|| card.additional_cost())
@@ -4895,7 +4896,7 @@ impl Game {
                         object.zone == Zone::Battlefield && self.is_face_down(world.reference(id))
                     }
                     TargetPredicate::Damaged => object.damaged_this_turn,
-                    TargetPredicate::DealtDamage => object.dealt_damage_this_turn,
+                    TargetPredicate::DealtDamage => object.dealt_damage_this_turn(),
                     TargetPredicate::HasCounter(kind) => world.counter_count(id, kind) > 0,
                     TargetPredicate::WithoutCounter(kind) => world.counter_count(id, kind) == 0,
                     TargetPredicate::HasAnyCounter => world.counter_amounts(id).has_any(),
@@ -5971,6 +5972,7 @@ impl Game {
         let mut announcement =
             self.payment_announcement(item, counters, production, origin_counter_cost);
         configure(&mut announcement);
+        self.mark_emerge_announcement(&announcement.item);
         announcement.maximum_timing_x = self.announcement_timing_maximum_x(&announcement);
         if matches!(
             announcement.limited_cast_permission.as_deref(),
@@ -6559,6 +6561,7 @@ impl Game {
             }
             self.queue_casualty_copies(&announcement);
             self.queue_conspire_copies(&announcement);
+            self.clear_emerge_announcement(&announcement.item);
             self.push_stack_item(announcement.item);
         }
         if announcement.trigger {

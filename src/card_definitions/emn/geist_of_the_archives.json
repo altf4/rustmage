@@ -1,0 +1,66 @@
+{
+  "name": "Geist of the Archives",
+  "catalogue_id": 18062,
+  "oracle_id": "345964ea-12b6-44be-b1a6-50178768b8f4",
+  "facts_sha256": "7572f0cd0eaf927a354b3c628aa2c777d9788232b4643066dc4cd35a9243e08f",
+  "physical_metadata_sha256": "7e47f4989f3b9b565363c6da44c2d8931434fc28246cb45556f0ad816bb01a68",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GeistOfTheArchives.java",
+  "java_sha256": "60d402644dc754c5c458ae0c58db6f81b38678d46a401460a869dfbe58d06f88",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DefenderAbility.java",
+      "sha256": "ad5269c8613d7ef2e18e64fb3ea53099a4649870fae2cc0a54ad80a50ca0755e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfUpkeepTriggeredAbility.java",
+      "sha256": "19d54f1b78cb52ba734fba0b70e19280b8b342d8bfa9a8e49aaeb96edccd8732"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/eldritch-moon-release-notes-2016-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "44d4fcbc-15b2-4370-a267-bc2c63ba2aa5",
+    "set": "emn",
+    "collector_number": "62",
+    "uri": "https://scryfall.com/card/emn/62/geist-of-the-archives?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/44d4fcbc-15b2-4370-a267-bc2c63ba2aa5",
+    "type_line": "Creature — Spirit",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aemn+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
+    "oracle_text_sha256": "824c8f73ab0ddb64fb553d75a14473ad8ca10048bcc89cfe48340c9950d9c5fd"
+  },
+  "complete": true,
+  "rules_tests": "tests/emn_white_blue_cards.rs::archive_scry_is_private_and_lonely_vigil_keeps_defender_at_delirium"
+}

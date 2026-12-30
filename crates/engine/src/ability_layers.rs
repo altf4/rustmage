@@ -131,6 +131,8 @@ pub enum StaticAbilityFragment {
     SelfAlternativeManaCost(ManaCost),
     /// An intrinsic alternative price, checked when declaring the spell.
     /// The nonmana payment is additional to taxes and other cost modifiers.
+    /// Sacrifice one controlled creature and reduce this alternative's generic cost by its mana value.
+    Emerge(ManaCost),
     SelfAlternativeWithPayment {
         mana: ManaCost,
         guard: &'static StepGuard,
@@ -327,6 +329,8 @@ pub enum StaticAbilityFragment {
     /// Opponents search only the top four cards of any library they search.
     OpponentLibrarySearchTopFour,
     OpponentCausedDiscardAndSacrificeProhibited,
+    /// You may reveal a card an opposing effect discarded and put it on top of your library.
+    OpponentCausedDiscardMayRevealToLibraryTop,
     /// No opposing player can play a land from any graveyard.
     OpponentGraveyardLandPlaysProhibited,
     /// Permanent cards cannot move directly from any graveyard to the battlefield.
@@ -362,6 +366,8 @@ pub enum StaticAbilityFragment {
     OpponentSorceryTimingOnly,
     /// A noncreature spell's mana value cannot exceed its opposing caster's land count.
     OpponentNoncreatureSpellManaValueLimitedByLands,
+    /// An opposing spell must have at least this mana value after declaration.
+    OpponentSpellMinimumManaValue(u64),
     /// This permanent's controller cannot cast noncreature spells.
     ControllerCannotCastNoncreatureSpells,
 
@@ -463,6 +469,8 @@ pub enum StaticAbilityFragment {
     /// Increase opposing spell costs during the source controller’s turn.
     OpponentSpellTaxDuringOwnTurn(u32),
     /// Increase an opponent's spell cost once if its effective kinds intersect this mask.
+    /// A generic increase on creature spells its source's controller casts.
+    ControllerCreatureSpellTax(u32),
     OpponentSpellKindTax {
         kinds: u16,
         generic: u32,
@@ -1148,6 +1156,8 @@ pub enum StaticAbilityFragment {
     AttachmentEntryTurnKeywords(Keywords),
     AttachmentAttackingKeywords(Keywords),
     AttachedAttackerMustBeBlocked,
+    /// At least one blocker must have this creature type if able.
+    AttachedAttackerMustBeBlockedByType(CreatureType),
     /// The attached creature cannot be blocked while it is the only attacker.
     AttachedCreatureUnblockableWhileAttackingAlone,
     /// No creature can block the equipped attacker while its current power is at most this amount.

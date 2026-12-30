@@ -535,13 +535,20 @@ impl Game {
         }
     }
     pub(super) fn capture_turn_callback_source_departure(&mut self, before: &ObjectView) {
+        self.capture_turn_callback_source_departures(|object| {
+            (object == before.reference).then_some(before)
+        });
+    }
+
+    pub(super) fn capture_turn_callback_source_departures<'a>(
+        &mut self,
+        departing: impl Fn(ObjectRef) -> Option<&'a ObjectView>,
+    ) {
         if let Some(rules) = &mut self.state.combat_rules {
             for row in &mut rules.turn_callbacks {
+                legality_work::source_departure_witness_rows(1);
                 let item = &mut row.item;
-                if item
-                    .source
-                    .is_some_and(|source| source.object == before.reference)
-                {
+                if let Some(before) = item.source.and_then(|source| departing(source.object)) {
                     item.source.as_mut().or_rollback("object source").facts =
                         DamageFacts::from_view(before);
                     item.source_keywords = before.keywords;

@@ -492,6 +492,7 @@ impl Game {
                         | TriggerCondition::SelfBecomesUnattachedFromPermanent
                         | TriggerCondition::BattlefieldDeparture(_)
                         | TriggerCondition::BattlefieldDepartureBatch(_)
+                        | TriggerCondition::CreatureDiesWithMinimumToughness { .. }
                         | TriggerCondition::CreatureBlockingSourceDies
                         | TriggerCondition::OpponentHighestPowerCreatureDies
                         | TriggerCondition::OtherControlledEquippedCreatureAttacksOrDies
@@ -556,6 +557,7 @@ impl Game {
                 | F::OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast
                 | F::OpponentSorceryTimingOnly
                 | F::OpponentNoncreatureSpellManaValueLimitedByLands
+                | F::OpponentSpellMinimumManaValue(_)
                 | F::ControllerCannotCastNoncreatureSpells
                 | F::Storied
                 | F::Ascend
@@ -599,6 +601,7 @@ impl Game {
                 | F::AdditionalTriggers { .. }
                 | F::AttachmentAttackingKeywords(..)
                 | F::AttachedAttackerMustBeBlocked
+                | F::AttachedAttackerMustBeBlockedByType(_)
                 | F::RequireAttacksAgainstAttachedController
                 | F::RequireAnAttackAgainstControllerOrPlaneswalker
                 | F::AttachedCreatureAttacksEachCombat
@@ -612,6 +615,7 @@ impl Game {
                 | F::OpponentNoncreatureSpellTaxAtManaValue { .. }
                 | F::OpponentSpellTaxDuringOwnTurn(_)
                 | F::OpponentSpellKindTax { .. }
+                | F::ControllerCreatureSpellTax(_)
                 | F::NoncreatureSpellTax(_)
                 | F::SpellTaxPerPriorCast
                 | F::OpponentCannotCastLinkedNames
@@ -636,6 +640,7 @@ impl Game {
                 | F::OpponentOwnLibrarySearchProhibited
                 | F::OpponentLibrarySearchTopFour
                 | F::OpponentCausedDiscardAndSacrificeProhibited
+                | F::OpponentCausedDiscardMayRevealToLibraryTop
                 | F::OpponentGraveyardLandPlaysProhibited
                 | F::GraveyardPermanentEntryProhibited
                 | F::GraveyardCreatureEntryProhibited

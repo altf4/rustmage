@@ -583,6 +583,21 @@ impl Game {
             .collect();
         self.order_equipment_attachments(item, recipient, equipment)
     }
+    pub(super) fn entering_equipment_attachment(
+        &self,
+        item: &SpellView,
+    ) -> Option<(ObjectRef, ObjectRef)> {
+        let equipment = item.entering_object?;
+        let target = item
+            .targets
+            .iter()
+            .find(|bound| self.same_target_object(**bound))?
+            .object?;
+        (self.equipment_can_attach(equipment, target)
+            && self.state.objects[equipment.card as usize].attached_to != Some(target))
+        .then_some((equipment, target))
+    }
+
     pub(super) fn event_equipment_for_source(
         &self,
         item: &SpellView,

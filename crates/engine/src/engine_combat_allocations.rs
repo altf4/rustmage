@@ -675,22 +675,29 @@ impl Game {
         if duration == CombatRequirementDuration::ThisCombat && !self.in_combat_phase() {
             return;
         }
-        let attacker = if requirement == CombatRequirement::BlockEventAttacker {
-            let Some(attacker) = item.event_object.as_ref().map(|event| event.object) else {
-                return;
-            };
-            if self.object_ref(attacker.card) != attacker
-                || !self
-                    .state
-                    .attackers
-                    .iter()
-                    .any(|row| row.card == attacker.card)
-            {
-                return;
+        let attacker = match requirement {
+            CombatRequirement::BlockEventAttacker | CombatRequirement::BlockSource => {
+                let reference = match requirement {
+                    CombatRequirement::BlockEventAttacker => {
+                        item.event_object.as_ref().map(|event| event.object)
+                    }
+                    _ => item.source.map(|source| source.object),
+                };
+                let Some(attacker) = reference else {
+                    return;
+                };
+                if self.object_ref(attacker.card) != attacker
+                    || !self
+                        .state
+                        .attackers
+                        .iter()
+                        .any(|row| row.card == attacker.card)
+                {
+                    return;
+                }
+                Some(attacker)
             }
-            Some(attacker)
-        } else {
-            None
+            _ => None,
         };
         let mut blockers = self.permanent_subjects(item, subject);
         linear::order(&mut blockers, |&id| u128::from(id));

@@ -130,8 +130,11 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     live_stat_index: OnceCell<LiveStatIndex>,
     legendary_creature_counts: [OnceCell<i128>; 2],
     hand_card_counts: OnceCell<[usize; 2]>,
+    sacrifice_prohibitions: [[OnceCell<bool>; 2]; 2],
+    nonland_sacrifice_cost_prohibited: OnceCell<bool>,
     distinct_name_counts: RefCell<Vec<(Player, CountFilter, i128)>>,
     graveyard_counts: [RefCell<Vec<(CountFilter, i128)>>; 2],
+    graveyard_card_type_masks: OnceCell<[u16; 2]>,
     cycling_cards_in_graveyard: [OnceCell<i128>; 2],
     creature_counter_presence: RefCell<Vec<(CounterKind, bool)>>,
 }
@@ -166,11 +169,74 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             live_stat_index: OnceCell::new(),
             legendary_creature_counts: Default::default(),
             hand_card_counts: OnceCell::new(),
+            sacrifice_prohibitions: Default::default(),
+            nonland_sacrifice_cost_prohibited: OnceCell::new(),
             distinct_name_counts: Default::default(),
             graveyard_counts: Default::default(),
+            graveyard_card_type_masks: Default::default(),
             cycling_cards_in_graveyard: Default::default(),
             creature_counter_presence: Default::default(),
         }
+    }
+
+    pub(super) fn sacrifice_is_prohibited(&self, id: CardId) -> bool {
+        let target = self.object(id);
+        if target.zone != Zone::Battlefield {
+            return true;
+        }
+        #[cfg(feature = "test-support")]
+        if ability_world::TEST_SACRIFICE_PROHIBITED_OBJECT.get() == Some(self.reference(id)) {
+            return true;
+        }
+        if self.keywords(id).contains(Keywords::CANT_BE_SACRIFICED) {
+            return true;
+        }
+        let treasure = self.is_token(id)
+            && self.kinds(id) & 16 != 0
+            && self.subtypes(id).has(target.card, "Treasure");
+        // Different recipient restrictions retain separate witnesses. Each
+        // seat/cohort traverses the immutable provider world at most once.
+        *self.sacrifice_prohibitions[target.controller.index()][usize::from(treasure)].get_or_init(
+            || {
+                let prohibits = |fragment: &StaticAbilityFragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::ControlledPermanentsCannotBeSacrificed
+                    ) || treasure
+                        && matches!(
+                            fragment,
+                            StaticAbilityFragment::ControlledTreasureTokensCannotBeSacrificed
+                        )
+                };
+                (0..self.game.state.objects.len()).any(|index| {
+                    ability_world::sacrifice_prohibition_provider_row();
+                    let source = index as CardId;
+                    let provider = self.object(source);
+                    if provider.zone != Zone::Battlefield
+                        || provider.controller != target.controller
+                    {
+                        return false;
+                    }
+                    #[cfg(feature = "test-support")]
+                    if ability_world::TEST_SACRIFICE_PROHIBITOR.get()
+                        == Some(self.reference(source))
+                        && self.printed_abilities_available(source)
+                    {
+                        return true;
+                    }
+                    provider.card.static_fragments().any(prohibits)
+                        && self.continuous_fragment_available(source, prohibits)
+                })
+            },
+        )
+    }
+
+    pub(super) fn sacrifice_cost_is_prohibited(&self, id: CardId) -> bool {
+        self.sacrifice_is_prohibited(id)
+            || self.kinds(id) & 2 == 0
+                && *self
+                    .nonland_sacrifice_cost_prohibited
+                    .get_or_init(|| life_loss::nonland_sacrifice_cost_prohibited(self))
     }
 
     /// For a whole-board stat query, retain only each exact source's own
@@ -2139,7 +2205,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 .marked_for_exile_on_exit(self.object_ref(id)),
             damage: obj.damage,
             damaged_this_turn: obj.damaged_this_turn,
-            dealt_damage_this_turn: obj.dealt_damage_this_turn,
+            dealt_damage_this_turn: obj.dealt_damage_this_turn(),
             dealt_combat_damage_this_incarnation: obj.dealt_combat_damage_this_incarnation,
             counters: counters.to_owned(),
             used_abilities: obj.used_abilities,
@@ -2214,6 +2280,12 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuery<'_, W> {
+    fn sacrifice_prohibited(&self, id: CardId) -> bool {
+        self.sacrifice_is_prohibited(id)
+    }
+    fn sacrifice_payment_prohibited(&self, id: CardId) -> bool {
+        self.sacrifice_cost_is_prohibited(id)
+    }
     fn power(&self, id: CardId) -> i128 {
         self.stats(id).power
     }
@@ -2353,6 +2425,13 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     }
     fn characteristic_row_owner(&self) -> Option<ability_evaluation::LayerOwner> {
         self.world.characteristic_row_owner()
+    }
+    fn graveyard_card_type_masks(&self) -> [u16; 2] {
+        // This query preserves off-battlefield kinds and zones. Its owner
+        // world supplies the corresponding board or payment projection.
+        *self
+            .graveyard_card_type_masks
+            .get_or_init(|| self.world.graveyard_card_type_masks())
     }
     // This query preserves the underlying name, controller and zone. Share
     // exactly that earlier-layer fact without sharing the full layer cache.

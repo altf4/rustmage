@@ -1,0 +1,44 @@
+{
+  "name": "@token/emn-sampled-zombie",
+  "catalogue_id": 18020,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "d159ce12be70b5c3a837bbec87dd5274d271665265892c0d0137972b2198ff3f",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/ZombieStarToken.java",
+  "java_sha256": "51b030cc1336ab5d34fa701a70d5c261423a62e45b1a53cc0dc3406dfc014224",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/eldritch-moon-release-notes-2016-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "e44aa879-b63b-497c-9c1b-2333950161fa",
+    "set": "temn",
+    "collector_number": "6",
+    "uri": "https://scryfall.com/card/temn/6/zombie?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/e44aa879-b63b-497c-9c1b-2333950161fa",
+    "type_line": "Token Creature — Zombie",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atemn+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "038d1de6a3a42f5aadff81e193212918fc92fe69131117f1c0386f79cd47fd86",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "complete": true,
+  "rules_tests": [
+    "emn_artifact_land_cards::separator_makes_a_transforming_spirit_and_a_separately_sampled_zombie"
+  ],
+  "has_rules_abilities": false
+}

@@ -2,6 +2,54 @@
 use super::*;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn capture_graveyard_creature_copy_and_sized_token(
+        &mut self,
+        item: &SpellView,
+        exceptions: CopyExceptions,
+        sized_token: Card,
+    ) {
+        let recipes = item.targets.first().and_then(|target| {
+            let Target::Card(id) = target.target else {
+                return None;
+            };
+            let object = &self.state.objects[id as usize];
+            if !self.same_target_object(*target)
+                || object.zone != Zone::Graveyard
+                || !object.is_card()
+            {
+                return None;
+            }
+            let card = object.card.front_face();
+            let copy = CopyRecipe::new(card).with_exceptions(exceptions);
+            let copy = if card.transforming_double_face() {
+                copy
+            } else {
+                copy.with_faces(copies::CopyFaces::Single)
+            };
+            // The original's characteristic-defining abilities still apply
+            // here. Later zone moves and entry effects must not resample them.
+            let stats = self.characteristic_query().base_stats(id);
+            let size =
+                copies::SampledTokenSize::signed(stats.power).with_toughness(stats.toughness);
+            let companion = CopyRecipe::new(sized_token).with_sampled_size(size);
+            Some(vec![copy, companion].into())
+        });
+        self.state.active_resolution_mut().remembered_copy_recipes = recipes;
+    }
+
+    pub(super) fn create_remembered_copy_at_index(&mut self, item: &SpellView, index: u16) {
+        let recipe = self
+            .state
+            .active_resolution()
+            .remembered_copy_recipes
+            .as_ref()
+            .and_then(|recipes| recipes.get(usize::from(index)))
+            .copied();
+        if let Some(recipe) = recipe {
+            self.stage_copy_creation(item.controller, recipe, 1);
+        }
+    }
+
     pub(super) fn create_remembered_copies(
         &mut self,
         item: &SpellView,

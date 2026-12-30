@@ -138,6 +138,6 @@ fn wolf_strike_uses_the_own_creature_as_damage_source_and_night_bonus_only_at_ni
         let expected = if boosted { 4 } else { 2 };
         assert_eq!(stats(&b, source), (expected, 2));
         assert_eq!(b.object_view(foe).damage, expected);
-        assert!(b.state.objects[source as usize].dealt_damage_this_turn);
+        assert!(b.state.objects[source as usize].dealt_damage_this_turn());
     }
 }

@@ -1355,6 +1355,7 @@ pub enum ProtectionQuality {
     Monocolored,
     OpposingCreatures,
     NonHumanCreatures,
+    Instants,
 }
 
 /// A color choice excludes colorless (CR105.2).
@@ -2871,6 +2872,8 @@ pub enum DelayedTargetEvent {
     CombatDamageToPlayer,
     /// One event per exact dealer, regardless of which recipients it damages.
     CombatDamage,
+    /// Combat damage by the exact dealer, until the ability controller's next turn.
+    CombatDamageUntilControllerNextTurn,
     /// Each loss this turn, if the subject is attached to a creature you control.
     ControlLostWhileAttached,
     /// Each batch in which this exact permanent actually deals positive damage.
@@ -3213,6 +3216,7 @@ pub enum EffectChoiceKind {
     CopyOtherControlledCastTarget,
     /// Choose an exact eligible creature for every target of the copied spell.
     CopyCastSpellToOtherCreature,
+    CopyCastSpellToEachOtherCreature,
     CopyControlledNonlegendaryPermanent {
         kinds: u16,
     },
@@ -3444,6 +3448,8 @@ pub enum EffectChoiceKind {
     SacrificeDeclaredCombatants,
     /// Only those creatures still attacking or blocking when the effect resolves.
     SacrificeCurrentCombatant,
+    /// Only creatures still attacking when the effect resolves.
+    SacrificeCurrentAttacker,
     /// An unbounded resolution selection followed by one sacrifice batch.
     SacrificeSelection,
     /// A mandatory sacrifice batch that remembers how many events actually succeeded.
@@ -3859,6 +3865,7 @@ impl EffectChoiceKind {
             | Self::SacrificeBlockingEventAttacker
             | Self::SacrificeDeclaredCombatants
             | Self::SacrificeCurrentCombatant
+            | Self::SacrificeCurrentAttacker
             | Self::SacrificeMatchingCardTypes(_)
             | Self::SacrificeDistinctCardTypes(_)
             | Self::SacrificeArtifactAndNonartifactCreatures
@@ -5001,6 +5008,8 @@ pub enum CombatRequirement {
     Block,
     AttackOrBlock,
     BlockEventAttacker,
+    /// Block the exact source creature in this combat if able.
+    BlockSource,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -5068,6 +5077,7 @@ pub enum OptionalCondition {
     EventPermanentOnBattlefield,
     EventCardCanReturnFromGraveyard,
     EventEquipmentCanAttach,
+    EnteringEquipmentCanAttachToTarget,
     AttachmentEventLive,
     CombatDamageDealerOnBattlefield,
     RememberedExiledCreature,
@@ -5298,6 +5308,8 @@ pub enum Instruction {
     CounterOpponentsCounted,
     /// The opponent first selects stack items, then pays the total cost.
     /// Counter the unpaid spells and abilities as a single event.
+    /// Exile all other spells and counter the counterable abilities on the stack.
+    ExileSpellsAndCounterAbilities,
     CounterOpponentsUnlessPayEach(u32),
     /// This source deals the targeted spell's current mana value to that spell's controller.
     DamageTargetSpellControllerItsManaValue,
@@ -5780,6 +5792,8 @@ pub enum Instruction {
     RememberOwnSacrifice,
     RecoverAnotherPermanent,
     ReturnLinkedExileToHand,
+    /// The owner of the card linked to this ability may cast it immediately for free.
+    CastLinkedExileFreeByOwner,
     /// Move the exact still-exiled cohort linked to this ability to its owners’ graveyards.
     ReturnLinkedExileToGraveyard,
     /// Move the linked cohort and record actual graveyard arrivals.
@@ -6005,6 +6019,8 @@ pub enum Instruction {
     /// Exile the target and copy its battlefield values onto controlled permanents
     /// of the named subtype until the next end step. Then return the exact exiled
     /// object under its owner's control with a delayed trigger.
+    /// Exile the target and copy its copiable values onto the exact source through cleanup.
+    ExileTargetCopyOntoSourceUntilCleanup,
     ExileTargetAndCopyToSubtypeUntilEndStep {
         subtype: &'static str,
     },
@@ -6294,6 +6310,8 @@ pub enum Instruction {
     CopyOneOtherControlledCastTarget,
     /// Copy the causing spell with every target fixed to one other controlled creature.
     CopyCastSpellToOtherCreature,
+    /// The original caster copies their spell once per other legal creature they control.
+    CopyCastSpellToEachOtherCreature,
     MayBlightCopyAttacking,
     /// Exile legal graveyard targets together, then copy the exiled cards and offer free casts.
     ExileTargetsCopyFreeWithBudget {
@@ -6692,6 +6710,8 @@ pub enum Instruction {
     /// Prevent all combat damage to these exact permanents through cleanup.
     PreventCombatDamageTo(Subject),
     PreventAllCreatureDamageThisTurn,
+    /// Prevent damage from sources without the Human subtype through cleanup.
+    PreventNonhumanSourceDamageThisTurn,
     PreventDamageFromCreaturesThisTurn,
     PreventCombatFromCreaturesWithoutKeywordThisTurn(Keywords),
     PreventAttackerCombatDamageThisTurn,
@@ -7125,6 +7145,7 @@ pub enum Instruction {
     SacrificeTargetsAtNextEndStep,
     /// Follow the current or last attachment, including an Equipment sacrificed as a cost.
     SacrificeAttachedAtNextEndStep,
+    SacrificeAttachedCreature,
     /// Create a source-independent delayed ability for this exact source.
     SacrificeSourceAtEndCombat,
     SacrificeSource,
@@ -7137,6 +7158,8 @@ pub enum Instruction {
     SacrificeSourceWithoutCounter(CounterKind),
     /// Sacrifice the exact permanent chosen by the source's as-entry ability.
     SacrificeEntryChosenPermanent,
+    /// Sacrifice the exact permanent described by this ability's subject.
+    SacrificePermanentSubject(Subject),
     /// Grant a keyword this turn to the exact permanent selected as the source entered.
     GrantEntryChosenPermanentKeywords(Keywords),
     /// Pay a mandatory source sacrifice. A following Reflexive needs the
@@ -7260,6 +7283,8 @@ pub enum Instruction {
     ExchangeTargetPlayersLifeTotals(u16),
     /// Exchange the resolving controller's life with the exact source creature's live power.
     ExchangeLifeWithSourcePower,
+    /// Exchange target life with the exact source creature's live toughness.
+    ExchangeTargetLifeWithSourceToughness,
     CopyTargetSpell {
         group: u16,
         retarget: bool,
@@ -8324,6 +8349,8 @@ pub enum Instruction {
     },
     BottomLookedLibraryRandom,
     ControlTargetPlayerNextTurn,
+    /// The player takes an additional turn after the next actual turn.
+    ControlTargetPlayerNextTurnWithFollowUp,
     ControlTargetPlayerNextCombat,
     ExileAllCreaturesRemember,
     /// Remember the exact physical cards actually exiled by this target group.
@@ -8415,6 +8442,9 @@ pub enum Instruction {
         ability: u16,
     },
     RevealTargetHandSubsetDiscard(AmountValue),
+    /// Reveal the target's hand. Choose one nonland up to the given mana
+    /// value and one card above it, as many as possible, then discard both together.
+    RevealTargetHandDiscardManaValuePartition(u64),
     /// Reveal all cards and select a simultaneous discard, optionally by subtype.
     RevealTargetHandDiscardMatching {
         count: u16,
@@ -8597,6 +8627,8 @@ pub enum Instruction {
     /// Attach the resolving Equipment to an exact, previously determined permanent.
     AttachSourceTo(AttachmentRecipient),
     AttachTargetEquipmentToEntering,
+    /// Attach the exact Equipment that caused this entry trigger to its target.
+    AttachEnteringEquipmentToTarget,
     UnattachEventObject,
     ExileAttached,
     /// One optional nontargeting Equipment attachment to the selected target group.
@@ -9063,6 +9095,11 @@ pub enum Instruction {
         kinds: u16,
         increment: u16,
     },
+    /// Find one card of these kinds up to the paid donor's mana value plus the increment.
+    SearchSacrificedManaValueAtMost {
+        kinds: u16,
+        increment: u16,
+    },
     SearchSacrificedManaValueWithEntryCounters {
         kinds: u16,
         increment: u16,
@@ -9458,11 +9495,20 @@ pub enum Instruction {
         /// Optionally retain actual damage recipients that had this subtype.
         remember_subtype: Option<&'static str>,
     },
+    /// One damage event to the exact event object and its current or last-known controller.
+    DamageToEventObjectAndController {
+        permanent: u32,
+        controller: u32,
+    },
     /// Require a qualifying permanent to appear in the preceding damage receipt.
     IfDealtDamageToRememberedPermanent {
         skip: usize,
     },
     RemoveFromCombat(Subject),
+    /// Creatures blocked by the selected blocker during this combat gain trample this turn.
+    GrantTrampleToCreaturesBlockedByTarget,
+    /// The exact creature hit by the source becomes a copy of the source.
+    CopySourceOntoCombatDamageRecipient,
     /// Follow the exact nontargeted event object through resolution.
     TapEventObjectAndSkipNextUntap,
     /// One simultaneous tap event for the exact source and all surviving targets.
@@ -9827,6 +9873,13 @@ pub enum Instruction {
     },
     /// Create the remembered token copies together.
     CreateRememberedCopies,
+    /// Freeze the graveyard creature blueprint and its independently sampled companion.
+    CaptureGraveyardCreatureCopyAndSizedToken {
+        exceptions: CopyExceptions,
+        sized_token: Card,
+    },
+    /// Create one exact remembered recipe as its own token-creation event.
+    CreateRememberedCopyAtIndex(u16),
     /// Grant the resulting tokens noncopiable keywords through cleanup.
     CreateRememberedCopiesWithKeywords(Keywords),
     /// Create the remembered token copies together and grant keywords to the actual entrants.
@@ -10964,7 +11017,8 @@ impl Instruction {
             Self::CreateCopyToken { subject, .. }
             | Self::CreateCounteredCopyToken { subject, .. }
             | Self::CreateCopyTokenUntilNextEndStep { subject, .. } => *subject == expected,
-            Self::CreateSourceCopyWithStartingLoyalty { .. } => expected == Subject::Source,
+            Self::CreateSourceCopyWithStartingLoyalty { .. }
+            | Self::CopySourceOntoCombatDamageRecipient => expected == Subject::Source,
             _ => false,
         }
     }
@@ -11762,6 +11816,10 @@ pub enum AmountValue {
     RememberedExileManaValue,
     /// Actual completed departure events of this packet's additional cost.
     PaidAdditionalCostCount,
+    /// Actual creatures sacrificed as part of the paid additional or combined cost.
+    PaidCreatureSacrificeCount,
+    /// Known mana values of the exact cards discarded for this packet's X cost.
+    PaidDiscardManaValue,
     /// Actual counters spent by the preceding optional player-counter payment.
     PaidPlayerCounters,
     /// Chosen cardinality for an X nonmana cost, retained even if replaced.
@@ -14405,6 +14463,8 @@ pub enum StepGuard {
     /// The source is attached to an exact creature with positive effective toxic.
     AttachedCreatureHasToxic,
     AttachedCreatureHasGreatestPower,
+    /// Joint settled damage fact, independent of the attachment at the time of damage.
+    AttachedCreatureDealtNoCombatDamageToCreatureThisTurn,
     AttachedCreaturePowerAtLeast(i32),
     /// At trigger time, another controlled creature has a permanent of this subtype attached.
     OtherControlledCreatureWithAttachedSubtype(&'static str),
@@ -14417,6 +14477,8 @@ pub enum StepGuard {
     /// Either player warped a spell or a nonland permanent left this turn.
     VoidActive,
     ArtifactEnteredThisTurn,
+    /// A planeswalker actually entered under this controller during the current turn.
+    PlaneswalkerEnteredThisTurn,
     /// An Equipment or Spacecraft permanent entered under this player this turn.
     EquipmentOrSpacecraftEnteredThisTurn,
     HeroEnteredOrAttackedThisTurn,
@@ -14432,6 +14494,8 @@ pub enum StepGuard {
     FaceDownCreatureEnteredThisTurn,
     OpponentHasMoreCardsInHand,
     ActiveHandEmpty,
+    EitherHandEmpty,
+    EachPlayerLifeAtMost(u16),
     ControlsGreatestArtifactManaValue,
     OpponentControlsMoreCreatures,
     ControlsPermanentSubtypeAny(&'static [&'static str]),
@@ -14461,6 +14525,8 @@ pub enum StepGuard {
     YourTurn,
     /// The exact source card is still in the evaluating player's graveyard.
     SourceInYourGraveyard,
+    /// At least one card in your graveyard is both colorless and a creature.
+    ColorlessCreatureCardInYourGraveyard,
     YourMainPhase,
     YourCombatPhase,
     SourcePowerAtLeast(u16),
@@ -14499,6 +14565,10 @@ pub enum StepGuard {
     OpponentNoncombatDamageLastTurn,
     /// The controller lost positive life during the immediately preceding turn.
     LostLifeLastTurn,
+    /// No player cast a spell in the preceding actual turn.
+    NoSpellsCastLastTurn,
+    /// At least one player cast two or more spells in the preceding actual turn.
+    AnyPlayerCastAtLeastTwoSpellsLastTurn,
     /// The controller has taken no combat damage since their last completed turn.
     NoCombatDamageSinceLastOwnTurn,
     /// The controller had any actual positive gain or loss during the current turn.
@@ -15060,6 +15130,8 @@ pub enum TriggerCondition {
     SelfBecomesAttachedToCreature,
     /// Use the permanent’s exact former attachment as the untargeted event object.
     SelfBecomesUnattachedFromPermanent,
+    /// This permanent was sacrificed by its controller while casting a spell with emerge.
+    SelfSacrificedDuringEmergeCast,
     /// The controller committed an activation of a loyalty ability.
     LoyaltyAbilityActivated,
     /// The controller completed a loyalty activation of a planeswalker of this subtype.
@@ -15480,6 +15552,10 @@ pub enum TriggerCondition {
     CreatureDiesWithMaximumToughness {
         relation: CastRelation,
         maximum: i32,
+    },
+    CreatureDiesWithMinimumToughness {
+        relation: CastRelation,
+        minimum: i32,
     },
     /// The step and whose turn it is. Use When for event-time checks or
     /// InterveningIf for a condition checked again at resolution.
@@ -16595,6 +16671,7 @@ pub struct ActivatedAbility {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ManaFollowup {
     DamageController(i32),
+    LoseLifeEach(u16),
     GainLife(u16),
     GainLifeIfControlsAny {
         filters: &'static [ControlledPermanentFilter],
@@ -16615,6 +16692,10 @@ impl ManaFollowup {
                 Instruction::AddMana(_),
                 Instruction::DamagePlayers(PlayerSet::Controller, AmountValue::Fixed(amount)),
             ] if *amount > 0 => Some(Self::DamageController(i32::from(*amount))),
+            [
+                Instruction::AddMana(_),
+                Instruction::LoseLife(PlayerSet::Each, AmountValue::Fixed(amount)),
+            ] if *amount > 0 => Some(Self::LoseLifeEach(*amount)),
             [
                 Instruction::AddMana(_),
                 Instruction::GainLife(PlayerSet::Controller, AmountValue::Fixed(amount)),
@@ -17984,6 +18065,10 @@ impl Card {
         authored::rules(self).and_then(|rules| rules.mode_costs)
     }
     #[doc(hidden)]
+    pub fn modal_material_cost(self) -> Option<authored::ModalMaterialCost> {
+        authored::rules(self)?.mode_material_cost
+    }
+    #[doc(hidden)]
     pub fn selected_mode_count(self, index: u16) -> Option<u8> {
         let Effect::Modal(modes) = self.effect() else {
             return None;
@@ -18572,6 +18657,9 @@ impl Card {
     #[doc(hidden)]
     pub fn opening_hand_upkeep_trigger(self) -> Option<u16> {
         authored::extras(self).opening_hand_upkeep_trigger
+    }
+    pub fn opening_hand_first_global_upkeep(self) -> bool {
+        authored::extras(self).opening_hand_first_global_upkeep
     }
     #[doc(hidden)]
     pub fn named_activation_lock(self) -> bool {

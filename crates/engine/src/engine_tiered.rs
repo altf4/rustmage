@@ -1,5 +1,48 @@
 //! Modal choices and additional mana are locked before payment.
 use super::*;
+use crate::cards::authored::ModalMaterialCost;
+
+impl Announcement {
+    pub(super) fn exact_cast_material_group(&self) -> Option<(AdditionalCost, Zone, usize)> {
+        if self.item.kind != StackKind::Spell {
+            return None;
+        }
+        let spec = self.additional_cost()?;
+        let modal = self.selected_modal_material() == Some(spec);
+        let (zone, count) = match spec.kind {
+            EffectChoiceKind::DiscardXCards(Some(count)) if self.nonmana_x() => {
+                (Zone::Hand, count.get() as usize)
+            }
+            EffectChoiceKind::DiscardCards(count) if modal => {
+                (Zone::Hand, usize::from(count.get()))
+            }
+            EffectChoiceKind::TapPermanents(count) if modal => (Zone::Battlefield, count as usize),
+            _ => return None,
+        };
+        Some((spec, zone, count))
+    }
+
+    pub(super) fn selected_modal_material(&self) -> Option<AdditionalCost> {
+        if self.item.kind != StackKind::Spell {
+            return None;
+        }
+        let card = self.item.source?.card;
+        let count = card.selected_mode_count(self.item.mode?)?.checked_sub(1)?;
+        if count == 0 {
+            return None;
+        }
+        let (kind, filter) = match card.modal_material_cost()? {
+            ModalMaterialCost::DiscardCard => (
+                EffectChoiceKind::DiscardCards(std::num::NonZeroU16::new(u16::from(count))?),
+                SacrificeFilter::ANY,
+            ),
+            ModalMaterialCost::TapPermanent(filter) => {
+                (EffectChoiceKind::TapPermanents(u32::from(count)), filter)
+            }
+        };
+        Some(AdditionalCost { kind, filter })
+    }
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn add_tiered_mana(mut base: ManaCost, extra: ManaCost) -> Option<ManaCost> {
@@ -171,7 +214,9 @@ impl Game {
             proposal.plan = self.target_spec(&proposal.item);
             return self.announcement_activation_target_fundable(&proposal, None, false);
         }
-        if card.tiered_costs().is_none() {
+        if card.tiered_costs().is_none()
+            && !(a.item.kind == StackKind::Spell && card.modal_material_cost().is_some())
+        {
             return self.announcement_target_fundable(
                 a,
                 Some(mode.targets),

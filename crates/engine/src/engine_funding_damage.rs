@@ -227,6 +227,23 @@ impl FundingState<'_> {
         })
     }
 
+    /// This is the projected outcome of a selected manual mana ability.
+    pub(super) fn visit_mana_life_loss(
+        self,
+        amount: i128,
+        emit: &mut dyn FnMut(&Self) -> bool,
+    ) -> bool {
+        let game = self.projected_event_game();
+        game.visit_projected_event(
+            &|branch| branch.lose_life_simultaneously_from_mana(amount),
+            &mut |branch| {
+                visit_choices(branch, &mut |result| {
+                    result.outcome().is_none() && emit(&self.after_projected_event(result))
+                })
+            },
+        )
+    }
+
     pub(super) fn visit_mana_damage(
         mut self,
         source: ObjectRef,
@@ -275,7 +292,9 @@ impl FundingState<'_> {
                 colors,
                 amount as u128,
             );
-            self.resources[idx].object.dealt_damage_this_turn = true;
+            self.resources[idx]
+                .object
+                .record_dealt_damage_this_turn(false);
             self.resources[idx].object.dealt_damage_this_incarnation = true;
             self.life = self
                 .life

@@ -3,6 +3,7 @@ use super::*;
 pub(super) fn exercise(audit: &mut Audit) {
     cast_creature_type(audit);
     fixed_destination_copy(audit);
+    ordered_copy_cohort(audit);
 }
 
 fn cast_creature_type(audit: &mut Audit) {
@@ -71,4 +72,45 @@ fn fixed_destination_copy(audit: &mut Audit) {
     t.act(Action::ChooseEffectObject { object: life });
     t.pass();
     assert_eq!(t.game().object_view(giant).power, 6);
+}
+
+fn ordered_copy_cohort(audit: &mut Audit) {
+    const OBSERVER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SpellCast {
+                relation: CastRelation::Any,
+                filter: CastFilter::OnlyTargeted {
+                    filter: &CastFilter::InstantSorcery,
+                    target: CastTarget::Source,
+                },
+                ordinal: None,
+            },
+            targets: TargetPlan::NONE,
+            program: &[Instruction::CopyCastSpellToEachOtherCreature],
+        }],
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Grizzly Bears", "Hill Giant", "Bear Cub", "Giant Growth"])
+        .rules("Grizzly Bears", &OBSERVER)
+        .start(audit);
+    for name in ["Grizzly Bears", "Hill Giant", "Bear Cub"] {
+        t.resolve(name);
+    }
+    let giant = t.id("Hill Giant");
+    let cub = t.id("Bear Cub");
+    let first = t.game().object_ref(cub);
+    let second = t.game().object_ref(giant);
+    t.cast("Giant Growth", Some(t.target("Grizzly Bears")));
+    t.pass();
+    assert_eq!(t.kind(), K::EffectChoice);
+    t.act(Action::ChooseEffectObject { object: first });
+    assert_eq!(t.kind(), K::EffectChoice);
+    t.act(Action::ChooseEffectObject { object: second });
+
+    t.pass();
+    assert_eq!(t.game().object_view(giant).power, 6);
+    assert_eq!(t.game().object_view(cub).power, 2);
+    t.pass();
+    assert_eq!(t.game().object_view(cub).power, 5);
 }

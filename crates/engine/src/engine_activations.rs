@@ -1817,7 +1817,9 @@ impl Game {
                     subtype_lki: None,
                 });
             }
-            self.sacrifice_payment_batch(&[(item.controller, source.id)]);
+            if !variable_costs::sacrifices_source_with_range(cost) {
+                self.sacrifice_payment_batch(&[(item.controller, source.id)]);
+            }
         }
         self.pay_attachment_departure_cost(item, definition);
     }

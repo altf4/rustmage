@@ -81,6 +81,16 @@ impl<T> Rows<T> {
         charge(1);
         <[T]>::get(&self.0, index)
     }
+    pub(super) fn search_ordered_key<K: Ord>(
+        &self,
+        key: &K,
+        mut read: impl FnMut(&T) -> K,
+    ) -> Result<usize, usize> {
+        self.0.binary_search_by_key(key, |row| {
+            charge(1);
+            read(row)
+        })
+    }
     /// Popping the last row reads no other element in the owned list.
     pub(super) fn pop_last(&mut self) -> Option<T> {
         charge(1);
@@ -249,6 +259,10 @@ thread_local! {
     static CONTROL_BATCH_ROWS: Cell<usize> = const { Cell::new(0) };
     static DEPARTURE_OBSERVER_ROWS: Cell<usize> = const { Cell::new(0) };
     static LIBRARY_BOTTOM_SLOT_MOVES: Cell<usize> = const { Cell::new(0) };
+    static STACK_SPELL_BATCH_ROWS: Cell<usize> = const { Cell::new(0) };
+    static SOURCE_DEPARTURE_WITNESS_ROWS: Cell<usize> = const { Cell::new(0) };
+    static CAST_TIMING_PROVIDER_ROWS: Cell<usize> = const { Cell::new(0) };
+    static STATIC_SPELL_TAX_ROWS: Cell<usize> = const { Cell::new(0) };
 }
 #[inline]
 pub(super) fn departure_observer_rows(_rows: usize) {
@@ -285,8 +299,48 @@ pub(super) fn library_bottom_slot_moves(slots: usize) {
     LIBRARY_BOTTOM_SLOT_MOVES.set(LIBRARY_BOTTOM_SLOT_MOVES.get().saturating_add(slots));
 }
 
+#[inline]
+pub(super) fn cast_timing_provider_row() {
+    #[cfg(feature = "test-support")]
+    CAST_TIMING_PROVIDER_ROWS.set(CAST_TIMING_PROVIDER_ROWS.get().saturating_add(1));
+}
+
+#[inline]
+pub(super) fn stack_spell_batch_rows(_rows: usize) {
+    #[cfg(feature = "test-support")]
+    STACK_SPELL_BATCH_ROWS.set(STACK_SPELL_BATCH_ROWS.get().saturating_add(_rows));
+}
+
+#[inline]
+pub(super) fn source_departure_witness_rows(_rows: usize) {
+    #[cfg(feature = "test-support")]
+    SOURCE_DEPARTURE_WITNESS_ROWS.set(SOURCE_DEPARTURE_WITNESS_ROWS.get().saturating_add(_rows));
+}
+
+#[inline]
+pub(super) fn static_spell_tax_rows(_rows: usize) {
+    #[cfg(feature = "test-support")]
+    STATIC_SPELL_TAX_ROWS.set(STATIC_SPELL_TAX_ROWS.get().saturating_add(_rows));
+}
+
 #[cfg(feature = "test-support")]
 impl Game {
+    pub fn take_static_spell_tax_rows() -> usize {
+        STATIC_SPELL_TAX_ROWS.replace(0)
+    }
+
+    pub fn take_source_departure_witness_rows() -> usize {
+        SOURCE_DEPARTURE_WITNESS_ROWS.replace(0)
+    }
+
+    pub fn take_cast_timing_provider_rows() -> usize {
+        CAST_TIMING_PROVIDER_ROWS.replace(0)
+    }
+
+    pub fn take_stack_spell_batch_rows() -> usize {
+        STACK_SPELL_BATCH_ROWS.replace(0)
+    }
+
     pub fn take_departure_observer_rows() -> usize {
         DEPARTURE_OBSERVER_ROWS.replace(0)
     }

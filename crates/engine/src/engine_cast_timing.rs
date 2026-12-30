@@ -1,6 +1,6 @@
 //! Immutable as-though casting permissions, indexed with battlefield statics.
 use super::*;
-use crate::cards::SelfCastTiming;
+use crate::cards::{CastFilter, SelfCastTiming};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -135,6 +135,47 @@ impl Game {
             self.as_though_cast_timing(actor, object, chosen, additional_types)
         }
     }
+    fn active_static_cast_timing_filters(&self, actor: Player) -> std::rc::Rc<Vec<CastFilter>> {
+        ability_evaluation::static_cast_timing_filters(self, actor, || {
+            let mut filters = Vec::new();
+            let mut active = linear::IdSet::default();
+            // A definition's first eligible copy contributes its printed
+            // filters in order. Earlier inactive copies leave it eligible.
+            for &source in legality_work::rows(&self.state.static_sources) {
+                legality_work::cast_timing_provider_row();
+                let provider = &self.state.objects[source as usize];
+                let definition = provider.card.index() as u128;
+                if active.contains(definition)
+                    || !self.on_battlefield(source)
+                    || (provider.controller != actor
+                        && !provider.card.cast_timing_grants_all_players())
+                {
+                    continue;
+                }
+                let mut grants = provider.card.cast_timing_grants();
+                let Some(first) = grants.next() else { continue };
+                if !self.printed_abilities_available(source)
+                    || (provider.card.cast_timing_requires_opponent_spell()
+                        && self.state.players[actor.other().index()].spells_cast_this_turn == 0)
+                    || !self.step_guard(
+                        provider.card.cast_timing_guard(),
+                        actor,
+                        self.object_ref(source),
+                        provider.tapped,
+                    )
+                {
+                    continue;
+                }
+                active.insert(definition);
+                for &filter in std::iter::once(first).chain(grants) {
+                    legality_work::charge(1);
+                    filters.push(filter);
+                }
+            }
+            filters
+        })
+    }
+
     fn as_though_cast_timing(
         &self,
         actor: Player,
@@ -166,32 +207,18 @@ impl Game {
                     .iter()
                     .copied()
                     .any(has_subtype))
-            || self.state.static_sources.iter().any(|&source| {
-                let provider = &self.state.objects[source as usize];
-                self.on_battlefield(source)
-                    && self.printed_abilities_available(source)
-                    && provider.card.cast_timing_grants().next().is_some()
-                    && (provider.controller == actor
-                        || provider.card.cast_timing_grants_all_players())
-                    && (!provider.card.cast_timing_requires_opponent_spell()
-                        || self.state.players[actor.other().index()].spells_cast_this_turn > 0)
-                    && self.step_guard(
-                        provider.card.cast_timing_guard(),
-                        actor,
-                        self.object_ref(source),
-                        provider.tapped,
+            || legality_work::rows(&self.active_static_cast_timing_filters(actor))
+                .iter()
+                .any(|filter| {
+                    filter.matches_characteristics_with_legendary(
+                        chosen,
+                        chosen.fixed_mana_value(),
+                        *effective_kinds,
+                        has_subtype,
+                        |wanted| chosen.keywords().intersects(wanted),
+                        || *legendary,
                     )
-                    && provider.card.cast_timing_grants().any(|filter| {
-                        filter.matches_characteristics_with_legendary(
-                            chosen,
-                            chosen.fixed_mana_value(),
-                            *effective_kinds,
-                            has_subtype,
-                            |wanted| chosen.keywords().intersects(wanted),
-                            || *legendary,
-                        )
-                    })
-            })
+                })
         {
             CastTiming::Unrestricted
         } else if let Some(SelfCastTiming::AsThoughFlashAtMostX(maximum)) = own_timing {

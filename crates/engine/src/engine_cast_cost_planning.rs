@@ -557,6 +557,7 @@ impl FundingState<'_> {
                 | CastCostClause::OriginEvidence(_)
                 | CastCostClause::OriginDiscard(_)
                 | CastCostClause::OriginDiscardNamed { .. }
+                | CastCostClause::PrintedDiscard { .. }
                 | CastCostClause::OriginSacrificeCreature(_)
                 | CastCostClause::OriginGraveyardExile { .. }
                 | CastCostClause::Escape(_)
@@ -711,7 +712,7 @@ impl FundingState<'_> {
         if candidates.take(required).count() >= required {
             return false;
         }
-        self.cost_witnesses_stable(c)
+        self.cost_witnesses_stable(c, true)
     }
 
     // Craft may use either a controlled permanent or a graveyard card.
@@ -733,7 +734,7 @@ impl FundingState<'_> {
                     && self.cost_object(spec, self.reference(r.id), c.source)
             })
             && !self.tap_life_cost_can_be_replaced(true)
-            && self.cost_witnesses_stable(c)
+            && self.cost_witnesses_stable(c, true)
     }
 
     // An opponent's creatures cannot supply a sacrifice. A target tax
@@ -758,7 +759,7 @@ impl FundingState<'_> {
                     && object.controller == c.actor
                     && CharacteristicWorld::kinds(self, id) & spec.filter.kinds != 0
             })
-            && self.cost_witnesses_stable(c)
+            && self.cost_witnesses_stable(c, true)
     }
 
     fn stable_untap_witness_deficit(&self, c: &CostContext, spec: AdditionalCost) -> bool {
@@ -786,12 +787,13 @@ impl FundingState<'_> {
                     CastCostClause::Mana | CastCostClause::Additional
                 )
             })
-            && self.cost_witnesses_stable(c)
+            && self.cost_witnesses_stable(c, true)
     }
 
     /// In this narrow mana-only world, payments cannot change the inventory
     /// of controlled permanents, their types or their available mana routes.
-    fn cost_witnesses_stable(&self, c: &CostContext) -> bool {
+    fn cost_witnesses_stable(&self, c: &CostContext, check_granted_mana: bool) -> bool {
+        debug_assert!(check_granted_mana || c.mana_closed);
         let state = &self.game.state;
         if self.entry_projection.is_some()
             || self.controls().is_some()
@@ -875,6 +877,7 @@ impl FundingState<'_> {
                             | OpponentNoncreatureSpellTaxAtManaValue { .. }
                             | OpponentSpellTaxDuringOwnTurn(_)
                             | OpponentSpellKindTax { .. }
+                            | ControllerCreatureSpellTax(_)
                             | NoncreatureSpellTax(_)
                             | OpponentNamedSpellTax(_)
                             | EnchantedPlayerNamedSpellTax(_)
@@ -960,7 +963,8 @@ impl FundingState<'_> {
                     return false;
                 }
             }
-            if object.zone == Zone::Battlefield
+            if check_granted_mana
+                && object.zone == Zone::Battlefield
                 && CharacteristicWorld::granted_mana(self, resource.id)
                     .iter()
                     .any(|grant| grant.sacrifice || !read_only_output(grant.production))
@@ -1637,7 +1641,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
         object.tapped = false;
         object.damage = 0;
         object.damaged_this_turn = false;
-        object.dealt_damage_this_turn = false;
+        object.damage_dealt_this_turn = DamageDealtThisTurn::None;
         object.targeted_this_turn_by = 0;
         object.exerted_this_turn = false;
         object.dealt_damage_this_incarnation = false;
@@ -2156,19 +2160,19 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
         remaining: &[usize],
         accept: &mut dyn FnMut(&Self, &CostContext, &[usize]) -> bool,
     ) -> bool {
-        let sacrifice_count_x = matches!(self.purpose, mana_lots::Purpose::Spell(spell)
-        if spell.card.additional_cost().is_some_and(|spec| {
-            spec.kind == EffectChoiceKind::SacrificeXPermanents
-        }));
+        let spell_card = match self.purpose {
+            mana_lots::Purpose::Spell(spell) => Some(spell.card),
+            _ => None,
+        };
+        let sacrifice_count_x = spell_card.is_some_and(|card| {
+            card.additional_cost()
+                .is_some_and(|spec| spec.kind == EffectChoiceKind::SacrificeXPermanents)
+        });
         if auto_tap::limits::active() {
             auto_tap::limits::charge();
             if remaining.len() > 2
                 || remaining.iter().any(|&i| {
-                    !auto_tap::limits::simple_clause(
-                        c.clauses[i].clause,
-                        c.additional,
-                        sacrifice_count_x,
-                    )
+                    !auto_tap::limits::simple_clause(c.clauses[i].clause, c.additional, spell_card)
                 })
             {
                 auto_tap::limits::hand_off();
@@ -2219,12 +2223,28 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                 .any(|&i| c.clauses[i].clause == CastCostClause::Mana)
             && self.delve_available()
             && self.mana_clause_payable(c);
+        // With ordinary mana and no other clauses, chosen discard identities
+        // cannot affect the price. Prove mana first, even for large hands.
+        let independent_discard = c
+            .additional
+            .is_some_and(|spec| matches!(spec.kind, EffectChoiceKind::DiscardXCards(Some(_))))
+            && !self.has_contributions()
+            && remaining.iter().all(|&i| {
+                matches!(
+                    c.clauses[i].clause,
+                    CastCostClause::Additional | CastCostClause::Mana
+                )
+            });
         let Some((position, &index)) = remaining
             .iter()
             .enumerate()
             .filter(|(_, i)| c.active.is_none_or(|active| usize::from(active) == **i))
             .min_by_key(|(_, i)| match c.clauses[**i].clause {
-                CastCostClause::Additional if keep_delve || sacrifice_count_x => 4,
+                CastCostClause::Additional
+                    if keep_delve || sacrifice_count_x || independent_discard =>
+                {
+                    4
+                }
                 CastCostClause::Additional
                     if c.additional
                         .is_some_and(|a| matches!(a.kind, EffectChoiceKind::UntapCreatures(_))) =>
@@ -2410,6 +2430,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
             }
             CastCostClause::OriginDiscard(_)
             | CastCostClause::OriginDiscardNamed { .. }
+            | CastCostClause::PrintedDiscard { .. }
             | CastCostClause::OriginSacrificeCreature(_)
             | CastCostClause::OriginGraveyardExile { .. } => {
                 let (cost, selected) = clause
@@ -3120,12 +3141,17 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                 spent[r.card as usize] = true;
             }
         }
+        let sacrifice_query = spec
+            .in_zone(Zone::Battlefield)
+            .kind
+            .sacrifices_permanent_as_cost()
+            .then(|| characteristic_query::CharacteristicQuery::in_world(self));
         let mut candidates = self
             .resources
             .iter()
             .filter_map(|v| {
                 let r = self.reference(v.id);
-                (self.cost_object(spec, r, c.source)
+                (self.cost_object_with_query(spec, r, c.source, sacrifice_query.as_ref())
                     && (!any_graveyard
                         || r != c.source && !self.graveyard_exile_prohibited(r.card))
                     && !spent[r.card as usize]
@@ -3281,15 +3307,18 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                 return false;
             }
         }
-        // An unrestricted pool already covering the locked total makes an
-        // independent discard group a count check, even for a very large X.
+        // An already funded, independent mana clause leaves only an exact
+        // group count, even when the selected discard has many cards.
         let only_paid_mana = spec.kind.discard_group_size().is_some()
-            && matches!(remaining, [i] if c.clauses[*i].clause==CastCostClause::Mana)
-            && self.lots.is_empty()
-            && !self.purpose.treasure_only()
+            && matches!(remaining, [i] if c.clauses[*i].clause == CastCostClause::Mana)
             && !c.delve_selected
-            && c.mana
-                .is_some_and(|cost| payable(self.mana, cost.colored, u64::from(cost.generic)));
+            && (self.lots.is_empty()
+                && !self.purpose.treasure_only()
+                && c.mana
+                    .is_some_and(|cost| payable(self.mana, cost.colored, u64::from(cost.generic)))
+                || matches!(spec.kind, EffectChoiceKind::DiscardXCards(Some(_)))
+                    && !self.has_contributions()
+                    && self.mana_clause_payable(c));
         if (remaining.is_empty() || only_paid_mana) && counted_group {
             return c.selected.len() <= amount && (!c.exact || c.selected.len() == amount);
         }
@@ -3795,6 +3824,121 @@ impl Game {
         false
     }
 
+    pub(in crate::engine) fn visit_compound_spell_cost_choices(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> Option<bool> {
+        let a = self.state.announcing.as_ref()?;
+        if a.item.kind != StackKind::Spell {
+            return None;
+        }
+        let sacrifice = a.printed_additional_cost()?;
+        if sacrifice.kind != EffectChoiceKind::SacrificeAndDiscardCard {
+            return None;
+        }
+        let costs = a.cast_costs.as_ref()?;
+        let active = usize::from(costs.active?);
+        let clause = costs.clauses[active].clause;
+        let (spec, zone) = match clause {
+            CastCostClause::Additional => (sacrifice, Zone::Battlefield),
+            CastCostClause::PrintedDiscard { .. } => {
+                (clause.origin_object_payment()?.0, Zone::Hand)
+            }
+            _ => return None,
+        };
+        let source = a.item.source?.object;
+        let query = self.characteristic_query();
+        let eligible = |object: ObjectRef| {
+            self.state
+                .objects
+                .get(object.card as usize)
+                .is_some_and(|live| {
+                    live.zone == zone
+                        && self.additional_candidate_in_world(
+                            &query,
+                            spec,
+                            a.item.controller,
+                            source,
+                            object,
+                            additional_costs::CandidatePurpose::Announcement,
+                        )
+                })
+        };
+        let exact = match proposed {
+            Some(Action::ChooseAdditionalCost { object }) if eligible(*object) => Some(*object),
+            Some(_) => return Some(false),
+            None => None,
+        };
+        let mut world = self.cast_cost_world(a);
+        let context = world.cast_costs.as_ref()?;
+        // After the mana window, an ordinary pool remains spendable after
+        // either choice. The only material obligations occupy disjoint zones,
+        // so one witness for the other clause suffices for the entire cohort.
+        // Individual mana grants are irrelevant once these funding facts hold.
+        let independent = exact.is_none()
+            && sacrifice.filter == SacrificeFilter::CREATURE
+            && context.mana_closed
+            && legality_work::rows(&context.clauses).iter().all(|row| {
+                row.paid
+                    || match row.clause {
+                        CastCostClause::Mana => {
+                            !context.delve_selected
+                                && !world.purpose.treasure_only()
+                                && context.mana.is_some_and(|cost| {
+                                    payable(
+                                        mana_lots::ordinary(world.mana, &world.lots),
+                                        cost.colored,
+                                        u64::from(cost.generic),
+                                    )
+                                })
+                        }
+                        CastCostClause::PrintedDiscard { .. } | CastCostClause::Additional => true,
+                        _ => false,
+                    }
+            })
+            && world.cost_witnesses_stable(context, false);
+        if independent && !world.cost_completion() {
+            return Some(false);
+        }
+        let mut complete = |object| {
+            if independent {
+                return true;
+            }
+            let context = world.cast_costs.as_mut().or_rollback("compound cost");
+            if clause == CastCostClause::Additional {
+                context.selected.clear();
+                context.selected.push(object);
+                context.exact = true;
+            } else {
+                context.clauses[active].clause = clause.with_origin_object(object);
+            }
+            world.cost_completion()
+        };
+        if let Some(object) = exact {
+            return Some(complete(object) && emit(Action::ChooseAdditionalCost { object }));
+        }
+        let mut projections = 0;
+        Some(
+            legality_work::rows(&self.state.objects)
+                .iter()
+                .enumerate()
+                .any(|(id, _)| {
+                    let object = self.object_ref(id as CardId);
+                    if !eligible(object) {
+                        return false;
+                    }
+                    if !independent {
+                        if projections == additional_costs::MAX_COST_GROUP_PROJECTIONS {
+                            legality_work::remaining_actions_manual();
+                        }
+                        projections += 1;
+                    }
+                    complete(object) && emit(Action::ChooseAdditionalCost { object })
+                }),
+        )
+    }
+
     pub(in crate::engine) fn visit_origin_object_cost(
         &self,
         clause: CastCostClause,
@@ -4244,6 +4388,8 @@ impl Game {
         let mana_lots::Purpose::Spell(spell) = purpose else {
             return None;
         };
+        let printed_discard =
+            additional.and_then(|cost| CastCostClause::compound_spell_discard(cost.kind));
         let current = self.state.announcing.as_ref().filter(|a| {
             a.item.kind == StackKind::Spell
                 && a.item.controller == goal.actor
@@ -4252,6 +4398,10 @@ impl Game {
                     .or_rollback("cost announcement has object source")
                     .card
                     == spell.card
+                && (printed_discard.is_none()
+                    || a.item
+                        .source
+                        .is_some_and(|identity| identity.object == source))
         });
         let additional = additional.and_then(|spec| {
             if matches!(spec.kind, EffectChoiceKind::OptionalBeholdType(_)) {
@@ -4260,16 +4410,19 @@ impl Game {
                 Some(spec)
             }
         });
-        let ordered_additional = additional.is_some_and(|s| {
-            matches!(
-                s.kind,
-                EffectChoiceKind::BeholdMany(_)
-                    | EffectChoiceKind::BeholdAndExile
-                    | EffectChoiceKind::ChooseControlledOrWarpedCreature
-                    | EffectChoiceKind::ChooseControlledOrRevealCreature
-                    | EffectChoiceKind::RevealCreatureCard
-            )
-        }) || delve::potential(self, spell.card)
+        let ordered_material_mana = printed_discard.is_some()
+            || additional.is_some_and(|s| {
+                matches!(
+                    s.kind,
+                    EffectChoiceKind::BeholdMany(_)
+                        | EffectChoiceKind::BeholdAndExile
+                        | EffectChoiceKind::ChooseControlledOrWarpedCreature
+                        | EffectChoiceKind::ChooseControlledOrRevealCreature
+                        | EffectChoiceKind::RevealCreatureCard
+                )
+            });
+        let ordered_additional = ordered_material_mana
+            || delve::potential(self, spell.card)
             || additional.is_some_and(|a| {
                 a.kind.additional_life_payment().is_some()
                     || matches!(a.kind.payment_kind(), EffectChoiceKind::BlightCost(_))
@@ -4361,22 +4514,20 @@ impl Game {
                         paid: false,
                     });
                 }
+                if let Some(clause) = printed_discard {
+                    clauses.push(CastCostRow {
+                        clause,
+                        paid: false,
+                    });
+                }
                 if additional.is_some() {
                     clauses.push(CastCostRow {
                         clause: CastCostClause::Additional,
                         paid: false,
                     });
                 }
-                if additional.is_some_and(|s| {
-                    matches!(
-                        s.kind,
-                        EffectChoiceKind::BeholdMany(_)
-                            | EffectChoiceKind::BeholdAndExile
-                            | EffectChoiceKind::ChooseControlledOrWarpedCreature
-                            | EffectChoiceKind::ChooseControlledOrRevealCreature
-                            | EffectChoiceKind::RevealCreatureCard
-                    )
-                }) || convoke::potential(self, spell.card, spell.cast_from_exile)
+                if ordered_material_mana
+                    || convoke::potential(self, spell.card, spell.cast_from_exile)
                     || improvise::potential(self, spell.card)
                     || delve::potential(self, spell.card)
                 {
@@ -4409,16 +4560,7 @@ impl Game {
                     actor: goal.actor,
                     life_cost_kind: life_loss::CostKind::SpellOrNonmanaActivation,
                     mana: (extra.contains(&CastCostClause::Mana)
-                        || additional.is_some_and(|s| {
-                            matches!(
-                                s.kind,
-                                EffectChoiceKind::BeholdMany(_)
-                                    | EffectChoiceKind::BeholdAndExile
-                                    | EffectChoiceKind::ChooseControlledOrWarpedCreature
-                                    | EffectChoiceKind::ChooseControlledOrRevealCreature
-                                    | EffectChoiceKind::RevealCreatureCard
-                            )
-                        })
+                        || ordered_material_mana
                         || current.is_some_and(|a| {
                             a.conspire
                                 .as_deref()

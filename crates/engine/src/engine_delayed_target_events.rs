@@ -59,6 +59,7 @@ impl Game {
             event,
             DelayedTargetEvent::LeavesBattlefieldOnce
                 | DelayedTargetEvent::FirstRememberedEntrantLeaves
+                | DelayedTargetEvent::CombatDamageUntilControllerNextTurn
         ))
         .then_some(self.state.turn);
         for subject in subjects {
@@ -367,7 +368,12 @@ impl Game {
 
     pub(super) fn expire_turn_delayed_target_events(&mut self) {
         if let Some(rows) = &mut self.state.delayed_target_events {
-            rows.retain(|row| row.expires_turn.is_none());
+            let active = self.state.active;
+            rows.retain(|row| {
+                row.expires_turn.is_none()
+                    && (row.event != DelayedTargetEvent::CombatDamageUntilControllerNextTurn
+                        || row.packet.controller != active)
+            });
             if rows.is_empty() {
                 self.state.delayed_target_events = None;
             }
@@ -413,6 +419,7 @@ impl Game {
                     }
                     DelayedTargetEvent::CombatDamageToPlayer
                     | DelayedTargetEvent::CombatDamage
+                    | DelayedTargetEvent::CombatDamageUntilControllerNextTurn
                     | DelayedTargetEvent::DealsDamage
                     | DelayedTargetEvent::LinkedExileReturnUnderController
                     | DelayedTargetEvent::ControlLostWhileAttached => false,
@@ -498,62 +505,74 @@ impl Game {
         let Some(rows) = self.state.delayed_target_events.as_ref() else {
             return;
         };
-        let watch_combat = rows
-            .iter()
-            .any(|row| row.event == DelayedTargetEvent::CombatDamage);
+        let watch_combat = rows.iter().any(|row| {
+            matches!(
+                row.event,
+                DelayedTargetEvent::CombatDamage
+                    | DelayedTargetEvent::CombatDamageUntilControllerNextTurn
+            )
+        });
         let watch_any = rows
             .iter()
             .any(|row| row.event == DelayedTargetEvent::DealsDamage);
-        let mut dealers = std::collections::BTreeSet::new();
-        let mut player_hits = std::collections::BTreeMap::<(ObjectRef, Player), u128>::new();
-        let mut amounts = std::collections::BTreeMap::<ObjectRef, u128>::new();
-        for event in events.iter().filter(|event| event.amount > 0) {
-            let dealer = event.source.reference;
+        let watch_player = rows
+            .iter()
+            .any(|row| row.event == DelayedTargetEvent::CombatDamageToPlayer);
+        let mut dealers = linear::IdSet::default();
+        let mut player_hits = linear::IdMap::<[u128; 2]>::default();
+        let mut amounts = linear::IdMap::<u128>::default();
+        for event in legality_work::rows(events)
+            .iter()
+            .filter(|event| event.amount > 0)
+        {
+            let dealer = linear::identity(Some(event.source.reference));
             if watch_any {
                 dealers.insert(dealer);
             }
             if !event.combat {
                 continue;
             }
-            if let Target::Player(player) = event.target {
-                let amount = player_hits.entry((dealer, player)).or_default();
+            if watch_player && let Target::Player(player) = event.target {
+                let amount = &mut player_hits.entry(dealer)[player.index()];
                 *amount = amount
                     .checked_add(event.amount as u128)
                     .capacity("combat damage amount exhausted");
             }
             if watch_combat {
-                let amount = amounts.entry(dealer).or_default();
+                let amount = amounts.entry(dealer);
                 *amount = amount
                     .checked_add(event.amount as u128)
                     .capacity("combat damage amount exhausted");
             }
         }
         let mut packets = Vec::new();
-        for row in rows
-            .iter()
-            .filter(|row| row.expires_turn == Some(self.state.turn))
-        {
+        for row in rows.iter().filter(|row| {
+            row.expires_turn == Some(self.state.turn)
+                || row.event == DelayedTargetEvent::CombatDamageUntilControllerNextTurn
+        }) {
+            let dealer = linear::identity(Some(row.subject));
             match row.event {
                 DelayedTargetEvent::CombatDamageToPlayer => {
-                    packets.extend(
-                        player_hits
-                            .iter()
-                            .filter(|((dealer, _), _)| *dealer == row.subject)
-                            .map(|((dealer, player), amount)| {
+                    if let Some(hits) = player_hits.get(dealer) {
+                        for player in [Player::P0, Player::P1] {
+                            let amount = hits[player.index()];
+                            if amount != 0 {
                                 let mut packet = row.packet.clone();
                                 packet.damage_event = Some(DamageTriggerView {
-                                    dealer: Some(*dealer),
-                                    player: *player,
-                                    amount: *amount,
+                                    dealer: Some(row.subject),
+                                    player,
+                                    amount,
                                     combat: true,
                                 });
-                                packet.event_player = Some(*player);
-                                packet
-                            }),
-                    );
+                                packet.event_player = Some(player);
+                                packets.push(packet);
+                            }
+                        }
+                    }
                 }
-                DelayedTargetEvent::CombatDamage => {
-                    if let Some(&amount) = amounts.get(&row.subject) {
+                DelayedTargetEvent::CombatDamage
+                | DelayedTargetEvent::CombatDamageUntilControllerNextTurn => {
+                    if let Some(&amount) = amounts.get(dealer) {
                         let mut packet = row.packet.clone();
                         packet.creature_combat_event = Some(Box::new(CreatureCombatEventView {
                             dealer: row.subject,
@@ -562,7 +581,7 @@ impl Game {
                         packets.push(packet);
                     }
                 }
-                DelayedTargetEvent::DealsDamage if dealers.contains(&row.subject) => {
+                DelayedTargetEvent::DealsDamage if dealers.contains(dealer) => {
                     packets.push(row.packet.clone());
                 }
                 _ => (),

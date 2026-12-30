@@ -138,7 +138,7 @@ pub(crate) fn spawn(g: &mut Game, owner: Player, card: Card, zone: Zone) -> Card
         cast_marker: None,
         damage: 0,
         damaged_this_turn: false,
-        dealt_damage_this_turn: false,
+        damage_dealt_this_turn: DamageDealtThisTurn::None,
         targeted_this_turn_by: 0,
         exerted_this_turn: false,
         dealt_damage_this_incarnation: false,

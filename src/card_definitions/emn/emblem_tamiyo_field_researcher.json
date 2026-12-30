@@ -1,0 +1,46 @@
+{
+  "name": "@emblem/emn-tamiyo-field-researcher",
+  "catalogue_id": 18022,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "a0944f74b18ac0a16ba6b013c4e17808d60750942fefd79c7a5d3adab3e5d0da",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/command/emblems/TamiyoFieldResearcherEmblem.java",
+  "java_sha256": "55431492d79e8c83f4969b3fbba039db977c527fbd4f840b0fc2007bac3eb060",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/CastFromHandWithoutPayingManaCostEffect.java",
+      "sha256": "21f6707d883b719f93109cf5687fe1141e7cd80c13ea464ba9bbb1b4f0f20ca8"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/command/Emblem.java",
+      "sha256": "a3e808f23d208af21a3e3312599b2481555f49fe330a533878931e69dbc2189d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/eldritch-moon-release-notes-2016-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "c2c6e29e-261a-4953-bdbe-cce8790eb5a8",
+    "set": "temn",
+    "collector_number": "10",
+    "uri": "https://scryfall.com/card/temn/10/tamiyo-field-researcher-emblem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c2c6e29e-261a-4953-bdbe-cce8790eb5a8",
+    "type_line": "Emblem — Tamiyo",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atemn+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "038d1de6a3a42f5aadff81e193212918fc92fe69131117f1c0386f79cd47fd86",
+    "oracle_text_sha256": "2e0c33b8a319e9780ecab3702f3ab27393051302820e626786859ff4ab2a3c3e"
+  },
+  "complete": true,
+  "rules_tests": "tests/emn_white_blue_cards.rs::tamiyo_emblem_casts_from_its_controllers_hand_for_free"
+}

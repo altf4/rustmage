@@ -72,6 +72,7 @@ pub(super) enum ManaDamageStep {
     LifeTotals {
         losses: [life_loss::LossPlan; 2],
         lifelink_events: usize,
+        order: [Player; 2],
     },
     ExcessControllers(u8),
     RemoveShield(ObjectRef),
@@ -558,15 +559,12 @@ impl Game {
             ManaDamageStep::LifeTotals {
                 losses,
                 lifelink_events,
+                order,
             } => {
                 if !losses.iter().all(|plan| self.retained_loss_possible(plan)) {
                     return false;
                 }
-                self.commit_and_observe_loss_plans_caused_by(
-                    losses,
-                    [Player::P0, Player::P1],
-                    false,
-                );
+                self.commit_and_observe_loss_plans_caused_by(losses, *order, false);
                 for _ in 0..*lifelink_events {
                     // The event's original plan_life_gain calls froze the ordered
                     // replacement results along with all other mana-event gains.
@@ -1033,6 +1031,13 @@ impl Game {
             .turn_facts
             .artifact_activated_this_turn |= event.artifact_activation;
         for trigger in &event.triggers {
+            if matches!(trigger.kind, StackKind::TriggeredAbility { .. })
+                && trigger.triggered_ability().condition.event()
+                    == TriggerCondition::SelfSacrificedDuringEmergeCast
+            {
+                // A retained sacrifice survives the reversal of the cast it was funding.
+                continue;
+            }
             // Retained mana carries its actual observer packet and consumed limit;
             // an undone event carries neither. Do not recompute its past witnesses.
             self.restore_retained_trigger_use(trigger);

@@ -27,6 +27,7 @@ pub(super) struct OriginAlternative {
     pub treasure_mana_only: bool,
     pub evidence_threshold: Option<u64>,
     pub graveyard_exile: Option<u8>,
+    pub emerge: Option<emerge::Donor>,
     pub linked_exile_paid: Option<linked_source_casts::LinkedExilePaidCast>,
     pub paid_graveyard: Option<PaidGraveyardCastPermission>,
     pub library_top: Option<LibraryTopCastPermission>,
@@ -68,6 +69,7 @@ pub(super) struct StaticCastRestrictions {
     graveyard: bool,
     noncreature_graveyard_or_exile: bool,
     noncreature_count: bool,
+    minimum_mana_value: u64,
 }
 
 #[derive(Clone, Copy)]
@@ -131,6 +133,7 @@ impl Game {
             CastFromGraveyardOrLibraryProhibited, CastFromGraveyardProhibited,
             ControllerCannotCastPermanentSpells, NoncreatureGraveyardOrExileCastsProhibited,
             NoncreatureSpellCastLimit, OpponentNonhandCastProhibited,
+            OpponentSpellMinimumManaValue,
         };
 
         ability_evaluation::static_cast_restrictions(self, actor, || {
@@ -141,7 +144,8 @@ impl Game {
             let mut restrictions = StaticCastRestrictions::default();
             for &source in legality_work::rows(&self.state.static_sources) {
                 legality_work::relation_reads(1);
-                if self.state.objects[source as usize].controller == actor {
+                let provider = &self.state.objects[source as usize];
+                if provider.controller == actor {
                     restrictions.permanent = restrictions.permanent
                         || self.active_rule_fragment(source, |fragment| {
                             matches!(fragment, ControllerCannotCastPermanentSpells)
@@ -151,6 +155,16 @@ impl Game {
                         || self.active_rule_fragment(source, |fragment| {
                             matches!(fragment, OpponentNonhandCastProhibited)
                         });
+                    for &fragment in provider.card.static_fragments() {
+                        if let OpponentSpellMinimumManaValue(minimum) = fragment
+                            && minimum > restrictions.minimum_mana_value
+                            && self.active_rule_fragment(source, |candidate| {
+                                matches!(*candidate, OpponentSpellMinimumManaValue(value) if value == minimum)
+                            })
+                        {
+                            restrictions.minimum_mana_value = minimum;
+                        }
+                    }
                 }
                 restrictions.library = restrictions.library
                     || self.active_rule_fragment(source, |fragment| {
@@ -220,7 +234,8 @@ impl Game {
         kinds: u16,
         value: u64,
     ) -> bool {
-        kinds & 1 != 0 || self.noncreature_cast_limit(actor).allows(value)
+        value >= self.static_cast_restrictions(actor).minimum_mana_value
+            && (kinds & 1 != 0 || self.noncreature_cast_limit(actor).allows(value))
     }
 
     /// Use the transforming spell's physical front for mana value only.
@@ -248,27 +263,41 @@ impl Game {
         })
     }
 
-    /// Largest admissible printed X. A cost route's other variable amounts
-    /// (kicker, casualty, discounts) do not change printed mana value.
-    pub(super) fn cast_x_ceiling(
+    /// Admissible printed X bounds. Variable payments and discounts do not
+    /// change the proposed spell's printed mana value.
+    pub(super) fn cast_x_bounds(
         &self,
         actor: Player,
         object: ObjectRef,
         definition: Card,
-    ) -> Option<u32> {
-        match self.noncreature_cast_limit(actor) {
-            NoncreatureCastLimit::Unlimited => Some(u32::MAX),
-            _ if self.spell_face_kinds(object, definition) & 1 != 0 => Some(u32::MAX),
-            NoncreatureCastLimit::Forbidden => None,
-            NoncreatureCastLimit::Maximum(maximum) => {
-                let mana_face = self.spell_mana_value_face(object, definition);
-                let remaining = maximum.checked_sub(mana_face.fixed_mana_value())?;
-                let ceiling = remaining
-                    .checked_div(u64::from(mana_face.x_symbols()))
-                    .unwrap_or(u64::MAX);
-                Some(u32::try_from(ceiling).unwrap_or(u32::MAX))
+    ) -> Option<(u32, u32)> {
+        let minimum_value = self.static_cast_restrictions(actor).minimum_mana_value;
+        let limit = match self.noncreature_cast_limit(actor) {
+            NoncreatureCastLimit::Unlimited => NoncreatureCastLimit::Unlimited,
+            _ if self.spell_face_kinds(object, definition) & 1 != 0 => {
+                NoncreatureCastLimit::Unlimited
             }
+            NoncreatureCastLimit::Forbidden => return None,
+            limit => limit,
+        };
+        if minimum_value == 0 && matches!(limit, NoncreatureCastLimit::Unlimited) {
+            return Some((0, u32::MAX));
         }
+
+        let mana_face = self.spell_mana_value_face(object, definition);
+        let fixed = mana_face.fixed_mana_value();
+        let symbols = u64::from(mana_face.x_symbols());
+        if symbols == 0 {
+            return (minimum_value <= fixed && limit.allows(fixed)).then_some((0, u32::MAX));
+        }
+        let minimum = u32::try_from(minimum_value.saturating_sub(fixed).div_ceil(symbols)).ok()?;
+        let maximum = match limit {
+            NoncreatureCastLimit::Maximum(value) => {
+                u32::try_from(value.checked_sub(fixed)? / symbols).unwrap_or(u32::MAX)
+            }
+            _ => u32::MAX,
+        };
+        (minimum <= maximum).then_some((minimum, maximum))
     }
 
     /// Check origin and the minimum possible announced spell characteristics.
@@ -288,7 +317,7 @@ impl Game {
         {
             return true;
         }
-        if self.cast_x_ceiling(actor, object, definition).is_none() {
+        if self.cast_x_bounds(actor, object, definition).is_none() {
             return true;
         }
         let prohibited_kinds = self.prohibited_spell_kinds(actor);
@@ -604,9 +633,12 @@ impl Game {
         self.state.static_sources.iter().any(|&id| {
             let object = &self.state.objects[id as usize];
             object.controller == player
-                && object.zone == Zone::Battlefield
                 && object.card.static_fragments().any(free_hand_cast)
-                && self.printed_abilities_available(id)
+                && match object.zone {
+                    Zone::Battlefield => self.printed_abilities_available(id),
+                    Zone::Command => object.card.is_emblem(),
+                    _ => false,
+                }
         })
     }
     /// Evaluate against the selected spell face at announcement, before any
@@ -1272,6 +1304,7 @@ impl Game {
             treasure_mana_only,
             evidence_threshold,
             graveyard_exile,
+            emerge,
             linked_exile_paid,
             paid_graveyard,
             library_top,
@@ -1779,6 +1812,9 @@ impl Game {
         }
         if let Some(kinds) = graveyard_exile {
             a.add_origin_graveyard_exile(kinds);
+        }
+        if let Some(donor) = emerge {
+            a.add_emerge_cost(donor);
         }
         if let Some(threshold) = evidence_threshold {
             a.add_origin_evidence_cost(threshold);

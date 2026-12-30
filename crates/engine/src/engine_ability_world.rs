@@ -6,12 +6,29 @@ use super::*;
 #[cfg(feature = "test-support")]
 thread_local! {
     static ACTIVATION_TAX_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static SACRIFICE_PROHIBITION_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static MANA_GRANT_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 #[cfg(feature = "test-support")]
 impl Game {
     pub fn take_activation_tax_provider_rows() -> usize {
         ACTIVATION_TAX_PROVIDER_ROWS.replace(0)
     }
+
+    pub fn take_sacrifice_prohibition_provider_rows() -> usize {
+        SACRIFICE_PROHIBITION_PROVIDER_ROWS.replace(0)
+    }
+
+    pub fn take_mana_grant_provider_rows() -> usize {
+        MANA_GRANT_PROVIDER_ROWS.replace(0)
+    }
+}
+
+pub(super) fn sacrifice_prohibition_provider_row() {
+    legality_work::charge(1);
+    #[cfg(feature = "test-support")]
+    SACRIFICE_PROHIBITION_PROVIDER_ROWS
+        .set(SACRIFICE_PROHIBITION_PROVIDER_ROWS.get().saturating_add(1));
 }
 
 use crate::cards::{
@@ -89,6 +106,7 @@ impl ProtectionMatches {
             Monocolored,
             OpposingCreatures,
             NonHumanCreatures,
+            Instants,
         ]
         .into_iter()
         .filter(|&quality| self.qualities & (1 << quality as u8) != 0)
@@ -1141,6 +1159,9 @@ pub(super) trait CharacteristicWorld {
     fn name(&self, id: CardId) -> &'static str {
         characteristic_layers::name(self, id)
     }
+    fn graveyard_card_type_masks(&self) -> [u16; 2] {
+        stat_values::graveyard_card_types_in_world(self).present
+    }
     fn controlled_battlefield_name_count(&self, controller: Player, name: &'static str) -> usize {
         characteristic_layers::controlled_battlefield_name_count(self, controller, name)
     }
@@ -1312,59 +1333,14 @@ pub(super) trait CharacteristicWorld {
         id: CardId,
         query: Option<&characteristic_query::CharacteristicQuery<'_, Self>>,
     ) -> bool {
-        let target = self.object(id);
-        if target.zone != Zone::Battlefield {
+        if self.object(id).zone != Zone::Battlefield {
             return true;
         }
-        #[cfg(feature = "test-support")]
-        if TEST_SACRIFICE_PROHIBITED_OBJECT.with(|object| object.get() == Some(self.reference(id)))
-        {
-            return true;
+        match query {
+            Some(query) => query.sacrifice_is_prohibited(id),
+            None => characteristic_query::CharacteristicQuery::in_world(self)
+                .sacrifice_is_prohibited(id),
         }
-        // A mana menu tests multiple payments against one immutable world.
-        // Never carry this query into a successor after a cost has been paid.
-        let fresh;
-        let query = match query {
-            Some(query) => query,
-            None => {
-                fresh = characteristic_query::CharacteristicQuery::in_world(self);
-                &fresh
-            }
-        };
-        if query.keywords(id).contains(Keywords::CANT_BE_SACRIFICED) {
-            return true;
-        }
-        let treasure_token = self.is_token(id)
-            && self.kinds(id) & 16 != 0
-            && self.subtypes(id).has(target.card, "Treasure");
-        (0..self.game().state.objects.len()).any(|index| {
-            let source = index as CardId;
-            let provider = self.object(source);
-            if provider.zone != Zone::Battlefield || provider.controller != target.controller {
-                return false;
-            }
-            let fragment = |f: &crate::cards::StaticAbilityFragment| {
-                matches!(
-                    f,
-                    crate::cards::StaticAbilityFragment::ControlledPermanentsCannotBeSacrificed
-                ) || treasure_token
-                    && matches!(
-                        f,
-                        crate::cards::StaticAbilityFragment::ControlledTreasureTokensCannotBeSacrificed
-                    )
-            };
-            let printed = provider
-                .card
-                .static_fragments().any(fragment)
-                && query.continuous_fragment_available(source, fragment);
-            #[cfg(feature = "test-support")]
-            let synthetic = TEST_SACRIFICE_PROHIBITOR
-                .with(|p| p.get() == Some(self.reference(source)))
-                && self.printed_abilities_available(source);
-            #[cfg(not(feature = "test-support"))]
-            let synthetic = false;
-            printed || synthetic
-        })
     }
     /// Whether this permanent can pay a sacrifice cost of a spell or activation.
     fn sacrifice_payment_prohibited(&self, id: CardId) -> bool {
@@ -1375,8 +1351,14 @@ pub(super) trait CharacteristicWorld {
         id: CardId,
         query: Option<&characteristic_query::CharacteristicQuery<'_, Self>>,
     ) -> bool {
-        self.sacrifice_prohibited_with_query(id, query)
-            || (self.kinds(id) & 2 == 0 && life_loss::nonland_sacrifice_cost_prohibited(self))
+        if self.object(id).zone != Zone::Battlefield {
+            return true;
+        }
+        match query {
+            Some(query) => query.sacrifice_cost_is_prohibited(id),
+            None => characteristic_query::CharacteristicQuery::in_world(self)
+                .sacrifice_cost_is_prohibited(id),
+        }
     }
 
     /// CR 304.4 and 307.4 use the face and characteristics that would enter.
@@ -1899,6 +1881,7 @@ pub(super) trait CharacteristicWorld {
                 source.is_some_and(|(colors, kinds, controller)| match quality {
                     ProtectionQuality::Artifacts => kinds & 16 != 0,
                     ProtectionQuality::Enchantments => kinds & 32 != 0,
+                    ProtectionQuality::Instants => kinds & crate::cards::INSTANT_KIND != 0,
                     ProtectionQuality::Monocolored => colors.count_ones() == 1,
                     ProtectionQuality::OpposingCreatures => {
                         kinds & 1 != 0 && controller != self.object(target).controller
@@ -2546,7 +2529,14 @@ pub(super) trait CharacteristicWorld {
                 .flatten()
                 .filter_map(|row| row.tap_mana_grant(self, id)),
         );
-        for &source in self.attachment_sources() {
+        let attachments = self.attachment_sources();
+        #[cfg(feature = "test-support")]
+        MANA_GRANT_PROVIDER_ROWS.set(
+            MANA_GRANT_PROVIDER_ROWS
+                .get()
+                .saturating_add(attachments.len()),
+        );
+        for &source in attachments {
             let reference = self.reference(source);
             if self.kinds(source) & 1 != 0 || !self.attachment_link(reference, self.reference(id)) {
                 continue;
@@ -2569,7 +2559,10 @@ pub(super) trait CharacteristicWorld {
                 }
             }
         }
-        for &source in self.static_sources() {
+        let sources = self.static_sources();
+        #[cfg(feature = "test-support")]
+        MANA_GRANT_PROVIDER_ROWS.set(MANA_GRANT_PROVIDER_ROWS.get().saturating_add(sources.len()));
+        for &source in sources {
             let reference = self.reference(source);
             for group in self.object(source).card.static_ability_groups() {
                 if !entry_modes::group_enabled(self, reference, group) {
@@ -2900,6 +2893,17 @@ impl CharacteristicWorld for CastDepartureWorld<'_> {
         } else {
             self.game.object(id)
         }
+    }
+    fn graveyard_card_type_masks(&self) -> [u16; 2] {
+        // The departure only changes one off-battlefield object's location.
+        // Existing graveyard definitions and battlefield type providers are intact.
+        ability_evaluation::during_visit(self.game, || {
+            let mut types = stat_values::graveyard_card_types_in_world(self.game);
+            if let Some(owner) = self.graveyard_owner {
+                types.remove_one(owner, self.game.kinds(self.id));
+            }
+            types.present
+        })
     }
     fn graveyard_departure_count(&self, player: Player) -> u64 {
         self.game

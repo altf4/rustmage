@@ -1,0 +1,61 @@
+{
+  "name": "Deploy the Gatewatch",
+  "catalogue_id": 18055,
+  "oracle_id": "e17ea7eb-362e-4c61-97cd-537f3921bced",
+  "facts_sha256": "ba3731078592ae5c5371366a69cc58ea9e63b25f55a72e5b169992acf37a9345",
+  "physical_metadata_sha256": "b5beff5674d34beacc6c7c3f6154abe42b95f29ee611f7718ab26e71ec671356",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DeployTheGatewatch.java",
+  "java_sha256": "ed84f4e88ece48ba7095b8a7edd9b2f74f8e449467eca92e11bc819b3544db1c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LookLibraryAndPickControllerEffect.java",
+      "sha256": "04b0d04b69bfadc479e5237de62f058d4350086f1bba5bf577a7efc39735421e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/PutCards.java",
+      "sha256": "6db1cb69eada87b2cc4db088d8b20fac65ced4dca5f50bdc85f1247138e45253"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterPlaneswalkerCard.java",
+      "sha256": "3cddbb9d0f7651b81d586f462ca10bf4a4cdb229013c7aa73fc71df06f1c0d24"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/eldritch-moon-release-notes-2016-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "a3aa54d9-9f01-46e4-b4bd-f8bc57b44ac1",
+    "set": "emn",
+    "collector_number": "20",
+    "uri": "https://scryfall.com/card/emn/20/deploy-the-gatewatch?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/a3aa54d9-9f01-46e4-b4bd-f8bc57b44ac1",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aemn+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
+    "oracle_text_sha256": "a1f7fe8ab0fb4502af886683c1b6a62a48fd99ce76979d504351b81f21fb38c4"
+  },
+  "complete": true,
+  "rules_tests": "tests/emn_white_blue_cards.rs::outrider_selects_one_human_privately_and_deploy_puts_two_walkers_in_play"
+}

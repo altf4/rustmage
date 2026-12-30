@@ -3,6 +3,7 @@ use Instruction::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
     resolving_spell_exile_choice(audit);
+    opponent_discard_library_order(audit);
     damage_life_floor_replacement(audit);
     {
         // Returning from night to day during resolution requires a new
@@ -172,4 +173,55 @@ fn damage_life_floor_replacement(audit: &mut Audit) {
     let source = t.game().observe(P0).damage_life_floors[0].source;
     t.pick(|action| matches!(action, Action::ChooseReplacement { source: exact, .. } if *exact == source));
     assert_eq!(t.game().state.players[P0.index()].life, 1);
+}
+
+fn opponent_discard_library_order(audit: &mut Audit) {
+    const ACADEMY: CardRules = CardRules {
+        effect: Effect::Land,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::OpponentCausedDiscardMayRevealToLibraryTop],
+        }],
+        extras: &CardExtras {
+            opening_hand_battlefield: true,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    const DISCARD: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+            &[Instruction::discard_from(
+                PlayerSet::Targeted,
+                AmountValue::Fixed(2),
+            )],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Opt"])
+        .other(&["Detection Tower", "Mind Stone", "Solemn Simulacrum"])
+        .rules("Detection Tower", &ACADEMY)
+        .rules("Opt", &DISCARD)
+        .start(audit);
+    let first = t.id("Mind Stone");
+    let second = t.id("Solemn Simulacrum");
+    t.cast("Opt", Some(Target::Player(P1)));
+    t.pass();
+    for card in [first, second] {
+        t.act(Action::Discard { card });
+    }
+    for _ in 0..2 {
+        assert_eq!(t.kind(), K::ZoneReplacement);
+        assert!(t.game().observe(P0).zone_replacement_choice.is_none());
+        t.act(Action::ChooseZoneReplacement {
+            effect: ZoneReplacementKind::RevealDiscardToLibraryTop,
+        });
+    }
+    assert_eq!(t.kind(), K::ZoneReplacement);
+    assert_eq!(t.game().actor(), Some(P1));
+    let object = t.game().object_ref(first);
+    t.act(Action::OrderDiscardedLibraryTop { object });
+    assert_eq!(t.game().top_library_card(P1), Some(first));
+    assert_eq!(t.game().observe(P0).zone_reveals.len(), 2);
 }

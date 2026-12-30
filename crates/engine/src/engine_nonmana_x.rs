@@ -171,6 +171,11 @@ impl Game {
             if high != 0 && self.card_count_spell_x_fundable(a, high) {
                 maximum = high;
             }
+        } else if let Some(stationary) = self.stationary_discard_spell_ceiling(a) {
+            high = high.min(stationary);
+            if high != 0 && self.card_count_spell_x_fundable(a, high) {
+                maximum = high;
+            }
         }
         while maximum < high {
             let probe = maximum + (high - maximum).div_ceil(2);

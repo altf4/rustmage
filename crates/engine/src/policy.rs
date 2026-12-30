@@ -580,6 +580,7 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             }
             Action::Concede => -1000,
             Action::ChooseZoneReplacement { .. }
+            | Action::OrderDiscardedLibraryTop { .. }
             | Action::ChooseGameLossReplacement { .. }
             | Action::ChooseGameLossDestination { .. }
             | Action::ChooseManaExpiryReplacement { .. }
@@ -668,6 +669,7 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             | Action::AnnounceCounterLimitedZeroCast { .. }
             | Action::AnnounceCastWithManaAlternative { .. }
             | Action::AnnouncePrintedManaAndGraveyardExile { .. }
+            | Action::AnnounceEmerge { .. }
             | Action::AnnouncePrintedManaAlternative { .. }
             | Action::AnnounceCastWithTreasureAlternative { .. }
             | Action::AnnounceCastWithEvidenceAlternative { .. }

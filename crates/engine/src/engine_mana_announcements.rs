@@ -112,6 +112,9 @@ impl Game {
                         self.begin_cast_mana_damage();
                         self.apply_mana_damage(event);
                     }
+                    ManaFollowup::LoseLifeEach(amount) => {
+                        self.lose_life_simultaneously_from_mana(i128::from(amount));
+                    }
                     ManaFollowup::GainLife(amount) => {
                         self.record_mana_gain_followup(amount);
                         self.gain_life_from_mana_ability(item.controller, i128::from(amount));

@@ -1,7 +1,10 @@
 //! Exact receipts from authored white and colorless Rivals permanents.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::{cards::*, engine::*};
+use rustmage_core::{
+    cards::{authored::CardRules, *},
+    engine::*,
+};
 
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
@@ -524,4 +527,131 @@ fn immortal_sun_bans_loyalty_discounts_spells_and_adds_a_draw_and_friendly_bonus
     settle(&mut game);
     assert_eq!(game.state.step, Step::Draw);
     assert_eq!(game.hand_count(player), 4);
+}
+
+const OWNED_DETACHMENT_EQUIPMENT: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::attachment_stats(3, 3)],
+    }],
+    triggers: &[
+        TriggeredAbility::untargeted(
+            TriggerCondition::EquippedAttacks,
+            &[Instruction::PreventNextControllerUntap(Subject::Attached)],
+        ),
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfBecomesUnattachedFromPermanent,
+            &[Instruction::SacrificePermanentSubject(Subject::Event)],
+        ),
+    ],
+    activated: &[ActivatedAbility::equip(ManaCost::with_symbols(2, &[]))],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn detachment_sacrifices_only_the_exact_permanent_still_controlled_by_the_trigger_controller() {
+    let definition = Card::from_name("Short Sword").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &OWNED_DETACHMENT_EQUIPMENT)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let equipment = spawn(&mut game, player, definition, Zone::Battlefield);
+        let former = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+        let next = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let destroy = put(&mut game, player, "Disenchant", Zone::Hand);
+        let blink = put(&mut game, player, "Cloudshift", Zone::Hand);
+        equip(&mut game, equipment, former);
+        let exact = game.object_ref(former);
+        assert_eq!(
+            game.stats(former),
+            Stats {
+                power: 5,
+                toughness: 5
+            }
+        );
+
+        let mut stolen = game.clone();
+        stolen.change_controller(exact, player.other());
+        equip(&mut stolen, equipment, next);
+        assert!(stolen.on_battlefield(former));
+
+        let mut returned = game.clone();
+        cast(&mut returned, destroy, Some(Target::Card(equipment)));
+        pass_pair(&mut returned);
+        assert_eq!(returned.object_view(equipment).zone, Zone::Graveyard);
+        assert_eq!(returned.state.stack.len(), 1);
+        assert!(returned.state.stack[0].targets.is_empty());
+        cast(&mut returned, blink, Some(Target::Card(former)));
+        settle(&mut returned);
+        assert!(returned.on_battlefield(former));
+        assert_ne!(returned.object_ref(former), exact);
+
+        equip(&mut game, equipment, next);
+        assert_eq!(game.object_view(former).zone, Zone::Graveyard);
+        assert_eq!(
+            game.object_view(equipment).attached_to,
+            Some(game.object_ref(next))
+        );
+    }
+}
+
+#[test]
+fn the_declared_equipment_bearer_misses_only_its_next_controllers_untap() {
+    let definition = Card::from_name("Short Sword").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &OWNED_DETACHMENT_EQUIPMENT)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let equipment = spawn(&mut game, player, definition, Zone::Battlefield);
+    let bearer = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let exact = game.object_ref(bearer);
+    equip(&mut game, equipment, bearer);
+    game.begin_step(Step::BeginCombat);
+    pass_pair(&mut game);
+    act(&mut game, Action::Attack { card: bearer });
+    act(&mut game, Action::FinishAttackers);
+    settle(&mut game);
+    assert_eq!(game.observe(player).next_controller_untap_locks, [exact]);
+    game.finish_cleanup();
+    game.finish_cleanup();
+    assert_eq!(game.state.active, player);
+    assert!(game.object_view(bearer).tapped);
+    assert!(game.observe(player).next_controller_untap_locks.is_empty());
+
+    game.finish_cleanup();
+    game.finish_cleanup();
+    assert_eq!(game.state.active, player);
+    assert!(!game.object_view(bearer).tapped);
+}
+
+#[test]
+fn attached_attack_observers_do_not_cross_scan_unrelated_declarations() {
+    let definition = Card::from_name("Short Sword").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &OWNED_DETACHMENT_EQUIPMENT)]);
+    let player = Player::P0;
+    for (providers, attackers) in [(8, 8), (24, 8), (8, 24), (24, 24)] {
+        let mut game = scenario(player);
+        let idle = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+        let exact = game.object_ref(idle);
+        for _ in 0..providers {
+            let equipment = spawn(&mut game, player, definition, Zone::Battlefield);
+            assert!(game.attach_equipment(game.object_ref(equipment), exact));
+        }
+        let attackers_ids: Vec<_> = (0..attackers)
+            .map(|_| put(&mut game, player, "Grizzly Bears", Zone::Battlefield))
+            .collect();
+        game.begin_step(Step::BeginCombat);
+        pass_pair(&mut game);
+        for card in attackers_ids {
+            act(&mut game, Action::Attack { card });
+        }
+        Game::take_relation_reads();
+        act(&mut game, Action::FinishAttackers);
+        let reads = Game::take_relation_reads();
+        assert!(game.state.stack.is_empty());
+        assert!(
+            reads <= 4 * (providers + attackers) + 32,
+            "{providers} equipment and {attackers} unrelated declarations examined {reads} relations"
+        );
+    }
 }

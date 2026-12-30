@@ -759,7 +759,19 @@ impl Game {
 
     /// Commit only final entity acquisitions, independent of target group/slot.
     /// A new copied ability uses an empty previous set, exactly like a new spell.
-    pub(super) fn acquire_stack_target_set(&mut self, item: &SpellView, previous: &[BoundTarget]) {
+    pub(super) fn acquire_stack_target_set(
+        &mut self,
+        item: &SpellView,
+        previous: &[BoundTarget],
+        shared_observers: Option<&OnceCell<TargetObserverIndex>>,
+    ) {
+        // A copy cohort can share a single lazy observer index. A standalone
+        // acquisition with one target can use the existing direct dispatch.
+        let local_observers = OnceCell::new();
+        let observers = shared_observers.or_else(|| {
+            (item.targets.len() > 1 && self.state.ability_target_sources.is_some())
+                .then_some(&local_observers)
+        });
         let mut bindings = linear::IdMap::<linear::IdSet>::default();
         let mut objects = linear::IdSet::default();
         legality_work::relation_reads(previous.len() + item.targets.len());
@@ -774,8 +786,6 @@ impl Game {
         let has_observers = self.state.ability_target_sources.is_some();
         // Trigger dispatch can enqueue packets but does not change attachments,
         // live controllers, or registered sources within this acquisition batch.
-        let observers = OnceCell::new();
-        let observers = (item.targets.len() > 1 && has_observers).then_some(&observers);
         let mut acquired_controllers = [false; 2];
         for &bound in legality_work::rows(&item.targets) {
             let object = linear::identity(bound.object);

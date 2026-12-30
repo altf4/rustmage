@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "catalogue_version": "7b60562d1fa4b6b2debab99a7b796363ed249c8c330bc920ca6157b1e0a2f6f9",
+  "catalogue_version": "406a169b106e74b728434474016a84e9efd149b7697a184a5b6d9f72bea6ecde",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 16789,
-  "token_definitions": 454,
-  "emblem_definitions": 53,
+  "implemented_total": 16918,
+  "token_definitions": 456,
+  "emblem_definitions": 55,
   "adventure_definitions": 116,
   "omen_definitions": 13,
   "definition_ownership": {
@@ -134494,6 +134494,1038 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/kld/wildest_dreams.rs",
       "set": "kld"
+    },
+    {
+      "name": "Abundant Maw",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/abundant_maw.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Cryptolith Fragment // Aurora of Emrakul",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/cryptolith_fragment_aurora_of_emrakul.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Decimator of the Provinces",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/decimator_of_the_provinces.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Distended Mindbender",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/distended_mindbender.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Drownyard Behemoth",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/drownyard_behemoth.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Elder Deep-Fiend",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/elder_deep_fiend.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Emrakul, the Promised End",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/emrakul_the_promised_end.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Eternal Scourge",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/eternal_scourge.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Geier Reach Sanitarium",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/geier_reach_sanitarium.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Geist-Fueled Scarecrow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/geist_fueled_scarecrow.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Hanweir Battlements",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/hanweir_battlements.rs",
+      "set": "emn"
+    },
+    {
+      "name": "It of the Horrid Swarm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/it_of_the_horrid_swarm.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Lashweed Lurker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/lashweed_lurker.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Lupine Prototype",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/lupine_prototype.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Mockery of Nature",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/mockery_of_nature.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Nephalia Academy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/nephalia_academy.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Slayer's Cleaver",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/slayer_s_cleaver.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Soul Separator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/soul_separator.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Stitcher's Graft",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/stitcher_s_graft.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Thirsting Axe",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/thirsting_axe.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Vexing Scuttler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/vexing_scuttler.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Wretched Gryff",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/wretched_gryff.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Blessed Alliance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/blessed_alliance.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Borrowed Grace",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/borrowed_grace.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Bruna, the Fading Light",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/bruna_the_fading_light.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Chilling Grasp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/chilling_grasp.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Coax from the Blind Eternities",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/coax_from_the_blind_eternities.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Collective Effort",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/collective_effort.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Courageous Outrider",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/courageous_outrider.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Curious Homunculus // Voracious Reader",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/curious_homunculus_voracious_reader.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Deploy the Gatewatch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/deploy_the_gatewatch.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Docent of Perfection // Final Iteration",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/docent_of_perfection_final_iteration.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Extricator of Sin // Extricator of Flesh",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/extricator_of_sin_extricator_of_flesh.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Faith Unbroken",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/faith_unbroken.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Fortune's Favor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/fortune_s_favor.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Geist of the Archives",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/geist_of_the_archives.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Geist of the Lonely Vigil",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/geist_of_the_lonely_vigil.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Gisela, the Broken Blade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/gisela_the_broken_blade.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Give No Ground",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/give_no_ground.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Grizzled Angler // Grisly Anglerfish",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/grizzled_angler_grisly_anglerfish.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Identity Thief",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/identity_thief.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Lone Rider // It That Rides as One",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/lone_rider_it_that_rides_as_one.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Long Road Home",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/long_road_home.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Lunar Force",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/lunar_force.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Mausoleum Wanderer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/mausoleum_wanderer.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Mind's Dilation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/mind_s_dilation.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Nebelgast Herald",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/nebelgast_herald.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Niblis of Frost",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/niblis_of_frost.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Peace of Mind",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/peace_of_mind.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Providence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/providence.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Repel the Abominable",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/repel_the_abominable.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Sanctifier of Souls",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/sanctifier_of_souls.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Scour the Laboratory",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/scour_the_laboratory.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Selfless Spirit",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/selfless_spirit.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Sigarda's Aid",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/sigarda_s_aid.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Spell Queller",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/spell_queller.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Subjugator Angel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/subjugator_angel.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Summary Dismissal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/summary_dismissal.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Thalia's Lancers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/thalia_s_lancers.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Thalia, Heretic Cathar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/thalia_heretic_cathar.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Wharf Infiltrator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/wharf_infiltrator.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Abandon Reason",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/abandon_reason.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Assembled Alphas",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/assembled_alphas.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Bedlam Reveler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/bedlam_reveler.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Blood Mist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/blood_mist.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Bloodhall Priest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/bloodhall_priest.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Borrowed Hostility",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/borrowed_hostility.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Borrowed Malevolence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/borrowed_malevolence.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Certain Death",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/certain_death.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Collective Brutality",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/collective_brutality.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Collective Defiance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/collective_defiance.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Cryptbreaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/cryptbreaker.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Dark Salvation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/dark_salvation.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Deranged Whelp",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/deranged_whelp.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Dusk Feaster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/dusk_feaster.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Furyblade Vampire",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/furyblade_vampire.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Galvanic Bombardment",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/galvanic_bombardment.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Graf Harvest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/graf_harvest.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Hanweir Garrison",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/hanweir_garrison.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Haunted Dead",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/haunted_dead.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Impetuous Devils",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/impetuous_devils.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Incendiary Flow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/incendiary_flow.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Insatiable Gorgers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/insatiable_gorgers.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Liliana, the Last Hope",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/liliana_the_last_hope.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Markov Crusader",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/markov_crusader.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Mirrorwing Dragon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/mirrorwing_dragon.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Nahiri's Wrath",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/nahiri_s_wrath.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Noosegraf Mob",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/noosegraf_mob.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Oath of Liliana",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/oath_of_liliana.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Prying Questions",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/prying_questions.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Ruthless Disposal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/ruthless_disposal.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Savage Alliance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/savage_alliance.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Shreds of Sanity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/shreds_of_sanity.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Smoldering Werewolf // Erupting Dreadwolf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/smoldering_werewolf_erupting_dreadwolf.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Spreading Flames",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/spreading_flames.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Stromkirk Condemned",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/stromkirk_condemned.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Stromkirk Occultist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/stromkirk_occultist.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Tree of Perdition",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/tree_of_perdition.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Vampire Cutthroat",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/vampire_cutthroat.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Voldaren Pariah // Abolisher of Bloodlines",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/voldaren_pariah_abolisher_of_bloodlines.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Weaver of Lightning",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/weaver_of_lightning.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Whispers of Emrakul",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/whispers_of_emrakul.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Campaign of Vengeance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/campaign_of_vengeance.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Crop Sigil",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/crop_sigil.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Eldritch Evolution",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/eldritch_evolution.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Emrakul's Evangel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/emrakul_s_evangel.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Emrakul's Influence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/emrakul_s_influence.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Foul Emissary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/foul_emissary.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Gisa and Geralf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/gisa_and_geralf.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Gnarlwood Dryad",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/gnarlwood_dryad.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Grim Flayer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/grim_flayer.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Hamlet Captain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/hamlet_captain.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Heron's Grace Champion",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/heron_s_grace_champion.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Ishkanah, Grafwidow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/ishkanah_grafwidow.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Kessig Prowler // Sinuous Predator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/kessig_prowler_sinuous_predator.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Mercurial Geists",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/mercurial_geists.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Mournwillow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/mournwillow.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Noose Constrictor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/noose_constrictor.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Permeating Mass",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/permeating_mass.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Ride Down",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/ride_down.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Shrill Howler // Howling Chorus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/shrill_howler_howling_chorus.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Somberwald Stag",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/somberwald_stag.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Spirit of the Hunt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/spirit_of_the_hunt.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Tamiyo, Field Researcher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/tamiyo_field_researcher.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Tangleclaw Werewolf // Fibrous Entangler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/tangleclaw_werewolf_fibrous_entangler.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Ulrich of the Krallenhorde // Ulrich, Uncontested Alpha",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/ulrich_of_the_krallenhorde_ulrich_uncontested_alpha.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Ulvenwald Observer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/ulvenwald_observer.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Brisela, Voice of Nightmares",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/brisela_voice_of_nightmares.rs",
+      "set": "emn"
+    },
+    {
+      "name": "Hanweir, the Writhing Township",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/emn/hanweir_the_writhing_township.rs",
+      "set": "emn"
     }
   ]
 }

@@ -143,6 +143,16 @@ fn attached_creature<W: CharacteristicWorld + ?Sized>(
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn attached_creature_dealt_no_combat_damage_to_creature<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    source: ObjectRef,
+    attachment_lki: Option<ObjectRef>,
+) -> bool {
+    attached_creature(world, source, attachment_lki)
+        .is_some_and(|id| !world.object(id).dealt_combat_damage_to_creature_this_turn())
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn attached_creature_has_toxic<W: CharacteristicWorld + ?Sized>(
     world: &W,
     source: ObjectRef,
@@ -513,6 +523,9 @@ impl Game {
                 if !self.on_battlefield(source.card) || self.object_ref(source.card) != source =>
             {
                 enchanted_or_equipped_lki
+            }
+            StepGuard::AttachedCreatureDealtNoCombatDamageToCreatureThisTurn => {
+                attached_creature_dealt_no_combat_damage_to_creature(self, source, attachment_lki)
             }
             StepGuard::AttachedCreatureHasToxic => {
                 attached_creature_has_toxic(self, source, attachment_lki)
@@ -986,6 +999,9 @@ impl Game {
             }
             StepGuard::VoidActive => world.void_active_this_turn(),
             StepGuard::ArtifactEnteredThisTurn => p.turn_facts.artifact_entered,
+            StepGuard::PlaneswalkerEnteredThisTurn => {
+                world.zone_change_turn_history().planeswalker_entered[player.index()]
+            }
             StepGuard::EquipmentOrSpacecraftEnteredThisTurn => {
                 self.state.entered_this_turn.as_ref().is_some_and(|rows| {
                     rows.iter()
@@ -1014,6 +1030,9 @@ impl Game {
                 attached_to_player_permanent(world, source, self.state.active)
             }
             StepGuard::AttachedCreatureHasToxic => attached_creature_has_toxic(world, source, None),
+            StepGuard::AttachedCreatureDealtNoCombatDamageToCreatureThisTurn => {
+                attached_creature_dealt_no_combat_damage_to_creature(world, source, None)
+            }
             StepGuard::AttachedCreaturePowerAtLeast(minimum) => {
                 attached_creature(world, source, None)
                     .is_some_and(|id| stats(id).power >= i128::from(minimum))
@@ -1094,6 +1113,10 @@ impl Game {
                 count(player.other()) > count(player)
             }
             StepGuard::ActiveHandEmpty => hand_count(self.state.active) == 0,
+            StepGuard::EitherHandEmpty => world.hand_card_counts().contains(&0),
+            StepGuard::EachPlayerLifeAtMost(maximum) => [Player::P0, Player::P1]
+                .into_iter()
+                .all(|player| world.life(player) <= i128::from(maximum)),
             StepGuard::ControlsGreatestArtifactManaValue => {
                 controls_greatest_artifact(greatest_artifact_mana_values(world), player)
             }
@@ -1148,6 +1171,17 @@ impl Game {
                     && object.owner == player
                     && object.is_card()
             }
+            StepGuard::ColorlessCreatureCardInYourGraveyard => {
+                (0..self.state.objects.len()).any(|id| {
+                    let id = id as CardId;
+                    let object = world.object(id);
+                    object.zone == Zone::Graveyard
+                        && object.owner == player
+                        && object.is_card()
+                        && characteristic_layers::creature_kind(world, id)
+                        && world.colors(id) == 0
+                })
+            }
             StepGuard::YourMainPhase => {
                 self.state.active == player && matches!(self.state.step, Step::Main1 | Step::Main2)
             }
@@ -1195,6 +1229,13 @@ impl Game {
             }
             StepGuard::GainedLife => p.life_gained_this_turn > 0,
             StepGuard::LostLifeLastTurn => p.lost_life_last_turn,
+            StepGuard::NoSpellsCastLastTurn => {
+                self.state.previous_turn_casts == turn_facts::PreviousTurnCasts::NeitherPlayerCast
+            }
+            StepGuard::AnyPlayerCastAtLeastTwoSpellsLastTurn => {
+                self.state.previous_turn_casts
+                    == turn_facts::PreviousTurnCasts::APlayerCastAtLeastTwo
+            }
             StepGuard::ScriedOrSurveilledThisTurn => p.scried_or_surveilled_this_turn,
             StepGuard::LoyaltyAbilityActivatedThisTurn => p.loyalty_ability_activated_this_turn,
             StepGuard::OpponentNoncombatDamageLastTurn => {

@@ -90,19 +90,36 @@ pub(super) fn bounded<T>(run: impl FnOnce() -> T) -> Option<T> {
 }
 
 /// A declared harmonizer is one named object. Untapping one creature or
-/// choosing a declared number of sacrifices after the mana clause only
-/// needs an available cohort. Its identities remain the player's choice.
+/// choosing a declared material group after the mana clause only needs an
+/// available cohort. Its identities remain the player's choice.
 pub(in crate::engine) fn simple_clause(
     clause: CastCostClause,
     additional: Option<AdditionalCost>,
-    sacrifice_count_x: bool,
+    spell: Option<Card>,
 ) -> bool {
     match clause {
         CastCostClause::Mana | CastCostClause::Harmonize(_) => true,
+        CastCostClause::OriginSacrificeCreature(Some(_)) => {
+            spell.and_then(emerge::printed_cost).is_some()
+        }
         CastCostClause::Additional => additional.is_some_and(|cost| {
             matches!(cost.kind, EffectChoiceKind::UntapCreatures(amount) if amount.get() == 1)
-                || (sacrifice_count_x
-                    && matches!(cost.kind, EffectChoiceKind::SacrificePermanents(_)))
+                || spell.is_some_and(|card| match cost.kind {
+                    EffectChoiceKind::SacrificePermanents(_) => {
+                        card.additional_cost().is_some_and(|printed| {
+                            printed.kind == EffectChoiceKind::SacrificeXPermanents
+                        })
+                    }
+                    EffectChoiceKind::DiscardXCards(Some(_)) => {
+                        card.additional_cost().is_some_and(|printed| {
+                            printed.kind == EffectChoiceKind::DiscardXCards(None)
+                        })
+                    }
+                    EffectChoiceKind::DiscardCards(_) | EffectChoiceKind::TapPermanents(_) => {
+                        card.modal_material_cost().is_some()
+                    }
+                    _ => false,
+                })
         }),
         _ => false,
     }
@@ -164,7 +181,9 @@ impl Game {
                                     || simple_clause(
                                         row.clause,
                                         frame.additional_cost(),
-                                        frame.spell_sacrifice_count_x(),
+                                        frame.item.source
+                                            .filter(|_| frame.item.kind == StackKind::Spell)
+                                            .map(|source| source.card),
                                     )
                             })
                     })

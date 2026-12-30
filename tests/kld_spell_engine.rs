@@ -2,7 +2,10 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::{
-    cards::{authored::CardRules, *},
+    cards::{
+        authored::{CardExtras, CardRules},
+        *,
+    },
     engine::*,
 };
 
@@ -908,4 +911,553 @@ fn staged_damage_combines_only_exact_positive_hits_in_first_occurrence_order() {
     assert!(game.state.replacements.is_none());
     assert_eq!(game.state.players[P.index()].life, 16);
     assert_eq!(game.state.players[Q.index()].life, 19);
+}
+
+const NONHUMAN_PREVENTION: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::PreventNonhumanSourceDamageThisTurn],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn nonhuman_prevention_matches_damage_sources_of_both_players_through_cleanup() {
+    let spell = Card::from_name("Fog").unwrap();
+    let human = Card::from_name("Fencing Ace").unwrap();
+    let goblin = Card::from_name("Goblin Piker").unwrap();
+    const CHANGELING_DEALER: CardRules = CardRules {
+        keywords: Keywords::CHANGELING,
+        ..DAMAGE_DEALER
+    };
+    let changeling = Card::from_name("Universal Automaton").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (spell, &NONHUMAN_PREVENTION),
+        (human, &DAMAGE_DEALER),
+        (goblin, &DAMAGE_DEALER),
+        (changeling, &CHANGELING_DEALER),
+    ]);
+    let mut game = scenario(P);
+    let prevention = spawn(&mut game, P, spell, Zone::Hand);
+    let human_source = spawn(&mut game, P, human, Zone::Battlefield);
+    let nonhuman_source = spawn(&mut game, P, goblin, Zone::Battlefield);
+    let changeling_source = spawn(&mut game, Q, changeling, Zone::Battlefield);
+    let human_recipient = spawn(&mut game, Q, human, Zone::Battlefield);
+    let opponent_damage = put(&mut game, Q, "Shock", Zone::Hand);
+    let after_cleanup = put(&mut game, Q, "Shock", Zone::Hand);
+    let mountain = put(&mut game, Q, "Mountain", Zone::Battlefield);
+
+    cast(&mut game, prevention, None);
+    settle(&mut game);
+    activate(
+        &mut game,
+        nonhuman_source,
+        Some(Target::Card(human_recipient)),
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(human_recipient).damage, 0);
+    activate(&mut game, nonhuman_source, Some(Target::Player(Q)));
+    settle(&mut game);
+    assert_eq!(game.state.players[Q.index()].life, 20);
+    activate(&mut game, human_source, Some(Target::Player(Q)));
+    settle(&mut game);
+    assert_eq!(game.state.players[Q.index()].life, 18);
+
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::TapMana { card: mountain });
+    cast(&mut game, opponent_damage, Some(Target::Player(P)));
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 20);
+    if game.actor() == Some(P) {
+        act(&mut game, Action::Pass);
+    }
+    activate(&mut game, changeling_source, Some(Target::Player(P)));
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 18);
+
+    for _ in 0..24 {
+        if game.state.active == Q && game.state.step == Step::Upkeep {
+            break;
+        }
+        choose(&mut game, |action| {
+            matches!(action, Action::Pass | Action::FinishAttackers)
+        });
+    }
+    assert_eq!((game.state.active, game.state.step), (Q, Step::Upkeep));
+    assert_eq!(game.actor(), Some(Q));
+    act(&mut game, Action::TapMana { card: mountain });
+    cast(&mut game, after_cleanup, Some(Target::Player(P)));
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 16);
+}
+
+#[test]
+fn human_damage_skips_the_nonhuman_shield_cohort() {
+    let spell = Card::from_name("Fog").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &NONHUMAN_PREVENTION)]);
+    let measure = |hits, shields| {
+        let mut game = scenario(P);
+        game.state.players[P.index()].mana = [96; 6];
+        for _ in 0..shields {
+            let protection = spawn(&mut game, P, spell, Zone::Hand);
+            cast(&mut game, protection, None);
+            settle(&mut game);
+        }
+        assert_eq!(game.observe(P).creature_damage_shields.len(), shields);
+        let creatures = (0..hits)
+            .map(|_| put(&mut game, Q, "Hill Giant", Zone::Battlefield))
+            .collect::<Vec<_>>();
+        let human = put(&mut game, P, "Fencing Ace", Zone::Battlefield);
+        let source = game.damage_source(human);
+        let damage = creatures
+            .iter()
+            .map(|&target| DamageEvent {
+                source,
+                target: Target::Card(target),
+                amount: 1,
+                combat: false,
+                preventable: true,
+            })
+            .collect::<Vec<_>>();
+
+        Game::take_relation_reads();
+        game.apply_damage_batch(&damage);
+        assert!(!game.advance_replacements(false));
+        let reads = Game::take_relation_reads();
+        assert!(
+            creatures
+                .iter()
+                .all(|&card| game.object_view(card).damage == 1)
+        );
+        assert!(
+            reads < 2 * hits + 48,
+            "{hits} Human hits and {shields} shields read {reads} rows"
+        );
+        reads
+    };
+    let narrow = measure(12, 8);
+    let more_hits = measure(48, 8);
+    let more_shields = measure(12, 48);
+    let wide = measure(48, 48);
+    eprintln!(
+        "non-Human shield reads across Human hits: {narrow}, {more_hits}, {more_shields}, {wide}"
+    );
+    assert!(wide <= more_hits + more_shields + 48);
+}
+
+const EQUIPMENT_AID: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[
+            StaticAbilityFragment::CastTiming(CastFilter::Subtype("Aura")),
+            StaticAbilityFragment::CastTiming(CastFilter::Subtype("Equipment")),
+        ],
+    }],
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::enters_you(EntryPredicate::subtypes(&["Equipment"])),
+        targets: one(TargetRule::YOUR_CREATURE),
+        program: &[
+            Instruction::may_if(OptionalCondition::EnteringEquipmentCanAttachToTarget, 1),
+            Instruction::AttachEnteringEquipmentToTarget,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn aid_targets_a_creature_for_the_exact_entering_equipment_at_off_turn_priority() {
+    let aid = Card::from_name("Glorious Anthem").unwrap();
+    let _rules = fixture_rules::activate(&[(aid, &EQUIPMENT_AID)]);
+    let mut game = scenario(Q);
+    spawn(&mut game, P, aid, Zone::Battlefield);
+    let recipient = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let enemy = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let equipment = put(&mut game, P, "Short Sword", Zone::Hand);
+    let old = put(&mut game, P, "Bone Saw", Zone::Battlefield);
+    let other_artifact = put(&mut game, P, "Mind Stone", Zone::Hand);
+    let aura = put(&mut game, P, "Pacifism", Zone::Hand);
+    let removal = put(&mut game, Q, "Naturalize", Zone::Hand);
+
+    act(&mut game, Action::Pass);
+    reject(
+        &mut game,
+        Action::AnnounceCast {
+            card: other_artifact,
+        },
+    );
+    cast(&mut game, aura, Some(Target::Card(enemy)));
+    settle(&mut game);
+    assert_eq!(game.object_view(aura).zone, Zone::Battlefield);
+    if game.actor() == Some(Q) {
+        act(&mut game, Action::Pass);
+    }
+    cast(&mut game, equipment, None);
+    passes(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(enemy),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(recipient),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    let mut stale = game.clone();
+    if stale.actor() == Some(P) {
+        act(&mut stale, Action::Pass);
+    }
+    cast(&mut stale, removal, Some(Target::Card(equipment)));
+    passes(&mut stale);
+    passes(&mut stale);
+    passes(&mut game);
+    let mut decline = game.clone();
+    branch(&mut decline, Action::ChooseOptional { accept: false });
+    assert_eq!(decline.state.objects[equipment as usize].attached_to, None);
+    branch(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(
+        game.state.objects[equipment as usize].attached_to,
+        Some(game.object_ref(recipient))
+    );
+    assert_eq!(game.state.objects[old as usize].attached_to, None);
+    assert_eq!(stale.state.pending, Pending::Priority);
+    assert_eq!(stale.object_view(equipment).zone, Zone::Graveyard);
+}
+
+#[test]
+fn static_flash_checks_reuse_matching_provider_filters_across_the_off_turn_menu() {
+    let proxy = Card::from_name("Glorious Anthem").unwrap();
+    let _rules = fixture_rules::activate(&[(proxy, &EQUIPMENT_AID)]);
+    for (spells, providers) in [(8, 8), (48, 8), (8, 48), (48, 48)] {
+        let mut game = scenario(Q);
+        for _ in 0..providers {
+            spawn(&mut game, P, proxy, Zone::Battlefield);
+        }
+        let mut ordinary = Vec::new();
+        for _ in 0..spells {
+            ordinary.push(put(&mut game, P, "Mind Stone", Zone::Hand));
+        }
+        let permitted = put(&mut game, P, "Short Sword", Zone::Hand);
+        act(&mut game, Action::Pass);
+        Game::take_cast_timing_provider_rows();
+        let menu = game.legal_actions();
+        let reads = Game::take_cast_timing_provider_rows();
+        eprintln!(
+            "{spells} nonmatching spells and {providers} Aid providers read {reads} timing rows"
+        );
+        assert!(reads >= providers && reads <= 3 * providers + 16);
+        let cast = menu
+            .iter()
+            .find(|action| {
+                matches!(action,
+                    Action::AnnounceCast { card } | Action::Cast { card, .. } if *card == permitted
+                )
+            })
+            .cloned()
+            .expect("Equipment cast while the other player is active");
+        for card in ordinary {
+            assert!(!menu.iter().any(|action| matches!(action,
+                Action::AnnounceCast { card: offered } | Action::Cast { card: offered, .. } if *offered == card
+            )));
+        }
+        branch(&mut game, cast);
+    }
+}
+
+const ATTACKING_COPY: CardRules = CardRules {
+    effect: Effect::Creature(0, 3),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SelfAttacks,
+        targets: one(TargetRule::Filtered {
+            base: &TargetRule::Filtered {
+                base: &TargetRule::CREATURE,
+                predicate: &TargetPredicate::OtherThanSource,
+            },
+            predicate: &TargetPredicate::Nontoken,
+        }),
+        program: &[
+            Instruction::may(1),
+            Instruction::ExileTargetCopyOntoSourceUntilCleanup,
+        ],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn attacking_copy_exiles_an_exact_target_then_returns_it_after_copying() {
+    let proxy = Card::from_name("Grizzly Bears").unwrap();
+    let _rules = fixture_rules::activate(&[(proxy, &ATTACKING_COPY)]);
+    let mut game = scenario(P);
+    let source = spawn(&mut game, P, proxy, Zone::Battlefield);
+    let target = put(&mut game, Q, "Wind Drake", Zone::Battlefield);
+    let answer = put(&mut game, Q, "Murder", Zone::Hand);
+    let swamps = [(); 3].map(|()| put(&mut game, Q, "Swamp", Zone::Battlefield));
+    game.add_counter(target, CounterKind::PlusOne, 1);
+    let original_target = game.object_ref(target);
+
+    game.begin_step(Step::BeginCombat);
+    passes(&mut game);
+    act(&mut game, Action::Attack { card: source });
+    act(&mut game, Action::FinishAttackers);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(source),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+
+    let mut source_gone = game.clone();
+    if source_gone.actor() == Some(P) {
+        act(&mut source_gone, Action::Pass);
+    }
+    for card in swamps {
+        act(&mut source_gone, Action::TapMana { card });
+    }
+    cast(&mut source_gone, answer, Some(Target::Card(source)));
+    passes(&mut source_gone);
+    passes(&mut source_gone);
+    branch(&mut source_gone, Action::ChooseOptional { accept: true });
+    assert_eq!(source_gone.object_view(source).zone, Zone::Graveyard);
+    assert_eq!(source_gone.object_view(target).zone, Zone::Exile);
+
+    passes(&mut game);
+    let mut decline = game.clone();
+    branch(&mut decline, Action::ChooseOptional { accept: false });
+    assert_eq!(decline.object_view(target).zone, Zone::Battlefield);
+    assert_eq!(decline.object_view(source).card, proxy);
+
+    {
+        struct PreventedExile;
+        impl Drop for PreventedExile {
+            fn drop(&mut self) {
+                zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(None));
+            }
+        }
+        let _prevented_exile = PreventedExile;
+        zone_replacements::TEST_PREVENT_ZONE_MOVE.with(|rule| rule.set(Some(original_target)));
+        let mut replaced = game.clone();
+        branch(&mut replaced, Action::ChooseOptional { accept: true });
+        assert_eq!(replaced.object_view(target).zone, Zone::Battlefield);
+        assert_eq!(replaced.object_ref(target), original_target);
+        assert_eq!(stats(&replaced, source), (2, 2));
+        assert!(replaced.keywords(source).contains(Keywords::FLYING));
+    }
+
+    branch(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(game.object_view(target).zone, Zone::Exile);
+    assert!(game.object_view(source).attacking);
+    assert!(game.keywords(source).contains(Keywords::FLYING));
+    assert_eq!(stats(&game, source), (2, 2));
+    assert_eq!(game.counter_count(source, CounterKind::PlusOne), 0);
+    assert_eq!(game.observe(P).delayed_returns.len(), 1);
+    assert_eq!(source_gone.observe(P).delayed_returns.len(), 1);
+
+    for _ in 0..20 {
+        if game.state.step == Step::End {
+            break;
+        }
+        choose(&mut game, |action| {
+            matches!(action, Action::Pass | Action::FinishBlockers)
+        });
+    }
+    assert_eq!(game.state.step, Step::End);
+    settle(&mut game);
+    assert_eq!(game.object_view(target).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(target).controller, Q);
+    assert_ne!(game.object_ref(target), original_target);
+    assert!(game.keywords(source).contains(Keywords::FLYING));
+    game.finish_cleanup();
+    assert_eq!(game.object_view(source).card, proxy);
+    assert_eq!(stats(&game, source), (0, 3));
+}
+
+const SACRIFICE_ATTACKER: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::OPPONENT),
+        &[Instruction::ChooseObjects {
+            kind: EffectChoiceKind::SacrificeCurrentAttacker,
+            players: PlayerSet::Targeted,
+            filter: SacrificeFilter::CREATURE,
+            amount: AmountValue::Fixed(1),
+            optional_skip: None,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn targeted_opponent_does_not_sacrifice_a_blocker_to_an_attacking_creature_edict() {
+    let edict = Card::from_name("Fog").unwrap();
+    let _rules = fixture_rules::activate(&[(edict, &SACRIFICE_ATTACKER)]);
+    let mut game = scenario(P);
+    let attacker = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let blocker = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let spell = spawn(&mut game, P, edict, Zone::Hand);
+    let forest = put(&mut game, P, "Forest", Zone::Battlefield);
+    game.begin_step(Step::BeginCombat);
+    passes(&mut game);
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    passes(&mut game);
+    act(&mut game, Action::Block { blocker, attacker });
+    act(&mut game, Action::FinishBlockers);
+    act(&mut game, Action::TapMana { card: forest });
+    cast(&mut game, spell, Some(Target::Player(Q)));
+    passes(&mut game);
+    assert_eq!(game.decision_kind(), Some(DecisionKind::Priority));
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(blocker).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(attacker).zone, Zone::Battlefield);
+}
+
+#[test]
+fn mill_then_transform_uses_the_actual_colorless_creature_cards_in_own_graveyard() {
+    const TRANSFORM_AFTER_MILL: CardRules = CardRules {
+        effect: Effect::Creature(2, 3),
+        activated: &[ActivatedAbility::tap(&[
+            Instruction::mill(PlayerSet::Controller, 2),
+            Instruction::If {
+                guard: StepGuard::ColorlessCreatureCardInYourGraveyard,
+                skip: 1,
+            },
+            Instruction::TransformSource,
+        ])],
+        extras: &CardExtras::TRANSFORMING,
+        ..CardRules::EMPTY
+    };
+    let proxy = Card::from_name("Deathbonnet Sprout").unwrap();
+    let seraph = Card::from_name("Steel Seraph").unwrap();
+    let _rules = fixture_rules::activate(&[(proxy, &TRANSFORM_AFTER_MILL)]);
+    assert_eq!(seraph.colors(), 0);
+    assert_ne!(seraph.color_identity(), 0);
+
+    for (top, replace, transform) in [
+        ("Forest", false, false),
+        ("Steel Seraph", false, true),
+        ("Steel Seraph", true, false),
+    ] {
+        let mut game = scenario(P);
+        let source = spawn(&mut game, P, proxy, Zone::Battlefield);
+        put(&mut game, P, "Grizzly Bears", Zone::Graveyard);
+        put(&mut game, P, "Forest", Zone::Graveyard);
+        put(&mut game, Q, "Ornithopter", Zone::Graveyard);
+        put(&mut game, P, "Ornithopter", Zone::Exile);
+        let below = put(&mut game, P, "Ornithopter", Zone::Library);
+        let second = put(&mut game, P, "Island", Zone::Library);
+        let first = put(&mut game, P, top, Zone::Library);
+        if replace {
+            put(&mut game, Q, "Rest in Peace", Zone::Battlefield);
+        }
+
+        activate(&mut game, source, None);
+        settle(&mut game);
+        let destination = if replace {
+            Zone::Exile
+        } else {
+            Zone::Graveyard
+        };
+        assert_eq!(game.object_view(first).zone, destination);
+        assert_eq!(game.object_view(second).zone, destination);
+        assert_eq!(game.top_library_card(P), Some(below));
+        let expected = if transform {
+            "Deathbonnet Hulk"
+        } else {
+            "Deathbonnet Sprout"
+        };
+        assert_eq!(
+            game.object_view(source).name,
+            expected,
+            "{top}, replacement={replace}"
+        );
+        assert!(game.object_view(source).tapped);
+    }
+}
+
+#[test]
+fn targeted_attacker_edict_tracks_combat_entries_departures_and_the_chooser() {
+    const REMOVE: CardRules = CardRules {
+        effect: Effect::Creature(4, 4),
+        activated: &[ActivatedAbility::battlefield(
+            ActivationCost::ZERO,
+            one(TargetRule::CREATURE),
+            &[Instruction::RemoveFromCombat(Subject::Targets)],
+        )],
+        ..CardRules::EMPTY
+    };
+    let edict = Card::from_name("Fog").unwrap();
+    let remove = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(edict, &SACRIFICE_ATTACKER), (remove, &REMOVE)]);
+    let mut game = scenario(Q);
+    let source = put(&mut game, Q, "Ilharg, the Raze-Boar", Zone::Battlefield);
+    let removed = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let idle = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let arrival = put(&mut game, Q, "Grizzly Bears", Zone::Hand);
+    let remover = spawn(&mut game, P, remove, Zone::Battlefield);
+    let spell = spawn(&mut game, P, edict, Zone::Hand);
+    let forest = put(&mut game, P, "Forest", Zone::Battlefield);
+    game.begin_step(Step::BeginCombat);
+    passes(&mut game);
+    act(&mut game, Action::Attack { card: source });
+    act(&mut game, Action::Attack { card: removed });
+    act(&mut game, Action::FinishAttackers);
+    passes(&mut game);
+    let object = game.object_ref(arrival);
+    act(&mut game, Action::PutHandCreature { object });
+    if matches!(game.state.pending, Pending::Mobilize { .. }) {
+        act(
+            &mut game,
+            Action::ChooseMobilizeDefender {
+                defender: CombatDefender::Player(P),
+            },
+        );
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(arrival).zone, Zone::Battlefield);
+    if game.actor() == Some(Q) {
+        act(&mut game, Action::Pass);
+    }
+    activate(&mut game, remover, Some(Target::Card(removed)));
+    settle(&mut game);
+    if game.actor() == Some(Q) {
+        act(&mut game, Action::Pass);
+    }
+
+    act(&mut game, Action::TapMana { card: forest });
+    cast(&mut game, spell, Some(Target::Player(Q)));
+    passes(&mut game);
+    assert_eq!(game.actor(), Some(Q));
+    let sacrifice = Action::Sacrifice {
+        object: game.object_ref(arrival),
+    };
+    let checkpoint = game.snapshot();
+    assert_eq!(game.apply(P, sacrifice.clone()), Err(Error::WrongActor));
+    assert_eq!(game.snapshot(), checkpoint);
+    for card in [remover, removed, idle] {
+        let object = game.object_ref(card);
+        reject(&mut game, Action::Sacrifice { object });
+    }
+    assert!(game.legal_actions().contains(&Action::Sacrifice {
+        object: game.object_ref(source)
+    }));
+    branch(&mut game, sacrifice);
+    settle(&mut game);
+    assert_eq!(game.object_view(arrival).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(source).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(removed).zone, Zone::Battlefield);
 }

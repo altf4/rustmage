@@ -3,7 +3,7 @@ use super::*;
 use untap_rules::UntapCause;
 
 // The remaining candidates can be proposed exactly after an indexed handoff.
-const MAX_SACRIFICE_COUNT_PROJECTIONS: usize = 16;
+pub(super) const MAX_COST_GROUP_PROJECTIONS: usize = 16;
 
 pub(super) fn chosen_cost_creature_matches<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
@@ -333,7 +333,8 @@ fn records_sacrifice_outcome(a: &Announcement) -> bool {
                             | AmountValue::PaidAdditionalCostSelectionCount
                     )
                 }),
-                _ => false,
+                _ => instruction
+                    .reads_amount(|value| value == AmountValue::PaidCreatureSacrificeCount),
             })
         })
 }
@@ -640,7 +641,7 @@ impl Game {
             subtypes,
             o.is_token(),
             is_source,
-            o.dealt_damage_this_turn,
+            o.dealt_damage_this_turn(),
             colors,
             legendary,
             suspected,
@@ -1331,13 +1332,105 @@ impl Game {
                         ) {
                             return false;
                         }
-                        if projections == MAX_SACRIFICE_COUNT_PROJECTIONS {
+                        if projections == MAX_COST_GROUP_PROJECTIONS {
                             legality_work::remaining_actions_manual();
                         }
                         projections += 1;
                         self.additional_choice_available(object)
                     };
                     legal && emit(Action::ChooseAdditionalCost { object })
+                }),
+        )
+    }
+
+    pub(super) fn visit_cast_material_choices(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> Option<bool> {
+        let a = self.state.announcing.as_ref()?;
+        let (spec, zone, amount) = a.exact_cast_material_group()?;
+        let source = a.item.source?.object;
+        let costs = a.cast_costs.as_ref()?;
+        let selected = a
+            .additional_group
+            .as_deref()
+            .map_or(&[][..], |group| group.as_slice());
+        if selected.len() >= amount {
+            return Some(false);
+        }
+        // Once mana abilities are closed, tapping or discarding one of these
+        // interchangeable objects does not change the locked price or pool.
+        // A contributor or another unpaid material clause can still compete.
+        let independent = costs.mana_closed
+            && legality_work::rows(&costs.clauses)
+                .iter()
+                .filter(|row| !row.paid)
+                .all(|row| {
+                    row.clause == CastCostClause::Additional
+                        || row.clause == CastCostClause::Mana
+                            && a.tap_payment().is_none()
+                            && !convoke::item_cost_potential(self, &a.item)
+                            && !delve::item_potential(self, &a.item)
+                });
+        let actor = a.item.controller;
+        let query = self.characteristic_query();
+        let eligible = |object: ObjectRef| {
+            self.state
+                .objects
+                .get(object.card as usize)
+                .is_some_and(|live| {
+                    live.zone == zone
+                        && (if zone == Zone::Hand {
+                            live.owner
+                        } else {
+                            live.controller
+                        }) == actor
+                        && self.additional_candidate_in_world(
+                            &query,
+                            spec,
+                            actor,
+                            source,
+                            object,
+                            CandidatePurpose::Announcement,
+                        )
+                })
+        };
+        if let Some(action) = proposed {
+            return Some(matches!(action, Action::ChooseAdditionalCost { object }
+                if eligible(*object)
+                    && !legality_work::rows(selected).contains(object)
+                    && (if independent {
+                        self.cast_cost_group_fundable(selected, false)
+                    } else {
+                        self.additional_choice_available(*object)
+                    })
+                    && emit(Action::ChooseAdditionalCost { object: *object })));
+        }
+        if independent && !self.cast_cost_group_fundable(selected, false) {
+            return Some(false);
+        }
+        let selected = linear::IdSet::objects(selected);
+        let mut projections = 0;
+        Some(
+            legality_work::rows(&self.state.objects)
+                .iter()
+                .enumerate()
+                .any(|(id, _)| {
+                    let object = self.object_ref(id as CardId);
+                    if selected.contains(linear::identity(Some(object))) || !eligible(object) {
+                        return false;
+                    }
+                    if !independent {
+                        if projections == MAX_COST_GROUP_PROJECTIONS {
+                            legality_work::remaining_actions_manual();
+                        }
+                        projections += 1;
+                        if !self.additional_choice_available(object) {
+                            return false;
+                        }
+                    }
+                    emit(Action::ChooseAdditionalCost { object })
                 }),
         )
     }
@@ -1675,13 +1768,16 @@ impl Game {
                 .or_rollback("cost has an object source")
                 .object;
             assert_eq!(group.len(), amount);
-            assert!(group.iter().enumerate().all(|(index, &object)| {
-                !group[..index].contains(&object)
+            let mut used = linear::IdSet::default();
+            assert!(legality_work::rows(group).iter().all(|&object| {
+                used.insert(linear::identity(Some(object)))
                     && self.additional_candidate(spec, a.item.controller, source, object)
             }));
             assert!(discard_group_matches(self, spec.kind, group));
             let cards = group.iter().map(|object| object.card).collect::<Vec<_>>();
-            a.item.paid_additional_cost = Some(Box::new(self.discard_cost_batch(&cards)));
+            let record_mana_value = matches!(spec.kind, EffectChoiceKind::DiscardXCards(_));
+            a.item.paid_additional_cost =
+                Some(Box::new(self.discard_cost_batch(&cards, record_mana_value)));
             a.additional_paid = true;
             return;
         }
@@ -1691,7 +1787,7 @@ impl Game {
             cards
                 .first()
                 .or_rollback("random discard requires a card in hand");
-            a.item.paid_additional_cost = Some(Box::new(self.discard_cost_batch(&cards)));
+            a.item.paid_additional_cost = Some(Box::new(self.discard_cost_batch(&cards, false)));
             a.additional_paid = true;
             return;
         }
@@ -2156,6 +2252,7 @@ impl Game {
             | EffectChoiceKind::KeepOneOfKindsThenSacrificeOthers(_)
             | EffectChoiceKind::SacrificeDeclaredCombatants
             | EffectChoiceKind::SacrificeCurrentCombatant
+            | EffectChoiceKind::SacrificeCurrentAttacker
             | EffectChoiceKind::KeepNonlandTypesThenSacrifice { .. }
             | EffectChoiceKind::KeepNonlandThenReturnOthers
             | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
@@ -2237,6 +2334,7 @@ impl Game {
             | EffectChoiceKind::CopyExiledTriggerCreature
             | EffectChoiceKind::CopyOtherControlledCastTarget
             | EffectChoiceKind::CopyCastSpellToOtherCreature
+            | EffectChoiceKind::CopyCastSpellToEachOtherCreature
             | EffectChoiceKind::GrantChosenGraveyardSpellCast
             | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
             | EffectChoiceKind::CopyRememberedExileCastFree { .. }
@@ -2467,6 +2565,7 @@ impl Game {
                     || a.item.program().is_some_and(|(_, program)| {
                         program.iter().any(|instruction| match instruction {
                             Instruction::SearchSacrificedManaValue { .. }
+                            | Instruction::SearchSacrificedManaValueAtMost { .. }
                             | Instruction::SearchSacrificedManaValueWithEntryCounters { .. }
                             | Instruction::SearchSacrificedCreatureTypeAndManaValue { .. }
                             | Instruction::IfSearchedCardCheaperThanSacrificed { .. } => true,

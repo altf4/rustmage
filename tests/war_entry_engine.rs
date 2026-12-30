@@ -334,3 +334,65 @@ fn a_pre_entry_return_can_remove_the_competing_entry_exile_provider() {
     assert_eq!(game.object_view(entrant).zone, Zone::Battlefield);
     assert_eq!(game.object_view(entrant).counters.plus_one, 1);
 }
+
+const ENTRY_ZOMBIE: Card = Card::from_catalogue_id(5258);
+const PLANESWALKER_HISTORY_OBSERVER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::PlaneswalkerEnteredThisTurn,
+            event: &TriggerCondition::EACH_END_STEP,
+        },
+        &[Instruction::create_tokens(ENTRY_ZOMBIE, 1)],
+    )],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_late_end_step_observer_remembers_the_planeswalkers_actual_controller_at_entry() {
+    let observer = named("Glorious Anthem");
+    let _rules = fixture_rules::activate(&[(observer, &PLANESWALKER_HISTORY_OBSERVER)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let walker = put(&mut game, player, "Narset, Parter of Veils", Zone::Hand);
+        let destroyer = put(&mut game, player, "Hero's Downfall", Zone::Hand);
+        let enchantment = spawn(&mut game, player, observer, Zone::Hand);
+        let mut without_entry = game.clone();
+        cast(&mut without_entry, enchantment, None);
+        settle(&mut without_entry);
+        without_entry.begin_step(Step::Main2);
+        pass_pair(&mut without_entry);
+        assert!(without_entry.state.stack.is_empty());
+
+        cast(&mut game, walker, None);
+        settle(&mut game);
+        assert!(game.object_view(walker).kinds & PLANESWALKER_KIND != 0);
+        game.change_controller(game.object_ref(walker), player.other());
+        cast(&mut game, destroyer, Some(Target::Card(walker)));
+        settle(&mut game);
+        assert_eq!(game.object_view(walker).zone, Zone::Graveyard);
+        cast(&mut game, enchantment, None);
+        settle(&mut game);
+        game.begin_step(Step::Main2);
+        let checkpoint = game.snapshot();
+        pass_pair(&mut game);
+        assert_eq!(game.state.step, Step::End);
+        assert_eq!(game.state.stack.len(), 1);
+        assert_eq!(game.state.stack[0].controller, player);
+        settle(&mut game);
+        let tokens: Vec<_> = game.controlled_token_ids(player).collect();
+        assert_eq!(tokens.len(), 1);
+        assert_eq!(game.object_view(tokens[0]).card, ENTRY_ZOMBIE);
+
+        let resolved = game.snapshot();
+        game.restore(&checkpoint).unwrap();
+        pass_pair(&mut game);
+        settle(&mut game);
+        assert_eq!(game.snapshot(), resolved);
+        game.finish_cleanup();
+        game.begin_step(Step::Main2);
+        pass_pair(&mut game);
+        assert!(game.state.stack.is_empty());
+        assert_eq!(game.controlled_token_ids(player).count(), 1);
+    }
+}

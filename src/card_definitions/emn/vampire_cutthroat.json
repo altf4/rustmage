@@ -1,0 +1,61 @@
+{
+  "name": "Vampire Cutthroat",
+  "catalogue_id": 18128,
+  "oracle_id": "2e163679-7303-4e05-9d20-86b76dfa1407",
+  "facts_sha256": "cd07036904b1212dbacfef6e69def1ca0e9af93816c042dcbc23fd8c622c4630",
+  "physical_metadata_sha256": "45475c7c8b9397cd4ec86d266ec224178faca64fa1df8fa680281cd76f5466b1",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/v/VampireCutthroat.java",
+  "java_sha256": "2f299d8b4b69178dcf467f42c8597fccdcbc774f6c576d67c2e133d50740e697",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/LifelinkAbility.java",
+      "sha256": "69092b45fa1ae21ecaadabdb5bc28e6ae306ed510a894839155a5ec9dc9ada81"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SkulkAbility.java",
+      "sha256": "85b2588c4b84aaac559239f58a85ef14216b5071e771ece076b1019099a1f34f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/eldritch-moon-release-notes-2016-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "954d53f3-ebbe-48e0-9e1a-7019d2b0740c",
+    "set": "emn",
+    "collector_number": "110",
+    "uri": "https://scryfall.com/card/emn/110/vampire-cutthroat?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/954d53f3-ebbe-48e0-9e1a-7019d2b0740c",
+    "type_line": "Creature — Vampire Rogue",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aemn+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
+    "oracle_text_sha256": "6e56fd8566c09c39311ab0060b9d07b6bed7c333231b6abfddbdf102f0b68f6e"
+  },
+  "complete": true,
+  "rules_tests": "tests/emn_black_red_cards.rs::vampire_cutthroat_skulk_and_lifelink_are_live"
+}

@@ -147,6 +147,15 @@ impl Game {
         }
     }
     pub(super) fn capture_source_counter_departure(&mut self, before: &ObjectView) {
+        self.capture_source_counter_departures(|object| {
+            (object == before.reference).then_some(before)
+        });
+    }
+
+    pub(super) fn capture_source_counter_departures<'a>(
+        &mut self,
+        departing: impl Fn(ObjectRef) -> Option<&'a ObjectView>,
+    ) {
         for item in self
             .state
             .stack
@@ -170,10 +179,8 @@ impl Game {
             )
         {
             item.visit_with_captured_copies_mut(|item| {
-                if item
-                    .source
-                    .is_some_and(|source| source.object == before.reference)
-                {
+                legality_work::source_departure_witness_rows(1);
+                if let Some(before) = item.source.and_then(|source| departing(source.object)) {
                     if before.zone == Zone::Battlefield {
                         item.remember_source_types_at_departure(before);
                         item.remember_pending_backup_source(before);

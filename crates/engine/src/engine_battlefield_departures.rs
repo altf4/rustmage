@@ -112,11 +112,20 @@ impl DepartureMatch for DepartureRule {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct MinimumToughnessObserver {
+    minimum: i32,
+    source: usize,
+    ability: usize,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct DepartureObservers {
     suppress_creature_deaths: bool,
     sources: Vec<DepartureObserver>,
     general_sources: Vec<usize>,
+    minimum_toughness: [legality_work::Rows<MinimumToughnessObserver>; 2],
     exact_sources: Vec<Option<(ObjectRef, Vec<usize>)>>,
     equipped_creatures: Vec<(ObjectRef, Vec<ObjectRef>)>,
     aura_counts: std::collections::BTreeMap<ObjectRef, [u32; 2]>,
@@ -135,6 +144,33 @@ impl ZoneChange {
 }
 
 impl DepartureObservers {
+    fn minimum_toughness_observers(
+        &self,
+        controller: Player,
+        toughness: i128,
+    ) -> Vec<MinimumToughnessObserver> {
+        let rows = &self.minimum_toughness[controller.index()];
+        // Each comparison reads only one slot, in a fixed-width index. Only
+        // matching rows are walked and restored to source and ability order.
+        let mut first = 0;
+        let mut end = rows.len();
+        while first < end {
+            let middle = first + (end - first) / 2;
+            let candidate = rows[middle];
+            legality_work::departure_observer_rows(1);
+            if i128::from(candidate.minimum) <= toughness {
+                first = middle + 1;
+            } else {
+                end = middle;
+            }
+        }
+        let mut eligible = rows[..first].to_vec();
+        linear::order(&mut eligible, |observer| {
+            ((observer.source as u128) << 64) | observer.ability as u128
+        });
+        eligible
+    }
+
     fn for_departure(&self, object: ObjectRef) -> impl Iterator<Item = &DepartureObserver> {
         let mut general = self.general_sources.iter().peekable();
         let mut exact = self
@@ -215,6 +251,7 @@ impl Game {
         let mut greatest_power = None;
         let query = std::cell::OnceCell::new();
         let mut general_sources = Vec::new();
+        let mut minimum_toughness: [Vec<MinimumToughnessObserver>; 2] = Default::default();
         let mut exact_sources = Vec::new();
         let mut next_source = 0;
         let sources: Vec<_> = self
@@ -292,6 +329,12 @@ impl Game {
                             TriggerCondition::BattlefieldDeparture(_)
                         )
                 });
+                let watches_minimum_toughness = self.has_trigger(id, |ability| {
+                    matches!(
+                        ability.condition.event(),
+                        TriggerCondition::CreatureDiesWithMinimumToughness { .. }
+                    )
+                });
                 let general = has_attachment_grant
                     || observes_granted_departures
                     || chosen_creature.is_some()
@@ -337,10 +380,10 @@ impl Game {
                                 )
                             })
                     });
-                    if !watches_self && host.is_none() {
+                    if !watches_self && host.is_none() && !watches_minimum_toughness {
                         return None;
                     }
-                    if exact_sources.is_empty() {
+                    if exact_sources.is_empty() && (watches_self || host.is_some()) {
                         exact_sources = legality_work::table(None, self.state.objects.len());
                     }
                     for reference in host
@@ -354,9 +397,35 @@ impl Game {
                         }
                     }
                 }
+                let source_index = next_source;
                 next_source += 1;
                 Some({
                     let source = self.object_view(id);
+                    if watches_minimum_toughness {
+                        for (slot, ability) in source.trigger_templates() {
+                            if ability.condition.is_granted() {
+                                continue;
+                            }
+                            let TriggerCondition::CreatureDiesWithMinimumToughness {
+                                relation,
+                                minimum,
+                            } = ability.condition.event()
+                            else {
+                                continue;
+                            };
+                            for recipient_controller in [Player::P0, Player::P1] {
+                                if relation.matches(source.controller, recipient_controller) {
+                                    minimum_toughness[recipient_controller.index()].push(
+                                        MinimumToughnessObserver {
+                                            minimum,
+                                            source: source_index,
+                                            ability: slot,
+                                        },
+                                    );
+                                }
+                            }
+                        }
+                    }
                     let blockers = if source.attacking
                         && self.has_trigger(id, |ability| {
                             ability.condition.event()
@@ -481,6 +550,12 @@ impl Game {
             suppress_creature_deaths,
             sources,
             general_sources,
+            minimum_toughness: minimum_toughness.map(|mut rows| {
+                linear::order(&mut rows, |observer| {
+                    u128::from((observer.minimum as u32) ^ (1 << 31))
+                });
+                rows.into()
+            }),
             exact_sources,
             equipped_creatures,
             aura_counts,
@@ -492,6 +567,17 @@ impl Game {
             return;
         };
         let before = &event.before;
+        if event.is_creature_death() {
+            for observer in sources.minimum_toughness_observers(before.controller, before.toughness)
+            {
+                legality_work::departure_observer_rows(1);
+                let source = &sources.sources[observer.source].source;
+                if self.queue_zone_trigger(source, observer.ability, event) {
+                    let program = self.state.pending_trigger_mut().triggered_ability().program;
+                    self.capture_battlefield_departure_facts(event, program);
+                }
+            }
+        }
         let equipment = sources
             .equipped_creatures
             .iter()

@@ -21,6 +21,12 @@ pub enum CastCostClause {
         name: &'static str,
         selected: Option<ObjectRef>,
     },
+    /// The discard half of a printed compound spell cost, separate from its
+    /// origin's costs (such as jump-start).
+    PrintedDiscard {
+        name: Option<&'static str>,
+        selected: Option<ObjectRef>,
+    },
     OriginGraveyardExile {
         kinds: u8,
         selected: Option<ObjectRef>,
@@ -53,10 +59,30 @@ impl CastCostClause {
         }
     }
 
+    pub(super) fn compound_spell_discard(kind: EffectChoiceKind) -> Option<Self> {
+        let name = match kind {
+            EffectChoiceKind::SacrificeAndDiscardCard => None,
+            EffectChoiceKind::SacrificePermanentsAndDiscardNamed { name, .. } => Some(name),
+            _ => return None,
+        };
+        Some(Self::PrintedDiscard {
+            name,
+            selected: None,
+        })
+    }
+
     pub(super) fn origin_object_payment(self) -> Option<(AdditionalCost, Option<ObjectRef>)> {
         match self {
-            Self::OriginDiscard(selected) => Some((equip_costs::discard_cost(), selected)),
-            Self::OriginDiscardNamed { name, selected } => Some((
+            Self::OriginDiscard(selected)
+            | Self::PrintedDiscard {
+                name: None,
+                selected,
+            } => Some((equip_costs::discard_cost(), selected)),
+            Self::OriginDiscardNamed { name, selected }
+            | Self::PrintedDiscard {
+                name: Some(name),
+                selected,
+            } => Some((
                 AdditionalCost {
                     kind: EffectChoiceKind::DiscardNamed(name),
                     ..equip_costs::discard_cost()
@@ -82,6 +108,10 @@ impl CastCostClause {
         match self {
             Self::OriginDiscard(_) => Self::OriginDiscard(Some(selected)),
             Self::OriginDiscardNamed { name, .. } => Self::OriginDiscardNamed {
+                name,
+                selected: Some(selected),
+            },
+            Self::PrintedDiscard { name, .. } => Self::PrintedDiscard {
                 name,
                 selected: Some(selected),
             },
@@ -111,6 +141,8 @@ pub struct CastCostTransaction {
     pub clauses: Vec<CastCostRow>,
     pub active: Option<u16>,
     pub mana_paid: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub emerge_mana_value: Option<u64>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub teammates: Vec<ObjectRef>,
     /// Declared sacrifice count, independent of spell X and final zone-move results.
@@ -172,6 +204,29 @@ impl Announcement {
             .as_deref()
             .and_then(CastCostTransaction::active_clause)
             .filter(|clause| clause.origin_object_payment().is_some())
+    }
+
+    pub(super) fn add_emerge_cost(&mut self, donor: emerge::Donor) {
+        self.add_cast_cost_clause(CastCostClause::Mana);
+        self.add_cast_cost_clause(CastCostClause::OriginSacrificeCreature(Some(donor.object)));
+        self.cast_costs
+            .as_mut()
+            .or_rollback("declared costs")
+            .emerge_mana_value = Some(donor.mana_value);
+    }
+
+    pub(super) fn emerge_payment_reserve(&self) -> Option<ObjectRef> {
+        let costs = self.cast_costs.as_ref()?;
+        costs.emerge_mana_value?;
+        legality_work::rows(&costs.clauses).iter().find_map(|row| {
+            if let CastCostClause::OriginSacrificeCreature(selected) = row.clause
+                && !row.paid
+            {
+                selected
+            } else {
+                None
+            }
+        })
     }
 
     pub(super) fn add_origin_graveyard_exile(&mut self, kinds: u8) {
@@ -355,6 +410,7 @@ impl Announcement {
             self.add_cast_cost_clause(CastCostClause::Mana);
         }
         if self.nonmana_x()
+            || self.selected_modal_material().is_some()
             || self.cost_discount_count().is_some_and(|count| count != 0)
             || self.printed_alternative_payment().is_some()
         {
@@ -434,10 +490,15 @@ impl Announcement {
         for clause in casualty {
             self.add_cast_cost_clause(clause);
         }
-        if matches!(self.item.kind, StackKind::ActivatedAbility { .. })
-            && let Some(discard) = self
-                .printed_additional_cost()
-                .and_then(|spec| CastCostClause::activation_discard(spec.kind))
+        if let Some(discard) =
+            self.printed_additional_cost()
+                .and_then(|spec| match self.item.kind {
+                    StackKind::Spell => CastCostClause::compound_spell_discard(spec.kind),
+                    StackKind::ActivatedAbility { .. } => {
+                        CastCostClause::activation_discard(spec.kind)
+                    }
+                    _ => None,
+                })
         {
             self.add_cast_cost_clause(CastCostClause::Mana);
             self.add_cast_cost_clause(discard);
@@ -702,9 +763,14 @@ impl Game {
                     self.state.announcing = Some(a);
                 }
             }
+            CastCostClause::OriginSacrificeCreature(Some(donor)) => {
+                self.state.announcing = Some(a);
+                self.pay_origin_object_clause(donor, kind);
+            }
             CastCostClause::Escape(_)
             | CastCostClause::OriginDiscard(_)
             | CastCostClause::OriginDiscardNamed { .. }
+            | CastCostClause::PrintedDiscard { .. }
             | CastCostClause::OriginSacrificeCreature(_)
             | CastCostClause::OriginGraveyardExile { .. } => {
                 self.state.pending = Pending::AdditionalCost {
@@ -767,7 +833,9 @@ impl Game {
         row.paid = true;
         row.clause = clause.with_origin_object(object);
         match clause {
-            CastCostClause::OriginDiscard(_) | CastCostClause::OriginDiscardNamed { .. } => {
+            CastCostClause::OriginDiscard(_)
+            | CastCostClause::OriginDiscardNamed { .. }
+            | CastCostClause::PrintedDiscard { .. } => {
                 self.discard_batch(&[object.card], None);
             }
             CastCostClause::OriginSacrificeCreature(_) => {

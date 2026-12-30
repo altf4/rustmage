@@ -2,6 +2,14 @@
 use super::InitialCounters as Counters;
 use super::*;
 
+/// Additional material paid for each selected printed mode beyond the first.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ModalMaterialCost {
+    DiscardCard,
+    TapPermanent(SacrificeFilter),
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub struct CardRules {
     pub deck_limit: Option<u8>,
@@ -14,6 +22,7 @@ pub struct CardRules {
     pub entry: EntryTapped,
     /// Fixed additional mana for each predeclared modal combination.
     pub mode_costs: Option<&'static [ManaCost]>,
+    pub mode_material_cost: Option<ModalMaterialCost>,
     /// Number of printed modes in each predeclared combination. Single-mode
     /// selections omit this table.
     pub mode_counts: Option<&'static [u8]>,
@@ -38,6 +47,7 @@ impl CardRules {
         },
         entry: EntryTapped::Never,
         mode_costs: None,
+        mode_material_cost: None,
         mode_counts: None,
         aura: None,
         static_groups: &[],
@@ -521,6 +531,23 @@ impl CardRules {
                 _ => panic!("mode counts require modal behavior"),
             }
         }
+        if self.mode_material_cost.is_some() {
+            let Some(counts) = self.mode_counts else {
+                panic!("modal material costs require positive printed mode counts");
+            };
+            assert!(
+                self.extras.additional_cost.is_none(),
+                "modal and fixed material costs conflict"
+            );
+            let mut index = 0;
+            while index < counts.len() {
+                assert!(
+                    counts[index] > 0,
+                    "modal material costs need at least one mode"
+                );
+                index += 1;
+            }
+        }
         if !self.extras.cast_mode_requirements.is_empty() {
             let Effect::Modal(modes) = self.effect else {
                 panic!("mode requirements require modal behavior");
@@ -620,8 +647,10 @@ pub struct CardExtras {
     pub named_activation_lock: bool,
     pub zone_replacement: Option<ZoneReplacementRule>,
     pub opening_hand_battlefield: bool,
-    /// Reveal this exact card in the opening hand to trigger at the first own upkeep.
+    /// Delayed ability queued by revealing this exact card from the opening hand.
     pub opening_hand_upkeep_trigger: Option<u16>,
+    /// Use the first upkeep of the game rather than the revealer's own first upkeep.
+    pub opening_hand_first_global_upkeep: bool,
     /// Source-counter discounts for the specified nonmana activated slot.
     /// Slots bearing the Power-up keyword, independently limited per exact object.
     pub power_up_abilities: &'static [u16],
@@ -867,6 +896,7 @@ impl CardExtras {
         zone_replacement: None,
         opening_hand_battlefield: false,
         opening_hand_upkeep_trigger: None,
+        opening_hand_first_global_upkeep: false,
         power_up_abilities: &[],
         power_up_additional_uses: 0,
         power_up_other_creature_reduction: 0,

@@ -111,7 +111,7 @@ fn goblin_construct_deals_damage_only_on_its_controllers_upkeep() {
         );
         assert_eq!(game.state.players[player.other().index()].life, 20);
         assert_eq!(
-            game.state.objects[id as usize].dealt_damage_this_turn,
+            game.state.objects[id as usize].dealt_damage_this_turn(),
             own_upkeep
         );
     }

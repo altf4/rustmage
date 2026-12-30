@@ -1844,10 +1844,10 @@ fn prevention_callback_can_read_both_the_damage_actor_and_its_latest_controller(
 
 #[test]
 fn source_prevention_layout_matches_the_integrated_shared_state_budget() {
-    // Kaladesh adds a paid counter count and an optional scry pointer to the inline resolution.
+    // Pending Endure keeps one checked amount and a flag for sampled Spirit size.
     assert_eq!(
         (std::mem::size_of::<Object>(), std::mem::size_of::<State>()),
-        (160, 6656)
+        (160, 6640)
     );
     if let Ok(path) = std::env::var("RUSTMAGE_TDM_WORLD_LAYOUT") {
         let layout = serde_json::json!({

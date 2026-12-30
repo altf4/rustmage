@@ -270,6 +270,9 @@ impl Announcement {
                         | CastCostClause::OriginDiscardNamed {
                             selected: Some(r), ..
                         }
+                        | CastCostClause::PrintedDiscard {
+                            selected: Some(r), ..
+                        }
                         | CastCostClause::SneakReturn(Some(r))
                         | CastCostClause::WebSlingingReturn(Some(r))
                         | CastCostClause::BeamMeUpReturn(Some(r), _) => r == object,

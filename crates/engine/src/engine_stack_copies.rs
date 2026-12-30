@@ -1,6 +1,15 @@
 //! Owned spell-copy packets, delayed cast triggers, and changes to existing targets.
+use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::{CapturedSpellModification, CastFilter, SpellCopyCount};
+use std::cell::OnceCell;
+
+struct SpellCopyObserver {
+    source: ObjectView,
+    grant: Option<AttachmentTriggerView>,
+    ability: usize,
+    instant_or_sorcery_only: bool,
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -142,6 +151,10 @@ fn delayed_copy_all_spells(item: &SpellView) -> bool {
     )
 }
 impl SpellView {
+    pub(super) fn captured_caster(&self) -> Option<Player> {
+        Some(self.copy_event.as_ref()?.spell.cast?.caster)
+    }
+
     pub(super) fn with_captured_copies(&self) -> impl Iterator<Item = &SpellView> {
         std::iter::successors(Some(self), |item| {
             item.copy_event.as_deref().map(|event| &event.spell)
@@ -162,41 +175,65 @@ impl SpellView {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    /// Retain the last controller of an associated stack object and the final
-    /// choices of an ability referenced by a nontargeting copy effect (CR 608.2h).
+    /// Retain the last controller and chosen spell or ability values for
+    /// pending packets without repeatedly traversing the remaining stack.
     pub(super) fn retain_departing_stack_for_triggers(&mut self, departed: &SpellView) {
-        let ability = matches!(
-            departed.kind,
-            StackKind::ActivatedAbility { .. }
-                | StackKind::TriggeredAbility { .. }
-                | StackKind::DecayedAttack
-        )
-        .then_some(departed);
-        let link = StackLink {
-            id: departed.id,
-            controller: departed.controller,
-        };
-        let retain = |packet: &mut SpellView| {
-            if packet.related_stack.is_some_and(|related| {
-                related.id == link.id && related.controller != link.controller
-            }) && packet.program().is_some_and(|(_, program)| {
-                program.iter().any(|instruction| {
-                    matches!(
-                        instruction,
-                        Instruction::CounterUnlessPay {
-                            subject: crate::cards::CounterSubject::RelatedAbilityController,
-                            ..
-                        } | Instruction::DamagePlayers(PlayerSet::RelatedStackController, _)
-                    )
+        self.retain_departing_stack_packets(|id| (departed.id == id).then_some(departed), false);
+    }
+
+    pub(super) fn retain_stack_batch_for_triggers(&mut self, departed: &[SpellView]) {
+        if departed.is_empty() {
+            return;
+        }
+        let mut packets = linear::IdMap::<Option<&SpellView>>::default();
+        for item in legality_work::rows(departed) {
+            legality_work::stack_spell_batch_rows(1);
+            *packets.entry(u128::from(item.id)) = Some(item);
+        }
+        self.retain_departing_stack_packets(
+            |id| packets.get(u128::from(id)).copied().flatten(),
+            true,
+        );
+    }
+
+    fn retain_departing_stack_packets<'a>(
+        &mut self,
+        departed: impl Fn(u64) -> Option<&'a SpellView>,
+        include_spells: bool,
+    ) {
+        let retain = |packet: &mut SpellView, spell_values: bool| {
+            legality_work::stack_spell_batch_rows(1);
+            if let Some(related) = packet.related_stack
+                && let Some(old) = departed(related.id)
+                && related.controller != old.controller
+                && packet.program().is_some_and(|(_, program)| {
+                    program.iter().any(|instruction| {
+                        matches!(
+                            instruction,
+                            Instruction::CounterUnlessPay {
+                                subject: crate::cards::CounterSubject::RelatedAbilityController,
+                                ..
+                            } | Instruction::DamagePlayers(PlayerSet::RelatedStackController, _)
+                        )
+                    })
                 })
-            }) {
-                packet.related_stack = Some(link);
-            }
-            if let Some(departed) = ability
-                && let Some(event) = packet.copy_event.as_mut()
-                && event.spell.id == link.id
             {
-                event.spell = departed.clone();
+                packet.related_stack = Some(StackLink {
+                    id: old.id,
+                    controller: old.controller,
+                });
+            }
+            if let Some(event) = packet.copy_event.as_mut()
+                && let Some(old) = departed(event.spell.id)
+                && (spell_values
+                    || matches!(
+                        old.kind,
+                        StackKind::ActivatedAbility { .. }
+                            | StackKind::TriggeredAbility { .. }
+                            | StackKind::DecayedAttack
+                    ))
+            {
+                event.spell = old.clone();
             }
         };
         for packet in self
@@ -206,18 +243,59 @@ impl Game {
             .chain(&mut self.state.pending_triggers)
             .chain(&mut self.state.ordering_triggers)
         {
-            retain(packet);
+            retain(packet, include_spells);
         }
         if let Some(copies) = self.state.stack_copy_data.as_mut() {
             for packet in &mut copies.delayed {
-                retain(packet);
+                retain(packet, false);
             }
             if let Some(retarget) = &mut copies.retarget {
-                retain(&mut retarget.item);
-                retain(&mut retarget.template);
+                retain(&mut retarget.item, false);
+                retain(&mut retarget.template, false);
             }
         }
     }
+
+    pub(super) fn prepare_stack_spell_departures<'a>(
+        &mut self,
+        views: impl Iterator<Item = &'a ObjectView>,
+    ) {
+        let mut departures = linear::IdMap::<Option<&ObjectView>>::default();
+        for view in views {
+            legality_work::stack_spell_batch_rows(1);
+            *departures.entry(linear::identity(Some(view.reference))) = Some(view);
+        }
+        if departures.values().is_empty() {
+            return;
+        }
+        self.capture_waiting_stack_source_types(&departures);
+        legality_work::stack_spell_batch_rows(self.state.stack.len());
+        let departed = self
+            .state
+            .stack
+            .extract_if(.., |packet| {
+                packet.kind == StackKind::Spell
+                    && departures
+                        .get(linear::identity(packet.source.map(|source| source.object)))
+                        .is_some()
+            })
+            .collect::<Vec<_>>();
+        self.retain_stack_batch_for_triggers(&departed);
+        let exact = |object| {
+            departures
+                .get(linear::identity(Some(object)))
+                .copied()
+                .flatten()
+        };
+        // Copy observers now retain their departing spell packets. Update those
+        // witnesses and the remaining independent sources before committing moves.
+        self.capture_mana_copy_source_departures(exact);
+        self.capture_turn_callback_source_departures(exact);
+        self.capture_source_prevention_departures(exact);
+        self.capture_source_counter_departures(exact);
+        self.forget_stack_zone_replacement_marks(|object| exact(object).is_some());
+    }
+
     pub(super) fn stack_target_rule_matches<W: ability_world::CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
@@ -718,7 +796,8 @@ impl Game {
                 | Instruction::MayCopyCastSpellWithKeywords(_)
                 | Instruction::MayCopyCastSpellTargetingSource
                 | Instruction::CopyOneOtherControlledCastTarget
-                | Instruction::CopyCastSpellToOtherCreature => Some(1),
+                | Instruction::CopyCastSpellToOtherCreature
+                | Instruction::CopyCastSpellToEachOtherCreature => Some(1),
                 _ => None,
             }) {
                 trigger.copy_event = Some(Box::new(CopyEvent {
@@ -868,7 +947,7 @@ impl Game {
             cast_marker: None,
             damage: 0,
             damaged_this_turn: false,
-            dealt_damage_this_turn: false,
+            damage_dealt_this_turn: DamageDealtThisTurn::None,
             targeted_this_turn_by: 0,
             exerted_this_turn: false,
             dealt_damage_this_incarnation: false,
@@ -1509,7 +1588,7 @@ impl Game {
         if !self.stack_target_relations_hold(&changed, 0) {
             return;
         }
-        self.acquire_stack_target_set(&changed, &previous);
+        self.acquire_stack_target_set(&changed, &previous, None);
         self.state.stack[index] = changed;
     }
 
@@ -1915,7 +1994,7 @@ impl Game {
         if let Some((id, _)) = r.victim {
             if let Some(index) = self.state.stack.iter().position(|s| s.id == id) {
                 let previous = self.state.stack[index].clone();
-                self.acquire_stack_target_set(&r.item, &previous.targets);
+                self.acquire_stack_target_set(&r.item, &previous.targets, None);
                 self.state.stack[index] = r.item.clone();
             }
         } else {
@@ -1986,37 +2065,88 @@ impl Game {
         });
     }
 
-    fn push_targeted_stack_copy(&mut self, mut copy: SpellView) {
+    fn insert_targeted_stack_copy(
+        &mut self,
+        mut copy: SpellView,
+        target_observers: Option<&OnceCell<ability_target_events::TargetObserverIndex>>,
+    ) -> usize {
         self.capture_transform_stack_serial(&mut copy);
-        self.acquire_stack_target_set(&copy, &[]);
-        let copied_by = (copy.kind == StackKind::Spell).then_some(copy.controller);
+        self.acquire_stack_target_set(&copy, &[], target_observers);
         let position = self.state.stack.len();
         self.state.stack.push(copy);
+        position
+    }
+
+    fn push_targeted_stack_copy(&mut self, copy: SpellView) {
+        let copied_by = (copy.kind == StackKind::Spell).then_some(copy.controller);
+        let position = self.insert_targeted_stack_copy(copy, None);
         if let Some(player) = copied_by
             && !self.state.cast_sources.is_empty()
         {
-            let copy = &self.state.stack[position];
-            let kinds =
-                self.current_kinds(copy.source.or_rollback("copied spell has an object").id);
-            for (source, grant, exact_ability) in self.spell_trigger_sources(player, true) {
-                for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
-                    if exact_ability.is_some_and(|exact| index != exact) {
-                        continue;
-                    }
-                    if let TriggerCondition::InstantSorceryCastOrCopied(relation) =
-                        ability.condition.event()
-                        && kinds & (4 | 8) != 0
-                        && relation.matches(source.controller, player)
-                    {
-                        self.queue_instant_sorcery_trigger(&source, index, grant, position);
-                    } else if source.attached_to_player == Some(player)
-                        && ability.condition.event()
-                            == TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
-                        && self.queue_trigger_from(&source, index, grant.map(Box::new))
-                    {
-                        self.state.pending_trigger_mut().event_player = Some(player);
-                    }
+            let observers = self.spell_copy_observers(player);
+            self.dispatch_spell_copy_observers(player, position, &observers, &OnceCell::new());
+        }
+    }
+
+    fn spell_copy_observers(&self, player: Player) -> Vec<SpellCopyObserver> {
+        legality_work::relation_reads(self.state.cast_sources.len());
+        let mut observers = Vec::new();
+        for (source, grant, exact) in self.spell_trigger_sources(player, true) {
+            for (ability, template) in source.trigger_templates_from(grant.as_ref()) {
+                if exact.is_some_and(|slot| slot != ability) {
+                    continue;
                 }
+                let instant_or_sorcery_only = match template.condition.event() {
+                    TriggerCondition::InstantSorceryCastOrCopied(relation)
+                        if relation.matches(source.controller, player) =>
+                    {
+                        true
+                    }
+                    TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
+                        if source.attached_to_player == Some(player) =>
+                    {
+                        false
+                    }
+                    _ => continue,
+                };
+                observers.push(SpellCopyObserver {
+                    source: source.clone(),
+                    grant,
+                    ability,
+                    instant_or_sorcery_only,
+                });
+            }
+        }
+        observers
+    }
+
+    fn dispatch_spell_copy_observers(
+        &mut self,
+        player: Player,
+        position: usize,
+        observers: &[SpellCopyObserver],
+        spell_kinds: &OnceCell<u16>,
+    ) {
+        for observer in legality_work::rows(observers) {
+            if observer.instant_or_sorcery_only {
+                let kinds = spell_kinds.get_or_init(|| {
+                    let copy = &self.state.stack[position];
+                    self.current_kinds(copy.source.or_rollback("copied spell source").id)
+                });
+                if *kinds & (4 | 8) != 0 {
+                    self.queue_instant_sorcery_trigger(
+                        &observer.source,
+                        observer.ability,
+                        observer.grant,
+                        position,
+                    );
+                }
+            } else if self.queue_trigger_from(
+                &observer.source,
+                observer.ability,
+                observer.grant.map(Box::new),
+            ) {
+                self.state.pending_trigger_mut().event_player = Some(player);
             }
         }
     }
@@ -2081,38 +2211,59 @@ impl Game {
         {
             return false;
         }
-        let mut probe = None;
-        for (id, object) in self.state.objects.iter().enumerate() {
-            let id = id as CardId;
-            if object.controller != controller || !self.on_battlefield(id) || !self.is_creature(id)
-            {
-                continue;
-            }
-            let recipient = self.object_ref(id);
-            if recipient == excluded {
-                continue;
-            }
-            let (probe, copy) = probe.get_or_insert_with(|| {
-                let mut probe = self.clone();
-                let copy = probe.allocate_spell_copy(template, controller);
-                (probe, copy)
-            });
-            Self::set_fixed_copy_targets(copy, template, recipient);
-            if probe.fixed_copy_targets_legal(copy) && emit(recipient) {
-                return true;
-            }
+        let query = self.characteristic_query();
+        let mut candidates = legality_work::rows(&self.state.objects)
+            .iter()
+            .enumerate()
+            .filter_map(|(id, object)| {
+                let id = id as CardId;
+                (object.zone == Zone::Battlefield && object.controller == controller)
+                    .then(|| self.object_ref(id))
+                    .filter(|&recipient| recipient != excluded && query.kinds(id) & 1 != 0)
+            })
+            .peekable();
+        if candidates.peek().is_none() {
+            return false;
         }
-        false
+        let mut probe = self.clone();
+        let mut copy = probe.allocate_spell_copy(template, controller);
+        ability_evaluation::during_visit(&probe, || {
+            candidates.any(|recipient| {
+                Self::set_fixed_copy_targets(&mut copy, template, recipient);
+                probe.fixed_copy_targets_legal(&copy) && emit(recipient)
+            })
+        })
     }
 
     pub(super) fn copy_cast_spell_to_creature(&mut self, item: &SpellView, recipient: ObjectRef) {
+        self.copy_cast_spell_to_creatures(item, item.controller, &[recipient]);
+    }
+
+    pub(super) fn copy_cast_spell_to_creatures(
+        &mut self,
+        item: &SpellView,
+        controller: Player,
+        recipients: &[ObjectRef],
+    ) {
         let template = self
             .captured_copy_template(item)
             .or_rollback("validated cast spell copy")
             .clone();
-        let mut copy = self.allocate_spell_copy(&template, item.controller);
-        Self::set_fixed_copy_targets(&mut copy, &template, recipient);
-        self.push_targeted_stack_copy(copy);
+        let target_observers = OnceCell::new();
+        // All copies are placed in one resolution, without priority. The
+        // observers enqueue abilities but cannot alter the frozen cohorts.
+        let copy_observers = (recipients.len() > 1).then(|| self.spell_copy_observers(controller));
+        let spell_kinds = OnceCell::new();
+        for &recipient in legality_work::rows(recipients) {
+            let mut copy = self.allocate_spell_copy(&template, controller);
+            Self::set_fixed_copy_targets(&mut copy, &template, recipient);
+            if let Some(observers) = &copy_observers {
+                let position = self.insert_targeted_stack_copy(copy, Some(&target_observers));
+                self.dispatch_spell_copy_observers(controller, position, observers, &spell_kinds);
+            } else {
+                self.push_targeted_stack_copy(copy);
+            }
+        }
     }
 
     pub(super) fn begin_resolution_spell_copies(&mut self, casts: &[u64], copies: u16) -> bool {

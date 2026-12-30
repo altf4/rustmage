@@ -43,14 +43,15 @@ pub struct CopyRecipe {
     #[serde(skip)]
     pub(super) faces: Option<CopyFaces>,
 }
-/// Signed sampled power with matching or fixed toughness.
+/// Signed sampled base power and toughness. Keep an option niche and use
+/// whole words so a second full-width statistic needs no extra heap storage.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SampledTokenSize {
     upper: std::num::NonZeroU64,
     lower: u64,
     negative: bool,
-    fixed_toughness: Option<i16>,
+    toughness_bits: [u64; 2],
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SampledTokenSize {
@@ -63,11 +64,15 @@ impl SampledTokenSize {
             upper: std::num::NonZeroU64::MIN.saturating_add((magnitude >> 64) as u64),
             lower: magnitude as u64,
             negative: size < 0,
-            fixed_toughness: None,
+            toughness_bits: Self::encode_toughness(size),
         }
     }
-    pub(super) fn with_toughness(mut self, toughness: i16) -> Self {
-        self.fixed_toughness = (self.value() != i128::from(toughness)).then_some(toughness);
+    fn encode_toughness(toughness: i128) -> [u64; 2] {
+        let bits = toughness as u128;
+        [(bits >> 64) as u64, bits as u64]
+    }
+    pub(super) fn with_toughness(mut self, toughness: i128) -> Self {
+        self.toughness_bits = Self::encode_toughness(toughness);
         self
     }
     pub fn value(self) -> i128 {
@@ -81,23 +86,24 @@ impl SampledTokenSize {
         }
     }
     pub(super) fn base(self) -> Stats {
-        let power = self.value();
+        let [high, low] = self.toughness_bits;
         Stats {
-            power,
-            toughness: self.fixed_toughness.map_or(power, i128::from),
+            power: self.value(),
+            toughness: ((u128::from(high) << 64) | u128::from(low)) as i128,
         }
     }
 }
 impl Serialize for SampledTokenSize {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        if let Some(toughness) = self.fixed_toughness {
+        let stats = self.base();
+        if stats.power != stats.toughness {
             use serde::ser::SerializeStruct;
             let mut base = serializer.serialize_struct("SampledTokenSize", 2)?;
-            base.serialize_field("power", &self.value())?;
-            base.serialize_field("toughness", &toughness)?;
+            base.serialize_field("power", &stats.power)?;
+            base.serialize_field("toughness", &stats.toughness)?;
             base.end()
         } else {
-            serializer.serialize_i128(self.value())
+            serializer.serialize_i128(stats.power)
         }
     }
 }
@@ -535,7 +541,7 @@ impl Game {
                     cast_marker: None,
                     damage: 0,
                     damaged_this_turn: false,
-                    dealt_damage_this_turn: false,
+                    damage_dealt_this_turn: DamageDealtThisTurn::None,
                     targeted_this_turn_by: 0,
                     exerted_this_turn: false,
                     dealt_damage_this_incarnation: false,

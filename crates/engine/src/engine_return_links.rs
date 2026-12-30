@@ -200,13 +200,21 @@ enum BlinkControl {
     Attacking(Player),
 }
 
+/// The recipients of copiable values captured before a target's departure.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum ExileCopyRecipient {
+    ControlledSubtype(&'static str),
+    Source(ObjectRef),
+}
+
 /// A suspended instruction's follow-up after all effects of a departure finish.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum ExileContinuation {
     Blink(ImmediateBlink),
-    CopyToSubtype {
-        subtype: &'static str,
+    Copy {
+        recipient: ExileCopyRecipient,
         recipe: CopyRecipe,
         returning: ReturnLinkView,
     },
@@ -224,7 +232,7 @@ impl ExileContinuation {
                             .map(ReturnLinkView::companions_bytes)
                             .sum::<usize>()
                 }
-                Self::CopyToSubtype { returning, .. } => returning.companions_bytes(),
+                Self::Copy { returning, .. } => returning.companions_bytes(),
             }
     }
 }
@@ -723,18 +731,25 @@ impl Game {
         };
         match *continuation {
             ExileContinuation::Blink(blink) => self.resume_immediate_blink(blink),
-            ExileContinuation::CopyToSubtype {
-                subtype,
+            ExileContinuation::Copy {
+                recipient,
                 recipe,
                 returning,
             } => {
                 let item = resolution.item.clone();
-                self.copy_to_controlled_subtype(
-                    item.controller,
-                    subtype,
-                    recipe,
-                    CopyDeadline::NextEndStep,
-                );
+                match recipient {
+                    ExileCopyRecipient::ControlledSubtype(subtype) => {
+                        self.copy_to_controlled_subtype(
+                            item.controller,
+                            subtype,
+                            recipe,
+                            CopyDeadline::NextEndStep,
+                        );
+                    }
+                    ExileCopyRecipient::Source(source) => {
+                        self.apply_temporary_copy(source, recipe, CopyDeadline::EndOfTurn);
+                    }
+                }
                 self.register_delayed_return(&item, returning);
             }
         }
@@ -784,10 +799,10 @@ impl Game {
         self.stage_entries(moves, None);
     }
 
-    pub(super) fn exile_target_and_copy_to_subtype_until_end_step(
+    pub(super) fn exile_target_and_copy(
         &mut self,
         item: &SpellView,
-        subtype: &'static str,
+        recipient: ExileCopyRecipient,
     ) {
         let Some(blueprint) = item.targets.iter().find_map(|bound| {
             bound.object.filter(|reference| {
@@ -817,8 +832,8 @@ impl Game {
         // A linked return can suspend in an as-enters choice before the next
         // instruction. Retain the departing creature's exact copy and return data.
         self.state.active_resolution_mut().exile_continuation =
-            Some(Box::new(ExileContinuation::CopyToSubtype {
-                subtype,
+            Some(Box::new(ExileContinuation::Copy {
+                recipient,
                 recipe,
                 returning,
             }));

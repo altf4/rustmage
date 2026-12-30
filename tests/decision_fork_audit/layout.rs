@@ -23,8 +23,9 @@ check_record!(
     State,
     switch [rng, search_chance, cast_rollback, entry_batch, transform_choices, zone_rules],
     replay [
-        outside_game, library_top, paradigm, linked_choices, combat_rules, combat_payment,
+        outside_game, library_top, emerge_caster, paradigm, linked_choices, combat_rules, combat_payment,
         attack_enlist, attack_exert, ending_turn, turn_skips, untap_skips, player_control, turn_schedule, day_night,
+        previous_turn_casts,
         dungeons, bound_sources, mana_lots, controls, temporary_controls, casting_prohibited,
         noncreature_casting_prohibited, spell_allowance_until_cleanup, damage_prevention_prohibited,
         temporary_abilities, adapt_counter_overrides, self_granted_abilities, suspected,
@@ -100,7 +101,7 @@ check_record!(
     replay [
         zone_changes, damage_sources, damage_to_players, pirate_combat_damage,
         noncombat_damage_received, activated_permanents, cast_names, declared_blockers,
-        combat_blockers,
+        combat_blockers, combat_block_pairs,
         zombie_block_opponents,
         plus_one_counter_recipients, plus_one_counters_put_on_controlled_creatures
     ]
@@ -221,6 +222,14 @@ check_record!(
         next, counter_next, entry_bonuses_ready, counter_order, timestamp_order,
         timestamps_ready, resume, shuffle_after, replacement_resume, tap_events, tap_next, riot
     ]
+);
+
+// Accepted library placements and their private order are reconstructed from
+// the recipient's decisions before the discard context resumes.
+check_record!(
+    discard_events::DiscardContext,
+    switch [],
+    replay [cause, sources, cycled, cycling_x, shuffles, library_top_order, after]
 );
 
 // The copy blueprint and in-flight characteristics are reconstructed from
@@ -374,7 +383,8 @@ check_record!(
         card, copy_kind, owner, controller, zone, generation, phased_out_under,
         phased_out_indirectly, tapped, summoning_sick, flashback, entered_from_cast_spell,
         entered_kicked,
-        cast_marker, damage, damaged_this_turn, dealt_damage_this_turn, targeted_this_turn_by, exerted_this_turn,
+        cast_marker, damage, damaged_this_turn, damage_dealt_this_turn,
+        targeted_this_turn_by, exerted_this_turn,
         dealt_damage_this_incarnation, dealt_combat_damage_this_incarnation,
         deathtouch_since_sba, growth, gained_keywords, counters, used_abilities, loyalty_usage,
         class_level, attached_to, attached_to_player
@@ -398,7 +408,7 @@ check_record!(
         resolved_ability_modifications, ability_removal_sources, characteristic_sources,
         control_change_sources, spell_counter_sources, melded_permanents, merge_departure_orders, merged,
         merge_activations, meld_departure_orders, harnessed, regeneration_shields, source_prevention, damage_life_floors,
-        player_damage_shields, creature_damage_shields, damage_doublers, controlled_damage_doublers,
+        player_damage_shields, creature_damage_shields, nonhuman_source_damage_shields, damage_doublers, controlled_damage_doublers,
         creature_damage_redirections, token_doublers, token_redirections, noncombat_damage_increases,
         color_damage_increases,
         player_or_battle_damage_increases, creature_counter_increases, permanent_counter_increases,
@@ -551,7 +561,7 @@ check_record!(
         proliferate, explore, manifest_sequence, evidence, item, mana_payment, forage,
         repeated_life_choice, target_library, program, pc, target_group,
         original_single_spell_card_target, moved_count, paid_player_counters, exiled_library_land,
-        exiled_library_nonland, remembered_draws, remembered_objects, remembered_resolution_casts,
+        exiled_library_nonland, remembered_draws, remembered_objects, remembered_resolution_casts, linked_owner_casts,
         remembered_copy_recipes,
         sacrificed_power, sacrificed_mana_value, discard_after, optional_wheel, color_sequence,
         discards, selected_discards, milled, discarded_card, discarded_kinds, milled_selection,
@@ -559,6 +569,20 @@ check_record!(
         deferred_search_shuffle, search_result, exile_name_search, optional_searches, choice
     ]
 );
+
+// A pending exact copy recipient and return receipt are reconstructed
+// by resolving the original exile, including its replacement continuation.
+const _: fn(&return_links::ExileContinuation) = |continuation| match continuation {
+    return_links::ExileContinuation::Blink(_) => (),
+    return_links::ExileContinuation::Copy {
+        recipient,
+        recipe: _,
+        returning: _,
+    } => match recipient {
+        return_links::ExileCopyRecipient::ControlledSubtype(_)
+        | return_links::ExileCopyRecipient::Source(_) => (),
+    },
+};
 
 check_record!(search::LibrarySearchWindow, switch [], replay [owner, cards]);
 

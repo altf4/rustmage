@@ -40,6 +40,58 @@ impl Game {
         )
     }
 
+    pub(super) fn start_linked_exile_owner_casts(&mut self, item: &SpellView) -> bool {
+        let Some(source) = item.source else {
+            return false;
+        };
+        let mut by_owner = [Vec::new(), Vec::new()];
+        for object in self.iter_linked_exile_for_cohort(
+            source.object,
+            item.source_ability_origin,
+            item.linked_activation_cohort(),
+        ) {
+            if self.is_exact_face_up_exile_card(object) {
+                let owner = self.state.objects[object.card as usize].owner;
+                by_owner[owner.index()].push(object);
+            }
+        }
+        // CR 607.3 and 608.2f-g: a copied first trigger can create several
+        // links. Give each owner their own group of casts in APNAP order.
+        let active = self.state.active;
+        let first = std::mem::take(&mut by_owner[active.index()]);
+        let second = std::mem::take(&mut by_owner[active.other().index()]);
+        if !second.is_empty() {
+            self.state.active_resolution_mut().linked_owner_casts =
+                Some(Box::new((active.other(), second.into())));
+        }
+        if first.is_empty() {
+            return self.resume_linked_exile_owner_casts();
+        }
+        self.offer_resolution_casts(ResolutionFreeCasts::new(active, Zone::Exile, first, None));
+        true
+    }
+
+    pub(super) fn resume_linked_exile_owner_casts(&mut self) -> bool {
+        let Some(next) = self.state.active_resolution_mut().linked_owner_casts.take() else {
+            return false;
+        };
+        let (owner, remaining) = *next;
+        let candidates = remaining
+            .into_iter()
+            .filter(|&object| self.is_exact_face_up_exile_card(object))
+            .collect::<Vec<_>>();
+        if candidates.is_empty() {
+            return false;
+        }
+        self.offer_resolution_casts(ResolutionFreeCasts::new(
+            owner,
+            Zone::Exile,
+            candidates,
+            None,
+        ));
+        true
+    }
+
     /// Check the intersection, not the union or pairwise overlap, of card
     /// types on exact cards still exiled with this source incarnation. Linked
     /// chapter packets retain their source after the Saga leaves the battlefield.

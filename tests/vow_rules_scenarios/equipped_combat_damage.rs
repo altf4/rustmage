@@ -1,4 +1,5 @@
 use crate::support::*;
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 #[test]
@@ -118,7 +119,6 @@ fn dropkick_bomber_grants_a_sacrifice_to_the_exact_goblin_that_dealt_damage() {
 
 #[test]
 fn a_conditional_grant_checks_its_provider_at_damage_time() {
-    use rustmage_core::cards::authored::CardRules;
     const CONDITIONAL: CardRules = CardRules {
         effect: Effect::Permanent,
         triggers: &[TriggeredAbility {
@@ -160,4 +160,139 @@ fn a_conditional_grant_checks_its_provider_at_damage_time() {
         settle(&mut g);
     }
     assert_eq!(g.state.players[p.index()].life, 22);
+}
+
+const COMBAT_RECIPIENT_EQUIPMENT: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::AttachedCreatureDealtNoCombatDamageToCreatureThisTurn,
+            event: &TriggerCondition::YOUR_END_STEP,
+        },
+        &[Instruction::SacrificeAttachedCreature],
+    )],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn an_equipped_creature_is_spared_after_hitting_a_creature_before_attachment() {
+    let short_bow = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[(short_bow, &COMBAT_RECIPIENT_EQUIPMENT)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let equipment = put(&mut g, p, "Short Bow", Zone::Battlefield);
+    let wearer = put(&mut g, p, "Giant Spider", Zone::Battlefield);
+    let blocker = put(&mut g, p.other(), "Bear Cub", Zone::Battlefield);
+    g.begin_step(Step::BeginCombat);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Attack { card: wearer });
+    act(&mut g, Action::FinishAttackers);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    act(
+        &mut g,
+        Action::Block {
+            blocker,
+            attacker: wearer,
+        },
+    );
+    act(&mut g, Action::FinishBlockers);
+    act(&mut g, Action::Pass);
+    act(&mut g, Action::Pass);
+    assert_eq!(g.state.step, Step::CombatDamage);
+    assert_eq!(g.object_view(blocker).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(wearer).damage, 2);
+
+    assert!(g.attach_equipment(g.object_ref(equipment), g.object_ref(wearer)));
+    g.begin_step(Step::End);
+    g.prepare_triggers();
+    assert!(g.state.stack.is_empty());
+    assert_eq!(g.object_view(wearer).zone, Zone::Battlefield);
+}
+
+#[test]
+fn the_equipped_end_step_uses_joint_damage_facts_and_live_or_last_attachment() {
+    let short_bow = Card::from_name("Short Bow").unwrap();
+    let _rules = fixture_rules::activate(&[(short_bow, &COMBAT_RECIPIENT_EQUIPMENT)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let equipment = put(&mut g, p, "Short Bow", Zone::Battlefield);
+    let wearer = put(&mut g, p, "Giant Spider", Zone::Battlefield);
+    let qualified = put(&mut g, p, "Hill Giant", Zone::Battlefield);
+    let target = put(
+        &mut g,
+        p.other(),
+        "Ajani, Caller of the Pride",
+        Zone::Battlefield,
+    );
+    g.add_counter(target, CounterKind::Loyalty, 6);
+    let target_reference = g.object_ref(target);
+    let hit = |g: &Game, dealer, combat, amount| DamageEvent {
+        source: g.damage_source(dealer),
+        target: Target::Card(target),
+        amount,
+        combat,
+        preventable: true,
+    };
+
+    // Both hits have the same source and victim. Neither hit
+    // qualifies by itself, even though their combined row has both qualities.
+    assert!(!g.is_creature(target));
+    g.apply_damage_batch(&[hit(&g, wearer, true, 1)]);
+    g.change_object_form(
+        target_reference,
+        AnimationSpec {
+            artifact: false,
+            creature_types: AnimationCreatureTypes::Unchanged,
+            base: Some((5, 5)),
+            keywords: Keywords::NONE,
+            duration: AnimationDuration::EndOfTurn,
+        },
+        AnimationTypeMode::AddCreature,
+    );
+    assert!(g.is_creature(target));
+    assert_eq!(g.object_ref(target), target_reference);
+    g.apply_damage_batch(&[
+        hit(&g, wearer, false, 1),
+        hit(&g, wearer, true, 0),
+        hit(&g, qualified, true, 1),
+    ]);
+    assert_eq!(g.object_view(target).damage, 2);
+    g.apply_damage_batch(&[hit(&g, qualified, false, 1)]);
+    assert!(g.object_view(qualified).dealt_damage_this_turn);
+    let mut blinked = g.clone();
+    let previous = blinked.object_ref(qualified);
+    blinked.move_object(qualified, Zone::Exile);
+    blinked.move_object(qualified, Zone::Battlefield);
+    assert_ne!(blinked.object_ref(qualified), previous);
+    assert!(blinked.attach_equipment(blinked.object_ref(equipment), blinked.object_ref(qualified)));
+    blinked.begin_step(Step::End);
+    blinked.prepare_triggers();
+    assert_eq!(blinked.state.stack.len(), 1);
+    settle(&mut blinked);
+    assert_eq!(blinked.object_view(qualified).zone, Zone::Graveyard);
+
+    assert!(g.attach_equipment(g.object_ref(equipment), g.object_ref(wearer)));
+    g.begin_step(Step::End);
+    g.prepare_triggers();
+    assert_eq!(g.state.stack.len(), 1);
+    let mut reattached = g.clone();
+    assert!(reattached.attach_equipment(
+        reattached.object_ref(equipment),
+        reattached.object_ref(qualified)
+    ));
+    settle(&mut reattached);
+    assert_eq!(reattached.object_view(wearer).zone, Zone::Battlefield);
+    assert_eq!(reattached.object_view(qualified).zone, Zone::Battlefield);
+
+    let mut stolen = g.clone();
+    stolen.change_controller(stolen.object_ref(wearer), p.other());
+    settle(&mut stolen);
+    assert_eq!(stolen.object_view(wearer).zone, Zone::Battlefield);
+
+    g.move_object(equipment, Zone::Graveyard);
+    settle(&mut g);
+    assert_eq!(g.object_view(wearer).zone, Zone::Graveyard);
+    assert_eq!(g.object_view(qualified).zone, Zone::Battlefield);
 }

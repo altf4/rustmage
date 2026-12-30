@@ -1003,11 +1003,11 @@ fn sampled_token_size_and_each_actual_tokens_damage_use_the_same_original_life()
             game.state.players[player.index()].life,
             11 - 6 * number as i128
         );
-        assert!(!game.state.objects[spell as usize].dealt_damage_this_turn);
+        assert!(!game.state.objects[spell as usize].dealt_damage_this_turn());
         for id in tokens {
             assert_eq!(game.object_view(id).power, power);
             assert_eq!(game.object_view(id).toughness, power);
-            assert!(game.state.objects[id as usize].dealt_damage_this_turn);
+            assert!(game.state.objects[id as usize].dealt_damage_this_turn());
         }
     }
 }

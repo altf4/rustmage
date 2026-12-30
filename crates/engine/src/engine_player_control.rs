@@ -20,6 +20,7 @@ struct ControlEffect {
 pub(super) struct PlayerControlState {
     pending: [Option<ControlEffect>; 2],
     pending_combat: [Option<ControlEffect>; 2],
+    pending_follow_up_turns: [u64; 2],
     turn: Option<ControlEffect>,
     combat: Option<ControlEffect>,
     next_order: u64,
@@ -41,12 +42,18 @@ pub struct PlayerControlView {
     pub pending: [Option<Player>; 2],
     #[serde(skip_serializing_if = "no_pending_control")]
     pub pending_combat: [Option<Player>; 2],
+    #[serde(skip_serializing_if = "no_pending_follow_up_turns")]
+    pub pending_follow_up_turns: [u64; 2],
     pub current: Option<ControlledPlayer>,
     pub semantic_actor: Option<Player>,
 }
 
 fn no_pending_control(pending: &[Option<Player>; 2]) -> bool {
     *pending == [None; 2]
+}
+
+fn no_pending_follow_up_turns(pending: &[u64; 2]) -> bool {
+    *pending == [0; 2]
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -74,12 +81,31 @@ impl Game {
         });
     }
 
+    pub(super) fn schedule_controlled_turn_follow_up(&mut self, player: Player) {
+        let state = self
+            .state
+            .player_control
+            .as_mut()
+            .or_rollback("player control");
+        let pending = &mut state.pending_follow_up_turns[player.index()];
+        *pending = pending
+            .checked_add(1)
+            .capacity("controlled turn follow-up count");
+    }
+
     pub(super) fn begin_player_control_turn(&mut self) {
         let Some(state) = self.state.player_control.as_mut() else {
             return;
         };
-        state.turn = state.pending[self.state.active.index()].take();
+        let active = self.state.active;
+        state.turn = state.pending[active.index()].take();
         state.combat = None;
+        // Each resolved effect grants its own turn even when a newer effect wins
+        // control. Queue them once the player begins the turn they follow.
+        let follow_ups = std::mem::take(&mut state.pending_follow_up_turns[active.index()]);
+        for _ in 0..follow_ups {
+            self.add_extra_turn(active, false);
+        }
         self.refresh_player_control_visibility();
     }
 
@@ -153,6 +179,7 @@ impl Game {
         Some(PlayerControlView {
             pending: state.pending.map(controller),
             pending_combat: state.pending_combat.map(controller),
+            pending_follow_up_turns: state.pending_follow_up_turns,
             current: state.current(),
             semantic_actor: self.semantic_actor(),
         })

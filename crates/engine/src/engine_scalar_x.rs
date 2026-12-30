@@ -312,14 +312,16 @@ impl Game {
         let Some(minimum) = minimum else {
             return domain;
         };
-        let minimum = u64::from(minimum).max(u64::from(counter_x)).max(u64::from(
-            current
-                .and_then(Announcement::kicker_x_minimum)
-                .unwrap_or(0),
-        ));
-        let Some(cast_maximum) = self.cast_x_ceiling(actor, source, card) else {
+        let Some((cast_minimum, cast_maximum)) = self.cast_x_bounds(actor, source, card) else {
             return domain;
         };
+        let minimum = u64::from(
+            minimum.max(u32::from(counter_x)).max(cast_minimum).max(
+                current
+                    .and_then(Announcement::kicker_x_minimum)
+                    .unwrap_or(0),
+            ),
+        );
         let mut end = self.scalar_x_end(card).min(u64::from(cast_maximum) + 1);
         if let Some(maximum) = current.and_then(|a| a.maximum_timing_x) {
             end = end.min(u64::from(maximum) + 1);
@@ -372,16 +374,7 @@ impl Game {
                         .min(SCALAR_X_END),
                 )
             };
-            for &id in &self.state.static_sources {
-                let source = &self.state.objects[id as usize];
-                if source.controller != actor {
-                    for fragment in source.card.static_fragments() {
-                        if let crate::cards::StaticAbilityFragment::OpponentNoncreatureSpellTaxAtManaValue { minimum, .. } = fragment {
-                            add_minimum(*minimum);
-                        }
-                    }
-                }
-            }
+            self.visit_spell_tax_mana_value_thresholds(actor, source, card, &mut add_minimum);
             if let Some(state) = &self.state.mana_lots {
                 for lot in &state.pools[actor.index()] {
                     if let mana_lots::ManaRestrictionView::SpellManaValueAtLeast(minimum) =
@@ -697,20 +690,20 @@ impl Game {
             proposal.add_life_cost(x);
             self.announced_x_fundable(&proposal, cost)
         };
-        if !fundable(0) {
-            return Vec::new();
-        }
         let Some(source) = a.item.source else {
             return Vec::new();
         };
-        let Some(maximum) = self.cast_x_ceiling(a.item.controller, source.object, source.card)
+        let Some((minimum, maximum)) =
+            self.cast_x_bounds(a.item.controller, source.object, source.card)
         else {
             return Vec::new();
         };
-        let low = last_payable(0, maximum, self.state.objects.len(), fundable);
+        if !fundable(minimum) {
+            return Vec::new();
+        }
         vec![XInterval {
-            minimum: 0,
-            maximum: low,
+            minimum,
+            maximum: last_payable(minimum, maximum, self.state.objects.len(), fundable),
         }]
     }
     fn casualty_x_intervals(&self) -> Vec<XInterval> {
@@ -900,6 +893,11 @@ impl Game {
                 .paid_additional_cost
                 .as_ref()
                 .map_or(0, |paid| u128::from(paid.count)),
+            AmountValue::PaidCreatureSacrificeCount => item
+                .paid_additional_cost
+                .as_ref()
+                .and_then(|paid| paid.sacrificed_creatures)
+                .map_or(0, |count| u128::from(count.get())),
             AmountValue::DiscardEventAmount => item
                 .discard_event
                 .map_or(0, |event| u128::from(event.amount)),
@@ -1520,6 +1518,11 @@ impl Game {
             AmountValue::DeclaredAttackerCount => item.declared_attacker_count(),
             AmountValue::SourceEquipmentCount => self.source_equipment_quantity(item),
             AmountValue::SourceAuraOrEquipmentCount => self.source_aura_or_equipment_quantity(item),
+            AmountValue::PaidDiscardManaValue => item
+                .paid_additional_cost
+                .as_ref()
+                .and_then(|paid| paid.discarded_mana_value)
+                .map_or(0, u128::from),
             AmountValue::SourcePower => self.signed_source_power(item).max(0) as u128,
             AmountValue::SourceMutations => {
                 let source = item.source.or_rollback("source mutation quantity").object;

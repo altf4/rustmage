@@ -1,0 +1,84 @@
+{
+  "name": "Hanweir, the Writhing Township",
+  "catalogue_id": 18163,
+  "oracle_id": "f4905c40-003e-4992-b8d7-3f07ba09c686",
+  "facts_sha256": "ee145449c04e21a2f5f7a4fea98f8d89024e594410e11b0fca304fffda75db97",
+  "physical_metadata_sha256": "ee37cf3694982ca3239253699415f4b7d78711b16e6e67931689558aef0eea36",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HanweirTheWrithingTownship.java",
+  "java_sha256": "93674ca1a1cad5d12c28671bd7b47fb74e25b1d93bcad11ba6f8b2d8deadb0e3",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksTriggeredAbility.java",
+      "sha256": "b1c0703d44571516618d87d74855690f965709f078391ae7cdb7709ce9871cc3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/MeldCard.java",
+      "sha256": "738306a815285c24a02c70744a94ff13dbba77410cad554e11cc739888b5eeff"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SuperType.java",
+      "sha256": "4ec4cf97e8c73dee7d1d0e4be9f4b90eb980dcdcd26698fcb610aed30da9e6cc"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/EldraziHorrorToken.java",
+      "sha256": "0f4e8288fefbc9fe8dff98763514f76254f14e6fc85af0dec5635467362567ee"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/eldritch-moon-release-notes-2016-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "671fe14d-0070-4bc7-8983-707b570f4492",
+    "set": "emn",
+    "collector_number": "130b",
+    "uri": "https://scryfall.com/card/emn/130b/hanweir-the-writhing-township?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/671fe14d-0070-4bc7-8983-707b570f4492",
+    "type_line": "Legendary Creature — Eldrazi Ooze",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Aemn+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "539c8117942c78ad3aa4a01ab00580443bfd4ceb10bc483c1d14f7cb6bc100a8",
+    "oracle_text_sha256": "6fb09c98c1e38d7a69ce9230731c8f4cf5028593d9d2bc2db75df690ca9d782e"
+  },
+  "complete": true,
+  "rules_tests": [
+    "emn_artifact_land_cards::battlements_grants_haste_and_melds_only_with_the_owned_garrison",
+    "emn_artifact_land_cards::township_attacks_with_two_tapped_eldrazi_horrors"
+  ]
+}

@@ -398,6 +398,15 @@ impl Game {
                     }
                     None
                 }
+                K::SacrificeCurrentAttacker => {
+                    let attackers = legality_work::rows(&self.state.attackers);
+                    legality_work::relation_reads(attackers.len());
+                    for attacker in attackers {
+                        let object = self.object_ref(attacker.card);
+                        picks.cohort.insert(linear::identity(Some(object)));
+                    }
+                    None
+                }
                 K::SacrificeBlockingEventAttacker => {
                     if let Some(attacker) = item.entering_object
                         && self.object_ref(attacker.card) == attacker
@@ -417,6 +426,7 @@ impl Game {
                 | K::DeployRememberedExileUnderChooser => Some(&resolution.milled),
                 K::RememberedEntrantCounter(_)
                 | K::CopyCastSpellToOtherCreature
+                | K::CopyCastSpellToEachOtherCreature
                 | K::ReturnRememberedCreature
                 | K::ReturnDiscardedByManaValue { .. } => resolution
                     .remembered_objects
@@ -475,12 +485,20 @@ impl Game {
         player: Player,
     ) -> impl Iterator<Item = ObjectRef> + 'a {
         let picks = self.effect_picks(choice, player);
-        let (arena_len, remembered) =
-            if choice.kind == EffectChoiceKind::DeployRememberedExileUnderChooser {
+        let (arena_len, remembered) = match choice.kind {
+            EffectChoiceKind::DeployRememberedExileUnderChooser => {
                 (0, self.state.active_resolution().milled.as_slice())
-            } else {
-                (self.state.objects.len(), &[][..])
-            };
+            }
+            EffectChoiceKind::CopyCastSpellToEachOtherCreature => (
+                0,
+                self.state
+                    .active_resolution()
+                    .remembered_objects
+                    .as_deref()
+                    .map_or(&[][..], |rows| rows.as_slice()),
+            ),
+            _ => (self.state.objects.len(), &[][..]),
+        };
         (0..arena_len)
             .map(|id| self.object_ref(id as CardId))
             .chain(remembered.iter().copied())
@@ -613,6 +631,11 @@ impl Game {
         }
         if choice.kind == EffectChoiceKind::CopyCastSpellToOtherCreature {
             return player == self.state.active_resolution().item.controller
+                && picks.member(object);
+        }
+        if choice.kind == EffectChoiceKind::CopyCastSpellToEachOtherCreature {
+            return choice.required[player.index()] != 0
+                && !picks.contains(object)
                 && picks.member(object);
         }
         if choice.kind == EffectChoiceKind::ReturnGreatestManaValueNonlandToHand {
@@ -757,12 +780,16 @@ impl Game {
             choice.kind,
             EffectChoiceKind::SacrificeBlockingEventAttacker
                 | EffectChoiceKind::SacrificeDeclaredCombatants
+                | EffectChoiceKind::SacrificeCurrentAttacker
         ) && !picks.member(object)
         {
             return false;
         }
-        if choice.kind == EffectChoiceKind::SacrificeCurrentCombatant
-            && ability_evaluation::attacker(self, object.card).is_none()
+        if matches!(
+            choice.kind,
+            EffectChoiceKind::SacrificeCurrentCombatant
+                | EffectChoiceKind::SacrificeCurrentAttacker
+        ) && ability_evaluation::attacker(self, object.card).is_none()
             && !ability_evaluation::blocking(self, object.card)
         {
             return false;
@@ -1700,7 +1727,7 @@ impl Game {
             self.granted_subtypes(object.card),
             o.is_token(),
             choice.source == object,
-            o.dealt_damage_this_turn,
+            o.dealt_damage_this_turn(),
             || ability_world::CharacteristicWorld::colors(self, object.card),
             || ability_world::CharacteristicWorld::legendary(self, object.card),
             || self.is_suspected(object.card),
@@ -2002,6 +2029,43 @@ impl Game {
             1,
             None,
         )
+    }
+
+    pub(super) fn start_mandatory_cast_copy_order(&mut self, item: &SpellView) -> bool {
+        let Some(source) = item.source else {
+            return false;
+        };
+        let Some(caster) = item.captured_caster() else {
+            return false;
+        };
+        let Some(template) = self.captured_copy_template(item) else {
+            return false;
+        };
+        let mut recipients = Vec::new();
+        self.visit_cast_copy_creature_destinations(template, caster, source.object, |object| {
+            recipients.push(object);
+            false
+        });
+        match recipients.as_slice() {
+            [] => return false,
+            [_] => {
+                self.copy_cast_spell_to_creatures(item, caster, &recipients);
+                return false;
+            }
+            _ => {}
+        }
+        let amount = u32::try_from(recipients.len()).capacity("spell copy cohort count exhausted");
+        let mut choice = EffectChoice::new(
+            source.object,
+            EffectChoiceKind::CopyCastSpellToEachOtherCreature,
+            amount,
+        );
+        choice.required[caster.index()] = amount;
+        let resolution = self.state.active_resolution_mut();
+        resolution.remembered_objects = Some(recipients.into());
+        resolution.choice = Some(Box::new(choice));
+        self.state.pending = Pending::EffectChoice { player: caster };
+        true
     }
 
     pub(super) fn start_effect_choice(
@@ -4671,6 +4735,14 @@ impl Game {
             }
             return false;
         }
+        if choice.kind == EffectChoiceKind::CopyCastSpellToEachOtherCreature {
+            let resolution = self.state.active_resolution_mut();
+            resolution.remembered_objects = None;
+            let item = resolution.item.clone();
+            let caster = item.captured_caster().or_rollback("original spell caster");
+            self.copy_cast_spell_to_creatures(&item, caster, &choice.selected[caster.index()]);
+            return false;
+        }
         if matches!(
             choice.kind,
             EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
@@ -5680,16 +5752,33 @@ impl Game {
             .choice
             .take()
             .or_rollback("pending choice");
-        let player = self.state.active_resolution().item.controller;
-        let ids: Vec<_> = choice.selected[player.index()]
-            .iter()
-            .map(|r| r.card)
-            .collect();
+        let bottom = choice.kind.payment_kind() == EffectChoiceKind::BottomHand;
+        let mut ids = Vec::new();
+        for player in [self.state.active, self.state.active.other()] {
+            let previous_len = ids.len();
+            ids.extend(
+                choice.selected[player.index()]
+                    .iter()
+                    .filter_map(|reference| {
+                        let object = &self.state.objects[reference.card as usize];
+                        (object.zone == Zone::Hand
+                            && object.owner == player
+                            && object.generation == reference.generation
+                            && object.is_card())
+                        .then_some(reference.card)
+                    }),
+            );
+            if ids.len() != previous_len {
+                self.obscure_private_hand_selection(player);
+                if !bottom {
+                    self.forget_library_top(player);
+                }
+            }
+        }
         if ids.is_empty() {
             return;
         }
-        self.obscure_private_hand_selection(player);
-        let events = if choice.kind.payment_kind() == EffectChoiceKind::BottomHand {
+        let events = if bottom {
             let events = self.move_objects_to_library_bottom(&ids, false);
             if choice.kind == EffectChoiceKind::BottomHandRememberCount {
                 let moved = events
@@ -5700,9 +5789,20 @@ impl Game {
             }
             events
         } else {
-            self.forget_library_top(player);
             self.move_objects_raw(&ids, Zone::Library)
         };
+        if !bottom {
+            for event in &events {
+                let owner = event.before.owner;
+                if event.moved
+                    && event.destination == Zone::Library
+                    && self.top_library_card(owner) == Some(event.after.card)
+                    && self.object_ref(event.after.card) == event.after
+                {
+                    self.remember_private_library_top(owner, owner, event.after);
+                }
+            }
+        }
         self.finish_zone_events(&events, &[]);
     }
 

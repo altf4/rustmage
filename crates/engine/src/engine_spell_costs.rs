@@ -1,7 +1,157 @@
 //! Reductions and the total cost locked before mana abilities/payment.
 use super::*;
-use crate::cards::{CastFilter, SpellReductionAmount};
+use crate::cards::{CastFilter, SpellReductionAmount, StaticAbilityFragment};
 use ability_world::CharacteristicWorld;
+use std::collections::{HashMap, HashSet};
+
+#[derive(Default)]
+pub(super) struct StaticSpellTaxes {
+    noncreature: u64,
+    per_prior_spell: u64,
+    chosen_kinds: KindSpellTaxes,
+    players: [SpellTaxes; 2],
+}
+
+#[derive(Default)]
+struct SpellTaxes {
+    creature: u64,
+    noncreature: u64,
+    graveyard_or_exile: u64,
+    off_turn: u64,
+    /// Each distinct mask contributes once, even on a spell with several of its kinds.
+    kinds: KindSpellTaxes,
+    named: HashMap<&'static str, NamedSpellTaxes>,
+    /// Sorted thresholds and their cumulative costs.
+    at_mana_value: Vec<(u64, u64)>,
+}
+
+#[derive(Default)]
+struct KindSpellTaxes(HashMap<u16, u64>);
+
+impl KindSpellTaxes {
+    fn amount_mut(&mut self, kinds: u16) -> &mut u64 {
+        self.0.entry(kinds).or_default()
+    }
+
+    fn tax_matching_kinds(&self, kinds: u16) -> u64 {
+        legality_work::charge(self.0.len());
+        legality_work::static_spell_tax_rows(self.0.len());
+        self.0
+            .iter()
+            .filter(|&(&mask, _)| kinds & mask != 0)
+            .fold(0u64, |total, (_, &amount)| total.saturating_add(amount))
+    }
+}
+
+#[derive(Default)]
+struct NamedSpellTaxes {
+    total: u64,
+    single_name: u64,
+    /// Only a chosen multi-face name can match more than one of a proposed spell's keys.
+    multi_face: HashMap<crate::CardName, u64>,
+}
+
+impl SpellTaxes {
+    fn add_name(&mut self, chosen: crate::CardName, amount: u64) {
+        let mut names = linear::name_keys(chosen.as_str());
+        let Some(first) = names.next() else {
+            return;
+        };
+        let mut keys = names.filter(|&key| key != first).peekable();
+        let multi_face = keys.peek().is_some();
+        let mut seen = HashSet::new();
+        for key in std::iter::once(first).chain(keys) {
+            if multi_face && !seen.insert(key) {
+                continue;
+            }
+            let taxes = self.named.entry(key).or_default();
+            taxes.total = taxes.total.saturating_add(amount);
+            let total = if multi_face {
+                taxes.multi_face.entry(chosen).or_default()
+            } else {
+                &mut taxes.single_name
+            };
+            *total = total.saturating_add(amount);
+        }
+    }
+
+    fn named_tax(&self, name: &'static str) -> u64 {
+        let mut names = linear::name_keys(name);
+        let Some(first) = names.next() else {
+            return 0;
+        };
+        let mut keys = names.filter(|&key| key != first).peekable();
+        if keys.peek().is_none() {
+            legality_work::static_spell_tax_rows(1);
+            return self.named.get(first).map_or(0, |taxes| taxes.total);
+        }
+
+        let mut seen = HashSet::new();
+        let mut counted = HashSet::new();
+        let mut total = 0u64;
+        for key in std::iter::once(first).chain(keys) {
+            if !seen.insert(key) {
+                continue;
+            }
+            legality_work::static_spell_tax_rows(1);
+            if let Some(taxes) = self.named.get(key) {
+                total = total.saturating_add(taxes.single_name);
+                for (&chosen, &amount) in &taxes.multi_face {
+                    legality_work::charge(1);
+                    legality_work::static_spell_tax_rows(1);
+                    if counted.insert(chosen) {
+                        total = total.saturating_add(amount);
+                    }
+                }
+            }
+        }
+        total
+    }
+
+    fn finish_thresholds(&mut self) {
+        linear::order(&mut self.at_mana_value, |&(minimum, _)| u128::from(minimum));
+        let mut cumulative = 0u64;
+        for (_, total) in &mut self.at_mana_value {
+            cumulative = cumulative.saturating_add(*total);
+            *total = cumulative;
+        }
+        self.at_mana_value.dedup_by(|next, current| {
+            if next.0 == current.0 {
+                current.1 = next.1;
+                true
+            } else {
+                false
+            }
+        });
+    }
+
+    fn mana_value_tax(&self, value: u64) -> u64 {
+        let limit = self.at_mana_value.partition_point(|&(minimum, _)| {
+            legality_work::charge(1);
+            legality_work::static_spell_tax_rows(1);
+            minimum <= value
+        });
+        limit.checked_sub(1).map_or(0, |i| self.at_mana_value[i].1)
+    }
+}
+
+fn static_spell_tax(fragment: &StaticAbilityFragment) -> bool {
+    use StaticAbilityFragment::*;
+    matches!(
+        fragment,
+        ControllerCreatureSpellTax(_)
+            | ChosenCardTypeSpellTax(_)
+            | EnchantedPlayerNamedSpellTax(_)
+            | NoncreatureSpellTax(_)
+            | OpponentGraveyardOrExileSpellTax(_)
+            | OpponentNamedSpellTax(_)
+            | OpponentNoncreatureSpellTax(_)
+            | OpponentNoncreatureSpellTaxAtManaValue { .. }
+            | OpponentSpellKindTax { .. }
+            | OpponentSpellTaxDuringOwnTurn(_)
+            | SpellTaxPerPriorCast
+    )
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
@@ -121,6 +271,97 @@ impl Game {
         }
     }
 
+    fn collect_static_spell_taxes(&self) -> StaticSpellTaxes {
+        use StaticAbilityFragment::*;
+
+        let mut taxes = StaticSpellTaxes::default();
+        let query = std::cell::LazyCell::new(|| self.characteristic_query());
+        for &id in legality_work::rows(&self.state.static_sources) {
+            legality_work::relation_reads(1);
+            legality_work::static_spell_tax_rows(1);
+            let object = &self.state.objects[id as usize];
+            if object.zone != Zone::Battlefield {
+                continue;
+            }
+            let source = self.object_ref(id);
+            let controller = object.controller.index();
+            let opponent = object.controller.other().index();
+            let chosen_name = || match CharacteristicWorld::entry_value(self, source) {
+                Some(EntryChoiceValue::CardName(chosen)) => Some(chosen),
+                _ => None,
+            };
+            for (index, group) in object.card.static_ability_groups().iter().enumerate() {
+                if !group.fragments.iter().any(static_spell_tax)
+                    || !query.continuous_group_available(source, index, group)
+                {
+                    continue;
+                }
+                for fragment in group.fragments.iter().filter(|rule| static_spell_tax(rule)) {
+                    legality_work::charge(1);
+                    legality_work::static_spell_tax_rows(1);
+                    let (total, amount) = match *fragment {
+                        ControllerCreatureSpellTax(amount) => {
+                            (&mut taxes.players[controller].creature, u64::from(amount))
+                        }
+                        NoncreatureSpellTax(amount) => (&mut taxes.noncreature, u64::from(amount)),
+                        OpponentNoncreatureSpellTax(amount) => {
+                            (&mut taxes.players[opponent].noncreature, u64::from(amount))
+                        }
+                        OpponentSpellTaxDuringOwnTurn(amount) => {
+                            (&mut taxes.players[opponent].off_turn, u64::from(amount))
+                        }
+                        OpponentGraveyardOrExileSpellTax(amount) => (
+                            &mut taxes.players[opponent].graveyard_or_exile,
+                            u64::from(amount),
+                        ),
+                        SpellTaxPerPriorCast => (&mut taxes.per_prior_spell, 1),
+                        OpponentSpellKindTax { kinds, generic } => (
+                            taxes.players[opponent].kinds.amount_mut(kinds),
+                            u64::from(generic),
+                        ),
+                        ChosenCardTypeSpellTax(amount) => {
+                            let Some(EntryChoiceValue::CardType(kind)) =
+                                CharacteristicWorld::entry_value(self, source)
+                            else {
+                                continue;
+                            };
+                            (
+                                taxes.chosen_kinds.amount_mut(kind.spell_mask()),
+                                u64::from(amount),
+                            )
+                        }
+                        OpponentNamedSpellTax(amount) => {
+                            if let Some(chosen) = chosen_name() {
+                                taxes.players[opponent].add_name(chosen, u64::from(amount));
+                            }
+                            continue;
+                        }
+                        EnchantedPlayerNamedSpellTax(amount) => {
+                            if let Some(player) = object.attached_to_player
+                                && let Some(chosen) = chosen_name()
+                            {
+                                taxes.players[player.index()].add_name(chosen, u64::from(amount));
+                            }
+                            continue;
+                        }
+                        OpponentNoncreatureSpellTaxAtManaValue { minimum, generic } => {
+                            taxes.players[opponent]
+                                .at_mana_value
+                                .push((minimum, u64::from(generic)));
+                            continue;
+                        }
+                        _ => unreachable!("indexed spell tax fragment"),
+                    };
+                    *total = total.saturating_add(amount);
+                }
+            }
+        }
+        for player in &mut taxes.players {
+            player.finish_thresholds();
+        }
+        taxes
+    }
+
     pub(super) fn spell_generic_tax(&self, actor: Player, card: CardId, definition: Card) -> u64 {
         self.spell_generic_tax_at_value(actor, card, definition, definition.fixed_mana_value())
     }
@@ -133,114 +374,66 @@ impl Game {
         definition: Card,
         mana_value: u64,
     ) -> u64 {
-        use crate::cards::StaticAbilityFragment::{
-            ChosenCardTypeSpellTax, EnchantedPlayerNamedSpellTax, NoncreatureSpellTax,
-            OpponentGraveyardOrExileSpellTax, OpponentNamedSpellTax, OpponentNoncreatureSpellTax,
-            OpponentNoncreatureSpellTaxAtManaValue, OpponentSpellKindTax,
-            OpponentSpellTaxDuringOwnTurn, SpellTaxPerPriorCast,
-        };
-
         let object = self.object_ref(card);
         let kinds = self.spell_face_kinds_for(actor, object, definition);
-        let graveyard_or_exile = matches!(self.spell_origin(card), Zone::Graveyard | Zone::Exile);
+        let taxes = ability_evaluation::spell_taxes(self, || self.collect_static_spell_taxes());
+        let player = &taxes.players[actor.index()];
         let prior_spells = self.state.players[actor.index()].spells_cast_this_turn;
-        let mut total = self.turn_spell_generic_cost_increase(actor);
-        if kinds & 1 == 0
-            && let Some(roles) = &self.state.roles
-        {
-            total = total.saturating_add(
-                roles.opposing_noncreature_tax_until_next_turn[actor.other().index()],
-            );
+        let mut total = self
+            .turn_spell_generic_cost_increase(actor)
+            .saturating_add(taxes.per_prior_spell.saturating_mul(prior_spells));
+        if kinds & crate::cards::CREATURE_KIND != 0 {
+            total = total.saturating_add(player.creature);
+        } else {
+            total = total
+                .saturating_add(taxes.noncreature)
+                .saturating_add(player.noncreature)
+                .saturating_add(player.mana_value_tax(mana_value));
+            if let Some(roles) = &self.state.roles {
+                total = total.saturating_add(
+                    roles.opposing_noncreature_tax_until_next_turn[actor.other().index()],
+                );
+            }
         }
         if self.state.active != actor {
-            total = total.saturating_add(u64::from(definition.off_turn_spell_surcharge()));
+            total = total
+                .saturating_add(player.off_turn)
+                .saturating_add(u64::from(definition.off_turn_spell_surcharge()));
         }
-        let spell_name = || {
-            self.copy_recipe(object)
+        if player.graveyard_or_exile != 0
+            && matches!(self.spell_origin(card), Zone::Graveyard | Zone::Exile)
+        {
+            total = total.saturating_add(player.graveyard_or_exile);
+        }
+        if !player.named.is_empty() {
+            let name = self
+                .copy_recipe(object)
                 .and_then(|recipe| recipe.overrides?.name)
-                .unwrap_or_else(|| definition.name())
-        };
-        // A creature on its controller's turn can still incur a tax based on kinds.
-        let only_kind_taxes = self.state.active == actor
-            && !graveyard_or_exile
-            && kinds & 1 != 0
-            && !self.state.entry_values.as_ref().is_some_and(|rows| {
-                rows.iter().any(|row| match row.value {
-                    EntryChoiceValue::CardType(kind) => kind.spell_mask() & kinds != 0,
-                    EntryChoiceValue::CardName(chosen) => chosen.matches(spell_name()),
-                    _ => false,
-                })
-            });
-        let mut query = None;
-        for &id in &self.state.static_sources {
-            if !self.on_battlefield(id) {
-                continue;
-            }
-            let object = &self.state.objects[id as usize];
-            let source = self.object_ref(id);
-            for (index, group) in object.card.static_ability_groups().iter().enumerate() {
-                let amount = group
-                    .fragments
-                    .iter()
-                    .filter_map(|fragment| {
-                        if matches!(fragment, SpellTaxPerPriorCast) {
-                            return Some(prior_spells);
-                        }
-                        let amount = match *fragment {
-                        OpponentSpellKindTax { kinds: taxed, generic }
-                            if object.controller != actor && kinds & taxed != 0 => Some(generic),
-                        _ if only_kind_taxes => None,
-                        NoncreatureSpellTax(amount) if kinds & 1 == 0 => Some(amount),
-                        OpponentSpellTaxDuringOwnTurn(amount)
-                            if object.controller == self.state.active && object.controller != actor =>
-                        {
-                            Some(amount)
-                        }
-                        OpponentNoncreatureSpellTax(amount)
-                            if kinds & 1 == 0 && object.controller != actor =>
-                        {
-                            Some(amount)
-                        }
-                        OpponentNoncreatureSpellTaxAtManaValue { minimum, generic }
-                            if kinds & 1 == 0 && object.controller != actor && mana_value >= minimum => Some(generic),
-                        OpponentGraveyardOrExileSpellTax(amount)
-                            if graveyard_or_exile && object.controller != actor =>
-                        {
-                            Some(amount)
-                        }
-                        OpponentNamedSpellTax(amount) | EnchantedPlayerNamedSpellTax(amount)
-                            if (if matches!(fragment, EnchantedPlayerNamedSpellTax(_)) { object.attached_to_player == Some(actor) } else { object.controller != actor })
-                                && matches!(
-                                    CharacteristicWorld::entry_value(self, source),
-                                    Some(EntryChoiceValue::CardName(chosen)) if chosen.matches(spell_name())
-                                ) =>
-                        {
-                            Some(amount)
-                        }
-                        ChosenCardTypeSpellTax(amount)
-                            if matches!(
-                                CharacteristicWorld::entry_value(self, source),
-                                Some(EntryChoiceValue::CardType(kind)) if kind.spell_mask() & kinds != 0
-                            ) =>
-                        {
-                            Some(amount)
-                        }
-                        _ => None,
-                        };
-                        amount.map(u64::from)
-                    })
-                    .fold(0, u64::saturating_add);
-                if amount != 0
-                    && query
-                        .get_or_insert_with(|| self.characteristic_query())
-                        .continuous_group_available(source, index, group)
-                {
-                    total = total.saturating_add(amount);
-                }
-            }
+                .unwrap_or_else(|| definition.name());
+            total = total.saturating_add(player.named_tax(name));
         }
         total
+            .saturating_add(taxes.chosen_kinds.tax_matching_kinds(kinds))
+            .saturating_add(player.kinds.tax_matching_kinds(kinds))
     }
+
+    pub(super) fn visit_spell_tax_mana_value_thresholds(
+        &self,
+        actor: Player,
+        source: ObjectRef,
+        definition: Card,
+        mut visit: impl FnMut(u64),
+    ) {
+        if self.spell_face_kinds_for(actor, source, definition) & crate::cards::CREATURE_KIND != 0 {
+            return;
+        }
+        let taxes = ability_evaluation::spell_taxes(self, || self.collect_static_spell_taxes());
+        for &(minimum, _) in legality_work::rows(&taxes.players[actor.index()].at_mana_value) {
+            legality_work::static_spell_tax_rows(1);
+            visit(minimum);
+        }
+    }
+
     /// Keep increases and all reductions wide until the final payable total.
     #[allow(clippy::too_many_arguments)] // Keep the distinct cost components explicit.
     pub(super) fn spell_total_with_reductions(
@@ -366,7 +559,7 @@ impl Game {
     pub(super) fn announcement_optional_reduction(a: &Announcement) -> u64 {
         let evidence = a.item.cast.is_some_and(|c| c.evidence == Some(true));
         let bargain = a.item.cast.is_some_and(|c| c.bargain == Some(true));
-        u64::from(if evidence {
+        let optional = u64::from(if evidence {
             a.item
                 .source
                 .or_rollback("cost announcement has object source")
@@ -392,7 +585,13 @@ impl Game {
                 .and_then(|spec| spec.kind.generic_reduction_per_card())
                 .or_rollback("declared discount cost");
             u64::from(count) * u64::from(unit)
-        })
+        });
+        optional.saturating_add(
+            a.cast_costs
+                .as_ref()
+                .and_then(|cost| cost.emerge_mana_value)
+                .unwrap_or(0),
+        )
     }
     pub(super) fn announcement_base_cost(a: &Announcement) -> ManaCost {
         let mut base = a.cost.unwrap_or_else(|| {

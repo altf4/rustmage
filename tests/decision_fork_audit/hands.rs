@@ -12,6 +12,7 @@ macro_rules! hand_cases {
                 $(H::$kind { $($field: _,)* } => stringify!($kind),)+
         H::DeployFaceDownArtifacts => "DeployFaceDownArtifacts",
                 H::DiscardRevealed => "DiscardRevealed",
+                H::DiscardRevealedManaValuePartition { .. } => "DiscardRevealedManaValuePartition",
                 H::ExileRevealedForControlledCast => "ExileRevealedForControlledCast",
                 H::ExileRevealedNonlandCast => "ExileRevealedNonlandCast",
                 H::Behold => "Behold",
@@ -37,6 +38,7 @@ macro_rules! hand_cases {
                 single(audit, &SOURCE, stringify!($kind));
             })+
             revealed_pair(audit);
+            revealed_mana_value_partition(audit);
             gift(audit);
             behold(audit);
         }
@@ -170,6 +172,34 @@ fn revealed_pair(audit: &mut Audit) {
     respond(&mut t, "DiscardRevealed");
     assert!(t.game().observe(P0).hand_choice.is_none());
 }
+fn revealed_mana_value_partition(audit: &mut Audit) {
+    const SOURCE: CardRules = CardRules {
+        activated: &[ActivatedAbility {
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+            ..ability(&[RevealTargetHandDiscardManaValuePartition(3)])
+        }],
+        ..opener(2, 2)
+    };
+    let mut t = Deal::new(&["Hill Giant"])
+        .other(&["Bear Cub", "Solemn Simulacrum", "Forest"])
+        .rules("Hill Giant", &SOURCE)
+        .start(audit);
+    t.activate("Hill Giant", 0);
+    t.pass();
+    respond(&mut t, "DiscardRevealedManaValuePartition");
+    let middle = t.game().observe(P0).hand_choice.unwrap();
+    assert!(matches!(
+        middle.kind,
+        H::DiscardRevealedManaValuePartition {
+            choosing_high: true,
+            ..
+        }
+    ));
+    assert_eq!(middle.selected.len(), 1);
+    respond(&mut t, "DiscardRevealedManaValuePartition");
+    assert!(t.game().observe(P0).hand_choice.is_none());
+}
+
 fn gift(audit: &mut Audit) {
     let mut t = Deal::new(&["Cruelclaw's Heist"])
         .other(&["Bear Cub", "Shock"])

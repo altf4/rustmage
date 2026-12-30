@@ -138,7 +138,14 @@ pub(super) enum Request {
     LifeLoss(LifeLossChoice),
     MeldOrder(MeldOrderingChoice),
     MergeOrder(MergeOrderingChoice),
-    ManaExpiry { player: Player, mask: u8 },
+    DiscardLibraryOrder {
+        player: Player,
+        remaining: SharedVec<ObjectRef>,
+    },
+    ManaExpiry {
+        player: Player,
+        mask: u8,
+    },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -162,6 +169,10 @@ enum Pick {
         mask: u8,
         color: ChoiceColor,
     },
+    DiscardLibraryOrder {
+        player: Player,
+        object: ObjectRef,
+    },
     MeldOrder {
         permanent: ObjectRef,
         destination: Zone,
@@ -178,6 +189,7 @@ enum Pick {
 #[derive(Clone, Copy)]
 enum Selection {
     Zone(ZoneReplacementKind),
+    DiscardLibraryOrder(ObjectRef),
     GameLossSource(ObjectRef),
     GameLossDestination(bool),
     ManaExpiry(ChoiceColor),
@@ -283,6 +295,7 @@ pub(super) struct FrozenRules {
     pub exile_on_battlefield_exit: bool,
     pub bottom_spell: bool,
     pub discard_to_battlefield: bool,
+    pub reveal_discard_to_library_top: bool,
     pub madness: bool,
     pub reflexive_exiles: Vec<(u16, ObjectView)>,
     pub linked_graveyard_exiles: Vec<LinkedGraveyardExile>,
@@ -311,6 +324,7 @@ pub(super) enum ZoneMoveCompletion {
     Plot,
     Adventure(Player),
     LibraryBottom,
+    RevealDiscardToLibraryTop,
     LinkedGraveyardExile(LinkedGraveyardExile),
     ExileWithCounter(CounterKind, u16),
     Madness,
@@ -464,6 +478,9 @@ impl ZoneState {
                             request.effects.len() * std::mem::size_of::<LifeGainReplacementEffect>()
                         }
                         Request::MergeOrder(r) => std::mem::size_of_val(r.components.as_slice()),
+                        Request::DiscardLibraryOrder { remaining, .. } => {
+                            remaining.len() * std::mem::size_of::<ObjectRef>()
+                        }
                         Request::MeldOrder(_) | Request::ManaExpiry { .. } => 0,
                     }
             })
@@ -544,10 +561,22 @@ impl Game {
         }
     }
     pub(super) fn marked_for_exile_on_exit(&self, object: ObjectRef) -> bool {
+        let Some(rules) = &self.state.zone_rules else {
+            return false;
+        };
+        let rows = &rules.exile_on_exit;
+        !rows.is_empty()
+            && ability_evaluation::stack_exile_on_exit_mark(self, object).unwrap_or_else(|| {
+                legality_work::stack_spell_batch_rows(rows.len());
+                rows.contains(&object)
+            })
+    }
+
+    pub(super) fn stack_exile_on_exit_marks(&self) -> &[ObjectRef] {
         self.state
             .zone_rules
             .as_ref()
-            .is_some_and(|state| state.exile_on_exit.contains(&object))
+            .map_or(&[], |rules| rules.exile_on_exit.as_slice())
     }
 
     pub(super) fn mark_exile_on_exit(&mut self, object: ObjectRef) {
@@ -594,28 +623,49 @@ impl Game {
             })
     }
 
+    /// Retire exact marks after planning the whole sweep, while preserving
+    /// unrelated or prevented moves and the ordered keyed return receipts.
+    pub(super) fn forget_stack_zone_replacement_marks(
+        &mut self,
+        departed: impl Fn(ObjectRef) -> bool,
+    ) {
+        if let Some(rules) = &mut self.state.zone_rules {
+            legality_work::stack_spell_batch_rows(rules.dream_exiles.len());
+            rules.dream_exiles.retain(|mark| !departed(mark.object));
+            for rows in [
+                &mut rules.exile_on_exit,
+                &mut rules.graveyard_exile_spells,
+                &mut rules.graveyard_bottom_spells,
+                &mut rules.plot_spells,
+            ] {
+                legality_work::stack_spell_batch_rows(rows.len());
+                rows.retain(|reference| !departed(*reference));
+            }
+        }
+    }
+
     pub(super) fn forget_object_zone_replacements(
         &mut self,
         object: ObjectRef,
         completion: Option<ZoneMoveCompletion>,
+        stack_departures_prepared: bool,
     ) -> Option<SpellResolutionReturn> {
-        self.forget_dream_exile(object);
+        if !stack_departures_prepared {
+            self.forget_dream_exile(object);
+        }
         if let Some(rules) = &mut self.state.zone_rules {
-            if rules.exile_on_exit.contains(&object) {
-                rules.exile_on_exit.retain(|reference| *reference != object);
-            }
-            if rules.graveyard_exile_spells.contains(&object) {
-                rules
-                    .graveyard_exile_spells
-                    .retain(|reference| *reference != object);
-            }
-            if rules.graveyard_bottom_spells.contains(&object) {
-                rules
-                    .graveyard_bottom_spells
-                    .retain(|reference| *reference != object);
-            }
-            if rules.plot_spells.contains(&object) {
-                rules.plot_spells.retain(|reference| *reference != object);
+            if !stack_departures_prepared {
+                for rows in [
+                    &mut rules.exile_on_exit,
+                    &mut rules.graveyard_exile_spells,
+                    &mut rules.graveyard_bottom_spells,
+                    &mut rules.plot_spells,
+                ] {
+                    legality_work::stack_spell_batch_rows(rows.len());
+                    if rows.contains(&object) {
+                        rows.retain(|reference| *reference != object);
+                    }
+                }
             }
             if let Some(groups) = &mut rules.spell_resolution_returns
                 && groups.contains_key(&object)
@@ -795,6 +845,9 @@ impl Game {
                 .components
                 .into_iter()
                 .any(|first| emit(Action::ChooseMeldOrder { first })),
+            Request::DiscardLibraryOrder { remaining, .. } => remaining
+                .iter()
+                .any(|&object| emit(Action::OrderDiscardedLibraryTop { object })),
             Request::MergeOrder(request) => request
                 .components
                 .iter()
@@ -1137,6 +1190,7 @@ impl Game {
                     )),
             exile_on_battlefield_exit,
             madness: false,
+            reveal_discard_to_library_top: false,
             discard_to_battlefield: before.zone == Zone::Hand
                 && own == Some(ZoneReplacementRule::OpponentDiscardToBattlefield)
                 && discard_cause.is_some_and(|cause| cause != before.owner),
@@ -1173,6 +1227,7 @@ impl Game {
                     || rules.shuffle_spell
                     || rules.bottom_spell
                     || rules.discard_to_battlefield
+                    || rules.reveal_discard_to_library_top
                     || rules.madness
                     || !rules.reflexive_exiles.is_empty()
                     || !rules.linked_graveyard_exiles.is_empty()
@@ -1343,6 +1398,48 @@ impl Game {
         ordered.extend(choice.components);
         ordered
     }
+    pub(super) fn order_discarded_library_top(
+        &mut self,
+        player: Player,
+        mut cards: Vec<ObjectRef>,
+    ) -> Vec<ObjectRef> {
+        if cards.len() < 2 {
+            return cards;
+        }
+        let members = linear::IdSet::objects(&cards);
+        let mut used = linear::IdSet::default();
+        let mut ordered = Vec::with_capacity(cards.len());
+        while ordered.len() + 1 < cards.len() {
+            let Some(pick) = self.next_ordered_pick() else {
+                cards.retain(|&object| !used.contains(linear::identity(Some(object))));
+                std::panic::resume_unwind(Box::new(Request::DiscardLibraryOrder {
+                    player,
+                    remaining: cards.into(),
+                }));
+            };
+            let Pick::DiscardLibraryOrder {
+                player: recorded,
+                object,
+            } = pick
+            else {
+                unreachable!("exact discarded card ordering replay prefix");
+            };
+            let key = linear::identity(Some(object));
+            assert_eq!(recorded, player, "owner of the discarded cards");
+            assert!(
+                members.contains(key) && used.insert(key),
+                "unplaced discarded card"
+            );
+            ordered.push(object);
+        }
+        ordered.extend(
+            cards
+                .into_iter()
+                .filter(|&object| !used.contains(linear::identity(Some(object)))),
+        );
+        ordered
+    }
+
     fn plan_zone_move_unrecorded(
         &mut self,
         before: &ObjectView,
@@ -1490,6 +1587,13 @@ impl Game {
         if rules.madness {
             choices.push(ZoneReplacementKind::Madness);
         }
+        if rules.reveal_discard_to_library_top {
+            let optional_only = choices.is_empty();
+            choices.push(ZoneReplacementKind::RevealDiscardToLibraryTop);
+            if optional_only {
+                choices.push(ZoneReplacementKind::DeclineDiscardToLibraryTop);
+            }
+        }
         let entry_exile_prohibited = exile_on_entry && self.graveyard_exile_prohibited(before.id);
         let finalize = |effect| {
             let mut plan = Self::zone_plan(effect, &rules, exile_on_exit);
@@ -1578,6 +1682,9 @@ impl Game {
                 }
                 ZoneReplacementKind::Plot => Some(ZoneMoveCompletion::Plot),
                 ZoneReplacementKind::Madness => Some(ZoneMoveCompletion::Madness),
+                ZoneReplacementKind::RevealDiscardToLibraryTop => {
+                    Some(ZoneMoveCompletion::RevealDiscardToLibraryTop)
+                }
                 ZoneReplacementKind::AdventureExile => Some(ZoneMoveCompletion::Adventure(
                     rules.resolution_face.or_rollback("resolving adventure").0,
                 )),
@@ -1604,7 +1711,10 @@ impl Game {
                 _ => None,
             },
             destination: match effect {
-                ZoneReplacementKind::Prevent => Zone::Graveyard,
+                ZoneReplacementKind::Prevent | ZoneReplacementKind::DeclineDiscardToLibraryTop => {
+                    Zone::Graveyard
+                }
+                ZoneReplacementKind::RevealDiscardToLibraryTop => Zone::Library,
                 ZoneReplacementKind::Shuffle
                 | ZoneReplacementKind::RevealShuffle
                 | ZoneReplacementKind::OmenShuffle
@@ -1706,6 +1816,9 @@ impl Game {
             Request::Zone(zone) => Pending::ZoneReplacement {
                 player: zone.affected,
             },
+            Request::DiscardLibraryOrder { player, .. } => {
+                Pending::ZoneReplacement { player: *player }
+            }
             Request::GameLoss(loss) => Pending::GameLossReplacement {
                 player: loss.player,
             },
@@ -1781,6 +1894,9 @@ impl Game {
     ) -> Result<(), Error> {
         self.choose_ordered_event(Selection::Zone(effect))
     }
+    pub(super) fn choose_discard_library_order(&mut self, object: ObjectRef) -> Result<(), Error> {
+        self.choose_ordered_event(Selection::DiscardLibraryOrder(object))
+    }
     pub(super) fn choose_life_replacement(
         &mut self,
         source: ObjectRef,
@@ -1810,6 +1926,10 @@ impl Game {
                 player: request.affected,
                 public: request.public,
             }),
+            (
+                Request::DiscardLibraryOrder { player, remaining },
+                Selection::DiscardLibraryOrder(object),
+            ) if remaining.contains(&object) => Pick::DiscardLibraryOrder { player, object },
             (Request::GameLoss(request), Selection::GameLossSource(source))
                 if !request.choosing_destination =>
             {

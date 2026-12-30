@@ -4,6 +4,27 @@ use super::*;
 use crate::cards::{CastFilter, CreatureCastQualifier, StaticAbilityFragment, TriggeredAbility};
 use std::sync::Arc;
 
+/// The previous actual turn's spell counts, limited to the supported thresholds.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum PreviousTurnCasts {
+    #[default]
+    NoPreviousTurn,
+    NeitherPlayerCast,
+    NonzeroWithAtMostOneEach,
+    APlayerCastAtLeastTwo,
+}
+
+impl PreviousTurnCasts {
+    pub(super) fn from_completed_turn(counts: [u64; 2]) -> Self {
+        match counts {
+            [0, 0] => Self::NeitherPlayerCast,
+            [0..=1, 0..=1] => Self::NonzeroWithAtMostOneEach,
+            _ => Self::APlayerCastAtLeastTwo,
+        }
+    }
+}
+
 /// Cumulative history. An arriving card need not still be in the graveyard.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
@@ -16,6 +37,7 @@ pub(super) struct ZoneChangeTurnHistory {
     pub(super) controlled_non_skeleton_creature_died: [bool; 2],
     pub(super) death_names: DeathNames,
     pub(super) artifact_entries: [u64; 2],
+    pub(super) planeswalker_entered: [bool; 2],
     pub(super) removed_named_counters: [u128; 2],
     pub(super) graveyard_permanent_named_counters: u128,
 }
@@ -171,6 +193,8 @@ pub(super) struct TurnEventHistory {
     pub(super) cast_names: legality_work::Rows<(Player, &'static str)>,
     declared_blockers: legality_work::Rows<ObjectRef>,
     combat_blockers: legality_work::Rows<ObjectRef>,
+    /// The committed relationships, including combatants subsequently removed from combat.
+    combat_block_pairs: legality_work::Rows<(ObjectRef, ObjectRef)>,
     pub(super) zombie_block_opponents: legality_work::Rows<ObjectRef>,
     plus_one_counter_recipients: [bool; 2],
     plus_one_counters_put_on_controlled_creatures: [u128; 2],
@@ -221,6 +245,7 @@ impl TurnEventHistory {
             + std::mem::size_of_val(self.cast_names.as_slice())
             + std::mem::size_of_val(self.declared_blockers.as_slice())
             + std::mem::size_of_val(self.combat_blockers.as_slice())
+            + std::mem::size_of_val(self.combat_block_pairs.as_slice())
             + std::mem::size_of_val(self.zombie_block_opponents.as_slice())
     }
 }
@@ -373,7 +398,14 @@ impl Game {
         let mut announced: Vec<_> = blockers.iter().map(|&id| self.object_ref(id)).collect();
         linear::order(&mut announced, |&object| linear::identity(Some(object)));
         announced.dedup();
+        let pairs = self
+            .state
+            .selected_blocks
+            .iter()
+            .map(|&(blocker, attacker)| (self.object_ref(blocker), self.object_ref(attacker)))
+            .collect();
         let history = self.turn_event_history_mut();
+        history.combat_block_pairs = pairs;
         history.declared_blockers.extend(announced.iter().copied());
         linear::order(&mut history.declared_blockers, |&object| {
             linear::identity(Some(object))
@@ -395,8 +427,40 @@ impl Game {
         if let Some(history) = &mut self.state.turn_event_history
             && !history.combat_blockers.is_empty()
         {
-            Arc::make_mut(history).combat_blockers.clear();
+            let history = Arc::make_mut(history);
+            history.combat_blockers.clear();
+            history.combat_block_pairs.clear();
         }
+    }
+
+    pub(super) fn grant_trample_to_creatures_blocked_by_target(&mut self, item: &SpellView) {
+        let Some(source) = item.source else {
+            return;
+        };
+        // The spell may already have destroyed the blocker, so read the original
+        // exact target rather than looking for that card among the live blockers.
+        let Some(blocker) = item.targets.first().and_then(|target| target.object) else {
+            return;
+        };
+        let Some(history) = &self.state.turn_event_history else {
+            return;
+        };
+        let recipients: Vec<_> = ability_evaluation::during_visit(self, || {
+            let query = self.characteristic_query();
+            legality_work::relation_reads(history.combat_block_pairs.len());
+            history
+                .combat_block_pairs
+                .iter()
+                .filter_map(|&(prior, attacker)| {
+                    (prior == blocker
+                        && self.on_battlefield(attacker.card)
+                        && self.object_ref(attacker.card) == attacker
+                        && query.kinds(attacker.card) & crate::cards::CREATURE_KIND != 0)
+                        .then_some(attacker.card)
+                })
+                .collect()
+        });
+        self.grant_keyword_effects(&recipients, source.object, Keywords::TRAMPLE);
     }
 
     pub(super) fn record_zombie_block_opponents(&mut self) {
@@ -825,6 +889,7 @@ impl Game {
         let mut facts = [TurnFactsView::default(); 2];
         let mut entered_types = [subtypes::CreatureTypeSet::default(); 2];
         let mut artifact_entries = [0u64; 2];
+        let mut planeswalker_entered = [false; 2];
         for event in events {
             if !event.moved
                 || event.destination != Zone::Battlefield
@@ -839,6 +904,8 @@ impl Game {
             let subtypes = self.granted_subtypes(id);
             let zombie = subtypes.has(object.card, "Zombie");
             let kinds = self.current_kinds(id);
+            planeswalker_entered[controller.index()] |=
+                kinds & crate::cards::PLANESWALKER_KIND != 0;
             let (creature_types, entered_creature_types) = if kinds & (1 | 128) != 0 {
                 entry_history::EntryCreatureTypes::capture(object.card, subtypes)
             } else {
@@ -885,11 +952,14 @@ impl Game {
             }
         }
         for controller in [Player::P0, Player::P1] {
-            let count = artifact_entries[controller.index()];
-            if count != 0 {
-                self.turn_event_history_mut()
-                    .zone_changes
-                    .record_artifact_entry(controller, count);
+            let seat = controller.index();
+            let count = artifact_entries[seat];
+            if count != 0 || planeswalker_entered[seat] {
+                let history = &mut self.turn_event_history_mut().zone_changes;
+                if count != 0 {
+                    history.record_artifact_entry(controller, count);
+                }
+                history.planeswalker_entered[seat] |= planeswalker_entered[seat];
             }
         }
         for (player, event) in self.state.players.iter_mut().zip(facts) {
