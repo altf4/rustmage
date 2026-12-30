@@ -6303,6 +6303,8 @@ pub enum Instruction {
     CopyOneOtherControlledCastTarget,
     /// Copy the causing spell with every target fixed to one other controlled creature.
     CopyCastSpellToOtherCreature,
+    /// The original caster copies their spell once per other legal creature they control.
+    CopyCastSpellToEachOtherCreature,
     MayBlightCopyAttacking,
     /// Exile legal graveyard targets together, then copy the exiled cards and offer free casts.
     ExileTargetsCopyFreeWithBudget {

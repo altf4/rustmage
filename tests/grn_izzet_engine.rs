@@ -630,3 +630,120 @@ fn expansion_global_target_tax_shares_one_funding_quote() {
     assert_eq!(game.state.players[P.index()].mana, [0; 6]);
     assert_eq!(game.object_view(expansion).zone, Zone::Stack);
 }
+
+const MANDATORY_COPY_OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(4, 5),
+    triggers: &[TriggeredAbility {
+        condition: TriggerCondition::SpellCast {
+            relation: CastRelation::Any,
+            filter: CastFilter::OnlyTargeted {
+                filter: &CastFilter::InstantSorcery,
+                target: CastTarget::Source,
+            },
+            ordinal: None,
+        },
+        targets: TargetPlan::NONE,
+        program: &[Instruction::CopyCastSpellToEachOtherCreature],
+    }],
+    ..CardRules::EMPTY
+};
+
+const MANDATORY_COPY_TARGETS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Groups(&[TargetSpec::one(TargetRule::CREATURE), FILTERED_CREATURE]),
+        &[
+            Instruction::damage(1),
+            Instruction::SelectGroup(1),
+            Instruction::damage(1),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn sole_cast_target_copies_to_each_eligible_creature_in_the_casters_order() {
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &MANDATORY_COPY_OBSERVER),
+        (opt, &MANDATORY_COPY_TARGETS),
+    ]);
+    let mut game = scenario(P);
+    let opponent = P.other();
+    let source = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    let forbidden = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    let first = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, P, "Savannah Lions", Zone::Battlefield);
+    let opposing = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let spell = spawn(&mut game, P, opt, Zone::Hand);
+
+    let mut mixed = game.clone();
+    announce(
+        &mut mixed,
+        spell,
+        &[Target::Card(source), Target::Card(first)],
+    );
+    assert_eq!(spell_copy_trigger_count(&mixed), 0);
+    announce(
+        &mut game,
+        spell,
+        &[Target::Card(source), Target::Card(source)],
+    );
+    assert_eq!(spell_copy_trigger_count(&game), 1);
+
+    let mut empty = game.clone();
+    for id in [first, second] {
+        empty.move_object(id, Zone::Graveyard);
+    }
+    pass_pair(&mut empty);
+    assert_eq!(empty.state.pending, Pending::Priority);
+    assert_eq!(empty.state.stack.len(), 1);
+
+    game.move_object(source, Zone::Graveyard);
+    pass_pair(&mut game);
+    assert_eq!(game.state.pending, Pending::EffectChoice { player: P });
+    let selection = |g: &Game, id| Action::ChooseEffectObject {
+        object: g.object_ref(id),
+    };
+    for id in [forbidden, opposing] {
+        let invalid = selection(&game, id);
+        reject(&mut game, invalid);
+    }
+    assert_eq!(
+        game.apply(opponent, selection(&game, second)),
+        Err(Error::WrongActor)
+    );
+    let checkpoint = game.snapshot();
+    let action = selection(&game, second);
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|choice| *choice == action)
+        .unwrap();
+    let mut fork = game.clone();
+    fork.apply_index(P, game.revision(), index).unwrap();
+    act(&mut game, action.clone());
+    assert_eq!(fork.snapshot(), game.snapshot());
+    fork.restore(&checkpoint).unwrap();
+    act(&mut fork, action);
+    assert_eq!(fork.snapshot(), game.snapshot());
+    let action = selection(&game, first);
+    if matches!(game.state.pending, Pending::EffectChoice { .. }) {
+        reject(&mut game, Action::FinishEffectChoice);
+        act(&mut game, action);
+    }
+
+    assert_eq!(spell_copy_trigger_count(&game), 0);
+    assert_eq!(game.state.stack.len(), 3);
+    for (copy, recipient) in game.state.stack[1..].iter().zip([second, first]) {
+        assert!(copy.is_copy);
+        assert_eq!(copy.controller, P);
+        assert_eq!(
+            copy.targets
+                .iter()
+                .map(|bound| (bound.group, bound.target))
+                .collect::<Vec<_>>(),
+            [(0, Target::Card(recipient)), (1, Target::Card(recipient))]
+        );
+    }
+    assert_eq!(game.state.players[P.index()].spells_cast_this_turn, 1);
+}

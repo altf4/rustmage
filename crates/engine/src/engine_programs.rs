@@ -8107,6 +8107,7 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::CopyCastSpellToEachOtherCreature => {}
                 Instruction::CopyOneOtherControlledCastTarget => {
                     if self.start_effect_choice(
                         &item,
