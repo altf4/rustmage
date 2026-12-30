@@ -3139,12 +3139,17 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                 spent[r.card as usize] = true;
             }
         }
+        let sacrifice_query = spec
+            .in_zone(Zone::Battlefield)
+            .kind
+            .sacrifices_permanent_as_cost()
+            .then(|| characteristic_query::CharacteristicQuery::in_world(self));
         let mut candidates = self
             .resources
             .iter()
             .filter_map(|v| {
                 let r = self.reference(v.id);
-                (self.cost_object(spec, r, c.source)
+                (self.cost_object_with_query(spec, r, c.source, sacrifice_query.as_ref())
                     && (!any_graveyard
                         || r != c.source && !self.graveyard_exile_prohibited(r.card))
                     && !spent[r.card as usize]
