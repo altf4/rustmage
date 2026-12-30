@@ -1,6 +1,6 @@
 //! Declared nonmana discard X selects an exact, immediate land and free-spell cohort.
 use crate::support::*;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const SOURCE: CardRules = CardRules {
@@ -181,4 +181,61 @@ fn choose_x_before_the_target_and_pay_exact_discards_for_a_private_owned_branch(
     settle(&mut game);
     assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
     assert_eq!(game.object_view(another_land).zone, Zone::Exile);
+}
+
+const PAID_DISCARD_DAMAGE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::up_to(0, TargetRule::CREATURE_OR_PLANESWALKER)),
+        &[Instruction::UpToTargets(AmountValue::ChosenX)],
+    ),
+    extras: &CardExtras {
+        additional_cost: Some(AdditionalCost {
+            kind: EffectChoiceKind::DiscardXCards(None),
+            filter: SacrificeFilter::ANY,
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn discarded_mana_values_are_frozen_separately_from_the_declared_target_limit() {
+    let _rules = fixture_rules::activate(&[(
+        Card::from_name("Seize the Spoils").unwrap(),
+        &PAID_DISCARD_DAMAGE,
+    )]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "Seize the Spoils", Zone::Hand);
+    let split = put(&mut game, player, "Fire // Ice", Zone::Hand);
+    let double_faced = put(&mut game, player, "Vildin-Pack Outcast", Zone::Hand);
+    let targets = ["Hill Giant", "Grizzly Bears", "Serra Angel"]
+        .map(|name| put(&mut game, opponent, name, Zone::Battlefield));
+    game.state.players[player.index()].mana = [0, 0, 0, 1, 0, 2];
+
+    act(&mut game, Action::AnnounceCast { card: spell });
+    act(&mut game, Action::ChooseX { value: 2 });
+    for target in &targets[..2] {
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(*target),
+            },
+        );
+    }
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(targets[2]),
+        },
+    );
+    pay_packet(&mut game, &[split, double_faced]);
+    let spell = game.state.stack.last().unwrap();
+    assert_eq!(spell.x, Some(2));
+    assert_eq!(spell.targets.len(), 2);
+    let receipt = spell.paid_additional_cost.as_ref().unwrap();
+    assert_eq!(receipt.count, 2);
+    let receipt = serde_json::to_value(receipt).unwrap();
+    assert_eq!(receipt["discarded_mana_value"].as_u64(), Some(9));
 }
