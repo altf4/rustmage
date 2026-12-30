@@ -1388,3 +1388,76 @@ fn mill_then_transform_uses_the_actual_colorless_creature_cards_in_own_graveyard
         assert!(game.object_view(source).tapped);
     }
 }
+
+#[test]
+fn targeted_attacker_edict_tracks_combat_entries_departures_and_the_chooser() {
+    const REMOVE: CardRules = CardRules {
+        effect: Effect::Creature(4, 4),
+        activated: &[ActivatedAbility::battlefield(
+            ActivationCost::ZERO,
+            one(TargetRule::CREATURE),
+            &[Instruction::RemoveFromCombat(Subject::Targets)],
+        )],
+        ..CardRules::EMPTY
+    };
+    let edict = Card::from_name("Fog").unwrap();
+    let remove = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(edict, &SACRIFICE_ATTACKER), (remove, &REMOVE)]);
+    let mut game = scenario(Q);
+    let source = put(&mut game, Q, "Ilharg, the Raze-Boar", Zone::Battlefield);
+    let removed = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let idle = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let arrival = put(&mut game, Q, "Grizzly Bears", Zone::Hand);
+    let remover = spawn(&mut game, P, remove, Zone::Battlefield);
+    let spell = spawn(&mut game, P, edict, Zone::Hand);
+    let forest = put(&mut game, P, "Forest", Zone::Battlefield);
+    game.begin_step(Step::BeginCombat);
+    passes(&mut game);
+    act(&mut game, Action::Attack { card: source });
+    act(&mut game, Action::Attack { card: removed });
+    act(&mut game, Action::FinishAttackers);
+    passes(&mut game);
+    let object = game.object_ref(arrival);
+    act(&mut game, Action::PutHandCreature { object });
+    if matches!(game.state.pending, Pending::Mobilize { .. }) {
+        act(
+            &mut game,
+            Action::ChooseMobilizeDefender {
+                defender: CombatDefender::Player(P),
+            },
+        );
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(arrival).zone, Zone::Battlefield);
+    if game.actor() == Some(Q) {
+        act(&mut game, Action::Pass);
+    }
+    activate(&mut game, remover, Some(Target::Card(removed)));
+    settle(&mut game);
+    if game.actor() == Some(Q) {
+        act(&mut game, Action::Pass);
+    }
+
+    act(&mut game, Action::TapMana { card: forest });
+    cast(&mut game, spell, Some(Target::Player(Q)));
+    passes(&mut game);
+    assert_eq!(game.actor(), Some(Q));
+    let sacrifice = Action::Sacrifice {
+        object: game.object_ref(arrival),
+    };
+    let checkpoint = game.snapshot();
+    assert_eq!(game.apply(P, sacrifice.clone()), Err(Error::WrongActor));
+    assert_eq!(game.snapshot(), checkpoint);
+    for card in [remover, removed, idle] {
+        let object = game.object_ref(card);
+        reject(&mut game, Action::Sacrifice { object });
+    }
+    assert!(game.legal_actions().contains(&Action::Sacrifice {
+        object: game.object_ref(source)
+    }));
+    branch(&mut game, sacrifice);
+    settle(&mut game);
+    assert_eq!(game.object_view(arrival).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(source).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(removed).zone, Zone::Battlefield);
+}

@@ -398,6 +398,15 @@ impl Game {
                     }
                     None
                 }
+                K::SacrificeCurrentAttacker => {
+                    let attackers = legality_work::rows(&self.state.attackers);
+                    legality_work::relation_reads(attackers.len());
+                    for attacker in attackers {
+                        let object = self.object_ref(attacker.card);
+                        picks.cohort.insert(linear::identity(Some(object)));
+                    }
+                    None
+                }
                 K::SacrificeBlockingEventAttacker => {
                     if let Some(attacker) = item.entering_object
                         && self.object_ref(attacker.card) == attacker
@@ -771,6 +780,7 @@ impl Game {
             choice.kind,
             EffectChoiceKind::SacrificeBlockingEventAttacker
                 | EffectChoiceKind::SacrificeDeclaredCombatants
+                | EffectChoiceKind::SacrificeCurrentAttacker
         ) && !picks.member(object)
         {
             return false;
