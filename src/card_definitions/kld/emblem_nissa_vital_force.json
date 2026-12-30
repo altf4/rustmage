@@ -51,5 +51,8 @@
     "response_sha256": "daea1bad1b144801ded429fb7fc11c29b2a81deaf37cf9fc9f6ea300e28af0d1",
     "oracle_text_sha256": "068bf44a69a83326fd1b85d3a9d1aea48e4a1c58c0f277ef1de55c786781d63f"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_green_gold_cards.rs::nissa_vital_force_animates_and_recurs_and_its_emblem_observes_landfall"
+  ]
 }
