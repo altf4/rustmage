@@ -234,6 +234,41 @@ fn a_bound_spell_retarget_can_keep_its_originals_or_change_one_of_two_targets() 
 }
 
 #[test]
+fn retargeting_a_counterspell_cannot_make_it_target_itself() {
+    let redirect = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(redirect, &REDIRECT)]);
+    let mut game = scenario(P);
+    let first = put(&mut game, P, "Shock", Zone::Hand);
+    let second = put(&mut game, P, "Consider", Zone::Hand);
+    let counter = put(&mut game, Q, "Counterspell", Zone::Hand);
+    let redirect = spawn(&mut game, Q, redirect, Zone::Hand);
+    cast(&mut game, first, Some(Target::Player(Q)));
+    cast(&mut game, second, None);
+    act(&mut game, Action::Pass);
+    cast(&mut game, counter, Some(Target::Spell(first)));
+    cast(&mut game, redirect, Some(Target::Spell(counter)));
+    passes(&mut game);
+    reject(
+        &mut game,
+        Action::SetStackTarget {
+            index: 0,
+            target: Target::Spell(counter),
+        },
+    );
+    branch(
+        &mut game,
+        Action::SetStackTarget {
+            index: 0,
+            target: Target::Spell(second),
+        },
+    );
+    branch(&mut game, Action::FinishStackTargets);
+    passes(&mut game);
+    assert_eq!(game.object_view(second).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(first).zone, Zone::Stack);
+}
+
+#[test]
 fn a_wide_bound_retarget_walks_one_live_candidate_group() {
     const WIDE: CardRules = CardRules {
         effect: Effect::Spell(
