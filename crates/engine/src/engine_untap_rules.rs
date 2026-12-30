@@ -5,6 +5,24 @@ use crate::cards::{StaticAbilityFragment, UntapRestriction};
 use ability_world::CharacteristicWorld;
 use characteristic_query::CharacteristicQuery;
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static UNTAP_ATTACHMENT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[inline]
+fn untap_attachment_row() {
+    #[cfg(feature = "test-support")]
+    UNTAP_ATTACHMENT_ROWS.set(UNTAP_ATTACHMENT_ROWS.get() + 1);
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_untap_attachment_rows() -> usize {
+        UNTAP_ATTACHMENT_ROWS.replace(0)
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
 pub(super) enum UntapCause {
@@ -17,6 +35,22 @@ pub(super) enum UntapCause {
 pub(super) struct UntapStepChoice {
     pub(super) remaining: legality_work::Rows<ObjectRef>,
     declined: legality_work::Rows<ObjectRef>,
+    limit: Option<u16>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct UntapStepSelection {
+    pub(super) candidates: legality_work::Rows<ObjectRef>,
+    pub(super) selected: legality_work::Rows<ObjectRef>,
+    limit: u16,
+}
+
+impl UntapStepSelection {
+    pub(super) fn owned_bytes(&self) -> usize {
+        std::mem::size_of::<Self>()
+            + (self.candidates.len() + self.selected.len()) * std::mem::size_of::<ObjectRef>()
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -255,76 +289,174 @@ impl Game {
                 || matches!(cause, UntapCause::ControllerStep(player)
                     if state.next_players_untap_locks[player.index()].get(id as usize)
                         == Some(&Some(recipient)))
-                || matches!(cause, UntapCause::ControllerStep(player)
-                    if state.next_untap_kind_locks[player.index()] != 0
-                        && world.object(id).controller == player
-                        && world.kinds(id) & state.next_untap_kind_locks[player.index()] != 0)
+                || Self::untap_kind_locked(world, id, cause)
                 || state.source_linked_effects.iter().any(|row| {
-                    if row.recipient != recipient {
-                        return false;
-                    }
-                    let prohibits = match row.kind {
-                        SourceLinkedEffectKind::PreventUntap => true,
-                        SourceLinkedEffectKind::PreventControllerUntapWhileSourceTapped
-                        | SourceLinkedEffectKind::PreventControllerUntapWhileSourceControlled => {
-                            matches!(cause, UntapCause::ControllerStep(player) if player == world.object(id).controller)
-                        }
-                        _ => false,
-                    };
-                    prohibits && source_linked_effects::active(world, row)
+                    row.recipient == recipient && Self::linked_untap_prohibited(world, row, cause)
                 })
         }) {
             return false;
         }
         let query = CharacteristicQuery::in_world(world);
-        let object = world.object(id);
-        let prohibits = |restriction: UntapRestriction, source: ObjectRef| {
-            if matches!(restriction, UntapRestriction::All) {
-                return true;
+        !Self::printed_untap_prohibited(world, &query, recipient, recipient, cause, false)
+            && !world.attachment_sources().iter().any(|&source| {
+                untap_attachment_row();
+                let object = world.object(source);
+                object.zone == Zone::Battlefield
+                    && object.attached_to == Some(recipient)
+                    && Self::printed_untap_prohibited(
+                        world,
+                        &query,
+                        world.reference(source),
+                        recipient,
+                        cause,
+                        true,
+                    )
+            })
+    }
+
+    fn untap_kind_locked<W: CharacteristicWorld + ?Sized>(
+        world: &W,
+        id: CardId,
+        cause: UntapCause,
+    ) -> bool {
+        matches!(cause, UntapCause::ControllerStep(player)
+        if world.object(id).controller == player
+        && world.roles().is_some_and(|roles| {
+            let kinds = roles.next_untap_kind_locks[player.index()];
+            kinds != 0 && world.kinds(id) & kinds != 0
+        }))
+    }
+
+    fn linked_untap_prohibited<W: CharacteristicWorld + ?Sized>(
+        world: &W,
+        row: &source_linked_effects::SourceLinkedEffectView,
+        cause: UntapCause,
+    ) -> bool {
+        let prohibits = match row.kind {
+            SourceLinkedEffectKind::PreventUntap => true,
+            SourceLinkedEffectKind::PreventControllerUntapWhileSourceTapped
+            | SourceLinkedEffectKind::PreventControllerUntapWhileSourceControlled => {
+                matches!(cause, UntapCause::ControllerStep(player)
+                    if player == world.object(row.recipient.card).controller)
             }
-            if !matches!(cause, UntapCause::ControllerStep(player) if player == object.controller) {
-                return false;
-            }
-            let active = |value| {
-                world.game().stat_value_in_world(
-                    world,
-                    value,
-                    source,
-                    world.object(source.card).controller,
-                ) != 0
-            };
-            match restriction {
-                UntapRestriction::ControllerStepUnless(value) => !active(value),
-                UntapRestriction::ControllerStepIf(value) => active(value),
-                UntapRestriction::ControllerStep | UntapRestriction::All => true,
-            }
+            _ => false,
         };
-        for (index, group) in object.card.static_ability_groups().iter().enumerate() {
-            if query.continuous_group_available(recipient, index, group)
-                && group.fragments.iter().any(|fragment| {
-                    matches!(*fragment,
-                    StaticAbilityFragment::SelfUntap(rule) if prohibits(rule,recipient))
+        prohibits && source_linked_effects::active(world, row)
+    }
+
+    fn printed_untap_prohibited<W: CharacteristicWorld + ?Sized>(
+        world: &W,
+        query: &CharacteristicQuery<'_, W>,
+        source: ObjectRef,
+        recipient: ObjectRef,
+        cause: UntapCause,
+        attached: bool,
+    ) -> bool {
+        let provider = world.object(source.card);
+        let controller_step = matches!(cause, UntapCause::ControllerStep(player)
+            if player == world.object(recipient.card).controller);
+        let holds = |value| {
+            world
+                .game()
+                .stat_value_in_world(world, value, source, provider.controller)
+                != 0
+        };
+        provider
+            .card
+            .static_ability_groups()
+            .iter()
+            .enumerate()
+            .any(|(index, group)| {
+                group.fragments.iter().any(|fragment| {
+                    let restriction = match *fragment {
+                        StaticAbilityFragment::SelfUntap(rule) if !attached => rule,
+                        StaticAbilityFragment::AttachedUntap(rule) if attached => rule,
+                        _ => return false,
+                    };
+                    query.continuous_group_available(source, index, group)
+                        && (restriction == UntapRestriction::All
+                            || (controller_step
+                                && match restriction {
+                                    UntapRestriction::ControllerStepUnless(value) => !holds(value),
+                                    UntapRestriction::ControllerStepIf(value) => holds(value),
+                                    UntapRestriction::ControllerStep | UntapRestriction::All => {
+                                        true
+                                    }
+                                }))
                 })
-            {
-                return false;
+            })
+    }
+
+    fn untap_step_blocked_objects(
+        &self,
+        query: &CharacteristicQuery<'_, Self>,
+        player: Player,
+        recipients: Option<&linear::IdSet>,
+    ) -> linear::IdSet {
+        let mut blocked = linear::IdSet::default();
+        let cause = UntapCause::ControllerStep(player);
+        if let Some(exertions) = &self.state.exertions {
+            for row in exertions.iter().filter(|row| row.player == player) {
+                blocked.insert(linear::identity(Some(row.object)));
             }
         }
-        for &source in world.attachment_sources() {
-            let object = world.object(source);
-            if object.zone != Zone::Battlefield || object.attached_to != Some(recipient) {
-                continue;
+        if let Some(roles) = &self.state.roles {
+            for &recipient in &roles.next_controller_untap_locks {
+                if self.state.objects[recipient.card as usize].controller == player {
+                    blocked.insert(linear::identity(Some(recipient)));
+                }
             }
-            for (index, group) in object.card.static_ability_groups().iter().enumerate() {
-                if query.continuous_group_available(world.reference(source), index, group)
-                    && group.fragments.iter().any(|fragment| matches!(*fragment,
-                        StaticAbilityFragment::AttachedUntap(rule) if prohibits(rule,world.reference(source))))
-                {
-                    return false;
+            for &recipient in roles.next_players_untap_locks[player.index()]
+                .iter()
+                .flatten()
+            {
+                blocked.insert(linear::identity(Some(recipient)));
+            }
+            for row in &roles.source_linked_effects {
+                if Self::linked_untap_prohibited(self, row, cause) {
+                    blocked.insert(linear::identity(Some(row.recipient)));
                 }
             }
         }
-        true
+        for &source in &self.state.attachment_sources {
+            untap_attachment_row();
+            let object = &self.state.objects[source as usize];
+            if object.zone == Zone::Battlefield
+                && let Some(recipient) = object.attached_to
+                && self.object_ref(recipient.card) == recipient
+                && self.on_battlefield(recipient.card)
+                && recipients.map_or_else(
+                    || self.state.objects[recipient.card as usize].controller == player,
+                    |recipients| recipients.contains(recipient.card),
+                )
+                && !blocked.contains(linear::identity(Some(recipient)))
+                && Self::printed_untap_prohibited(
+                    self,
+                    query,
+                    self.object_ref(source),
+                    recipient,
+                    cause,
+                    true,
+                )
+            {
+                blocked.insert(linear::identity(Some(recipient)));
+            }
+        }
+        blocked
     }
+
+    fn step_untap_allowed(
+        &self,
+        query: &CharacteristicQuery<'_, Self>,
+        blocked: &linear::IdSet,
+        recipient: ObjectRef,
+        cause: UntapCause,
+    ) -> bool {
+        !blocked.contains(linear::identity(Some(recipient)))
+            && !Self::untap_kind_locked(self, recipient.card, cause)
+            && !Self::printed_untap_prohibited(self, query, recipient, recipient, cause, false)
+    }
+
     /// Return actual untaps controlled by the player taking this untap step.
     /// Effect untaps never contribute to this step receipt.
     pub(super) fn untap_objects(&mut self, ids: &[CardId], cause: UntapCause) -> u64 {
@@ -346,11 +478,25 @@ impl Game {
         }
         // Decide the entire group before removing any stun counter. Untaps
         // caused by the turn-based action or one effect occur simultaneously.
-        let allowed: Vec<_> = ids
-            .iter()
-            .copied()
-            .filter(|&id| self.on_battlefield(id) && self.untap_allowed(id, cause))
-            .collect();
+        let allowed: Vec<_> = match cause {
+            UntapCause::Effect => ids
+                .iter()
+                .copied()
+                .filter(|&id| self.on_battlefield(id) && self.untap_allowed(id, cause))
+                .collect(),
+            UntapCause::ControllerStep(player) => {
+                let query = self.characteristic_query();
+                let recipients = linear::card_ids(ids);
+                let blocked = self.untap_step_blocked_objects(&query, player, Some(&recipients));
+                ids.iter()
+                    .copied()
+                    .filter(|&id| {
+                        self.on_battlefield(id)
+                            && self.step_untap_allowed(&query, &blocked, self.object_ref(id), cause)
+                    })
+                    .collect()
+            }
+        };
         let mut count = 0;
         let mut untapped = Vec::new();
         for id in allowed {
@@ -402,30 +548,53 @@ impl Game {
         let may_skip = |fragment: &StaticAbilityFragment| {
             matches!(fragment, StaticAbilityFragment::MaySkipOwnUntap)
         };
-        let remaining: Vec<_> = self
-            .state
-            .static_sources
-            .iter()
-            .rev()
-            .copied()
-            .filter_map(|id| {
-                let object = &self.state.objects[id as usize];
-                (object.zone == Zone::Battlefield
-                    && object.controller == active
+        let mut remaining = Vec::new();
+        let mut limit: Option<u16> = None;
+        let query = std::cell::OnceCell::new();
+        for &id in self.state.static_sources.iter().rev() {
+            let object = &self.state.objects[id as usize];
+            if object.controller == active {
+                if object.zone == Zone::Battlefield
                     && object.tapped
                     && object.card.static_fragments().any(may_skip)
-                    && self.continuous_fragment_available(id, may_skip)
-                    && self.untap_allowed(id, UntapCause::ControllerStep(active)))
-                .then(|| self.object_ref(id))
-            })
-            .collect();
+                    && query
+                        .get_or_init(|| self.characteristic_query())
+                        .continuous_fragment_available(id, may_skip)
+                {
+                    remaining.push(self.object_ref(id));
+                }
+            } else if object.zone == Zone::Battlefield
+                || object.zone == Zone::Command && object.card.is_emblem()
+            {
+                for (index, group) in object.card.static_ability_groups().iter().enumerate() {
+                    for fragment in group.fragments {
+                        if let StaticAbilityFragment::OpponentUntapStepLimit(cap) = *fragment
+                            && limit.is_none_or(|previous| cap < previous)
+                            && query
+                                .get_or_init(|| self.characteristic_query())
+                                .continuous_group_available(self.object_ref(id), index, group)
+                        {
+                            limit = Some(cap);
+                        }
+                    }
+                }
+            }
+        }
+        if !remaining.is_empty() {
+            let query = query.get_or_init(|| self.characteristic_query());
+            let cause = UntapCause::ControllerStep(active);
+            let blocked = self.untap_step_blocked_objects(query, active, None);
+            remaining
+                .retain(|&recipient| self.step_untap_allowed(query, &blocked, recipient, cause));
+        }
+        drop(query);
         if remaining.is_empty() {
-            self.commit_active_player_untaps(&[]);
-            return false;
+            return self.start_untap_step_selection(&[], limit);
         }
         self.state.pending = Pending::UntapStepChoice(Box::new(UntapStepChoice {
             remaining: remaining.into(),
             declined: Default::default(),
+            limit,
         }));
         true
     }
@@ -443,15 +612,83 @@ impl Game {
             choice.declined.push(object);
         }
         if choice.remaining.is_empty() {
-            self.commit_active_player_untaps(&choice.declined);
-            self.begin_step(Step::Upkeep);
-            self.give_priority();
+            if !self.start_untap_step_selection(&choice.declined, choice.limit) {
+                self.begin_step(Step::Upkeep);
+                self.give_priority();
+            }
         } else {
             self.state.pending = Pending::UntapStepChoice(choice);
         }
     }
 
-    fn commit_active_player_untaps(&mut self, declined: &[ObjectRef]) {
+    fn start_untap_step_selection(&mut self, declined: &[ObjectRef], limit: Option<u16>) -> bool {
+        if let Some(limit) = limit {
+            if limit == 0 {
+                self.commit_active_player_untaps(Some(&[]), &[]);
+                return false;
+            }
+            let active = self.state.active;
+            let query = self.characteristic_query();
+            let mut blocked = self.untap_step_blocked_objects(&query, active, None);
+            for &recipient in declined {
+                blocked.insert(linear::identity(Some(recipient)));
+            }
+            let cause = UntapCause::ControllerStep(active);
+            // Determine what would untap before applying any replacements. An
+            // untap replaced by removing a stun counter still uses a selection.
+            let candidates: Vec<_> = self
+                .state
+                .objects
+                .iter()
+                .enumerate()
+                .filter_map(|(id, object)| {
+                    let id = id as CardId;
+                    let reference = self.object_ref(id);
+                    (object.zone == Zone::Battlefield
+                        && object.controller == active
+                        && object.tapped
+                        && self.step_untap_allowed(&query, &blocked, reference, cause))
+                    .then_some(reference)
+                })
+                .collect();
+            drop(query);
+            if candidates.len() > usize::from(limit) {
+                self.state.pending = Pending::UntapStepSelection(Box::new(UntapStepSelection {
+                    candidates: candidates.into(),
+                    selected: Default::default(),
+                    limit,
+                }));
+                return true;
+            }
+            self.commit_active_player_untaps(Some(&candidates), &[]);
+        } else {
+            self.commit_active_player_untaps(None, declined);
+        }
+        false
+    }
+
+    pub(super) fn select_untap_step_permanent(&mut self, object: ObjectRef) {
+        let Pending::UntapStepSelection(choice) = &mut self.state.pending else {
+            unreachable!("untap step selection");
+        };
+        choice.selected.push(object);
+        if choice.selected.len() == usize::from(choice.limit) {
+            let Pending::UntapStepSelection(choice) =
+                std::mem::replace(&mut self.state.pending, Pending::Priority)
+            else {
+                unreachable!("untap step selection");
+            };
+            self.commit_active_player_untaps(Some(&choice.selected), &[]);
+            self.begin_step(Step::Upkeep);
+            self.give_priority();
+        }
+    }
+
+    fn commit_active_player_untaps(
+        &mut self,
+        selected: Option<&[ObjectRef]>,
+        declined: &[ObjectRef],
+    ) {
         let active = self.state.active;
         let also_untap = |fragment: &StaticAbilityFragment| {
             matches!(fragment, StaticAbilityFragment::UntapDuringOtherUntapSteps)
@@ -506,6 +743,10 @@ impl Game {
             }
         }
         if other_permanents || other_creatures {
+            // Visit the union in object order. An individual off-turn
+            // ability and a controller-wide one share one untap attempt.
+            let individual = linear::card_ids(&other);
+            other.clear();
             other.extend(
                 self.state
                     .objects
@@ -516,16 +757,18 @@ impl Game {
                         (object.zone == Zone::Battlefield
                             && object.controller != active
                             && object.tapped
-                            && (other_permanents || self.is_creature(id)))
+                            && (other_permanents
+                                || individual.contains(id)
+                                || self.is_creature(id)))
                         .then_some(id)
                     }),
             );
-            // One simultaneous untap attempt per permanent, even when it has
-            // an individual off-turn untap ability and a controller-wide one.
-            other.sort_unstable();
-            other.dedup();
         }
-        let count = if declined.is_empty() && other.is_empty() && !self.has_untap_rules() {
+        let count = if selected.is_none()
+            && declined.is_empty()
+            && other.is_empty()
+            && !self.has_untap_rules()
+        {
             let mut count = 0;
             for object in &mut self.state.objects {
                 if object.zone == Zone::Battlefield && object.controller == active && object.untap()
@@ -535,6 +778,8 @@ impl Game {
             }
             count
         } else {
+            let selected = selected.map(linear::IdSet::objects);
+            let declined = linear::IdSet::objects(declined);
             let ids: Vec<_> = self
                 .state
                 .objects
@@ -542,9 +787,13 @@ impl Game {
                 .enumerate()
                 .filter_map(|(id, object)| {
                     let id = id as CardId;
+                    let identity = linear::identity(Some(self.object_ref(id)));
                     (object.zone == Zone::Battlefield
                         && object.controller == active
-                        && !declined.contains(&self.object_ref(id)))
+                        && selected.as_ref().map_or_else(
+                            || !declined.contains(identity),
+                            |selected| selected.contains(identity),
+                        ))
                     .then_some(id)
                 })
                 .chain(other)

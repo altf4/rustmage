@@ -11,12 +11,17 @@ use std::ops::RangeBounds;
 #[cfg(feature = "test-support")]
 thread_local! {
     static LAYERED_STAT_WORK: std::cell::Cell<(usize, usize)> = const { std::cell::Cell::new((0, 0)) };
+    static CONTRIBUTOR_KEYWORD_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 #[cfg(feature = "test-support")]
 impl Game {
     pub fn take_layered_stat_work() -> (usize, usize) {
         LAYERED_STAT_WORK.replace((0, 0))
+    }
+
+    pub fn take_contributor_keyword_rows() -> usize {
+        CONTRIBUTOR_KEYWORD_ROWS.replace(0)
     }
 }
 
@@ -56,6 +61,63 @@ struct LiveStatIndex {
     blockers: Vec<(usize, usize)>,
 }
 
+struct ContributorProviders {
+    attachments: linear::IdMap<Vec<CardId>>,
+    keywords: Vec<CardId>,
+}
+
+// These are the printed fragments interpreted by the additive provider loop
+// in layered_stats. Other layers and linked attachments are evaluated separately.
+fn supplies_additive_stats(fragment: &StaticAbilityFragment) -> bool {
+    matches!(
+        fragment,
+        StaticAbilityFragment::DeathBaronLord
+            | StaticAbilityFragment::ScalingModifier(_)
+            | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
+            | StaticAbilityFragment::ControlledCreaturesWithCounterBonus { .. }
+            | StaticAbilityFragment::ControlledCreaturesWithManaValueAtMostBonus { .. }
+            | StaticAbilityFragment::ControlledMulticoloredCreatureBonus { .. }
+            | StaticAbilityFragment::CreatureGroupTapStateBonus { .. }
+            | StaticAbilityFragment::CreatureGroupBonus { .. }
+            | StaticAbilityFragment::CreatureGroupScaling { .. }
+            | StaticAbilityFragment::CreatureGroupRecipientScaling { .. }
+            | StaticAbilityFragment::ControlledCreatureBonusPerSubtype { .. }
+            | StaticAbilityFragment::NontokenCreatureBonusPerSameName
+            | StaticAbilityFragment::ControlledLegendaryCreatureBonus(_)
+            | StaticAbilityFragment::OtherControlledLegendaryCreatureBonus(_)
+            | StaticAbilityFragment::ControlledLegendaryCreatureScaling { .. }
+    )
+}
+
+// These are the shared printed providers read by the fallback battlefield
+// loop in base_keywords. Intrinsic, attached, and evaluated layer-six
+// keywords have their own lookups.
+fn supplies_battlefield_keywords(fragment: &StaticAbilityFragment) -> bool {
+    matches!(
+        fragment,
+        StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
+            | StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
+            | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
+            | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
+            | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
+            | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
+            | StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
+            | StaticAbilityFragment::ControlledEquippedCreatureKeywords(_)
+            | StaticAbilityFragment::ControlledTappedKeywords { .. }
+            | StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
+            | StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
+            | StaticAbilityFragment::ControlledMulticoloredCreatureKeywords(_)
+            | StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
+            | StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }
+            | StaticAbilityFragment::PlusOnePlacedKeywords { .. }
+            | StaticAbilityFragment::DeathBaronLord
+            | StaticAbilityFragment::KeywordGrant(_)
+            | StaticAbilityFragment::StaticRuleGrant(_)
+            | StaticAbilityFragment::CounterKeywords(_)
+            | StaticAbilityFragment::CounterRule(_)
+    )
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game> {
     world: &'a W,
@@ -64,6 +126,7 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     attackers: OnceCell<linear::IdIndex>,
     source_terms: RefCell<linear::IdMap<Vec<(StatValue, i128)>>>,
     stat_providers: Option<StatProviderIndex>,
+    contributor_providers: Option<Box<ContributorProviders>>,
     live_stat_index: OnceCell<LiveStatIndex>,
     legendary_creature_counts: [OnceCell<i128>; 2],
     hand_card_counts: OnceCell<[usize; 2]>,
@@ -99,6 +162,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             attackers: OnceCell::new(),
             source_terms: Default::default(),
             stat_providers: None,
+            contributor_providers: None,
             live_stat_index: OnceCell::new(),
             legendary_creature_counts: Default::default(),
             hand_card_counts: OnceCell::new(),
@@ -120,33 +184,19 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let mut index: Option<StatProviderIndex> = None;
         for (slot, &source) in legality_work::rows(sources).iter().enumerate() {
             let card = self.world.object(source).card;
-            let mut fragments = card.static_fragments();
-            let nonempty = fragments.clone().next().is_some();
-            let source_only = nonempty
-                && fragments.clone().all(|fragment| {
+            let mut modifiers = card
+                .static_fragments()
+                .filter(|fragment| supplies_additive_stats(fragment));
+            let has_modifiers = modifiers.clone().next().is_some();
+            let source_only = has_modifiers
+                && modifiers.all(|fragment| {
                     matches!(
                         fragment,
                         StaticAbilityFragment::ScalingModifier(modifier)
                             if modifier.subject == crate::cards::ScalingSubject::Source
                     )
                 });
-            // A CDA already supplied this object's layer-seven base stats.
-            let cda_only = nonempty
-                && fragments
-                    .clone()
-                    .all(|fragment| matches!(fragment, StaticAbilityFragment::DynamicStats(_)));
-            // These clauses contribute earlier-layer abilities and indexed base
-            // values only. They never provide an additive stat term.
-            let enchanted_player_base_only = card.live_static_effects().iter().any(|effect| {
-                effect.recipients == crate::cards::LiveStatRecipients::EnchantedPlayerCreatures
-            }) && fragments.all(|fragment| {
-                matches!(fragment,
-                    StaticAbilityFragment::RemoveLiveAbilities(_)
-                    | StaticAbilityFragment::LiveBase(..)
-                    | StaticAbilityFragment::EnchantedPlayerNonmanaNonloyaltyActivationsProhibited
-                )
-            });
-            if source_only || cda_only || enchanted_player_base_only {
+            if source_only || !has_modifiers {
                 let index = index.get_or_insert_with(|| StatProviderIndex {
                     shared: sources[..slot].to_vec(),
                     ..StatProviderIndex::default()
@@ -161,6 +211,37 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         self.stat_providers = index;
         self
+    }
+
+    /// Crew and saddle use the same derived characteristics for a whole exact cohort.
+    pub(super) fn with_contributor_index(self) -> Self {
+        let mut query = self.with_stat_provider_index();
+        let mut attachments: linear::IdMap<Vec<CardId>> = linear::IdMap::default();
+        for &source in legality_work::rows(query.attachment_sources()) {
+            let object = query.object(source);
+            if object.zone == Zone::Battlefield
+                && let Some(target) = object.attached_to
+            {
+                attachments
+                    .entry(linear::identity(Some(target)))
+                    .push(source);
+            }
+        }
+        let keywords = CharacteristicWorld::static_source_candidates(&query)
+            .into_iter()
+            .filter(|&source| {
+                query
+                    .recipe(source)
+                    .definition
+                    .static_fragments()
+                    .any(supplies_battlefield_keywords)
+            })
+            .collect();
+        query.contributor_providers = Some(Box::new(ContributorProviders {
+            attachments,
+            keywords,
+        }));
+        query
     }
 
     fn stat_providers_for(&self, id: CardId) -> impl Iterator<Item = CardId> + '_ {
@@ -903,7 +984,17 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         if let Some(evaluation) = evaluation {
             stats += evaluation.equipped_creature_bonus(id);
         }
-        for &source in self.attachment_sources() {
+        let sources = self.contributor_providers.as_deref().map_or_else(
+            || self.attachment_sources(),
+            |index| {
+                let key = linear::identity(Some(self.reference(id)));
+                index
+                    .attachments
+                    .get(key)
+                    .map_or(&[][..], |sources| legality_work::rows(sources))
+            },
+        );
+        for &source in sources {
             let object = self.object(source);
             if object.zone != Zone::Battlefield {
                 continue;
@@ -1063,7 +1154,15 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let target_kinds = LazyCell::new(|| self.current_kinds(id));
         let attacking = LazyCell::new(|| CharacteristicWorld::attacking(self, id));
         let subtypes = LazyCell::new(|| self.granted_subtypes(id));
-        for source in CharacteristicWorld::static_source_candidates(self) {
+        let sources = self.contributor_providers.as_deref().map_or_else(
+            || std::borrow::Cow::Owned(CharacteristicWorld::static_source_candidates(self)),
+            |index| {
+                #[cfg(feature = "test-support")]
+                CONTRIBUTOR_KEYWORD_ROWS.set(CONTRIBUTOR_KEYWORD_ROWS.get() + index.keywords.len());
+                std::borrow::Cow::Borrowed(legality_work::rows(&index.keywords))
+            },
+        );
+        for &source in sources.iter() {
             let object = self.object(source);
             if object.zone != Zone::Battlefield
                 && !(object.zone == Zone::Command && object.card.is_emblem())
@@ -2254,6 +2353,12 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     }
     fn characteristic_row_owner(&self) -> Option<ability_evaluation::LayerOwner> {
         self.world.characteristic_row_owner()
+    }
+    // This query preserves the underlying name, controller and zone. Share
+    // exactly that earlier-layer fact without sharing the full layer cache.
+    fn controlled_battlefield_name_count(&self, controller: Player, name: &'static str) -> usize {
+        self.world
+            .controlled_battlefield_name_count(controller, name)
     }
     fn legendary(&self, id: CardId) -> bool {
         self.world.legendary(id)

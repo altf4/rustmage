@@ -56,6 +56,14 @@ mod hou_eternalize;
 mod hou_green;
 mod hou_white;
 mod interruptions;
+mod kld_counter_payment;
+mod kld_dubious;
+mod kld_library;
+mod kld_outcomes;
+mod kld_rashmi;
+mod kld_scry;
+mod kld_spells;
+mod kld_turn;
 mod layout;
 mod library;
 mod links;
@@ -134,6 +142,8 @@ macro_rules! families {
 }
 families! {
     hands: [HandCardChoice],
+    kld_counter_payment: [PlayerCounterAmount],
+    kld_turn: [UntapStepSelection],
     xln_black_red: [RevealedLibraryLifeChoice],
     links: [LinkedExile, RevealedLinkedPlay],
     piles: [LinkedChoice],
@@ -482,4 +492,25 @@ fn aer_exact_source_and_counter_amount_forks() {
     let mut audit = Audit::default();
     aer_green_effects::exercise(&mut audit);
     audit.check(&[K::EffectChoice, K::SourceCounterAmount]);
+}
+
+#[test]
+fn kld_named_search_forks() {
+    let mut audit = Audit::default();
+    kld_outcomes::exercise(&mut audit);
+    audit.check(&[K::CardName, K::EffectChoice]);
+}
+
+#[test]
+fn kld_public_top_spell_forks() {
+    let mut audit = Audit::default();
+    kld_rashmi::exercise(&mut audit);
+    audit.check(&[K::ResolutionCasts]);
+}
+
+#[test]
+fn kld_chosen_exiled_creature_forks() {
+    let mut audit = Audit::default();
+    kld_dubious::exercise(&mut audit);
+    audit.check(&[K::EffectLibrarySelection, K::EffectChoice]);
 }

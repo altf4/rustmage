@@ -1,0 +1,58 @@
+{
+  "name": "Refurbish",
+  "catalogue_id": 17921,
+  "oracle_id": "e4e61fe3-27a4-4149-bdfb-67dcfc8eb32c",
+  "facts_sha256": "443c6b122966014fb97432a9765bc23a61f8b91db6fd1f9512c1d24a28df0b52",
+  "physical_metadata_sha256": "1822bf08cfcbc1ca272c15a1d3097a8b70b7d867fb39450fe90b2548711c7ff4",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/Refurbish.java",
+  "java_sha256": "6d21dffae4e1452076825feb81f4e208a29b5f7b01af88571ca29815034a278a",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToBattlefieldTargetEffect.java",
+      "sha256": "abe66ed520da230ceeb0b52a5f89f86e188e49e6606da66ff0f83b2d55747287"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaladesh-release-notes-2016-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "f60e2ac4-f21f-4232-abc8-db078472408b",
+    "set": "kld",
+    "collector_number": "25",
+    "uri": "https://scryfall.com/card/kld/25/refurbish?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f60e2ac4-f21f-4232-abc8-db078472408b",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Akld+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
+    "oracle_text_sha256": "7f2719924bac9255fc7f972df4f7eafa18122a9522fd72aab94ca60995016f4b"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/kld_white_blue_cards.rs::refurbish_returns_only_an_artifact_from_its_controllers_graveyard"
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "name": "Consulate Surveillance",
+  "catalogue_id": 17900,
+  "oracle_id": "06d62e22-df9c-488e-8d2d-793eaf4cd75c",
+  "facts_sha256": "6b13f6104e6ab8f264c003611ff8f0252cdf64307383106e17cf6f158dbf4f06",
+  "physical_metadata_sha256": "999d7c491d6d4f7e458383979e483977e29c752805e27fd3d82f5a7e45f8c45d",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ConsulateSurveillance.java",
+  "java_sha256": "92f0fc9a8a02c21121eb89397db78d730fb1615c40038981b4c1031aeffd2953",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleActivatedAbility.java",
+      "sha256": "db94fb83e343cb87799b0b9f07f487e017d17a8d0b4252abadf57d4cbefbff89"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/PayEnergyCost.java",
+      "sha256": "399a4b34291a13551d13b6e2411d5b482fa3bd26da43ca2da16521ff5a81ca16"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/PreventAllDamageFromChosenSourceToYouEffect.java",
+      "sha256": "551bbfcced70436a67448ec217b21dd1555592c14524379418669206ec174db4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/GetEnergyCountersControllerEffect.java",
+      "sha256": "417e7defe78c0faa2929c325e9cc8b4e09dff33984b1daa6f1a60c1010ad5fef"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaladesh-release-notes-2016-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "72c92238-7765-48ee-a799-9e8b68ec118d",
+    "set": "kld",
+    "collector_number": "10",
+    "uri": "https://scryfall.com/card/kld/10/consulate-surveillance?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/72c92238-7765-48ee-a799-9e8b68ec118d",
+    "type_line": "Enchantment",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Akld+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
+    "oracle_text_sha256": "02a1681ad2f879daf89dfd6997a9e552049b9a89a9bdf10e6dae5327a366a5ba"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/kld_white_blue_cards.rs::consulate_surveillance_pays_two_and_shields_its_controller_from_the_exact_source"
+  ]
+}

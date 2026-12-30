@@ -315,10 +315,10 @@ impl Game {
         mut emit: impl FnMut(EntryChoiceValue) -> bool,
     ) -> bool {
         if let Pending::CardName { kind, .. } = self.state.pending {
+            if let Some(&Action::ChooseEntryValue { value }) = proposed {
+                return kind.matches(value) && emit(value);
+            }
             if kind == EntryChoiceKind::ArtifactCardName {
-                if let Some(&Action::ChooseEntryValue { value }) = proposed {
-                    return kind.matches(value) && emit(value);
-                }
                 return crate::CardName::artifacts()
                     .any(|name| emit(EntryChoiceValue::CardName(name)));
             }
@@ -356,12 +356,12 @@ impl Game {
             EntryChoiceKind::NonbasicLandCardName => crate::CardName::lands()
                 .filter(|name| !name.is_basic_land())
                 .any(|name| emit(EntryChoiceValue::CardName(name))),
-            kind @ (EntryChoiceKind::NonlandCardName | EntryChoiceKind::NonbasicCardName) => {
-                crate::CardName::all()
-                    .map(EntryChoiceValue::CardName)
-                    .filter(|&value| kind.matches(value))
-                    .any(emit)
-            }
+            kind @ (EntryChoiceKind::NonlandCardName
+            | EntryChoiceKind::NonbasicCardName
+            | EntryChoiceKind::NonartifactNonlandCardName) => crate::CardName::all()
+                .map(EntryChoiceValue::CardName)
+                .filter(|&value| kind.matches(value))
+                .any(emit),
             EntryChoiceKind::ArtifactCardName => {
                 if let Some(&Action::ChooseEntryValue { value }) = proposed {
                     return EntryChoiceKind::ArtifactCardName.matches(value) && emit(value);

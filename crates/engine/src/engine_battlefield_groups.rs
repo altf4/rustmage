@@ -697,7 +697,22 @@ impl Game {
                 amount,
                 keywords,
             } => {
-                let stats = Stats::scaled(power, toughness, self.item_amount(amount, item));
+                // A group power/toughness modifier can use a signed source
+                // power. Quantity consumers such as damage still use zero
+                // when their source power is negative.
+                let stats = if amount == AmountValue::SourcePower {
+                    let power_factor = self.signed_source_power(item);
+                    Stats {
+                        power: i128::from(power)
+                            .checked_mul(power_factor)
+                            .capacity("power representation exhausted"),
+                        toughness: i128::from(toughness)
+                            .checked_mul(power_factor)
+                            .capacity("toughness representation exhausted"),
+                    }
+                } else {
+                    Stats::scaled(power, toughness, self.item_amount(amount, item))
+                };
                 for &id in &ids {
                     self.state.objects[id as usize].growth += stats;
                 }
@@ -853,6 +868,7 @@ impl Game {
                 self.effect_counters(changes, replacements::ResumeMode::Program);
             }
             Destroy | Exile => self.move_battlefield_ids(ids, effect == Exile),
+            ReturnToHand => self.return_battlefield_ids(&ids, None),
         }
     }
 

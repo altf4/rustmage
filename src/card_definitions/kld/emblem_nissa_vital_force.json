@@ -1,0 +1,58 @@
+{
+  "name": "@emblem/kld-nissa-vital-force",
+  "catalogue_id": 17852,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "7b284a2937b46f68afb0fa74db64602f41394a00bba7138289b0d6a1e0fb760c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/command/emblems/NissaVitalForceEmblem.java",
+  "java_sha256": "152924d682808eb45346199bdcef918598cbee009fcf576df4661dd2fab56532",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldControlledTriggeredAbility.java",
+      "sha256": "febb133cfc64c8de3ed6f341e228fd6b1f73c96a43a8fac22d378d279dad6065"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/command/Emblem.java",
+      "sha256": "a3e808f23d208af21a3e3312599b2481555f49fe330a533878931e69dbc2189d"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaladesh-release-notes-2016-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "54986eaa-1bbb-4d34-ae09-fa7de2627ba0",
+    "set": "tkld",
+    "collector_number": "11",
+    "uri": "https://scryfall.com/card/tkld/11/nissa-vital-force-emblem?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/54986eaa-1bbb-4d34-ae09-fa7de2627ba0",
+    "type_line": "Emblem — Nissa",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atkld+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true",
+    "response_sha256": "daea1bad1b144801ded429fb7fc11c29b2a81deaf37cf9fc9f6ea300e28af0d1",
+    "oracle_text_sha256": "068bf44a69a83326fd1b85d3a9d1aea48e4a1c58c0f277ef1de55c786781d63f"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/kld_green_gold_cards.rs::nissa_vital_force_animates_and_recurs_and_its_emblem_observes_landfall"
+  ]
+}

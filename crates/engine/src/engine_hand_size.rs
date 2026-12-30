@@ -9,7 +9,7 @@ pub struct HandSizeSourceView {
     pub timestamp: u64,
     /// The value of this setter before considering availability or other setters.
     /// None denotes no limit for a setter or no assigned value for an adjustment.
-    pub maximum: Option<u16>,
+    pub maximum: Option<u64>,
     /// Signed modifier rather than an assignment to the maximum.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub adjustment: Option<i16>,
@@ -55,6 +55,7 @@ pub(super) enum HandSizeSetting {
     Unlimited,
     UnlimitedBoth,
     Fixed(u16),
+    SourceCounters(CounterKind),
     Adjustment { opponent: bool, amount: i16 },
     OpponentGraveyardTypes { base: u16, minimum: u16 },
 }
@@ -64,6 +65,7 @@ impl HandSizeSetting {
             F::NoMaximumHandSize => Some(Self::Unlimited),
             F::PlayersNoMaximumHandSize => Some(Self::UnlimitedBoth),
             F::MaximumHandSize(n) => Some(Self::Fixed(n)),
+            F::MaximumHandSizeBySourceCounters(kind) => Some(Self::SourceCounters(kind)),
             F::AdjustMaximumHandSize { opponent, amount } => {
                 Some(Self::Adjustment { opponent, amount })
             }
@@ -79,7 +81,7 @@ impl HandSizeSetting {
     fn affects(self, controller: Player, player: Player) -> bool {
         match self {
             Self::OpponentGraveyardTypes { .. } => player == controller.other(),
-            Self::Unlimited | Self::Fixed(_) => player == controller,
+            Self::Unlimited | Self::Fixed(_) | Self::SourceCounters(_) => player == controller,
             Self::UnlimitedBoth => true,
             Self::Adjustment { opponent, .. } => (player != controller) == opponent,
         }
@@ -338,17 +340,21 @@ impl Game {
                     size -= i128::from(row.amount);
                 }
             }
-            usize::try_from(size.max(0)).capacity("maximum hand size exhausted")
+            usize::try_from(size.max(0)).unwrap_or(usize::MAX)
         })
     }
     fn hand_size_assignment(
         &self,
         row: &HandSizeSource,
         controller: Player,
-    ) -> (Option<u16>, bool) {
+    ) -> (Option<u64>, bool) {
         match row.setting {
             HandSizeSetting::Unlimited | HandSizeSetting::UnlimitedBoth => (None, true),
-            HandSizeSetting::Fixed(maximum) => (Some(maximum), true),
+            HandSizeSetting::Fixed(maximum) => (Some(u64::from(maximum)), true),
+            HandSizeSetting::SourceCounters(kind) => {
+                let count = self.counter_count(row.source.card, kind);
+                (Some(count), true)
+            }
             HandSizeSetting::Adjustment { .. } => (None, false),
             HandSizeSetting::OpponentGraveyardTypes { base, minimum } => {
                 let count = self.stat_value(
@@ -357,7 +363,10 @@ impl Game {
                     controller,
                 );
                 let count = u16::try_from(count).capacity("card type count exhausted");
-                (Some(base.saturating_sub(count)), count >= minimum)
+                (
+                    Some(u64::from(base.saturating_sub(count))),
+                    count >= minimum,
+                )
             }
         }
     }

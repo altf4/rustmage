@@ -1,0 +1,58 @@
+{
+  "name": "Glimmer of Genius",
+  "catalogue_id": 17908,
+  "oracle_id": "b9c58cfb-b7d5-4e86-a5d3-efb07192aa22",
+  "facts_sha256": "f4489c739c9b7c31a33e98e079985bcaa4bca8d827d078409d36e8c41ca6e846",
+  "physical_metadata_sha256": "90a4f5897f876f0e2c7cdfdfc5bcf4a27c55791938d96fb57f4762c71e88491c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GlimmerOfGenius.java",
+  "java_sha256": "6ef2a8ffb7bb59a1c53d79de341375ebe163e31fb902aa3c3711a8c94b06abbd",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/counter/GetEnergyCountersControllerEffect.java",
+      "sha256": "417e7defe78c0faa2929c325e9cc8b4e09dff33984b1daa6f1a60c1010ad5fef"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/keyword/ScryEffect.java",
+      "sha256": "2b5d4d62bb612633238db872252ec41349e37180816e4a965002ee3b6f8d0b58"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaladesh-release-notes-2016-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "19f1673d-c92c-43be-8648-af7fbc790421",
+    "set": "kld",
+    "collector_number": "49",
+    "uri": "https://scryfall.com/card/kld/49/glimmer-of-genius?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/19f1673d-c92c-43be-8648-af7fbc790421",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Akld+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
+    "oracle_text_sha256": "5c9dca41090e3dcae5ced7cb6ef571dfd427c8487166d16687628416d7f457e7"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/kld_white_blue_cards.rs::glimmer_scries_privately_before_drawing_two_and_granting_energy"
+  ]
+}

@@ -253,11 +253,13 @@ impl Game {
                     | TriggerCondition::CounterPlacedByYou { .. }
                     | TriggerCondition::ControlledCreatureCountersPlaced { .. }
                     | TriggerCondition::ControlledCreatureCounterPlaced(_)
+                    | TriggerCondition::ControlledPermanentPlusOneCountersPlaced
                     | TriggerCondition::CounterBatchOnControlledSubtype { .. }
                     | TriggerCondition::LoyaltyPlacedOnControlledPlaneswalkers
                     | TriggerCondition::CounterBatchPlacedByYou { .. }
                     | TriggerCondition::CounterPlacedByYouOnControlledSubtypes { .. }
                     | TriggerCondition::CountersPlacedOnRecipientByYou
+                    | TriggerCondition::PlayerCountersReceived(_)
                     | TriggerCondition::CreatureCountersPutByYou
                     | TriggerCondition::StateCounterAtLeast { .. }
                     | TriggerCondition::StateControllerLacksLegendarySubtype(_)
@@ -799,6 +801,7 @@ impl Game {
                 | F::ConvokeSpellsFromExile
                 | F::SelfUntap(_)
                 | F::MaySkipOwnUntap
+                | F::OpponentUntapStepLimit(_)
                 | F::UntapDuringOtherUntapSteps
                 | F::UntapControlledCreaturesDuringOtherUntapSteps
                 | F::UntapControlledPermanentsDuringOtherUntapSteps
@@ -817,6 +820,8 @@ impl Game {
                 | F::MaximumHandSize(_)
                 | F::AdjustMaximumHandSize { .. }
                 | F::AdditionalLandPlays(_)
+                | F::AdditionalLandPlaysForEachPlayer(_)
+                | F::AdditionalArtifactOrCreatureEntryTriggers
                 | F::ConditionalAdditionalLandPlays { .. }
                 | F::DamageCantBePrevented
                 | F::CombatDamageCantBePrevented

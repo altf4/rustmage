@@ -16,6 +16,8 @@ mod tap_trace;
 thread_local! {
     /// Whole-world source checks across all inventory builds on this thread.
     pub static TEST_SOURCE_PROBES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    /// Arena rows visited to make initial projections for Crew.
+    pub static TEST_CREW_FUNDING_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 use planner::linked_planner;
 pub(super) use tap_trace::TapTrace;
@@ -1336,6 +1338,16 @@ impl<'g> FundingState<'g> {
     }
     fn from_game_with_convoke(game: &'g Game, goal: &FundingGoal, convoke: bool) -> Self {
         legality_work::charge(game.state.objects.len());
+        #[cfg(feature = "test-support")]
+        if goal
+            .source
+            .as_ref()
+            .is_some_and(|(_, slot, _, definition, ..)| {
+                definition.activation(*slot).crew_minimum().is_some()
+            })
+        {
+            TEST_CREW_FUNDING_ROWS.set(TEST_CREW_FUNDING_ROWS.get() + game.state.objects.len());
+        }
         let activation_tap_payment =
             goal.source
                 .as_ref()
@@ -5311,6 +5323,74 @@ impl Game {
         state.cost_group = Some((spec, group.into()));
         state.reachable(&goal)
     }
+    pub(super) fn stationary_sacrifice_spell_ceiling(&self, a: &Announcement) -> Option<u32> {
+        let source = a.item.source?;
+        let spec = source.card.additional_cost()?;
+        if spec.filter != SacrificeFilter::CREATURE
+            || legality_work::rows(&self.state.static_sources).iter().any(|&id| {
+                // Cast limits qualify the announcement. They do not change
+                // creature membership or the mana inventory during payment.
+                ability_world::CharacteristicWorld::definition(self, id)
+                    .static_fragments()
+                    .any(|fragment| !matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::SpellCastLimit(_)
+                            | crate::cards::StaticAbilityFragment::NoncreatureSpellCastLimit(_)
+                            | crate::cards::StaticAbilityFragment::ControllerOwnTurnSpellCastLimit(_)
+                            | crate::cards::StaticAbilityFragment::SpellCastLimitExceptCreatureType { .. }
+                    ))
+            })
+        {
+            return None;
+        }
+        let goal = self.funding_goal(a);
+        let world = FundingState::from_game(self, &goal);
+        // The ordinary tap observers only enqueue stack abilities. They do
+        // not alter the cohort during the mana window.
+        if !world.fixed_payment_inventory(FundingState::only_tap_mana) {
+            return None;
+        }
+        let query = self.characteristic_query();
+        let actor = a.item.controller;
+        let count = legality_work::rows(&self.state.objects)
+            .iter()
+            .enumerate()
+            .filter(|(id, object)| {
+                object.zone == Zone::Battlefield
+                    && object.controller == actor
+                    && query.kinds(*id as CardId) & crate::cards::CREATURE_KIND != 0
+            })
+            .count();
+        Some(u32::try_from(count).unwrap_or(u32::MAX))
+    }
+
+    /// A common payment witness covers every donor only when sacrificing any
+    /// eligible creature leaves the stationary mana inventory untouched.
+    pub(super) fn sacrifice_count_group_preserves_mana(&self, a: &Announcement) -> bool {
+        if self.stationary_sacrifice_spell_ceiling(a).is_none() {
+            return false;
+        }
+        let query = self.characteristic_query();
+        legality_work::rows(&self.state.objects)
+            .iter()
+            .enumerate()
+            .all(|(id, object)| {
+                if object.zone != Zone::Battlefield || object.controller != a.item.controller {
+                    return true;
+                }
+                let kinds = query.kinds(id as CardId);
+                kinds & crate::cards::CREATURE_KIND == 0
+                    || (kinds & crate::cards::LAND_KIND == 0
+                        && object
+                            .card
+                            .activations()
+                            .iter()
+                            .all(|ability| ability.mana_production().is_none())
+                        && ability_world::CharacteristicWorld::granted_mana(self, id as CardId)
+                            .is_empty())
+            })
+    }
+
     pub(super) fn can_fund_sacrifice_group(
         &self,
         goal: FundingGoal,
@@ -5728,6 +5808,17 @@ impl Game {
             return None;
         }
         let a = self.state.announcing.as_ref()?;
+        let additional = a.additional_cost();
+        // The declared sacrifice count has its own ordered cost clause. Mana
+        // can be paid while the identities of those creatures are still open.
+        let sacrifice_after_mana = matches!(self.state.pending, Pending::PayCosts { .. })
+            && a.spell_sacrifice_count_x()
+            && additional
+                .is_some_and(|spec| matches!(spec.kind, EffectChoiceKind::SacrificePermanents(_)))
+            && a.cast_costs.as_ref().is_some_and(|costs| {
+                !costs.mana_paid
+                    && (!costs.mana_closed || costs.active_clause() == Some(CastCostClause::Mana))
+            });
         // A hybrid equivalent may still be pending during mode selection too.
         // Project a fixed payment only after that cost has been committed.
         if viewer != a.item.controller
@@ -5744,19 +5835,16 @@ impl Game {
             || a.needs_gift()
             || a.needs_bargain()
             || a.needs_evidence()
-            || a.additional_cost().is_some_and(forage::is_forage_cost) && a.forage.is_none()
+            || additional.is_some_and(forage::is_forage_cost) && a.forage.is_none()
             || a.needs_mana_cost()
             || a.activation_order_costs().is_some()
             || a.spell_order_costs.is_some()
             || (a.item.source?.card.tiered_costs().is_some() && a.item.mode.is_none())
-            || (a
-                .additional_cost()
-                .is_some_and(|spec| !forage::is_forage_cost(spec))
-                && !a
-                    .additional_cost()
-                    .is_some_and(|s| evidence::threshold(s).is_some())
-                // Untap choices only open *after* paying the activation.
-                && !a.additional_cost().is_some_and(|s| matches!(s.kind, EffectChoiceKind::UntapCreatures(_)))
+            || (additional.is_some_and(|spec| {
+                !forage::is_forage_cost(spec)
+                    && evidence::threshold(spec).is_none()
+                    && !matches!(spec.kind, EffectChoiceKind::UntapCreatures(_))
+            }) && !sacrifice_after_mana
                 && a.additional.is_none()
                 && !a.additional_group_complete)
             || a.evidence.as_ref().is_some_and(|e| !e.complete)

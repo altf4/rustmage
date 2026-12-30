@@ -1,0 +1,69 @@
+{
+  "name": "Ovalchase Dragster",
+  "catalogue_id": 17878,
+  "oracle_id": "345de988-4d26-4400-8202-225968db370f",
+  "facts_sha256": "277f6a56bc1fbf0d7ed69e8e2646b4f4ab57ca05eb231a74bad7061a6f18da90",
+  "physical_metadata_sha256": "1d9bdf285b87a98071b8066885c907c17e5f6b88aa75f1e4cd4c55ba9f95919b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/o/OvalchaseDragster.java",
+  "java_sha256": "56b1a28a2c3f6437e30cdc09f7b7fb97e0b10c27fd849047af7e6183dfb9b273",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CrewAbility.java",
+      "sha256": "7f139d85967db1b179aba8d009ea03d7bc072d466c35ad2c1dda3edc23017304"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/TrampleAbility.java",
+      "sha256": "a0e3aeaa0f5ede614d3fdaef33117e209fbcace32a90015732d65d6d5ef8133c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaladesh-release-notes-2016-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "20411aa0-f87b-49dd-b943-ca82d59db185",
+    "set": "kld",
+    "collector_number": "225",
+    "uri": "https://scryfall.com/card/kld/225/ovalchase-dragster?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/20411aa0-f87b-49dd-b943-ca82d59db185",
+    "type_line": "Artifact — Vehicle",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Akld+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
+    "oracle_text_sha256": "68d967ef107cb348f413fe8a4d67f2b962e26634ace43c9f9da744283e93d6aa"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/kld_colorless_vehicles.rs::vehicles_accept_the_printed_crew_minimum_and_use_their_printed_stats",
+    "tests/kld_colorless_vehicles.rs::fleetwheel_animates_on_entry_and_the_cruiser_and_dragster_keep_haste_and_trample"
+  ]
+}

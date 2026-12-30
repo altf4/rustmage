@@ -54,7 +54,10 @@ struct Layers {
     cycling_cards_in_graveyard: [Option<usize>; 2],
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
     filtered_counts: Vec<FilteredCount>,
+    devotion: Vec<(Player, u8, u64)>,
+    noncreature_artifact_mana_values: Option<[i128; 2]>,
     hand_card_counts: Option<[usize; 2]>,
+    continuous_land_plays: [Option<u64>; 2],
     controlled_creature_powers: [Option<Rc<ControlledCreaturePowers>>; 2],
     zero_cycling_mana: [Option<bool>; 2],
     controlled_land_mana_types: [Option<[u8; 3]>; 2],
@@ -87,6 +90,7 @@ struct Layers {
     type_providers: Option<Rc<characteristic_layers::TypeProviders>>,
     face_down: Option<linear::IdIndex>,
     provider_times: Option<linear::IdIndex>,
+    melded_permanents: Option<linear::IdIndex>,
     temporary_copies: Option<linear::IdIndex>,
     borrowed_links: Option<Rc<borrowed_activations::LinkIndex>>,
     source_slots: Option<linear::IdMap<Vec<usize>>>,
@@ -94,6 +98,7 @@ struct Layers {
     acquisitions: Option<Rc<linear::IdMap<graveyard_borrowing::History>>>,
     donors: linear::IdMap<Option<Rc<Vec<CardId>>>>,
     crewed: Option<linear::IdSet>,
+    plain_crew: [Option<Option<Rc<crew::PlainCrewPreflight>>>; 2],
     resolution_offers: Option<linear::IdSet>,
     graveyard_entries: Option<linear::IdSet>,
     ordinary_graveyard_plays: Option<Vec<usize>>,
@@ -161,7 +166,10 @@ pub(super) fn during_visit<T>(
             cycling_cards_in_graveyard: [None; 2],
             named_land_effects: None,
             filtered_counts: Vec::new(),
+            devotion: Vec::new(),
+            noncreature_artifact_mana_values: None,
             hand_card_counts: None,
+            continuous_land_plays: [None; 2],
             controlled_creature_powers: [None, None],
             zero_cycling_mana: [None; 2],
             controlled_land_mana_types: [None; 2],
@@ -194,6 +202,7 @@ pub(super) fn during_visit<T>(
             type_providers: None,
             face_down: None,
             provider_times: None,
+            melded_permanents: None,
             temporary_copies: None,
             borrowed_links: None,
             source_slots: None,
@@ -201,6 +210,7 @@ pub(super) fn during_visit<T>(
             acquisitions: None,
             donors: linear::IdMap::default(),
             crewed: None,
+            plain_crew: [None, None],
             resolution_offers: None,
             graveyard_entries: None,
             ordinary_graveyard_plays: None,
@@ -778,6 +788,22 @@ impl Game {
     }
 }
 
+pub(super) fn continuous_land_plays(
+    game: &Game,
+    player: Player,
+    count: impl FnOnce() -> u64,
+) -> u64 {
+    let seat = player.index();
+    if let Some(allowance) = current(game, |layers| layers.continuous_land_plays[seat]).flatten() {
+        return allowance;
+    }
+    let allowance = count();
+    current(game, |layers| {
+        layers.continuous_land_plays[seat] = Some(allowance)
+    });
+    allowance
+}
+
 /// Hand quantities are keyed to the exact Board, Funding or Cast view.
 pub(super) fn hand_card_counts<W: CharacteristicWorld + ?Sized>(world: &W) -> [usize; 2] {
     if let Some(counts) = current(world, |layers| layers.hand_card_counts).flatten() {
@@ -856,6 +882,21 @@ pub(super) fn controlled_creature_power_at_least(
     powers.ordered.len() - below - usize::from(excludes_source)
 }
 
+pub(super) fn plain_crew_preflight(
+    game: &Game,
+    actor: Player,
+) -> Option<Rc<crew::PlainCrewPreflight>> {
+    let seat = actor.index();
+    if let Some(preflight) = current(game, |layers| layers.plain_crew[seat].clone()).flatten() {
+        return preflight;
+    }
+    let preflight = crew::PlainCrewPreflight::new(game, actor).map(Rc::new);
+    current(game, |layers| {
+        layers.plain_crew[seat] = Some(preflight.clone());
+    });
+    preflight
+}
+
 /// Share a source-independent count across providers in this one world.
 /// The callback reads effective types and names, which may query other layers.
 pub(super) fn filtered_count<W: CharacteristicWorld + ?Sized>(
@@ -891,6 +932,45 @@ pub(super) fn filtered_count<W: CharacteristicWorld + ?Sized>(
         });
     });
     value
+}
+
+/// Earlier-layer devotion is independent of the permanent whose type is being tested.
+pub(super) fn devotion<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    controller: Player,
+    colors: u8,
+    compute: impl FnOnce() -> u64,
+) -> u64 {
+    if let Some(value) = current(world, |layers| {
+        legality_work::rows(&layers.devotion)
+            .iter()
+            .find(|&&(player, mask, _)| player == controller && mask == colors)
+            .map(|&(_, _, value)| value)
+    })
+    .flatten()
+    {
+        return value;
+    }
+    let value = compute();
+    current(world, |layers| {
+        layers.devotion.push((controller, colors, value))
+    });
+    value
+}
+
+pub(super) fn noncreature_artifact_mana_values<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    compute: impl FnOnce() -> [i128; 2],
+) -> [i128; 2] {
+    if let Some(totals) = current(world, |layers| layers.noncreature_artifact_mana_values).flatten()
+    {
+        return totals;
+    }
+    let totals = compute();
+    current(world, |layers| {
+        layers.noncreature_artifact_mana_values = Some(totals)
+    });
+    totals
 }
 
 pub(super) fn cycling_cards_in_graveyard<W: CharacteristicWorld + ?Sized>(
@@ -1429,6 +1509,26 @@ pub(super) fn face_down_row<'a, W: CharacteristicWorld + ?Sized, T>(
         legality_work::relation_reads,
     )
 }
+pub(super) fn meld_entry<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    object: ObjectRef,
+) -> Option<meld::MeldEntry> {
+    let rows = &world.roles()?.melded_permanents;
+    if rows.is_empty() {
+        return None;
+    }
+    exact_reference_row(
+        world,
+        || rows.iter(),
+        |i| &rows[i],
+        object,
+        |layers| &mut layers.melded_permanents,
+        |row| row.object,
+        legality_work::relation_reads,
+    )
+    .map(|row| row.entry)
+}
+
 pub(super) fn provider_time<W: CharacteristicWorld + ?Sized>(
     world: &W,
     source: ObjectRef,

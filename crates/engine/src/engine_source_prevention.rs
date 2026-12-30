@@ -1,6 +1,10 @@
 //! Non-target source choice and source-independent next-damage prevention.
 //! CR609.7a follows an exact permanent spell through its stack-to-battlefield move.
 use super::*;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::Arc,
+};
 
 /// A physical incarnation or a nonmana ability object on the stack.  Keeping
 /// these realms distinct never substitutes an ability's source permanent.
@@ -24,6 +28,8 @@ pub struct DamageSourceChoiceView {
     pub required_color: Option<crate::cards::ChoiceColor>,
     #[serde(skip_serializing_if = "is_false")]
     pub all_recipients: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub through_end_of_turn: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -51,6 +57,8 @@ pub struct ChosenSourceShieldView {
     pub required_color: Option<crate::cards::ChoiceColor>,
     #[serde(skip_serializing_if = "is_false")]
     pub all_recipients: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub through_end_of_turn: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -61,10 +69,118 @@ struct Shield {
     permanent_spell: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+enum ShieldRecipient {
+    All,
+    CombatPlayer,
+    Player(Player),
+    Permanent(ObjectRef),
+}
+
+impl ShieldRecipient {
+    fn for_shield(shield: &ChosenSourceShieldView) -> Self {
+        if let Some(limit) = shield.limit {
+            return match limit.recipient.target {
+                Target::Player(player) => Self::Player(player),
+                Target::Card(_) => {
+                    Self::Permanent(limit.recipient.object.or_rollback("exact shield recipient"))
+                }
+                _ => unreachable!("damage shield recipient"),
+            };
+        }
+        if shield.combat_token.is_some() {
+            Self::CombatPlayer
+        } else if shield.all_recipients {
+            Self::All
+        } else {
+            Self::Player(shield.controller)
+        }
+    }
+}
+
+/// Stable IDs preserve prevention order. The reverse index contains only live
+/// shields and follows the exact battlefield incarnation of a permanent spell.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+struct SourceShields {
+    by_id: BTreeMap<u64, Shield>,
+    by_hit: BTreeMap<(ObjectRef, ShieldRecipient), BTreeSet<u64>>,
+}
+
+impl SourceShields {
+    fn keys(view: &ChosenSourceShieldView) -> impl Iterator<Item = (ObjectRef, ShieldRecipient)> {
+        let chosen = match view.chosen {
+            DamageSourceRef::Object(object) => Some(object),
+            DamageSourceRef::StackObject { .. } => None,
+        };
+        let recipient = ShieldRecipient::for_shield(view);
+        [
+            chosen,
+            view.permanent.filter(|&object| Some(object) != chosen),
+        ]
+        .into_iter()
+        .flatten()
+        .map(move |source| (source, recipient))
+    }
+
+    fn insert(&mut self, shield: Shield) {
+        legality_work::charge(1);
+        let id = shield.view.id;
+        for key in Self::keys(&shield.view) {
+            self.by_hit.entry(key).or_default().insert(id);
+        }
+        assert!(self.by_id.insert(id, shield).is_none());
+    }
+
+    fn get(&self, id: u64) -> Option<&Shield> {
+        legality_work::charge(1);
+        self.by_id.get(&id)
+    }
+
+    fn take_shield(&mut self, id: u64) -> Shield {
+        legality_work::charge(1);
+        let shield = self.by_id.remove(&id).or_rollback("chosen shield");
+        for key in Self::keys(&shield.view) {
+            let ids = self.by_hit.get_mut(&key).or_rollback("shield scope");
+            assert!(ids.remove(&id));
+            if ids.is_empty() {
+                self.by_hit.remove(&key);
+            }
+        }
+        shield
+    }
+
+    fn matching_ids(&self, game: &Game, event: &DamageEvent) -> Vec<u64> {
+        let recipient = match event.target {
+            Target::Player(player) => Some(ShieldRecipient::Player(player)),
+            Target::Card(card) => Some(ShieldRecipient::Permanent(game.object_ref(card))),
+            _ => None,
+        };
+        let combat = (event.combat && matches!(event.target, Target::Player(_)))
+            .then_some(ShieldRecipient::CombatPlayer);
+        let mut ids = Vec::new();
+        for recipient in [Some(ShieldRecipient::All), recipient, combat]
+            .into_iter()
+            .flatten()
+        {
+            legality_work::charge(1);
+            legality_work::relation_reads(1);
+            if let Some(rows) = self.by_hit.get(&(event.source.reference, recipient)) {
+                legality_work::charge(rows.len());
+                legality_work::relation_reads(rows.len());
+                ids.extend(rows);
+            }
+        }
+        linear::order(&mut ids, |&id| u128::from(id));
+        ids
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct SourcePreventionState {
     choice: Option<(DamageSourceChoiceView, Option<u16>)>,
-    shields: legality_work::Rows<Shield>,
+    shields: Arc<SourceShields>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SourcePreventionState {
@@ -74,12 +190,23 @@ impl SourcePreventionState {
                 choice.candidates.len() * std::mem::size_of::<ObjectRef>()
                     + choice.stack_objects.len() * std::mem::size_of::<u64>()
             })
-            + self.shields.len() * std::mem::size_of::<Shield>()
+            + std::mem::size_of::<SourceShields>()
+            + self.shields.by_id.len() * std::mem::size_of::<(u64, Shield)>()
             + self
                 .shields
-                .iter()
+                .by_id
+                .values()
                 .map(|shield| shield.item.owned_bytes() - std::mem::size_of::<SpellView>())
                 .sum::<usize>()
+            + self.shields.by_hit.len()
+                * std::mem::size_of::<((ObjectRef, ShieldRecipient), BTreeSet<u64>)>()
+            + self
+                .shields
+                .by_hit
+                .values()
+                .map(|rows| rows.len())
+                .sum::<usize>()
+                * std::mem::size_of::<u64>()
     }
 }
 
@@ -146,7 +273,8 @@ fn attached_instruction(instruction: &Instruction) -> bool {
         | Instruction::Explore(subject)
         | Instruction::GrantAllCreatureTypes(subject)
         | Instruction::RemoveAllCountersFrom(subject) => *subject == Subject::Attached,
-        Instruction::CreateNonlegendaryEquippedCopyWithKeywords(_)
+        Instruction::ChangeSingleCastSpellTargetToAttached
+        | Instruction::CreateNonlegendaryEquippedCopyWithKeywords(_)
         | Instruction::FightAttached
         | Instruction::AttachEquipmentToAttached { .. }
         | Instruction::SacrificeSourceIfAttachedCounters { .. }
@@ -490,7 +618,8 @@ impl Game {
                 }
             }
             if let Some(state) = &roles.source_prevention {
-                for shield in &state.shields {
+                legality_work::charge(state.shields.by_id.len());
+                for shield in state.shields.by_id.values() {
                     objects.push(shield.view.source);
                     match shield.view.chosen {
                         DamageSourceRef::Object(object) => objects.push(object),
@@ -525,14 +654,17 @@ impl Game {
         (objects, stack_objects)
     }
     pub(super) fn choose_source_prevention(&mut self, ability: u16) {
-        self.start_source_prevention_choice(Some(ability), None, None, false);
+        self.start_source_prevention_choice(Some(ability), None, None, false, false);
     }
     pub(super) fn choose_source_prevention_recipients(
         &mut self,
         color: Option<crate::cards::ChoiceColor>,
         all_recipients: bool,
     ) -> bool {
-        self.start_source_prevention_choice(None, None, color, all_recipients)
+        self.start_source_prevention_choice(None, None, color, all_recipients, false)
+    }
+    pub(super) fn choose_turn_source_prevention(&mut self) -> bool {
+        self.start_source_prevention_choice(None, None, None, false, true)
     }
     pub(super) fn choose_capped_source_prevention(
         &mut self,
@@ -562,6 +694,7 @@ impl Game {
             }),
             None,
             false,
+            false,
         )
     }
     fn start_source_prevention_choice(
@@ -570,6 +703,7 @@ impl Game {
         limit: Option<SourceDamageLimitView>,
         required_color: Option<crate::cards::ChoiceColor>,
         all_recipients: bool,
+        through_end_of_turn: bool,
     ) -> bool {
         let player = self
             .state
@@ -595,6 +729,7 @@ impl Game {
                 limit,
                 required_color,
                 all_recipients,
+                through_end_of_turn,
             },
             ability,
         ));
@@ -621,7 +756,8 @@ impl Game {
             .source_prevention
             .as_ref()?
             .shields;
-        (!rows.is_empty()).then(|| rows.iter().map(|row| row.view.clone()).collect())
+        legality_work::charge(rows.by_id.len());
+        (!rows.by_id.is_empty()).then(|| rows.by_id.values().map(|row| row.view.clone()).collect())
     }
     pub(super) fn damage_source_choices(&self) -> &[ObjectRef] {
         self.state
@@ -668,7 +804,7 @@ impl Game {
             DamageSourceRef::StackObject { stack_object } =>
                 legality_work::rows(&choice.stack_objects).contains(&stack_object),
         });
-        state.shields.push(Shield {
+        Arc::make_mut(&mut state.shields).insert(Shield {
             view: ChosenSourceShieldView {
                 id,
                 source: item.source.or_rollback("prevention source").object,
@@ -680,6 +816,7 @@ impl Game {
                 limit: choice.limit,
                 required_color: choice.required_color,
                 all_recipients: choice.all_recipients,
+                through_end_of_turn: choice.through_end_of_turn,
             },
             item,
             ability,
@@ -697,27 +834,25 @@ impl Game {
         };
         let roles = self.state.roles.get_or_insert_with(Default::default);
         let id = roles.next_acquisition();
-        roles
-            .source_prevention
-            .get_or_insert_with(Default::default)
-            .shields
-            .push(Shield {
-                view: ChosenSourceShieldView {
-                    id,
-                    source: item.source.or_rollback("prevention source").object,
-                    controller: item.controller,
-                    chosen: DamageSourceRef::Object(target),
-                    permanent: None,
-                    turn: self.state.turn,
-                    combat_token: Some(token),
-                    limit: None,
-                    required_color: None,
-                    all_recipients: false,
-                },
-                item: item.clone(),
-                ability: None,
-                permanent_spell: false,
-            });
+        let state = roles.source_prevention.get_or_insert_with(Default::default);
+        Arc::make_mut(&mut state.shields).insert(Shield {
+            view: ChosenSourceShieldView {
+                id,
+                source: item.source.or_rollback("prevention source").object,
+                controller: item.controller,
+                chosen: DamageSourceRef::Object(target),
+                permanent: None,
+                turn: self.state.turn,
+                combat_token: Some(token),
+                limit: None,
+                required_color: None,
+                all_recipients: false,
+                through_end_of_turn: false,
+            },
+            item: item.clone(),
+            ability: None,
+            permanent_spell: false,
+        });
     }
     pub(super) fn capture_source_prevention_departure(&mut self, before: &ObjectView) {
         if let Some(state) = self
@@ -726,7 +861,8 @@ impl Game {
             .as_mut()
             .and_then(|r| r.source_prevention.as_mut())
         {
-            for shield in &mut state.shields {
+            legality_work::charge(state.shields.by_id.len());
+            for shield in Arc::make_mut(&mut state.shields).by_id.values_mut() {
                 if shield
                     .item
                     .source
@@ -750,24 +886,44 @@ impl Game {
         }
     }
     pub(super) fn advance_source_prevention_permanents(&mut self, events: &[ZoneChange]) {
-        if let Some(state) = self
+        let Some(state) = self
             .state
             .roles
             .as_mut()
             .and_then(|r| r.source_prevention.as_mut())
-        {
-            for shield in &mut state.shields {
-                if shield.permanent_spell
-                    && shield.view.permanent.is_none()
-                    && let Some(event) = events.iter().find(|event| {
-                        event.moved
-                            && DamageSourceRef::Object(event.before.reference) == shield.view.chosen
-                            && event.before.zone == Zone::Stack
-                            && event.destination == Zone::Battlefield
-                    })
-                {
-                    shield.view.permanent = Some(event.after);
-                }
+        else {
+            return;
+        };
+        let mut entrants = linear::IdMap::<Option<ObjectRef>>::default();
+        let mut has_entrants = false;
+        for event in legality_work::rows(events) {
+            if event.moved
+                && event.before.zone == Zone::Stack
+                && event.destination == Zone::Battlefield
+            {
+                let key = linear::identity(Some(event.before.reference));
+                *entrants.entry(key) = Some(event.after);
+                has_entrants = true;
+            }
+        }
+        if !has_entrants {
+            return;
+        }
+        legality_work::charge(state.shields.by_id.len());
+        let shields = Arc::make_mut(&mut state.shields);
+        for shield in shields.by_id.values_mut() {
+            if shield.permanent_spell
+                && shield.view.permanent.is_none()
+                && let DamageSourceRef::Object(chosen) = shield.view.chosen
+                && let Some(&Some(permanent)) = entrants.get(linear::identity(Some(chosen)))
+            {
+                shield.view.permanent = Some(permanent);
+                let key = (permanent, ShieldRecipient::for_shield(&shield.view));
+                shields
+                    .by_hit
+                    .entry(key)
+                    .or_default()
+                    .insert(shield.view.id);
             }
         }
     }
@@ -806,7 +962,9 @@ impl Game {
         };
         state
             .shields
-            .iter()
+            .matching_ids(self, event)
+            .into_iter()
+            .map(|id| state.shields.get(id).or_rollback("indexed shield"))
             .filter(|shield| self.source_shield_matches(shield, event))
             .map(|shield| DamagePreventionView {
                 source: shield.view.source,
@@ -828,13 +986,8 @@ impl Game {
             .source_prevention
             .as_mut()
             .or_rollback("source prevention");
-        let index = state
-            .shields
-            .iter()
-            .position(|shield| shield.view.id == id)
-            .or_rollback("chosen shield");
-        let shield = state.shields.remove(index);
-        if state.shields.is_empty() && state.choice.is_none() {
+        let shield = Arc::make_mut(&mut state.shields).take_shield(id);
+        if state.shields.by_id.is_empty() && state.choice.is_none() {
             self.state
                 .roles
                 .as_mut()
@@ -857,10 +1010,18 @@ impl Game {
         if let Some(roles) = &mut self.state.roles
             && let Some(state) = &mut roles.source_prevention
         {
-            state
+            legality_work::charge(state.shields.by_id.len());
+            let expired: Vec<_> = state
                 .shields
-                .retain(|shield| shield.view.combat_token.is_none());
-            if state.shields.is_empty() && state.choice.is_none() {
+                .by_id
+                .values()
+                .filter(|shield| shield.view.combat_token.is_some())
+                .map(|shield| shield.view.id)
+                .collect();
+            for id in expired {
+                Arc::make_mut(&mut state.shields).take_shield(id);
+            }
+            if state.shields.by_id.is_empty() && state.choice.is_none() {
                 roles.source_prevention = None;
             }
         }
@@ -870,11 +1031,7 @@ impl Game {
             .roles
             .as_ref()
             .and_then(|r| r.source_prevention.as_ref())
-            .is_some_and(|s| {
-                s.shields
-                    .iter()
-                    .any(|row| row.view.id == id && row.view.all_recipients)
-            })
+            .is_some_and(|s| s.shields.get(id).is_some_and(|row| row.view.all_recipients))
     }
     pub(super) fn source_prevention_amount(&self, id: u64, event: &DamageEvent) -> Option<i128> {
         self.state
@@ -883,8 +1040,8 @@ impl Game {
             .source_prevention
             .as_ref()?
             .shields
-            .iter()
-            .find(|shield| shield.view.id == id && self.source_shield_matches(shield, event))
+            .get(id)
+            .filter(|shield| self.source_shield_matches(shield, event))
             .map(|shield| {
                 shield.view.limit.map_or(event.amount, |limit| {
                     event.amount.min(i128::from(limit.remaining))
@@ -906,12 +1063,16 @@ impl Game {
             .source_prevention
             .as_mut()
             .or_rollback("source prevention");
-        let active = state
-            .shields
-            .iter_mut()
-            .find(|shield| shield.view.id == id)
-            .or_rollback("chosen shield");
-        if let Some(limit) = &mut active.view.limit {
+        let active = state.shields.get(id).or_rollback("chosen shield");
+        if active.view.through_end_of_turn {
+            return;
+        }
+        if active.view.limit.is_some() {
+            let limit = Arc::make_mut(&mut state.shields)
+                .by_id
+                .get_mut(&id)
+                .and_then(|shield| shield.view.limit.as_mut())
+                .or_rollback("capped shield");
             limit.remaining -= u16::try_from(prevented).capacity("capped prevention");
             if limit.remaining == 0 {
                 self.remove_source_shield(id);

@@ -28,7 +28,10 @@ pub(super) fn exercise(audit: &mut Audit) {
     bounded_source(audit);
     distribution(audit);
     distributed_removal(audit);
+    distributed_movement(audit);
+    simultaneous_sacrifice_x(audit);
     recipient(audit);
+    existing_player_counter(audit);
     player_recipient(audit);
     const TOKENS: CardRules = spell(&[
         CreateTokensScaledRememberEntrants {
@@ -120,6 +123,55 @@ fn recipient(audit: &mut Audit) {
     t.first(K::TargetCounterRemoval);
 }
 
+fn existing_player_counter(audit: &mut Audit) {
+    const GIVE: CardRules = spell(&[
+        PutPlayerCountersScaled {
+            players: PlayerSet::Opponent,
+            kind: PlayerCounterKind::Energy,
+            amount: AmountValue::Fixed(2),
+        },
+        PutPlayerCountersScaled {
+            players: PlayerSet::Opponent,
+            kind: PlayerCounterKind::Experience,
+            amount: AmountValue::Fixed(3),
+        },
+    ]);
+    const ADD: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
+            &[ChooseTargetExistingCounterKindToPut],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Consider", "Opt"])
+        .rules("Consider", &GIVE)
+        .rules("Opt", &ADD)
+        .start(audit);
+    t.resolve("Consider");
+    t.cast("Opt", Some(Target::Player(P1)));
+    t.pass();
+    assert_eq!(t.kind(), K::TargetExistingCounterKindToPut);
+    t.reject(Action::SelectTargetPlayerCounter {
+        counter: PlayerCounterKind::Poison,
+    });
+    t.act(Action::SelectTargetPlayerCounter {
+        counter: PlayerCounterKind::Energy,
+    });
+    let opponent = &t.game().observe(P1).players[P1.index()];
+    assert!(
+        opponent
+            .other_counters
+            .iter()
+            .any(|counter| { counter.kind == PlayerCounterKind::Energy && counter.count == 3 })
+    );
+    assert!(
+        opponent
+            .other_counters
+            .iter()
+            .any(|counter| { counter.kind == PlayerCounterKind::Experience && counter.count == 3 })
+    );
+}
+
 fn distributed_removal(audit: &mut Audit) {
     const DONOR: CardRules = CardRules {
         effect: Effect::Creature(2, 2),
@@ -173,6 +225,116 @@ fn distributed_removal(audit: &mut Audit) {
         t.game()
             .counter_count(t.id("Hill Giant"), CounterKind::PlusOne),
         262
+    );
+}
+
+fn simultaneous_sacrifice_x(audit: &mut Audit) {
+    const SPELL: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::up_to(usize::MAX, TargetRule::CREATURE),
+            &[TargetsExactlyX, Instruction::DESTROY],
+        ),
+        extras: &CardExtras {
+            additional_cost: Some(AdditionalCost {
+                kind: EffectChoiceKind::SacrificeXPermanents,
+                filter: SacrificeFilter::CREATURE,
+            }),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Grizzly Bears", "Bear Cub", "Tidy Conclusion"])
+        .rules("Tidy Conclusion", &SPELL)
+        .start(audit);
+    t.resolve("Grizzly Bears");
+    t.resolve("Bear Cub");
+    t.announce("Tidy Conclusion");
+    assert_eq!(t.kind(), K::X);
+    t.reject(Action::ChooseX { value: 3 });
+    t.act(Action::ChooseX { value: 2 });
+    t.target_card("Grizzly Bears");
+    t.target_card("Bear Cub");
+    if t.game().legal_actions().contains(&Action::FinishTargets) {
+        t.act(Action::FinishTargets);
+    }
+
+    let first = t.game().object_ref(t.id("Grizzly Bears"));
+    let second = t.game().object_ref(t.id("Bear Cub"));
+    let mut chosen = [first, second].into_iter();
+    for _ in 0..12 {
+        if t.kind() == K::Priority {
+            break;
+        }
+        match t.kind() {
+            K::CastCosts => t.pick(|action| matches!(action, Action::ChooseCastCost { .. })),
+            K::AdditionalCost => t.act(Action::ChooseAdditionalCost {
+                object: chosen.next().expect("exactly two sacrifice selections"),
+            }),
+            K::PayCosts => t.pay(),
+            other => panic!("unexpected nonmana X cost decision {other:?}"),
+        }
+    }
+    assert_eq!(t.kind(), K::Priority);
+    assert!(chosen.next().is_none());
+    assert_eq!(t.game().object_view(first.card).zone, Zone::Graveyard);
+    assert_eq!(t.game().object_view(second.card).zone, Zone::Graveyard);
+    t.pass();
+    assert_eq!(
+        t.game().object_view(t.id("Tidy Conclusion")).zone,
+        Zone::Graveyard
+    );
+}
+
+fn distributed_movement(audit: &mut Audit) {
+    const DONOR: CardRules = CardRules {
+        effect: Effect::Permanent,
+        enters: InitialCounters {
+            plus_one: 130,
+            ..CardRules::EMPTY.enters
+        },
+        ..CardRules::EMPTY
+    };
+    const RECEIVER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::SelfEnters,
+            &[MoveControlledPlusOneCountersToSource],
+        )],
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Mind Stone", "Hill Giant"])
+        .rules("Mind Stone", &DONOR)
+        .rules("Hill Giant", &RECEIVER)
+        .start(audit);
+    t.resolve("Mind Stone");
+    t.resolve("Hill Giant");
+    t.pass();
+    assert_eq!(t.kind(), K::TargetCounterRemoval);
+    let donor = t.game().object_ref(t.id("Mind Stone"));
+    let receiver = t.game().object_ref(t.id("Hill Giant"));
+    let view = t.game().observe(P0).distributed_counter_removal.unwrap();
+    assert_eq!(view.move_destination, Some(receiver));
+    assert!(t.game().observe(P1).distributed_counter_removal.is_none());
+    t.act(Action::ChooseEffectObject { object: donor });
+    let amount = |amount| Action::ChooseCounterRemoval {
+        counters: Counters::of(CounterKind::PlusOne, amount),
+    };
+    t.raw(amount(65), amount(131));
+    t.act(amount(130));
+    assert_eq!(
+        t.game().counter_count(donor.card, CounterKind::PlusOne),
+        130
+    );
+    assert_eq!(
+        t.game().counter_count(receiver.card, CounterKind::PlusOne),
+        0
+    );
+    assert!(t.game().observe(P1).distributed_counter_removal.is_none());
+    t.act(Action::FinishTargetCounterRemoval);
+    assert_eq!(t.game().counter_count(donor.card, CounterKind::PlusOne), 0);
+    assert_eq!(
+        t.game().counter_count(receiver.card, CounterKind::PlusOne),
+        130
     );
 }
 

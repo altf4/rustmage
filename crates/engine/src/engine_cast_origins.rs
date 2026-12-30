@@ -1315,6 +1315,7 @@ impl Game {
                 Instruction::RevealTopLandOrCastFor(_)
                     | Instruction::RevealLibraryUntilMayCastFree(_)
                     | Instruction::RevealLibraryTopMayCastFreeUpTo(_)
+                    | Instruction::RevealLibraryTopSpellBelowManaValueElseHand(_)
                     | Instruction::RevealLibraryTopPlayFreeElseExile
             )
         )

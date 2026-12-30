@@ -37,6 +37,7 @@ fn stack_only_target_rule(mut rule: TargetRule) -> bool {
             | TargetRule::SpellTargetsPlayer(_)
             | TargetRule::SpellTargetsPermanent { .. }
             | TargetRule::SpellTypes { .. }
+            | TargetRule::ColorlessSpell
             | TargetRule::SpellCharacteristics { .. } => return true,
             TargetRule::Filtered { base, .. }
             | TargetRule::Grouped { base, .. }
@@ -733,6 +734,11 @@ impl Announcement {
                         if cost.kind == EffectChoiceKind::DiscardXCards(None) {
                             let count = std::num::NonZeroU32::new(self.item.x?)?;
                             cost.kind = EffectChoiceKind::DiscardXCards(Some(count));
+                        }
+                        if cost.kind == EffectChoiceKind::SacrificeXPermanents {
+                            cost.kind = EffectChoiceKind::SacrificePermanents(
+                                std::num::NonZeroU32::new(self.item.x?)?.get(),
+                            );
                         }
                         if cost.kind == EffectChoiceKind::ExileXGraveyardCards {
                             // Zero has no selectable payment object.
@@ -5232,13 +5238,31 @@ impl Game {
         requested: Option<Target>,
         mut emit: impl FnMut(Target) -> bool,
     ) -> bool {
-        self.visit_qualified_item_targets(
-            item,
-            rule,
-            TargetSourceCharacteristics::from_item(item),
+        // The original or the copied packet already represents a committed
+        // spell. Qualification uses the live world, including current colors.
+        #[cfg(feature = "test-support")]
+        if requested.is_none() {
+            TARGET_WALKS.set(TARGET_WALKS.get() + 1);
+        }
+        let source = item.target_source();
+        let query = (
+            Some(TargetSourceCharacteristics::from_item(item)),
             requested,
-            |target, _| emit(target),
-        )
+        );
+        ability_evaluation::during_visit(self, || {
+            self.visit_target_candidates(
+                self,
+                rule,
+                item.controller,
+                source,
+                query,
+                |target, stack_item| {
+                    stack_item.is_none_or(|stack_item| stack_item.id != item.id)
+                        && self.paid_cost_target_matches(item, target)
+                        && emit(target)
+                },
+            )
+        })
     }
     fn visit_qualified_item_targets(
         &self,
@@ -6598,9 +6622,17 @@ impl Game {
                 }
                 self.stage_entries(moves, None);
             }
-            TargetMove::Hand | TargetMove::Exile | TargetMove::ExileCounting { .. } => {
-                let ids: Vec<_> = self.target_batch_cards(&item.targets).collect();
-                let destination = if movement == TargetMove::Hand {
+            TargetMove::Hand
+            | TargetMove::HandCountedForController
+            | TargetMove::Exile
+            | TargetMove::ExileCounting { .. } => {
+                let counted_hand = movement == TargetMove::HandCountedForController;
+                let mut seen = linear::IdSet::default();
+                let ids: Vec<_> = self
+                    .target_batch_cards(&item.targets)
+                    .filter(|&id| !counted_hand || seen.insert(id))
+                    .collect();
+                let destination = if movement == TargetMove::Hand || counted_hand {
                     Zone::Hand
                 } else {
                     Zone::Exile
@@ -6622,6 +6654,24 @@ impl Game {
                         .count();
                     self.state.active_resolution_mut().moved_count =
                         Some(count.try_into().capacity("exile count exhausted"));
+                } else if counted_hand {
+                    // A melded or merged permanent can return multiple
+                    // physical cards. Follow its exact arrivals before any
+                    // departure triggers can change the destinations again.
+                    let count = events
+                        .iter()
+                        .filter(|event| event.moved && event.destination == Zone::Hand)
+                        .flat_map(ZoneChange::objects_after)
+                        .filter(|&after| {
+                            let object = &self.state.objects[after.card as usize];
+                            object.generation == after.generation
+                                && object.zone == Zone::Hand
+                                && object.owner == item.controller
+                                && object.is_card()
+                        })
+                        .count();
+                    self.state.active_resolution_mut().moved_count =
+                        Some(count.try_into().capacity("returned card count exhausted"));
                 }
                 self.finish_zone_events(&events, &[]);
             }

@@ -464,7 +464,8 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             Action::FinishTeamwork => 100,
             Action::ChooseSaddler { .. } | Action::ChooseCrewer { .. } => 50,
             Action::FinishSaddle | Action::FinishCrew => 100,
-            Action::ChooseSourceCounterAmount { amount } => 80 + i128::from((*amount).min(20)),
+            Action::ChooseSourceCounterAmount { amount }
+            | Action::ChoosePlayerCounterAmount { amount } => 80 + i128::from((*amount).min(20)),
             Action::ChooseX { value } => {
                 if *value != 0 && x_life_budget.is_some_and(|life| i128::from(*value) >= life) {
                     -100

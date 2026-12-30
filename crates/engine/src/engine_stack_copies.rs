@@ -17,6 +17,23 @@ struct Retarget {
     victim: Option<(u64, bool)>,
     keywords: Keywords,
 }
+#[derive(Default)]
+struct RetargetRelations {
+    groups: Vec<RetargetGroup>,
+    mana_value_counts: linear::IdMap<usize>,
+}
+
+#[derive(Default)]
+struct RetargetGroup {
+    amount: i128,
+    seats: u8,
+    invalid_kind: bool,
+}
+
+fn retarget_mana_value(group: u16, value: u64) -> u128 {
+    (u128::from(group) << 64) | u128::from(value)
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct RetargetView {
@@ -220,6 +237,21 @@ impl Game {
                 self.spell_face_kinds_for(item.controller, source.object, source.card)
             })
         };
+        let spell_colors = || {
+            let source = item.source?;
+            let live = self
+                .state
+                .objects
+                .get(source.id as usize)
+                .is_some_and(|object| {
+                    object.zone == Zone::Stack && object.generation == source.object.generation
+                });
+            Some(if live {
+                characteristic_layers::stack_colors(world, source.id, source.card)
+            } else {
+                source.card.colors()
+            })
+        };
         // Inspect each packet's bindings directly. A projected permanent
         // must still be the exact object targeted by that spell.
         let targets_permanent = |relation: CastRelation, kinds: u16| {
@@ -327,28 +359,16 @@ impl Game {
                     && !excluded_subtypes.iter().any(matches)
                     && (!targets_controlled_permanent || targets_permanent(CastRelation::You, 0))
             }
+            TargetRule::ColorlessSpell => {
+                item.kind == StackKind::Spell && spell_colors() == Some(0)
+            }
             TargetRule::SpellCharacteristics {
                 colors,
                 min_mana,
                 max_mana,
             } => {
                 item.kind == StackKind::Spell
-                    && (colors == 0
-                        || item.source.is_some_and(|source| {
-                            let actual_colors = if self
-                                .state
-                                .objects
-                                .get(source.id as usize)
-                                .is_some_and(|object| {
-                                    object.zone == Zone::Stack
-                                        && object.generation == source.object.generation
-                                }) {
-                                characteristic_layers::stack_colors(self, source.id, source.card)
-                            } else {
-                                source.card.colors()
-                            };
-                            actual_colors & colors != 0
-                        }))
+                    && (colors == 0 || spell_colors().is_some_and(|actual| actual & colors != 0))
                     && (min_mana..=max_mana).contains(&item.mana_value())
             }
             _ => false,
@@ -1389,19 +1409,23 @@ impl Game {
         else {
             return false;
         };
-        let id = victim.id;
-        self.state
-            .stack_copy_data
-            .get_or_insert_with(Default::default)
-            .retarget = Some(Retarget {
-            item: victim.clone(),
-            template: victim,
-            remaining: 0,
-            victim: Some((id, false)),
-            keywords: Keywords::NONE,
-        });
-        self.advance_copy_targets()
+        self.start_existing_spell_retarget(victim, false)
     }
+
+    pub(super) fn change_target_spell_targets(&mut self, item: &SpellView) -> bool {
+        let [bound] = item.targets.as_slice() else {
+            return false;
+        };
+        let Some(victim) = self
+            .bound_stack_item(bound)
+            .filter(|victim| victim.kind == StackKind::Spell && !victim.targets.is_empty())
+            .cloned()
+        else {
+            return false;
+        };
+        self.start_existing_spell_retarget(victim, true)
+    }
+
     /// Targeting copy callbacks retain the exact source's departure types.
     /// Callbacks that read source power also retain the remaining facts.
     pub(super) fn capture_delayed_copy_source_departure(&mut self, before: &ObjectView) {
@@ -1434,16 +1458,61 @@ impl Game {
         else {
             return false;
         };
+        self.start_existing_spell_retarget(victim, true)
+    }
+
+    fn start_existing_spell_retarget(&mut self, victim: SpellView, optional: bool) -> bool {
         let id = victim.id;
         self.state.stack_copy_data.get_or_insert_default().retarget = Some(Retarget {
             item: victim.clone(),
             template: victim,
             remaining: 0,
-            victim: Some((id, true)),
+            victim: Some((id, optional)),
             keywords: Keywords::NONE,
         });
         self.advance_copy_targets()
     }
+
+    pub(super) fn change_single_cast_spell_target_to_attached(&mut self, item: &SpellView) {
+        let (Some(cast), Some(recipient)) = (&item.cast_event, self.attached_permanent(item))
+        else {
+            return;
+        };
+        let Some(index) = legality_work::rows(&self.state.stack)
+            .iter()
+            .position(|spell| spell.kind == StackKind::Spell && spell.id == cast.stack_id)
+        else {
+            return;
+        };
+        let template = &self.state.stack[index];
+        let [old] = template.targets.as_slice() else {
+            return;
+        };
+        let target = Target::Card(recipient);
+        let mut new = self.bind_target(target);
+        new.group = old.group;
+        if new == *old {
+            return;
+        }
+        let Some(spec) = self.target_spec(template).group(old.group) else {
+            return;
+        };
+        if !self.item_target_matches(template, spec.rule, target)
+            || self.target_fits_assigned_slot(template, 0, spec.rule, target) == Some(false)
+        {
+            return;
+        }
+        let previous = [*old];
+        let mut changed = template.clone();
+        changed.retarget_allocation(template, 0, new);
+        changed.targets[0] = new;
+        if !self.stack_target_relations_hold(&changed, 0) {
+            return;
+        }
+        self.acquire_stack_target_set(&changed, &previous);
+        self.state.stack[index] = changed;
+    }
+
     pub(super) fn delayed_spell_copy_view(&self) -> Vec<SpellView> {
         self.state
             .stack_copy_data
@@ -1458,21 +1527,6 @@ impl Game {
             victim: r.victim.map(|(id, _)| id),
             remaining_copies: r.remaining,
         })
-    }
-    fn new_stack_target_legal(&self, r: &Retarget, index: usize, target: Target) -> bool {
-        let old = r.item.targets[index];
-        if self.bind_target(target) == (BoundTarget { group: 0, ..old })
-            || matches!(target, Target::Stack(id) if id == r.item.id)
-        {
-            return false;
-        }
-        let Some(spec) = self.target_spec(&r.item).group(old.group) else {
-            return false;
-        };
-        if self.target_fits_assigned_slot(&r.item, index, spec.rule, target) == Some(false) {
-            return false;
-        }
-        self.item_target_matches(&r.item, spec.rule, target)
     }
     fn stack_target_relations_hold(&self, item: &SpellView, index: usize) -> bool {
         let bound = item.targets[index];
@@ -1554,6 +1608,129 @@ impl Game {
         })
     }
 
+    fn retarget_relations(&self, item: &SpellView, plan: TargetPlan) -> RetargetRelations {
+        use TargetGroupConstraint::*;
+        let mut relations = RetargetRelations::default();
+        let stats = std::cell::OnceCell::new();
+        for &bound in &item.targets {
+            let Some(constraint) = plan
+                .group(bound.group)
+                .and_then(|spec| spec.rule.group_constraint())
+            else {
+                continue;
+            };
+            if !matches!(
+                constraint,
+                TotalPowerAtMost(_)
+                    | TotalManaValueAtMost(_)
+                    | DistinctManaValues
+                    | SameGraveyard
+                    | SameController
+            ) {
+                continue;
+            }
+            let group = usize::from(bound.group);
+            legality_work::grow_with(&mut relations.groups, group + 1, RetargetGroup::default);
+            let facts = &mut relations.groups[group];
+            // SameGraveyard uses the physical owner even when a target left.
+            // The other constraints count only retained live incarnations.
+            if constraint != SameGraveyard && !self.same_target_object(bound) {
+                continue;
+            }
+            let Target::Card(id) = bound.target else {
+                facts.invalid_kind = true;
+                continue;
+            };
+            match constraint {
+                TotalPowerAtMost(_) => {
+                    let query = stats
+                        .get_or_init(|| self.characteristic_query().with_stat_provider_index());
+                    facts.amount = facts
+                        .amount
+                        .checked_add(query.stats(id).power)
+                        .capacity("target power total exhausted");
+                }
+                TotalManaValueAtMost(_) => {
+                    facts.amount += i128::from(self.object_mana_value(id));
+                }
+                DistinctManaValues => {
+                    let key = retarget_mana_value(bound.group, self.object_mana_value(id));
+                    *relations.mana_value_counts.entry(key) += 1;
+                }
+                SameGraveyard => {
+                    if let Some(object) = self.state.objects.get(id as usize) {
+                        facts.seats |= 1 << object.owner.index();
+                    } else {
+                        facts.invalid_kind = true;
+                    }
+                }
+                SameController => {
+                    let object = &self.state.objects[id as usize];
+                    if object.zone == Zone::Battlefield {
+                        facts.seats |= 1 << object.controller.index();
+                    }
+                }
+                _ => unreachable!(),
+            }
+        }
+        relations
+    }
+
+    fn retarget_group_holds(
+        &self,
+        item: &SpellView,
+        index: usize,
+        rule: TargetRule,
+        relations: &RetargetRelations,
+    ) -> bool {
+        use TargetGroupConstraint::*;
+        let bound = item.targets[index];
+        let Some(constraint) = rule.group_constraint() else {
+            return true;
+        };
+        if !matches!(
+            constraint,
+            TotalPowerAtMost(_)
+                | TotalManaValueAtMost(_)
+                | DistinctManaValues
+                | SameGraveyard
+                | SameController
+        ) {
+            return self.stack_target_relations_hold(item, index);
+        }
+        let Some(facts) = relations.groups.get(usize::from(bound.group)) else {
+            return false;
+        };
+        let Target::Card(id) = bound.target else {
+            return false;
+        };
+        if facts.invalid_kind {
+            return false;
+        }
+        match constraint {
+            TotalPowerAtMost(maximum) => facts.amount <= i128::from(maximum),
+            TotalManaValueAtMost(maximum) => facts.amount <= i128::from(maximum),
+            DistinctManaValues => {
+                self.same_target_object(bound)
+                    && relations
+                        .mana_value_counts
+                        .get(retarget_mana_value(bound.group, self.object_mana_value(id)))
+                        == Some(&1)
+            }
+            SameGraveyard => {
+                let object = &self.state.objects[id as usize];
+                object.zone == Zone::Graveyard && facts.seats == 1 << object.owner.index()
+            }
+            SameController => {
+                let object = &self.state.objects[id as usize];
+                object.zone == Zone::Battlefield
+                    && self.same_target_object(bound)
+                    && facts.seats == 1 << object.controller.index()
+            }
+            _ => unreachable!(),
+        }
+    }
+
     fn stack_targets_finished(&self, r: &Retarget) -> bool {
         let changed = r
             .item
@@ -1561,13 +1738,20 @@ impl Game {
             .iter()
             .zip(&r.template.targets)
             .any(|(a, b)| a != b);
-        if r.victim.is_some_and(|(_, optional)| !optional) && !changed {
-            return false;
+        if !changed {
+            // CR 115.7d permits retaining the complete original binding set,
+            // even if individual inherited targets have become illegal.
+            return r.victim.is_none_or(|(_, optional)| optional);
         }
-        if changed && !Self::distinct_stack_targets(&r.item, Some(&r.template)) {
+        if !Self::distinct_stack_targets(&r.item, Some(&r.template)) {
             return false;
         }
         let plan = self.target_spec(&r.item);
+        // CR 115.7d–e still counts a retained live target toward its
+        // group's budget, even if it gained hexproof. An incarnation that
+        // left does not consume the budget. Share these facts across slots.
+        let relations = self.retarget_relations(&r.item, plan);
+        let originals = self.retarget_relations(&r.template, plan);
         r.item.targets.iter().enumerate().all(|(index, bound)| {
             let spec = plan.group(bound.group).or_rollback("group");
             if *bound == r.template.targets[index] {
@@ -1575,10 +1759,12 @@ impl Game {
                 // invalidate an unchanged target that was legal before the edits.
                 let was_legal = self.same_target_object(*bound)
                     && self.item_target_matches(&r.template, spec.rule, bound.target)
-                    && self.stack_target_relations_hold(&r.template, index);
-                return !was_legal || self.stack_target_relations_hold(&r.item, index);
+                    && self.retarget_group_holds(&r.template, index, spec.rule, &originals);
+                return !was_legal
+                    || self.retarget_group_holds(&r.item, index, spec.rule, &relations);
             }
-            self.changed_stack_target_legal(&r.item, index, spec.rule)
+            self.item_target_matches(&r.item, spec.rule, bound.target)
+                && self.retarget_group_holds(&r.item, index, spec.rule, &relations)
         })
     }
 
@@ -1628,6 +1814,9 @@ impl Game {
             }
             _ => return false,
         };
+        let plan = self.target_spec(&r.item);
+        let mut cached_group = None;
+        let mut cached = Vec::new();
         for index in range {
             let old = &r.item.targets[index];
             // Restoring an inherited target is allowed even if it has become illegal.
@@ -1639,17 +1828,41 @@ impl Game {
             {
                 return true;
             }
-            let Some(spec) = self.target_spec(&r.item).group(old.group) else {
+            let Some(spec) = plan.group(old.group) else {
                 return false;
             };
-            if self.visit_retarget_candidates(&r.item, spec.rule, requested, |target| {
-                self.new_stack_target_legal(r, index, target)
+            let mut offer = |target| {
+                (target != old.target
+                    || self.bind_target(target) != (BoundTarget { group: 0, ..*old }))
+                    && self.target_fits_assigned_slot(&r.item, index, spec.rule, target)
+                        != Some(false)
                     && emit(Action::SetStackTarget {
                         index: index as u32,
                         target,
                     })
-            }) {
-                return true;
+            };
+            if requested.is_some() {
+                // Raw validation only visits the named slot and requested target.
+                if self.visit_retarget_candidates(&r.item, spec.rule, requested, offer) {
+                    return true;
+                }
+            } else if cached_group == Some(old.group) {
+                for &target in legality_work::rows(&cached) {
+                    if offer(target) {
+                        return true;
+                    }
+                }
+            } else {
+                // Bindings remain in group order. Stream the first slot so an
+                // indexed lookup can stop early; later slots reuse this group.
+                cached_group = Some(old.group);
+                cached.clear();
+                if self.visit_retarget_candidates(&r.item, spec.rule, None, |target| {
+                    cached.push(target);
+                    offer(target)
+                }) {
+                    return true;
+                }
             }
         }
         false

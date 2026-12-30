@@ -242,6 +242,7 @@ thread_local! {
     static FLYING_ATTACK_PROVIDER_ROWS: Cell<usize> = const { Cell::new(0) };
     static SOURCE_CONDITIONAL_KEYWORD_ROWS: Cell<usize> = const { Cell::new(0) };
     static DAMAGE_REDIRECTION_SUFFIX_ROWS: Cell<usize> = const { Cell::new(0) };
+    static DAMAGE_BATCH_KEY_COMPARISONS: Cell<usize> = const { Cell::new(0) };
     // Separate menu construction, display and a single raw proposal.
     static CHOICE_CHECKS: Cell<usize> = const { Cell::new(0) };
     static CONTROL_ATTACHMENT_VISITS: Cell<usize> = const { Cell::new(0) };
@@ -302,6 +303,10 @@ impl Game {
         LIBRARY_BOTTOM_SLOT_MOVES.replace(0)
     }
 
+    pub fn take_damage_batch_key_comparisons() -> usize {
+        DAMAGE_BATCH_KEY_COMPARISONS.replace(0)
+    }
+
     pub fn take_damage_redirection_suffix_rows() -> usize {
         DAMAGE_REDIRECTION_SUFFIX_ROWS.replace(0)
     }
@@ -350,6 +355,13 @@ impl Game {
 
 // Work accounting is on the hot path for every point read. Borrow the
 // thread's counter once per debit, even when a query needs many reads.
+#[inline]
+pub(super) fn damage_batch_key_comparison() {
+    charge(1);
+    #[cfg(feature = "test-support")]
+    DAMAGE_BATCH_KEY_COMPARISONS.set(DAMAGE_BATCH_KEY_COMPARISONS.get().saturating_add(1));
+}
+
 #[inline]
 pub(super) fn damage_redirection_suffix_rows(_count: usize) {
     #[cfg(feature = "test-support")]

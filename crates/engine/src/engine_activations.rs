@@ -147,7 +147,7 @@ pub(super) fn player_counter_cost_available<W: ability_world::CharacteristicWorl
     actor: Player,
     ability: &ActivatedAbility,
 ) -> bool {
-    // These are stack activations. No mana action during the cost window spends this cost.
+    // Counter-funded mana remains a manual activation outside automatic payment.
     ability
         .player_counter_cost()
         .is_none_or(|cost| world.game().state.players[actor.index()].can_pay_counter_cost(cost))
@@ -905,27 +905,32 @@ impl Game {
                 continue;
             }
             if ability.crew_minimum().is_some() || ability.saddle_minimum().is_some() {
-                if self
-                    .activation_mana_costs(actor, card, object.card, index as u16, 0)
-                    .any(|cost| {
-                        self.initial_activation_target_fundable(
-                            FundingGoal {
-                                reserve: None,
-                                actor,
-                                required: cost.colored,
-                                generic: cost.generic,
-                                source: Some((
-                                    self.object_ref(card),
-                                    index as u16,
-                                    Counters::default(),
-                                    object.card,
-                                    None,
-                                    ActivationCostRoute::Printed,
-                                )),
-                            },
-                            ability.targets,
-                        )
-                    })
+                let source = self.object_ref(card);
+                let fundable = self
+                    .plain_crew_fundable(actor, source, object.card, index as u16, ability)
+                    .unwrap_or_else(|| {
+                        self.activation_mana_costs(actor, card, object.card, index as u16, 0)
+                            .any(|cost| {
+                                self.initial_activation_target_fundable(
+                                    FundingGoal {
+                                        reserve: None,
+                                        actor,
+                                        required: cost.colored,
+                                        generic: cost.generic,
+                                        source: Some((
+                                            source,
+                                            index as u16,
+                                            Counters::default(),
+                                            object.card,
+                                            None,
+                                            ActivationCostRoute::Printed,
+                                        )),
+                                    },
+                                    ability.targets,
+                                )
+                            })
+                    });
+                if fundable
                     && emit(Action::AnnounceActivate {
                         card,
                         ability: index as u16,

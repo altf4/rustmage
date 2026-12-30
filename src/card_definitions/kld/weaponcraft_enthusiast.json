@@ -1,0 +1,58 @@
+{
+  "name": "Weaponcraft Enthusiast",
+  "catalogue_id": 17980,
+  "oracle_id": "7c27136a-bf9d-4f42-9c37-abe347fad1bb",
+  "facts_sha256": "76f91d7d4b4c8cb2f63ad1248ae8bf7e1bfa662c713b18d099bbf0add9873e95",
+  "physical_metadata_sha256": "4dc3da031f118ab3aba88ca6ad686a446b335ac4395c43bf289e3374aa269524",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/w/WeaponcraftEnthusiast.java",
+  "java_sha256": "696167aa5b2bb0cc6be648265482a798d32b9b103e086fde63ba6e655849e07d",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FabricateAbility.java",
+      "sha256": "d2de92798af7a33da55b4d6b3c630ba0a5e1e35f6cf8501db2fc104c756c4979"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/kaladesh-release-notes-2016-09-16",
+  "scryfall_reference": {
+    "scryfall_id": "fe99535a-cc81-4e79-9d30-d514c86b849c",
+    "set": "kld",
+    "collector_number": "105",
+    "uri": "https://scryfall.com/card/kld/105/weaponcraft-enthusiast?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/fe99535a-cc81-4e79-9d30-d514c86b849c",
+    "type_line": "Creature — Aetherborn Artificer",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Akld+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
+    "oracle_text_sha256": "c5bc6f69154cee4cd89c7cccba75596783f18b4269e733bf56de325b734f90af"
+  },
+  "complete": true,
+  "rules_tests": [
+    "tests/kld_black_red_cards.rs::fabricate_elects_exact_counter_or_servo_branches"
+  ]
+}

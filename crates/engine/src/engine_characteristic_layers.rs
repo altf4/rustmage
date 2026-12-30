@@ -14,6 +14,7 @@ use std::rc::Rc;
 // of the global work limit so small tests catch repeated scans.
 #[cfg(feature = "test-support")]
 thread_local! {
+    static NAMED_TYPE_CONDITION_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static TYPE_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static LOYALTY_TIMELINE_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static LOYALTY_KIND_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -39,6 +40,10 @@ pub(super) fn animation_reads(_n: usize) {
 }
 #[cfg(feature = "test-support")]
 impl Game {
+    pub fn take_named_type_condition_rows() -> usize {
+        NAMED_TYPE_CONDITION_ROWS.replace(0)
+    }
+
     pub fn take_animation_reads() -> usize {
         ANIMATION_READS.replace(0)
     }
@@ -312,6 +317,52 @@ struct SourceCreatureChange {
     subtypes: Option<SubtypeChange>,
 }
 
+pub(super) fn controlled_battlefield_name_count<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    name: &'static str,
+) -> usize {
+    if matches!(
+        world.layer_owner(),
+        Some(ability_evaluation::LayerOwner::Cast { .. })
+    ) {
+        // The exact cast departure cannot change which battlefield permanents share this name.
+        let board = world.game();
+        return ability_evaluation::during_visit(board, || {
+            count_controlled_battlefield_name(board, player, name)
+        });
+    }
+    count_controlled_battlefield_name(world, player, name)
+}
+
+fn count_controlled_battlefield_name<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    name: &'static str,
+) -> usize {
+    ability_evaluation::filtered_count(
+        world,
+        crate::cards::CountFilter::controlled(0),
+        player,
+        Some(name),
+        || {
+            (0..world.game().state.objects.len())
+                .map(|index| index as CardId)
+                .filter(|&id| {
+                    legality_work::charge(1);
+                    #[cfg(feature = "test-support")]
+                    NAMED_TYPE_CONDITION_ROWS
+                        .set(NAMED_TYPE_CONDITION_ROWS.get().saturating_add(1));
+                    let candidate = world.object(id);
+                    candidate.zone == Zone::Battlefield
+                        && candidate.controller == player
+                        && crate::card_names::same_name(world.name(id), name)
+                })
+                .count()
+        },
+    )
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 fn source_conditional_creature<W: CharacteristicWorld + ?Sized>(
     world: &W,
@@ -344,17 +395,8 @@ fn source_conditional_creature<W: CharacteristicWorld + ?Sized>(
                         StaticAbilityFragment::SourceArtifactCreatureWhileControlNamed {
                             name,
                             minimum,
-                        } if (0..world.game().state.objects.len())
-                            .map(|index| index as CardId)
-                            .filter(|&id| {
-                                let candidate = world.object(id);
-                                candidate.zone == Zone::Battlefield
-                                    && candidate.controller == object.controller
-                                    && crate::card_names::same_name(world.name(id), name)
-                            })
-                            .take(usize::from(minimum))
-                            .count()
-                            == usize::from(minimum) =>
+                        } if world.controlled_battlefield_name_count(object.controller, name)
+                            >= usize::from(minimum) =>
                         {
                             Some((17, true, None))
                         }

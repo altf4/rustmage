@@ -1,10 +1,12 @@
 //! Earlier-layer count expressions; deliberately no derived-stat recursion.
 use super::*;
-use crate::cards::PLANESWALKER_KIND;
+use crate::cards::{ARTIFACT_KIND, CREATURE_KIND, PLANESWALKER_KIND};
 use ability_world::CharacteristicWorld;
 
 #[cfg(feature = "test-support")]
 thread_local! {
+    static DEVOTION_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static TOTAL_MANA_VALUE_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static BASIC_LAND_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CONTROLLED_ARTIFACT_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CONTROLLED_PIRATE_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -14,6 +16,14 @@ thread_local! {
 
 #[cfg(feature = "test-support")]
 impl Game {
+    pub fn take_devotion_rows() -> usize {
+        DEVOTION_ROWS.replace(0)
+    }
+
+    pub fn take_total_mana_value_rows() -> usize {
+        TOTAL_MANA_VALUE_ROWS.replace(0)
+    }
+
     pub fn take_basic_land_count_rows() -> usize {
         BASIC_LAND_COUNT_ROWS.replace(0)
     }
@@ -33,6 +43,17 @@ impl Game {
     pub fn take_graveyard_count_rows() -> usize {
         GRAVEYARD_COUNT_ROWS.replace(0)
     }
+}
+
+const CONTROLLED_NONCREATURE_ARTIFACTS: CountFilter = CountFilter {
+    exclude: CREATURE_KIND,
+    ..CountFilter::controlled(ARTIFACT_KIND)
+};
+
+fn record_total_mana_value_walk(rows: usize) {
+    legality_work::charge(rows);
+    #[cfg(feature = "test-support")]
+    TOTAL_MANA_VALUE_ROWS.set(TOTAL_MANA_VALUE_ROWS.get().saturating_add(rows));
 }
 
 #[cfg(feature = "test-support")]
@@ -83,45 +104,69 @@ pub(super) fn devotion_in_world<W: CharacteristicWorld + ?Sized>(
     player: Player,
     colors: u8,
 ) -> u64 {
-    let prospective = world.prospective_entrant();
-    let mut total = 0;
-    for index in 0..world.game().state.objects.len() {
-        let id = index as CardId;
-        let object = world.object(id);
-        if object.zone != Zone::Battlefield
-            || object.controller != player
-            || prospective == Some(id)
-            || world.face_down(id)
-        {
-            continue;
-        }
-        for group in object.card.static_ability_groups() {
-            for fragment in group.fragments {
-                if let crate::cards::StaticAbilityFragment::DevotionIncrease(amount) = *fragment
-                    && entry_modes::group_enabled(world, world.reference(id), group)
-                {
-                    total += u64::from(amount);
+    if matches!(
+        world.layer_owner(),
+        Some(ability_evaluation::LayerOwner::Cast { .. })
+    ) {
+        // An off-battlefield cast departure leaves all printed battlefield mana symbols intact.
+        let board = world.game();
+        return ability_evaluation::during_visit(board, || {
+            devotion_of_battlefield(board, player, colors)
+        });
+    }
+    devotion_of_battlefield(world, player, colors)
+}
+
+fn devotion_of_battlefield<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    colors: u8,
+) -> u64 {
+    ability_evaluation::devotion(world, player, colors, || {
+        let rows = world.game().state.objects.len();
+        legality_work::charge(rows);
+        #[cfg(feature = "test-support")]
+        DEVOTION_ROWS.set(DEVOTION_ROWS.get().saturating_add(rows));
+        let prospective = world.prospective_entrant();
+        let mut total = 0;
+        for index in 0..world.game().state.objects.len() {
+            let id = index as CardId;
+            let object = world.object(id);
+            if object.zone != Zone::Battlefield
+                || object.controller != player
+                || prospective == Some(id)
+                || world.face_down(id)
+            {
+                continue;
+            }
+            for group in object.card.static_ability_groups() {
+                for fragment in group.fragments {
+                    if let crate::cards::StaticAbilityFragment::DevotionIncrease(amount) = *fragment
+                        && entry_modes::group_enabled(world, world.reference(id), group)
+                    {
+                        total += u64::from(amount);
+                    }
                 }
             }
+            let recipe = world.recipe(id);
+            if recipe.exceptions.has_no_mana_cost() {
+                continue;
+            }
+            // A lower merged component contributes abilities but no symbols.
+            let top = recipe.top();
+            if let Some(room) = top.room()
+                && let Some(doors) = rooms::doors(world, id)
+            {
+                total += doors
+                    .active_halves(room)
+                    .map(|half| half.mana_symbols_of_colors(colors))
+                    .sum::<u64>();
+            } else {
+                total += top.mana_symbols_of_colors(colors);
+            }
         }
-        let recipe = world.recipe(id);
-        if recipe.exceptions.has_no_mana_cost() {
-            continue;
-        }
-        // A lower merged component contributes abilities but no symbols.
-        let top = recipe.top();
-        if let Some(room) = top.room()
-            && let Some(doors) = rooms::doors(world, id)
-        {
-            total += doors
-                .active_halves(room)
-                .map(|half| half.mana_symbols_of_colors(colors))
-                .sum::<u64>();
-        } else {
-            total += top.mana_symbols_of_colors(colors);
-        }
-    }
-    total
+        total
+    })
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -325,6 +370,51 @@ impl Game {
                     && filter.other
                     && self.exact_source_matches_count(world, inclusive, source, owner),
             )
+    }
+
+    fn noncreature_artifact_mana_value<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        controller: Player,
+    ) -> i128 {
+        // A cast departure moves one card from an off-battlefield zone onto
+        // the stack. The battlefield objects and their layer-four type and
+        // mana-value inputs agree across these proposals. A payment or entry
+        // projection can change them and owns a separate cache.
+        if matches!(
+            world.layer_owner(),
+            Some(ability_evaluation::LayerOwner::Cast { .. })
+        ) {
+            self.noncreature_artifact_mana_value_in_world(self, controller)
+        } else {
+            self.noncreature_artifact_mana_value_in_world(world, controller)
+        }
+    }
+
+    fn noncreature_artifact_mana_value_in_world<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        controller: Player,
+    ) -> i128 {
+        ability_evaluation::during_visit(world, || {
+            ability_evaluation::noncreature_artifact_mana_values(world, || {
+                record_total_mana_value_walk(self.state.objects.len());
+                let mut totals = [0i128; 2];
+                for id in 0..self.state.objects.len() {
+                    let id = id as CardId;
+                    let object = world.object(id);
+                    if object.zone == Zone::Battlefield
+                        && world.kinds(id) & (ARTIFACT_KIND | CREATURE_KIND) == ARTIFACT_KIND
+                    {
+                        let total = &mut totals[object.controller.index()];
+                        *total = total
+                            .checked_add(i128::from(world.mana_value(id)))
+                            .capacity("total mana value exhausted");
+                    }
+                }
+                totals
+            })[controller.index()]
+        })
     }
 
     pub(super) fn stat_value(&self, value: StatValue, source: ObjectRef, owner: Player) -> i128 {
@@ -1681,14 +1771,20 @@ impl Game {
                     .max()
                     .unwrap_or(0),
             ),
-            StatValue::TotalManaValue(filter) => objects()
-                .filter(|&(id, o)| {
-                    Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
-                })
-                .try_fold(0i128, |total, (id, _)| {
-                    total.checked_add(i128::from(mana_value(id)))
-                })
-                .capacity("total mana value exhausted"),
+            StatValue::TotalManaValue(CONTROLLED_NONCREATURE_ARTIFACTS) => {
+                self.noncreature_artifact_mana_value(world, owner)
+            }
+            StatValue::TotalManaValue(filter) => {
+                record_total_mana_value_walk(self.state.objects.len());
+                objects()
+                    .filter(|&(id, o)| {
+                        Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
+                    })
+                    .try_fold(0i128, |total, (id, _)| {
+                        total.checked_add(i128::from(mana_value(id)))
+                    })
+                    .capacity("total mana value exhausted")
+            }
             StatValue::GraveyardPermanentTypes => objects()
                 .filter(|(_, o)| o.zone == Zone::Graveyard && o.owner == owner && o.is_card())
                 .fold(0u16, |mask, (id, o)| {
@@ -1870,6 +1966,7 @@ impl Game {
             | AmountValue::RememberedControllerCount
             | AmountValue::RememberedExileManaValue
             | AmountValue::PaidAdditionalCostCount
+            | AmountValue::PaidPlayerCounters
             | AmountValue::PaidAdditionalCostSelectionCount
             | AmountValue::ChosenX
             | AmountValue::ChosenXWithThresholdMultiplier { .. }

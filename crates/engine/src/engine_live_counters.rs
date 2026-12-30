@@ -422,18 +422,125 @@ impl Game {
         .then_some(source.id)
     }
 
+    pub(super) fn offer_existing_counter_kind(&mut self, item: &SpellView) -> bool {
+        let [bound] = item.targets.as_slice() else {
+            return false;
+        };
+        let target = match (bound.target, bound.object) {
+            (Target::Player(player), _) => CounterRecipient::Player(player),
+            (Target::Card(_), Some(object)) => CounterRecipient::Permanent(object),
+            _ => return false,
+        };
+        if !self.visit_existing_counter_kinds(target, None, &mut |_| true) {
+            return false;
+        }
+        self.state.pending = Pending::TargetExistingCounterKindToPut {
+            player: item.controller,
+            target,
+        };
+        true
+    }
+
+    pub(super) fn visit_existing_counter_kinds(
+        &self,
+        target: CounterRecipient,
+        proposed: Option<&Action>,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
+        match target {
+            CounterRecipient::Permanent(object)
+                if self.on_battlefield(object.card) && self.object_ref(object.card) == object =>
+            {
+                let mut visit = |counter| {
+                    self.counter_count(object.card, counter) != 0
+                        && emit(Action::ChooseTargetExistingCounterKindToPut { counter })
+                };
+                match proposed {
+                    Some(Action::ChooseTargetExistingCounterKindToPut { counter }) => {
+                        visit(*counter)
+                    }
+                    Some(_) => false,
+                    None => CounterKind::ALL.into_iter().any(visit),
+                }
+            }
+            CounterRecipient::Player(player) => {
+                let mut visit = |counter| {
+                    self.state.players[player.index()].player_counter(counter) != 0
+                        && emit(Action::SelectTargetPlayerCounter { counter })
+                };
+                match proposed {
+                    Some(Action::SelectTargetPlayerCounter { counter }) => visit(*counter),
+                    Some(_) => false,
+                    None => crate::cards::PlayerCounterKind::ALL.into_iter().any(visit),
+                }
+            }
+            _ => false,
+        }
+    }
+
+    pub fn player_counter_choice(&self) -> Option<PlayerCounterChoiceView> {
+        let Pending::PlayerCounterAmount { kind, maximum, .. } = self.state.pending else {
+            return None;
+        };
+        Some(PlayerCounterChoiceView { kind, maximum })
+    }
+
+    pub(super) fn complete_variable_player_counter_payment(&mut self, amount: u64) {
+        let Pending::PlayerCounterAmount {
+            player,
+            kind,
+            skip_to,
+            ..
+        } = self.state.pending
+        else {
+            unreachable!("variable player-counter payment");
+        };
+        if amount == 0 {
+            self.state.active_resolution_mut().pc = skip_to;
+        } else {
+            let cost = crate::cards::PlayerCounterCost { kind, amount };
+            assert!(self.state.players[player.index()].try_pay_counter_cost(cost));
+            self.state.active_resolution_mut().paid_player_counters = amount;
+        }
+        self.run_program();
+    }
+
+    pub(super) fn scaled_player_counter_cost(
+        &self,
+        item: &SpellView,
+        kind: crate::cards::PlayerCounterKind,
+        amount: AmountValue,
+    ) -> Option<crate::cards::PlayerCounterCost> {
+        Some(crate::cards::PlayerCounterCost {
+            kind,
+            amount: u64::try_from(self.item_amount(amount, item)).ok()?,
+        })
+    }
+
     pub(super) fn complete_optional_player_counters(&mut self, skip_to: usize) {
         let resolution = self.state.active_resolution();
-        let Some(Instruction::MayPayPlayerCounters { cost, .. }) = resolution
+        let payer = resolution.item.controller;
+        match resolution
             .program
             .get(resolution.pc.saturating_sub(1))
             .copied()
-        else {
-            return;
-        };
-        let payer = resolution.item.controller;
-        if !self.state.players[payer.index()].try_pay_counter_cost(cost) {
-            self.state.active_resolution_mut().pc = skip_to;
+        {
+            Some(Instruction::MayPayPlayerCounters { cost, .. }) => {
+                if !self.state.players[payer.index()].try_pay_counter_cost(cost) {
+                    self.state.active_resolution_mut().pc = skip_to;
+                }
+            }
+            Some(Instruction::MayPayScaledPlayerCounters { kind, amount, .. }) => {
+                let cost = self.scaled_player_counter_cost(&resolution.item, kind, amount);
+                if let Some(cost) = cost
+                    .filter(|&cost| self.state.players[payer.index()].try_pay_counter_cost(cost))
+                {
+                    self.state.active_resolution_mut().paid_player_counters = cost.amount;
+                } else {
+                    self.state.active_resolution_mut().pc = skip_to;
+                }
+            }
+            _ => {}
         }
     }
 

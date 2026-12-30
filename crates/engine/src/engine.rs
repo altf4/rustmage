@@ -26,6 +26,10 @@ pub use zone_search::{CombinedSearchSource, ZoneSearchView};
 #[path = "engine_library_cast_look.rs"]
 pub mod library_cast_look;
 pub use library_cast_look::LibraryCastLookView;
+#[doc(hidden)]
+#[path = "engine_simultaneous_scry.rs"]
+pub mod simultaneous_scry;
+pub use simultaneous_scry::SimultaneousScryView;
 #[path = "engine_library_life.rs"]
 pub mod library_life;
 pub use library_life::RevealedLibraryLifeView;
@@ -2843,6 +2847,7 @@ enum Pending {
         player: Player,
     },
     UntapStepChoice(Box<untap_rules::UntapStepChoice>),
+    UntapStepSelection(Box<untap_rules::UntapStepSelection>),
     Proliferate {
         player: Player,
     },
@@ -2866,6 +2871,12 @@ enum Pending {
     },
     SourceCounterAmount {
         player: Player,
+    },
+    PlayerCounterAmount {
+        player: Player,
+        kind: crate::cards::PlayerCounterKind,
+        maximum: u64,
+        skip_to: usize,
     },
     ManaRollback {
         player: Player,
@@ -3289,7 +3300,7 @@ enum Pending {
     },
     TargetExistingCounterKindToPut {
         player: Player,
-        target: ObjectRef,
+        target: CounterRecipient,
     },
     EffectChoice {
         player: Player,
@@ -3324,6 +3335,7 @@ impl Pending {
     fn owned_bytes(&self) -> usize {
         match self {
             Self::UntapStepChoice(choice) => choice.owned_bytes(),
+            Self::UntapStepSelection(choice) => choice.owned_bytes(),
             Self::AdjustTargetCounters { .. } => {
                 std::mem::size_of::<live_counters::CounterAdjustments>()
             }
@@ -4381,6 +4393,14 @@ impl SourceCounterChoiceView {
                 .is_none_or(|values| values.binary_search(&amount).is_ok())
     }
 }
+/// An optional player-counter payment. Zero declines the effect.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+pub struct PlayerCounterChoiceView {
+    pub kind: crate::cards::PlayerCounterKind,
+    pub maximum: u64,
+}
+
 /// Incremental, owned selection; counters change together when the player finishes.
 /// These intermediate steps are an implementation of one rules choice. Only the
 /// decision-making player and players sharing their information see the partial
@@ -4406,6 +4426,8 @@ pub struct LegalActionSpace {
     pub player_counter_removal: Option<PlayerCounterRemovalDomain>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source_counter_choice: Option<SourceCounterChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub player_counter_choice: Option<PlayerCounterChoiceView>,
     pub mana_lot_spend: Option<ManaLotSpendRange>,
     pub mana_payment: Option<ManaPaymentDomain>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
@@ -4491,6 +4513,8 @@ pub struct Observation {
     pub hand_library_search: Option<HandLibrarySearchView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub source_counter_choice: Option<SourceCounterChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub player_counter_choice: Option<PlayerCounterChoiceView>,
     /// Frozen relevant public events; present only with a public historical observer.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub turn_facts: Option<[TurnFactsView; 2]>,
@@ -4955,6 +4979,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub optional_wheel_choices: Option<[Option<bool>; 2]>,
     pub library_choice: Option<LibraryChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub simultaneous_scry: Option<SimultaneousScryView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub surveil_increase: Option<SurveilIncreaseView>,
     pub library_selection: Option<LibrarySelectionView>,
@@ -5757,6 +5783,7 @@ impl Game {
             | Pending::BeholdCost { player }
             | Pending::ResolutionX { player }
             | Pending::SourceCounterAmount { player }
+            | Pending::PlayerCounterAmount { player, .. }
             | Pending::EntryBatchCopy { player }
             | Pending::TargetCounterRemoval { player }
             | Pending::X { player }
@@ -5853,9 +5880,10 @@ impl Game {
             | Pending::OutsideSourcePlay { player }
             | Pending::LegendarySplitSearch { player }
             | Pending::OutsideEntryReplacement { player } => Some(player),
-            Pending::UntapStepChoice(_) | Pending::Attackers | Pending::Discard => {
-                Some(self.state.active)
-            }
+            Pending::UntapStepChoice(_)
+            | Pending::UntapStepSelection(_)
+            | Pending::Attackers
+            | Pending::Discard => Some(self.state.active),
             // Keep the phase's actor even if a corrupt checkpoint lost its
             // choice. The shared action visitor must report the missing data.
             Pending::Damage => Some(
@@ -5897,6 +5925,7 @@ impl Game {
             counter_removal: self.counter_removal_domain(),
             player_counter_removal: self.player_counter_removal_domain(),
             source_counter_choice: self.source_counter_choice(),
+            player_counter_choice: self.player_counter_choice(),
             mana_lot_spend: self.mana_lot_spend_range(),
             mana_payment: self.mana_payment_domain(),
             special_mana_payments: special_mana_payments(&choices),
@@ -6155,6 +6184,9 @@ impl Game {
                     } else if let Action::ChooseSourceCounterAmount { amount } = &action {
                         self.source_counter_choice()
                             .is_some_and(|domain| domain.contains(*amount))
+                    } else if let Action::ChoosePlayerCounterAmount { amount } = &action {
+                        self.player_counter_choice()
+                            .is_some_and(|domain| *amount <= domain.maximum)
                     } else if let Action::AllocateTargetAmount { amount } = &action {
                         self.target_amount_choice()
                             .is_some_and(|d| *amount >= d.minimum && *amount <= d.maximum)
@@ -7259,17 +7291,7 @@ impl Game {
                 }
             }
             Pending::TargetExistingCounterKindToPut { target, .. } => {
-                if self.object_ref(target.card) == target
-                    && self.object_view(target.card).zone == Zone::Battlefield
-                {
-                    for counter in CounterKind::ALL {
-                        if self.counter_count(target.card, counter) > 0
-                            && emit(Action::ChooseTargetExistingCounterKindToPut { counter })
-                        {
-                            return true;
-                        }
-                    }
-                }
+                return self.visit_existing_counter_kinds(target, proposed, emit);
             }
             Pending::TokenChoice { tokens, .. } => {
                 for &token in tokens {
@@ -7528,6 +7550,7 @@ impl Game {
                         | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
                         | EffectChoiceKind::CopyRememberedExileCastFree { .. }
                         | EffectChoiceKind::ReturnRememberedExileToLibrary
+                        | EffectChoiceKind::DeployRememberedExileUnderChooser
                         | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
                         | EffectChoiceKind::TapAnyUntappedPermanents
                         | EffectChoiceKind::PhaseOutControlledPermanents { .. }
@@ -7669,6 +7692,9 @@ impl Game {
                             && emit(Action::BeginOrderedCosts);
                 }
                 if let Some(done) = self.visit_nested_sacrifice_cost(proposed, &mut emit) {
+                    return done;
+                }
+                if let Some(done) = self.visit_independent_sacrifice_count_choices(proposed, emit) {
                     return done;
                 }
                 for (id, _) in s.objects.iter().enumerate() {
@@ -9320,6 +9346,25 @@ impl Game {
                     }
                 }
             }
+            Pending::PlayerCounterAmount { maximum, .. } => {
+                if let Some(Action::ChoosePlayerCounterAmount { amount }) = proposed {
+                    return *amount <= maximum
+                        && emit(Action::ChoosePlayerCounterAmount { amount: *amount });
+                }
+                if maximum <= 64 {
+                    for amount in 0..=maximum {
+                        if emit(Action::ChoosePlayerCounterAmount { amount }) {
+                            return true;
+                        }
+                    }
+                } else {
+                    for amount in [0, maximum / 2, maximum] {
+                        if emit(Action::ChoosePlayerCounterAmount { amount }) {
+                            return true;
+                        }
+                    }
+                }
+            }
             Pending::X { .. } | Pending::ResolutionX { .. } | Pending::PlotX { .. } => {
                 if matches!(s.pending, Pending::ResolutionX { .. })
                     && self.can_decline_variable_resolution_mana()
@@ -9757,6 +9802,16 @@ impl Game {
                     if item.controller == player
                         && item.observes_trigger() == observers
                         && emit(Action::PutTrigger { id: item.id })
+                    {
+                        return true;
+                    }
+                }
+            }
+            Pending::UntapStepSelection(ref choice) => {
+                let selected = linear::IdSet::objects(&choice.selected);
+                for &object in &choice.candidates {
+                    if !selected.contains(linear::identity(Some(object)))
+                        && emit(Action::ChooseEffectObject { object })
                     {
                         return true;
                     }
@@ -12027,6 +12082,9 @@ impl Game {
             Action::ChooseSourceCounterAmount { amount } => {
                 self.choose_source_counter_amount(amount)
             }
+            Action::ChoosePlayerCounterAmount { amount } => {
+                self.complete_variable_player_counter_payment(amount);
+            }
             Action::ChooseX { value }
                 if matches!(self.state.pending, Pending::FaceUpPayment { .. }) =>
             {
@@ -12385,19 +12443,20 @@ impl Game {
                 self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseTargetExistingCounterKindToPut { counter } => {
-                let Pending::TargetExistingCounterKindToPut { target, .. } = self.state.pending
+                let Pending::TargetExistingCounterKindToPut {
+                    player,
+                    target: CounterRecipient::Permanent(target),
+                } = self.state.pending
                 else {
                     unreachable!()
                 };
-                if self.object_ref(target.card) == target
-                    && self.on_battlefield(target.card)
-                    && self.counter_count(target.card, counter) > 0
-                {
-                    self.effect_counters(
-                        vec![(target, Counters::of(counter, 1))],
-                        replacements::ResumeMode::Program,
-                    );
-                }
+                self.effect_counter_by(
+                    target.card,
+                    counter,
+                    1,
+                    player,
+                    replacements::ResumeMode::Program,
+                );
                 self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseToken { token }
@@ -12456,6 +12515,11 @@ impl Game {
                 ) =>
             {
                 self.choose_revealed_library_life_card(object);
+            }
+            Action::ChooseEffectObject { object }
+                if matches!(self.state.pending, Pending::UntapStepSelection(_)) =>
+            {
+                self.select_untap_step_permanent(object);
             }
             Action::ChooseEffectObject { object }
                 if matches!(self.state.pending, Pending::TargetCounterRemoval { .. }) =>
@@ -12653,12 +12717,28 @@ impl Game {
                 self.finish_target_counter_removal();
             }
             Action::SelectTargetPlayerCounter { counter } => {
-                let TargetCounterRemoval::Player(choice) = self.target_counter_removal_mut()?
-                else {
-                    return Err(Error::InvalidState("player counter removal"));
-                };
-                let amount = choice.selected.get(counter);
-                choice.selected.set(counter, amount + 1);
+                if let Pending::TargetExistingCounterKindToPut {
+                    player,
+                    target: CounterRecipient::Player(target),
+                } = self.state.pending
+                {
+                    let mut amounts = [[0; 5]; 2];
+                    amounts[target.index()][counter.index()] = 1;
+                    self.effect_counters_with_players(
+                        Vec::new(),
+                        amounts,
+                        player,
+                        replacements::ResumeMode::Program,
+                    );
+                    self.try_run_program().map_err(Error::InvalidState)?;
+                } else {
+                    let TargetCounterRemoval::Player(choice) = self.target_counter_removal_mut()?
+                    else {
+                        return Err(Error::InvalidState("player counter removal"));
+                    };
+                    let amount = choice.selected.get(counter);
+                    choice.selected.set(counter, amount + 1);
+                }
             }
             Action::FinishTargetCounterRemoval => self.finish_target_counter_removal(),
             Action::ChooseRevealedDiscard { object } => {
@@ -12732,7 +12812,9 @@ impl Game {
             Action::FinishLibrarySelection => self.finish_library_selection(),
             Action::OrderLibraryBottom { card } => self.order_library_bottom(card),
             Action::ArrangeLibrary { card, destination } => {
-                self.arrange_library(actor, card, destination);
+                if !self.arrange_simultaneous_scry(actor, card, destination) {
+                    self.arrange_library(actor, card, destination);
+                }
             }
             Action::BeginOnBattlefield { object } | Action::RevealOpeningHand { object } => {
                 let Pending::OpeningHand { eligible, .. } = &mut self.state.pending else {
@@ -12802,6 +12884,9 @@ impl Game {
                 self.choose_surveil_increase(actor, accept);
             }
             Action::ChooseOptional { accept } => {
+                if self.choose_simultaneous_scry(actor, accept) {
+                    return Ok(());
+                }
                 if self.complete_dice_repeat(accept) {
                     return Ok(());
                 }
@@ -17368,6 +17453,11 @@ impl Game {
             } else {
                 None
             },
+            player_counter_choice: if owns_choice {
+                self.player_counter_choice()
+            } else {
+                None
+            },
             x_choice: if owns_choice { self.x_choice() } else { None },
             solved_cases: s
                 .solved_cases
@@ -17713,6 +17803,7 @@ impl Game {
             },
             decision: match s.pending {
                 Pending::UntapStepChoice(_) => "untap_step_choice",
+                Pending::UntapStepSelection(_) => "untap_step_selection",
                 Pending::MiracleReveal { .. } if self.draw_replacement_view().is_some() => {
                     "draw_replacement"
                 }
@@ -17812,6 +17903,7 @@ impl Game {
                 Pending::Manifest { .. } => "manifest",
                 Pending::ResolutionX { .. } => "resolution_x",
                 Pending::SourceCounterAmount { .. } => "source_counter_amount",
+                Pending::PlayerCounterAmount { .. } => "player_counter_amount",
                 Pending::TargetCounterRemoval { .. } => "target_counter_removal",
                 Pending::EntryBatchCopy { .. } => "entry_batch_copy",
                 Pending::X { .. } => "x",
@@ -18584,6 +18676,7 @@ impl Game {
                 .as_ref()
                 .and_then(|r| r.optional_wheel.map(|w| w.choices)),
             surveil_increase: self.surveil_increase_view(),
+            simultaneous_scry: self.simultaneous_scry_view(),
             library_choice: if owns_choice {
                 s.resolving
                     .as_ref()
@@ -19281,6 +19374,10 @@ impl Game {
                             .color_sequence
                             .as_ref()
                             .map_or(0, |f| f.owned_bytes())
+                        + resolution
+                            .simultaneous_scry
+                            .as_deref()
+                            .map_or(0, std::mem::size_of_val)
                         + resolution.target_library.as_ref().map_or(0, |f| f.bytes())
                         + resolution.forage.as_ref().map_or(0, |f| f.bytes())
                         + resolution
@@ -19494,17 +19591,28 @@ impl Game {
         self.maximum_hand_size(player).is_none()
     }
     fn continuous_land_plays(&self, player: Player) -> u64 {
+        ability_evaluation::continuous_land_plays(self, player, || {
+            self.count_continuous_land_plays(player)
+        })
+    }
+
+    fn count_continuous_land_plays(&self, player: Player) -> u64 {
+        legality_work::relation_reads(self.state.static_sources.len());
         let printed: u64 = self.state
             .static_sources
             .iter()
-            .filter(|&&id| self.state.objects[id as usize].controller == player)
             .map(|&id| {
-                self.state.objects[id as usize]
-                    .card
-                    .static_fragments()
-                    .filter_map(|f| match f {
+                let source = &self.state.objects[id as usize];
+                source.card.static_fragments().filter_map(|f| match f {
+                        crate::cards::StaticAbilityFragment::AdditionalLandPlaysForEachPlayer(n)
+                            if source.zone == Zone::Battlefield && self.continuous_fragment_available(id, |x| {
+                                matches!(x, crate::cards::StaticAbilityFragment::AdditionalLandPlaysForEachPlayer(_))
+                            }) =>
+                        {
+                            Some(u64::from(*n))
+                        }
                         crate::cards::StaticAbilityFragment::AdditionalLandPlays(n)
-                            if self.continuous_fragment_available(id, |x| {
+                            if source.controller == player && self.continuous_fragment_available(id, |x| {
                                 matches!(
                                     x,
                                     crate::cards::StaticAbilityFragment::AdditionalLandPlays(_)
@@ -19516,7 +19624,7 @@ impl Game {
                         crate::cards::StaticAbilityFragment::ConditionalAdditionalLandPlays {
                             condition,
                             amount,
-                        } if self.continuous_fragment_available(id, |candidate| {
+                        } if source.controller == player && self.continuous_fragment_available(id, |candidate| {
                             matches!(candidate,
                                 crate::cards::StaticAbilityFragment::ConditionalAdditionalLandPlays {
                                     condition: candidate_condition,

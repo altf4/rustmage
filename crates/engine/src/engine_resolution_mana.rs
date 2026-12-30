@@ -561,29 +561,29 @@ impl Game {
         }
     }
 
-    pub(super) fn target_becomes_bound(&mut self, item: &SpellView, bound: BoundTarget) {
-        self.target_acquisition_event(item, bound, &item.targets);
-    }
-
     pub(super) fn target_acquisition_event(
         &mut self,
         item: &SpellView,
         bound: BoundTarget,
-        prior_acquisitions: &[BoundTarget],
+        previous: ability_target_events::PreviousTargetAcquisitions,
+        observers: Option<&std::cell::OnceCell<ability_target_events::TargetObserverIndex>>,
     ) {
-        self.controlled_ability_target_acquired(item, bound);
-        self.backup_target_acquired(item, bound);
-        self.controlled_target_acquired(item, bound, prior_acquisitions);
+        if !previous.binding {
+            self.controlled_ability_target_acquired(item, bound);
+        }
+        if !previous.object {
+            self.backup_target_acquired(item, bound);
+        }
+        if !previous.binding {
+            self.controlled_target_acquired(item, bound, previous.controller, observers);
+        }
         let Target::Card(id) = bound.target else {
             return;
         };
         let Some(reference) = bound.object else {
             return;
         };
-        if !self.on_battlefield(id)
-            || self.object_ref(id) != reference
-            || item.targets.iter().any(|old| old.object == Some(reference))
-        {
+        if !self.on_battlefield(id) || self.object_ref(id) != reference || previous.object {
             return;
         }
         // Announcement and stack copies retain the chosen face rather than the physical front.
@@ -591,7 +591,7 @@ impl Game {
             && item
                 .source
                 .is_some_and(|source| source.card.has_subtype("Aura"));
-        self.enchanted_creature_targeted(item, reference, aura_spell);
+        self.enchanted_creature_targeted(item, reference, aura_spell, observers);
         let bit = 1 << item.controller.index();
         let history = &mut self.state.objects[id as usize].targeted_this_turn_by;
         let first_for_controller = *history & bit == 0;

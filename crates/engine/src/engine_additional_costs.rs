@@ -2,6 +2,9 @@
 use super::*;
 use untap_rules::UntapCause;
 
+// The remaining candidates can be proposed exactly after an indexed handoff.
+const MAX_SACRIFICE_COUNT_PROJECTIONS: usize = 16;
+
 pub(super) fn chosen_cost_creature_matches<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,
     actor: Player,
@@ -1254,6 +1257,91 @@ impl Game {
                 })
         })
     }
+    pub(super) fn visit_independent_sacrifice_count_choices(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> Option<bool> {
+        let a = self.state.announcing.as_ref()?;
+        if !a.spell_sacrifice_count_x() {
+            return None;
+        }
+        let source = a.item.source?.object;
+        let spec = a.additional_cost()?;
+        let EffectChoiceKind::SacrificePermanents(amount) = spec.kind else {
+            return None;
+        };
+        let costs = a.cast_costs.as_ref()?;
+        let selected = a
+            .additional_group
+            .as_deref()
+            .map_or(&[][..], |group| group.as_slice());
+        let unpaid = || {
+            legality_work::rows(&costs.clauses)
+                .iter()
+                .filter(|row| !row.paid)
+        };
+        let independent = unpaid().all(|row| row.clause == CastCostClause::Additional)
+            || (unpaid().all(|row| {
+                matches!(
+                    row.clause,
+                    CastCostClause::Mana | CastCostClause::Additional
+                )
+            }) && self.sacrifice_count_group_preserves_mana(a));
+        if selected.len() >= amount as usize {
+            return Some(false);
+        }
+        let valid = |object| self.additional_candidate(spec, a.item.controller, source, object);
+        if let Some(action) = proposed {
+            return Some(matches!(action, Action::ChooseAdditionalCost { object }
+                if (object.card as usize) < self.state.objects.len()
+                    && !legality_work::rows(selected).contains(object)
+                    && (if independent {
+                        valid(*object) && self.cast_cost_group_fundable(selected, false)
+                    } else {
+                        self.additional_choice_available(*object)
+                    })
+                    && emit(Action::ChooseAdditionalCost { object: *object })));
+        }
+        if independent && !self.cast_cost_group_fundable(selected, false) {
+            return Some(false);
+        }
+        let selected = linear::IdSet::objects(selected);
+        let mut projections = 0;
+        Some(
+            legality_work::rows(&self.state.objects)
+                .iter()
+                .enumerate()
+                .any(|(id, object)| {
+                    if object.zone != Zone::Battlefield || object.controller != a.item.controller {
+                        return false;
+                    }
+                    let object = self.object_ref(id as CardId);
+                    if selected.contains(linear::identity(Some(object))) {
+                        return false;
+                    }
+                    let legal = if independent {
+                        valid(object)
+                    } else {
+                        if !self.additional_candidate_for_funding(
+                            spec,
+                            a.item.controller,
+                            source,
+                            object,
+                        ) {
+                            return false;
+                        }
+                        if projections == MAX_SACRIFICE_COUNT_PROJECTIONS {
+                            legality_work::remaining_actions_manual();
+                        }
+                        projections += 1;
+                        self.additional_choice_available(object)
+                    };
+                    legal && emit(Action::ChooseAdditionalCost { object })
+                }),
+        )
+    }
+
     pub(super) fn additional_choice_available(&self, object: ObjectRef) -> bool {
         #[cfg(feature = "test-support")]
         legality_work::choice_check();
@@ -2153,6 +2241,7 @@ impl Game {
             | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
             | EffectChoiceKind::CopyRememberedExileCastFree { .. }
             | EffectChoiceKind::ReturnRememberedExileToLibrary
+            | EffectChoiceKind::DeployRememberedExileUnderChooser
             | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
             | EffectChoiceKind::TransferSuspectToEventCreature
             | EffectChoiceKind::ExileFaceUpDisguiseCreatures
@@ -2192,6 +2281,7 @@ impl Game {
             | EffectChoiceKind::DiscardXCards(None)
             | EffectChoiceKind::DiscardTwoIncludingSubtype(_)
             | EffectChoiceKind::ExileXGraveyardCards
+            | EffectChoiceKind::SacrificeXPermanents
             | EffectChoiceKind::TapXPermanents
             | EffectChoiceKind::UntapLands { .. }
             | EffectChoiceKind::HandExileCopy

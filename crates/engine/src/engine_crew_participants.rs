@@ -14,15 +14,21 @@ pub(super) fn remember_paid_contributors(history: &mut Vec<ObjectRef>, contribut
     }
 }
 
+fn observes_contribution(event: TriggerCondition, saddle: bool) -> bool {
+    event == TriggerCondition::SelfCrewsOrSaddles
+        || (!saddle && event == TriggerCondition::SelfCrewsVehicle)
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     fn capture_crew_saddle_participants(
         &self,
         selected: &[ObjectRef],
+        saddle: bool,
     ) -> Vec<(ObjectView, Option<AttachmentTriggerView>)> {
         let has_event = |id| {
             self.has_trigger(id, |ability| {
-                ability.condition.event() == TriggerCondition::SelfCrewsOrSaddles
+                observes_contribution(ability.condition.event(), saddle)
             })
         };
         let mut ids: Vec<_> = selected
@@ -51,9 +57,7 @@ impl Game {
             .filter(|(source, grant)| {
                 source
                     .trigger_templates_from(grant.as_ref())
-                    .any(|(_, ability)| {
-                        ability.condition.event() == TriggerCondition::SelfCrewsOrSaddles
-                    })
+                    .any(|(_, ability)| observes_contribution(ability.condition.event(), saddle))
             })
             .collect()
     }
@@ -63,20 +67,24 @@ impl Game {
         actor: Player,
         source: StackSourceView,
         selected: &[ObjectRef],
-        subtype: &str,
+        saddle: bool,
     ) {
+        if selected.is_empty() {
+            return;
+        }
         self.tap_objects_as(actor, &selected.iter().map(|r| r.card).collect::<Vec<_>>());
         // Paying an inherited ability still taps its contributors. The
         // pilots' triggers specifically require a Vehicle or a Mount, so
         // check the recipient's types, not the donor's printed definition.
         let recipient = source.object;
+        let subtype = if saddle { "Mount" } else { "Vehicle" };
         if !self.crew_saddle_subject_matches(recipient, subtype, source.facts.has_subtype(subtype))
         {
             return;
         }
-        for (source, grant) in self.capture_crew_saddle_participants(selected) {
+        for (source, grant) in self.capture_crew_saddle_participants(selected, saddle) {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
-                if ability.condition.event() == TriggerCondition::SelfCrewsOrSaddles
+                if observes_contribution(ability.condition.event(), saddle)
                     && self.queue_trigger_from(&source, index, grant.map(Box::new))
                 {
                     // This is the exact non-targeted permanent whose activation

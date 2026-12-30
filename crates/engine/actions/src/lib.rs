@@ -738,6 +738,7 @@ define_actions! {
     },
     ChooseX { value: u32 },
     ChooseSourceCounterAmount { amount: u64 },
+    ChoosePlayerCounterAmount { amount: u64 },
     ChooseKicker {
         pay: bool,
     },

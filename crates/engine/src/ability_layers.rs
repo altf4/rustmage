@@ -1009,6 +1009,8 @@ pub enum StaticAbilityFragment {
     NoMaximumHandSize,
     PlayersNoMaximumHandSize,
     MaximumHandSize(u16),
+    /// Set the controller's maximum hand size to the live source counter count.
+    MaximumHandSizeBySourceCounters(CounterKind),
     /// Increase or reduce the live maximum, following its current controller.
     AdjustMaximumHandSize {
         opponent: bool,
@@ -1021,6 +1023,8 @@ pub enum StaticAbilityFragment {
         minimum: u16,
     },
     AdditionalLandPlays(u16),
+    /// Each player can play this many additional lands during their own turns.
+    AdditionalLandPlaysForEachPlayer(u16),
     /// A live earlier-layer condition; allowance consumption stays turn-wide.
     ConditionalAdditionalLandPlays {
         condition: StatValue,
@@ -1066,6 +1070,8 @@ pub enum StaticAbilityFragment {
     SelfUntap(UntapRestriction),
     /// Its current controller may omit this permanent from their untap action.
     MaySkipOwnUntap,
+    /// Cap the number of permanents an opponent chooses to untap in their untap step.
+    OpponentUntapStepLimit(u16),
     /// Include this permanent in the turn-based action on another player's turn.
     UntapDuringOtherUntapSteps,
     /// Include creatures this source's controller controls in other players' untap steps.
@@ -1494,6 +1500,8 @@ pub enum StaticAbilityFragment {
     CreatureDeathTriggerSuppression,
     /// Permanents entering cannot cause opposing permanents' abilities to trigger.
     OpponentPermanentEntryTriggersProhibited,
+    /// Artifacts or creatures entering cause controlled permanents to trigger an additional time.
+    AdditionalArtifactOrCreatureEntryTriggers,
     OpponentEntryTapped(u16),
     /// Creatures enter tapped for either player unless they have this subtype.
     CreaturesEnterTappedExceptSubtype(&'static str),

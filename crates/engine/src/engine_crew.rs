@@ -1,5 +1,6 @@
 //! Non-targeting Crew costs and sparse exact-incarnation layer-4 animation.
 use super::ability_world::CharacteristicWorld;
+use super::characteristic_query::CharacteristicQuery;
 use super::saddle::PowerSum;
 use super::*;
 use crate::cards::StaticAbilityFragment;
@@ -20,6 +21,199 @@ impl ContributorSubject {
             (true, true) => Self::Mount,
             (false, true) => Self::Vehicle,
         }
+    }
+}
+
+fn contributor_eligible<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    excluded: Option<ObjectRef>,
+    actor: Player,
+    object: ObjectRef,
+    restricted: &linear::IdSet,
+) -> bool {
+    let candidate = world.object(object.card);
+    Some(object) != excluded
+        && world.reference(object.card) == object
+        && candidate.zone == Zone::Battlefield
+        && candidate.controller == actor
+        && !candidate.tapped
+        && world.kinds(object.card) & 1 != 0
+        && !restricted.contains(linear::identity(Some(object)))
+}
+
+/// Collect the affected incarnations once for this immutable contributor world.
+fn restricted_contributors<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    query: &CharacteristicQuery<'_, W>,
+    subject: ContributorSubject,
+) -> linear::IdSet {
+    let mut restricted = linear::IdSet::default();
+    if subject != ContributorSubject::Vehicle {
+        return restricted;
+    }
+    let prohibits = |fragment: &StaticAbilityFragment| {
+        matches!(fragment, StaticAbilityFragment::AttachedCannotCrewVehicles)
+    };
+    for &source in legality_work::rows(world.attachment_sources()) {
+        let provider = world.object(source);
+        if let Some(recipient) = provider.attached_to
+            && !restricted.contains(linear::identity(Some(recipient)))
+            && provider.card.static_fragments().any(prohibits)
+            && world.reference(recipient.card) == recipient
+            && world.attached(world.reference(source), recipient.card)
+            && query.continuous_fragment_available(source, prohibits)
+        {
+            restricted.insert(linear::identity(Some(recipient)));
+        }
+    }
+    restricted
+}
+
+pub(super) fn contribution_terms<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    query: &CharacteristicQuery<'_, W>,
+    card: CardId,
+    subject: ContributorSubject,
+) -> (i128, i128) {
+    let uses_toughness = |fragment: &StaticAbilityFragment| {
+        matches!(fragment, StaticAbilityFragment::CrewSaddleWithToughness)
+            || (subject == ContributorSubject::Vehicle
+                && matches!(fragment, StaticAbilityFragment::CrewVehiclesWithToughness))
+    };
+    if subject != ContributorSubject::Other
+        && world
+            .definition(card)
+            .static_fragments()
+            .any(uses_toughness)
+        && query.continuous_fragment_available(card, uses_toughness)
+    {
+        return (query.stats(card).toughness, 0);
+    }
+    let bonus = match subject {
+        ContributorSubject::Other => 0,
+        ContributorSubject::Mount | ContributorSubject::Vehicle => {
+            let keywords = query.keywords(card);
+            let both = keywords.contains(Keywords::CREW_SADDLE_PLUS_TWO);
+            let vehicles = subject == ContributorSubject::Vehicle
+                && keywords.contains(Keywords::CREW_VEHICLES_PLUS_TWO);
+            2 * (i128::from(both) + i128::from(vehicles))
+        }
+    };
+    (query.stats(card).power, bonus)
+}
+
+/// The maximum positive Crew contribution in one priority menu. Retain
+/// each exact contributor's terms so an animated Vehicle cannot crew itself.
+#[derive(Default)]
+pub(super) struct PlainCrewPreflight {
+    total: PowerSum,
+    by_object: linear::IdMap<(i128, i128)>,
+    named_taxes: std::collections::BTreeSet<&'static str>,
+}
+
+impl PlainCrewPreflight {
+    pub(super) fn new(game: &Game, actor: Player) -> Option<Self> {
+        let mut result = Self::default();
+        for &id in legality_work::rows(&game.state.static_sources) {
+            let provider = &game.state.objects[id as usize];
+            if provider.zone != Zone::Battlefield {
+                continue;
+            }
+            if game.state.active != actor
+                && provider.controller == game.state.active
+                && game.active_rule_fragment(id, |fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::OpponentNonmanaActivationTaxDuringOwnTurn(amount)
+                            if *amount != 0
+                    )
+                })
+            {
+                // An actual mana cost can change the available contributors
+                // during payment. Use the ordinary projected funding path.
+                return None;
+            }
+            if let Some(EntryChoiceValue::CardName(name)) = game.entry_value(game.object_ref(id))
+                && game.active_rule_fragment(id, |fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::NamedActivationGenericIncrease(amount)
+                            | StaticAbilityFragment::NamedNonmanaActivationGenericIncrease(amount)
+                            if *amount != 0
+                    )
+                })
+            {
+                result.named_taxes.extend(linear::name_keys(name.as_str()));
+            }
+        }
+
+        let subject = ContributorSubject::Vehicle;
+        let query = game.characteristic_query().with_contributor_index();
+        let restricted = restricted_contributors(game, &query, subject);
+        for index in 0..game.state.objects.len() {
+            let id = index as CardId;
+            let object = game.object_ref(id);
+            if contributor_eligible(game, None, actor, object, &restricted) {
+                let (base, bonus) = contribution_terms(game, &query, id, subject);
+                if base > 0 || base + bonus > 0 {
+                    result.total.add(base);
+                    result.total.add(bonus);
+                    *result.by_object.entry(linear::identity(Some(object))) = (base, bonus);
+                }
+            }
+        }
+        Some(result)
+    }
+
+    fn excludes_source(&self, source: ObjectRef, minimum: u16) -> bool {
+        let mut total = self.total;
+        if let Some(&(base, bonus)) = self.by_object.get(linear::identity(Some(source))) {
+            // A positive contribution can include a small negative base.
+            total.add(-base);
+            total.add(-bonus);
+        }
+        total.enough(minimum)
+    }
+}
+
+impl Game {
+    /// For a plain printed Crew announcement, no other cost can change the
+    /// live contributors. The transaction still prepares payment normally.
+    pub(super) fn plain_crew_fundable(
+        &self,
+        actor: Player,
+        source: ObjectRef,
+        definition: Card,
+        slot: u16,
+        ability: &ActivatedAbility,
+    ) -> Option<bool> {
+        let minimum = ability.crew_minimum()?;
+        if *ability != ActivatedAbility::untargeted(ActivationCost::ZERO, ability.program)
+            || self.state.pending != Pending::Priority
+            || self.state.announcing.is_some()
+            || self
+                .state
+                .crew
+                .as_ref()
+                .is_some_and(|crew| crew.payment.is_some())
+            || definition.activation_snow_cost(slot) != 0
+            || legality_work::rows(definition.power_up_abilities()).contains(&slot)
+            || self.has_loyalty_crew_cost(source, actor)
+            || !self.crew_saddle_subject_matches(source, "Vehicle", false)
+        {
+            return None;
+        }
+
+        let preflight = ability_evaluation::plain_crew_preflight(self, actor)?;
+        if !preflight.named_taxes.is_empty()
+            && linear::name_keys(self.object_name(source.card)).any(|name| {
+                legality_work::charge(1);
+                preflight.named_taxes.contains(name)
+            })
+        {
+            return None;
+        }
+        Some(preflight.excludes_source(source, minimum))
     }
 }
 
@@ -142,45 +336,53 @@ impl ContributorSelection {
         world: &W,
         mut option: impl FnMut(ObjectRef, i128, i128, bool),
     ) -> Option<(PowerSum, PowerSum)> {
-        let subject = ContributorSubject::for_cost(
-            self.saddle,
-            world.crew_saddle_subject_matches(
-                self.source,
-                if self.saddle { "Mount" } else { "Vehicle" },
-                self.source_subtype,
-            ),
-        );
-        let mut paid = PowerSum::default();
-        let mut maximum = PowerSum::default();
-        let selected = linear::IdSet::objects(&self.selected);
-        if self
-            .selected
-            .iter()
-            .any(|&r| !world.crew_saddle_eligible(self.source, self.actor, r, subject))
-        {
-            return None;
-        }
-        for id in 0..world.game().state.objects.len() {
-            let id = id as CardId;
-            let reference = world.reference(id);
-            if !world.crew_saddle_eligible(self.source, self.actor, reference, subject) {
-                continue;
+        ability_evaluation::during_visit(world, || {
+            let subject = ContributorSubject::for_cost(
+                self.saddle,
+                world.crew_saddle_subject_matches(
+                    self.source,
+                    if self.saddle { "Mount" } else { "Vehicle" },
+                    self.source_subtype,
+                ),
+            );
+            let query = CharacteristicQuery::in_world(world).with_contributor_index();
+            let restricted = restricted_contributors(world, &query, subject);
+            let mut paid = PowerSum::default();
+            let mut maximum = PowerSum::default();
+            let selected = linear::IdSet::objects(&self.selected);
+            if self.selected.iter().any(|&r| {
+                !contributor_eligible(world, Some(self.source), self.actor, r, &restricted)
+            }) {
+                return None;
             }
-            let chosen = selected.contains(linear::identity(Some(reference)));
-            let (base, bonus) = world.crew_saddle_contribution_terms(id, subject);
-            let positive = base > 0 || base + bonus > 0;
-            if chosen {
-                paid.add(base);
-                paid.add(bonus);
-            } else {
-                option(reference, base, bonus, positive);
+            for id in 0..world.game().state.objects.len() {
+                let id = id as CardId;
+                let reference = world.reference(id);
+                if !contributor_eligible(
+                    world,
+                    Some(self.source),
+                    self.actor,
+                    reference,
+                    &restricted,
+                ) {
+                    continue;
+                }
+                let chosen = selected.contains(linear::identity(Some(reference)));
+                let (base, bonus) = contribution_terms(world, &query, id, subject);
+                let positive = base > 0 || base + bonus > 0;
+                if chosen {
+                    paid.add(base);
+                    paid.add(bonus);
+                } else {
+                    option(reference, base, bonus, positive);
+                }
+                if chosen || positive {
+                    maximum.add(base);
+                    maximum.add(bonus);
+                }
             }
-            if chosen || positive {
-                maximum.add(base);
-                maximum.add(bonus);
-            }
-        }
-        Some((paid, maximum))
+            Some((paid, maximum))
+        })
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -255,23 +457,27 @@ impl Game {
             saddle,
             self.crew_saddle_subject_matches(source, subtype, fallback),
         );
-        let selected = linear::IdSet::objects(selected);
-        let mut sum = PowerSum::default();
-        for id in 0..self.state.objects.len() {
-            let id = id as CardId;
-            let object = self.object_ref(id);
-            if !self.crew_saddle_eligible(source, actor, object, subject) {
-                continue;
+        ability_evaluation::during_visit(self, || {
+            let query = self.characteristic_query().with_contributor_index();
+            let restricted = restricted_contributors(self, &query, subject);
+            let selected = linear::IdSet::objects(selected);
+            let mut sum = PowerSum::default();
+            for id in 0..self.state.objects.len() {
+                let id = id as CardId;
+                let object = self.object_ref(id);
+                if !contributor_eligible(self, Some(source), actor, object, &restricted) {
+                    continue;
+                }
+                let chosen = selected.contains(linear::identity(Some(object)));
+                let (base, bonus) = contribution_terms(self, &query, id, subject);
+                let positive = base > 0 || base + bonus > 0;
+                if chosen || maximum && positive {
+                    sum.add(base);
+                    sum.add(bonus);
+                }
             }
-            let chosen = selected.contains(linear::identity(Some(object)));
-            let (base, bonus) = self.crew_saddle_contribution_terms(id, subject);
-            let positive = base > 0 || base + bonus > 0;
-            if chosen || maximum && positive {
-                sum.add(base);
-                sum.add(bonus);
-            }
-        }
-        sum
+            sum
+        })
     }
     pub(super) fn contributor_requirement(
         &self,
@@ -352,23 +558,23 @@ impl Game {
             && self.fragment_available(source.card, accepts_loyalty)
     }
 
-    fn crew_eligible(&self, source: ObjectRef, actor: Player, r: ObjectRef) -> bool {
-        use ability_world::CharacteristicWorld;
+    fn vehicle_contributor_restrictions(&self, source: ObjectRef) -> linear::IdSet {
         let subject = ContributorSubject::for_cost(
             false,
             self.crew_saddle_subject_matches(source, "Vehicle", false),
         );
-        self.crew_saddle_eligible(source, actor, r, subject)
+        restricted_contributors(self, &self.characteristic_query(), subject)
     }
     #[cfg(feature = "test-support")]
     pub(super) fn crew_fundable(&self, source: ObjectRef, actor: Player, minimum: u16) -> bool {
         if minimum == 0 {
             return true;
         }
+        let restricted = self.vehicle_contributor_restrictions(source);
         let mut sum = PowerSum::default();
         for id in 0..self.state.objects.len() {
             let r = self.object_ref(id as CardId);
-            if self.crew_eligible(source, actor, r) {
+            if contributor_eligible(self, Some(source), actor, r, &restricted) {
                 sum.add(
                     self.crew_saddle_power(r.card, source.card, "Vehicle")
                         .max(0),
@@ -387,9 +593,12 @@ impl Game {
         self.on_battlefield(p.source.card)
             && self.object_ref(p.source.card) == p.source
             && self.state.objects[p.source.card as usize].controller == p.actor
-            && p.selected
-                .iter()
-                .all(|&r| self.crew_eligible(p.source, p.actor, r))
+            && (p.selected.is_empty() || {
+                let restricted = self.vehicle_contributor_restrictions(p.source);
+                p.selected
+                    .iter()
+                    .all(|&r| contributor_eligible(self, Some(p.source), p.actor, r, &restricted))
+            })
     }
     fn crew_sum(&self, maximum: bool) -> PowerSum {
         let p = self
@@ -632,12 +841,7 @@ impl Game {
         let source = item.source.or_rollback("Crew has an object source");
         let history = &mut self.crew_history_mut(source.object).contributors;
         crew_participants::remember_paid_contributors(history, &context.contributors);
-        self.tap_crew_saddle_participants(
-            item.controller,
-            source,
-            &context.contributors,
-            "Vehicle",
-        );
+        self.tap_crew_saddle_participants(item.controller, source, &context.contributors, false);
         item.crew = Some(Box::new(context));
         self.state.priority = item.controller;
         self.push_stack_item(item);

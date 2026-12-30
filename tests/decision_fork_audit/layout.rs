@@ -73,6 +73,18 @@ check_record!(
     ]
 );
 
+// The turn history reconstructs all candidates, the cap and selected permanents.
+check_record!(
+    untap_rules::UntapStepChoice,
+    switch [],
+    replay [remaining, declined, limit]
+);
+check_record!(
+    untap_rules::UntapStepSelection,
+    switch [],
+    replay [candidates, selected, limit]
+);
+
 // The selected loyalty source remains owned until the other Crew costs commit.
 check_record!(
     crew::CrewPayment,
@@ -133,6 +145,12 @@ check_record!(
 );
 
 check_record!(programs::SurveilIncrease, switch [], replay [look, offers]);
+
+check_record!(
+    simultaneous_scry::SimultaneousScry,
+    switch [],
+    replay [accepted, looked, destinations]
+);
 
 check_record!(
     DamageChoice,
@@ -271,7 +289,7 @@ check_record!(
     LegalActionSpace,
     switch [],
     replay [
-        choices, manual_actions, target_amount, counter_removal, player_counter_removal, source_counter_choice, mana_lot_spend,
+        choices, manual_actions, target_amount, counter_removal, player_counter_removal, source_counter_choice, player_counter_choice, mana_lot_spend,
         mana_payment, special_mana_payments, mana_split, x_choice, damage_assignment
     ]
 );
@@ -388,6 +406,19 @@ check_record!(
     ]
 );
 
+// The exact damage index is reconstructed when shields are granted, followed
+// through permanent spell entry, and removed on consumption or expiry.
+check_record!(
+    source_prevention::SourcePreventionState,
+    switch [],
+    replay [choice, shields]
+);
+check_record!(
+    source_prevention::SourceShields,
+    switch [],
+    replay [by_id, by_hit]
+);
+
 // The source and recipient indexes describe the same played counter prohibition.
 check_record!(
     source_linked_effects::CounterProhibitions,
@@ -465,7 +496,13 @@ check_record!(
 check_record!(
     counter_removal::DistributedCounterRemoval,
     switch [],
-    replay [kind, recipient, selected]
+    replay [kind, recipient, selected, movement]
+);
+
+check_record!(
+    counter_removal::DistributedCounterMove,
+    switch [],
+    replay [destination, remaining]
 );
 
 check_record!(
@@ -513,12 +550,12 @@ check_record!(
         exile_continuation, exiled_type_replacements, repeated_instruction_remaining, connive,
         proliferate, explore, manifest_sequence, evidence, item, mana_payment, forage,
         repeated_life_choice, target_library, program, pc, target_group,
-        original_single_spell_card_target, moved_count, exiled_library_land,
+        original_single_spell_card_target, moved_count, paid_player_counters, exiled_library_land,
         exiled_library_nonland, remembered_draws, remembered_objects, remembered_resolution_casts,
         remembered_copy_recipes,
         sacrificed_power, sacrificed_mana_value, discard_after, optional_wheel, color_sequence,
         discards, selected_discards, milled, discarded_card, discarded_kinds, milled_selection,
-        library, selection, return_attachment, search, library_search_window,
+        library, simultaneous_scry, selection, return_attachment, search, library_search_window,
         deferred_search_shuffle, search_result, exile_name_search, optional_searches, choice
     ]
 );
@@ -673,13 +710,13 @@ check_record!(
 check_record!(
     DamageSourceChoiceView,
     switch [],
-    replay [player, candidates, stack_objects, limit, required_color, all_recipients]
+    replay [player, candidates, stack_objects, limit, required_color, all_recipients, through_end_of_turn]
 );
 
 check_record!(
     ChosenSourceShieldView,
     switch [],
-    replay [id, source, controller, chosen, permanent, turn, combat_token, limit, required_color, all_recipients]
+    replay [id, source, controller, chosen, permanent, turn, combat_token, limit, required_color, all_recipients, through_end_of_turn]
 );
 
 check_record!(

@@ -1,7 +1,27 @@
 //! Owned, event-local replacement ordering. Immutable programs stay in the catalogue.
 use super::*;
 use crate::cards::{AnimationSpec, PlayerCounterKind, ReplacementFilter, ReplacementSpec};
-use std::collections::VecDeque;
+use std::cmp::Ordering;
+use std::collections::{BTreeMap, VecDeque, btree_map::Entry};
+
+#[derive(PartialEq, Eq)]
+struct DamageHitKey<'a>(Target, bool, bool, &'a DamageSource);
+
+impl PartialOrd for DamageHitKey<'_> {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for DamageHitKey<'_> {
+    fn cmp(&self, other: &Self) -> Ordering {
+        legality_work::damage_batch_key_comparison();
+        Ord::cmp(
+            &(self.0, self.1, self.2, self.3),
+            &(other.0, other.1, other.2, other.3),
+        )
+    }
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
@@ -236,6 +256,7 @@ pub enum CreatureDamageShieldScope {
     ControlledCreaturesFromColors(u8),
     CombatSourcesWithPowerAtMost(i128),
     CombatFromAttackers,
+    CombatToPlayers,
     CombatExceptEnchantedOrEnchantmentCreatures,
     CombatToControlledSubtype(&'static str),
     ToArtifactCreatures,
@@ -602,6 +623,9 @@ enum CounterCompletion {
     MoveFromSource {
         source: ObjectRef,
         requested: Counters,
+    },
+    MovePlusOneFromCohort {
+        donors: SharedVec<(ObjectRef, u64)>,
     },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -1354,6 +1378,9 @@ impl ReplacementState {
                             | CounterCompletion::ColorRecipients { .. } => 0,
                             CounterCompletion::MoveFromSource { requested, .. } => {
                                 requested.owned_bytes()
+                            }
+                            CounterCompletion::MovePlusOneFromCohort { donors } => {
+                                donors.len() * std::mem::size_of::<(ObjectRef, u64)>()
                             }
                         }
                 })
@@ -3315,6 +3342,10 @@ impl Game {
                             event.combat && creature_source && event.source.facts.attacking,
                             DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
                         ),
+                        CreatureDamageShieldScope::CombatToPlayers => (
+                            event.combat && matches!(event.target, Target::Player(_)),
+                            DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
+                        ),
                         CreatureDamageShieldScope::CombatSourcesWithPowerAtMost(maximum) => (
                             event.combat && creature_source && event.source.facts.power <= maximum,
                             DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
@@ -3917,23 +3948,28 @@ impl Game {
         // exact source/recipient. They are one damage instance for "next time"
         // prevention, rather than consuming the shield on only one fragment.
         let mut combined: Vec<DamageEvent> = Vec::with_capacity(events.len());
-        for &event in events {
-            if event.amount > 0
-                && let Some(existing) = combined.iter_mut().find(|existing| {
-                    existing.amount > 0
-                        && existing.source == event.source
-                        && existing.target == event.target
-                        && existing.combat == event.combat
-                        && existing.preventable == event.preventable
-                })
-            {
-                existing.amount = existing
-                    .amount
-                    .checked_add(event.amount)
-                    .capacity("simultaneous damage quantity exhausted");
-            } else {
-                combined.push(event);
+        // Keep the first slot for each exact hit. The index is used only for
+        // lookup, so its key order never changes the order of the hit rows.
+        let mut first_slots: BTreeMap<DamageHitKey<'_>, usize> = BTreeMap::new();
+        for event in events {
+            if events.len() > 1 && event.amount > 0 {
+                let key =
+                    DamageHitKey(event.target, event.combat, event.preventable, &event.source);
+                match first_slots.entry(key) {
+                    Entry::Occupied(slot) => {
+                        let existing = &mut combined[*slot.get()];
+                        existing.amount = existing
+                            .amount
+                            .checked_add(event.amount)
+                            .capacity("simultaneous damage quantity exhausted");
+                        continue;
+                    }
+                    Entry::Vacant(slot) => {
+                        slot.insert(combined.len());
+                    }
+                }
             }
+            combined.push(*event);
         }
         let mut events = combined;
         // Simultaneous affected-player choices are made in APNAP order.
@@ -3987,7 +4023,7 @@ impl Game {
     fn commit_counter_placements(
         &mut self,
         mut placements: Vec<CounterPlacement>,
-        player_counters: [[u64; 5]; 2],
+        player_counters: [[player_counter_events::PlayerCounterReceipt; 5]; 2],
         player_placed_by: Option<Player>,
         proliferated: Option<Player>,
         completion: Option<Box<CounterCompletion>>,
@@ -4048,6 +4084,26 @@ impl Game {
         } else {
             None
         };
+        let move_cohort = if let Some(CounterCompletion::MovePlusOneFromCohort { donors }) =
+            completion.as_deref()
+            && let Some(placement) = placements.first_mut()
+            && placement.amount.plus_one != 0
+        {
+            let cohort_live = self.on_battlefield(placement.object.card)
+                && self.object_ref(placement.object.card) == placement.object
+                && donors.iter().all(|&(donor, amount)| {
+                    self.on_battlefield(donor.card)
+                        && self.object_ref(donor.card) == donor
+                        && self.state.objects[donor.card as usize].controller == placement.placed_by
+                        && self.counter_count(donor.card, CounterKind::PlusOne) >= amount
+                });
+            if !cohort_live {
+                placement.amount.plus_one = 0;
+            }
+            cohort_live.then_some(donors)
+        } else {
+            None
+        };
         let mut lore = Vec::new();
         // As-turned-face-up counters and the status change are one event.
         // Keep the object face down throughout replacement choices, then expose
@@ -4066,13 +4122,16 @@ impl Game {
         }
         // Commit the complete world before any placement observer sees it.
         let mut player_placements = [0u128; 2];
+        let mut player_event_counts = [[0; 5]; 2];
         for player in [Player::P0, Player::P1] {
             for kind in crate::cards::PlayerCounterKind::ALL {
-                let amount = player_counters[player.index()][kind.index()];
-                if amount > 0 && !self.player_counters_prohibited_by_continuous_effect(player, kind)
+                let receipt = player_counters[player.index()][kind.index()];
+                if receipt.amount > 0
+                    && !self.player_counters_prohibited_by_continuous_effect(player, kind)
                 {
-                    self.state.players[player.index()].add_player_counter(kind, amount);
-                    player_placements[player.index()] += u128::from(amount);
+                    self.state.players[player.index()].add_player_counter(kind, receipt.amount);
+                    player_placements[player.index()] += u128::from(receipt.amount);
+                    player_event_counts[player.index()][kind.index()] = receipt.events;
                 }
             }
         }
@@ -4098,6 +4157,11 @@ impl Game {
         }
         if let Some((source, payment)) = move_from {
             self.pay_counters(source, &payment);
+        }
+        if let Some(donors) = move_cohort {
+            for &(donor, amount) in donors.iter() {
+                self.pay_counters(donor.card, &Counters::of(CounterKind::PlusOne, amount));
+            }
         }
         if let Some(CounterCompletion::ColorRecipients { packet }) = completion.as_deref() {
             let recipients = placements
@@ -4144,6 +4208,7 @@ impl Game {
                 .map(|p| (p.object, &p.amount, p.placed_by)),
             player_placements,
         );
+        self.player_counter_receipt_triggers(player_event_counts);
         for (object, before) in lore {
             self.lore_counters_added(object, before);
         }
@@ -4323,7 +4388,12 @@ impl Game {
         {
             self.commit_counter_placements(
                 placements,
-                player_counters,
+                player_counters.map(|player| {
+                    player.map(|amount| player_counter_events::PlayerCounterReceipt {
+                        amount,
+                        events: usize::from(amount != 0),
+                    })
+                }),
                 player_placed_by,
                 proliferated,
                 completion,
@@ -4678,6 +4748,34 @@ impl Game {
             Vec::new(),
         );
     }
+    pub(super) fn move_plus_one_counters_from_cohort(
+        &mut self,
+        recipient: ObjectRef,
+        player: Player,
+        donors: SharedVec<(ObjectRef, u64)>,
+    ) {
+        let amount = donors
+            .iter()
+            .try_fold(0u64, |total, &(_, amount)| total.checked_add(amount))
+            .capacity("distributed counter movement total exhausted");
+        let placements = self.create_counter_placements(
+            vec![(recipient, Counters::of(CounterKind::PlusOne, amount))],
+            Some(player),
+        );
+        self.stage_counter_placements_inner(
+            placements,
+            [[0; 5]; 2],
+            None,
+            true,
+            None,
+            ResumeMode::Program,
+            Some(Box::new(CounterCompletion::MovePlusOneFromCohort {
+                donors,
+            })),
+            Vec::new(),
+        );
+    }
+
     pub(super) fn resolution_counter_subject(
         &self,
         item: &SpellView,
@@ -6233,10 +6331,10 @@ impl Game {
                         let Some(Event::Counters(batch)) = state.active.take() else {
                             unreachable!()
                         };
-                        let totals = batch.player_events.totals();
+                        let receipts = batch.player_events.receipts();
                         self.commit_counter_placements(
                             batch.placements.into(),
-                            totals,
+                            receipts,
                             batch.player_placed_by,
                             batch.proliferated,
                             batch.completion,

@@ -910,14 +910,16 @@ impl Game {
         searcher: Player,
         owner: Player,
     ) -> bool {
-        effect_controller == searcher
-            && searcher == owner
-            && cast_origins::has_fragment(self, searcher.other(), |fragment| {
-                matches!(
-                    fragment,
-                    StaticAbilityFragment::OpponentOwnLibrarySearchProhibited
-                )
-            })
+        if effect_controller != searcher || searcher != owner {
+            return false;
+        }
+        legality_work::relation_reads(self.state.static_sources.len());
+        cast_origins::has_fragment(self, searcher.other(), |fragment| {
+            matches!(
+                fragment,
+                StaticAbilityFragment::OpponentOwnLibrarySearchProhibited
+            )
+        })
     }
 
     pub(super) fn resolution_library_search_prohibited(

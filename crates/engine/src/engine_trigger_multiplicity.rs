@@ -375,17 +375,21 @@ impl Game {
         &mut self,
         source: &ObjectView,
         entrants: &[ObjectRef],
+        rules: &entry_batch_triggers::EntryTriggerRules,
     ) {
-        if TriggerMultiplicityState::providers(self).is_empty() || source.zone != Zone::Battlefield
-        {
+        if source.zone != Zone::Battlefield {
             return;
         }
-        let extra = additional_triggers_for_event(
-            &self.characteristic_query(),
-            source.id,
-            TriggerCause::Entry(entrants),
-        );
-        self.add_event_trigger_multiplicity(extra);
+        let additional = rules.extra_artifact_or_creature_triggers(source, entrants);
+        self.add_event_trigger_multiplicity(additional);
+        if !TriggerMultiplicityState::providers(self).is_empty() {
+            let extra = additional_triggers_for_event(
+                &self.characteristic_query(),
+                source.id,
+                TriggerCause::Entry(entrants),
+            );
+            self.add_event_trigger_multiplicity(extra);
+        }
     }
 
     pub(super) fn add_event_trigger_multiplicity(&mut self, extra: usize) {

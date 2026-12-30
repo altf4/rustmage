@@ -593,6 +593,14 @@ name = "aer_scenarios"
 path = "tests/suite_aer_scenarios.rs"
 
 [[test]]
+name = "kld_scenarios"
+path = "tests/suite_kld_scenarios.rs"
+
+[[test]]
+name = "kld_complete_games"
+path = "tests/kld_complete_games.rs"
+
+[[test]]
 name = "aer_complete_games"
 path = "tests/aer_complete_games.rs"
 
