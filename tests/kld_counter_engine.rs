@@ -345,3 +345,92 @@ fn controlled_permanent_counters_include_nontoken_artifact_entry_and_each_group_
     assert_eq!(stats(&game, opposing_watcher), (2, 2));
     assert_eq!(game.state.players[player.index()].life, 25);
 }
+
+const COPY_COUNTER: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
+            TargetRule::PLAYER,
+            TargetRule::PERMANENT,
+        ]))),
+        &[Instruction::ChooseTargetExistingCounterKindToPut],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn choose_existing_counter_on_exact_permanent_or_player_before_later_placement() {
+    let template = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(template, &COPY_COUNTER)]);
+    let placer = Player::P0;
+    let recipient = placer.other();
+    let mut game = scenario(placer);
+    let spell = spawn(&mut game, placer, template, Zone::Hand);
+    let artifact = put(&mut game, recipient, "Mind Stone", Zone::Battlefield);
+    put(
+        &mut game,
+        placer,
+        "Vorinclex, Monstrous Raider",
+        Zone::Battlefield,
+    );
+    game.add_counter(artifact, CounterKind::Charge, 1);
+    game.add_counter(artifact, CounterKind::Shield, 2);
+    let counters = &mut game.state.players[recipient.index()];
+    counters.add_player_counter(ENERGY, 3);
+    counters.add_player_counter(PlayerCounterKind::Experience, 2);
+    let mut counterless = game.clone();
+    let blank = put(&mut counterless, recipient, "Mind Stone", Zone::Battlefield);
+    cast(&mut counterless, spell, Some(Target::Card(blank)));
+    start_resolution(&mut counterless);
+    assert_eq!(counterless.state.pending, Pending::Priority);
+
+    let mut permanent = game.clone();
+    cast(&mut permanent, spell, Some(Target::Card(artifact)));
+    start_resolution(&mut permanent);
+    reject(
+        &mut permanent,
+        Action::ChooseTargetExistingCounterKindToPut {
+            counter: CounterKind::Hour,
+        },
+    );
+    act(
+        &mut permanent,
+        Action::ChooseTargetExistingCounterKindToPut {
+            counter: CounterKind::Charge,
+        },
+    );
+    assert_eq!(permanent.counter_count(artifact, CounterKind::Charge), 3);
+    assert_eq!(permanent.counter_count(artifact, CounterKind::Shield), 2);
+
+    cast(&mut game, spell, Some(Target::Player(recipient)));
+    start_resolution(&mut game);
+    assert_eq!(game.actor(), Some(placer));
+    reject(
+        &mut game,
+        Action::SelectTargetPlayerCounter {
+            counter: PlayerCounterKind::Poison,
+        },
+    );
+    let item = Action::SelectTargetPlayerCounter { counter: ENERGY };
+    let rows = game.legal_actions();
+    let index = rows
+        .iter()
+        .position(|action| *action == item)
+        .unwrap_or_else(|| {
+            panic!("expected existing player counter choices at resolution, got {rows:?}")
+        });
+    let checkpoint = game.snapshot();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(placer, indexed.revision(), index)
+        .unwrap();
+    act(&mut game, item);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    assert_eq!(energy(&game, recipient), 5);
+    assert_eq!(energy(&game, placer), 0);
+    assert_eq!(
+        game.state.players[recipient.index()].player_counter(PlayerCounterKind::Experience),
+        2
+    );
+    indexed.restore(&checkpoint).unwrap();
+    assert_eq!(indexed.snapshot(), checkpoint);
+}
