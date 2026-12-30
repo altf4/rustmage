@@ -1034,3 +1034,42 @@ fn collective_effort_taps_two_donors_then_resolves_three_modes() {
         assert_eq!(game.counter_count(card, CounterKind::PlusOne), 1);
     }
 }
+
+#[test]
+fn providence_sets_life_on_the_first_upkeep_even_when_its_owner_goes_second() {
+    let card = Card::from_name("Providence").unwrap();
+    let mut game = Game::new(Config {
+        decks: [vec![Card::Forest; 12], vec![card; 12]],
+        seed: 20261229,
+        starting_player: P,
+        deck_rules: DeckRules::Freeform,
+    })
+    .unwrap();
+    act(&mut game, Action::Keep);
+    act(&mut game, Action::Keep);
+    assert_eq!(game.actor(), Some(Q));
+    let choice = game
+        .legal_actions()
+        .into_iter()
+        .find(|action| matches!(action, Action::RevealOpeningHand { .. }))
+        .unwrap();
+    let Action::RevealOpeningHand { object } = choice else {
+        unreachable!()
+    };
+    act(&mut game, choice);
+    assert!(game.observe(P).known_hand.contains(&object));
+    act(&mut game, Action::FinishOpeningHand);
+    assert_eq!((game.state.active, game.state.step), (P, Step::Upkeep));
+    assert_eq!(game.state.players[Q.index()].life, 20);
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 20);
+    assert_eq!(game.state.players[Q.index()].life, 26);
+    assert_eq!(game.object_view(object.card).zone, Zone::Hand);
+
+    let mut game = scenario(P);
+    game.gain_life(P, 12);
+    let spell = put(&mut game, P, "Providence", Zone::Hand);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, 26);
+}
