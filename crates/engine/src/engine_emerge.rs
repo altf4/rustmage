@@ -1,4 +1,5 @@
 //! Emerge fixes an exact creature and its generic reduction before paying mana.
+use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::StaticAbilityFragment;
 use std::{cell::RefCell, rc::Rc};
@@ -96,7 +97,7 @@ impl Game {
                         && query.kinds(id) & crate::cards::CREATURE_KIND != 0)
                         .then(|| Donor {
                             object: self.object_ref(id),
-                            mana_value: ability_world::CharacteristicWorld::mana_value(&query, id),
+                            mana_value: query.mana_value(id),
                         })
                 })
                 .collect(),

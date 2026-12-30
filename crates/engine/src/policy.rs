@@ -668,6 +668,7 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             | Action::AnnounceCounterLimitedZeroCast { .. }
             | Action::AnnounceCastWithManaAlternative { .. }
             | Action::AnnouncePrintedManaAndGraveyardExile { .. }
+            | Action::AnnounceEmerge { .. }
             | Action::AnnouncePrintedManaAlternative { .. }
             | Action::AnnounceCastWithTreasureAlternative { .. }
             | Action::AnnounceCastWithEvidenceAlternative { .. }
