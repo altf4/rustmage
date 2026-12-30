@@ -1,10 +1,7 @@
 //! Played checks for Eldritch Moon's black and red additions.
-#[path = "support/mod.rs"]
-mod support;
-
+use crate::support::*;
 use rustmage as _;
 use rustmage_core::{cards::*, engine::*};
-use support::*;
 
 const P: Player = Player::P0;
 
@@ -225,6 +222,13 @@ fn certain_death_drains_even_when_destruction_fails() {
     let spell = emn(&mut g, P, "Certain Death", Zone::Hand);
     let victim = put(&mut g, P.other(), "Seraph of the Suns", Zone::Battlefield);
     cast(&mut g, spell, Some(Target::Card(victim)));
+    let mut illegal = g.clone();
+    illegal.move_object(victim, Zone::Exile);
+    settle(&mut illegal);
+    assert_eq!(
+        [illegal.state.players[0].life, illegal.state.players[1].life],
+        [20, 20]
+    );
     settle(&mut g);
     assert_eq!(g.object_view(victim).zone, Zone::Battlefield);
     assert_eq!([g.state.players[0].life, g.state.players[1].life], [22, 18]);
@@ -930,6 +934,12 @@ fn spreading_flames_divides_the_exact_six_and_allows_zero_creatures() {
     reject(&mut g, Action::AllocateTargetAmount { amount: 6 });
     act(&mut g, Action::AllocateTargetAmount { amount: 4 });
     pay(&mut g);
+    let mut blinked = g.clone();
+    blinked.move_object(a, Zone::Exile);
+    blinked.move_object(a, Zone::Battlefield);
+    settle(&mut blinked);
+    assert_eq!(blinked.object_view(a).damage, 0);
+    assert_eq!(blinked.object_view(b).damage, 2);
     settle(&mut g);
     assert_eq!(g.object_view(a).damage, 4);
     assert_eq!(g.object_view(b).damage, 2);
