@@ -147,6 +147,12 @@ check_record!(
 check_record!(programs::SurveilIncrease, switch [], replay [look, offers]);
 
 check_record!(
+    simultaneous_scry::SimultaneousScry,
+    switch [],
+    replay [accepted, looked, destinations]
+);
+
+check_record!(
     DamageChoice,
     switch [],
     replay [
@@ -536,7 +542,7 @@ check_record!(
         remembered_copy_recipes,
         sacrificed_power, sacrificed_mana_value, discard_after, optional_wheel, color_sequence,
         discards, selected_discards, milled, discarded_card, discarded_kinds, milled_selection,
-        library, selection, return_attachment, search, library_search_window,
+        library, simultaneous_scry, selection, return_attachment, search, library_search_window,
         deferred_search_shuffle, search_result, exile_name_search, optional_searches, choice
     ]
 );

@@ -8867,6 +8867,8 @@ pub enum Instruction {
     AddCombatRed(AmountValue),
     /// Scry or surveil for one player, preserving private card order
     /// and the appropriate follow-up for cards that actually moved.
+    /// Both players independently choose whether to scry one, then scry together.
+    MayScryOneEach,
     ArrangeLibrary {
         player: PlayerSet,
         operation: LibraryArrangement,

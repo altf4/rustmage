@@ -8,20 +8,7 @@ use rustmage_core::{
 
 const SCRY: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    triggers: &[TriggeredAbility::enters(&[
-        Instruction::may_for(PlayerSet::Active, 1),
-        Instruction::ArrangeLibrary {
-            player: PlayerSet::Active,
-            operation: LibraryArrangement::Scry,
-            amount: AmountValue::Fixed(1),
-        },
-        Instruction::may_for(PlayerSet::Nonactive, 1),
-        Instruction::ArrangeLibrary {
-            player: PlayerSet::Nonactive,
-            operation: LibraryArrangement::Scry,
-            amount: AmountValue::Fixed(1),
-        },
-    ])],
+    triggers: &[TriggeredAbility::enters(&[Instruction::MayScryOneEach])],
     ..CardRules::EMPTY
 };
 
@@ -78,6 +65,13 @@ fn simultaneous_scry_defers_both_moves_until_after_both_arrangements() {
         act(&mut game, bottom(first));
         assert_eq!(indexed.snapshot(), game.snapshot());
         assert_eq!(game.actor(), Some(other));
+        let choice = game.observe(other).simultaneous_scry.unwrap();
+        assert_eq!(choice.accepted, [Some(true); 2]);
+        assert_eq!(
+            choice.destinations[active.index()],
+            Some(LibraryDestination::Bottom)
+        );
+        assert_eq!(choice.destinations[other.index()], None);
         assert_eq!(game.top_library_card(active), Some(first));
         assert_eq!(game.top_library_card(other), Some(second));
         assert!(!game.state.players[active.index()].scried_or_surveilled_this_turn);
@@ -90,5 +84,57 @@ fn simultaneous_scry_defers_both_moves_until_after_both_arrangements() {
         assert!(game.state.players[other.index()].scried_or_surveilled_this_turn);
         game.restore(&before).unwrap();
         assert_eq!(game.snapshot(), before);
+    }
+}
+
+#[test]
+fn optional_scry_can_decline_or_complete_without_an_available_top_card() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &SCRY)]);
+    let active = Player::P1;
+    let other = active.other();
+    for accept_active in [false, true] {
+        for accept_other in [false, true] {
+            let mut game = scenario(active);
+            let empty_library = game.state.players[active.index()].library.clone();
+            for card in empty_library {
+                game.move_object(card, Zone::Graveyard);
+            }
+            let other_top = put(&mut game, other, "Forest", Zone::Library);
+            begin_scry(&mut game, active);
+            act(
+                &mut game,
+                Action::ChooseOptional {
+                    accept: accept_active,
+                },
+            );
+            act(
+                &mut game,
+                Action::ChooseOptional {
+                    accept: accept_other,
+                },
+            );
+            if accept_other {
+                assert_eq!(game.actor(), Some(other));
+                assert!(matches!(game.state.pending, Pending::EffectLibrary { .. }));
+                act(
+                    &mut game,
+                    Action::ArrangeLibrary {
+                        card: other_top,
+                        destination: LibraryDestination::Top,
+                    },
+                );
+            }
+            assert!(game.observe(active).simultaneous_scry.is_none());
+            assert_eq!(game.top_library_card(active), None);
+            assert_eq!(game.top_library_card(other), Some(other_top));
+            assert_eq!(
+                game.state.players[active.index()].scried_or_surveilled_this_turn,
+                accept_active
+            );
+            assert_eq!(
+                game.state.players[other.index()].scried_or_surveilled_this_turn,
+                accept_other
+            );
+        }
     }
 }

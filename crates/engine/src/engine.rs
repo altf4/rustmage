@@ -26,6 +26,10 @@ pub use zone_search::{CombinedSearchSource, ZoneSearchView};
 #[path = "engine_library_cast_look.rs"]
 pub mod library_cast_look;
 pub use library_cast_look::LibraryCastLookView;
+#[doc(hidden)]
+#[path = "engine_simultaneous_scry.rs"]
+pub mod simultaneous_scry;
+pub use simultaneous_scry::SimultaneousScryView;
 #[path = "engine_library_life.rs"]
 pub mod library_life;
 pub use library_life::RevealedLibraryLifeView;
@@ -4975,6 +4979,8 @@ pub struct Observation {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub optional_wheel_choices: Option<[Option<bool>; 2]>,
     pub library_choice: Option<LibraryChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub simultaneous_scry: Option<SimultaneousScryView>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub surveil_increase: Option<SurveilIncreaseView>,
     pub library_selection: Option<LibrarySelectionView>,
@@ -12806,7 +12812,9 @@ impl Game {
             Action::FinishLibrarySelection => self.finish_library_selection(),
             Action::OrderLibraryBottom { card } => self.order_library_bottom(card),
             Action::ArrangeLibrary { card, destination } => {
-                self.arrange_library(actor, card, destination);
+                if !self.arrange_simultaneous_scry(actor, card, destination) {
+                    self.arrange_library(actor, card, destination);
+                }
             }
             Action::BeginOnBattlefield { object } | Action::RevealOpeningHand { object } => {
                 let Pending::OpeningHand { eligible, .. } = &mut self.state.pending else {
@@ -12876,6 +12884,9 @@ impl Game {
                 self.choose_surveil_increase(actor, accept);
             }
             Action::ChooseOptional { accept } => {
+                if self.choose_simultaneous_scry(actor, accept) {
+                    return Ok(());
+                }
                 if self.complete_dice_repeat(accept) {
                     return Ok(());
                 }
@@ -18665,6 +18676,7 @@ impl Game {
                 .as_ref()
                 .and_then(|r| r.optional_wheel.map(|w| w.choices)),
             surveil_increase: self.surveil_increase_view(),
+            simultaneous_scry: self.simultaneous_scry_view(),
             library_choice: if owns_choice {
                 s.resolving
                     .as_ref()
@@ -19362,6 +19374,10 @@ impl Game {
                             .color_sequence
                             .as_ref()
                             .map_or(0, |f| f.owned_bytes())
+                        + resolution
+                            .simultaneous_scry
+                            .as_deref()
+                            .map_or(0, std::mem::size_of_val)
                         + resolution.target_library.as_ref().map_or(0, |f| f.bytes())
                         + resolution.forage.as_ref().map_or(0, |f| f.bytes())
                         + resolution

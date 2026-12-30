@@ -168,6 +168,7 @@ pub(super) struct Resolution {
     pub(super) discarded_kinds: u16,
     pub milled_selection: Option<Box<super::milled_selection::MilledSelection>>,
     pub library: Option<Box<LibraryChoice>>,
+    pub simultaneous_scry: Option<Box<simultaneous_scry::SimultaneousScry>>,
     pub selection: Option<Box<super::library_selection::LibrarySelection>>,
     pub return_attachment: Option<Box<super::return_attachment::ReturnAttachment>>,
     pub search: Option<Box<super::search::SearchChoice>>,
@@ -209,6 +210,14 @@ pub(super) struct LibraryChoice {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl LibraryChoice {
+    pub(super) fn single_scry(card: CardId) -> Self {
+        Self {
+            operation: LibraryArrangement::Scry,
+            remaining: vec![card].into(),
+            ..Self::default()
+        }
+    }
+
     pub(super) fn surveil(&self) -> bool {
         self.operation != LibraryArrangement::Scry
     }
@@ -578,7 +587,12 @@ impl Game {
         self.run_program();
     }
 
-    fn library_arrangement_completed(&mut self, player: Player, surveil: bool, bottom: usize) {
+    pub(super) fn library_arrangement_completed(
+        &mut self,
+        player: Player,
+        surveil: bool,
+        bottom: usize,
+    ) {
         let bottom =
             std::num::NonZeroU32::new(u32::try_from(bottom).capacity("scry count exhausted"));
         let facts = &mut self.state.players[player.index()];
@@ -6334,6 +6348,7 @@ impl Game {
             discarded_kinds: 0,
             milled_selection: None,
             library: None,
+            simultaneous_scry: None,
             selection: None,
             return_attachment: None,
             target_library: None,
@@ -17139,6 +17154,10 @@ impl Game {
                     ) {
                         return Ok(());
                     }
+                }
+                Instruction::MayScryOneEach => {
+                    self.start_simultaneous_scry();
+                    return Ok(());
                 }
                 Instruction::ArrangeLibrary {
                     player,
