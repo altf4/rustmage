@@ -501,3 +501,78 @@ fn compound_spell_material_handoff_preserves_the_late_exact_donor() {
         assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, 2);
     }
 }
+
+const LAND_MANA_GRANT: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Ability,
+        fragments: &[StaticAbilityFragment::TapMana {
+            recipients: ManaRecipients::Controlled(2),
+            condition: None,
+            production: ManaProduction::Fixed([0, 0, 0, 0, 0, 1]),
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn funded_compound_spell_menus_do_not_scan_mana_grants_for_each_recipient() {
+    let provider = Card::from_name("Hill Giant").unwrap();
+    let _rules =
+        fixture_rules::activate(&[(Card::Shock, &COMPOUND_SPELL), (provider, &LAND_MANA_GRANT)]);
+    let p = Player::P0;
+    for (donors, providers) in [(24, 24), (72, 72)] {
+        let mut g = scenario(p);
+        let spell = put(&mut g, p, "Shock", Zone::Hand);
+        put(&mut g, p, "Forest", Zone::Hand);
+        let eligible = (0..donors)
+            .map(|_| put(&mut g, p, "Grizzly Bears", Zone::Battlefield))
+            .collect::<Vec<_>>();
+        for _ in 0..providers {
+            put(&mut g, p.other(), "Hill Giant", Zone::Battlefield);
+        }
+        act(&mut g, Action::AnnounceCast { card: spell });
+        act(&mut g, Action::BeginOrderedCosts);
+        let index = g
+            .state
+            .announcing
+            .as_ref()
+            .unwrap()
+            .cast_costs
+            .as_ref()
+            .unwrap()
+            .clauses
+            .iter()
+            .position(|row| row.clause == CastCostClause::Additional)
+            .unwrap();
+        act(
+            &mut g,
+            Action::ChooseCastCost {
+                clause: index as u16,
+            },
+        );
+
+        Game::take_mana_grant_provider_rows();
+        let menu = g.legal_action_space();
+        let rows = Game::take_mana_grant_provider_rows();
+        assert!(
+            rows <= providers,
+            "{donors} donors and {providers} mana providers examined {rows} grant rows",
+        );
+        assert!(!menu.manual_actions);
+        let offered = menu
+            .choices
+            .iter()
+            .filter_map(|action| match action {
+                Action::ChooseAdditionalCost { object } => Some(object.card),
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(offered, eligible);
+        let last = *eligible.last().unwrap();
+        let object = g.object_ref(last);
+        act(&mut g, Action::ChooseAdditionalCost { object });
+        assert_eq!(g.object_view(last).zone, Zone::Graveyard);
+    }
+}

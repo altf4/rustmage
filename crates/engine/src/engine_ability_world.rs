@@ -7,6 +7,7 @@ use super::*;
 thread_local! {
     static ACTIVATION_TAX_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static SACRIFICE_PROHIBITION_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static MANA_GRANT_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 #[cfg(feature = "test-support")]
 impl Game {
@@ -16,6 +17,10 @@ impl Game {
 
     pub fn take_sacrifice_prohibition_provider_rows() -> usize {
         SACRIFICE_PROHIBITION_PROVIDER_ROWS.replace(0)
+    }
+
+    pub fn take_mana_grant_provider_rows() -> usize {
+        MANA_GRANT_PROVIDER_ROWS.replace(0)
     }
 }
 
@@ -2524,7 +2529,14 @@ pub(super) trait CharacteristicWorld {
                 .flatten()
                 .filter_map(|row| row.tap_mana_grant(self, id)),
         );
-        for &source in self.attachment_sources() {
+        let attachments = self.attachment_sources();
+        #[cfg(feature = "test-support")]
+        MANA_GRANT_PROVIDER_ROWS.set(
+            MANA_GRANT_PROVIDER_ROWS
+                .get()
+                .saturating_add(attachments.len()),
+        );
+        for &source in attachments {
             let reference = self.reference(source);
             if self.kinds(source) & 1 != 0 || !self.attachment_link(reference, self.reference(id)) {
                 continue;
@@ -2547,7 +2559,10 @@ pub(super) trait CharacteristicWorld {
                 }
             }
         }
-        for &source in self.static_sources() {
+        let sources = self.static_sources();
+        #[cfg(feature = "test-support")]
+        MANA_GRANT_PROVIDER_ROWS.set(MANA_GRANT_PROVIDER_ROWS.get().saturating_add(sources.len()));
+        for &source in sources {
             let reference = self.reference(source);
             for group in self.object(source).card.static_ability_groups() {
                 if !entry_modes::group_enabled(self, reference, group) {
