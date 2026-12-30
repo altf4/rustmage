@@ -712,7 +712,7 @@ impl FundingState<'_> {
         if candidates.take(required).count() >= required {
             return false;
         }
-        self.cost_witnesses_stable(c)
+        self.cost_witnesses_stable(c, true)
     }
 
     // Craft may use either a controlled permanent or a graveyard card.
@@ -734,7 +734,7 @@ impl FundingState<'_> {
                     && self.cost_object(spec, self.reference(r.id), c.source)
             })
             && !self.tap_life_cost_can_be_replaced(true)
-            && self.cost_witnesses_stable(c)
+            && self.cost_witnesses_stable(c, true)
     }
 
     // An opponent's creatures cannot supply a sacrifice. A target tax
@@ -759,7 +759,7 @@ impl FundingState<'_> {
                     && object.controller == c.actor
                     && CharacteristicWorld::kinds(self, id) & spec.filter.kinds != 0
             })
-            && self.cost_witnesses_stable(c)
+            && self.cost_witnesses_stable(c, true)
     }
 
     fn stable_untap_witness_deficit(&self, c: &CostContext, spec: AdditionalCost) -> bool {
@@ -787,12 +787,13 @@ impl FundingState<'_> {
                     CastCostClause::Mana | CastCostClause::Additional
                 )
             })
-            && self.cost_witnesses_stable(c)
+            && self.cost_witnesses_stable(c, true)
     }
 
     /// In this narrow mana-only world, payments cannot change the inventory
     /// of controlled permanents, their types or their available mana routes.
-    fn cost_witnesses_stable(&self, c: &CostContext) -> bool {
+    fn cost_witnesses_stable(&self, c: &CostContext, check_granted_mana: bool) -> bool {
+        debug_assert!(check_granted_mana || c.mana_closed);
         let state = &self.game.state;
         if self.entry_projection.is_some()
             || self.controls().is_some()
@@ -962,7 +963,8 @@ impl FundingState<'_> {
                     return false;
                 }
             }
-            if object.zone == Zone::Battlefield
+            if check_granted_mana
+                && object.zone == Zone::Battlefield
                 && CharacteristicWorld::granted_mana(self, resource.id)
                     .iter()
                     .any(|grant| grant.sacrifice || !read_only_output(grant.production))
@@ -3873,6 +3875,7 @@ impl Game {
         // After the mana window, an ordinary pool remains spendable after
         // either choice. The only material obligations occupy disjoint zones,
         // so one witness for the other clause suffices for the entire cohort.
+        // Individual mana grants are irrelevant once these funding facts hold.
         let independent = exact.is_none()
             && sacrifice.filter == SacrificeFilter::CREATURE
             && context.mana_closed
@@ -3894,7 +3897,7 @@ impl Game {
                         _ => false,
                     }
             })
-            && world.cost_witnesses_stable(context);
+            && world.cost_witnesses_stable(context, false);
         if independent && !world.cost_completion() {
             return Some(false);
         }
