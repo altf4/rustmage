@@ -140,7 +140,7 @@ pub(super) enum Request {
     MergeOrder(MergeOrderingChoice),
     DiscardLibraryOrder {
         player: Player,
-        remaining: Vec<ObjectRef>,
+        remaining: SharedVec<ObjectRef>,
     },
     ManaExpiry {
         player: Player,
@@ -479,7 +479,7 @@ impl ZoneState {
                         }
                         Request::MergeOrder(r) => std::mem::size_of_val(r.components.as_slice()),
                         Request::DiscardLibraryOrder { remaining, .. } => {
-                            std::mem::size_of_val(remaining.as_slice())
+                            remaining.len() * std::mem::size_of::<ObjectRef>()
                         }
                         Request::MeldOrder(_) | Request::ManaExpiry { .. } => 0,
                     }
@@ -1414,7 +1414,7 @@ impl Game {
                 cards.retain(|&object| !used.contains(linear::identity(Some(object))));
                 std::panic::resume_unwind(Box::new(Request::DiscardLibraryOrder {
                     player,
-                    remaining: cards,
+                    remaining: cards.into(),
                 }));
             };
             let Pick::DiscardLibraryOrder {
