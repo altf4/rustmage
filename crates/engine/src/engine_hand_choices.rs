@@ -1155,7 +1155,7 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
             // at most one earlier selection can still belong to the hand.
             return interaction
                 .candidates
-                .binary_search_by_key(&object.card, |candidate| candidate.card)
+                .search_ordered_key(&object.card, |candidate| candidate.card)
                 .is_ok_and(|index| interaction.candidates[index] == *object)
                 && !interaction.selected.contains(object)
                 && self.hand_choice_matches(interaction, *object)
