@@ -182,3 +182,52 @@ fn declined_draw_uses_the_mana_values_of_only_the_actual_public_mill() {
         assert_eq!(game.snapshot(), before);
     }
 }
+
+#[test]
+fn a_self_targeted_named_search_checks_library_prohibitions_once_per_menu() {
+    const EXTRA_LAND: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::AdditionalLandPlays(1)],
+        }],
+        ..CardRules::EMPTY
+    };
+    let spell = Card::Divination;
+    let provider = Card::from_name("Fountain of Renewal").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &NAMED_SEARCH), (provider, &EXTRA_LAND)]);
+    let measure = |width| {
+        let player = Player::P0;
+        let mut game = scenario(player);
+        for _ in 0..width {
+            spawn(&mut game, player.other(), provider, Zone::Battlefield);
+            spawn(&mut game, player, Card::Forest, Zone::Library);
+        }
+        let source = spawn(&mut game, player, spell, Zone::Hand);
+        cast(&mut game, source, Some(Target::Player(player)));
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        act(
+            &mut game,
+            Action::ChooseEntryValue {
+                value: EntryChoiceValue::CardName(
+                    rustmage::CardName::from_name("Bear Cub").unwrap(),
+                ),
+            },
+        );
+        Game::take_relation_reads();
+        assert_eq!(
+            game.legal_actions(),
+            [Action::Concede, Action::FinishSearch]
+        );
+        Game::take_relation_reads()
+    };
+    let narrow = measure(8);
+    let wide = measure(32);
+    assert!(narrow >= 8);
+    assert!(
+        wide <= narrow * 4 + 32,
+        "search relation reads grew from {narrow} to {wide}"
+    );
+}
