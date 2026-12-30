@@ -1,6 +1,6 @@
 //! Immutable as-though casting permissions, indexed with battlefield statics.
 use super::*;
-use crate::cards::SelfCastTiming;
+use crate::cards::{CastFilter, SelfCastTiming};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, PartialEq, Eq)]

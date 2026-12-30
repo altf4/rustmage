@@ -8,7 +8,7 @@ use super::ability_order::{
 };
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use crate::cards::{AbilityLayer, CountFilter, StaticAbilityFragment};
+use crate::cards::{AbilityLayer, CastFilter, CountFilter, StaticAbilityFragment};
 
 // Share a layer result only for the duration of the immutable borrow
 // that produced it. The board, a proposed cast and a funding projection
