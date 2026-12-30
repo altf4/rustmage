@@ -220,3 +220,110 @@ fn named_discard_and_group_sacrifice_require_distinct_matching_objects_in_either
         assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, before + 2);
     }
 }
+
+const COMPOUND_SPELL: CardRules = CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::draw(2)]),
+    extras: rustmage_core::cards::authored::CardExtras {
+        additional_cost: Some(AdditionalCost {
+            kind: EffectChoiceKind::SacrificeAndDiscardCard,
+            filter: SacrificeFilter::CREATURE,
+        }),
+        ..rustmage_core::cards::authored::CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn spell_discard_and_sacrifice_require_both_materials_and_preserve_ordered_choices() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &COMPOUND_SPELL)]);
+    let p = Player::P0;
+    let mut g = scenario(p);
+    let spell = put(&mut g, p, "Shock", Zone::Hand);
+    let creature = put(&mut g, p, "Grizzly Bears", Zone::Battlefield);
+    let opposing_creature = put(&mut g, p.other(), "Grizzly Bears", Zone::Battlefield);
+    let opposing_hand = put(&mut g, p.other(), "Island", Zone::Hand);
+    g.state.players[p.index()].mana = [0, 0, 0, 1, 0, 0];
+    let cast = Action::AnnounceCast { card: spell };
+    assert!(!g.legal_actions().contains(&cast));
+    reject(&mut g, cast.clone());
+
+    let hand = put(&mut g, p, "Forest", Zone::Hand);
+    let mut no_sacrifice = g.clone();
+    no_sacrifice.move_object(creature, Zone::Exile);
+    reject(&mut no_sacrifice, cast.clone());
+    let mut no_mana = g.clone();
+    no_mana.state.players[p.index()].mana[3] = 0;
+    reject(&mut no_mana, cast.clone());
+
+    let cast_index = g.legal_actions().iter().position(|a| *a == cast).unwrap();
+    let mut indexed = g.clone();
+    indexed
+        .apply_index(p, indexed.revision(), cast_index)
+        .unwrap();
+    act(&mut g, cast);
+    assert_eq!(g.snapshot(), indexed.snapshot());
+
+    let checkpoint = g.snapshot();
+    let sacrifice = CastCostClause::Additional;
+    let discard = CastCostClause::OriginDiscard(None);
+    for [(first, first_material, wrong), (second, second_material, _)] in [
+        [
+            (sacrifice, creature, opposing_creature),
+            (discard, hand, opposing_hand),
+        ],
+        [
+            (discard, hand, opposing_hand),
+            (sacrifice, creature, opposing_creature),
+        ],
+    ] {
+        g.restore(&checkpoint).unwrap();
+        act(&mut g, Action::BeginOrderedCosts);
+        let first_index = g
+            .state
+            .announcing
+            .as_ref()
+            .unwrap()
+            .cast_costs
+            .as_ref()
+            .unwrap()
+            .clauses
+            .iter()
+            .position(|r| r.clause == first)
+            .unwrap();
+        act(
+            &mut g,
+            Action::ChooseCastCost {
+                clause: first_index as u16,
+            },
+        );
+        let wrong = Action::ChooseAdditionalCost {
+            object: g.object_ref(wrong),
+        };
+        assert!(!g.legal_actions().contains(&wrong));
+        reject(&mut g, wrong);
+        let material = Action::ChooseAdditionalCost {
+            object: g.object_ref(first_material),
+        };
+        let mut indexed = g.clone();
+        let material_index = g
+            .legal_actions()
+            .iter()
+            .position(|a| *a == material)
+            .unwrap();
+        indexed
+            .apply_index(p, indexed.revision(), material_index)
+            .unwrap();
+        act(&mut g, material);
+        assert_eq!(g.snapshot(), indexed.snapshot());
+        assert_eq!(g.object_view(first_material).zone, Zone::Graveyard);
+
+        pay_clause(&mut g, second, Some(second_material));
+        pay_clause(&mut g, CastCostClause::Mana, None);
+        assert_eq!(g.object_view(second_material).zone, Zone::Graveyard);
+        assert_eq!(g.object_view(opposing_creature).zone, Zone::Battlefield);
+        assert_eq!(g.object_view(opposing_hand).zone, Zone::Hand);
+        let before = g.state.players[p.index()].cards_drawn_this_turn;
+        settle(&mut g);
+        assert_eq!(g.state.players[p.index()].cards_drawn_this_turn, before + 2);
+    }
+}
