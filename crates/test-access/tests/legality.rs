@@ -704,6 +704,57 @@ fn scan(root: &Path) -> BTreeSet<String> {
     // so that a refactor which drops a guard requires a review here.
     const REQUIRED: &[(&str, &str, &str)] = &[
         (
+            "engine_ability_target_events.rs",
+            "acquire_stack_target_set",
+            "entry",
+        ),
+        (
+            "engine_ability_target_events.rs",
+            "acquire_stack_target_set",
+            "relation_reads",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "continuous_land_plays",
+            "current",
+        ),
+        (
+            "engine_ability_evaluation.rs",
+            "meld_entry",
+            "exact_reference_row",
+        ),
+        ("engine_ability_evaluation.rs", "devotion", "current"),
+        (
+            "engine_ability_evaluation.rs",
+            "noncreature_artifact_mana_values",
+            "current",
+        ),
+        (
+            "engine_effect_choices.rs",
+            "effect_picks",
+            "resolution_library_search_prohibited",
+        ),
+        (
+            "engine_entry_batch_triggers.rs",
+            "freeze_entry_trigger_rules",
+            "insert",
+        ),
+        (
+            "engine_stack_copies.rs",
+            "visit_retarget_actions",
+            "visit_retarget_candidates",
+        ),
+        (
+            "engine_untap_rules.rs",
+            "start_untap_step_selection",
+            "untap_step_blocked_objects",
+        ),
+        (
+            "engine_simultaneous_scry.rs",
+            "advance_simultaneous_scry",
+            "place_library_bottom",
+        ),
+        (
             "engine_ability_evaluation.rs",
             "named_land_effects",
             "current",
