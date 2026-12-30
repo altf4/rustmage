@@ -85,6 +85,7 @@ impl ManaOutput {
             | ManaProduction::TapGreatestControlledCreaturePower { .. }
             | ManaProduction::DistinctCreaturePowers
             | ManaProduction::LinkedExileCardColor
+            | ManaProduction::GraveyardCardColors
             | ManaProduction::SourceColorsWithOtherActivation
             | ManaProduction::SourceColors
             | ManaProduction::CommanderIdentity
@@ -340,6 +341,7 @@ impl ManaAtStart for ManaProduction {
                 | Self::TapChoiceAtCreaturePowerThreshold { .. }
                 | Self::DistinctCreaturePowers
                 | Self::LinkedExileCardColor
+                | Self::GraveyardCardColors
                 | Self::SourceColorsWithOtherActivation
                 | Self::SourceColors
                 | Self::CommanderIdentity
@@ -536,6 +538,7 @@ impl Game {
                 | ManaProduction::LandManaColors { .. }
                 | ManaProduction::BasicLandManaColors
                 | ManaProduction::LinkedExileCardColor
+                | ManaProduction::GraveyardCardColors
                 | ManaProduction::CommanderIdentity
                 | ManaProduction::TapLegendaryPermanentColor
                 | ManaProduction::TapLegendaryCreatureOrPlaneswalkerColor

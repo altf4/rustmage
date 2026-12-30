@@ -79,33 +79,59 @@ impl Game {
             .push(row);
     }
 
-    pub(super) fn register_exile_if_dies(&mut self, item: &SpellView) {
-        let Some(source) = item.source else {
-            return;
+    fn register_exile_for_recipient(&mut self, item: &SpellView, object: ObjectRef) {
+        let Some(source) = item.source else { return };
+        let rule = ExileDeathReplacementView {
+            object,
+            source: source.object,
+            source_card: item.trigger_definition(),
+            source_controller: item.controller,
+            source_referred: false,
+            expires_turn: self.state.turn,
         };
+        self.state
+            .death_exile_replacements
+            .get_or_insert_default()
+            .push(rule);
+    }
+
+    pub(super) fn register_exile_if_dies(&mut self, item: &SpellView) {
         for bound in &item.targets {
-            if !self.same_target_object(*bound) {
-                continue;
+            if let Target::Card(id) = bound.target
+                && self.same_target_object(*bound)
+                && self.on_battlefield(id)
+            {
+                self.register_exile_for_recipient(item, self.object_ref(id));
             }
-            let Target::Card(id) = bound.target else {
-                continue;
-            };
-            if !self.on_battlefield(id) {
-                continue;
-            }
-            let rule = ExileDeathReplacementView {
-                object: self.object_ref(id),
-                source: source.object,
-                source_card: item.trigger_definition(),
-                source_controller: item.controller,
-                source_referred: false,
-                expires_turn: self.state.turn,
-            };
-            self.state
-                .death_exile_replacements
-                .get_or_insert_default()
-                .push(rule);
         }
+    }
+
+    pub(super) fn remove_keywords_and_exile_damaged_creatures_if_they_die(
+        &mut self,
+        item: &SpellView,
+        keywords: Keywords,
+    ) {
+        let Some(source) = item.source else { return };
+        // The damage receipt already filters for positive, post-replacement
+        // hits and checks creature status at the time of damage. An original
+        // target or a fresh incarnation cannot substitute for that recipient.
+        let recipients = self
+            .state
+            .active_resolution_mut()
+            .facts
+            .as_mut()
+            .and_then(|facts| facts.damage.as_mut())
+            .filter(|damage| damage.record == crate::cards::DamageRecord::Creatures)
+            .and_then(|damage| damage.permanents.take())
+            .unwrap_or_default();
+        let mut ids = Vec::new();
+        for object in recipients {
+            if self.on_battlefield(object.card) && self.object_ref(object.card) == object {
+                self.register_exile_for_recipient(item, object);
+                ids.push(object.card);
+            }
+        }
+        self.remove_group_keywords(source.object, ids, keywords, None);
     }
 
     pub(super) fn opponent_death_exile_applies(&self, controller: Player, kinds: u16) -> bool {

@@ -422,6 +422,8 @@ fn count(name: &str, mana: Mana, kw: Keywords) {
         for card in ["Opt", "Forest"] {
             put(&mut g, P, card, Zone::Graveyard);
         }
+        put(&mut g, Q, "Short Bow", Zone::Graveyard);
+        assert!(!g.legal_actions().contains(&action));
         reject(&mut g, action.clone());
         put(&mut g, P, "Short Bow", Zone::Graveyard);
     }
@@ -458,7 +460,11 @@ fn count(name: &str, mana: Mana, kw: Keywords) {
         "Sif's Spearmaster" => assert_eq!(g.state.players[1].life, 17),
         "Vent Sentinel" => assert_eq!(g.state.players[1].life, 18),
         "Kitsune Loreweaver" => assert_eq!(stats(&g, id), (2, 4)),
-        "Stallion of Ashmouth" => assert_eq!(stats(&g, id), (4, 4)),
+        "Stallion of Ashmouth" => {
+            assert_eq!(stats(&g, id), (4, 4));
+            cleanup(&mut g);
+            assert_eq!(stats(&g, id), (3, 3));
+        }
         "Wandering Goblins" => assert_eq!(stats(&g, id), (2, 3)),
         _ => unreachable!(),
     }

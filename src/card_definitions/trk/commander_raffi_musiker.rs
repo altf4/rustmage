@@ -1,5 +1,5 @@
 // Pinned Oracle and complete XMage class: either optional graveyard exile and life,
-// or one Clue and life loss.
+// or investigate and lose life.
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 2),
     triggers: &[TriggeredAbility::enters(&[Instruction::modal(&[
@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         SpellMode::untargeted(
             "Investigate. You lose 2 life.",
             &[
-                Instruction::create_tokens(Card(5296), 1),
+                Instruction::investigate(Card(5296), 1),
                 Instruction::lose_life(2),
             ],
         ),

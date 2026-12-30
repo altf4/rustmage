@@ -1,0 +1,74 @@
+{
+  "name": "Flameheart Werewolf",
+  "catalogue_id": 18295,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "9c485ebd8ed5da1fe205bdf091f6392c9beb5ec02690177a828674b3309557bb",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/k/KessigForgemaster.java",
+  "java_sha256": "0fb9c88987b7e55a69d31c92cdcaca1e15b9e655b97a005fc6ee2db7576425fd",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/BlocksOrBlockedByCreatureSourceTriggeredAbility.java",
+      "sha256": "9164334a682f1c4db627c8aed8a861fbb0c5d48fdc2ef698cff3584982f78414"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/WerewolfBackTriggeredAbility.java",
+      "sha256": "1c2452ef2b4a0eaa83a21da72dcc0888f1ebe570be4de36c5543f46e30d17a6a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/WerewolfFrontTriggeredAbility.java",
+      "sha256": "80cb401ce122e0c9d4b6547dcab8ec6501c5dea862735c9ac69f3d24923cea46"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageTargetEffect.java",
+      "sha256": "92a79e273683635fa00ad89fa36b3792b6ac1c6b050d879025d0b0dc97f20f25"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/TransformingDoubleFacedCard.java",
+      "sha256": "88d793500dc62ce3e2f672a6977b8ce38a603878244c82c564911611aeb2d5fe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "33e542ce-1106-489d-9563-bd62886b8ed3",
+    "set": "soi",
+    "collector_number": "169",
+    "uri": "https://scryfall.com/card/soi/169/kessig-forgemaster-flameheart-werewolf?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/33e542ce-1106-489d-9563-bd62886b8ed3",
+    "type_line": "Creature — Human Shaman Werewolf // Creature — Werewolf",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "31da712ddfc9e0d4e27ea4db8ec76f8432daebf423800966280c139506580f8c",
+    "oracle_text_sha256": "0c73c4b988f8e644b39dbee6b84c799279ec897af89cc1cb353629d921394c35"
+  },
+  "complete": true,
+  "oracle_face": {
+    "oracle_id": "b0d66546-c6a3-4052-b86e-98c3c2ab44b3",
+    "index": 1,
+    "sha256": "a01b31569e0feea3d172f18a47cfb16342100ae536764aa7e586a7239bd1e9c9"
+  },
+  "rules_tests": [
+    "soi_black_red_cards::red_werewolves_track_last_turn_spells_in_both_directions",
+    "soi_black_red_cards::forgemaster_hits_the_exact_opposing_creature_before_combat_damage"
+  ]
+}

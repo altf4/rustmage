@@ -428,6 +428,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "rustmage-cards-soi"
+version = "0.1.0"
+dependencies = [
+ "rustmage-card-types",
+]
+
+[[package]]
 name = "rustmage-cards-sos"
 version = "0.1.0"
 dependencies = [
@@ -610,6 +617,7 @@ dependencies = [
  "rustmage-cards-rna",
  "rustmage-cards-snc",
  "rustmage-cards-soc",
+ "rustmage-cards-soi",
  "rustmage-cards-sos",
  "rustmage-cards-spm",
  "rustmage-cards-stx",

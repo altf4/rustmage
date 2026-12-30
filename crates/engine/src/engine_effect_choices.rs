@@ -12,6 +12,11 @@ pub(super) enum ExileNameSearch {
         remember_exiles: bool,
     },
     OwnLibraryToHand(Card),
+    RegisteredMatch {
+        owner: Player,
+        name: crate::CardName,
+        minimum_graveyard_types: u8,
+    },
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -133,6 +138,7 @@ impl EffectChoice {
 struct EffectPicks<'a> {
     selected: linear::IdSet,
     cohort: linear::IdSet,
+    mana_values: linear::IdSet,
     names: std::collections::BTreeSet<&'static str>,
     owners: [usize; 2],
     controllers: [usize; 2],
@@ -324,6 +330,11 @@ impl Game {
                         .power
                         .checked_add(query.stats(r.card).power.max(0))
                         .capacity("combined creature power exhausted")
+                }
+                K::ReturnDistinctManaValuesToHand => {
+                    picks
+                        .mana_values
+                        .insert(u128::from(self.object_mana_value(r.card)));
                 }
                 K::CopyDifferentNamedPermanents | K::ReturnDifferentNamedPermanents => picks
                     .names
@@ -1054,6 +1065,7 @@ impl Game {
         if let EffectChoiceKind::NamedSearch {
             owner,
             name,
+            other_name,
             maximum,
             ..
         } = choice.kind.payment_kind()
@@ -1067,7 +1079,8 @@ impl Game {
                     || (self.library_search_contains(owner, object.card)
                         && !picks.library_search_prohibited))
                 && self.object_ref(object.card) == object
-                && outside_names::matches(o.card, name)
+                && (outside_names::matches(o.card, name)
+                    || other_name.is_some_and(|name| outside_names::matches(o.card, name)))
                 && !picks.contains(object);
         }
         if let EffectChoiceKind::CoverUpSearch { owner, name, .. } = choice.kind.payment_kind() {
@@ -1157,6 +1170,15 @@ impl Game {
             return o.owner == player
                 && self.graveyard_return_kind_matches(object, 1)
                 && current == Some(self.object_mana_value(object.card));
+        }
+        if choice.kind == EffectChoiceKind::ReturnDistinctManaValuesToHand {
+            return o.owner == player
+                && o.zone == Zone::Graveyard
+                && o.is_card()
+                && self.object_ref(object.card) == object
+                && !picks
+                    .mana_values
+                    .contains(u128::from(self.object_mana_value(object.card)));
         }
         if choice.kind == EffectChoiceKind::ReturnDifferentNamedPermanents {
             if o.owner != player
@@ -2319,13 +2341,15 @@ impl Game {
             .or_rollback("pending choice");
         let chosen = std::mem::take(&mut choice.selected[player.index()]);
         let item = &self.state.active_resolution().item;
-        let chosen = chosen
-            .into_iter()
-            .filter(|&object| {
-                self.effect_choice_candidate(&choice, player, object)
-                    && self.can_transform_in_resolution(item, object)
-            })
-            .collect::<Vec<_>>();
+        let chosen = ability_evaluation::during_visit(self, || {
+            chosen
+                .into_iter()
+                .filter(|&object| {
+                    self.effect_choice_candidate(&choice, player, object)
+                        && self.can_transform_in_resolution(item, object)
+                })
+                .collect::<Vec<_>>()
+        });
         self.transform_permanents(&chosen);
     }
     pub(super) fn finish_copy_different_named_permanents(&mut self) {
@@ -3524,10 +3548,17 @@ impl Game {
                 }
                 continue;
             }
-            let available = if kind == EffectChoiceKind::OrderExiledTypeReplacements {
-                self.exiled_type_candidates(player).count()
-            } else {
-                self.effect_candidates(&choice, player).count()
+            let available = match kind {
+                EffectChoiceKind::OrderExiledTypeReplacements => {
+                    self.exiled_type_candidates(player).count()
+                }
+                EffectChoiceKind::TransformPermanent(_)
+                | EffectChoiceKind::OrderTransformations(_) => {
+                    ability_evaluation::during_visit(self, || {
+                        self.effect_candidates(&choice, player).count()
+                    })
+                }
+                _ => self.effect_candidates(&choice, player).count(),
             };
             if matches!(
                 kind,
@@ -3843,10 +3874,11 @@ impl Game {
                 return true;
             }
             if remaining == 1 {
-                let object = self
-                    .effect_candidates(choice, player)
-                    .next()
-                    .or_rollback("last transformation timestamp candidate");
+                let object = ability_evaluation::during_visit(self, || {
+                    self.effect_candidates(choice, player)
+                        .next()
+                        .or_rollback("last transformation timestamp candidate")
+                });
                 self.state
                     .active_resolution_mut()
                     .choice
@@ -6132,7 +6164,11 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
-    pub(super) fn counter_then_search_spell_controller(&mut self, item: &SpellView) {
+    pub(super) fn counter_then_search_spell_controller(
+        &mut self,
+        item: &SpellView,
+        minimum_graveyard_types: Option<u8>,
+    ) {
         let Some(victim) = item
             .targets
             .first()
@@ -6144,15 +6180,64 @@ impl Game {
             return;
         }
         let id = victim.id;
-        let controller = victim.controller;
-        let name = self.object_name(victim.source.or_rollback("spell object").id);
-        self.state.active_resolution_mut().exile_name_search =
-            Some(Box::new(ExileNameSearch::ExileMatches {
-                owner: controller,
-                name,
+        let owner = victim.controller;
+        let source = victim.source.or_rollback("spell object");
+        let search = if let Some(minimum_graveyard_types) = minimum_graveyard_types {
+            // The stack packet keeps the chosen face even for a virtual copy
+            // whose original card has already moved.
+            crate::CardName::from_name(source.card.name())
+                .or_else(|| {
+                    outside_names::names(source.card)?
+                        .first()
+                        .and_then(|name| crate::CardName::from_name(name))
+                })
+                .map(|name| ExileNameSearch::RegisteredMatch {
+                    owner,
+                    name,
+                    minimum_graveyard_types,
+                })
+        } else {
+            Some(ExileNameSearch::ExileMatches {
+                owner,
+                name: self.object_name(source.id),
                 remember_exiles: false,
-            }));
+            })
+        };
+        self.state.active_resolution_mut().exile_name_search = search.map(Box::new);
         self.counter_stack_item(id, false);
+    }
+
+    pub(super) fn search_target_player_for_remembered_exile_name(
+        &mut self,
+        item: &SpellView,
+    ) -> bool {
+        let Some(owner) = self.program_players(PlayerSet::Targeted, item).next() else {
+            return false;
+        };
+        let Some(object) = self.exact_remembered_exile() else {
+            return false;
+        };
+        let card = self.state.objects[object.card as usize].card;
+        let fallback = [card.name()];
+        let mut names = outside_names::names(card)
+            .unwrap_or(&fallback)
+            .iter()
+            .filter_map(|name| crate::CardName::from_name(name));
+        let Some(name) = names.next() else {
+            return false;
+        };
+        self.start_resolved_name_search(
+            item,
+            owner,
+            EffectChoiceKind::NamedSearch {
+                owner,
+                name,
+                other_name: names.next(),
+                maximum: None,
+                draw_for_hand: false,
+                hand_exile_token: None,
+            },
+        )
     }
 
     pub(super) fn resume_exile_name_search(&mut self) -> bool {
@@ -6190,6 +6275,27 @@ impl Game {
                     },
                 );
             }
+            ExileNameSearch::RegisteredMatch {
+                owner,
+                name,
+                minimum_graveyard_types,
+            } => {
+                let item = resolution.item.clone();
+                let types = self.graveyard_card_type_masks()[item.controller.index()];
+                return types.count_ones() >= u32::from(minimum_graveyard_types)
+                    && self.start_resolved_name_search(
+                        &item,
+                        owner,
+                        EffectChoiceKind::NamedSearch {
+                            owner,
+                            name,
+                            other_name: None,
+                            maximum: None,
+                            draw_for_hand: false,
+                            hand_exile_token: None,
+                        },
+                    );
+            }
             ExileNameSearch::ExileMatches {
                 owner,
                 name,
@@ -6197,18 +6303,14 @@ impl Game {
             } => (owner, name, remember_exiles),
         };
         let item = resolution.item.clone();
-        self.begin_library_search_window(item.controller, owner);
-        self.start_effect_choice(
+        self.start_resolved_name_search(
             &item,
+            owner,
             EffectChoiceKind::CoverUpSearch {
                 owner,
                 name,
                 remember_exiles,
             },
-            PlayerSet::Controller,
-            SacrificeFilter::ANY,
-            0,
-            None,
         )
     }
 
@@ -6229,16 +6331,30 @@ impl Game {
             .or_rollback("active resolution")
             .chosen_card_name
             .or_rollback("preceding card-name choice");
-        self.begin_library_search_window(item.controller, owner);
-        self.start_effect_choice(
+        self.start_resolved_name_search(
             item,
+            owner,
             EffectChoiceKind::NamedSearch {
                 owner,
                 name,
+                other_name: None,
                 maximum,
                 draw_for_hand,
                 hand_exile_token,
             },
+        )
+    }
+
+    fn start_resolved_name_search(
+        &mut self,
+        item: &SpellView,
+        owner: Player,
+        kind: EffectChoiceKind,
+    ) -> bool {
+        self.begin_library_search_window(item.controller, owner);
+        self.start_effect_choice(
+            item,
+            kind,
             PlayerSet::Controller,
             SacrificeFilter::ANY,
             0,

@@ -106,6 +106,9 @@ impl DepartureMatch for DepartureRule {
                     .iter()
                     .any(|subtype| before.has_subtype(subtype)))
             && self
+                .excluded_subtype
+                .is_none_or(|subtype| !before.has_subtype(subtype))
+            && self
                 .minimum_power
                 .is_none_or(|power| before.is_creature() && before.power >= i128::from(power))
     }

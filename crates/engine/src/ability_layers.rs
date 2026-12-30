@@ -331,6 +331,8 @@ pub enum StaticAbilityFragment {
     OpponentCausedDiscardAndSacrificeProhibited,
     /// You may reveal a card an opposing effect discarded and put it on top of your library.
     OpponentCausedDiscardMayRevealToLibraryTop,
+    /// Give owned Vampire creature cards outside the battlefield Madness for their mana cost.
+    GrantMadnessToOwnedVampireCreatures,
     /// No opposing player can play a land from any graveyard.
     OpponentGraveyardLandPlaysProhibited,
     /// Permanent cards cannot move directly from any graveyard to the battlefield.
@@ -420,6 +422,8 @@ pub enum StaticAbilityFragment {
     ControlledModifiedAttackWithoutDefender,
     /// This source cannot be attacked while attached to a creature.
     AttachedCreaturePreventsSourceAttack,
+    /// The Aura’s current recipient cannot transform while this restriction applies.
+    EnchantedCreatureCannotTransform,
     /// Creatures attack the attached creature’s controller each combat if able.
     RequireAttacksAgainstAttachedController,
     /// At least one creature attacks this source's controller or their planeswalker if able.
@@ -506,6 +510,10 @@ pub enum StaticAbilityFragment {
     OpponentSpellsTargetingSourceLifeCost(u32),
     /// Opposing spells pay this generic increase once for targeting this permanent.
     OpponentSpellsTargetingSourceGenericCost(u32),
+    /// Opposing spells targeting this permanent cost less once per spell.
+    OpponentSpellsTargetingSourceReduction(u32),
+    /// Spells you cast targeting the player enchanted by this Aura cost less.
+    ControlledSpellsTargetingEnchantedPlayerReduction(u32),
     /// Each controlled creature with the specified keyword adds this tax
     /// once to an opposing spell that targets it, even across target groups.
     OpposingSpellTaxPerControlledKeywordCreature {

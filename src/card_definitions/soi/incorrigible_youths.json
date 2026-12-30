@@ -1,0 +1,68 @@
+{
+  "name": "Incorrigible Youths",
+  "catalogue_id": 18291,
+  "oracle_id": "9c239027-c5cb-43c6-b4f3-93c269a1d853",
+  "facts_sha256": "4332ef03ec5985bbd4a06f659f343bc44cbbaddbc3b92b518a4275ff37a87ee9",
+  "physical_metadata_sha256": "1a67116860ff46ce07919b3b2e438535644144b59ea5f6dd28e78dc189478e39",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/i/IncorrigibleYouths.java",
+  "java_sha256": "2b2525c6e7fa72fda10670ad7610c961cb208fb78a6847747bda3f9fdcffa89f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/HasteAbility.java",
+      "sha256": "259dc3ba82dbcd795628254f1b6460092901fb27bf66d4de1158b9e979994fc1"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MadnessAbility.java",
+      "sha256": "90553f9d8b2cb7814ea28f51b7a474daa06c23cbee50f3e34c82669de49efc54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "4e826571-6f00-4b40-975b-d51b2b17b4a4",
+    "set": "soi",
+    "collector_number": "166",
+    "uri": "https://scryfall.com/card/soi/166/incorrigible-youths?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4e826571-6f00-4b40-975b-d51b2b17b4a4",
+    "type_line": "Creature — Vampire",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "31da712ddfc9e0d4e27ea4db8ec76f8432daebf423800966280c139506580f8c",
+    "oracle_text_sha256": "6636e1d1ec3f343e5e7c63fd155aea63624e4f231167af1e1d2c5233344f2f65"
+  },
+  "complete": true,
+  "rules_tests": [
+    "soi_black_red_cards::masquerade_and_youths_use_madness_and_only_the_attacking_vampire_gets_a_counter"
+  ]
+}

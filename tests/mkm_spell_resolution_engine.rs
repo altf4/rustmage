@@ -855,6 +855,77 @@ fn live_target_colors_branch_on_current_creature_or_planeswalker_characteristics
 }
 
 #[test]
+fn live_target_toughness_uses_paid_x_and_rechecks_the_creature_on_resolution() {
+    const DESTROY_SMALL_CREATURE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::permanent(
+                CREATURE_KIND | ARTIFACT_KIND,
+                TargetRelation::Any,
+            ))),
+            &[
+                Instruction::IfLiveTarget {
+                    predicate: LiveTargetPredicate::ToughnessAtMost(AmountValue::ChosenX),
+                    skip: 2,
+                },
+                Instruction::destroy_permanent(Subject::Targets),
+                Instruction::Skip(1),
+                Instruction::gain_life(1),
+            ],
+        ),
+        extras: &CardExtras {
+            x_symbols: 1,
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(named("Opt"), &DESTROY_SMALL_CREATURE)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    for (name, x, pump, expected_zone) in [
+        ("Grizzly Bears", 1, false, Zone::Battlefield),
+        ("Grizzly Bears", 2, false, Zone::Graveyard),
+        ("Grizzly Bears", 2, true, Zone::Battlefield),
+        ("Short Bow", 2, false, Zone::Battlefield),
+    ] {
+        let mut game = scenario(player);
+        let recipient = put(&mut game, opponent, name, Zone::Battlefield);
+        let spell = put(&mut game, player, "Opt", Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card: spell });
+        act(&mut game, Action::ChooseX { value: x });
+        act(&mut game, target(recipient));
+        if game.legal_actions().contains(&Action::FinishTargets) {
+            act(&mut game, Action::FinishTargets);
+        }
+        pay(&mut game);
+
+        if pump {
+            assert_eq!(game.object_view(recipient).toughness, 2);
+            act(&mut game, Action::Pass);
+            assert_eq!(game.actor(), Some(opponent));
+            let growth = put(&mut game, opponent, "Giant Growth", Zone::Hand);
+            cast(&mut game, growth, Some(Target::Card(recipient)));
+            act(&mut game, Action::Pass);
+            act(&mut game, Action::Pass);
+            assert_eq!(game.object_view(recipient).toughness, 5);
+            assert_eq!(game.state.stack.len(), 1);
+        }
+
+        settle(&mut game);
+        assert_eq!(
+            game.object_view(recipient).zone,
+            expected_zone,
+            "{name}, X={x}, pump={pump}"
+        );
+        let expected_life = if expected_zone == Zone::Graveyard {
+            STARTING_LIFE
+        } else {
+            STARTING_LIFE + 1
+        };
+        assert_eq!(game.state.players[player.index()].life, expected_life);
+    }
+}
+
+#[test]
 fn live_battle_protector_branches_on_the_ability_controller_and_current_protector() {
     const TRACKER: CardRules = CardRules {
         effect: Effect::Creature(2, 2),

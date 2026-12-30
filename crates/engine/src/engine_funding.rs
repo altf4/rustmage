@@ -286,6 +286,7 @@ pub(super) struct FundingState<'g> {
     controlled_creatures_died: [u64; 2],
     graveyard_left: [u64; 2],
     food_sacrificed: [bool; 2],
+    permanents_sacrificed: [u64; 2],
     pub(super) zone_change_turn_history: turn_facts::ZoneChangeTurnHistory,
     plus_one_counter_recipients: [bool; 2],
     sacrifice_group: legality_work::Rows<ObjectRef>,
@@ -506,6 +507,9 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
     }
     fn food_sacrificed(&self, player: Player) -> bool {
         self.food_sacrificed[player.index()]
+    }
+    fn permanents_sacrificed(&self, player: Player) -> u64 {
+        self.permanents_sacrificed[player.index()]
     }
     fn zone_change_turn_history(&self) -> turn_facts::ZoneChangeTurnHistory {
         self.zone_change_turn_history.clone()
@@ -1104,6 +1108,7 @@ impl<'g> FundingState<'g> {
             }
             ManaProduction::DistinctCreaturePowers => ManaProduction::any_color(u32::MAX),
             ManaProduction::LinkedExileCardColor
+            | ManaProduction::GraveyardCardColors
             | ManaProduction::LandManaColors { .. }
             | ManaProduction::BasicLandManaColors
             | ManaProduction::SourceColorsWithOtherActivation
@@ -1574,6 +1579,11 @@ impl<'g> FundingState<'g> {
                 .each_ref()
                 .map(|p| p.food_sacrificed_this_turn),
             zone_change_turn_history: game.zone_change_turn_history(),
+            permanents_sacrificed: game
+                .state
+                .players
+                .each_ref()
+                .map(|p| p.permanents_sacrificed_this_turn),
             plus_one_counter_recipients: game.plus_one_counter_recipients(),
             actor: goal.actor,
             life_lost: game.state.players.each_ref().map(|p| p.life_lost_this_turn),
@@ -2570,6 +2580,7 @@ impl<'g> FundingState<'g> {
                         | ManaProduction::Combination { .. }
                         | ManaProduction::DistinctColorPair { .. }
                         | ManaProduction::LinkedExileCardColor
+                        | ManaProduction::GraveyardCardColors
                 ) && self.fixed_mana_choice_can_be_late(id, definition, index);
                 offer(recipe, Some(index), key(index, grant), late, None);
             }
@@ -2860,6 +2871,32 @@ impl<'g> FundingState<'g> {
             linear::identity(Some(departure.object))
         });
     }
+    /// Only an actual battlefield departure can pay a sacrifice. Replacement
+    /// changes where the object went, not why it moved or who paid.
+    fn record_cost_departure(
+        &mut self,
+        payer: Player,
+        kinds: u16,
+        (food, clue): (bool, bool),
+        requested: Zone,
+        destination: Zone,
+    ) {
+        if requested == Zone::Graveyard && destination != Zone::Battlefield {
+            let count = &mut self.permanents_sacrificed[payer.index()];
+            *count = count
+                .checked_add(1)
+                .capacity("projected permanent sacrifice history exhausted");
+            self.food_sacrificed[payer.index()] |= food;
+            if kinds & 16 != 0 {
+                self.zone_change_turn_history
+                    .record_artifact_sacrifice(payer, clue);
+            }
+        }
+        if kinds & 16 != 0 && destination == Zone::Graveyard {
+            self.zone_change_turn_history
+                .record_artifact_permanent_arrival();
+        }
+    }
     fn apply(
         &mut self,
         step: &FundingMove,
@@ -3041,6 +3078,10 @@ impl<'g> FundingState<'g> {
                 if object.zone == Zone::Battlefield {
                     let controller = object.controller;
                     let kinds = CharacteristicWorld::kinds(self, id);
+                    let subtypes = (destination == Zone::Graveyard && kinds & 17 != 0)
+                        .then(|| (self.subtypes(id), self.definition(id)));
+                    let has_subtype =
+                        |name| subtypes.is_some_and(|(types, card)| types.has(card, name));
                     self.permanent_left_battlefield[controller.index()] = true;
                     self.zone_change_turn_history.record_battlefield_departure(
                         object.owner,
@@ -3068,19 +3109,20 @@ impl<'g> FundingState<'g> {
                         *deaths = deaths
                             .checked_add(1)
                             .capacity("virtual controlled death history exhausted");
-                        let subtypes = CharacteristicWorld::subtypes(self, id);
-                        let definition = CharacteristicWorld::definition(self, id);
                         let name = CharacteristicWorld::name(self, id);
                         self.zone_change_turn_history.death_names.record(name);
-                        self.non_zombie_creature_died |= !subtypes.has(definition, "Zombie");
+                        self.non_zombie_creature_died |= !has_subtype("Zombie");
                         self.zone_change_turn_history
                             .controlled_non_skeleton_creature_died[controller.index()] |=
-                            !subtypes.has(definition, "Skeleton");
+                            !has_subtype("Skeleton");
                     }
-                    if kinds & 16 != 0 {
-                        self.zone_change_turn_history
-                            .record_artifact_cost_departure(controller, destination, destination);
-                    }
+                    self.record_cost_departure(
+                        controller,
+                        kinds,
+                        (has_subtype("Food"), has_subtype("Clue")),
+                        destination,
+                        destination,
+                    );
                 }
                 self.project_resource_nonbattlefield_move(step.resource, before, destination, None);
             }
@@ -4318,6 +4360,7 @@ impl<'g> FundingState<'g> {
                 let recipe = production.base();
                 let fixed = match recipe {
                     ManaProduction::ColorsAmongControlledPermanents
+                    | ManaProduction::GraveyardCardColors
                     | ManaProduction::ControlledLandManaTypes { .. }
                     | ManaProduction::LandManaColors { .. }
                     | ManaProduction::BasicLandManaColors
@@ -6376,6 +6419,8 @@ impl Game {
         }
         if a.has_ordered_life_cost()
             || a.has_ordered_origin_payment()
+            || a.resolution_cast_x_symbols > 0
+            || a.resolution_madness_card.is_some()
             || matches!(
                 a.limited_cast_permission.as_deref(),
                 Some(LimitedCastPermission::LinkedExilePaid(grant))
@@ -6721,6 +6766,7 @@ impl Game {
             | StackKind::ExileLandfallReturn { .. }
             | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
+            | StackKind::GrantedMadness
             | StackKind::CopyEndStepSacrifice
             | StackKind::CopyEndStepConditionalSacrifice
             | StackKind::CasualtyCopy
@@ -6814,23 +6860,31 @@ impl Game {
                     actor: announcement.item.controller,
                     required: cost.colored,
                     generic: cost.generic,
-                    source: (!announcement.ordered_craft() || !announcement.craft_source_paid())
-                        .then_some((
-                            announcement
-                                .item
-                                .source
-                                .or_rollback("cost announcement has object source")
-                                .object,
-                            ability,
-                            announcement.counter_payment.clone(),
-                            announcement
-                                .item
-                                .source
-                                .or_rollback("cost announcement has object source")
-                                .card,
-                            announcement.item.borrowed_slot,
-                            announcement.activation_cost_route,
-                        )),
+                    // Once ordered payment starts, the remaining mill packet
+                    // checks life and the exact sacrifice itself. Rechecking
+                    // the printed source would demand already-paid costs.
+                    source: (!(announcement.ordered_craft() && announcement.craft_source_paid()
+                        || announcement.ordered_mill()
+                            && announcement
+                                .cast_costs
+                                .as_ref()
+                                .is_some_and(|c| c.mana_closed)))
+                    .then_some((
+                        announcement
+                            .item
+                            .source
+                            .or_rollback("cost announcement has object source")
+                            .object,
+                        ability,
+                        announcement.counter_payment.clone(),
+                        announcement
+                            .item
+                            .source
+                            .or_rollback("cost announcement has object source")
+                            .card,
+                        announcement.item.borrowed_slot,
+                        announcement.activation_cost_route,
+                    )),
                 }
             }
             StackKind::TriggeredAbility { .. }
@@ -6841,6 +6895,7 @@ impl Game {
             | StackKind::ExileLandfallReturn { .. }
             | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
+            | StackKind::GrantedMadness
             | StackKind::CopyEndStepSacrifice
             | StackKind::CopyEndStepConditionalSacrifice
             | StackKind::CasualtyCopy
@@ -7213,6 +7268,7 @@ impl Game {
                 .cast
                 .is_some_and(|c| c.method.is_harmonize() || c.blight == Some(true))
             || announcement.ordered_craft()
+            || announcement.ordered_mill()
             || announcement.nonmana_x()
             || announcement.selected_modal_material().is_some()
             || announcement

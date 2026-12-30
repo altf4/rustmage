@@ -1,0 +1,68 @@
+{
+  "name": "Ever After",
+  "catalogue_id": 18275,
+  "oracle_id": "86be501c-6f05-4ce0-adb0-7adb135bfb93",
+  "facts_sha256": "737a0939a9f3e83d5f80a395894aa8ef55f8bcf2eb8016f9f7313fd80fe8ffd4",
+  "physical_metadata_sha256": "f72db87ed988c7459615deff7a35f97e6237af79163ca5e2a40ba42e02160111",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/EverAfter.java",
+  "java_sha256": "cdd67c7afa04c4fb4217f7202bd286e4df9666afb359c88b0f984d8507d49e2f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnFromGraveyardToBattlefieldTargetEffect.java",
+      "sha256": "abe66ed520da230ceeb0b52a5f89f86e188e49e6606da66ff0f83b2d55747287"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ReturnToLibrarySpellEffect.java",
+      "sha256": "96e34754120a94f1aff0a08fc63e2e30e3bc64085bf37f470db54cc08fd390f0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/AddCreatureTypeAdditionEffect.java",
+      "sha256": "66afd65cad220a0de4957fa5d62c2ffb41c30025bc776ebdf0f1246435bfc209"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "9a530a54-2711-4858-bc88-559d90be4f05",
+    "set": "soi",
+    "collector_number": "109",
+    "uri": "https://scryfall.com/card/soi/109/ever-after?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/9a530a54-2711-4858-bc88-559d90be4f05",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "31da712ddfc9e0d4e27ea4db8ec76f8432daebf423800966280c139506580f8c",
+    "oracle_text_sha256": "f6f606fe12e8b61a3a0ab1db66c27e53bfb20ec941e1a40d336e5e6a81198767"
+  },
+  "complete": true,
+  "rules_tests": [
+    "soi_black_red_cards::ever_after_preserves_colors_and_types_and_puts_itself_on_the_bottom"
+  ]
+}

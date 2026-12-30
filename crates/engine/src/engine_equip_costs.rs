@@ -57,7 +57,7 @@ impl Game {
                 || ability
                     .modes()
                     .is_some_and(|modes| modes.iter().any(|mode| targeted(mode.targets))))
-            && !ability_evaluation::subtype_target_taxes(self, actor).is_empty()
+            && ability_evaluation::target_cost_index(self, actor).has_subtype_taxes()
     }
 
     pub(super) fn item_has_activation_subtype_target_tax(&self, item: &SpellView) -> bool {

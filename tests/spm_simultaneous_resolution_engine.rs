@@ -75,6 +75,83 @@ fn cast_reveal(game: &mut Game, controller: Player) {
 }
 
 #[test]
+fn private_discards_compare_only_types_shared_by_actual_known_moves() {
+    const COMPARE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::Discard {
+                    players: PlayerSet::Each,
+                    amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+                    remember: Some(DiscardResult::SharedKinds),
+                },
+                Instruction::IfDiscardedKinds {
+                    kinds: u16::MAX,
+                    skip: 1,
+                },
+                Instruction::gain_life(1),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::Divination, &COMPARE)]);
+    for player in [Player::P0, Player::P1] {
+        let opponent = player.other();
+        let mut game = scenario(player);
+        let first = put(&mut game, player, "Gingerbrute", Zone::Hand);
+        let alternate = put(&mut game, player, "Island", Zone::Hand);
+        let second = put(&mut game, opponent, "Rope", Zone::Hand);
+        let third = put(&mut game, opponent, "Hill Giant", Zone::Hand);
+        let mut missing = game.clone();
+        missing.move_object(second, Zone::Exile);
+        missing.move_object(third, Zone::Exile);
+        cast_discard(&mut missing, player);
+        act(&mut missing, Action::Discard { card: first });
+        settle(&mut missing);
+        assert_eq!(missing.state.players[player.index()].life, 20);
+
+        put(&mut game, player, "Rest in Peace", Zone::Battlefield);
+        cast_discard(&mut game, player);
+        let saved = game.snapshot();
+        act(&mut game, Action::Discard { card: first });
+        assert_eq!(game.actor(), Some(opponent));
+        assert_eq!(game.object_view(first).zone, Zone::Hand);
+        assert!(game.observe(opponent).effect_discards.is_empty());
+        reject(&mut game, Action::Discard { card: alternate });
+        let mut different = game.clone();
+        different.restore(&saved).unwrap();
+        act(&mut different, Action::Discard { card: alternate });
+        let mut view = different.observe(opponent);
+        view.revision = game.revision();
+        assert_eq!(
+            serde_json::to_value(view).unwrap(),
+            serde_json::to_value(game.observe(opponent)).unwrap()
+        );
+        for (mut branch, choice, expected) in [
+            (game.clone(), second, 21),
+            (game, third, 21),
+            (different, second, 20),
+        ] {
+            let action = Action::Discard { card: choice };
+            let index = branch
+                .legal_actions()
+                .iter()
+                .position(|a| a == &action)
+                .unwrap();
+            let mut indexed = branch.clone();
+            act(&mut branch, action);
+            indexed
+                .apply_index(opponent, indexed.revision(), index)
+                .unwrap();
+            assert_eq!(branch.snapshot(), indexed.snapshot());
+            settle(&mut branch);
+            assert_eq!(branch.object_view(choice).zone, Zone::Exile);
+            assert_eq!(branch.state.players[player.index()].life, expected);
+        }
+    }
+}
+
+#[test]
 fn simultaneous_discards_keep_chosen_identities_private_until_both_players_finish() {
     let _rules = fixture_rules::activate(&[(Card::Divination, &OPTIONAL_DISCARDS)]);
     for player in [Player::P0, Player::P1] {

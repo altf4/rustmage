@@ -106,6 +106,14 @@ fn replacement_modified_sacrifices_pay_the_required_cost() {
     assert_eq!(redirected.object_view(artifact).zone, Zone::Exile);
     assert_eq!(redirected.counter_count(source, CounterKind::PlusOne), 2);
     assert_eq!(
+        redirected.stat_value(
+            StatValue::CluesSacrificedThisTurn,
+            redirected.object_ref(source),
+            player
+        ),
+        1
+    );
+    assert_eq!(
         redirected.state.players[player.index()].permanents_sacrificed_this_turn,
         1
     );
@@ -129,6 +137,14 @@ fn replacement_modified_sacrifices_pay_the_required_cost() {
     assert_eq!(root.object_ref(artifact), exact);
     assert!(root.on_battlefield(artifact));
     assert_eq!(root.counter_count(source, CounterKind::PlusOne), 2);
+    assert_eq!(
+        root.stat_value(
+            StatValue::CluesSacrificedThisTurn,
+            root.object_ref(source),
+            player
+        ),
+        0
+    );
     assert_eq!(
         root.state.players[player.index()].permanents_sacrificed_this_turn,
         0

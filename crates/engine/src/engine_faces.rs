@@ -1,11 +1,28 @@
 //! In-place face changes and exact physical-card entry effects.
 use super::*;
-use crate::cards::{PERMANENT_KINDS, TransformationFilter};
+use crate::cards::{PERMANENT_KINDS, StaticAbilityFragment, TransformationFilter};
+use std::collections::HashMap;
+
+#[cfg(feature = "test-support")]
+thread_local! {
+    static TRANSFORM_SUBTYPE_CHECKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+pub fn take_transform_subtype_checks() -> usize {
+    TRANSFORM_SUBTYPE_CHECKS.replace(0)
+}
+
+fn transform_observer_has_subtype(result: &ObjectView, subtype: &str) -> bool {
+    #[cfg(feature = "test-support")]
+    TRANSFORM_SUBTYPE_CHECKS.set(TRANSFORM_SUBTYPE_CHECKS.get() + 1);
+    result.has_subtype(subtype)
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct TransformBatch {
     choices: std::collections::VecDeque<TransformChoice>,
-    objects: legality_work::Rows<ObjectRef>,
+    objects: legality_work::Rows<TransformedPermanent>,
     watch: continuous_control::ControlWatch,
     previous: Option<Pending>,
     pub(super) resume: TransformResume,
@@ -15,7 +32,12 @@ impl TransformBatch {
     pub(super) fn owned_bytes(&self) -> usize {
         std::mem::size_of::<Self>()
             + self.choices.len() * std::mem::size_of::<TransformChoice>()
-            + self.objects.len() * std::mem::size_of::<ObjectRef>()
+            + self.objects.len() * std::mem::size_of::<TransformedPermanent>()
+            + self
+                .objects
+                .iter()
+                .map(|event| std::mem::size_of_val(event.attachments.as_ref()))
+                .sum::<usize>()
             + self.watch.owned_bytes()
             + self.previous.as_ref().map_or(0, Pending::owned_bytes)
             + match &self.resume {
@@ -32,6 +54,14 @@ impl TransformBatch {
                 _ => 0,
             }
     }
+}
+/// The attachment relationship at the start of a face change. The recipient
+/// can stop being a creature, and as-transform actions can move attachments.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct TransformedPermanent {
+    object: ObjectRef,
+    attachments: Box<[ObjectRef]>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -424,6 +454,10 @@ impl Game {
             self.transform_permanent(object);
         }
     }
+    pub(super) fn transformable_entering_permanent(&self, item: &SpellView) -> Option<ObjectRef> {
+        item.entering_object
+            .filter(|&object| self.can_transform_in_resolution(item, object))
+    }
     pub(super) fn transform_target(&mut self, item: &SpellView) {
         if let Some(object) = item.targets.iter().find_map(|bound| match bound.target {
             Target::Card(_) => bound.object,
@@ -462,8 +496,13 @@ impl Game {
                 || item.source_transform == Some(self.transform_serial(object)))
     }
     pub(super) fn can_transform_permanent(&self, object: ObjectRef) -> bool {
-        self.permanent_transform_face(object).is_some()
-            && self.live_bound_face(object.card).is_none()
+        self.unbound_transform_face(object).is_some()
+    }
+    pub(super) fn unbound_transform_face(&self, object: ObjectRef) -> Option<Card> {
+        if self.live_bound_face(object.card).is_some() {
+            return None;
+        }
+        self.permanent_transform_face(object)
     }
     pub(super) fn permanent_transform_face(&self, object: ObjectRef) -> Option<Card> {
         if !self.on_battlefield(object.card)
@@ -473,25 +512,43 @@ impl Game {
             return None;
         }
         let (_, other) = self.physical_copy_faces(object).turned()?;
-        (other.kind_mask() & PERMANENT_KINDS != 0).then_some(other)
+        if other.kind_mask() & PERMANENT_KINDS == 0 {
+            return None;
+        }
+        // CR 303.4m: use the exact attached object. A blanked provider no
+        // longer prohibits transforming, and another Aura can do so instead.
+        if !self.state.attachment_sources.is_empty()
+            && ability_evaluation::attached_objects(self, object).any(|attachment| {
+                self.active_rule_fragment(attachment, |fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::EnchantedCreatureCannotTransform
+                    )
+                })
+            })
+        {
+            return None;
+        }
+        Some(other)
     }
     pub(super) fn transform_permanent(&mut self, object: ObjectRef) {
-        if self.live_bound_face(object.card).is_some() {
-            return;
-        }
-        let Some(other) = self.permanent_transform_face(object) else {
+        let change = ability_evaluation::during_visit(self, || {
+            let other = self.unbound_transform_face(object)?;
+            Some((self.observe_transform_start(object), other))
+        });
+        let Some((event, other)) = change else {
             return;
         };
         let controller = self.state.objects[object.card as usize].controller;
         let control_watch = self.freeze_control_watch();
         self.change_permanent_face(object, other);
         if let Some(choice) = self.apply_as_transform(object, controller) {
-            self.stage_transform_choices(vec![choice], vec![object], control_watch);
+            self.stage_transform_choices(vec![choice], vec![event], control_watch);
             return;
         }
         self.refresh_controllers_after(Some(control_watch));
         self.refresh_combat_battle_types();
-        self.queue_transform_triggers([object]);
+        self.queue_transform_triggers([event]);
     }
     pub(super) fn transform_permanents(&mut self, objects: &[ObjectRef]) {
         if objects.is_empty() {
@@ -513,37 +570,59 @@ impl Game {
         // Eligibility and each opposite face are fixed before any flip.
         // Every recipient acquires its new face before transform observers
         // see the resulting battlefield.
-        let changes: Vec<_> = objects
-            .iter()
-            .filter_map(|&object| {
-                if !bound_transition && self.live_bound_face(object.card).is_some() {
-                    return None;
-                }
-                let other = self.permanent_transform_face(object)?;
-                let controller = self.state.objects[object.card as usize].controller;
-                Some((object, other, controller))
-            })
-            .collect();
+        let changes: Vec<_> = ability_evaluation::during_visit(self, || {
+            objects
+                .iter()
+                .filter_map(|&object| {
+                    if !bound_transition && self.live_bound_face(object.card).is_some() {
+                        return None;
+                    }
+                    let other = self.permanent_transform_face(object)?;
+                    let controller = self.state.objects[object.card as usize].controller;
+                    Some((self.observe_transform_start(object), other, controller))
+                })
+                .collect()
+        });
+        if changes.is_empty() {
+            return;
+        }
         let control_watch = self.freeze_control_watch();
-        for &(object, other, _) in &changes {
-            self.change_permanent_face(object, other);
+        for (event, other, _) in &changes {
+            self.change_permanent_face(event.object, *other);
         }
         let choices: Vec<_> = changes
             .iter()
-            .filter_map(|&(object, _, controller)| self.apply_as_transform(object, controller))
+            .filter_map(|(event, _, controller)| self.apply_as_transform(event.object, *controller))
             .collect();
         if !choices.is_empty() {
             self.stage_transform_choices(
                 choices,
-                changes.into_iter().map(|(o, _, _)| o).collect(),
+                changes.into_iter().map(|(event, _, _)| event).collect(),
                 control_watch,
             );
             return;
         }
         self.refresh_controllers_after(Some(control_watch));
         self.refresh_combat_battle_types();
-        self.queue_transform_triggers(changes.into_iter().map(|(object, _, _)| object));
+        self.queue_transform_triggers(changes.into_iter().map(|(event, _, _)| event));
     }
+
+    fn observe_transform_start(&self, object: ObjectRef) -> TransformedPermanent {
+        let attachments =
+            if !self.state.attachment_sources.is_empty() && self.is_creature(object.card) {
+                // CR 301.5f also permits an attaching permanent that is not itself Equipment.
+                ability_evaluation::attached_objects(self, object)
+                    .map(|attachment| self.object_ref(attachment))
+                    .collect()
+            } else {
+                Box::default()
+            };
+        TransformedPermanent {
+            object,
+            attachments,
+        }
+    }
+
     fn change_permanent_face(&mut self, object: ObjectRef, other: Card) {
         let serial = self
             .transform_serial(object)
@@ -640,7 +719,7 @@ impl Game {
     fn stage_transform_choices(
         &mut self,
         mut choices: Vec<TransformChoice>,
-        objects: Vec<ObjectRef>,
+        objects: Vec<TransformedPermanent>,
         watch: continuous_control::ControlWatch,
     ) {
         linear::order(&mut choices, |c| {
@@ -841,62 +920,149 @@ impl Game {
         // The last opponent's loss ends a two-player game immediately.
         // These observed triggers never reach a priority window (CR 104.2a).
     }
-    fn queue_transform_triggers(&mut self, objects: impl IntoIterator<Item = ObjectRef>) {
-        let ids: Vec<_> = self
-            .state
-            .objects
-            .iter()
-            .enumerate()
-            .filter_map(|(id, source)| {
-                let id = id as CardId;
-                (source.zone == Zone::Battlefield
-                    && self.has_trigger(id, |ability| {
-                        matches!(
-                            ability.condition.event(),
-                            TriggerCondition::ControlledPermanentTransforms { .. }
-                                | TriggerCondition::ControlledPermanentTransformsOrEntersTransformed
-                        )
-                    }))
-                .then_some(id)
-            })
-            .collect();
-        let observers = self.indexed_trigger_sources(&ids);
+    fn queue_transform_triggers(&mut self, events: impl IntoIterator<Item = TransformedPermanent>) {
+        let (transformed, observers) = ability_evaluation::during_visit(self, || {
+            let transformed = events
+                .into_iter()
+                .map(|event| {
+                    let result = self.object_view(event.object.card);
+                    (event, result)
+                })
+                .collect::<Vec<_>>();
+            let ids: Vec<_> = self
+                .state
+                .objects
+                .iter()
+                .enumerate()
+                .filter_map(|(id, source)| {
+                    let id = id as CardId;
+                    (source.zone == Zone::Battlefield
+                        && self.has_trigger(id, |ability| {
+                            matches!(ability.condition.event(),
+                        TriggerCondition::ControlledPermanentTransforms { .. }
+                            | TriggerCondition::ControlledPermanentTransformsOrEntersTransformed
+                            | TriggerCondition::ControlledNonHumanCreatureTransforms
+                    )
+                        }))
+                    .then_some(id)
+                })
+                .collect();
+            (transformed, self.indexed_trigger_sources(&ids))
+        });
 
-        for object in objects {
-            let transformed = self.object_view(object.card);
-            for (index, ability) in transformed.trigger_templates() {
+        // A failed subtype condition needs one check per result, even when
+        // many sources have the same condition.
+        let mut ordinary = [None, None];
+        let mut nonhuman = [Vec::new(), Vec::new()];
+        let mut order = 0usize;
+        for (source, grant) in &observers {
+            for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
+                let seat = source.controller.index();
+                let ability_ref = (source, index, *grant);
+                let subtype = match ability.condition.event() {
+                    TriggerCondition::ControlledPermanentTransforms { subtype } => subtype,
+                    TriggerCondition::ControlledPermanentTransformsOrEntersTransformed => None,
+                    TriggerCondition::ControlledNonHumanCreatureTransforms => {
+                        nonhuman[seat].push(ability_ref);
+                        continue;
+                    }
+                    _ => continue,
+                };
+                ordinary[seat]
+                    .get_or_insert_with(HashMap::new)
+                    .entry(subtype)
+                    .or_insert_with(Vec::new)
+                    .push((order, ability_ref));
+                order += 1;
+            }
+        }
+
+        let mut ordered = Vec::new();
+        for (event, result) in transformed {
+            for (index, ability) in result.trigger_templates() {
                 if matches!(
                     ability.condition.event(),
                     TriggerCondition::SelfTransforms | TriggerCondition::SelfEntersOrTransforms
                 ) {
-                    self.queue_trigger(&transformed, index);
+                    self.queue_trigger(&result, index);
                 }
             }
-            for (source, grant) in &observers {
-                if source.controller != transformed.controller {
-                    continue;
+            let seat = result.controller.index();
+            let mut matching = ordinary[seat].iter().flat_map(HashMap::iter).filter_map(
+                |(&subtype, observers)| {
+                    subtype
+                        .is_none_or(|subtype| transform_observer_has_subtype(&result, subtype))
+                        .then_some(observers)
+                },
+            );
+            let first = matching.next().map_or(&[][..], Vec::as_slice);
+            let matching = if let Some(second) = matching.next() {
+                // The groups are individually ordered. Restore the original
+                // source and ability order only when multiple groups match.
+                ordered.clear();
+                ordered.extend(
+                    first
+                        .iter()
+                        .chain(second)
+                        .chain(matching.flatten())
+                        .copied(),
+                );
+                linear::order(&mut ordered, |(order, _)| *order as u128);
+                ordered.as_slice()
+            } else {
+                first
+            };
+            for &(_, (source, index, grant)) in matching {
+                self.queue_transform_observer(source, index, grant, &result);
+            }
+            if !nonhuman[seat].is_empty() && result.is_creature() && !result.has_subtype("Human") {
+                for &(source, index, grant) in &nonhuman[seat] {
+                    self.queue_transform_observer(source, index, grant, &result);
                 }
+            }
+
+            // The link is frozen before the change. The packet and the
+            // source's effective ability use the completed event's battlefield.
+            let attached: Vec<_> = event
+                .attachments
+                .iter()
+                .filter_map(|&attachment| {
+                    (self.on_battlefield(attachment.card)
+                        && self.object_ref(attachment.card) == attachment
+                        && self.has_trigger(attachment.card, |ability| {
+                            ability.condition.event()
+                                == TriggerCondition::EquippedCreatureTransforms
+                        }))
+                    .then_some(attachment.card)
+                })
+                .collect();
+            for (source, grant) in self.indexed_trigger_sources(&attached) {
                 for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
-                    let matched = match ability.condition.event() {
-                        TriggerCondition::ControlledPermanentTransforms { subtype } => {
-                            subtype.is_none_or(|subtype| transformed.has_subtype(subtype))
-                        }
-                        TriggerCondition::ControlledPermanentTransformsOrEntersTransformed => true,
-                        _ => false,
-                    };
-                    if matched && self.queue_trigger_from(source, index, grant.map(Box::new)) {
-                        self.state
-                            .pending_trigger_mut()
-                            .set_event_object(EventObjectView {
-                                object,
-                                facts: EventObjectFacts::Controller(transformed.controller),
-                                semantic_objects: None,
-                                conniver_creature: None,
-                                subtype_lki: None,
-                            });
+                    if ability.condition.event() == TriggerCondition::EquippedCreatureTransforms {
+                        self.queue_transform_observer(&source, index, grant, &result);
                     }
                 }
             }
+        }
+    }
+
+    fn queue_transform_observer(
+        &mut self,
+        source: &ObjectView,
+        index: usize,
+        grant: Option<AttachmentTriggerView>,
+        result: &ObjectView,
+    ) {
+        if self.queue_trigger_from(source, index, grant.map(Box::new)) {
+            self.state
+                .pending_trigger_mut()
+                .set_event_object(EventObjectView {
+                    object: result.reference,
+                    facts: EventObjectFacts::Controller(result.controller),
+                    semantic_objects: None,
+                    conniver_creature: None,
+                    subtype_lki: None,
+                });
         }
     }
     pub(super) fn remove_face_providers(&mut self, id: CardId) {
@@ -925,17 +1091,19 @@ impl Game {
         if let Some(data) = &mut self.state.evidence_data {
             data.sources.retain(|&source| source != id);
         }
+        self.state.token_replacement_sources.forget(id);
+        self.state.discard_sources.forget(id);
+        self.state.scry_sources.forget(id);
+        self.state.investigate_sources.forget(id);
         for rows in [
             &mut self.state.static_sources,
             &mut self.state.cast_sources,
             &mut self.state.attack_sources,
             &mut self.state.tap_sources,
             &mut self.state.damage_sources,
-            &mut self.state.discard_sources,
             &mut self.state.draw_sources,
             &mut self.state.step_sources,
             &mut self.state.life_sources,
-            &mut self.state.scry_sources,
             &mut self.state.counter_sources,
             &mut self.state.death_sources,
             &mut self.state.attachment_sources,

@@ -81,6 +81,78 @@ fn greatness_compares_other_permanents_then_only_a_committed_cast_avoids_the_scr
 }
 
 #[test]
+fn counter_based_hand_cast_uses_the_exact_spell_face_and_last_known_counters() {
+    use rustmage_core::cards::authored::CardRules;
+
+    const RULES: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[ActivatedAbility::untargeted(
+            ActivationCost::mana_and_tap(ManaCost::with_symbols(1, &[])),
+            &[
+                Instruction::put_counters(Subject::Source, CounterKind::Charge, 1),
+                Instruction::CastHandFreeAtManaValue {
+                    value: AmountValue::SourceCounterQuantity(CounterKind::Charge),
+                    filter: CastFilter::InstantSorcery,
+                },
+            ],
+        )],
+        ..CardRules::EMPTY
+    };
+    let definition = Card::from_name("Magistrate's Scepter").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &RULES)]);
+
+    for (p, counters, remove_source) in [(Player::P0, 1, false), (Player::P1, 2, true)] {
+        let mut game = scenario(p);
+        let source = spawn(&mut game, p, definition, Zone::Battlefield);
+        game.add_counter(source, CounterKind::Charge, counters);
+        let matching = put(&mut game, p, "Think Twice", Zone::Hand);
+        put(&mut game, p, "Opt", Zone::Hand);
+        put(&mut game, p, "Grizzly Bears", Zone::Hand);
+        let top = put(&mut game, p, "Forest", Zone::Library);
+        act(&mut game, activation(source, 0));
+        pay(&mut game);
+        if remove_source {
+            let removal = put(&mut game, p.other(), "Disenchant", Zone::Hand);
+            act(&mut game, Action::Pass);
+            cast(&mut game, removal, Some(Target::Card(source)));
+        }
+
+        let cast = Action::CastFreeDuringResolution {
+            object: game.object_ref(matching),
+            face: CastFace::Normal,
+        };
+        reach(&mut game, &cast);
+        let actions = game.legal_actions();
+        let hand_casts: Vec<_> = actions
+            .iter()
+            .filter(|a| matches!(a, Action::CastFreeDuringResolution { .. }))
+            .collect();
+        assert_eq!(hand_casts, [&cast], "eligible spell faces");
+        assert!(game.observe(p.other()).resolution_free_casts.is_none());
+        if remove_source {
+            assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+        } else {
+            assert_eq!(game.counter_count(source, CounterKind::Charge), 2);
+        }
+
+        let snapshot = game.snapshot();
+        let index = actions.iter().position(|a| *a == cast).unwrap();
+        let mut indexed = scenario(p.other());
+        indexed.restore(&snapshot).unwrap();
+        indexed.apply_index(p, indexed.revision(), index).unwrap();
+        act(&mut game, cast);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        if game.state.announcing.is_some() {
+            pay(&mut game);
+        }
+        act(&mut game, Action::FinishResolutionCasts);
+        settle(&mut game);
+        assert_eq!(game.object_view(top).zone, Zone::Hand);
+        assert_eq!(game.object_view(matching).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
 fn horizon_seeker_boasts_once_after_attacking_and_reveals_the_basic() {
     let p = Player::P1;
     let mut g = scenario(p);

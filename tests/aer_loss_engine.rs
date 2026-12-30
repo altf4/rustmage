@@ -96,6 +96,50 @@ fn indexed_branch(game: &Game, action: Action) -> Game {
 }
 
 #[test]
+fn simultaneous_losses_use_live_exact_life_and_apply_replacements_per_seat() {
+    const CHECK: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::LoseGame(PlayerSet::LifeEquals(13)),
+                Instruction::gain_life(2),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(angel(), &ANGEL), (Card::Divination, &CHECK)]);
+    for caster in [Player::P0, Player::P1] {
+        let opponent = caster.other();
+        for (own, other, protect, expected) in [
+            (12, 14, false, None),
+            (13, 14, false, Some(Outcome::Winner(opponent))),
+            (12, 13, false, Some(Outcome::Winner(caster))),
+            (13, 13, false, Some(Outcome::Draw)),
+            (13, 13, true, Some(Outcome::Winner(caster))),
+            (13, 12, true, None),
+        ] {
+            let mut game = scenario(caster);
+            let angel = protect.then(|| put(&mut game, caster, "Serra Angel", Zone::Battlefield));
+            let spell = put(&mut game, caster, "Divination", Zone::Hand);
+            cast(&mut game, spell, None);
+            game.state.players[caster.index()].life = own;
+            game.state.players[opponent.index()].life = other;
+            act(&mut game, Action::Pass);
+            let result = indexed_branch(&game, Action::Pass);
+            assert_eq!(result.outcome(), expected, "{own} {other} {protect}");
+            if let Some(id) = angel {
+                assert_eq!(result.object_view(id).zone, Zone::Exile);
+            }
+            let after_replacement = if protect { 20 } else { own };
+            assert_eq!(
+                result.state.players[caster.index()].life,
+                after_replacement + if expected.is_none() { 2 } else { 0 }
+            );
+        }
+    }
+}
+
+#[test]
 fn the_affected_player_chooses_a_source_and_resolves_the_simultaneous_move() {
     let sweeper = Card::from_name("Divination").unwrap();
     let _rules = fixture_rules::activate(&[

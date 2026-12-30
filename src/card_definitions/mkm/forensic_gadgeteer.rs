@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             filter: CastFilter::Artifact,
             ordinal: None,
         },
-        &[Instruction::create_tokens(Card::from_catalogue_id(5296), 1)],
+        &[Instruction::investigate(Card::from_catalogue_id(5296), 1)],
     )],
     static_groups: &[StaticAbilityGroup {
         line: 1,

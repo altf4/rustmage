@@ -80,12 +80,50 @@ mod rix_ascend;
 mod rix_blue;
 mod routes;
 mod searches;
+mod soi_library;
+mod soi_madness;
+mod soi_mill;
+mod soi_resolution_cast;
 mod tokens;
 mod xln_artifact_combat;
 mod xln_black_red;
 mod xln_green_gold;
 mod xln_white_blue;
 use fixture::*;
+
+#[test]
+fn soi_library_replay() {
+    let mut audit = Audit::default();
+    soi_library::exercise(&mut audit);
+    audit.check(&[
+        K::EffectSearch,
+        K::EffectChoice,
+        K::EffectOptional,
+        K::LinkedChoice,
+        K::X,
+    ]);
+}
+
+#[test]
+fn soi_mill_replay() {
+    let mut audit = Audit::default();
+    soi_mill::exercise(&mut audit);
+    audit.check(&[K::CastCosts, K::AdditionalCost]);
+}
+
+#[test]
+fn soi_resolution_cast_replay() {
+    let mut audit = Audit::default();
+    soi_resolution_cast::exercise(&mut audit);
+    audit.check(&[K::Targets, K::ResolutionCasts]);
+}
+
+#[test]
+fn soi_madness_replay() {
+    let mut audit = Audit::default();
+    soi_madness::exercise(&mut audit);
+    audit.check(&[K::ResolutionCasts, K::X]);
+}
 
 #[derive(Default)]
 struct Audit {

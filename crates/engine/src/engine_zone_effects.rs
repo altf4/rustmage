@@ -514,6 +514,9 @@ impl Game {
         let query = self.characteristic_query();
         let name = query.name(target.card);
         let controller = self.state.objects[target.card as usize].controller;
+        if name.is_empty() {
+            return Some((name, controller, vec![target.card]));
+        }
         let ids = self
             .state
             .objects
@@ -566,13 +569,43 @@ impl Game {
         let events = self.move_objects_raw(&ids, Zone::Exile);
         self.finish_zone_events(&events, &[]);
     }
+    fn target_creature_name_group(
+        &self,
+        item: &SpellView,
+    ) -> Option<(&'static str, Player, Vec<CardId>)> {
+        use ability_world::CharacteristicWorld;
+        self.target_name_group(item, |query, id, object, controller| {
+            object.controller == controller && query.kinds(id) & crate::cards::CREATURE_KIND != 0
+        })
+    }
+
+    pub(super) fn exile_same_named_creatures_remember_nontokens(&mut self, item: &SpellView) {
+        self.state.active_resolution_mut().moved_count = Some(0);
+        let Some((_, controller, group)) = self.target_creature_name_group(item) else {
+            self.remember_controller_counts([0; 2]);
+            return;
+        };
+        let events = self.move_objects_raw(&group, Zone::Exile);
+        // Each event represents an original permanent, even if meld or
+        // merge causes several physical cards to arrive in exile.
+        let count = events
+            .iter()
+            .filter(|event| {
+                event.moved && event.destination == Zone::Exile && !event.before.is_token()
+            })
+            .count();
+        self.state.active_resolution_mut().moved_count = Some(count as u64);
+        // Removing a member of this batch can end a control effect on a
+        // surviving target. “That player” is the controller of the group.
+        let mut counts = [0; 2];
+        counts[controller.index()] = count as u64;
+        self.remember_controller_counts(counts);
+        self.finish_zone_events(&events, &[]);
+    }
+
     pub(super) fn exile_target_creature_and_matching_cards(&mut self, item: &SpellView) {
         use ability_world::CharacteristicWorld;
-        let Some((name, controller, ids)) =
-            self.target_name_group(item, |query, id, object, controller| {
-                object.controller == controller && query.kinds(id) & 1 != 0
-            })
-        else {
+        let Some((name, controller, ids)) = self.target_creature_name_group(item) else {
             return;
         };
         let events = self.move_objects_raw(&ids, Zone::Exile);

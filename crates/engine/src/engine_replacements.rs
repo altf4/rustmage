@@ -4,6 +4,70 @@ use crate::cards::{AnimationSpec, PlayerCounterKind, ReplacementFilter, Replacem
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, VecDeque, btree_map::Entry};
 
+/// Printed provider locations for one uninterrupted multi-hit pass. Exact
+/// incoming modifiers are sparse. General providers stay in battlefield order
+/// and every matching slot is still checked against the live ability layers.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Default)]
+struct DamageProviderIndex {
+    players: [Vec<CardId>; 2],
+    general: Vec<CardId>,
+    exact: linear::IdMap<usize>,
+}
+
+impl DamageProviderIndex {
+    fn new(game: &Game) -> Self {
+        use crate::cards::StaticAbilityFragment as Fragment;
+        let mut index = Self::default();
+        for &id in legality_work::rows(&game.state.static_sources) {
+            let object = &game.state.objects[id as usize];
+            if object.zone != Zone::Battlefield {
+                continue;
+            }
+            let (mut general, mut controller, mut exact) = (false, false, false);
+            for fragment in object.card.static_fragments() {
+                match fragment {
+                    Fragment::Replacement(_, ReplacementSpec::DoubleDamageToController) => {
+                        controller = true
+                    }
+                    Fragment::Replacement(_, ReplacementSpec::DoubleDamageToSelf) => exact = true,
+                    Fragment::Replacement(..) => general = true,
+                    _ => {}
+                }
+            }
+            if general {
+                index.general.push(id);
+                for player in &mut index.players {
+                    player.push(id);
+                }
+            } else {
+                if controller {
+                    index.players[object.controller.index()].push(id);
+                }
+                if exact {
+                    *index.exact.entry(u128::from(id)) = index.general.len();
+                }
+            }
+        }
+        index
+    }
+
+    fn candidates(&self, target: Target) -> (&[CardId], Option<CardId>, &[CardId]) {
+        match target {
+            Target::Player(player) => (&self.players[player.index()], None, &[]),
+            Target::Card(id) => {
+                if let Some(&slot) = self.exact.get(u128::from(id)) {
+                    let (before, after) = self.general.split_at(slot);
+                    (before, Some(id), after)
+                } else {
+                    (&self.general, None, &[])
+                }
+            }
+            _ => (&self.general, None, &[]),
+        }
+    }
+}
+
 #[derive(PartialEq, Eq)]
 struct DamageHitKey<'a>(Target, bool, bool, &'a DamageSource);
 
@@ -779,6 +843,8 @@ impl TokenCompletion {
 struct TokenBatch {
     first_this_turn: Option<bool>,
     optional: Option<ReplacementEffectView>,
+    /// Exact applicable effects for this suspended decision, in menu order.
+    offered: Option<Box<[TokenReplacement]>>,
     recipes: legality_work::Rows<Option<CopyRecipe>>,
     player: Player,
     /// The intended player before any change to who creates the tokens.
@@ -800,6 +866,7 @@ impl TokenBatch {
         Self {
             first_this_turn: None,
             optional: None,
+            offered: None,
             recipes: Default::default(),
             player,
             original_player: player,
@@ -824,6 +891,7 @@ impl TokenBatch {
         Self {
             first_this_turn: None,
             optional: None,
+            offered: None,
             recipes: vec![Some(recipe)].into(),
             player,
             original_player: player,
@@ -837,6 +905,14 @@ impl TokenBatch {
             used: Default::default(),
             completion,
         }
+    }
+
+    fn offered_replacements(&self) -> &[TokenReplacement] {
+        legality_work::rows(
+            self.offered
+                .as_deref()
+                .or_rollback("token replacement offers"),
+        )
     }
 
     fn replace_embalmed_group(&mut self) {
@@ -927,6 +1003,13 @@ enum DamageReplacement {
     Increase(NoncombatDamageIncreaseView),
     IncreaseByColor(ColorDamageIncreaseView),
     IncreaseToPlayerOrBattle(PlayerOrBattleDamageIncreaseView),
+}
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+enum DamageStep {
+    Done,
+    Choose(Player),
+    Replace(DamageReplacement),
+    Prevent(DamagePreventionView),
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl DamageReplacement {
@@ -1389,7 +1472,8 @@ impl ReplacementState {
         let token_bytes = |b: &TokenBatch| {
             b.groups.len() * std::mem::size_of::<TokenGroupView>()
                 + b.recipes.len() * std::mem::size_of::<Option<CopyRecipe>>()
-                + b.used.len() * std::mem::size_of::<TokenReplacement>()
+                + (b.used.len() + b.offered.as_ref().map_or(0, |offered| offered.len()))
+                    * std::mem::size_of::<TokenReplacement>()
                 + b.completion.owned_bytes()
         };
         std::mem::size_of::<Self>()
@@ -2692,6 +2776,7 @@ impl Game {
         event: &DamageEvent,
         used: &[DamageReplacementId],
         batch: Option<&DamageBatch>,
+        providers: Option<&DamageProviderIndex>,
     ) -> Vec<DamageReplacement> {
         if event.amount <= 0 {
             return Vec::new();
@@ -2716,7 +2801,16 @@ impl Game {
             _ => None,
         });
         let mut out = Vec::new();
-        for &id in legality_work::rows(&self.state.static_sources) {
+        let (before, exact, after) = providers.map_or_else(
+            || (self.state.static_sources.as_slice(), None, &[] as &[CardId]),
+            |providers| providers.candidates(event.target),
+        );
+        for id in legality_work::rows(before)
+            .iter()
+            .copied()
+            .chain(exact)
+            .chain(legality_work::rows(after).iter().copied())
+        {
             if !self.on_battlefield(id) {
                 continue;
             }
@@ -2775,6 +2869,10 @@ impl Game {
                                 _ => false,
                             }
                     }
+                    ReplacementSpec::DoubleDamageToController => {
+                        event.target == Target::Player(object.controller)
+                    }
+                    ReplacementSpec::DoubleDamageToSelf => event.target == Target::Card(id),
                     ReplacementSpec::DoubleSelfCombatDamageToPlayer => {
                         event.combat
                             && event.source.reference == source
@@ -3582,6 +3680,8 @@ impl Game {
             | ReplacementSpec::DoubleControlledOddManaValueDamage
             | ReplacementSpec::DoubleControlledSubtypeDamage(_)
             | ReplacementSpec::DoubleCreatureDamage
+            | ReplacementSpec::DoubleDamageToController
+            | ReplacementSpec::DoubleDamageToSelf
             | ReplacementSpec::DoubleSelfCombatDamageToPlayer
             | ReplacementSpec::DoubleEnteredCreatureDamage
             | ReplacementSpec::DoubleOpponentDamage
@@ -3890,6 +3990,14 @@ impl Game {
                 Self::add_damage(&mut batch.events[batch.next], u64::from(effect.amount));
             }
         }
+        self.finish_damage_replacement(choice, batch, before);
+    }
+    fn finish_damage_replacement(
+        &self,
+        choice: DamageReplacement,
+        batch: &mut DamageBatch,
+        before: DamageEvent,
+    ) {
         batch.change_redirection_recipient(self, before);
         // A limited shield can be allocated after applying replacements to
         // multiple hits. Re-evaluate the affected recipient after redirection.
@@ -3906,7 +4014,7 @@ impl Game {
         batch: &mut DamageBatch,
     ) {
         let choice = self
-            .damage_replacements(&batch.events[batch.next], &batch.used, Some(batch))
+            .damage_replacements(&batch.events[batch.next], &batch.used, Some(batch), None)
             .into_iter()
             .find(|choice| choice.id() == id)
             .or_rollback("legal damage replacement");
@@ -3914,8 +4022,11 @@ impl Game {
     }
     pub(super) fn damage_replacement_candidates_exist(&self, events: &[DamageEvent]) -> bool {
         let has_candidates = || {
-            events.iter().any(|event| {
-                !self.damage_replacements(event, &[], None).is_empty()
+            let index = (events.len() > 1).then(|| DamageProviderIndex::new(self));
+            legality_work::rows(events).iter().any(|event| {
+                !self
+                    .damage_replacements(event, &[], None, index.as_ref())
+                    .is_empty()
                     || !self.damage_preventions(event, &[]).is_empty()
             })
         };
@@ -5206,15 +5317,19 @@ impl Game {
                 return out;
             }
         }
-        for &id in legality_work::rows(&self.state.static_sources) {
+        for &id in self.state.token_replacement_sources.as_slice() {
             let o = &self.state.objects[id as usize];
             if o.zone != Zone::Battlefield || o.controller != b.player {
                 continue;
             }
             let source = self.object_ref(id);
             for (i, &spec) in o.card.replacement_effects().enumerate() {
-                if !self.continuous_fragment_available(id, |fragment| matches!(fragment,
-                    crate::cards::StaticAbilityFragment::Replacement(slot, _) if usize::from(*slot) == i)) { continue; }
+                if !spec.is_token_replacement()
+                    || !self.continuous_fragment_available(id, |fragment| matches!(fragment,
+                        crate::cards::StaticAbilityFragment::Replacement(slot, _) if usize::from(*slot) == i))
+                {
+                    continue;
+                }
                 let ability = u16::try_from(i).capacity("immutable replacement index");
                 let applicable = match spec {
                     ReplacementSpec::DoubleTokens { effects_only } => !effects_only || b.effect,
@@ -5381,6 +5496,7 @@ impl Game {
             .map(|(player, group)| TokenBatch {
                 first_this_turn: None,
                 optional: None,
+                offered: None,
                 recipes: vec![recipe].into(),
                 player,
                 original_player: player,
@@ -5596,6 +5712,7 @@ impl Game {
         self.stage_copy_token_batch(TokenBatch {
             first_this_turn: None,
             optional: None,
+            offered: None,
             recipes: recipes.into_iter().map(Some).collect(),
             player,
             original_player: player,
@@ -5682,6 +5799,7 @@ impl Game {
         state.work.push_back(Work::Tokens(TokenBatch {
             first_this_turn: None,
             optional: None,
+            offered: None,
             recipes: Default::default(),
             player,
             original_player: player,
@@ -5701,6 +5819,7 @@ impl Game {
         self.stage_copy_token_batch(TokenBatch {
             first_this_turn: None,
             optional: None,
+            offered: None,
             recipes: legality_work::table(None, groups.len()).into(),
             player,
             original_player: player,
@@ -5740,32 +5859,37 @@ impl Game {
                         .iter()
                         .any(|effect| effect.controller != player)
             })
-            && !self.state.static_sources.iter().any(|&id| {
-                let o = &self.state.objects[id as usize];
-                o.zone == Zone::Battlefield
-                    && o.controller == player
-                    && o.card.replacement_effects().any(|s| {
-                        matches!(
-                            s,
-                            ReplacementSpec::FirstTokensCopyAttached
-                                | ReplacementSpec::DoubleTokens { .. }
-                                | ReplacementSpec::AddToken(_)
-                                | ReplacementSpec::AddArtifactToken(_)
-                                | ReplacementSpec::ReplaceTokens(_)
-                                | ReplacementSpec::MayReplaceTokensWithOneOf(_)
-                        ) || matches!(s, ReplacementSpec::MultiplyTokens { kinds, .. }
-                            if *kinds == 0 || token.kind_mask() & *kinds != 0)
-                            || matches!(s, ReplacementSpec::ReplaceArtifactTokens(_))
-                                && token.is_artifact()
-                            || matches!(
+            && !self
+                .state
+                .token_replacement_sources
+                .as_slice()
+                .iter()
+                .any(|&id| {
+                    let o = &self.state.objects[id as usize];
+                    o.zone == Zone::Battlefield
+                        && o.controller == player
+                        && o.card.replacement_effects().any(|s| {
+                            matches!(
                                 s,
-                                ReplacementSpec::AddCreatureToken(_)
-                                    | ReplacementSpec::ReplaceCreatureTokens(_)
-                            ) && token.is_creature()
-                            || matches!(s, ReplacementSpec::AddTokenForSubtype { subtype, .. }
-                                if token.has_subtype(subtype))
-                    })
-            })
+                                ReplacementSpec::FirstTokensCopyAttached
+                                    | ReplacementSpec::DoubleTokens { .. }
+                                    | ReplacementSpec::AddToken(_)
+                                    | ReplacementSpec::AddArtifactToken(_)
+                                    | ReplacementSpec::ReplaceTokens(_)
+                                    | ReplacementSpec::MayReplaceTokensWithOneOf(_)
+                            ) || matches!(s, ReplacementSpec::MultiplyTokens { kinds, .. }
+                                if *kinds == 0 || token.kind_mask() & *kinds != 0)
+                                || matches!(s, ReplacementSpec::ReplaceArtifactTokens(_))
+                                    && token.is_artifact()
+                                || matches!(
+                                    s,
+                                    ReplacementSpec::AddCreatureToken(_)
+                                        | ReplacementSpec::ReplaceCreatureTokens(_)
+                                ) && token.is_creature()
+                                || matches!(s, ReplacementSpec::AddTokenForSubtype { subtype, .. }
+                                    if token.has_subtype(subtype))
+                        })
+                })
         {
             self.begin_token_event(player, amount);
             self.create_token_batch_capture(player, token, amount, tapped, None, false);
@@ -5814,6 +5938,51 @@ impl Game {
             amount,
         });
     }
+    /// Evaluate consecutive hits in the same immutable provider world until
+    /// a choice or a game mutation requires ending that borrow. Doubling the
+    /// amount alone only updates the batch, leaving the game unchanged.
+    fn advance_damage_hits(
+        &self,
+        batch: &mut DamageBatch,
+        providers: Option<&DamageProviderIndex>,
+    ) -> DamageStep {
+        while batch.next < batch.events.len() {
+            let event = batch.events[batch.next];
+            if batch.order == DamageOrder::Choosing || self.needs_damage_order(batch) {
+                batch.order = DamageOrder::Choosing;
+                return DamageStep::Choose(self.damage_recipient_controller(&event));
+            }
+            let choices = self.damage_replacements(&event, &batch.used, Some(batch), providers);
+            let preventions = self.batch_damage_preventions(batch);
+            match (choices.as_slice(), preventions.as_slice()) {
+                ([], []) => {
+                    batch.finish_hit(self);
+                    batch.used.clear();
+                    batch
+                        .used_preventions
+                        .retain(|(_, kind)| *kind == DamagePreventionKind::ShieldCounter);
+                    let history = batch.take_history(batch.next);
+                    batch.resume_hit(history);
+                    batch.order = DamageOrder::Undecided;
+                }
+                ([choice @ DamageReplacement::Printed(effect)], [])
+                    if matches!(
+                        effect.spec(),
+                        ReplacementSpec::DoubleDamageToController
+                            | ReplacementSpec::DoubleDamageToSelf
+                    ) =>
+                {
+                    Self::double_damage(&mut batch.events[batch.next]);
+                    self.finish_damage_replacement(*choice, batch, event);
+                }
+                ([choice], []) => return DamageStep::Replace(*choice),
+                ([], [choice]) => return DamageStep::Prevent(*choice),
+                _ => return DamageStep::Choose(self.damage_recipient_controller(&event)),
+            }
+        }
+        DamageStep::Done
+    }
+
     pub(super) fn advance_replacements(&mut self, resume_program: bool) -> bool {
         let Some(mut state) = self.state.replacements.take() else {
             return false;
@@ -5821,6 +5990,7 @@ impl Game {
         if state.resume.is_none() {
             state.resume = Some(self.state.pending.clone());
         }
+        let mut damage_providers = std::cell::OnceCell::new();
         loop {
             if self.state.mobilize.is_some() || state.attachment.is_some() {
                 self.state.replacements = Some(state);
@@ -6064,6 +6234,7 @@ impl Game {
                                 state.work.push_front(Work::Tokens(TokenBatch {
                                     first_this_turn: None,
                                     optional: None,
+                                    offered: None,
                                     recipes: Default::default(),
                                     player,
                                     original_player: player,
@@ -6151,6 +6322,7 @@ impl Game {
                 }
                 Event::Damage(batch) => {
                     if batch.next == batch.events.len() {
+                        damage_providers.take();
                         let Some(Event::Damage(batch)) = state.active.take() else {
                             unreachable!()
                         };
@@ -6171,23 +6343,10 @@ impl Game {
                                 self.state.objects[reference.card as usize].damage = 0;
                             }
                         }
-                        // Replacements and heals may have altered the world.
-                        // Sample mandatory prevention here before writing damage results.
-                        let multiple = batch.events.len() > 1;
-                        let sample = || {
-                            batch
-                                .events
-                                .into_iter()
-                                .filter(|event| {
-                                    event.amount > 0 && !self.damage_event_prevented(event)
-                                })
-                                .collect::<Vec<_>>()
-                        };
-                        let events = if multiple {
-                            ability_evaluation::during_visit(self, sample)
-                        } else {
-                            sample()
-                        };
+                        let events: Vec<_> = batch.events.into();
+                        let events = self
+                            .sample_damage_prevention(&events, true)
+                            .unwrap_or(events);
                         if !batch.damage_mills.is_empty() {
                             state.work.push_front(Work::DamageMills(batch.damage_mills));
                         }
@@ -6244,42 +6403,24 @@ impl Game {
                         }
                         continue;
                     }
-                    let event = batch.events[batch.next];
-                    if batch.order == DamageOrder::Choosing || self.needs_damage_order(batch) {
-                        batch.order = DamageOrder::Choosing;
-                        self.state.pending = Pending::Replacement {
-                            player: self.damage_recipient_controller(&event),
-                        };
-                        self.state.replacements = Some(state);
-                        return true;
-                    }
-                    let choices = self.damage_replacements(&event, &batch.used, Some(batch));
-                    let preventions = self.batch_damage_preventions(batch);
-                    match choices.len() + preventions.len() {
-                        0 => {
-                            batch.finish_hit(self);
-                            batch.used.clear();
-                            batch
-                                .used_preventions
-                                .retain(|(_, kind)| *kind == DamagePreventionKind::ShieldCounter);
-                            let history = batch.take_history(batch.next);
-                            batch.resume_hit(history);
-                            batch.order = DamageOrder::Undecided;
-                        }
-                        1 => {
-                            if let Some(only) = choices.first() {
-                                self.apply_damage_replacement(*only, batch);
-                            } else {
-                                self.apply_damage_prevention(preventions[0], batch);
-                            }
-                        }
-                        _ => {
-                            self.state.pending = Pending::Replacement {
-                                player: self.damage_recipient_controller(&event),
-                            };
+                    let step = if batch.events.len() > 1 {
+                        ability_evaluation::during_visit(self, || {
+                            let index =
+                                damage_providers.get_or_init(|| DamageProviderIndex::new(self));
+                            self.advance_damage_hits(batch, Some(index))
+                        })
+                    } else {
+                        self.advance_damage_hits(batch, None)
+                    };
+                    match step {
+                        DamageStep::Done => continue,
+                        DamageStep::Choose(player) => {
+                            self.state.pending = Pending::Replacement { player };
                             self.state.replacements = Some(state);
                             return true;
                         }
+                        DamageStep::Replace(only) => self.apply_damage_replacement(only, batch),
+                        DamageStep::Prevent(only) => self.apply_damage_prevention(only, batch),
                     }
                 }
                 Event::Counters(batch) => {
@@ -6409,6 +6550,13 @@ impl Game {
                     }
                 }
                 Event::Tokens(batch) => {
+                    if batch.offered.is_some() {
+                        self.state.pending = Pending::Replacement {
+                            player: batch.player,
+                        };
+                        self.state.replacements = Some(state);
+                        return true;
+                    }
                     let choices = self.token_replacements(batch);
                     if !matches!(choices.first(), Some(TokenReplacement::Redirect(_))) {
                         self.begin_token_batch(batch);
@@ -6588,6 +6736,7 @@ impl Game {
                             if only.spec().optional_token_replacement() =>
                         {
                             batch.optional = Some(*only);
+                            batch.offered = Some(choices.into_boxed_slice());
                             self.state.pending = Pending::Replacement {
                                 player: batch.player,
                             };
@@ -6596,6 +6745,7 @@ impl Game {
                         }
                         [only] => self.modify_tokens(*only, batch),
                         _ => {
+                            batch.offered = Some(choices.into_boxed_slice());
                             self.state.pending = Pending::Replacement {
                                 player: batch.player,
                             };
@@ -7023,9 +7173,10 @@ impl Game {
                 );
             }
             Event::Tokens(batch) => {
-                let choice = self
-                    .token_replacements(batch)
-                    .into_iter()
+                let choice = batch
+                    .offered_replacements()
+                    .iter()
+                    .copied()
                     .find_map(|choice| match choice {
                         TokenReplacement::Printed(c)
                             if c.source == source && c.ability == ability =>
@@ -7040,6 +7191,7 @@ impl Game {
                     self.state.replacements = Some(state);
                     return;
                 }
+                batch.offered = None;
                 self.modify_tokens(TokenReplacement::Printed(choice), batch);
             }
         }
@@ -7062,15 +7214,17 @@ impl Game {
         let Some(Event::Tokens(batch)) = state.active.as_mut() else {
             unreachable!("resolved token replacement event")
         };
-        let chosen = self
-            .token_replacements(batch)
-            .into_iter()
+        let chosen = batch
+            .offered_replacements()
+            .iter()
+            .copied()
             .find(|choice| match choice {
                 TokenReplacement::Resolved(row) => row.id == effect,
                 TokenReplacement::Redirect(row) => row.id == effect,
                 TokenReplacement::Printed(_) => false,
             })
             .or_rollback("applicable resolved token replacement");
+        batch.offered = None;
         self.modify_tokens(chosen, batch);
         self.state.replacements = Some(state);
         self.advance_replacements(true);
@@ -7255,11 +7409,14 @@ impl Game {
         // the work limit, let the player order the hits explicitly.
         self.check_work(|| {
             ability_evaluation::during_visit(self, || {
+                let index = DamageProviderIndex::new(self);
                 hits.any(|(_, hit)| {
                     legality_work::charge(1);
                     #[cfg(feature = "test-support")]
                     legality_work::choice_check();
-                    !self.damage_replacements(hit, &[], Some(batch)).is_empty()
+                    !self
+                        .damage_replacements(hit, &[], Some(batch), Some(&index))
+                        .is_empty()
                         || self
                             .damage_preventions(hit, &[])
                             .into_iter()
@@ -7335,7 +7492,7 @@ impl Game {
             }
             let event = &batch.events[batch.next];
             return self
-                .damage_replacements(event, &batch.used, Some(batch))
+                .damage_replacements(event, &batch.used, Some(batch), None)
                 .into_iter()
                 .any(|choice| {
                     emit(match choice.id() {
@@ -7382,9 +7539,9 @@ impl Game {
                     .any(|choice| emit(choice.action()));
             }
             Event::Tokens(b) => {
-                return self
-                    .token_replacements(b)
-                    .into_iter()
+                return b
+                    .offered_replacements()
+                    .iter()
                     .any(|choice| emit(choice.action()));
             }
         };
@@ -7455,6 +7612,7 @@ impl Game {
                         &batch.events[batch.next],
                         &batch.used,
                         Some(batch),
+                        None,
                     ) {
                         match choice {
                             DamageReplacement::Printed(effect) => effects.push(effect),
@@ -7654,7 +7812,7 @@ impl Game {
                 let mut effects = Vec::new();
                 let mut resolved_token_effects = Vec::new();
                 let mut token_redirections = Vec::new();
-                for choice in self.token_replacements(batch) {
+                for &choice in batch.offered_replacements() {
                     match choice {
                         TokenReplacement::Printed(printed) => effects.push(printed),
                         TokenReplacement::Resolved(resolved) => {
@@ -7924,6 +8082,7 @@ impl Game {
             unreachable!()
         };
         let choice = batch.optional.take().or_rollback("optional");
+        batch.offered = None;
         if let Some(token) = replacement {
             batch.replace_token_recipes(token);
             batch.effect = true;
@@ -8043,6 +8202,7 @@ impl Game {
         self.stage_copy_token_batch(TokenBatch {
             first_this_turn: None,
             optional: None,
+            offered: None,
             recipes: vec![Some(*recipe)].into(),
             player,
             original_player: player,

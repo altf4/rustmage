@@ -34,7 +34,7 @@ impl VariableResolutionManaPayment {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
-    fn previous_resolution_instruction(&self) -> Option<Instruction> {
+    pub(super) fn previous_resolution_instruction(&self) -> Option<Instruction> {
         let resolution = self.state.resolving.as_ref()?;
         resolution
             .program
@@ -1313,7 +1313,12 @@ impl Game {
             | EffectChoiceKind::DiscardMatchingLegendary
             | EffectChoiceKind::DiscardLegendary => {
                 let cause = self.state.active_resolution().item.controller;
-                self.discard_batch_caused(&cards, None, Some(cause));
+                self.discard_batch_with_after(
+                    &cards,
+                    None,
+                    Some(cause),
+                    Some(discard_events::DiscardAfter::RememberPaidManaValue),
+                );
             }
             EffectChoiceKind::ExileGraveyard
             | EffectChoiceKind::ExileGraveyardCards(_)

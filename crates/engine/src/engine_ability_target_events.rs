@@ -1,6 +1,6 @@
 //! Target acquisition is an actual event; queries and provisional edits stay pure.
 use super::{ability_world::CharacteristicWorld, *};
-use crate::cards::{CREATURE_KIND, CreatureType};
+use crate::cards::{CREATURE_KIND, CreatureType, INSTANT_OR_SORCERY};
 use std::{cell::OnceCell, collections::BTreeMap};
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -41,6 +41,7 @@ struct ControllerObservers {
     events: BTreeMap<ObserverEvent, Vec<Observer>>,
     counters: BTreeMap<CounterKind, Vec<Observer>>,
     creature_types: BTreeMap<usize, Vec<Observer>>,
+    instant_sorcery_types: BTreeMap<usize, Vec<Observer>>,
     other_subtypes: BTreeMap<&'static str, Vec<Observer>>,
 }
 
@@ -49,6 +50,7 @@ struct TargetObservation {
     kind: StackKind,
     opponent: bool,
     creature: bool,
+    instant_sorcery: bool,
     first_for_controller: bool,
 }
 
@@ -56,6 +58,15 @@ impl ControllerObservers {
     fn record(&mut self, observer: Observer) {
         use ObserverEvent::*;
         let event = match observer.condition {
+            TriggerCondition::ControlledTypeTargetedByInstantSorcery(types) => {
+                for kind in types {
+                    self.instant_sorcery_types
+                        .entry(kind.index())
+                        .or_default()
+                        .push(observer);
+                }
+                return;
+            }
             TriggerCondition::ControlledCreatureSubtypeTargeted(subtype) => {
                 if let Some(creature_type) = CreatureType::from_name(subtype) {
                     self.creature_types
@@ -97,6 +108,7 @@ impl ControllerObservers {
             kind,
             opponent,
             creature,
+            instant_sorcery,
             first_for_controller,
         } = observation;
         let permanent = matches!(target, Target::Card(_));
@@ -123,28 +135,41 @@ impl ControllerObservers {
                 append_observers(&mut found, rows);
             }
         }
-        if creature && let Target::Card(id) = target {
-            if !inherent && (!self.creature_types.is_empty() || !self.other_subtypes.is_empty()) {
+        let match_spell_types = instant_sorcery && !self.instant_sorcery_types.is_empty();
+        if let Target::Card(id) = target {
+            let match_creature = creature && !inherent;
+            let match_creature_types = match_creature && !self.creature_types.is_empty();
+            let match_other = match_creature && !self.other_subtypes.is_empty();
+            if match_creature_types || match_spell_types || match_other {
                 let subtypes = game.granted_subtypes(id);
                 let card = game.state.objects[id as usize].card;
-                if !self.creature_types.is_empty() {
+                if match_creature_types || match_spell_types {
                     for creature_type in subtypes.creature_type_set(card).indices() {
                         legality_work::charge(1);
-                        if let Some(rows) = self.creature_types.get(&creature_type) {
+                        if match_creature_types
+                            && let Some(rows) = self.creature_types.get(&creature_type)
+                        {
+                            append_observers(&mut found, rows);
+                        }
+                        if match_spell_types
+                            && let Some(rows) = self.instant_sorcery_types.get(&creature_type)
+                        {
                             append_observers(&mut found, rows);
                         }
                     }
                 }
                 // Preserve typed observers using the live noncreature subtype
                 // of a creature land, creature artifact, or similar object.
-                legality_work::charge(self.other_subtypes.len());
-                for (&name, rows) in &self.other_subtypes {
-                    if subtypes.has(card, name) {
-                        append_observers(&mut found, rows);
+                if match_other {
+                    legality_work::charge(self.other_subtypes.len());
+                    for (&name, rows) in &self.other_subtypes {
+                        if subtypes.has(card, name) {
+                            append_observers(&mut found, rows);
+                        }
                     }
                 }
             }
-            if opponent && spell && !self.counters.is_empty() {
+            if creature && opponent && spell && !self.counters.is_empty() {
                 let counters = game.counter_amounts(id);
                 let hot = [
                     CounterKind::PlusOne,
@@ -169,11 +194,16 @@ impl ControllerObservers {
                 }
             }
         }
-        // The index partitions individual template slots. Merge in original
+        // An observer can occur in multiple subtype buckets. Merge in original
         // registry order, then template order within each exact source.
         linear::order(&mut found, |row| {
             ((row.source_order as u128) << 64) | row.slot as u128
         });
+        if match_spell_types {
+            // A Changeling can satisfy several clauses of one trigger. Other
+            // trigger slots and separate providers must remain independent.
+            found.dedup_by_key(|row| (row.source_order, row.slot));
+        }
         found
     }
 }
@@ -317,6 +347,7 @@ impl Game {
                             | TriggerCondition::ControlledCreatureTargetedByBackup
                             | TriggerCondition::ControlledCreatureTargetedBySpell
                             | TriggerCondition::ControlledCreatureSubtypeTargeted(_)
+                            | TriggerCondition::ControlledTypeTargetedByInstantSorcery(_)
                             | TriggerCondition::AttachedCreatureTargeted { .. }
                             | TriggerCondition::OpponentTargetsControlledCreatureOrSpell
                             | TriggerCondition::OpponentTargetsControlledCreature
@@ -588,7 +619,13 @@ impl Game {
         };
         let opponent = item.controller != controller;
         let permanent = matches!(bound.target, Target::Card(_));
-        if !opponent && (!permanent || !creature) {
+        let instant_sorcery = permanent
+            && item.kind == StackKind::Spell
+            && item.source.is_some_and(|source| {
+                self.spell_face_kinds(source.object, source.card) & INSTANT_OR_SORCERY != 0
+            });
+        // A creature type can also occur on a noncreature Kindred permanent.
+        if !opponent && (!permanent || !creature && !instant_sorcery) {
             return;
         }
         if let Some(observer_index) = observers {
@@ -602,6 +639,7 @@ impl Game {
                     kind: item.kind,
                     opponent,
                     creature,
+                    instant_sorcery,
                     first_for_controller: !controller_already_targeted,
                 },
             );
@@ -641,10 +679,19 @@ impl Game {
             })
             .map(|&id| self.object_view(id))
             .collect();
+        let recipient_types = OnceCell::new();
         for source in sources {
             for (index, ability) in source.trigger_templates() {
                 let event = ability.condition.event();
                 let matched = match event {
+                    TriggerCondition::ControlledTypeTargetedByInstantSorcery(types) => {
+                        instant_sorcery
+                            && matches!(bound.target, Target::Card(id) if {
+                                let live = recipient_types.get_or_init(|| self.granted_subtypes(id));
+                                let card = self.state.objects[id as usize].card;
+                                types.iter().any(|kind| live.has(card, kind.name()))
+                            })
+                    }
                     TriggerCondition::ControlledCreatureSubtypeTargeted(subtype) => {
                         creature
                             && !matches!(item.kind, StackKind::InherentRule { .. })
@@ -705,6 +752,7 @@ impl Game {
         if matches!(
             event,
             TriggerCondition::ControlledCreatureSubtypeTargeted(_)
+                | TriggerCondition::ControlledTypeTargetedByInstantSorcery(_)
         ) {
             packet.entering_object = bound.object;
         }

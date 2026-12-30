@@ -1,0 +1,53 @@
+{
+  "name": "Eerie Interlude",
+  "catalogue_id": 18206,
+  "oracle_id": "0634091a-a74c-4cea-b6d1-7324a725554a",
+  "facts_sha256": "99698b142fae966521346d881178f13d5a337d73d32dcfc705b53434bd102bd3",
+  "physical_metadata_sha256": "55cb81225fe79731f97798254b10acdb950a6a0afce87f81c66a696547eff177",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/EerieInterlude.java",
+  "java_sha256": "148b9250a4bd4e7494154f3f1567225d923a14a875727364c11c184df00d5b67",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileReturnBattlefieldNextEndStepTargetEffect.java",
+      "sha256": "e99352ec388fe5d84b253f86650b40687823087cf045653115c708eed09ef786"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetControlledCreaturePermanent.java",
+      "sha256": "7e4049282d7c129ce96024a1b6dc9a5b9eb0c79192307b3f53e791dc90fb719e"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "dcbab6e4-d317-4e73-a6ff-bed49aa6b70b",
+    "set": "soi",
+    "collector_number": "16",
+    "uri": "https://scryfall.com/card/soi/16/eerie-interlude?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/dcbab6e4-d317-4e73-a6ff-bed49aa6b70b",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "31da712ddfc9e0d4e27ea4db8ec76f8432daebf423800966280c139506580f8c",
+    "oracle_text_sha256": "db498d4fb8df4a0b08b178de9e552bf85ad017c6d7ae9b145609309bba66fcdd"
+  },
+  "complete": true,
+  "rules_tests": [
+    "soi_white_blue_cards::interlude_blinks_the_remaining_controlled_targets_until_end_step"
+  ]
+}

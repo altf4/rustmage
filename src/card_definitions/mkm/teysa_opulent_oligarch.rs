@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                     minimum: 1,
                     skip: 1,
                 },
-                Instruction::create_tokens(Card::from_catalogue_id(5296), 1),
+                Instruction::investigate(Card::from_catalogue_id(5296), 1),
             ],
         ),
         TriggeredAbility::untargeted(

@@ -1,0 +1,63 @@
+{
+  "name": "Pore Over the Pages",
+  "catalogue_id": 18233,
+  "oracle_id": "55fe5ec3-1c81-4e9d-9e4c-f68ce6d7c2de",
+  "facts_sha256": "1d5941c925c6b65e0dca90bd507f515959cfb75cc31ae4364795f71e97303d88",
+  "physical_metadata_sha256": "e24eba89bfb3f3dc5963093b278a9ca11b6412cf74aba5f746fbf923f0be2bbc",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PoreOverThePages.java",
+  "java_sha256": "f4b6e1bfe18b4b69785d53db05d6d0392eaf50f38b4fbbb56aed3554fb9c58f5",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/UntapLandsEffect.java",
+      "sha256": "d8e52f4e3f45e496eaad3057fd4b7279b7b6c77aaa9e87cf8e9685bbb8d0fbf0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardControllerEffect.java",
+      "sha256": "48291599ed7d9537f89672284579f8c07f14b4ac974a3f482efa6ef593837717"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "b2288f7b-05b1-4a6c-8d02-42ffcadc6f0b",
+    "set": "soi",
+    "collector_number": "79",
+    "uri": "https://scryfall.com/card/soi/79/pore-over-the-pages?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/b2288f7b-05b1-4a6c-8d02-42ffcadc6f0b",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "31da712ddfc9e0d4e27ea4db8ec76f8432daebf423800966280c139506580f8c",
+    "oracle_text_sha256": "097d185652c753cf39b1fe3ab4c7f7e69c11324f235fd4f370272b4460cfac24"
+  },
+  "complete": true,
+  "rules_tests": [
+    "soi_white_blue_cards::pore_draws_then_untaps_up_to_two_lands_before_discarding"
+  ]
+}

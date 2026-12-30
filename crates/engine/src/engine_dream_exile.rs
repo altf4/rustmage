@@ -136,6 +136,11 @@ impl Game {
                     self.queue_madness_trigger(object);
                 }
             }
+            zone_replacements::ZoneMoveCompletion::GrantedMadness => {
+                if was_card {
+                    self.queue_granted_madness_trigger(before.owner, object, before.card);
+                }
+            }
             zone_replacements::ZoneMoveCompletion::LinkedGraveyardExile(replacement) => {
                 if was_card {
                     self.link_exile_to_ability(

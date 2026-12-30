@@ -2,7 +2,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Permanent,
     triggers: &[
-        TriggeredAbility::enters(&[Instruction::create_tokens(Card::from_catalogue_id(5296), 1)]),
+        TriggeredAbility::enters(&[Instruction::investigate(Card::from_catalogue_id(5296), 1)]),
         TriggeredAbility::untargeted(
             TriggerCondition::InterveningIf {
                 event: &TriggerCondition::YOUR_END_STEP,

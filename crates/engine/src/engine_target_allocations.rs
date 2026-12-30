@@ -71,7 +71,10 @@ impl SpellView {
             matches!(
                 amount,
                 AmountValue::ChosenX | AmountValue::ChosenXWithThresholdMultiplier { .. }
-            )
+            ) || matches!(amount, AmountValue::MadnessXOr(_))
+                && self
+                    .cast
+                    .is_some_and(|cast| cast.method == CastMethod::Madness)
         })
     }
     pub(super) fn allocate_single_target(&mut self) {

@@ -1,0 +1,78 @@
+{
+  "name": "Heir of Falkenrath // Heir to the Night",
+  "catalogue_id": 18288,
+  "oracle_id": "d5b9c62d-fe98-4cbc-b4b6-012702bf6657",
+  "facts_sha256": "a16e58d0d8c0c5a0ea19ba41274c97c66210ad1e79e2b7a664c1fac929f29ad3",
+  "physical_metadata_sha256": "cb3e5181c447a302fca5ea7bed4661791d9a07836ef6b24b6fe750c272f0ace3",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HeirOfFalkenrath.java",
+  "java_sha256": "b542a429f513ee3d49aacffa9d55c74bb8dfff27d952534c0c6552e814550cdf",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/LimitedTimesPerTurnActivatedAbility.java",
+      "sha256": "11b6039cca03fb60836b3339e38e2b2dccfb7a47bfa599964d14ebf12696cdf7"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/common/DiscardCardCost.java",
+      "sha256": "085ef2bd42c1943cba6d91100388647826c8d236f4bacfc79140b806a340d189"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TransformSourceEffect.java",
+      "sha256": "cb657dfa68c243833de4af4fd66287c1e8491c1d8846ca1897f3146799dd482e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/FlyingAbility.java",
+      "sha256": "09562a8c8f00bf210252fa0449f9e729404937cfabd5d3664527ddc6e10b8ecb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/TransformingDoubleFacedCard.java",
+      "sha256": "88d793500dc62ce3e2f672a6977b8ce38a603878244c82c564911611aeb2d5fe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "cf2ad186-4d85-4628-ae84-3c58c88d34cb",
+    "set": "soi",
+    "collector_number": "116",
+    "uri": "https://scryfall.com/card/soi/116/heir-of-falkenrath-heir-to-the-night?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/cf2ad186-4d85-4628-ae84-3c58c88d34cb",
+    "type_line": "Creature — Vampire // Creature — Vampire Berserker",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "31da712ddfc9e0d4e27ea4db8ec76f8432daebf423800966280c139506580f8c",
+    "oracle_text_sha256": "7a2dba44bde37df845c7e87e2ce47a48048aac92bde9d8e988d058a4d8de6951"
+  },
+  "complete": true,
+  "oracle_face": {
+    "oracle_id": "d5b9c62d-fe98-4cbc-b4b6-012702bf6657",
+    "index": 0,
+    "sha256": "09859d7fb2df50992c7cab2bfaad8811edf345419e5b7ff72b0cd3f10e7fa95e"
+  },
+  "rules_tests": [
+    "soi_black_red_cards::vampiric_discard_activations_have_distinct_prices_durations_and_limits"
+  ]
+}

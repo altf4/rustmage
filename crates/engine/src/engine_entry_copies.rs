@@ -158,7 +158,8 @@ pub(super) fn replace_blueprint(movement: &mut entries::EntryMove, recipe: CopyR
         });
     movement.before.power = base.power;
     movement.before.toughness = base.toughness;
-    // A subsequent entry copy displaces the first copy's linked trigger (CR707.9g).
+    // A later entry copy displaces the prior copy's noncopiable instructions,
+    // including linked triggers and additional counters (CR 707.9).
     let preparation = movement.copy_preparation.get_or_insert_default();
     if preparation.recipe.is_none() && original.other_face().is_some() {
         preparation.entering_face = Some(original);
@@ -166,6 +167,7 @@ pub(super) fn replace_blueprint(movement: &mut entries::EntryMove, recipe: CopyR
     preparation.done = false;
     preparation.recipe = Some(recipe);
     preparation.exile = None;
+    preparation.entry_counters = Counters::default();
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -182,6 +184,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
         | EntryCopySource::BattlefieldAfterAttacking
         | EntryCopySource::BattlefieldWithEmbalmExceptions
         | EntryCopySource::BattlefieldWithCounters
+        | EntryCopySource::BattlefieldWithXCounters(_)
         | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
         | EntryCopySource::BattlefieldWithTypeCounters(_)
         | EntryCopySource::BattlefieldWithControlledCounter(_)
@@ -222,6 +225,7 @@ pub(super) fn candidate<W: ability_world::CharacteristicWorld + ?Sized>(
                     | EntryCopySource::BattlefieldAfterAttacking
                     | EntryCopySource::BattlefieldWithEmbalmExceptions
                     | EntryCopySource::BattlefieldWithCounters
+                    | EntryCopySource::BattlefieldWithXCounters(_)
                     | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }
                     | EntryCopySource::BattlefieldWithTypeCounters(_)
                     | EntryCopySource::BattlefieldWithControlledCounter(_)
@@ -286,6 +290,11 @@ pub(super) fn chosen_blueprint<W: ability_world::CharacteristicWorld + ?Sized>(
             }
             (recipe, None, Some(counters))
         }
+        EntryCopySource::BattlefieldWithXCounters(kind) => (
+            battlefield_recipe(),
+            None,
+            Some(Counters::of(kind, u64::from(movement.x))),
+        ),
         EntryCopySource::BattlefieldWithCounters => (
             battlefield_recipe(),
             None,
@@ -332,14 +341,7 @@ pub(super) fn apply_choice(
         .as_mut()
         .or_rollback("copy preparation");
     preparation.exile = exile;
-    if let Some(counters) = entry_counters {
-        for kind in CounterKind::ALL {
-            let amount = counters.get(kind);
-            if amount != 0 {
-                preparation.entry_counters.add(kind, amount);
-            }
-        }
-    }
+    preparation.entry_counters = entry_counters.unwrap_or_default();
     // The same replacement has one opportunity per entry (CR614.5). A
     // replacement copied from another exact object can still apply (CR707.5).
     if recipe.definition.entry_copy().is_some() {
@@ -348,6 +350,7 @@ pub(super) fn apply_choice(
             matches!(
                 card.entry_copy_options().source,
                 EntryCopySource::GraveyardLand { .. }
+                    | EntryCopySource::BattlefieldWithXCounters(_)
                     | EntryCopySource::GraveyardCreatureUnlinked
                     | EntryCopySource::BattlefieldWithControlledCounter(_)
                     | EntryCopySource::BattlefieldWithCreatureCopyBonus { .. }

@@ -593,3 +593,214 @@ fn solved_type_group_uses_one_incarnation_and_earlier_layers_survive_ability_rem
     assert!(solved(&game, player).is_empty());
     assert_eq!(life(&game, player), 22);
 }
+
+const INVESTIGATE_OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(1, 3),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::FirstInvestigateThisTurn,
+        &[Instruction::gain_life(2)],
+    )],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn investigations_follow_the_original_player_through_token_replacements() {
+    const OPPONENT_INVESTIGATES: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::Investigate {
+                players: PlayerSet::Opponent,
+                clue: CLUE,
+                amount: AmountValue::Fixed(1),
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    const REDIRECT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::RedirectOpponentsTokenCreationThisTurn],
+        ),
+        ..CardRules::EMPTY
+    };
+    const ZERO_ARTIFACTS: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::Replacement(
+                0,
+                ReplacementSpec::MultiplyTokens {
+                    kinds: ARTIFACT_KIND,
+                    factor: 0,
+                },
+            )],
+        }],
+        ..CardRules::EMPTY
+    };
+    let opt = Card::from_name("Opt").unwrap();
+    let consider = Card::from_name("Consider").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &INVESTIGATE_OBSERVER),
+        (opt, &OPPONENT_INVESTIGATES),
+        (consider, &REDIRECT),
+        (CASE, &ZERO_ARTIFACTS),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    for redirect in [false, true] {
+        let mut game = scenario(player);
+        spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+        spawn(&mut game, opponent, Card::GrizzlyBears, Zone::Battlefield);
+        if redirect {
+            let spell = spawn(&mut game, player, consider, Zone::Hand);
+            cast(&mut game, spell, None);
+            settle(&mut game);
+        } else {
+            spawn(&mut game, opponent, CASE, Zone::Battlefield);
+        }
+        let spell = spawn(&mut game, player, opt, Zone::Hand);
+        cast(&mut game, spell, None);
+        settle(&mut game);
+        assert_eq!(clues(&game, player), usize::from(redirect));
+        assert_eq!(clues(&game, opponent), 0);
+        assert_eq!(life(&game, player), 20);
+        assert_eq!(life(&game, opponent), 22);
+        assert!(!game.state.players[player.index()].turn_facts.investigated);
+        assert!(game.state.players[opponent.index()].turn_facts.investigated);
+    }
+}
+
+#[test]
+fn tied_no_witnesses_investigates_for_both_seats_before_destroying_the_observers() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &INVESTIGATE_OBSERVER)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let creatures =
+        [player, opponent].map(|p| spawn(&mut game, p, Card::GrizzlyBears, Zone::Battlefield));
+    let witnesses = put(&mut game, player, "No Witnesses", Zone::Hand);
+    cast(&mut game, witnesses, None);
+    settle(&mut game);
+    for creature in creatures {
+        assert_eq!(game.object_view(creature).zone, Zone::Graveyard);
+    }
+    for seat in [player, opponent] {
+        assert_eq!(clues(&game, seat), 1);
+        assert_eq!(life(&game, seat), 22);
+        assert!(game.state.players[seat.index()].turn_facts.investigated);
+    }
+}
+
+#[test]
+fn investigation_history_survives_a_late_observer_and_resets_for_the_next_turn() {
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &INVESTIGATE_OBSERVER)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let deduce = put(&mut game, player, "Deduce", Zone::Hand);
+    cast(&mut game, deduce, None);
+    settle(&mut game);
+    assert_eq!(life(&game, player), 20);
+
+    spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+    for viewer in [player, player.other()] {
+        let observation = game.observe(viewer);
+        let wire = serde_json::to_value(&observation).unwrap();
+        assert_eq!(wire["schema"], OBSERVATION_SCHEMA);
+        assert_eq!(wire["turn_facts"][player.index()]["investigated"], true);
+        assert!(
+            wire["turn_facts"][player.other().index()]
+                .get("investigated")
+                .is_none()
+        );
+        assert!(observation.turn_facts.unwrap()[player.index()].investigated);
+    }
+    let deduce = put(&mut game, player, "Deduce", Zone::Hand);
+    cast(&mut game, deduce, None);
+    settle(&mut game);
+    assert_eq!(life(&game, player), 20);
+
+    let previous_turn = game.state.turn;
+    game.finish_cleanup();
+    assert_eq!(game.state.turn, previous_turn + 1);
+    assert_eq!(game.state.active, player.other());
+    let new_turn = game.observe(player);
+    assert!(!new_turn.turn_facts.as_ref().unwrap()[player.index()].investigated);
+    let wire = serde_json::to_value(&new_turn).unwrap();
+    assert!(
+        wire["turn_facts"][player.index()]
+            .get("investigated")
+            .is_none()
+    );
+
+    game.state.players[player.index()].mana = [8; 6];
+    assert_eq!(game.actor(), Some(player.other()));
+    act(&mut game, Action::Pass);
+    let deduce = put(&mut game, player, "Deduce", Zone::Hand);
+    cast(&mut game, deduce, None);
+    settle(&mut game);
+    assert_eq!(life(&game, player), 22);
+    assert_eq!(clues(&game, player), 3);
+}
+
+#[test]
+fn investigation_replacement_menu_skips_irrelevant_static_sources() {
+    const INVESTIGATE_TWICE: CardRules = CardRules {
+        effect: Effect::Spell(TargetPlan::NONE, &[Instruction::investigate(CLUE, 2)]),
+        ..CardRules::EMPTY
+    };
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(opt, &INVESTIGATE_TWICE)]);
+    let player = Player::P0;
+    let mut cutoffs = Vec::new();
+    for irrelevant in [0, 128] {
+        let mut game = scenario(player);
+        for _ in 0..2 {
+            put(&mut game, player, "Doubling Season", Zone::Battlefield);
+        }
+        for _ in 0..irrelevant {
+            put(&mut game, player, "Goblin Electromancer", Zone::Battlefield);
+        }
+        let spell = spawn(&mut game, player, opt, Zone::Hand);
+        cast(&mut game, spell, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        let choice = game.observe(player).replacement_choice.unwrap();
+        assert_eq!(choice.tokens[0].amount, 1);
+        assert_eq!(choice.effects.len(), 2);
+        let action = Action::ChooseReplacement {
+            source: choice.effects[1].source,
+            ability: choice.effects[1].ability,
+        };
+        let (mut low, mut high) = (0, 1 << 20);
+        while low < high {
+            let midpoint = (low + high) / 2;
+            Game::limit_next_legality_check(midpoint);
+            if game.legal_actions().contains(&action) {
+                high = midpoint;
+            } else {
+                low = midpoint + 1;
+            }
+        }
+        Game::limit_next_legality_check(low);
+        let menu = game.legal_action_space();
+        assert!(!menu.manual_actions);
+        let index = menu
+            .choices
+            .iter()
+            .position(|choice| choice == &action)
+            .unwrap();
+
+        let mut raw = game.clone();
+        let mut indexed = game;
+        Game::limit_next_legality_check(low);
+        raw.apply(player, action).unwrap();
+        Game::limit_next_legality_check(low);
+        indexed
+            .apply_index(player, indexed.revision(), index)
+            .unwrap();
+        assert_eq!(raw.snapshot(), indexed.snapshot());
+        cutoffs.push(low);
+    }
+    assert_eq!(cutoffs[0], cutoffs[1]);
+}

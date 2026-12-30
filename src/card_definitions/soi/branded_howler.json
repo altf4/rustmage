@@ -1,0 +1,63 @@
+{
+  "name": "Branded Howler",
+  "catalogue_id": 18267,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "d5496c37ef25b3d830d60c67f99d7d9551fe41e710a80532bf3ad4b013377673",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/ConvictedKiller.java",
+  "java_sha256": "404b429378d3bd73291e05eb60215b9c5785f18869dae82b6349d4d15a650189",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/WerewolfBackTriggeredAbility.java",
+      "sha256": "1c2452ef2b4a0eaa83a21da72dcc0888f1ebe570be4de36c5543f46e30d17a6a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/WerewolfFrontTriggeredAbility.java",
+      "sha256": "80cb401ce122e0c9d4b6547dcab8ec6501c5dea862735c9ac69f3d24923cea46"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/TransformingDoubleFacedCard.java",
+      "sha256": "88d793500dc62ce3e2f672a6977b8ce38a603878244c82c564911611aeb2d5fe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "f43f5f02-1b29-4e75-a6af-378dcc88c3df",
+    "set": "soi",
+    "collector_number": "149",
+    "uri": "https://scryfall.com/card/soi/149/convicted-killer-branded-howler?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/f43f5f02-1b29-4e75-a6af-378dcc88c3df",
+    "type_line": "Creature — Human Werewolf // Creature — Werewolf",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "31da712ddfc9e0d4e27ea4db8ec76f8432daebf423800966280c139506580f8c",
+    "oracle_text_sha256": "ee899af71fe7787206931dcab99b26ee47dee6d99a7da56c61ed7485bd945dd0"
+  },
+  "complete": true,
+  "oracle_face": {
+    "oracle_id": "c1801b5c-1a87-46d0-83d3-e8dfd94211f4",
+    "index": 1,
+    "sha256": "5338bd390c8fc76f026a2700f41467eaaa386d46a914b557535981df96627532"
+  },
+  "rules_tests": [
+    "soi_black_red_cards::red_werewolves_track_last_turn_spells_in_both_directions"
+  ]
+}

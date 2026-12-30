@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 skip: 3,
             },
             Instruction::RETURN_TO_HAND,
-            Instruction::create_tokens(Card::from_catalogue_id(5296), 1),
+            Instruction::investigate(Card::from_catalogue_id(5296), 1),
             Instruction::Skip(1),
             Instruction::RETURN_TO_HAND,
         ],

@@ -276,7 +276,9 @@ impl Announcement {
                         | CastCostClause::SneakReturn(Some(r))
                         | CastCostClause::WebSlingingReturn(Some(r))
                         | CastCostClause::BeamMeUpReturn(Some(r), _) => r == object,
-                        CastCostClause::CraftSource => same_source.is_some(),
+                        CastCostClause::CraftSource | CastCostClause::SacrificeSource => {
+                            same_source.is_some()
+                        }
                         CastCostClause::Harmonize(r) => needs_untapped && r == object,
                         _ => false,
                     })

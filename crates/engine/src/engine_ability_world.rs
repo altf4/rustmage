@@ -262,6 +262,28 @@ pub(super) trait CharacteristicWorld {
     fn static_sources(&self) -> &[CardId] {
         legality_work::rows(&self.game().state.static_sources)
     }
+    fn contributor_providers(
+        &self,
+    ) -> Option<std::rc::Rc<characteristic_query::ContributorProviders>> {
+        ability_evaluation::contributor_providers(self)
+    }
+
+    /// Only possible providers need to be tested against a particular source.
+    /// Do not cache the result of that test or the live ability-layer check.
+    fn protection_sources(&self) -> impl Iterator<Item = CardId> + '_ {
+        let index = self.contributor_providers();
+        let (ordinary, count) = match &index {
+            Some(index) => (&[][..], index.protections.len()),
+            None => (self.static_sources(), 0),
+        };
+        legality_work::charge(count);
+        ordinary.iter().copied().chain((0..count).map(move |slot| {
+            index
+                .as_ref()
+                .or_rollback("protection provider index")
+                .protections[slot]
+        }))
+    }
     fn trigger_multiplier_sources(&self) -> &[CardId] {
         trigger_multiplicity::TriggerMultiplicityState::providers(self.game())
     }
@@ -294,6 +316,9 @@ pub(super) trait CharacteristicWorld {
     }
     fn food_sacrificed(&self, player: Player) -> bool {
         self.game().state.players[player.index()].food_sacrificed_this_turn
+    }
+    fn permanents_sacrificed(&self, player: Player) -> u64 {
+        self.game().state.players[player.index()].permanents_sacrificed_this_turn
     }
     fn zone_change_turn_history(&self) -> turn_facts::ZoneChangeTurnHistory {
         self.game().zone_change_turn_history()
@@ -1923,7 +1948,7 @@ pub(super) trait CharacteristicWorld {
         }
         // Avoid a layer-six query when no indexed source could grant
         // protection against this source's subtype.
-        let possible_grant = self.static_sources().iter().copied().any(|id| {
+        let possible_grant = self.protection_sources().any(|id| {
             let object = self.object(id);
             object.zone == Zone::Battlefield
                 && self
@@ -2946,9 +2971,7 @@ pub(super) fn player_protections<W: CharacteristicWorld + ?Sized>(
     player: Player,
 ) -> impl Iterator<Item = (CardId, PlayerProtection)> + '_ {
     world
-        .static_sources()
-        .iter()
-        .copied()
+        .protection_sources()
         .filter(move |&id| {
             let object = world.object(id);
             object.zone == Zone::Battlefield && object.controller == player
@@ -3294,6 +3317,14 @@ impl ManaInWorld for ManaProduction {
                 Self::split_for_power(first, second, power)
             }
             Self::AnyColorChangingSource(amount) => Self::any_color(amount),
+            Self::GraveyardCardColors => {
+                let mask = ability_evaluation::graveyard_card_colors(world)[controller.index()];
+                if mask == 0 {
+                    Self::Fixed([0; 6])
+                } else {
+                    Self::Choice { mask, amount: 1 }
+                }
+            }
             Self::SourceColorsWithOtherActivation | Self::SourceColors => {
                 let mask = world.colors(source);
                 if mask == 0 {
@@ -3623,6 +3654,9 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for SourceTappedWorld<
     }
     fn food_sacrificed(&self, player: Player) -> bool {
         self.parent.food_sacrificed(player)
+    }
+    fn permanents_sacrificed(&self, player: Player) -> u64 {
+        self.parent.permanents_sacrificed(player)
     }
     fn zone_change_turn_history(&self) -> turn_facts::ZoneChangeTurnHistory {
         self.parent.zone_change_turn_history()

@@ -311,16 +311,20 @@ impl Game {
             Some(self.state.turn),
         );
     }
-    pub(super) fn grant_source_keywords_from_controlled_creatures(
+    pub(super) fn grant_keywords_from_controlled_creatures(
         &mut self,
         item: &SpellView,
         allowed: Keywords,
+        share: bool,
     ) {
         let Some(source) = item.source.filter(|source| {
-            self.on_battlefield(source.id) && self.object_ref(source.id) == source.object
+            share || (self.on_battlefield(source.id) && self.object_ref(source.id) == source.object)
         }) else {
             return;
         };
+        // Read the complete cohort before granting anything. A team grant still
+        // needs later recipients even after every allowed ability has been found.
+        let mut recipients = Vec::new();
         let found = ability_evaluation::during_visit(self, || {
             let query = self.characteristic_query();
             let qualified = allowed
@@ -334,12 +338,18 @@ impl Game {
                     && object.controller == item.controller
                     && query.kinds(id) & 1 != 0
                 {
+                    if share {
+                        recipients.push(id);
+                        if found.contains(allowed) {
+                            continue;
+                        }
+                    }
                     found = found.union(query.keywords(id).intersection(allowed));
                     let missing = qualified.without(found);
                     if missing != Keywords::NONE {
                         found = found.union(query.printed_qualified_hexproof_keywords(id, missing));
                     }
-                    if found.contains(allowed) {
+                    if !share && found.contains(allowed) {
                         break;
                     }
                 }
@@ -347,7 +357,12 @@ impl Game {
             found
         });
         if found != Keywords::NONE {
-            self.grant_keyword_effects(&[source.id], source.object, found);
+            let ids = if share {
+                recipients.as_slice()
+            } else {
+                std::slice::from_ref(&source.id)
+            };
+            self.grant_keyword_effects(ids, source.object, found);
         }
     }
 

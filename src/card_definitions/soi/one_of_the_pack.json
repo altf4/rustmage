@@ -1,0 +1,64 @@
+{
+  "name": "One of the Pack",
+  "catalogue_id": 18362,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "30d0f980de7bd08116cf4427e79e3bfa0af57c2806b981995c44b7b6bc1ba8c3",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/SolitaryHunter.java",
+  "java_sha256": "46c4770884d9cdd7b7f3fd974e5c4f3c6e4dbb33c0e7d39a0aa682ff2e3d2834",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/WerewolfBackTriggeredAbility.java",
+      "sha256": "1c2452ef2b4a0eaa83a21da72dcc0888f1ebe570be4de36c5543f46e30d17a6a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/WerewolfFrontTriggeredAbility.java",
+      "sha256": "80cb401ce122e0c9d4b6547dcab8ec6501c5dea862735c9ac69f3d24923cea46"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/TransformingDoubleFacedCard.java",
+      "sha256": "88d793500dc62ce3e2f672a6977b8ce38a603878244c82c564911611aeb2d5fe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "6c200ef1-ea08-48d4-ab50-77940a0e08c3",
+    "set": "soi",
+    "collector_number": "229",
+    "uri": "https://scryfall.com/card/soi/229/solitary-hunter-one-of-the-pack?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6c200ef1-ea08-48d4-ab50-77940a0e08c3",
+    "type_line": "Creature — Human Warrior Werewolf // Creature — Werewolf",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "aa06e1be12959c6cec310d959ee2d5c53fc28dff1d67425df4c7fc898d1d9507",
+    "oracle_text_sha256": "ee899af71fe7787206931dcab99b26ee47dee6d99a7da56c61ed7485bd945dd0"
+  },
+  "complete": true,
+  "oracle_face": {
+    "oracle_id": "c99834dc-755f-407c-ad0e-550f8ae12198",
+    "index": 1,
+    "sha256": "61f4b94334ed8ff60f0b496dde7fc42e9df0028fb140d961ed4a535ed39bc2e1"
+  },
+  "rules_tests": [
+    "soi_green_gold_cards::werewolves_transform_on_a_quiet_turn_and_back_after_one_player_casts_twice",
+    "soi_green_gold_cards::sigardas_protection_tracks_the_human_subtype_as_the_permanent_transforms"
+  ]
+}

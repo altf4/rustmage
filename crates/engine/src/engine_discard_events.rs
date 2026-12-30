@@ -43,6 +43,7 @@ pub(super) enum DiscardAfter {
     RememberActualCards,
     RememberActualControllers,
     RememberKinds,
+    RememberPaidManaValue,
     RememberSharedKinds,
     RememberOne(Player),
     ReflexiveManaValue {
@@ -385,6 +386,7 @@ impl Game {
         let sources: Vec<_> = self
             .state
             .discard_sources
+            .as_slice()
             .iter()
             .map(|&id| self.object_view(id))
             .collect();
@@ -413,16 +415,24 @@ impl Game {
                 })
         });
         if redirected_entry || library_top_player.is_some() {
-            let frozen = cards
-                .iter()
-                .map(|&id| {
-                    let before = self.object_view(id);
-                    let mut rules =
-                        self.freeze_discard_rules(&before, cause, cycled == Some(before.reference));
-                    rules.reveal_discard_to_library_top = library_top_player == Some(before.owner);
-                    (before, Zone::Graveyard, rules, ())
-                })
-                .collect();
+            let frozen = ability_evaluation::during_visit(self, || {
+                let providers = zone_replacements::hand_graveyard_providers(self);
+                cards
+                    .iter()
+                    .map(|&id| {
+                        let before = self.object_view(id);
+                        let mut rules = self.freeze_discard_rules(
+                            &before,
+                            cause,
+                            cycled == Some(before.reference),
+                            &providers,
+                        );
+                        rules.reveal_discard_to_library_top =
+                            library_top_player == Some(before.owner);
+                        (before, Zone::Graveyard, rules, ())
+                    })
+                    .collect()
+            });
             let mut moves = Vec::new();
             let mut context = context;
             let planned = self.plan_zone_batch(frozen);
@@ -770,6 +780,21 @@ impl Game {
         events: &[ZoneChange],
     ) {
         match after {
+            Some(DiscardAfter::RememberPaidManaValue) => {
+                let mana_value = legality_work::rows(events)
+                    .iter()
+                    .filter(|event| self.discarded_card_kinds(event).is_some())
+                    .fold(0u64, |total, event| {
+                        total
+                            .checked_add(event.before.source_mana_value)
+                            .capacity("discarded mana value exhausted")
+                    });
+                self.state
+                    .active_resolution_mut()
+                    .facts
+                    .get_or_insert_with(Default::default)
+                    .resolution_discard_mana_value = Some(mana_value);
+            }
             Some(DiscardAfter::RememberKinds) => {
                 let kinds = events
                     .iter()
@@ -1075,6 +1100,22 @@ impl Game {
                 self.queue_trigger(&source, index);
             }
         }
+    }
+
+    pub(super) fn queue_granted_madness_trigger(
+        &mut self,
+        owner: Player,
+        exiled: ObjectRef,
+        definition: Card,
+    ) {
+        let mut trigger = self.activation_packet(owner, exiled.card, 0);
+        let source = trigger.source.as_mut().or_rollback("discarded card source");
+        debug_assert_eq!(source.object, exiled);
+        source.card = definition;
+        source.facts.card = definition;
+        trigger.id = self.next_stack_id();
+        trigger.kind = StackKind::GrantedMadness;
+        self.state.pending_triggers.push(trigger);
     }
 
     fn queue_discard_trigger(

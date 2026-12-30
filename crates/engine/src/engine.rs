@@ -114,6 +114,9 @@ pub mod mana_output;
 mod reflected_mana;
 pub use mana_output::ManaSplitChoiceView;
 #[doc(hidden)]
+#[path = "engine_investigate.rs"]
+pub mod investigate;
+#[doc(hidden)]
 #[path = "engine_turn_facts.rs"]
 pub mod turn_facts;
 pub use turn_facts::TurnFactsView;
@@ -2383,6 +2386,7 @@ impl SpellView {
             | StackKind::ExileLandfallReturn { .. }
             | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
+            | StackKind::GrantedMadness
             | StackKind::CopyEndStepSacrifice
             | StackKind::CopyEndStepConditionalSacrifice
             | StackKind::CasualtyCopy
@@ -2532,6 +2536,9 @@ impl SpellView {
             StackKind::SuspendTick => Some((TargetPlan::NONE, &[Instruction::ResolveSuspendTick])),
             StackKind::SuspendCast => Some((TargetPlan::NONE, &[Instruction::ResolveSuspendCast])),
             StackKind::ReboundCast => Some((TargetPlan::NONE, &[Instruction::ResolveReboundCast])),
+            StackKind::GrantedMadness => {
+                Some((TargetPlan::NONE, &[Instruction::OfferGrantedMadnessCast]))
+            }
             StackKind::DecayedAttack => {
                 Some((TargetPlan::NONE, &[Instruction::SacrificeSourceAtEndCombat]))
             }
@@ -2636,6 +2643,7 @@ pub enum StackKind {
         generic_reduction: u32,
     },
     ReboundCast,
+    GrantedMadness,
     CopyEndStepConditionalSacrifice,
     CasualtyCopy,
     ConspireCopy,
@@ -3501,6 +3509,7 @@ struct State {
     non_zombie_creature_died_this_turn: bool,
     free_tokens: legality_work::Rows<CardId>,
     static_sources: legality_work::Rows<CardId>,
+    token_replacement_sources: stats::SparseSources,
     cast_sources: legality_work::Rows<CardId>,
     expend_sources: expend::Sources,
     bend_sources: bending::Sources,
@@ -3508,7 +3517,7 @@ struct State {
     attack_sources: legality_work::Rows<CardId>,
     tap_sources: legality_work::Rows<CardId>,
     damage_sources: legality_work::Rows<CardId>,
-    discard_sources: legality_work::Rows<CardId>,
+    discard_sources: stats::SparseSources,
     // Indexed draw, search and discover observers.
     draw_sources: legality_work::Rows<CardId>,
     cleanup_discards: legality_work::Rows<CardId>,
@@ -3517,7 +3526,8 @@ struct State {
     creature_type_casts: Option<SharedVec<turn_facts::CreatureTypeCast>>,
     step_sources: legality_work::Rows<CardId>,
     life_sources: legality_work::Rows<CardId>,
-    scry_sources: legality_work::Rows<CardId>,
+    scry_sources: stats::SparseSources,
+    investigate_sources: stats::SparseSources,
     counter_sources: legality_work::Rows<CardId>,
     death_sources: legality_work::Rows<CardId>,
     ability_target_sources: ability_target_events::Sources,
@@ -5601,6 +5611,7 @@ impl Game {
                 non_zombie_creature_died_this_turn: false,
                 free_tokens: Default::default(),
                 static_sources: Default::default(),
+                token_replacement_sources: Default::default(),
                 cast_sources: Default::default(),
                 expend_sources: None,
                 bend_sources: None,
@@ -5617,6 +5628,7 @@ impl Game {
                 step_sources: Default::default(),
                 life_sources: Default::default(),
                 scry_sources: Default::default(),
+                investigate_sources: Default::default(),
                 counter_sources: Default::default(),
                 death_sources: Default::default(),
                 ability_target_sources: None,
@@ -7687,7 +7699,7 @@ impl Game {
                 if s.active_announcement().paying_escape().is_some() {
                     return self.visit_escape_exiles(proposed, &mut emit);
                 }
-                if let Some(done) = self.visit_compound_spell_cost_choices(proposed, &mut emit) {
+                if let Some(done) = self.visit_compound_cost_choices(proposed, &mut emit) {
                     return done;
                 }
                 if let Some(clause) = s.active_announcement().ordered_origin_object_cost() {
@@ -12633,7 +12645,8 @@ impl Game {
                         self.finish_sacrifice_selection()
                     }
                     EffectChoiceKind::TapAnyUntappedPermanents => self.finish_tap_selection(),
-                    EffectChoiceKind::ReturnUpToPermanentsToHand { .. } => {
+                    EffectChoiceKind::ReturnDistinctManaValuesToHand
+                    | EffectChoiceKind::ReturnUpToPermanentsToHand { .. } => {
                         self.finish_permanent_return_selection();
                     }
                     EffectChoiceKind::PhaseOutControlledPermanents { .. } => {
@@ -12972,7 +12985,9 @@ impl Game {
                 if self.complete_optional_library_destination(accept) {
                     return Ok(());
                 }
-                if self.complete_library_entry_transform(accept) {
+                if self.complete_revealed_top_damage_offer(accept)
+                    || self.complete_library_entry_transform(accept)
+                {
                     self.try_run_program().map_err(Error::InvalidState)?;
                     return Ok(());
                 }
@@ -13817,6 +13832,8 @@ impl Game {
             }
         }
         let collect_before = || {
+            let discard_providers = matches!(cause, BatchMoveCause::Discard { .. })
+                .then(|| zone_replacements::hand_graveyard_providers(self));
             ids.iter()
                 .map(|&id| {
                     let destination = match cause {
@@ -13850,9 +13867,14 @@ impl Game {
                         | BatchMoveCause::PutOnLibrary { .. } => {
                             self.freeze_zone_rules(&view, destination, None)
                         }
-                        BatchMoveCause::Discard { cause, cycled } => {
-                            self.freeze_discard_rules(&view, cause, cycled == Some(view.reference))
-                        }
+                        BatchMoveCause::Discard { cause, cycled } => self.freeze_discard_rules(
+                            &view,
+                            cause,
+                            cycled == Some(view.reference),
+                            discard_providers
+                                .as_deref()
+                                .or_rollback("discard batch providers"),
+                        ),
                     };
                     let controller = self.raw_entry_controller(&view, destination, None);
                     let tapped = destination == Zone::Battlefield
@@ -13871,6 +13893,8 @@ impl Game {
         let stack_departures_prepared = matches!(cause, BatchMoveCause::ExileStackSpells);
         let before = if stack_departures_prepared {
             ability_evaluation::during_stack_spell_lookup(self, collect_before)
+        } else if matches!(cause, BatchMoveCause::Discard { .. }) {
+            ability_evaluation::during_visit(self, collect_before)
         } else {
             collect_before()
         };
@@ -15109,6 +15133,7 @@ impl Game {
             }
             self.forget_trigger_multiplier_source(id);
             self.state.static_sources.retain(|&source| source != id);
+            self.state.token_replacement_sources.forget(id);
             self.state.cast_sources.retain(|&source| source != id);
             self.forget_expend_source(id);
             self.forget_bend_source(id);
@@ -15119,11 +15144,12 @@ impl Game {
             self.forget_spell_counter_source(id);
             self.state.tap_sources.retain(|&source| source != id);
             self.state.damage_sources.retain(|&source| source != id);
-            self.state.discard_sources.retain(|&source| source != id);
+            self.state.discard_sources.forget(id);
             self.state.draw_sources.retain(|&source| source != id);
             self.state.step_sources.retain(|&source| source != id);
             self.state.life_sources.retain(|&source| source != id);
-            self.state.scry_sources.retain(|&source| source != id);
+            self.state.scry_sources.forget(id);
+            self.state.investigate_sources.forget(id);
             self.state.counter_sources.retain(|&source| source != id);
             self.state.death_sources.retain(|&source| source != id);
             self.forget_ability_target_source(id);
@@ -16278,33 +16304,8 @@ impl Game {
         }
     }
 
-    fn damage_prevention_prohibited(&self, event: Option<&DamageEvent>) -> bool {
-        use crate::cards::StaticAbilityFragment as Fragment;
-        self.state.damage_prevention_prohibited
-            || self.scheduled_damage_prevention_prohibited()
-            || self.state.static_sources.iter().any(|&id| {
-                let prohibits = |fragment: &Fragment| match fragment {
-                    Fragment::DamageCantBePrevented => true,
-                    Fragment::CombatDamageCantBePrevented => event.is_some_and(|e| e.combat),
-                    Fragment::ControlledCreatureCombatDamageCantBePrevented => {
-                        event.is_some_and(|e| {
-                            e.combat
-                                && e.source.facts.is_creature()
-                                && e.source.controller == self.state.objects[id as usize].controller
-                        })
-                    }
-                    _ => false,
-                };
-                self.state.objects[id as usize]
-                    .card
-                    .static_fragments()
-                    .any(prohibits)
-                    && self.continuous_fragment_available(id, prohibits)
-            })
-    }
-
     fn damage_prevention_allowed(&self, event: &DamageEvent) -> bool {
-        event.preventable && !self.damage_prevention_prohibited(Some(event))
+        event.preventable && ability_evaluation::damage_prohibitions(self).allows_prevention(event)
     }
 
     /// Prevention supplied by an attachment remains an ability of that
@@ -16328,8 +16329,12 @@ impl Game {
         }))
     }
 
-    fn damage_event_prevented(&self, event: &DamageEvent) -> bool {
-        if !self.damage_prevention_allowed(event) {
+    fn damage_event_prevented(
+        &self,
+        event: &DamageEvent,
+        rules: ability_evaluation::DamageProhibitions,
+    ) -> bool {
+        if !rules.allows_prevention(event) {
             return false;
         }
         if self.attached_damage_preventions(event).next().is_some() {
@@ -16386,29 +16391,38 @@ impl Game {
             .any()
     }
 
+    /// Sample the final live prevention effects once, after any replacements
+    /// or healing. Reuse the input when all hits survive unchanged.
+    fn sample_damage_prevention(
+        &self,
+        events: &[DamageEvent],
+        positive_only: bool,
+    ) -> Option<Vec<DamageEvent>> {
+        let sample = || {
+            let rules = ability_evaluation::damage_prohibitions(self);
+            let skip = |event: &DamageEvent| {
+                positive_only && event.amount <= 0 || self.damage_event_prevented(event, rules)
+            };
+            let mut hits = legality_work::rows(events).iter();
+            let first = hits.position(skip)?;
+            let mut dealt = events[..first].to_vec();
+            dealt.extend(hits.filter(|event| !skip(event)).copied());
+            Some(dealt)
+        };
+        if events.len() > 1 {
+            ability_evaluation::during_visit(self, sample)
+        } else {
+            sample()
+        }
+    }
+
     fn commit_damage_batch(
         &mut self,
         events: &[DamageEvent],
         remembering: Option<u64>,
         from_white_spell: bool,
     ) {
-        // Share one immutable layer world for prevention and retain the
-        // allocation-free path when nothing is prevented.
-        let sample = || {
-            let mut hits = events.iter();
-            let first_prevented = hits.position(|event| self.damage_event_prevented(event))?;
-            let mut dealt = events[..first_prevented].to_vec();
-            dealt.extend(
-                hits.copied()
-                    .filter(|event| !self.damage_event_prevented(event)),
-            );
-            Some(dealt)
-        };
-        let dealt = if events.len() > 1 {
-            ability_evaluation::during_visit(self, sample)
-        } else {
-            sample()
-        };
+        let dealt = self.sample_damage_prevention(events, false);
         let events = dealt.as_deref().unwrap_or(events);
         let results = self.prepare_damage_results(events, from_white_spell);
         self.commit_unprevented_damage_batch(events, remembering, &results);
@@ -17410,7 +17424,7 @@ impl Game {
                     .any(|&active| active)
                     .then_some(roles.prohibit_opponent_nonhand_casts)
             }),
-            damage_prevention_prohibited: self.damage_prevention_prohibited(None),
+            damage_prevention_prohibited: ability_evaluation::damage_prohibitions(self).all,
             life_gain_prohibited: s.players.iter().all(|p| p.cannot_gain_life_until_cleanup),
             replacement_choice: self.replacement_choice(viewer),
             mana_production_replacement: self.mana_production_replacement_view(),
@@ -19424,18 +19438,20 @@ impl Game {
                 .as_deref()
                 .map_or(0, rooms::RoomState::owned_bytes)
             + s.evidence_data.as_ref().map_or(0, |d| d.bytes())
+            + s.token_replacement_sources.owned_bytes()
+            + s.discard_sources.owned_bytes()
+            + s.scry_sources.owned_bytes()
+            + s.investigate_sources.owned_bytes()
             + (s.free_tokens.len()
                 + s.static_sources.len()
                 + s.cast_sources.len()
                 + s.attack_sources.len()
                 + s.tap_sources.len()
                 + s.damage_sources.len()
-                + s.discard_sources.len()
                 + s.draw_sources.len()
                 + s.cleanup_discards.len()
                 + s.step_sources.len()
                 + s.life_sources.len()
-                + s.scry_sources.len()
                 + s.counter_sources.len()
                 + s.death_sources.len()
                 + s.attachment_sources.len())

@@ -1422,6 +1422,16 @@ impl Game {
             assert_eq!(counter_payment, Counters::default());
             definition.cost = ActivationCost::ZERO;
         }
+        if definition
+            .cost
+            .additional
+            .is_some_and(|spec| matches!(spec.kind, EffectChoiceKind::MillAndDiscard(_)))
+        {
+            // These obligations belong to their own ordered clauses. Spending
+            // the mana must still record receipts, including after sacrifice.
+            definition.cost.life = 0;
+            definition.cost.sacrifice = false;
+        }
         self.pay_activation_definition(item, payment, counter_payment, route, &definition)
     }
 
@@ -1743,7 +1753,7 @@ impl Game {
     }
 
     /// Refresh cost facts and perform departure costs after counter placements.
-    fn finish_activation_source_costs(
+    pub(super) fn finish_activation_source_costs(
         &mut self,
         item: &mut SpellView,
         definition: &ActivatedAbility,
