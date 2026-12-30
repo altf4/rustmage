@@ -36,16 +36,12 @@ impl Game {
             .pop()
             .or_rollback("opening hand upkeep packet");
         item.additional_triggers = 0;
-        self.state
-            .linked_choices
-            .get_or_insert_default()
-            .delayed_steps
-            .push(DelayedStep {
-                steps: &[Step::Upkeep],
-                active_player: Some(source.controller),
-                expires_turn: None,
-                item,
-            });
+        let relation = if source.card.opening_hand_first_global_upkeep() {
+            CastRelation::Any
+        } else {
+            CastRelation::You
+        };
+        self.push_delayed_step(item, TriggerStep::Upkeep, relation, None);
     }
 
     pub(super) fn schedule_delayed_step(
