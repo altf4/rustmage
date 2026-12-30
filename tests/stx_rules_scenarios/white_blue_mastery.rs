@@ -480,10 +480,6 @@ fn creature_donor_reduces_the_alternative_generic_cost_and_preserves_its_color()
     game.restore(&checkpoint).unwrap();
     act(&mut game, action);
     assert_eq!(game.snapshot(), indexed.snapshot());
-    for branch in [&mut game, &mut indexed] {
-        act(branch, Action::BeginOrderedCosts);
-        ordered_clause(branch, CastCostClause::Mana);
-    }
     let revision = game.revision();
     let attempt = game.observe(player).attempt.unwrap().attempt_id;
     let automatic = game
@@ -527,16 +523,32 @@ fn sacrifice_observer_checks_the_ordinary_mana_window_of_a_spell_with_emerge() {
         let altar = put(&mut game, player, "Ashnod's Altar", Zone::Battlefield);
         let donor = spawn(&mut game, player, watcher, Zone::Battlefield);
         let spell = spawn(&mut game, player, Card::HillGiant, Zone::Hand);
-        let activate = Action::AnnounceManaWithSacrifice {
-            source: game.object_ref(altar),
+        let activate = Action::AnnounceMana {
+            card: altar,
             ability: 0,
-            sacrifice: game.object_ref(donor),
+            production: [0, 0, 0, 0, 0, 2],
+            counter_payment: Counters::default(),
         };
         let life = game.state.players[player.index()].life;
         if during_cast {
             act(&mut game, Action::AnnounceCast { card: spell });
         }
         act(&mut game, activate);
+        let saved_donor = game.object_ref(donor);
+        act(
+            &mut game,
+            Action::ChooseAdditionalCost {
+                object: saved_donor,
+            },
+        );
+        if game.state.announcing.as_ref().is_some_and(|announcement| {
+            announcement
+                .item
+                .source
+                .is_some_and(|source| source.id == altar)
+        }) {
+            pay(&mut game);
+        }
         assert_eq!(game.object_view(donor).zone, Zone::Graveyard);
         assert_eq!(game.state.players[player.index()].life, life);
         if !during_cast {

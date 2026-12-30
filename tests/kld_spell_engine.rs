@@ -1027,6 +1027,7 @@ fn human_damage_skips_the_nonhuman_shield_cohort() {
         "non-Human shield reads across Human hits: {narrow}, {more_hits}, {more_shields}, {wide}"
     );
     assert!(wide <= more_hits + more_shields + 48);
+}
 
 const EQUIPMENT_AID: CardRules = CardRules {
     effect: Effect::Permanent,

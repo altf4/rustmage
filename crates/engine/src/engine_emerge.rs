@@ -7,7 +7,7 @@ use std::{cell::RefCell, rc::Rc};
 const MAX_MENU_PROJECTIONS: usize = 16;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) struct Donor {
+pub struct Donor {
     pub(super) object: ObjectRef,
     pub(super) mana_value: u64,
 }
@@ -134,6 +134,10 @@ impl Game {
         Some(PaidCastAlternative::Emerge { mana, donor })
     }
 
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "The fixed cast permission and material are independent"
+    )]
     pub(super) fn visit_emerge_alternatives(
         &self,
         actor: Player,

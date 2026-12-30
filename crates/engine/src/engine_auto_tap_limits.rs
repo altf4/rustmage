@@ -99,6 +99,9 @@ pub(in crate::engine) fn simple_clause(
 ) -> bool {
     match clause {
         CastCostClause::Mana | CastCostClause::Harmonize(_) => true,
+        CastCostClause::OriginSacrificeCreature(Some(_)) => {
+            spell.and_then(emerge::printed_cost).is_some()
+        }
         CastCostClause::Additional => additional.is_some_and(|cost| {
             matches!(cost.kind, EffectChoiceKind::UntapCreatures(amount) if amount.get() == 1)
                 || spell.is_some_and(|card| match cost.kind {
