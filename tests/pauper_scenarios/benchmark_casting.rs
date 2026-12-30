@@ -200,3 +200,183 @@ fn bestow_prices_the_aura_and_keeps_x_on_both_resolution_paths() {
     assert!(game.is_creature(card));
     assert_eq!(stats(&game, card), (2, 3));
 }
+
+#[test]
+fn land_grant() {
+    let mut game = scenario(P);
+    let grant = put(&mut game, P, "Land Grant", Zone::Hand);
+    let forest = put(&mut game, P, "Breeding Pool", Zone::Library);
+    let wrong = put(&mut game, P, "Island", Zone::Library);
+    let reveal = alternative(&game, grant, CastFace::Normal, ManaCost::ZERO);
+    game.state.players[0].mana = [0; 6];
+
+    let mut empty = game.clone();
+    act(&mut empty, reveal.clone());
+    pay(&mut empty);
+    assert!(empty.observe(Q).known_hand.is_empty());
+    super::keywords::pass_pair(&mut empty);
+    let rng = empty.state.rng;
+    act(&mut empty, Action::FinishSearch);
+    settle(&mut empty);
+    assert_ne!(empty.state.rng, rng);
+    assert_eq!(empty.object_view(forest).zone, Zone::Library);
+
+    let secret = put(&mut game, P, "Grizzly Bears", Zone::Hand);
+    let mut paid = game.clone();
+    put(&mut paid, P, "Temple Garden", Zone::Hand);
+    reject(&mut paid, reveal.clone());
+    paid.state.players[0].mana = [0, 0, 0, 0, 1, 1];
+    cast(&mut paid, grant, None);
+    assert!(paid.observe(Q).known_hand.is_empty());
+    assert_eq!(paid.state.players[0].mana, [0; 6]);
+
+    apply_raw_and_index(&mut game, reveal);
+    assert!(game.observe(Q).known_hand.is_empty());
+    apply_raw_and_index(&mut game, Action::PayCosts { payment: [0; 6] });
+    assert_eq!(game.observe(Q).known_hand, [game.object_ref(secret)]);
+    for g in [&mut game, &mut paid] {
+        super::keywords::pass_pair(g);
+        reject(g, Action::ChooseSearch { card: wrong });
+        let rng = g.state.rng;
+        apply_raw_and_index(g, Action::ChooseSearch { card: forest });
+        if g.legal_actions().contains(&Action::FinishSearch) {
+            act(g, Action::FinishSearch);
+        }
+        settle(g);
+        assert_ne!(g.state.rng, rng);
+        assert_eq!(g.object_view(grant).zone, Zone::Graveyard);
+        assert_eq!(g.object_view(forest).zone, Zone::Hand);
+        assert!(g.observe(Q).known_hand.contains(&g.object_ref(forest)));
+    }
+    assert!(
+        !paid
+            .observe(Q)
+            .known_hand
+            .contains(&paid.object_ref(secret))
+    );
+}
+
+#[test]
+fn refurbished_familiar() {
+    for (artifacts, generic) in [(0, 3), (2, 1), (4, 0)] {
+        let mut game = scenario(P);
+        let card = put(&mut game, P, "Refurbished Familiar", Zone::Hand);
+        for _ in 0..artifacts {
+            put(&mut game, P, "Bone Saw", Zone::Battlefield);
+        }
+        put(&mut game, Q, "Bone Saw", Zone::Battlefield);
+        let first = put(&mut game, Q, "Forest", Zone::Hand);
+        let second = put(&mut game, Q, "Mountain", Zone::Hand);
+        // Affinity discounts only generic mana and counts only controlled artifacts.
+        game.state.players[0].mana = if generic == 0 {
+            [0, 0, 0, 0, 0, 4]
+        } else {
+            [0, 0, 1, 0, 0, generic - 1]
+        };
+        assert!(!game.legal_actions().iter().any(|a| matches!(a,
+            Action::Cast {card: id, ..} | Action::AnnounceCast {card: id} if *id == card)));
+        game.state.players[0].mana = [0, 0, 1, 0, 0, generic];
+        cast(&mut game, card, None);
+        assert_eq!(game.state.players[0].mana, [0; 6]);
+        super::keywords::pass_pair(&mut game);
+        assert_eq!(stats(&game, card), (2, 1));
+        assert!(game.keywords(card).contains(Keywords::FLYING));
+
+        // Check the hand at resolution, including a change after the trigger.
+        let mut empty = game.clone();
+        empty.move_object(first, Zone::Graveyard);
+        empty.move_object(second, Zone::Graveyard);
+        settle(&mut empty);
+        assert_eq!(empty.state.players[0].cards_drawn_this_turn, 1);
+
+        let mut protected = game.clone();
+        let tamiyo = put(
+            &mut protected,
+            Q,
+            "Tamiyo, Collector of Tales",
+            Zone::Battlefield,
+        );
+        protected.add_counter(tamiyo, CounterKind::Loyalty, 5);
+        settle(&mut protected);
+        assert_eq!(protected.object_view(first).zone, Zone::Hand);
+        assert_eq!(protected.object_view(second).zone, Zone::Hand);
+        assert_eq!(protected.state.players[0].cards_drawn_this_turn, 1);
+
+        super::keywords::pass_pair(&mut game);
+        assert_eq!(game.actor(), Some(Q));
+        apply_raw_and_index(&mut game, Action::Discard { card: second });
+        settle(&mut game);
+        assert_eq!(game.object_view(first).zone, Zone::Hand);
+        assert_eq!(game.object_view(second).zone, Zone::Graveyard);
+        assert_eq!(game.state.players[0].cards_drawn_this_turn, 0);
+    }
+}
+
+#[test]
+fn nyxborn_hydra() {
+    let printed = Card::from_name("Nyxborn Hydra").unwrap();
+    let abilities = Keywords::REACH.union(Keywords::TRAMPLE);
+    let mut game = scenario(P);
+    let card = spawn(&mut game, P, printed, Zone::Hand);
+    let bestow = alternative(&game, card, CastFace::Bestow, BESTOW_COST);
+    reject(&mut game, bestow.clone());
+    for x in [0, 3] {
+        let mut ordinary = game.clone();
+        ordinary.state.players[0].mana = [0, 0, 0, 0, 1, x];
+        crate::flows::cast_x(&mut ordinary, card, x, &[]);
+        settle(&mut ordinary);
+        assert_eq!(stats(&ordinary, card), (i128::from(x), i128::from(x) + 1));
+        assert!(ordinary.keywords(card).contains(abilities));
+        assert!(ordinary.object_view(card).has_subtype("Hydra"));
+    }
+
+    let host = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    game.state.players[0].mana = [0, 0, 0, 0, 2, 2];
+    apply_raw_and_index(&mut game, bestow);
+    act(&mut game, Action::ChooseX { value: 2 });
+    choose_targets(&mut game, &[Target::Card(host)]);
+    pay(&mut game);
+    assert_eq!(game.state.stack.last().unwrap().mana_value(), 3);
+    assert_eq!(game.state.players[0].mana, [0; 6]);
+    let spell = game.object_view(card);
+    assert_eq!(spell.name, printed.name());
+    assert_eq!(spell.card.identity(), "@bestow/nyxborn-hydra");
+    assert_eq!(spell.card.front_face(), printed);
+    assert!(spell.has_subtype("Aura") && !spell.has_subtype("Hydra"));
+    let mut countered = game.clone();
+    let negate = put(&mut countered, Q, "Negate", Zone::Hand);
+    let scatter = put(&mut countered, Q, "Essence Scatter", Zone::Hand);
+    act(&mut countered, Action::Pass);
+    reject(&mut countered, Action::AnnounceCast { card: scatter });
+    cast(&mut countered, negate, Some(Target::Spell(card)));
+    settle(&mut countered);
+    assert_eq!(countered.object_view(card).zone, Zone::Graveyard);
+    assert_eq!(countered.object_view(card).card, printed);
+
+    let mut invalid = game.clone();
+    invalid.move_object(host, Zone::Exile);
+    settle(&mut invalid);
+    assert_eq!(stats(&invalid, card), (2, 3));
+    assert!(invalid.is_creature(card));
+
+    settle(&mut game);
+    assert!(!game.is_creature(card));
+    assert_eq!(
+        game.object_view(card).attached_to,
+        Some(game.object_ref(host))
+    );
+    assert!(game.object_view(card).has_subtype("Aura"));
+    assert!(game.keywords(host).contains(abilities));
+    assert_eq!(stats(&game, host), (4, 4));
+    game.add_counter(card, CounterKind::PlusOne, 1);
+    assert_eq!(stats(&game, host), (5, 5));
+    let aura = game.object_ref(card);
+    game.move_object(host, Zone::Graveyard);
+    game.state_based_actions();
+    assert_eq!(game.object_ref(card), aura);
+    assert!(game.is_creature(card));
+    assert!(game.object_view(card).has_subtype("Hydra"));
+    assert!(!game.object_view(card).has_subtype("Aura"));
+    assert!(game.keywords(card).contains(abilities));
+    assert_eq!(stats(&game, card), (3, 4));
+}
