@@ -138,8 +138,11 @@ impl Game {
     fn active_static_cast_timing_filters(&self, actor: Player) -> std::rc::Rc<Vec<CastFilter>> {
         ability_evaluation::static_cast_timing_filters(self, actor, || {
             let mut filters = Vec::new();
-            // These are immutable authored predicates. Repeated providers
-            // with the same predicate never change the permission.
+            let mut active = linear::IdSet::default();
+            // Each physical copy of a provider borrows the same authored
+            // fragments. Addresses identify those fragments within this visit;
+            // only the traversal determines the order of the retained filters.
+            let key = |filter: &CastFilter| std::ptr::from_ref(filter).addr() as u128;
             for &source in legality_work::rows(&self.state.static_sources) {
                 legality_work::cast_timing_provider_row();
                 let provider = &self.state.objects[source as usize];
@@ -149,7 +152,7 @@ impl Game {
                     || !provider
                         .card
                         .cast_timing_grants()
-                        .any(|filter| !filters.contains(filter))
+                        .any(|filter| !active.contains(key(filter)))
                     || !self.printed_abilities_available(source)
                     || (provider.card.cast_timing_requires_opponent_spell()
                         && self.state.players[actor.other().index()].spells_cast_this_turn == 0)
@@ -162,9 +165,9 @@ impl Game {
                 {
                     continue;
                 }
-                for &filter in provider.card.cast_timing_grants() {
-                    if !filters.contains(&filter) {
-                        filters.push(filter);
+                for filter in provider.card.cast_timing_grants() {
+                    if active.insert(key(filter)) {
+                        filters.push(*filter);
                     }
                 }
             }
@@ -203,8 +206,7 @@ impl Game {
                     .iter()
                     .copied()
                     .any(has_subtype))
-            || self
-                .active_static_cast_timing_filters(actor)
+            || legality_work::rows(&self.active_static_cast_timing_filters(actor))
                 .iter()
                 .any(|filter| {
                     filter.matches_characteristics_with_legendary(
