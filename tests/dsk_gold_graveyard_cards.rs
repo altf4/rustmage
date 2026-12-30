@@ -2,7 +2,10 @@
 
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::{cards::*, engine::*};
+use rustmage_core::{
+    cards::{authored::CardRules, *},
+    engine::*,
+};
 
 fn progress_until(game: &mut Game, ready: impl Fn(&Game) -> bool) {
     for _ in 0..120 {
@@ -921,4 +924,165 @@ fn victor_shares_one_resolution_count_between_room_unlock_and_enchantment_entry(
     assert_eq!(game.object_view(untouched).zone, Zone::Hand);
     assert_eq!(game.object_view(kept).zone, Zone::Library);
     assert_eq!(game.object_view(own_creature).zone, Zone::Graveyard);
+}
+
+#[test]
+fn distinct_graveyard_types_are_shared_by_both_seats_wide_delirium_providers() {
+    for (sources, repeats) in [(8, 8), (24, 8), (8, 32), (24, 32)] {
+        let player = Player::P0;
+        let other = player.other();
+        let mut game = scenario(player);
+        let mycosynth = put(&mut game, other, "Encroaching Mycosynth", Zone::Battlefield);
+        for name in ["Forest", "Shock", "Divination", "Grizzly Bears"] {
+            put(&mut game, player, name, Zone::Graveyard);
+        }
+        for name in ["Forest", "Shock", "Grizzly Bears"] {
+            put(&mut game, other, name, Zone::Graveyard);
+        }
+        for _ in 0..repeats {
+            put(&mut game, player, "Forest", Zone::Graveyard);
+            put(&mut game, other, "Forest", Zone::Graveyard);
+        }
+        let watch: Vec<_> = [player, other]
+            .into_iter()
+            .flat_map(|owner| (0..sources).map(move |_| owner))
+            .map(|owner| {
+                (
+                    owner,
+                    put(
+                        &mut game,
+                        owner,
+                        "Backwoods Survivalists",
+                        Zone::Battlefield,
+                    ),
+                )
+            })
+            .collect();
+
+        Game::take_graveyard_card_type_rows();
+        {
+            let query = game.characteristic_query().with_stat_provider_index();
+            for &(_, card) in &watch {
+                assert_eq!(query.stats(card).power, 5);
+                assert!(query.keywords(card).contains(Keywords::TRAMPLE));
+            }
+        }
+        let rows = Game::take_graveyard_card_type_rows();
+        assert!(
+            rows > 0 && rows <= 2 * game.state.objects.len(),
+            "{sources} sources per seat and {repeats} duplicate cards scanned {rows} graveyard type rows"
+        );
+
+        cast_named(
+            &mut game,
+            player,
+            "Disenchant",
+            Some(Target::Card(mycosynth)),
+        );
+        settle(&mut game);
+        let query = game.characteristic_query().with_stat_provider_index();
+        for (owner, card) in watch {
+            assert_eq!(query.stats(card).power, if owner == player { 5 } else { 4 });
+            assert_eq!(
+                query.keywords(card).contains(Keywords::TRAMPLE),
+                owner == player
+            );
+        }
+    }
+}
+
+const GRAVEYARD_TYPE_PRICE: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
+            source_only: true,
+            filter: CastFilter::Any,
+            amount: SpellReductionAmount::Stat {
+                value: StatValue::CONTROLLER_GRAVEYARD_CARD_TYPES,
+                factor: 1,
+            },
+            turn: CostTurn::Any,
+            guard: StepGuard::Always,
+        })],
+    }],
+    ..CardRules::EMPTY
+};
+
+const OWN_GRAVEYARD_CREATURE_ROUTE: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::PlayFromGraveyardOnceEachOwnTurn {
+            spells: CastFilter::Creature,
+            maximum_mana_value: None,
+            lands: false,
+            granted_trigger: None,
+        }],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_graveyard_type_discount_shares_hand_prices_and_excludes_the_exact_departing_card() {
+    let creature = Card::from_name("Meteor Golem").unwrap();
+    let route = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (creature, &GRAVEYARD_TYPE_PRICE),
+        (route, &OWN_GRAVEYARD_CREATURE_ROUTE),
+    ]);
+    let player = Player::P0;
+    for (proposals, repeats) in [(8, 8), (24, 8), (8, 32), (24, 32)] {
+        let mut game = scenario(player);
+        spawn(&mut game, player, route, Zone::Battlefield);
+        for name in ["Forest", "Shock", "Divination"] {
+            put(&mut game, player, name, Zone::Graveyard);
+        }
+        for _ in 0..repeats {
+            put(&mut game, player, "Forest", Zone::Graveyard);
+        }
+        let in_graveyard = spawn(&mut game, player, creature, Zone::Graveyard);
+        let in_hand: Vec<_> = (0..proposals)
+            .map(|_| spawn(&mut game, player, creature, Zone::Hand))
+            .collect();
+        game.state.players[player.index()].mana = [0, 0, 0, 0, 0, 3];
+
+        let from_graveyard = |action: &Action| matches!(action, Action::AnnounceSourceGraveyard { card, .. } if *card == in_graveyard);
+        Game::take_graveyard_card_type_rows();
+        let actions = game.legal_actions();
+        let rows = Game::take_graveyard_card_type_rows();
+        assert!(!actions.iter().any(from_graveyard));
+        for card in in_hand {
+            assert!(actions.contains(&Action::AnnounceCast { card }));
+        }
+        assert!(
+            rows > 0 && rows <= 3 * game.state.objects.len(),
+            "{proposals} spell prices and {repeats} duplicate cards scanned {rows} graveyard type rows"
+        );
+
+        put(&mut game, player, "Short Bow", Zone::Graveyard);
+        let action = game
+            .legal_actions()
+            .into_iter()
+            .find(from_graveyard)
+            .unwrap();
+        let saved = game.snapshot();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|candidate| *candidate == action)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(player, game.revision(), index).unwrap();
+        act(&mut game, action.clone());
+        assert_eq!(indexed.snapshot(), game.snapshot());
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(game.object_view(in_graveyard).zone, Zone::Battlefield);
+        assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+        game.restore(&saved).unwrap();
+        assert!(game.legal_actions().contains(&action));
+    }
 }

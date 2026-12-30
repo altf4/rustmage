@@ -12,6 +12,7 @@ thread_local! {
     static CONTROLLED_PIRATE_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CONTROLLED_RAT_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static GRAVEYARD_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static GRAVEYARD_CARD_TYPE_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 #[cfg(feature = "test-support")]
@@ -43,6 +44,16 @@ impl Game {
     pub fn take_graveyard_count_rows() -> usize {
         GRAVEYARD_COUNT_ROWS.replace(0)
     }
+
+    pub fn take_graveyard_card_type_rows() -> usize {
+        GRAVEYARD_CARD_TYPE_ROWS.replace(0)
+    }
+}
+
+fn record_graveyard_card_type_walk(rows: usize) {
+    legality_work::charge(rows);
+    #[cfg(feature = "test-support")]
+    GRAVEYARD_CARD_TYPE_ROWS.set(GRAVEYARD_CARD_TYPE_ROWS.get().saturating_add(rows));
 }
 
 const CONTROLLED_NONCREATURE_ARTIFACTS: CountFilter = CountFilter {
@@ -1549,19 +1560,23 @@ impl Game {
                 Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
                     && colors(id) & (1u8 << color.index()) != 0
             })),
-            StatValue::Colors(filter) | StatValue::CardTypes(filter) => objects()
-                .filter(|&(id, o)| {
-                    Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
-                })
-                .fold(0u16, |mask, (id, object)| {
-                    mask | if matches!(value, StatValue::Colors(_)) {
-                        u16::from(colors(id))
-                    } else {
-                        kinds(id, object)
-                    }
-                })
-                .count_ones()
-                as i128,
+            StatValue::Colors(filter) | StatValue::CardTypes(filter) => {
+                if matches!(value, StatValue::CardTypes(_)) && filter.zone == CountZone::Graveyard {
+                    record_graveyard_card_type_walk(self.state.objects.len());
+                }
+                objects()
+                    .filter(|&(id, o)| {
+                        Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
+                    })
+                    .fold(0u16, |mask, (id, object)| {
+                        mask | if matches!(value, StatValue::Colors(_)) {
+                            u16::from(colors(id))
+                        } else {
+                            kinds(id, object)
+                        }
+                    })
+                    .count_ones() as i128
+            },
             StatValue::GraveyardCopiesForSpell(name) => objects()
                 .filter(|&(id, object)| {
                     object.zone==Zone::Graveyard && object.is_card()
