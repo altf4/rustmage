@@ -3817,6 +3817,120 @@ impl Game {
         false
     }
 
+    pub(in crate::engine) fn visit_compound_spell_cost_choices(
+        &self,
+        proposed: Option<&Action>,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> Option<bool> {
+        let a = self.state.announcing.as_ref()?;
+        if a.item.kind != StackKind::Spell {
+            return None;
+        }
+        let sacrifice = a.printed_additional_cost()?;
+        if sacrifice.kind != EffectChoiceKind::SacrificeAndDiscardCard {
+            return None;
+        }
+        let costs = a.cast_costs.as_ref()?;
+        let active = usize::from(costs.active?);
+        let clause = costs.clauses[active].clause;
+        let (spec, zone) = match clause {
+            CastCostClause::Additional => (sacrifice, Zone::Battlefield),
+            CastCostClause::PrintedDiscard { .. } => {
+                (clause.origin_object_payment()?.0, Zone::Hand)
+            }
+            _ => return None,
+        };
+        let source = a.item.source?.object;
+        let query = self.characteristic_query();
+        let eligible = |object: ObjectRef| {
+            self.state
+                .objects
+                .get(object.card as usize)
+                .is_some_and(|live| {
+                    live.zone == zone
+                        && self.additional_candidate_in_world(
+                            &query,
+                            spec,
+                            a.item.controller,
+                            source,
+                            object,
+                            additional_costs::CandidatePurpose::Announcement,
+                        )
+                })
+        };
+        let exact = match proposed {
+            Some(Action::ChooseAdditionalCost { object }) if eligible(*object) => Some(*object),
+            Some(_) => return Some(false),
+            None => None,
+        };
+        let mut world = self.cast_cost_world(a);
+        let context = world.cast_costs.as_ref()?;
+        // After the mana window, an ordinary pool remains spendable after
+        // either choice. The only material obligations occupy disjoint zones,
+        // so one witness for the other clause suffices for the entire cohort.
+        let independent = exact.is_none()
+            && sacrifice.filter == SacrificeFilter::CREATURE
+            && context.mana_closed
+            && legality_work::rows(&context.clauses).iter().all(|row| {
+                row.paid
+                    || match row.clause {
+                        CastCostClause::Mana => {
+                            !context.delve_selected
+                                && !world.purpose.treasure_only()
+                                && context.mana.is_some_and(|cost| {
+                                    payable(
+                                        mana_lots::ordinary(world.mana, &world.lots),
+                                        cost.colored,
+                                        u64::from(cost.generic),
+                                    )
+                                })
+                        }
+                        CastCostClause::PrintedDiscard { .. } | CastCostClause::Additional => true,
+                        _ => false,
+                    }
+            })
+            && world.cost_witnesses_stable(context);
+        if independent && !world.cost_completion() {
+            return Some(false);
+        }
+        let mut complete = |object| {
+            if independent {
+                return true;
+            }
+            let context = world.cast_costs.as_mut().or_rollback("compound cost");
+            if clause == CastCostClause::Additional {
+                context.selected.clear();
+                context.selected.push(object);
+                context.exact = true;
+            } else {
+                context.clauses[active].clause = clause.with_origin_object(object);
+            }
+            world.cost_completion()
+        };
+        if let Some(object) = exact {
+            return Some(complete(object) && emit(Action::ChooseAdditionalCost { object }));
+        }
+        let mut projections = 0;
+        Some(
+            legality_work::rows(&self.state.objects)
+                .iter()
+                .enumerate()
+                .any(|(id, _)| {
+                    let object = self.object_ref(id as CardId);
+                    if !eligible(object) {
+                        return false;
+                    }
+                    if !independent {
+                        if projections == additional_costs::MAX_COST_GROUP_PROJECTIONS {
+                            legality_work::remaining_actions_manual();
+                        }
+                        projections += 1;
+                    }
+                    complete(object) && emit(Action::ChooseAdditionalCost { object })
+                }),
+        )
+    }
+
     pub(in crate::engine) fn visit_origin_object_cost(
         &self,
         clause: CastCostClause,

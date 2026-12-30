@@ -3,7 +3,7 @@ use super::*;
 use untap_rules::UntapCause;
 
 // The remaining candidates can be proposed exactly after an indexed handoff.
-const MAX_COST_GROUP_PROJECTIONS: usize = 16;
+pub(super) const MAX_COST_GROUP_PROJECTIONS: usize = 16;
 
 pub(super) fn chosen_cost_creature_matches<W: ability_world::CharacteristicWorld + ?Sized>(
     world: &W,

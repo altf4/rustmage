@@ -7687,6 +7687,9 @@ impl Game {
                 if s.active_announcement().paying_escape().is_some() {
                     return self.visit_escape_exiles(proposed, &mut emit);
                 }
+                if let Some(done) = self.visit_compound_spell_cost_choices(proposed, &mut emit) {
+                    return done;
+                }
                 if let Some(clause) = s.active_announcement().ordered_origin_object_cost() {
                     return self.visit_origin_object_cost(clause, proposed, &mut emit);
                 }
