@@ -11988,6 +11988,18 @@ impl Game {
                         .count();
                     self.draw_many(item.controller, count as u128);
                 }
+                Instruction::MillControllerAndDamageTargetPlayerByManaValue(count) => {
+                    if let Some(player) = self.program_players(PlayerSet::Targeted, &item).next() {
+                        let amount = self.mill_public_mana_value(item.controller, count);
+                        self.apply_damage_batch(&[DamageEvent {
+                            source: self.program_damage_source(&item),
+                            target: Target::Player(player),
+                            amount,
+                            combat: false,
+                            preventable: true,
+                        }]);
+                    }
+                }
                 Instruction::Mill(players, amount) => {
                     let players: Vec<_> = self.program_players(players, &item).collect();
                     self.mill_batch(&players, amount, &item);

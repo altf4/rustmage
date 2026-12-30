@@ -131,9 +131,8 @@ const MILL_DAMAGE: CardRules = CardRules {
         &[
             Instruction::may_for(PlayerSet::Targeted, 2),
             Instruction::draw(3),
-            Instruction::Skip(2),
-            Instruction::mill(PlayerSet::Controller, 3),
-            Instruction::DamagePlayers(PlayerSet::Targeted, AmountValue::Fixed(3)),
+            Instruction::Skip(1),
+            Instruction::MillControllerAndDamageTargetPlayerByManaValue(3),
         ],
     ),
     ..CardRules::EMPTY

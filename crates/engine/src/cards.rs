@@ -8215,6 +8215,8 @@ pub enum Instruction {
         maximum: u16,
     },
     Mill(PlayerSet, MillAmount),
+    /// Mill for the controller, then deal the total mana value of the public results to the targeted player.
+    MillControllerAndDamageTargetPlayerByManaValue(u16),
     /// Draw once and repeat the preceding mill when two cards it milled share a card type.
     DrawAndRepeatMillingIfSharedType,
     /// Inherent rad-counter trigger: mill, lose life, then remove rad counters.

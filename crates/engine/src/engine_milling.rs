@@ -37,6 +37,14 @@ impl Game {
         .count()
     }
 
+    pub(super) fn mill_public_mana_value(&mut self, player: Player, maximum: u16) -> i128 {
+        self.mill_batch_up_to(&[player], usize::from(maximum))
+            .iter()
+            .filter(|event| event.moved && self.public_milled_object(event.after))
+            .map(|event| i128::from(event.before.card.fixed_mana_value()))
+            .sum()
+    }
+
     pub(super) fn milled_cards_share_type(&self) -> bool {
         let mut types = 0;
         match self.state.resolving.as_ref() {
