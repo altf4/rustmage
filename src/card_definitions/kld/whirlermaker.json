@@ -71,7 +71,7 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "a40997ae1cb1776429c3234cdda772c6edc19e84f6caf69db2a67c031b0c1202"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_colorless_cards.rs::pummeler_doubles_its_live_power_and_whirlermaker_makes_a_flying_thopter"
   ]

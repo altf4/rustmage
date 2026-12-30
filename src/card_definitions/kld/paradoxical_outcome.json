@@ -121,7 +121,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "cf233f3e68536699938a0342ff1f834b6851ee3e5a9b38a921667191e10d07e2"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_white_blue_cards.rs::paradoxical_outcome_returns_foreign_cards_but_draws_only_for_own_arrivals"
   ]

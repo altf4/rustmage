@@ -51,7 +51,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "71d5da2338b4c762ca0aa6f9f8a49167f2780c5943db8fdafeb83c87d15e8301"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_black_red_cards.rs::energy_spell_rewards_the_gorger_once_per_gain_and_preserves_other_effects"
   ]

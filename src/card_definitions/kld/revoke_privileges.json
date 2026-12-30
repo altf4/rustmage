@@ -126,7 +126,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "74039916e8df74876a8fd234495a4c39589cee676b62e58aeb08c2e3488c0c10"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_white_blue_cards.rs::revoke_privileges_blocks_combat_and_crew_but_keeps_activated_abilities"
   ]

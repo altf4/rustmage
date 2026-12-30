@@ -66,7 +66,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "16676b947befa5a620237fe8d2a7688ac6ebc20671295d980962cfe15023b6a1"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_white_blue_cards.rs::exhibition_and_aviator_create_their_exact_distinct_token_factories"
   ]

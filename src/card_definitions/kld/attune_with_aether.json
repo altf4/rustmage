@@ -61,7 +61,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "ff7d33bae83a54b89528465af90722faa7b30fb096a729216927a32c17c0d9b4"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_green_gold_cards.rs::attune_reveals_only_a_basic_land_and_awards_energy_even_on_decline"
   ]

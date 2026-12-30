@@ -96,7 +96,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "d4da43497828060db028ceb9aebe7f49aa4507777c7aa45a46d0128bb12b0ac0"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_black_red_cards.rs::energy_activated_creatures_pay_exact_costs_and_only_the_renegade_taps"
   ]

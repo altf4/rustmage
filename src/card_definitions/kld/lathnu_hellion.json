@@ -86,7 +86,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "262db0d7acb3d421de32140a121b10388a066e621837fefb00b2ae0acf6eacdb"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_black_red_cards.rs::hellion_end_step_payment_keeps_exact_source_and_declining_sacrifices_it"
   ]

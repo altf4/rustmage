@@ -76,7 +76,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "46f813cdadd231883d2495eb62ed9de30448afaae8cfafaf6a3fb0dd0b3cd4e9"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_black_red_cards.rs::built_to_smash_requires_an_attacker_and_grants_trample_only_to_artifacts"
   ]

@@ -61,7 +61,7 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "68d967ef107cb348f413fe8a4d67f2b962e26634ace43c9f9da744283e93d6aa"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_colorless_vehicles.rs::vehicles_accept_the_printed_crew_minimum_and_use_their_printed_stats",
     "tests/kld_colorless_vehicles.rs::fleetwheel_animates_on_entry_and_the_cruiser_and_dragster_keep_haste_and_trample"

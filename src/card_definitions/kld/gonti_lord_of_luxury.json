@@ -86,7 +86,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "d3b07c4e381e55805d328762dfd0732d51cfc4d291d6854e39f77939270c6201"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_black_red_cards.rs::gonti_keeps_exact_private_cast_permission_after_leaving"
   ]

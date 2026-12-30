@@ -66,7 +66,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "fbd22c97925df6e672315e1194f78a9279677c271c1080b3078efb737669308c"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_white_blue_cards.rs::insidious_will_counters_retargets_and_copies_using_three_distinct_modes"
   ]

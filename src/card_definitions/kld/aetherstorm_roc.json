@@ -121,7 +121,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "51750a1f2ba823808f2e953f4b81d7f4c1d11a8aef100bbea39b6bb73c0dfc32"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_white_blue_cards.rs::aetherstorm_roc_counts_own_creatures_and_can_attack_with_zero_targets"
   ]

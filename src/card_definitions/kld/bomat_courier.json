@@ -81,7 +81,7 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "b2523e5bdba79b7159ff528d503635cae5f624872063db777847e73058b76daf"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_colorless_cards.rs::courier_exiles_a_hidden_exact_card_and_sacrifices_itself_to_recover_it"
   ]

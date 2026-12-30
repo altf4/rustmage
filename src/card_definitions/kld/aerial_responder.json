@@ -61,7 +61,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "5dd5ab749baa5c50b21b79f71c66fa48bea9ed5b71a03e4fa690c2492d55e370"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_white_blue_cards.rs::aerial_responder_flies_and_attacks_untapped_with_lifelink"
   ]

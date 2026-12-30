@@ -86,7 +86,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "b66ade6c019994ba4f0f86a08e67c7d85abb01556c81ac28ea48e7bf828b347d"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_white_blue_cards.rs::fabrication_uses_printed_counts_and_both_branches_with_the_angels_anthem"
   ]

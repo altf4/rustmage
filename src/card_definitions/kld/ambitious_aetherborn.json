@@ -51,7 +51,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "00e19e307cb6c21b5b6b6a1f3f1478dee5a9b50533b4f8873424475b25186dda"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_black_red_cards.rs::fabricate_elects_exact_counter_or_servo_branches"
   ]

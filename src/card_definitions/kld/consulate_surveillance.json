@@ -66,7 +66,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "02a1681ad2f879daf89dfd6997a9e552049b9a89a9bdf10e6dae5327a366a5ba"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_white_blue_cards.rs::consulate_surveillance_pays_two_and_shields_its_controller_from_the_exact_source"
   ]

@@ -96,7 +96,7 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "c0c7733553c1b01b78ca7963b969a93cfb308254c38171cdd8b622cab313f7eb"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_black_red_cards.rs::chandra_pyrogenius_uses_each_loyalty_route_and_targets_player_or_walker"
   ]

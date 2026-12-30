@@ -61,7 +61,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "524b00c46f19a86d7e7a91ef201c759b951966343461552c3575b9419fe931c3"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_green_gold_cards.rs::stomper_and_judge_use_fixed_life_and_distinct_creature_counts"
   ]

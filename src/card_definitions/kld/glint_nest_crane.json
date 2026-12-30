@@ -71,7 +71,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "c28c55e6909442b3cbd89f4ae1a8c0225a62f5d7047b722e6b9b57256de54d85"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_white_blue_cards.rs::glint_nest_crane_privately_looks_at_four_and_only_reveals_the_chosen_artifact"
   ]

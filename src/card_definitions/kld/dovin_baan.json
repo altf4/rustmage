@@ -116,7 +116,7 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "e8fefad540697f460499e3fbae11e1a643b0684d874801f6b002f9cd21005cf8"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_white_blue_cards.rs::dovins_loyalty_abilities_lock_one_source_draw_and_create_the_exact_untap_emblem"
   ]

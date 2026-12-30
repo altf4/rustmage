@@ -56,7 +56,7 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "c2d889216745aaeef8bb54127d6640c91bb10d2cd69facd9d51f035970c39bbd"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_colorless_vehicles.rs::vehicles_accept_the_printed_crew_minimum_and_use_their_printed_stats",
     "tests/kld_colorless_vehicles.rs::ballista_damages_its_target_when_attacking_and_stomper_rejects_a_two_power_blocker"

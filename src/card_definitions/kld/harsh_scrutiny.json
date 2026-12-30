@@ -56,7 +56,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "5bb6f9b98db2ce06aa45f59304164534a61d8423533b3b31f50d740c44a1e94a"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_black_red_cards.rs::harsh_scrutiny_reveals_hand_and_scries_even_without_a_creature"
   ]

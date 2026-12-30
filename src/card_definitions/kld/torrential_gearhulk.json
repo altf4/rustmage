@@ -81,7 +81,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "6e6cb02202ee3c13fa4742cf2788ec678cc9a02c5e47a79ea87a2ea7a62fb595"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_white_blue_cards.rs::torrential_gearhulk_recasts_only_an_own_instant_and_exiles_the_result"
   ]

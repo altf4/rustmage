@@ -91,7 +91,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "6f8df4579d0ede88159770f7753b6a0476112b34f7e6b4ce11dc9e2b2a6cae82"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_white_blue_cards.rs::aethersquall_ancient_earns_energy_only_on_its_upkeep_and_bounces_other_creatures"
   ]

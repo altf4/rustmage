@@ -126,7 +126,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "2c9a0df947477ab34cc33ece6e5d6016bfab5bebfce2c850faeb15ceb582100e"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_black_red_cards.rs::demon_of_dark_schemes_shrinks_others_counts_deaths_and_reanimates_tapped"
   ]

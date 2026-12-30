@@ -81,7 +81,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "65859631f4032657b7183435ab6a2aede5dc4c0d01f9190c5a9e0436610cfe82"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_green_gold_cards.rs::cub_and_voyager_trigger_only_on_damage_to_the_player"
   ]

@@ -81,7 +81,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "8dc5edde8187e2b70846d66215ab91e69907205d4d9f812d64f5cb3efca0604a"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_white_blue_cards.rs::thriving_creatures_can_decline_or_pay_to_grow_only_on_their_attack"
   ]

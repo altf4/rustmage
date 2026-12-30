@@ -101,7 +101,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "39795246cebc1102a9ff2632db8525277bab2cfcf6687e372cf3c135285509c4"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_green_gold_cards.rs::handicraft_charges_for_each_entrant_and_sacrifices_for_the_group_bonus"
   ]

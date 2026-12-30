@@ -61,7 +61,7 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "926c1facf16dd5f4d6f4b10d5d63a1c9e2574419564bc53ac1d8d1cf3fec82e3"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_green_gold_cards.rs::wildest_dreams_pays_twice_x_then_exiles_on_actual_resolution"
   ]

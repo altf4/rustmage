@@ -91,7 +91,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "3315f404e09113865641aae1bfe42c054d278726205f3892fc5db66c8021055e"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_black_red_cards.rs::exact_energy_spend_controls_the_two_removal_effects"
   ]

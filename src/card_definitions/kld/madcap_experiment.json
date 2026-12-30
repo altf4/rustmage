@@ -76,7 +76,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "bccbcba58bb43321cff8defb3fdc5034e9ec035692c1add453e437e2eb069fdf"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_black_red_cards.rs::madcap_experiment_puts_first_artifact_into_play_and_counts_public_reveals"
   ]

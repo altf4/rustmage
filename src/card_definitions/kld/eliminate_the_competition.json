@@ -66,7 +66,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "f4168d234456d012d8a2ce564a56b351eaf5249bcb823bec5a91952f73274781"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_black_red_cards.rs::eliminate_binds_same_x_to_distinct_target_and_sacrifice_groups"
   ]

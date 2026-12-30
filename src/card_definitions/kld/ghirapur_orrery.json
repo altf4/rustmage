@@ -76,7 +76,7 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "6c7ce559a364a60857e8650a82f94b107b272749e1484935151637fb6d6168cd"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_colorless_cards.rs::orrery_gives_both_players_an_extra_land_and_rechecks_the_active_hand"
   ]

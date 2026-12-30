@@ -66,7 +66,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "b3df1c1e85cb2d97731e605f31f87f17142c2615bb8ca129a11406f60d48e143"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_black_red_cards.rs::lost_legacy_exiles_matching_selected_cards_and_replaces_only_hand_cards"
   ]

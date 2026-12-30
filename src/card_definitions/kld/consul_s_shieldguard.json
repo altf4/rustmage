@@ -111,7 +111,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "674a82fdbe2f5d0fa3e96d05964ede67858a7b09d0b3faf2efb2970925a8789e"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_white_blue_cards.rs::white_attack_energy_targets_another_actual_attacker_and_can_be_declined"
   ]

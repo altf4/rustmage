@@ -76,7 +76,7 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "3799f79a5c05958d1ece31834dd9fcdfbff4c8a12250e74100cff97b74c7130d"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_colorless_cards.rs::timepiece_mills_then_exiles_itself_to_shuffle_its_exact_graveyard_targets"
   ]

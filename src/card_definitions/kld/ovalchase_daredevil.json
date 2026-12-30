@@ -51,7 +51,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "d298086bd98724963ea74979649e3a88b6a6996987ee4eed32106b1a29694229"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_black_red_cards.rs::artifact_entry_triggers_optional_exact_graveyard_return_or_loot"
   ]

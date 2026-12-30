@@ -111,7 +111,7 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "24ea81a2d3af5354b63d907b8e92a486a7e111160662f0d0745d95c50e7379d6"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_colorless_cards.rs::stash_mills_five_then_offers_a_newly_milled_or_prior_artifact_for_the_top"
   ]

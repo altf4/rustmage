@@ -86,7 +86,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "57a249d123937852d5d6b921cc08cb3162a0aec09cf5aa19dc857e460b5ac459"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_white_blue_cards.rs::hightide_hermit_keeps_defender_but_can_attack_after_its_payment"
   ]

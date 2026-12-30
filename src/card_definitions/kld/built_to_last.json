@@ -76,7 +76,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "3118ec7bd0003eece42cd370688c90264d6e181800dbc20476aa7c23b56fee7a"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_white_blue_cards.rs::built_to_last_checks_artifact_before_granting_indestructible"
   ]

@@ -81,7 +81,7 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "7bd6b10b1770645f10e9c4d8711b147fdec8a971462373a0abd3eb209d7dda78"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_colorless_cards.rs::tower_is_instant_sorcery_only_and_its_exact_energy_cost_funds_damage"
   ]

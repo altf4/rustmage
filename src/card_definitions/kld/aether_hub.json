@@ -66,7 +66,7 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "b46c0f57ff906bc8476bec6a5b824bd31bdc117102a4237163619681a4fc5694"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_colorless_cards.rs::aether_hub_can_tap_for_colorless_or_spend_its_entry_energy_for_blue"
   ]

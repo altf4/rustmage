@@ -116,7 +116,7 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "b4fb8238a68cf95c33b0ebe07834278a22d9f0d92d6cc55f749bdf07b24c675d"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_green_gold_cards.rs::depala_stacks_her_two_lords_and_reveals_all_paid_x_cards"
   ]

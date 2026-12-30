@@ -76,7 +76,7 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "68fa4658b3e2d0407c791a45e5dafb19f0ce60bce0e90be3265f5a2cacbfcf5a"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_green_gold_cards.rs::gearsmith_returns_its_owners_artifact_land_or_creature"
   ]

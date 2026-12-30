@@ -121,7 +121,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "626f92795c12ae4322d7df666d968bcfc10bcec3d3f8740db3b0bbae4ce668b3"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_white_blue_cards.rs::metallurgic_summonings_uses_cast_mana_value_and_exiles_itself_at_six_artifacts"
   ]

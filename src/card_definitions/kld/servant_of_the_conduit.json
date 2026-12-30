@@ -76,7 +76,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "c9235f61c687a10d665b753135d0d783adf6bf43d443047ecd6949499f774ee6"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_green_gold_cards.rs::servant_is_sick_on_entry_then_can_spend_energy_for_mana_without_the_stack"
   ]

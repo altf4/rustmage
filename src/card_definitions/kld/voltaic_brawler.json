@@ -96,7 +96,7 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "3248a7e8b2b95657fb5a2a5a4c04a6591a7ada47db6f372d537c2fac545d28ad"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_green_gold_cards.rs::attacking_energy_creatures_spend_the_printed_amount_for_their_own_bonus"
   ]

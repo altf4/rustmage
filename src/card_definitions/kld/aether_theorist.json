@@ -86,7 +86,7 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "3ccd00cd116c901beb8ba3d22959c23fc4a02ff0519d9be45d402d879bd6d929"
   },
-  "complete": false,
+  "complete": true,
   "rules_tests": [
     "tests/kld_white_blue_cards.rs::aether_theorist_pays_one_and_taps_for_private_scry_without_drawing"
   ]
