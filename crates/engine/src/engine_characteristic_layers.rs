@@ -317,7 +317,7 @@ struct SourceCreatureChange {
     subtypes: Option<SubtypeChange>,
 }
 
-fn controlled_names_for_type<W: CharacteristicWorld + ?Sized>(
+pub(super) fn controlled_battlefield_name_count<W: CharacteristicWorld + ?Sized>(
     world: &W,
     player: Player,
     name: &'static str,
@@ -395,7 +395,7 @@ fn source_conditional_creature<W: CharacteristicWorld + ?Sized>(
                         StaticAbilityFragment::SourceArtifactCreatureWhileControlNamed {
                             name,
                             minimum,
-                        } if controlled_names_for_type(world, object.controller, name)
+                        } if world.controlled_battlefield_name_count(object.controller, name)
                             >= usize::from(minimum) =>
                         {
                             Some((17, true, None))

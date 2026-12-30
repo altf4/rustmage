@@ -1141,6 +1141,9 @@ pub(super) trait CharacteristicWorld {
     fn name(&self, id: CardId) -> &'static str {
         characteristic_layers::name(self, id)
     }
+    fn controlled_battlefield_name_count(&self, controller: Player, name: &'static str) -> usize {
+        characteristic_layers::controlled_battlefield_name_count(self, controller, name)
+    }
     fn rules_name_matches(&self, id: CardId, chosen: crate::CardName) -> bool {
         let current = self.name(id);
         if !matches!(self.object(id).zone, Zone::Battlefield | Zone::Stack)

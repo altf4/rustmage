@@ -184,7 +184,7 @@ impl Game {
                 .as_ref()
                 .is_some_and(|crew| crew.payment.is_some())
             || definition.activation_snow_cost(slot) != 0
-            || definition.power_up_abilities().contains(&slot)
+            || legality_work::rows(definition.power_up_abilities()).contains(&slot)
             || self.has_loyalty_crew_cost(source, actor)
             || !self.crew_saddle_subject_matches(source, "Vehicle", false)
         {

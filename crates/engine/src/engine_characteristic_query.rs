@@ -2354,6 +2354,12 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn characteristic_row_owner(&self) -> Option<ability_evaluation::LayerOwner> {
         self.world.characteristic_row_owner()
     }
+    // This query preserves the underlying name, controller and zone. Share
+    // exactly that earlier-layer fact without sharing the full layer cache.
+    fn controlled_battlefield_name_count(&self, controller: Player, name: &'static str) -> usize {
+        self.world
+            .controlled_battlefield_name_count(controller, name)
+    }
     fn legendary(&self, id: CardId) -> bool {
         self.world.legendary(id)
     }
