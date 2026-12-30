@@ -29,23 +29,25 @@ const WALKER: CardRules = CardRules {
     )],
     ..CardRules::EMPTY
 };
-const SKIP: CardRules = untap_rule(StaticAbilityFragment::MaySkipOwnUntap);
-const LOCK: CardRules = untap_rule(StaticAbilityFragment::SelfUntap(
+macro_rules! untap_rule {
+    ($rule:expr) => {
+        CardRules {
+            effect: Effect::Creature(2, 2),
+            static_groups: &[StaticAbilityGroup {
+                line: 0,
+                first_layer: AbilityLayer::Rule,
+                fragments: &[$rule],
+            }],
+            ..CardRules::EMPTY
+        }
+    };
+}
+
+const SKIP: CardRules = untap_rule!(StaticAbilityFragment::MaySkipOwnUntap);
+const LOCK: CardRules = untap_rule!(StaticAbilityFragment::SelfUntap(
     UntapRestriction::ControllerStep,
 ));
-const OTHER_STEP: CardRules = untap_rule(StaticAbilityFragment::UntapDuringOtherUntapSteps);
-
-const fn untap_rule(rule: StaticAbilityFragment) -> CardRules {
-    CardRules {
-        effect: Effect::Creature(2, 2),
-        static_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[rule],
-        }],
-        ..CardRules::EMPTY
-    }
-}
+const OTHER_STEP: CardRules = untap_rule!(StaticAbilityFragment::UntapDuringOtherUntapSteps);
 
 fn named(name: &str) -> Card {
     Card::from_name(name).unwrap()

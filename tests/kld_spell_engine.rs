@@ -9,6 +9,10 @@ use rustmage_core::{
 const P: Player = Player::P0;
 const Q: Player = Player::P1;
 
+const fn one(rule: TargetRule) -> TargetPlan {
+    TargetPlan::Single(TargetSpec::one(rule))
+}
+
 const CAPTURE: CardRules = CardRules {
     effect: Effect::Aura(one(TargetRule::OPPOSING_CREATURE)),
     aura: Some(AuraSpec {
