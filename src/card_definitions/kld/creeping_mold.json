@@ -56,5 +56,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "182c6a6180f362c6a3950cd65e672c7a5729e9661e01f02a249d011305120575"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_green_gold_cards.rs::creeping_mold_accepts_one_artifact_enchantment_or_land_and_either_seat"
+  ]
 }

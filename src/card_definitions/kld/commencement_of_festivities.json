@@ -46,5 +46,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "39f1b2789c75c3cd94f467c96ef7be586747fc23e81488631d7d909160829df7"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_green_gold_cards.rs::commencement_prevents_combat_to_players_and_leaves_combat_to_creatures"
+  ]
 }

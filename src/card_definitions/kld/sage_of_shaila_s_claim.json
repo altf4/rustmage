@@ -56,5 +56,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "400ff2f98095ef242d57cd43c6701685903b65d75e41122ad3cfcb433ea02428"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_green_gold_cards.rs::energy_entry_and_paid_activations_use_the_player_reserve"
+  ]
 }

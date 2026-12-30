@@ -106,5 +106,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "2ea1fa38fd56ab212020d0c6f1c950ff48b463362db1a9cbd64aacff4f643264"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_green_gold_cards.rs::hydra_places_a_counter_and_grants_hexproof_independently"
+  ]
 }

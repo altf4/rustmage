@@ -36,5 +36,8 @@
     "response_sha256": "daea1bad1b144801ded429fb7fc11c29b2a81deaf37cf9fc9f6ea300e28af0d1",
     "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_green_gold_cards.rs::architect_counts_controlled_landfall_and_spends_eight_on_the_artifact_beast"
+  ]
 }
