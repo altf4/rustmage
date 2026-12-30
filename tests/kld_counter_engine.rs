@@ -633,7 +633,12 @@ fn sacrifice_x_targets_distinct_creatures_independently_of_the_payment_group() {
                 act(&mut game, Action::ChooseAdditionalCost { object });
             }
             Pending::PayCosts { .. } => {
-                let attempt = game.observe(player).attempt.unwrap().attempt_id;
+                let observation = game.observe(player);
+                assert!(
+                    observation.payment_request.is_some(),
+                    "ordinary mana has a payment request before the sacrifice identities are chosen",
+                );
+                let attempt = observation.attempt.unwrap().attempt_id;
                 let result = game
                     .auto_pay_mana(player, game.revision(), attempt, &AutoTapOptions::default())
                     .unwrap();
@@ -779,7 +784,9 @@ fn sacrifice_x_ordinary_donor_menus_share_the_funding_witness() {
         put(&mut game, player.other(), "Rule of Law", Zone::Battlefield);
         spawn(&mut game, player.other(), tap_observer, Zone::Battlefield);
         if contended {
-            put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+            let mana_creature = Card::from_name("Elvish Mystic").unwrap();
+            assert!(mana_creature.activation(0).mana_production().is_some());
+            spawn(&mut game, player, mana_creature, Zone::Battlefield);
         }
         for _ in 0..unrelated {
             put(

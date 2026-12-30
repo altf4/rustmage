@@ -5796,6 +5796,18 @@ impl Game {
             return None;
         }
         let a = self.state.announcing.as_ref()?;
+        let additional = a.additional_cost();
+        // The declared sacrifice count has its own ordered cost clause. Mana
+        // can be paid while the identities of those creatures are still open.
+        let sacrifice_after_mana = matches!(self.state.pending, Pending::PayCosts { .. })
+            && a.spell_sacrifice_count_x()
+            && additional.is_some_and(|spec| {
+                matches!(spec.kind, EffectChoiceKind::SacrificePermanents(_))
+            })
+            && a.cast_costs.as_ref().is_some_and(|costs| {
+                !costs.mana_paid
+                    && (!costs.mana_closed || costs.active_clause() == Some(CastCostClause::Mana))
+            });
         // A hybrid equivalent may still be pending during mode selection too.
         // Project a fixed payment only after that cost has been committed.
         if viewer != a.item.controller
@@ -5812,19 +5824,17 @@ impl Game {
             || a.needs_gift()
             || a.needs_bargain()
             || a.needs_evidence()
-            || a.additional_cost().is_some_and(forage::is_forage_cost) && a.forage.is_none()
+            || additional.is_some_and(forage::is_forage_cost) && a.forage.is_none()
             || a.needs_mana_cost()
             || a.activation_order_costs().is_some()
             || a.spell_order_costs.is_some()
             || (a.item.source?.card.tiered_costs().is_some() && a.item.mode.is_none())
-            || (a
-                .additional_cost()
-                .is_some_and(|spec| !forage::is_forage_cost(spec))
-                && !a
-                    .additional_cost()
-                    .is_some_and(|s| evidence::threshold(s).is_some())
-                // Untap choices only open *after* paying the activation.
-                && !a.additional_cost().is_some_and(|s| matches!(s.kind, EffectChoiceKind::UntapCreatures(_)))
+            || (additional.is_some_and(|spec| {
+                    !forage::is_forage_cost(spec)
+                        && evidence::threshold(spec).is_none()
+                        && !matches!(spec.kind, EffectChoiceKind::UntapCreatures(_))
+                })
+                && !sacrifice_after_mana
                 && a.additional.is_none()
                 && !a.additional_group_complete)
             || a.evidence.as_ref().is_some_and(|e| !e.complete)
