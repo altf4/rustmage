@@ -54,6 +54,7 @@ struct Layers {
     cycling_cards_in_graveyard: [Option<usize>; 2],
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
     filtered_counts: Vec<FilteredCount>,
+    noncreature_artifact_mana_values: Option<[i128; 2]>,
     hand_card_counts: Option<[usize; 2]>,
     continuous_land_plays: [Option<u64>; 2],
     controlled_creature_powers: [Option<Rc<ControlledCreaturePowers>>; 2],
@@ -163,6 +164,7 @@ pub(super) fn during_visit<T>(
             cycling_cards_in_graveyard: [None; 2],
             named_land_effects: None,
             filtered_counts: Vec::new(),
+            noncreature_artifact_mana_values: None,
             hand_card_counts: None,
             continuous_land_plays: [None; 2],
             controlled_creature_powers: [None, None],
@@ -911,6 +913,21 @@ pub(super) fn filtered_count<W: CharacteristicWorld + ?Sized>(
         });
     });
     value
+}
+
+pub(super) fn noncreature_artifact_mana_values<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    compute: impl FnOnce() -> [i128; 2],
+) -> [i128; 2] {
+    if let Some(totals) = current(world, |layers| layers.noncreature_artifact_mana_values).flatten()
+    {
+        return totals;
+    }
+    let totals = compute();
+    current(world, |layers| {
+        layers.noncreature_artifact_mana_values = Some(totals)
+    });
+    totals
 }
 
 pub(super) fn cycling_cards_in_graveyard<W: CharacteristicWorld + ?Sized>(

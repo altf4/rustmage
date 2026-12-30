@@ -1,6 +1,6 @@
 //! Earlier-layer count expressions; deliberately no derived-stat recursion.
 use super::*;
-use crate::cards::PLANESWALKER_KIND;
+use crate::cards::{ARTIFACT_KIND, CREATURE_KIND, PLANESWALKER_KIND};
 use ability_world::CharacteristicWorld;
 
 #[cfg(feature = "test-support")]
@@ -38,6 +38,17 @@ impl Game {
     pub fn take_graveyard_count_rows() -> usize {
         GRAVEYARD_COUNT_ROWS.replace(0)
     }
+}
+
+const CONTROLLED_NONCREATURE_ARTIFACTS: CountFilter = CountFilter {
+    exclude: CREATURE_KIND,
+    ..CountFilter::controlled(ARTIFACT_KIND)
+};
+
+fn record_total_mana_value_walk(rows: usize) {
+    legality_work::charge(rows);
+    #[cfg(feature = "test-support")]
+    TOTAL_MANA_VALUE_ROWS.set(TOTAL_MANA_VALUE_ROWS.get().saturating_add(rows));
 }
 
 #[cfg(feature = "test-support")]
@@ -330,6 +341,51 @@ impl Game {
                     && filter.other
                     && self.exact_source_matches_count(world, inclusive, source, owner),
             )
+    }
+
+    fn noncreature_artifact_mana_value<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        controller: Player,
+    ) -> i128 {
+        // A cast departure moves one card from an off-battlefield zone onto
+        // the stack. The battlefield objects and their layer-four type and
+        // mana-value inputs agree across these proposals. A payment or entry
+        // projection can change them and owns a separate cache.
+        if matches!(
+            world.layer_owner(),
+            Some(ability_evaluation::LayerOwner::Cast { .. })
+        ) {
+            self.noncreature_artifact_mana_value_in_world(self, controller)
+        } else {
+            self.noncreature_artifact_mana_value_in_world(world, controller)
+        }
+    }
+
+    fn noncreature_artifact_mana_value_in_world<W: CharacteristicWorld + ?Sized>(
+        &self,
+        world: &W,
+        controller: Player,
+    ) -> i128 {
+        ability_evaluation::during_visit(world, || {
+            ability_evaluation::noncreature_artifact_mana_values(world, || {
+                record_total_mana_value_walk(self.state.objects.len());
+                let mut totals = [0i128; 2];
+                for id in 0..self.state.objects.len() {
+                    let id = id as CardId;
+                    let object = world.object(id);
+                    if object.zone == Zone::Battlefield
+                        && world.kinds(id) & (ARTIFACT_KIND | CREATURE_KIND) == ARTIFACT_KIND
+                    {
+                        let total = &mut totals[object.controller.index()];
+                        *total = total
+                            .checked_add(i128::from(world.mana_value(id)))
+                            .capacity("total mana value exhausted");
+                    }
+                }
+                totals
+            })[controller.index()]
+        })
     }
 
     pub(super) fn stat_value(&self, value: StatValue, source: ObjectRef, owner: Player) -> i128 {
@@ -1686,11 +1742,11 @@ impl Game {
                     .max()
                     .unwrap_or(0),
             ),
+            StatValue::TotalManaValue(CONTROLLED_NONCREATURE_ARTIFACTS) => {
+                self.noncreature_artifact_mana_value(world, owner)
+            }
             StatValue::TotalManaValue(filter) => {
-                let rows = self.state.objects.len();
-                legality_work::charge(rows);
-                #[cfg(feature = "test-support")]
-                TOTAL_MANA_VALUE_ROWS.set(TOTAL_MANA_VALUE_ROWS.get().saturating_add(rows));
+                record_total_mana_value_walk(self.state.objects.len());
                 objects()
                     .filter(|&(id, o)| {
                         Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
