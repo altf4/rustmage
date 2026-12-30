@@ -66,21 +66,56 @@ struct ContributorProviders {
     keywords: Vec<CardId>,
 }
 
-fn purely_attached_rules(card: Card) -> bool {
-    let mut fragments = card.static_fragments();
-    fragments.clone().next().is_some()
-        && fragments.all(|fragment| {
-            matches!(
-                fragment,
-                StaticAbilityFragment::AttachedCannotCrewVehicles
-                    | StaticAbilityFragment::AttachedActivationsProhibited
-                    | StaticAbilityFragment::AttachedNonmanaActivationsProhibited
-                    | StaticAbilityFragment::CombatRestriction(crate::cards::CombatRestriction {
-                        subject: Subject::Attached,
-                        ..
-                    })
-            )
-        })
+// These are the printed fragments interpreted by the additive provider loop
+// in layered_stats. Other layers and linked attachments are evaluated separately.
+fn supplies_additive_stats(fragment: &StaticAbilityFragment) -> bool {
+    matches!(
+        fragment,
+        StaticAbilityFragment::DeathBaronLord
+            | StaticAbilityFragment::ScalingModifier(_)
+            | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
+            | StaticAbilityFragment::ControlledCreaturesWithCounterBonus { .. }
+            | StaticAbilityFragment::ControlledCreaturesWithManaValueAtMostBonus { .. }
+            | StaticAbilityFragment::ControlledMulticoloredCreatureBonus { .. }
+            | StaticAbilityFragment::CreatureGroupTapStateBonus { .. }
+            | StaticAbilityFragment::CreatureGroupBonus { .. }
+            | StaticAbilityFragment::CreatureGroupScaling { .. }
+            | StaticAbilityFragment::CreatureGroupRecipientScaling { .. }
+            | StaticAbilityFragment::ControlledCreatureBonusPerSubtype { .. }
+            | StaticAbilityFragment::NontokenCreatureBonusPerSameName
+            | StaticAbilityFragment::ControlledLegendaryCreatureBonus(_)
+            | StaticAbilityFragment::OtherControlledLegendaryCreatureBonus(_)
+            | StaticAbilityFragment::ControlledLegendaryCreatureScaling { .. }
+    )
+}
+
+// These are the shared printed providers read by the fallback battlefield
+// loop in base_keywords. Intrinsic, attached, and evaluated layer-six
+// keywords have their own lookups.
+fn supplies_battlefield_keywords(fragment: &StaticAbilityFragment) -> bool {
+    matches!(
+        fragment,
+        StaticAbilityFragment::OwnTurnSourceAndKindCreatureWard { .. }
+            | StaticAbilityFragment::ControlledTransformedKeywordsAndWard { .. }
+            | StaticAbilityFragment::ControlledSubtypeUnionKeywords { .. }
+            | StaticAbilityFragment::ControlledAttackersWithoutSubtype { .. }
+            | StaticAbilityFragment::ControlledEquippedSubtypeKeywords { .. }
+            | StaticAbilityFragment::GrantRiotToOtherControlledSubtype(_)
+            | StaticAbilityFragment::ConditionalEquippedCreatureKeywords { .. }
+            | StaticAbilityFragment::ControlledEquippedCreatureKeywords(_)
+            | StaticAbilityFragment::ControlledTappedKeywords { .. }
+            | StaticAbilityFragment::ControlledUntappedCreatureKeywords { .. }
+            | StaticAbilityFragment::OtherControlledLegendaryCreatureKeywords(_)
+            | StaticAbilityFragment::ControlledMulticoloredCreatureKeywords(_)
+            | StaticAbilityFragment::ControlledOtherTappedLegendaryCreatureKeywords { .. }
+            | StaticAbilityFragment::ControlledUntappedSubtypeKeywords { .. }
+            | StaticAbilityFragment::PlusOnePlacedKeywords { .. }
+            | StaticAbilityFragment::DeathBaronLord
+            | StaticAbilityFragment::KeywordGrant(_)
+            | StaticAbilityFragment::StaticRuleGrant(_)
+            | StaticAbilityFragment::CounterKeywords(_)
+            | StaticAbilityFragment::CounterRule(_)
+    )
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -149,34 +184,19 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         let mut index: Option<StatProviderIndex> = None;
         for (slot, &source) in legality_work::rows(sources).iter().enumerate() {
             let card = self.world.object(source).card;
-            let mut fragments = card.static_fragments();
-            let nonempty = fragments.clone().next().is_some();
-            let source_only = nonempty
-                && fragments.clone().all(|fragment| {
+            let mut modifiers = card
+                .static_fragments()
+                .filter(|fragment| supplies_additive_stats(fragment));
+            let has_modifiers = modifiers.clone().next().is_some();
+            let source_only = has_modifiers
+                && modifiers.all(|fragment| {
                     matches!(
                         fragment,
                         StaticAbilityFragment::ScalingModifier(modifier)
                             if modifier.subject == crate::cards::ScalingSubject::Source
                     )
                 });
-            // A CDA already supplied this object's layer-seven base stats.
-            let cda_only = nonempty
-                && fragments
-                    .clone()
-                    .all(|fragment| matches!(fragment, StaticAbilityFragment::DynamicStats(_)));
-            // These clauses contribute earlier-layer abilities and indexed base
-            // values only. They never provide an additive stat term.
-            let enchanted_player_base_only = card.live_static_effects().iter().any(|effect| {
-                effect.recipients == crate::cards::LiveStatRecipients::EnchantedPlayerCreatures
-            }) && fragments.all(|fragment| {
-                matches!(fragment,
-                    StaticAbilityFragment::RemoveLiveAbilities(_)
-                    | StaticAbilityFragment::LiveBase(..)
-                    | StaticAbilityFragment::EnchantedPlayerNonmanaNonloyaltyActivationsProhibited
-                )
-            });
-            if source_only || cda_only || enchanted_player_base_only || purely_attached_rules(card)
-            {
+            if source_only || !has_modifiers {
                 let index = index.get_or_insert_with(|| StatProviderIndex {
                     shared: sources[..slot].to_vec(),
                     ..StatProviderIndex::default()
@@ -209,7 +229,13 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
         }
         let keywords = CharacteristicWorld::static_source_candidates(&query)
             .into_iter()
-            .filter(|&source| !purely_attached_rules(query.recipe(source).definition))
+            .filter(|&source| {
+                query
+                    .recipe(source)
+                    .definition
+                    .static_fragments()
+                    .any(supplies_battlefield_keywords)
+            })
             .collect();
         query.contributor_providers = Some(Box::new(ContributorProviders {
             attachments,
