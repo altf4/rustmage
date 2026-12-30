@@ -6660,6 +6660,8 @@ pub enum Instruction {
     PreventNextSourceDamageToController {
         color: Option<ChoiceColor>,
     },
+    /// Choose one exact source and prevent every hit on the controller this turn.
+    PreventChosenSourceDamageToControllerThisTurn,
     /// Prevent all hits from that source in its next simultaneous damage event.
     PreventNextSourceDamageToAll {
         color: ChoiceColor,
@@ -6686,6 +6688,7 @@ pub enum Instruction {
     PreventDamageFromCreaturesThisTurn,
     PreventCombatFromCreaturesWithoutKeywordThisTurn(Keywords),
     PreventAttackerCombatDamageThisTurn,
+    PreventCombatDamageToPlayersThisTurn,
     PreventCombatFromCreaturesWithoutColorThisTurn(u8),
     /// Prevent up to this much damage to one exact target from one chosen source this turn.
     PreventChosenSourceDamageToTarget {

@@ -673,13 +673,13 @@ check_record!(
 check_record!(
     DamageSourceChoiceView,
     switch [],
-    replay [player, candidates, stack_objects, limit, required_color, all_recipients]
+    replay [player, candidates, stack_objects, limit, required_color, all_recipients, through_end_of_turn]
 );
 
 check_record!(
     ChosenSourceShieldView,
     switch [],
-    replay [id, source, controller, chosen, permanent, turn, combat_token, limit, required_color, all_recipients]
+    replay [id, source, controller, chosen, permanent, turn, combat_token, limit, required_color, all_recipients, through_end_of_turn]
 );
 
 check_record!(

@@ -24,6 +24,8 @@ pub struct DamageSourceChoiceView {
     pub required_color: Option<crate::cards::ChoiceColor>,
     #[serde(skip_serializing_if = "is_false")]
     pub all_recipients: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub through_end_of_turn: bool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -51,6 +53,8 @@ pub struct ChosenSourceShieldView {
     pub required_color: Option<crate::cards::ChoiceColor>,
     #[serde(skip_serializing_if = "is_false")]
     pub all_recipients: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub through_end_of_turn: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -526,14 +530,17 @@ impl Game {
         (objects, stack_objects)
     }
     pub(super) fn choose_source_prevention(&mut self, ability: u16) {
-        self.start_source_prevention_choice(Some(ability), None, None, false);
+        self.start_source_prevention_choice(Some(ability), None, None, false, false);
     }
     pub(super) fn choose_source_prevention_recipients(
         &mut self,
         color: Option<crate::cards::ChoiceColor>,
         all_recipients: bool,
     ) -> bool {
-        self.start_source_prevention_choice(None, None, color, all_recipients)
+        self.start_source_prevention_choice(None, None, color, all_recipients, false)
+    }
+    pub(super) fn choose_turn_source_prevention(&mut self) -> bool {
+        self.start_source_prevention_choice(None, None, None, false, true)
     }
     pub(super) fn choose_capped_source_prevention(
         &mut self,
@@ -563,6 +570,7 @@ impl Game {
             }),
             None,
             false,
+            false,
         )
     }
     fn start_source_prevention_choice(
@@ -571,6 +579,7 @@ impl Game {
         limit: Option<SourceDamageLimitView>,
         required_color: Option<crate::cards::ChoiceColor>,
         all_recipients: bool,
+        through_end_of_turn: bool,
     ) -> bool {
         let player = self
             .state
@@ -596,6 +605,7 @@ impl Game {
                 limit,
                 required_color,
                 all_recipients,
+                through_end_of_turn,
             },
             ability,
         ));
@@ -681,6 +691,7 @@ impl Game {
                 limit: choice.limit,
                 required_color: choice.required_color,
                 all_recipients: choice.all_recipients,
+                through_end_of_turn: choice.through_end_of_turn,
             },
             item,
             ability,
@@ -714,6 +725,7 @@ impl Game {
                     limit: None,
                     required_color: None,
                     all_recipients: false,
+                    through_end_of_turn: false,
                 },
                 item: item.clone(),
                 ability: None,
@@ -912,6 +924,9 @@ impl Game {
             .iter_mut()
             .find(|shield| shield.view.id == id)
             .or_rollback("chosen shield");
+        if active.view.through_end_of_turn {
+            return;
+        }
         if let Some(limit) = &mut active.view.limit {
             limit.remaining -= u16::try_from(prevented).capacity("capped prevention");
             if limit.remaining == 0 {

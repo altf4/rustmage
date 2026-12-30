@@ -236,6 +236,7 @@ pub enum CreatureDamageShieldScope {
     ControlledCreaturesFromColors(u8),
     CombatSourcesWithPowerAtMost(i128),
     CombatFromAttackers,
+    CombatToPlayers,
     CombatExceptEnchantedOrEnchantmentCreatures,
     CombatToControlledSubtype(&'static str),
     ToArtifactCreatures,
@@ -3313,6 +3314,10 @@ impl Game {
                         ),
                         CreatureDamageShieldScope::CombatFromAttackers => (
                             event.combat && creature_source && event.source.facts.attacking,
+                            DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
+                        ),
+                        CreatureDamageShieldScope::CombatToPlayers => (
+                            event.combat && matches!(event.target, Target::Player(_)),
                             DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
                         ),
                         CreatureDamageShieldScope::CombatSourcesWithPowerAtMost(maximum) => (

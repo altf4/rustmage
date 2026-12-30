@@ -72,7 +72,7 @@ const SOURCE_SHIELD: CardRules = CardRules {
                 kind: PlayerCounterKind::Energy,
                 amount: 2,
             }),
-            Instruction::PreventNextSourceDamageToController { color: None },
+            Instruction::PreventChosenSourceDamageToControllerThisTurn,
         ],
     )],
     ..CardRules::EMPTY
@@ -90,7 +90,7 @@ const DAMAGE_DEALER: CardRules = CardRules {
 const PLAYER_FOG: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
-        &[Instruction::PreventAttackerCombatDamageThisTurn],
+        &[Instruction::PreventCombatDamageToPlayersThisTurn],
     ),
     ..CardRules::EMPTY
 };

@@ -8491,6 +8491,11 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::PreventChosenSourceDamageToControllerThisTurn => {
+                    if self.choose_turn_source_prevention() {
+                        return Ok(());
+                    }
+                }
                 Instruction::PreventNextSourceDamageToAll { color } => {
                     if self.choose_source_prevention_recipients(Some(color), true) {
                         return Ok(());
@@ -9887,6 +9892,11 @@ impl Game {
                     .prevent_creature_damage_this_turn(
                         &item,
                         CreatureDamageShieldScope::CombatFromAttackers,
+                    ),
+                Instruction::PreventCombatDamageToPlayersThisTurn => self
+                    .prevent_creature_damage_this_turn(
+                        &item,
+                        CreatureDamageShieldScope::CombatToPlayers,
                     ),
                 Instruction::PreventCombatDamageFromPowerAtMostThisTurn(maximum) => self
                     .prevent_creature_damage_this_turn(
