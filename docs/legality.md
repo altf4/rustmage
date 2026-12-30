@@ -281,6 +281,26 @@ pair when it is selected. This preserves cancellation and keeps a
 requirement from disappearing in a long declaration. Never compel an
 attacker to pay an optional tax.
 
+## Shared event and characteristic queries
+
+Index previous and proposed target bindings once when committing a changed
+spell. Key bindings by target and exact object incarnation, and track the two
+controllers already seen in the new acquisition batch. Index targeted-ability
+observers by exact attachment or controller and applicable event. Commit in the
+original target and observer order.
+
+Evaluate entry multipliers once per batch. Share the effective artifact-or-creature
+qualification of each exact entrant with every trigger that observes that batch.
+An untap step builds one set of prohibited exact objects for its simultaneous
+attempts, including off-turn permanents. Check replacements after the cohort is
+locked.
+
+An immutable cast menu shares battlefield mana-value, devotion, and named-card
+counts. These earlier-layer facts remain valid when a proposed cast takes an
+off-battlefield card to the stack. Payment worlds evaluate their own changed
+battlefield sources. Source-specific prevention uses the exact source and
+recipient keys of each event and retains the applicable shields in stable order.
+
 ## Regression gates
 
 1. Add a small rules scenario and a larger adversarial version. Exercise

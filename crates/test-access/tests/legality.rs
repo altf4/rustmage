@@ -704,6 +704,17 @@ fn scan(root: &Path) -> BTreeSet<String> {
     // so that a refactor which drops a guard requires a review here.
     const REQUIRED: &[(&str, &str, &str)] = &[
         (
+            "engine_source_prevention.rs",
+            "source_prevention_candidates",
+            "matching_ids",
+        ),
+        ("engine_source_prevention.rs", "matching_ids", "get"),
+        (
+            "engine_untap_rules.rs",
+            "untap_objects",
+            "untap_step_blocked_objects",
+        ),
+        (
             "engine_ability_target_events.rs",
             "acquire_stack_target_set",
             "entry",
