@@ -559,8 +559,8 @@ fn courier_exiles_a_hidden_exact_card_and_sacrifices_itself_to_recover_it() {
     let mut game = scenario(P);
     let courier = put(&mut game, P, "Bomat Courier", Zone::Hand);
     let other = put(&mut game, P, "Bomat Courier", Zone::Battlefield);
+    let mountain = put(&mut game, P, "Mountain", Zone::Battlefield);
     let original = put(&mut game, P, "Island", Zone::Library);
-    let discarded = put(&mut game, P, "Mountain", Zone::Hand);
     let hidden = Card::from_name("Island").unwrap();
     cast(&mut game, courier, None);
     settle(&mut game);
@@ -569,6 +569,7 @@ fn courier_exiles_a_hidden_exact_card_and_sacrifices_itself_to_recover_it() {
     act(&mut game, Action::FinishAttackers);
     resolve(&mut game);
     assert_eq!(game.state.objects[original as usize].zone, Zone::Exile);
+    assert!(game.exiled_face_down(game.object_ref(original)));
     for viewer in [P, Q] {
         assert!(
             game.observe(viewer)
@@ -577,12 +578,36 @@ fn courier_exiles_a_hidden_exact_card_and_sacrifices_itself_to_recover_it() {
                 .all(|object| object.id != original || object.card != hidden)
         );
     }
-    activate(&mut game, courier, 0);
-    assert_eq!(game.state.objects[courier as usize].zone, Zone::Graveyard);
-    assert_eq!(game.state.objects[discarded as usize].zone, Zone::Graveyard);
-    settle(&mut game);
-    assert_eq!(game.state.objects[original as usize].zone, Zone::Hand);
-    assert_eq!(game.state.objects[other as usize].zone, Zone::Battlefield);
+    assert_eq!(game.state.players[P.index()].mana, [0; 6]);
+    let announcement = ability(courier, 0);
+    let mut short = game.clone();
+    short.state.objects[mountain as usize].tapped = true;
+    reject(&mut short, announcement.clone());
+
+    for nonempty in [false, true] {
+        let mut branch = game.clone();
+        let discarded = nonempty
+            .then(|| ["Forest", "Mind Stone"].map(|name| put(&mut branch, P, name, Zone::Hand)));
+        assert_eq!(
+            branch.observe(P).players[P.index()].hand_count,
+            if nonempty { 2 } else { 0 }
+        );
+        assert!(branch.legal_actions().contains(&announcement));
+        act(&mut branch, announcement.clone());
+        act(&mut branch, Action::TapMana { card: mountain });
+        finish_cost(&mut branch);
+        assert!(branch.object_view(mountain).tapped);
+        assert_eq!(branch.object_view(courier).zone, Zone::Graveyard);
+        if let Some(discarded) = discarded {
+            for card in discarded {
+                assert_eq!(branch.object_view(card).zone, Zone::Graveyard);
+            }
+        }
+        assert!(branch.exiled_face_down(branch.object_ref(original)));
+        settle(&mut branch);
+        assert_eq!(branch.object_view(original).zone, Zone::Hand);
+        assert_eq!(branch.object_view(other).zone, Zone::Battlefield);
+    }
 }
 
 #[test]
@@ -624,7 +649,12 @@ fn key_discards_for_an_optional_target_and_can_pay_to_draw_as_it_untaps() {
     let key = put(&mut game, P, "Key to the City", Zone::Battlefield);
     let creature = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
     let discarded = put(&mut game, P, "Island", Zone::Hand);
+    let retained = put(&mut game, P, "Forest", Zone::Hand);
     let drawn = put(&mut game, P, "Mountain", Zone::Library);
+    let mut empty = game.clone();
+    empty.move_object(discarded, Zone::Graveyard);
+    empty.move_object(retained, Zone::Graveyard);
+    reject(&mut empty, ability(key, 0));
     let mut no_target = game.clone();
     for (branch, recipient) in [(&mut game, Some(creature)), (&mut no_target, None)] {
         act(branch, ability(key, 0));
@@ -639,17 +669,13 @@ fn key_discards_for_an_optional_target_and_can_pay_to_draw_as_it_untaps() {
         if branch.legal_actions().contains(&Action::FinishTargets) {
             act(branch, Action::FinishTargets);
         }
-        let discard = Action::Discard { card: discarded };
-        let object = branch.object_ref(discarded);
-        let additional = Action::ChooseAdditionalCost { object };
-        for action in [discard, additional] {
-            if branch.legal_actions().contains(&action) {
-                act(branch, action);
-            }
-        }
-        finish_cost(branch);
-        resolve(branch);
+        let object = branch.object_ref(drawn);
+        reject(branch, Action::ChooseAdditionalCost { object });
+        choose_cost(branch, discarded);
         assert_eq!(branch.object_view(discarded).zone, Zone::Graveyard);
+        assert_eq!(branch.object_view(retained).zone, Zone::Hand);
+        resolve(branch);
+        assert_eq!(branch.object_view(key).zone, Zone::Battlefield);
         assert!(branch.object_view(key).tapped);
         assert_eq!(
             branch
@@ -666,6 +692,10 @@ fn key_discards_for_an_optional_target_and_can_pay_to_draw_as_it_untaps() {
     reach(&mut game, |game| {
         matches!(game.state.pending, Pending::ResolutionMana { .. })
     });
+    let mut decline = game.clone();
+    act(&mut decline, Action::DeclineResolutionMana);
+    resolve(&mut decline);
+    assert_eq!(decline.object_view(drawn).zone, Zone::Library);
     choose(&mut game, |action| {
         matches!(action, Action::PayResolutionMana { .. })
     });

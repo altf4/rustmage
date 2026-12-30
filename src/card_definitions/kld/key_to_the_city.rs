@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     )],
     activated: &[ActivatedAbility::battlefield(
         ActivationCost {
-            discard: true,
+            additional: Some(AdditionalCost::DISCARD),
             ..ActivationCost::TAP
         },
         TargetPlan::Single(TargetSpec::up_to(1, TargetRule::CREATURE)),
