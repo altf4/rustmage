@@ -285,3 +285,66 @@ fn blocker_spell_grants_trample_to_exact_declared_attackers_after_one_leaves_com
         assert_eq!(game.state.players[defender.index()].life, 17);
     }
 }
+
+#[test]
+fn an_empty_hand_in_either_seat_allows_the_restricted_creature_to_attack_and_block() {
+    const PROTOTYPE: CardRules = CardRules {
+        effect: Effect::Creature(5, 5),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::CombatRestriction(
+                CombatRestriction {
+                    subject: Subject::Source,
+                    attack: true,
+                    block: true,
+                    unless: Some(StepGuard::ActiveHandEmpty),
+                },
+            )],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &PROTOTYPE)]);
+    for (active, active_hand, defending_hand) in [
+        (Player::P0, true, false),
+        (Player::P1, false, true),
+        (Player::P0, true, true),
+    ] {
+        let defender = active.other();
+        let mut game = scenario(active);
+        let restricted_attacker = spawn(&mut game, active, Card::HillGiant, Zone::Battlefield);
+        let ordinary_attacker = put(&mut game, active, "Grizzly Bears", Zone::Battlefield);
+        let restricted_blocker = spawn(&mut game, defender, Card::HillGiant, Zone::Battlefield);
+        put(&mut game, defender, "Grizzly Bears", Zone::Battlefield);
+        if active_hand {
+            put(&mut game, active, "Mountain", Zone::Hand);
+        }
+        if defending_hand {
+            put(&mut game, defender, "Swamp", Zone::Hand);
+        }
+        let permitted = !active_hand || !defending_hand;
+        reach(&mut game, |g| g.state.pending == Pending::Attackers);
+        let attack = Action::Attack {
+            card: restricted_attacker,
+        };
+        assert_eq!(game.legal_actions().contains(&attack), permitted);
+        act(
+            &mut game,
+            Action::Attack {
+                card: ordinary_attacker,
+            },
+        );
+        act(&mut game, Action::FinishAttackers);
+        reach(&mut game, |g| g.state.pending == Pending::Blockers);
+        let block = Action::Block {
+            attacker: ordinary_attacker,
+            blocker: restricted_blocker,
+        };
+        assert_eq!(game.legal_actions().contains(&block), permitted);
+        if permitted {
+            act(&mut game, block);
+        } else {
+            reject(&mut game, block);
+        }
+    }
+}
