@@ -18979,9 +18979,17 @@ impl Game {
                     }
                 }
                 Instruction::ExchangeLifeWithSourcePower => {
-                    self.exchange_life_with_source_power(&item);
+                    self.exchange_life_with_source_stat(
+                        &item, item.controller, life_gain::ExchangedStat::Power,
+                    );
                 }
-                Instruction::ExchangeTargetLifeWithSourceToughness => {}
+                Instruction::ExchangeTargetLifeWithSourceToughness => {
+                    if let Some(player) = self.program_players(PlayerSet::Targeted, &item).next() {
+                        self.exchange_life_with_source_stat(
+                            &item, player, life_gain::ExchangedStat::Toughness,
+                        );
+                    }
+                }
                 Instruction::SetPlayersLife { players, value } => {
                     if let Some(total) = self.resolved_stat_value(&item, value) {
                         for player in self.program_players(players, &item) {

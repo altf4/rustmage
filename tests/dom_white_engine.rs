@@ -921,3 +921,21 @@ fn targeted_life_toughness_exchange_uses_exact_live_source_and_preserves_modifie
     assert_ne!(game.object_ref(source), exact);
     assert_eq!(stats(&game, source), (0, 13));
 }
+
+#[test]
+fn targeted_life_toughness_exchange_applies_life_loss_and_equal_value_base_setting() {
+    let definition = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &TARGET_LIFE_AND_TOUGHNESS_EXCHANGE)]);
+    let opponent = P.other();
+    for (life, final_life, toughness) in [(19, 9, 20), (14, 14, 15)] {
+        let mut game = scenario(P);
+        let source = spawn(&mut game, P, definition, Zone::Battlefield);
+        put(&mut game, P, "Bloodletter of Aclazotz", Zone::Battlefield);
+        game.add_counter(source, CounterKind::PlusOne, 1);
+        game.state.players[opponent.index()].life = life;
+        target_life_exchange(&mut game, source);
+        settle(&mut game);
+        assert_eq!(game.state.players[opponent.index()].life, final_life);
+        assert_eq!(stats(&game, source), (1, toughness));
+    }
+}

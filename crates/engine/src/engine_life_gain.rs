@@ -3,6 +3,11 @@ use super::ability_world::CharacteristicWorld;
 use super::*;
 use crate::cards::{ChoiceColor, StaticAbilityFragment};
 
+pub(super) enum ExchangedStat {
+    Power,
+    Toughness,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum LifeGainReplacement {
@@ -231,7 +236,12 @@ impl Game {
         }
     }
 
-    pub(super) fn exchange_life_with_source_power(&mut self, item: &SpellView) {
+    pub(super) fn exchange_life_with_source_stat(
+        &mut self,
+        item: &SpellView,
+        player: Player,
+        exchanged: ExchangedStat,
+    ) {
         let Some(source) = item.source.filter(|source| {
             self.on_battlefield(source.id)
                 && self.object_ref(source.id) == source.object
@@ -239,30 +249,33 @@ impl Game {
         }) else {
             return;
         };
-        let player = item.controller;
         let life = self.state.players[player.index()].life;
-        let power = self.stats(source.id).power;
-        let gain = if power > life {
+        let stats = self.stats(source.id);
+        let (value, base_power, base_toughness) = match exchanged {
+            ExchangedStat::Power => (stats.power, Some(life), None),
+            ExchangedStat::Toughness => (stats.toughness, None, Some(life)),
+        };
+        let gain = if value > life {
             if !self.can_gain_life(player) {
                 return;
             }
             self.plan_life_gain(
                 player,
-                power
+                value
                     .checked_sub(life)
                     .capacity("life exchange gain exhausted"),
             )
         } else {
             0
         };
-        let loss = (life > power).then(|| {
+        let loss = (life > value).then(|| {
             let amount = life
-                .checked_sub(power)
+                .checked_sub(value)
                 .capacity("life exchange loss exhausted");
             self.plan_life_loss(player, amount, 0)
         });
 
-        self.set_permanent_base_stats(item, Subject::Source, Some(life), None);
+        self.set_permanent_base_stats(item, Subject::Source, base_power, base_toughness);
         self.commit_life_gain(player, gain);
         if let Some(loss) = loss {
             self.apply_single_loss_plan(player, loss);
