@@ -561,10 +561,10 @@ impl Game {
         }
     }
     pub(super) fn marked_for_exile_on_exit(&self, object: ObjectRef) -> bool {
-        self.state
-            .zone_rules
-            .as_ref()
-            .is_some_and(|state| state.exile_on_exit.contains(&object))
+        self.state.zone_rules.as_ref().is_some_and(|state| {
+            legality_work::stack_spell_batch_rows(state.exile_on_exit.len());
+            state.exile_on_exit.contains(&object)
+        })
     }
 
     pub(super) fn mark_exile_on_exit(&mut self, object: ObjectRef) {
@@ -618,6 +618,12 @@ impl Game {
     ) -> Option<SpellResolutionReturn> {
         self.forget_dream_exile(object);
         if let Some(rules) = &mut self.state.zone_rules {
+            legality_work::stack_spell_batch_rows(
+                rules.exile_on_exit.len()
+                    + rules.graveyard_exile_spells.len()
+                    + rules.graveyard_bottom_spells.len()
+                    + rules.plot_spells.len(),
+            );
             if rules.exile_on_exit.contains(&object) {
                 rules.exile_on_exit.retain(|reference| *reference != object);
             }

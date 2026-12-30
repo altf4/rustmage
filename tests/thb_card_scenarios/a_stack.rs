@@ -702,3 +702,57 @@ fn stack_sweep_preserves_exact_departure_facts_on_an_uncounterable_cast_trigger(
     assert_eq!(game.state.players[p.index()].life, 23);
     assert_eq!(game.state.players[p.other().index()].life, 20);
 }
+
+#[test]
+fn stack_sweep_retires_aftermath_exit_marks_with_linear_work() {
+    let p = Player::P0;
+    let sweep = Card::from_name("Negate").unwrap();
+    let _rules = fixture_rules::activate(&[(sweep, &SWEEP_STACK)]);
+    for width in [8, 72] {
+        let mut game = scenario(p);
+        game.state.players[p.index()].mana = [400; 6];
+        let sweep_card = spawn(&mut game, p, sweep, Zone::Hand);
+        let unrelated = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+        game.mark_exile_on_exit(game.object_ref(unrelated));
+        let mut spells = Vec::new();
+        for _ in 0..width {
+            let card = put(&mut game, p, "Spring // Mind", Zone::Graveyard);
+            act(
+                &mut game,
+                Action::AnnounceSplit {
+                    card,
+                    half: SplitHalf::Right,
+                    method: CastMethod::Normal,
+                    flash_surcharge: false,
+                },
+            );
+            act(
+                &mut game,
+                Action::PayCosts {
+                    payment: [0, 2, 0, 0, 0, 4],
+                },
+            );
+            let view = game.object_view(card);
+            assert_eq!(view.zone, Zone::Stack);
+            assert!(view.exile_on_exit);
+            spells.push(view.reference);
+        }
+        cast(&mut game, sweep_card, None);
+        act(&mut game, Action::Pass);
+        Game::take_stack_spell_batch_rows();
+        act(&mut game, Action::Pass);
+        let rows = Game::take_stack_spell_batch_rows();
+        assert!(game.state.stack.is_empty());
+        for spell in spells {
+            let after = game.object_view(spell.card);
+            assert_eq!(after.zone, Zone::Exile);
+            assert_ne!(after.reference, spell);
+            assert!(!game.marked_for_exile_on_exit(spell));
+        }
+        assert!(game.object_view(unrelated).exile_on_exit);
+        assert!(
+            rows <= 40 * width + 128,
+            "{width} spells visited {rows} rows"
+        );
+    }
+}
