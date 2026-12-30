@@ -7154,6 +7154,8 @@ pub enum Instruction {
     SacrificeSourceWithoutCounter(CounterKind),
     /// Sacrifice the exact permanent chosen by the source's as-entry ability.
     SacrificeEntryChosenPermanent,
+    /// Sacrifice the exact permanent described by this ability's subject.
+    SacrificePermanentSubject(Subject),
     /// Grant a keyword this turn to the exact permanent selected as the source entered.
     GrantEntryChosenPermanentKeywords(Keywords),
     /// Pay a mandatory source sacrifice. A following Reflexive needs the

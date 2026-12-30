@@ -14459,6 +14459,7 @@ impl Game {
                         self.sacrifice_exact_source(&item);
                     }
                 }
+                Instruction::SacrificePermanentSubject(_) => {}
                 Instruction::SacrificeEntryChosenPermanent => {
                     if let Some(event) = item.event_object.as_ref()
                         && matches!(event.facts, EventObjectFacts::EntryChosenPermanent)
