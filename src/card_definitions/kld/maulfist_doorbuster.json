@@ -91,5 +91,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "dcd8a357cacc947e6d6359cc6789bcc6d1f4c8f0c4a64e4ec2c1953ebbe7a1df"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_black_red_cards.rs::doorbuster_binds_its_blocker_before_the_energy_decision"
+  ]
 }
