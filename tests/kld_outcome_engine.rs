@@ -80,8 +80,8 @@ const NAMED_SEARCH: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
         &[
-            Instruction::ChooseCardName { nonland: true },
-            Instruction::ExileTargetNamedCardsAndReplaceHand { maximum: 1 },
+            Instruction::ChooseNonartifactNonlandCardName,
+            Instruction::ExileAnyNumberTargetNamedCardsAndReplaceHand,
         ],
     ),
     ..CardRules::EMPTY

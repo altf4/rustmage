@@ -7261,13 +7261,17 @@ impl Game {
                 }
                 Instruction::ChooseCardName { .. }
                 | Instruction::ChooseNonbasicCardName
-                | Instruction::ChooseArtifactCardName => {
+                | Instruction::ChooseArtifactCardName
+                | Instruction::ChooseNonartifactNonlandCardName => {
                     let kind = match instruction {
                         Instruction::ChooseCardName { nonland: false } => EntryChoiceKind::CardName,
                         Instruction::ChooseCardName { nonland: true } => {
                             EntryChoiceKind::NonlandCardName
                         }
                         Instruction::ChooseArtifactCardName => EntryChoiceKind::ArtifactCardName,
+                        Instruction::ChooseNonartifactNonlandCardName => {
+                            EntryChoiceKind::NonartifactNonlandCardName
+                        }
                         _ => EntryChoiceKind::NonbasicCardName,
                     };
                     self.state.pending = Pending::CardName {
@@ -7278,6 +7282,7 @@ impl Game {
                 }
                 Instruction::ExileTargetNamedCards { .. }
                 | Instruction::ExileAnyNumberTargetNamedCards
+                | Instruction::ExileAnyNumberTargetNamedCardsAndReplaceHand
                 | Instruction::ExileTargetNamedCardsAndReplaceHand { .. }
                 | Instruction::ExileTargetNamedCardsCreateHandExileTokens(_) => {
                     let (maximum, draw_for_hand, hand_exile_token) = match instruction {
@@ -7285,6 +7290,7 @@ impl Game {
                             (Some(maximum), false, None)
                         }
                         Instruction::ExileAnyNumberTargetNamedCards => (None, false, None),
+                        Instruction::ExileAnyNumberTargetNamedCardsAndReplaceHand => (None, true, None),
                         Instruction::ExileTargetNamedCardsAndReplaceHand { maximum } => {
                             (Some(maximum), true, None)
                         }

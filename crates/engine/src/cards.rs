@@ -1655,6 +1655,7 @@ pub enum EntryChoiceKind {
     },
     CardName,
     NonlandCardName,
+    NonartifactNonlandCardName,
     ArtifactCardName,
     NonbasicCardName,
     NonbasicLandCardName,
@@ -1729,6 +1730,9 @@ impl EntryChoiceKind {
         }
         if self == Self::ArtifactCardName {
             return matches!(value, EntryChoiceValue::CardName(name) if name.is_artifact());
+        }
+        if self == Self::NonartifactNonlandCardName {
+            return matches!(value, EntryChoiceValue::CardName(name) if !name.is_artifact() && !name.is_land());
         }
         if self == Self::NonlandCardName {
             return matches!(value, EntryChoiceValue::CardName(name) if !name.is_land());
@@ -5595,11 +5599,14 @@ pub enum Instruction {
     },
     ChooseNonbasicCardName,
     ChooseArtifactCardName,
+    ChooseNonartifactNonlandCardName,
     ExileTargetNamedCards {
         maximum: u16,
     },
-    /// Same bounded private search; the searched player draws for actual exiles from their hand.
+    /// Uncapped named search.
     ExileAnyNumberTargetNamedCards,
+    /// Same uncapped search, drawing for each actual hand exile.
+    ExileAnyNumberTargetNamedCardsAndReplaceHand,
     ExileTargetNamedCardsAndReplaceHand {
         maximum: u16,
     },
