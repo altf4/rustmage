@@ -923,12 +923,16 @@ fn nonhuman_prevention_matches_damage_sources_of_both_players_through_cleanup() 
     let spell = Card::from_name("Fog").unwrap();
     let human = Card::from_name("Fencing Ace").unwrap();
     let goblin = Card::from_name("Goblin Piker").unwrap();
+    const CHANGELING_DEALER: CardRules = CardRules {
+        keywords: Keywords::CHANGELING,
+        ..DAMAGE_DEALER
+    };
     let changeling = Card::from_name("Universal Automaton").unwrap();
     let _rules = fixture_rules::activate(&[
         (spell, &NONHUMAN_PREVENTION),
         (human, &DAMAGE_DEALER),
         (goblin, &DAMAGE_DEALER),
-        (changeling, &DAMAGE_DEALER),
+        (changeling, &CHANGELING_DEALER),
     ]);
     let mut game = scenario(P);
     let prevention = spawn(&mut game, P, spell, Zone::Hand);
