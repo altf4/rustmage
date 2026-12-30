@@ -303,14 +303,26 @@ fn wide_cast_pricing_shares_devotion_and_named_type_inputs() {
             .collect();
         Game::take_devotion_rows();
         Game::take_named_type_condition_rows();
-        let offered = game.legal_actions();
+        let space = game.legal_action_space();
+        let manual = space.manual_actions;
+        let offered = space.choices;
         let devotion = Game::take_devotion_rows();
         let named = Game::take_named_type_condition_rows();
         assert!(devotion > 0 && named > 0);
         assert!(
             casts
                 .iter()
-                .all(|&id| offered.contains(&Action::AnnounceCast { card: id }))
+                .all(|&id| offered.contains(&Action::AnnounceCast { card: id })),
+            "width {width}: {} offers, manual {manual}, devotion work {devotion}, named-type work {named}, discount {}",
+            offered.len(),
+            game.stat_value(
+                StatValue::TotalManaValue(CountFilter {
+                    exclude: CREATURE_KIND,
+                    ..CountFilter::controlled(ARTIFACT_KIND)
+                }),
+                game.object_ref(casts[0]),
+                player,
+            ),
         );
         let last = Action::AnnounceCast {
             card: *casts.last().unwrap(),
