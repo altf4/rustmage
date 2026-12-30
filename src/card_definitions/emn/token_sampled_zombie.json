@@ -39,5 +39,6 @@
   "complete": false,
   "rules_tests": [
     "emn_artifact_land_cards::separator_makes_a_transforming_spirit_and_a_separately_sampled_zombie"
-  ]
+  ],
+  "has_rules_abilities": false
 }

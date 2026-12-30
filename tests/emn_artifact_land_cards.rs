@@ -257,6 +257,7 @@ fn separator_makes_a_transforming_spirit_and_a_separately_sampled_zombie() {
         1 << ChoiceColor::Black.index()
     );
     assert!(game.has_subtype(zombie, "Zombie"));
+    assert!(!game.object_view(zombie).card.has_rules_abilities());
     assert!(game.has_subtype(spirit, "Spirit"));
     assert!(
         game.keywords(spirit)
