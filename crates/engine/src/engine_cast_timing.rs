@@ -139,21 +139,22 @@ impl Game {
         ability_evaluation::static_cast_timing_filters(self, actor, || {
             let mut filters = Vec::new();
             let mut active = linear::IdSet::default();
-            // Each physical copy of a provider borrows the same authored
-            // fragments. Addresses identify those fragments within this visit;
-            // only the traversal determines the order of the retained filters.
-            let key = |filter: &CastFilter| std::ptr::from_ref(filter).addr() as u128;
+            // A definition's first eligible copy contributes its printed
+            // filters in order. Earlier inactive copies leave it eligible.
             for &source in legality_work::rows(&self.state.static_sources) {
                 legality_work::cast_timing_provider_row();
                 let provider = &self.state.objects[source as usize];
-                if !self.on_battlefield(source)
+                let definition = provider.card.index() as u128;
+                if active.contains(definition)
+                    || !self.on_battlefield(source)
                     || (provider.controller != actor
                         && !provider.card.cast_timing_grants_all_players())
-                    || !provider
-                        .card
-                        .cast_timing_grants()
-                        .any(|filter| !active.contains(key(filter)))
-                    || !self.printed_abilities_available(source)
+                {
+                    continue;
+                }
+                let mut grants = provider.card.cast_timing_grants();
+                let Some(first) = grants.next() else { continue };
+                if !self.printed_abilities_available(source)
                     || (provider.card.cast_timing_requires_opponent_spell()
                         && self.state.players[actor.other().index()].spells_cast_this_turn == 0)
                     || !self.step_guard(
@@ -165,10 +166,10 @@ impl Game {
                 {
                     continue;
                 }
-                for filter in provider.card.cast_timing_grants() {
-                    if active.insert(key(filter)) {
-                        filters.push(*filter);
-                    }
+                active.insert(definition);
+                for &filter in std::iter::once(first).chain(grants) {
+                    legality_work::charge(1);
+                    filters.push(filter);
                 }
             }
             filters
