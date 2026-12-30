@@ -5752,16 +5752,29 @@ impl Game {
             .choice
             .take()
             .or_rollback("pending choice");
-        let player = self.state.active_resolution().item.controller;
-        let ids: Vec<_> = choice.selected[player.index()]
-            .iter()
-            .map(|r| r.card)
-            .collect();
+        let bottom = choice.kind.payment_kind() == EffectChoiceKind::BottomHand;
+        let mut ids = Vec::new();
+        for player in [self.state.active, self.state.active.other()] {
+            let previous_len = ids.len();
+            ids.extend(choice.selected[player.index()].iter().filter_map(|reference| {
+                let object = &self.state.objects[reference.card as usize];
+                (object.zone == Zone::Hand
+                    && object.owner == player
+                    && object.generation == reference.generation
+                    && object.is_card())
+                .then_some(reference.card)
+            }));
+            if ids.len() != previous_len {
+                self.obscure_private_hand_selection(player);
+                if !bottom {
+                    self.forget_library_top(player);
+                }
+            }
+        }
         if ids.is_empty() {
             return;
         }
-        self.obscure_private_hand_selection(player);
-        let events = if choice.kind.payment_kind() == EffectChoiceKind::BottomHand {
+        let events = if bottom {
             let events = self.move_objects_to_library_bottom(&ids, false);
             if choice.kind == EffectChoiceKind::BottomHandRememberCount {
                 let moved = events
@@ -5772,7 +5785,6 @@ impl Game {
             }
             events
         } else {
-            self.forget_library_top(player);
             self.move_objects_raw(&ids, Zone::Library)
         };
         self.finish_zone_events(&events, &[]);
