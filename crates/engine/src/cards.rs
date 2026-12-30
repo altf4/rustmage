@@ -14521,6 +14521,10 @@ pub enum StepGuard {
     OpponentNoncombatDamageLastTurn,
     /// The controller lost positive life during the immediately preceding turn.
     LostLifeLastTurn,
+    /// No player cast a spell in the preceding actual turn.
+    NoSpellsCastLastTurn,
+    /// At least one player cast two or more spells in the preceding actual turn.
+    AnyPlayerCastAtLeastTwoSpellsLastTurn,
     /// The controller has taken no combat damage since their last completed turn.
     NoCombatDamageSinceLastOwnTurn,
     /// The controller had any actual positive gain or loss during the current turn.

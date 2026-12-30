@@ -123,3 +123,92 @@ fn skipping_the_scheduled_turn_discards_its_effects_and_a_cleaved_turn_has_no_lo
     assert!(!game.observe(p).damage_prevention_prohibited);
     assert_eq!(game.observe(p).turn_schedule.unwrap().pending.len(), 2);
 }
+
+const CLASSIC_WEREWOLF_FRONT: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::NoSpellsCastLastTurn,
+            event: &TriggerCondition::EACH_UPKEEP,
+        },
+        &[Instruction::TransformSource],
+    )],
+    extras: &CardExtras::TRANSFORMING,
+    ..CardRules::EMPTY
+};
+
+const CLASSIC_WEREWOLF_BACK: CardRules = CardRules {
+    effect: Effect::Creature(6, 6),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::AnyPlayerCastAtLeastTwoSpellsLastTurn,
+            event: &TriggerCondition::EACH_UPKEEP,
+        },
+        &[Instruction::TransformSource],
+    )],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn classic_werewolf_upkeeps_use_committed_cast_counts_for_both_seats_of_the_last_actual_turn() {
+    let front = Card::from_name("Ulvenwald Captive").unwrap();
+    let back = Card::from_name("Ulvenwald Abomination").unwrap();
+    let _fixture = fixture_rules::activate(&[
+        (front, &CLASSIC_WEREWOLF_FRONT),
+        (back, &CLASSIC_WEREWOLF_BACK),
+    ]);
+    let starting_cases = [
+        (false, 0, false, true),
+        (false, 1, false, false),
+        (true, 1, false, false),
+        (true, 2, false, true),
+        (true, 2, true, true),
+    ];
+    for player in [Player::P0, Player::P1] {
+        for (started_on_back, opposing_spells, skip_extra, should_transform) in starting_cases {
+            let opponent = player.other();
+            let mut game = scenario(player);
+            let wolf = spawn(&mut game, player, front, Zone::Battlefield);
+            if started_on_back {
+                // This is also one actual spell by the active player. One more
+                // cast by the other seat cannot meet a single player's threshold.
+                let moon = put(&mut game, player, "Waxing Moon", Zone::Hand);
+                cast(&mut game, moon, Some(Target::Card(wolf)));
+                settle(&mut game);
+                assert_eq!(game.object_view(wolf).name(), "Ulvenwald Abomination");
+            }
+            for _ in 0..opposing_spells {
+                let shock = put(&mut game, opponent, "Shock", Zone::Hand);
+                act(&mut game, Action::Pass);
+                cast(&mut game, shock, Some(Target::Player(player)));
+                settle(&mut game);
+            }
+            if skip_extra {
+                game.add_extra_turn(player, false);
+                game.state.turn_skips.get_or_insert_default()[player.index()] = 1;
+            }
+            let preturn = game.snapshot();
+            pass_from(&mut game, Step::End);
+            assert_eq!(game.state.active, opponent);
+            assert_eq!(game.state.step, Step::Upkeep);
+            assert_eq!(
+                game.state.stack.len(),
+                usize::from(should_transform),
+                "back={started_on_back}, opposing casts={opposing_spells}, skipped extra={skip_extra}"
+            );
+            settle(&mut game);
+            let expected_back = started_on_back ^ should_transform;
+            let expected = if expected_back {
+                "Ulvenwald Abomination"
+            } else {
+                "Ulvenwald Captive"
+            };
+            assert_eq!(game.object_view(wolf).name(), expected);
+            let postturn = game.snapshot();
+            game.restore(&preturn).unwrap();
+            pass_from(&mut game, Step::End);
+            settle(&mut game);
+            assert_eq!(game.snapshot(), postturn);
+        }
+    }
+}
