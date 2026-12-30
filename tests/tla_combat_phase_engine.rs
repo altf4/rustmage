@@ -14,6 +14,29 @@ const TURN_CONTROL: CardRules = CardRules {
     effect: Effect::Spell(PLAYER, &[Instruction::ControlTargetPlayerNextTurn]),
     ..CardRules::EMPTY
 };
+const TURN_CONTROL_WITH_FOLLOW_UP: CardRules = CardRules {
+    effect: Effect::Spell(
+        PLAYER,
+        &[
+            Instruction::ControlTargetPlayerNextTurn,
+            Instruction::ExtraTurnForTargetPlayer { group: 0 },
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+const EXTRA_TURN: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ExtraTurn {
+            power_up_prohibited: false,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const SKIP_TURN: CardRules = CardRules {
+    effect: Effect::Spell(PLAYER, &[Instruction::FlipCoinsSkipTurns { coins: 1 }]),
+    ..CardRules::EMPTY
+};
 const LAND_COMBAT: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
@@ -197,6 +220,70 @@ fn later_player_control_wins_only_during_the_overlapping_duration() {
         );
         reach(&mut game, |g| priority(g, target, Step::Main2));
         assert_eq!(game.actor(), Some(target));
+    }
+}
+
+#[test]
+fn each_turn_control_effect_inserts_a_turn_after_the_next_actual_controlled_turn() {
+    let _rules = fixture_rules::activate(&[
+        (named("Opt"), &TURN_CONTROL_WITH_FOLLOW_UP),
+        (named("Giant Growth"), &EXTRA_TURN),
+        (named("Negate"), &SKIP_TURN),
+    ]);
+    for (controller, skip) in [(Player::P0, false), (Player::P1, true)] {
+        let target = controller.other();
+        let mut game = scenario(controller);
+        let first = put(&mut game, controller, "Opt", Zone::Hand);
+        let second = put(&mut game, controller, "Opt", Zone::Hand);
+        let extra = put(&mut game, controller, "Giant Growth", Zone::Hand);
+        let secret = put(&mut game, target, "Grizzly Bears", Zone::Hand);
+        if skip {
+            put(&mut game, controller, "Edgar, King of Figaro", Zone::Battlefield);
+            let skip_spell = put(&mut game, controller, "Negate", Zone::Hand);
+            resolve(&mut game, controller, skip_spell, Some(Target::Player(target)));
+            assert_eq!(game.observe(target).players[target.index()].turns_to_skip, 1);
+        }
+        resolve(&mut game, controller, first, Some(Target::Player(target)));
+        resolve(&mut game, controller, second, Some(Target::Player(target)));
+        assert!(!can_see(&game, controller, secret));
+        assert!(game.observe(controller).turn_schedule.is_none());
+        reach(&mut game, |g| priority(g, target, Step::Main1));
+        assert_eq!(game.semantic_actor(), Some(target));
+        assert_eq!(game.actor(), Some(controller));
+        assert!(can_see(&game, controller, secret));
+        let schedule = game.observe(controller).turn_schedule.unwrap();
+        assert!(schedule.current.is_none());
+        assert_eq!(
+            schedule.pending.iter().map(|turn| turn.player).collect::<Vec<_>>(),
+            [target, target]
+        );
+
+        let checkpoint = game.snapshot();
+        let view = game.observe(controller);
+        let index = view.actions.iter().position(|a| *a == Action::Pass).unwrap();
+        let mut raw = game.clone();
+        let mut indexed = game.clone();
+        let mut restored = game;
+        act(&mut raw, Action::Pass);
+        indexed.apply_index(controller, view.revision, index).unwrap();
+        restored.restore(&checkpoint).unwrap();
+        act(&mut restored, Action::Pass);
+        assert_eq!(raw.snapshot(), indexed.snapshot());
+        assert_eq!(raw.snapshot(), restored.snapshot());
+
+        for game in [&mut raw, &mut indexed, &mut restored] {
+            resolve(game, controller, extra, None);
+            for player in [controller, target, target, controller] {
+                let previous = game.state.turn;
+                reach(game, |g| g.state.turn > previous && g.state.step == Step::Main1);
+                assert_eq!(game.state.active, player);
+                assert_eq!(game.actor(), Some(player));
+                assert!(!can_see(game, controller, secret));
+            }
+            assert!(game.observe(controller).turn_schedule.is_none());
+        }
+        assert_eq!(raw.snapshot(), indexed.snapshot());
+        assert_eq!(raw.snapshot(), restored.snapshot());
     }
 }
 
