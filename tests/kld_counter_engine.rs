@@ -346,7 +346,9 @@ fn controlled_permanent_counters_include_nontoken_artifact_entry_and_each_group_
     assert_eq!(game.counter_count(first, CounterKind::PlusOne), 2);
     assert_eq!(game.counter_count(second, CounterKind::PlusOne), 3);
     assert_eq!(stats(&game, watcher), (8, 2));
-    assert_eq!(stats(&game, opposing_watcher), (2, 2));
+    // The opponent's Torpor Orb is also an artifact in this group.
+    assert_eq!(stats(&game, opposing_watcher), (4, 2));
+    assert_eq!(game.state.players[player.other().index()].life, 22);
     assert_eq!(game.state.players[player.index()].life, 25);
 }
 

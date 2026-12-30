@@ -6537,6 +6537,15 @@ impl Game {
                         )
                     });
             }
+            [Instruction::DestroyTargetGainLifeIfDestroyed] => {
+                return Self::destruction_targets(&item.targets).all(|object| {
+                    !self.on_battlefield(object.card)
+                        || self.object_ref(object.card) != object
+                        || self
+                            .keywords(object.card)
+                            .contains(Keywords::INDESTRUCTIBLE)
+                });
+            }
             [Instruction::FightAttached] => return self.attached_fighters(item).is_none(),
             _ => {}
         }

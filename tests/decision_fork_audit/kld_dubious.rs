@@ -40,8 +40,16 @@ pub(super) fn exercise(audit: &mut Audit) {
     trial.pass();
     assert_eq!(trial.kind(), K::EffectLibrarySelection);
     assert!(trial.game().observe(P1).library_selection.is_none());
-    let first = trial.id("Hill Giant");
-    let second = trial.id("Grizzly Bears");
+    let look = trial.game().observe(P0).library_selection.unwrap();
+    let looked = |name| {
+        look.remaining
+            .iter()
+            .find(|object| object.card == named(name))
+            .unwrap()
+            .id
+    };
+    let first = looked("Hill Giant");
+    let second = looked("Grizzly Bears");
     trial.act(Action::SelectLibrary { card: first });
     trial.act(Action::SelectLibrary { card: second });
     trial.act(Action::FinishLibrarySelection);
