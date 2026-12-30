@@ -11,6 +11,12 @@ fn passes(game: &mut Game) {
     act(game, Action::Pass);
 }
 
+fn order_triggers(game: &mut Game) {
+    while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+        choose(game, |action| matches!(action, Action::PutTrigger { .. }));
+    }
+}
+
 fn priority(game: &mut Game, player: Player) {
     if game.actor() != Some(player) {
         act(game, Action::Pass);
@@ -579,13 +585,14 @@ fn homunculus_restricts_its_mana_and_reader_reduces_only_instant_sorcery() {
     let creature = put(&mut game, P, "Ornithopter", Zone::Hand);
     let bear = put(&mut game, P, "Grizzly Bears", Zone::Hand);
     let draw = put(&mut game, P, "Divination", Zone::Hand);
-    game.state.players[P.index()].mana = [0, 1, 0, 0, 1, 0];
+    game.state.players[P.index()].mana = [0, 0, 0, 0, 1, 0];
     choose(
         &mut game,
         |action| matches!(action, Action::ActivateMana {card, ..} if *card == source),
     );
     assert!(game.object_view(source).tapped);
     reject(&mut game, Action::AnnounceCast { card: bear });
+    game.state.players[P.index()].mana[1] = 1;
     game.state.players[P.index()].mana[5] += 1;
     act(&mut game, Action::AnnounceCast { card: draw });
     act(
@@ -605,10 +612,12 @@ fn homunculus_restricts_its_mana_and_reader_reduces_only_instant_sorcery() {
 
     step(&mut game, Step::Main1);
     let draw = put(&mut game, P, "Divination", Zone::Hand);
-    game.state.players[P.index()].mana = [0, 1, 0, 0, 1, 1];
+    game.state.players[P.index()].mana = [0, 1, 0, 0, 0, 1];
     cast(&mut game, draw, None);
     settle(&mut game);
     assert_eq!(stats(&game, source), (4, 5));
+    game.state.players[P.index()].mana[4] = 1;
+    reject(&mut game, Action::AnnounceCast { card: bear });
     cast(&mut game, creature, None);
     settle(&mut game);
     assert_eq!(stats(&game, source), (4, 5));
@@ -618,15 +627,18 @@ fn homunculus_restricts_its_mana_and_reader_reduces_only_instant_sorcery() {
 fn docent_builds_a_wizard_cohort_then_its_back_boosts_the_exact_factory() {
     let mut game = scenario(P);
     let source = put(&mut game, P, "Docent of Perfection", Zone::Battlefield);
-    let own = put(&mut game, P, "Vodalian Arcanist", Zone::Battlefield);
+    let own = [(); 2].map(|()| put(&mut game, P, "Vodalian Arcanist", Zone::Battlefield));
     let enemy = put(&mut game, Q, "Vodalian Arcanist", Zone::Battlefield);
     let first = put(&mut game, P, "Shock", Zone::Hand);
     let second = put(&mut game, P, "Shock", Zone::Hand);
     cast(&mut game, first, Some(Target::Player(Q)));
     settle(&mut game);
     assert_eq!(game.object_view(source).name, "Final Iteration");
-    assert_eq!(stats(&game, source), (8, 6));
-    assert_eq!(stats(&game, own), (3, 4));
+    assert_eq!(stats(&game, source), (6, 5));
+    for wizard in own {
+        assert_eq!(stats(&game, wizard), (3, 4));
+        assert!(game.keywords(wizard).contains(Keywords::FLYING));
+    }
     assert_eq!(stats(&game, enemy), (1, 3));
     cast(&mut game, second, Some(Target::Player(Q)));
     settle(&mut game);
@@ -648,6 +660,7 @@ fn extricator_sacrifices_other_permanents_then_its_back_uses_non_eldrazi() {
     let mut game = scenario(P);
     let source = put(&mut game, P, "Extricator of Sin", Zone::Hand);
     let land = put(&mut game, P, "Forest", Zone::Battlefield);
+    let mana = [(); 2].map(|()| put(&mut game, P, "Forest", Zone::Battlefield));
     let donor = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
     cast(&mut game, source, None);
     passes(&mut game);
@@ -661,11 +674,18 @@ fn extricator_sacrifices_other_permanents_then_its_back_uses_non_eldrazi() {
     assert_eq!(game.object_view(land).zone, Zone::Graveyard);
     assert_eq!(game.object_view(first).card, Card::from_catalogue_id(15992));
     delirium(&mut game, P);
-    step(&mut game, Step::Upkeep);
+    game.finish_cleanup();
+    assert_eq!(game.state.active, Q);
+    assert_eq!(game.object_view(source).name, "Extricator of Sin");
+    game.finish_cleanup();
+    assert_eq!(game.state.active, P);
     settle(&mut game);
     assert_eq!(game.object_view(source).name, "Extricator of Flesh");
     assert!(game.keywords(first).contains(Keywords::VIGILANCE));
     assert!(!game.keywords(donor).contains(Keywords::VIGILANCE));
+    for card in mana {
+        act(&mut game, Action::TapMana { card });
+    }
     start(&mut game, source, 0);
     let invalid = game.object_ref(first);
     reject(&mut game, Action::ChooseAdditionalCost { object: invalid });
@@ -704,7 +724,11 @@ fn wanderer_uses_last_power_and_sanctifier_pays_an_exact_exile() {
     let spirit = put(&mut game, P, "Mausoleum Wanderer", Zone::Battlefield);
     let sanctifier = put(&mut game, P, "Sanctifier of Souls", Zone::Battlefield);
     let donor = put(&mut game, P, "Grizzly Bears", Zone::Graveyard);
-    permanent(&mut game, P, "Selfless Spirit");
+    let another = put(&mut game, P, "Selfless Spirit", Zone::Hand);
+    cast(&mut game, another, None);
+    passes(&mut game);
+    order_triggers(&mut game);
+    settle(&mut game);
     assert_eq!(stats(&game, spirit), (2, 2));
     assert_eq!(stats(&game, sanctifier), (3, 4));
 
@@ -713,6 +737,8 @@ fn wanderer_uses_last_power_and_sanctifier_pays_an_exact_exile() {
     act(&mut game, Action::ChooseAdditionalCost { object });
     pay_if_requested(&mut game);
     assert_eq!(game.object_view(donor).zone, Zone::Exile);
+    passes(&mut game);
+    order_triggers(&mut game);
     settle(&mut game);
     let token = game.controlled_token_ids(P).next().unwrap();
     assert_eq!(game.object_view(token).card, Card::from_catalogue_id(5342));
@@ -1004,7 +1030,12 @@ fn blessed_alliance_combines_life_untap_and_exact_attacker_sacrifice() {
         act(&mut game, Action::TapMana { card });
     }
     mode(&mut game, card, 6);
-    aim(&mut game, Target::Player(P));
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(P),
+        },
+    );
     for card in friendly {
         act(
             &mut game,
@@ -1089,6 +1120,9 @@ fn providence_sets_life_on_the_first_upkeep_even_when_its_owner_goes_second() {
     .unwrap();
     act(&mut game, Action::Keep);
     act(&mut game, Action::Keep);
+    if game.actor() == Some(P) {
+        act(&mut game, Action::FinishOpeningHand);
+    }
     assert_eq!(game.actor(), Some(Q));
     let choice = game
         .legal_actions()
