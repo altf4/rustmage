@@ -653,3 +653,59 @@ fn crew_retains_both_contributions_from_an_overlapping_static_source() {
     assert_eq!(receipt.contributors, [object]);
     assert_eq!(receipt.paid_power, Some(3));
 }
+
+#[test]
+fn priority_crew_offers_share_contributors_across_animated_vehicle_sources() {
+    for (vehicles, creatures) in [(8, 8), (32, 8), (8, 32), (32, 32)] {
+        let actor = Player::P0;
+        let mut game = scenario(actor);
+        let airships: Vec<_> = (0..vehicles)
+            .map(|_| put(&mut game, actor, "Phoenix Fleet Airship", Zone::Battlefield))
+            .collect();
+        for _ in 0..creatures {
+            put(&mut game, actor, "Grizzly Bears", Zone::Battlefield);
+        }
+        Game::take_named_type_condition_rows();
+        let offered = game.legal_actions();
+        let work = Game::take_named_type_condition_rows();
+        assert!(
+            airships
+                .iter()
+                .all(|&source| offered.contains(&activate(source, 0)))
+        );
+        assert!(
+            (game.state.objects.len()..=2 * game.state.objects.len()).contains(&work),
+            "{vehicles} Vehicle sources, {creatures} other creatures: {work} named-type reads"
+        );
+    }
+}
+
+#[test]
+fn plain_priority_crew_excludes_its_source_and_preserves_activation_taxes() {
+    let actor = Player::P0;
+    let mut game = scenario(actor);
+    let airships: Vec<_> = (0..8)
+        .map(|_| put(&mut game, actor, "Phoenix Fleet Airship", Zone::Battlefield))
+        .collect();
+    game.tap_objects_as(actor, &airships[1..]);
+    let source = airships[0];
+    assert_ne!(game.object_view(source).kinds & CREATURE_KIND, 0);
+    reject(&mut game, activate(source, 0));
+    let other = put(&mut game, actor, "Irontread Crusher", Zone::Battlefield);
+    let action = activate(other, 0);
+    assert!(game.legal_actions().contains(&action));
+
+    let mut taxed = game.clone();
+    taxed.state.active = actor.other();
+    taxed.state.players[actor.index()].mana = [0; 6];
+    put(&mut taxed, actor.other(), "Tithe Taker", Zone::Battlefield);
+    reject(&mut taxed, action.clone());
+
+    act(&mut game, action);
+    let object = game.object_ref(source);
+    act(&mut game, Action::ChooseCrewer { object });
+    act(&mut game, Action::FinishCrew);
+    let crew = game.state.stack.last().unwrap().crew.as_ref().unwrap();
+    assert_eq!(crew.contributors, [object]);
+    assert_eq!(crew.paid_power, Some(4));
+}
