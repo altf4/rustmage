@@ -63,13 +63,8 @@ fn life(game: &Game, player: Player) -> i128 {
 }
 
 fn tokens(game: &Game, actor: Player, card: Card) -> Vec<CardId> {
-    game.observe(actor)
-        .objects
-        .iter()
-        .filter(|object| {
-            object.zone == Zone::Battlefield && object.controller == actor && object.card == card
-        })
-        .map(|object| object.id)
+    game.controlled_token_ids(actor)
+        .filter(|&object| game.object_view(object).card == card)
         .collect()
 }
 
@@ -765,6 +760,16 @@ fn depala_stacks_her_two_lords_and_reveals_all_paid_x_cards() {
             payment: [0, 0, 0, 0, 0, 3],
         },
     );
+    assert_eq!(
+        game.observe(Q).library_selection.unwrap().remaining.len(),
+        3
+    );
+    reject(&mut game, Action::SelectLibrary { card: miss });
+    reject(&mut game, Action::FinishLibrarySelection);
+    for card in [library_dwarf, library_vehicle] {
+        act(&mut game, Action::SelectLibrary { card });
+    }
+    act(&mut game, Action::FinishLibrarySelection);
     settle(&mut game);
     assert_eq!(stats(&game, vehicle), (7, 7));
     for card in [library_dwarf, library_vehicle] {
@@ -837,6 +842,15 @@ fn nissa_natures_artisan_resolves_all_three_loyalty_abilities() {
     assert_eq!(life(&grow, P), 23);
     assert_eq!(grow.counter_count(walker, CounterKind::Loyalty), 8);
     activate(&mut game, walker, 1);
+    pass_pair(&mut game);
+    assert_eq!(
+        game.observe(Q).library_selection.unwrap().remaining.len(),
+        2
+    );
+    reject(&mut game, Action::FinishLibrarySelection);
+    reject(&mut game, Action::SelectLibrary { card: other });
+    act(&mut game, Action::SelectLibrary { card: land });
+    act(&mut game, Action::FinishLibrarySelection);
     settle(&mut game);
     assert_eq!(game.object_view(land).zone, Zone::Battlefield);
     assert!(!game.object_view(land).tapped);
@@ -989,13 +1003,6 @@ fn verdant_crescendo_gets_its_basic_then_the_exact_nissa_with_one_shuffle() {
     assert!(game.object_view(basic).tapped);
     assert!(game.on_battlefield(basic));
     assert_eq!(game.state.rng, unchanged);
-    act(
-        &mut game,
-        Action::ChooseSearchZones {
-            library: true,
-            graveyard: true,
-        },
-    );
     reject(&mut game, Action::ChooseSearch { card: impostor });
     reject(&mut game, Action::FinishSearch);
     let mut expected_rng = unchanged;
