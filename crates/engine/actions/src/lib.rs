@@ -556,7 +556,7 @@ define_actions! {
     ChooseBattlefieldPile { pile: BattlefieldPile },
     KeepPermanentType { object: ObjectRef },
     ChooseZoneReplacement { effect: ZoneReplacementKind },
-    /// Choose the next highest exact card among a simultaneous library-top discard batch.
+    // Choose the next highest exact card among a simultaneous library-top discard batch.
     OrderDiscardedLibraryTop { object: ObjectRef },
     ChooseGameLossReplacement { source: ObjectRef },
     ChooseGameLossDestination { exile: bool },
