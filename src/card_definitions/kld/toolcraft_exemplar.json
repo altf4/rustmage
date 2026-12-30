@@ -111,5 +111,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "ab827249cdb7e37e0cdd830516433067733d4f7bf6041605f3dd09b871fcdf64"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_white_blue_cards.rs::toolcraft_checks_artifacts_at_combat_onset_and_again_for_first_strike"
+  ]
 }

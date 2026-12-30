@@ -91,5 +91,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "52bf4973cf06b2882226b72c11b0d5c71ac3815ad433cb0cce773248cd7bc503"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_white_blue_cards.rs::aether_meltdown_flashes_onto_an_uncrewed_vehicle_and_modifies_its_live_power"
+  ]
 }

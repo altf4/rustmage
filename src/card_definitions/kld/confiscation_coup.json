@@ -111,5 +111,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "2ec8154c09983708977c6a0d9edf4db2c6bc12c651179e257f651a21c41f89eb"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_white_blue_cards.rs::confiscation_gains_energy_before_charging_the_targets_actual_mana_value"
+  ]
 }

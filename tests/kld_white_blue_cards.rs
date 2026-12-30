@@ -402,3 +402,404 @@ fn wispweaver_offers_an_exact_blink_and_returns_the_creature_to_its_owner() {
     assert_eq!(game.object_view(victim).controller, Q);
     assert_ne!(game.object_ref(victim), original);
 }
+
+fn crew(game: &mut Game, vehicle: CardId, pilot: CardId) {
+    act(game, activation(vehicle, 0));
+    let object = game.object_ref(pilot);
+    act(game, Action::ChooseCrewer { object });
+    act(game, Action::FinishCrew);
+    settle(game);
+}
+
+#[test]
+fn aether_meltdown_flashes_onto_an_uncrewed_vehicle_and_modifies_its_live_power() {
+    let mut game = scenario(Q);
+    let vehicle = put(&mut game, Q, "Irontread Crusher", Zone::Battlefield);
+    let pilot = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let rock = put(&mut game, Q, "Mind Stone", Zone::Battlefield);
+    let aura = kld(&mut game, P, "Aether Meltdown", Zone::Hand);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::AnnounceCast { card: aura });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(rock),
+        },
+    );
+    select_target(&mut game, Target::Card(vehicle));
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(energy(&game, P), 2);
+    assert_eq!(
+        game.object_view(aura).attached_to,
+        Some(game.object_ref(vehicle))
+    );
+    assert_eq!(game.current_kinds(vehicle), ARTIFACT_KIND);
+    crew(&mut game, vehicle, pilot);
+    assert_eq!(stats(&game, vehicle), (2, 6));
+}
+
+#[test]
+fn aether_theorist_pays_one_and_taps_for_private_scry_without_drawing() {
+    let mut game = scenario(P);
+    let theorist = kld(&mut game, P, "Aether Theorist", Zone::Hand);
+    let top = put(&mut game, P, "Lightning Bolt", Zone::Library);
+    resolved_spell(&mut game, theorist, None);
+    assert_eq!(stats(&game, theorist), (1, 3));
+    assert_eq!(energy(&game, P), 3);
+    reject(&mut game, activation(theorist, 0));
+    game.state.objects[theorist as usize].summoning_sick = false;
+    activate(&mut game, theorist, 0, None);
+    assert!(game.object_view(theorist).tapped);
+    assert_eq!(energy(&game, P), 2);
+    passes(&mut game);
+    assert_eq!(game.observe(P).library_choice.unwrap().remaining[0].id, top);
+    assert!(game.observe(Q).library_choice.is_none());
+    act(
+        &mut game,
+        Action::ArrangeLibrary {
+            card: top,
+            destination: LibraryDestination::Bottom,
+        },
+    );
+    assert_eq!(game.state.players[P.index()].library[0], top);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 0);
+}
+
+#[test]
+fn aethersquall_ancient_earns_energy_only_on_its_upkeep_and_bounces_other_creatures() {
+    let mut game = scenario(P);
+    let ancient = kld(&mut game, P, "Aethersquall Ancient", Zone::Battlefield);
+    let ally = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let foe = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let land = put(&mut game, Q, "Forest", Zone::Battlefield);
+    assert_eq!(stats(&game, ancient), (6, 6));
+    assert!(game.keywords(ancient).contains(Keywords::FLYING));
+    game.state.players[P.index()].add_player_counter(ENERGY, 5);
+
+    let mut opposing = game.clone();
+    opposing.state.active = Q;
+    opposing.begin_step(Step::Upkeep);
+    opposing.prepare_triggers();
+    settle(&mut opposing);
+    assert_eq!(energy(&opposing, P), 5);
+    reject(&mut game, activation(ancient, 0));
+    game.begin_step(Step::Upkeep);
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_eq!(energy(&game, P), 8);
+    reject(&mut game, activation(ancient, 0));
+    game.begin_step(Step::Main1);
+    activate(&mut game, ancient, 0, None);
+    settle(&mut game);
+    assert_eq!(energy(&game, P), 0);
+    assert_eq!(game.object_view(ancient).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(ally).zone, Zone::Hand);
+    assert_eq!(game.object_view(foe).zone, Zone::Hand);
+    assert_eq!(game.object_view(land).zone, Zone::Battlefield);
+}
+
+#[test]
+fn aetherstorm_roc_counts_own_creatures_and_can_attack_with_zero_targets() {
+    let mut game = scenario(P);
+    let roc = kld(&mut game, P, "Aetherstorm Roc", Zone::Hand);
+    let ally = put(&mut game, P, "Grizzly Bears", Zone::Hand);
+    let foe = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    resolved_spell(&mut game, roc, None);
+    assert_eq!(stats(&game, roc), (3, 3));
+    assert!(game.keywords(roc).contains(Keywords::FLYING));
+    assert_eq!(energy(&game, P), 1);
+    resolved_spell(&mut game, ally, None);
+    game.create_tokens(Q, SERVO, 1, false);
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_eq!(energy(&game, P), 2);
+    game.state.objects[roc as usize].summoning_sick = false;
+    begin_combat(&mut game);
+    act(&mut game, Action::Attack { card: roc });
+    act(&mut game, Action::FinishAttackers);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(ally),
+        },
+    );
+    let mut zero = game.clone();
+    act(&mut zero, Action::FinishTargets);
+    passes(&mut zero);
+    optional(&mut zero, true);
+    assert_eq!(zero.counter_count(roc, CounterKind::PlusOne), 1);
+    assert!(!zero.object_view(foe).tapped);
+    select_target(&mut game, Target::Card(foe));
+    passes(&mut game);
+    optional(&mut game, true);
+    assert_eq!(energy(&game, P), 0);
+    assert_eq!(game.counter_count(roc, CounterKind::PlusOne), 1);
+    assert!(game.object_view(foe).tapped);
+}
+
+#[test]
+fn confiscation_gains_energy_before_charging_the_targets_actual_mana_value() {
+    let mut game = scenario(P);
+    let spell = kld(&mut game, P, "Confiscation Coup", Zone::Hand);
+    let target = put(&mut game, Q, "Irontread Crusher", Zone::Battlefield);
+    cast(&mut game, spell, Some(Target::Card(target)));
+    passes(&mut game);
+    assert_eq!(energy(&game, P), 4);
+    let mut decline = game.clone();
+    optional(&mut decline, false);
+    assert_eq!(decline.object_view(target).controller, Q);
+    assert_eq!(energy(&decline, P), 4);
+    optional(&mut game, true);
+    assert_eq!(game.object_view(target).controller, P);
+    assert_eq!(energy(&game, P), 0);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+
+    let mut zero = scenario(P);
+    put(&mut zero, Q, "Solemnity", Zone::Battlefield);
+    let spell = kld(&mut zero, P, "Confiscation Coup", Zone::Hand);
+    let target = put(&mut zero, Q, "Ornithopter", Zone::Battlefield);
+    cast(&mut zero, spell, Some(Target::Card(target)));
+    passes(&mut zero);
+    optional(&mut zero, true);
+    assert_eq!(energy(&zero, P), 0);
+    assert_eq!(zero.object_view(target).controller, P);
+}
+
+#[test]
+fn white_attack_energy_targets_another_actual_attacker_and_can_be_declined() {
+    for (name, base, bonus) in [
+        ("Consul's Shieldguard", (3, 4), Keywords::INDESTRUCTIBLE),
+        ("Eddytrail Hawk", (1, 2), Keywords::FLYING),
+    ] {
+        let mut game = scenario(P);
+        let source = kld(&mut game, P, name, Zone::Hand);
+        let attacker = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+        let passive = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+        resolved_spell(&mut game, source, None);
+        assert_eq!(stats(&game, source), base);
+        assert_eq!(
+            game.keywords(source).contains(Keywords::FLYING),
+            name == "Eddytrail Hawk"
+        );
+        assert_eq!(energy(&game, P), 2);
+        game.state.objects[source as usize].summoning_sick = false;
+        begin_combat(&mut game);
+        act(&mut game, Action::Attack { card: source });
+        act(&mut game, Action::Attack { card: attacker });
+        act(&mut game, Action::FinishAttackers);
+        for id in [source, passive] {
+            reject(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(id),
+                },
+            );
+        }
+        select_target(&mut game, Target::Card(attacker));
+        passes(&mut game);
+        let mut decline = game.clone();
+        optional(&mut decline, false);
+        assert_eq!(energy(&decline, P), 2);
+        assert!(!decline.keywords(attacker).contains(bonus));
+        optional(&mut game, true);
+        assert_eq!(energy(&game, P), 1);
+        assert!(game.keywords(attacker).contains(bonus));
+        assert!(!game.keywords(passive).contains(bonus));
+    }
+}
+
+#[test]
+fn consulate_surveillance_pays_two_and_shields_its_controller_from_the_exact_source() {
+    let mut game = scenario(P);
+    let surveillance = kld(&mut game, P, "Consulate Surveillance", Zone::Hand);
+    let chosen = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let other = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    resolved_spell(&mut game, surveillance, None);
+    assert_eq!(energy(&game, P), 4);
+    activate(&mut game, surveillance, 0, None);
+    assert_eq!(energy(&game, P), 2);
+    passes(&mut game);
+    let exact = game.object_ref(chosen);
+    assert!(
+        game.observe(P)
+            .damage_source_choice
+            .unwrap()
+            .candidates
+            .contains(&exact)
+    );
+    assert!(game.observe(Q).damage_source_choice.is_none());
+    act(&mut game, Action::ChooseDamageSource { source: exact });
+    let hit = |game: &mut Game, dealer, player| {
+        let source = game.damage_source(dealer);
+        game.apply_damage_batch(&[DamageEvent {
+            source,
+            target: Target::Player(player),
+            combat: false,
+            preventable: true,
+            amount: 2,
+        }]);
+        assert!(!game.advance_replacements(false));
+    };
+    hit(&mut game, chosen, P);
+    hit(&mut game, chosen, P);
+    hit(&mut game, chosen, Q);
+    hit(&mut game, other, P);
+    assert_eq!(game.state.players[P.index()].life, 18);
+    assert_eq!(game.state.players[Q.index()].life, 18);
+}
+
+#[test]
+fn era_innovation_triggers_once_per_artifact_or_artificer_and_sacrifices_for_draw() {
+    let mut game = scenario(P);
+    let era = kld(&mut game, P, "Era of Innovation", Zone::Hand);
+    resolved_spell(&mut game, era, None);
+    let bears = put(&mut game, P, "Grizzly Bears", Zone::Hand);
+    resolved_spell(&mut game, bears, None);
+    assert_eq!(energy(&game, P), 0);
+    for name in ["Mind Stone", "Master Trinketeer", "Etherium Sculptor"] {
+        let entrant = kld(&mut game, P, name, Zone::Hand);
+        cast(&mut game, entrant, None);
+        passes(&mut game);
+        assert_eq!(game.state.stack.len(), 1, "one trigger from {name}");
+        passes(&mut game);
+        let mut declined = game.clone();
+        act(&mut declined, Action::DeclineEffectPayment);
+        assert_eq!(energy(&declined, P), energy(&game, P));
+        choose(&mut game, |action| {
+            matches!(action, Action::PayResolutionMana { .. })
+        });
+    }
+    assert_eq!(energy(&game, P), 6);
+    activate(&mut game, era, 0, None);
+    assert_eq!(game.object_view(era).zone, Zone::Graveyard);
+    assert_eq!(energy(&game, P), 0);
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 3);
+}
+
+#[test]
+fn gearshift_ace_grants_first_strike_only_to_the_vehicle_it_actually_crews() {
+    let mut game = scenario(P);
+    let pilot = kld(&mut game, P, "Gearshift Ace", Zone::Battlefield);
+    let vehicle = put(&mut game, P, "Mobile Garrison", Zone::Battlefield);
+    let other = put(&mut game, P, "Mobile Garrison", Zone::Battlefield);
+    assert_eq!(stats(&game, pilot), (2, 1));
+    assert!(game.keywords(pilot).contains(Keywords::FIRST_STRIKE));
+    crew(&mut game, vehicle, pilot);
+    assert!(game.object_view(pilot).tapped);
+    assert_eq!(game.current_kinds(vehicle), ARTIFACT_KIND | CREATURE_KIND);
+    assert!(game.keywords(vehicle).contains(Keywords::FIRST_STRIKE));
+    assert!(!game.keywords(other).contains(Keywords::FIRST_STRIKE));
+}
+
+#[test]
+fn hightide_hermit_keeps_defender_but_can_attack_after_its_payment() {
+    let mut game = scenario(P);
+    let hermit = kld(&mut game, P, "Hightide Hermit", Zone::Hand);
+    resolved_spell(&mut game, hermit, None);
+    assert_eq!(stats(&game, hermit), (4, 4));
+    assert_eq!(energy(&game, P), 4);
+    game.state.objects[hermit as usize].summoning_sick = false;
+    let mut no_payment = game.clone();
+    begin_combat(&mut no_payment);
+    reject(&mut no_payment, Action::Attack { card: hermit });
+    activate(&mut game, hermit, 0, None);
+    settle(&mut game);
+    assert_eq!(energy(&game, P), 2);
+    assert!(game.keywords(hermit).contains(Keywords::DEFENDER));
+    begin_combat(&mut game);
+    act(&mut game, Action::Attack { card: hermit });
+    act(&mut game, Action::FinishAttackers);
+}
+
+#[test]
+fn janjeet_and_minister_have_exact_tap_energy_costs_and_target_roles() {
+    for tapped in [false, true] {
+        let mut game = scenario(P);
+        let sentry = kld(&mut game, P, "Janjeet Sentry", Zone::Hand);
+        let artifact = put(&mut game, Q, "Mind Stone", Zone::Battlefield);
+        game.state.objects[artifact as usize].tapped = tapped;
+        resolved_spell(&mut game, sentry, None);
+        assert_eq!(stats(&game, sentry), (2, 3));
+        assert_eq!(energy(&game, P), 2);
+        game.state.objects[sentry as usize].summoning_sick = false;
+        activate(&mut game, sentry, 0, Some(Target::Card(artifact)));
+        passes(&mut game);
+        let mut decline = game.clone();
+        optional(&mut decline, false);
+        assert_eq!(decline.object_view(artifact).tapped, tapped);
+        assert_eq!(energy(&decline, P), 0);
+        assert!(decline.object_view(sentry).tapped);
+        optional(&mut game, true);
+        assert_eq!(game.object_view(artifact).tapped, !tapped);
+    }
+    for victim in [P, Q] {
+        let mut game = scenario(P);
+        let minister = kld(&mut game, P, "Minister of Inquiries", Zone::Hand);
+        resolved_spell(&mut game, minister, None);
+        assert_eq!(stats(&game, minister), (1, 2));
+        assert_eq!(energy(&game, P), 2);
+        reject(&mut game, activation(minister, 0));
+        game.state.objects[minister as usize].summoning_sick = false;
+        let original = game.state.players[victim.index()].library.len();
+        activate(&mut game, minister, 0, Some(Target::Player(victim)));
+        settle(&mut game);
+        assert!(game.object_view(minister).tapped);
+        assert_eq!(energy(&game, P), 1);
+        assert_eq!(
+            game.state.players[victim.index()].library.len(),
+            original - 3
+        );
+        assert_eq!(game.state.players[victim.index()].cards_drawn_this_turn, 0);
+    }
+}
+
+#[test]
+fn thriving_creatures_can_decline_or_pay_to_grow_only_on_their_attack() {
+    for (name, base) in [("Thriving Ibex", (2, 4)), ("Thriving Turtle", (0, 3))] {
+        let mut game = scenario(P);
+        let source = kld(&mut game, P, name, Zone::Hand);
+        resolved_spell(&mut game, source, None);
+        assert_eq!(stats(&game, source), base);
+        assert_eq!(energy(&game, P), 2);
+        game.state.objects[source as usize].summoning_sick = false;
+        begin_combat(&mut game);
+        act(&mut game, Action::Attack { card: source });
+        act(&mut game, Action::FinishAttackers);
+        passes(&mut game);
+        let mut decline = game.clone();
+        optional(&mut decline, false);
+        assert_eq!(decline.counter_count(source, CounterKind::PlusOne), 0);
+        assert_eq!(energy(&decline, P), 2);
+        optional(&mut game, true);
+        assert_eq!(game.counter_count(source, CounterKind::PlusOne), 1);
+        assert_eq!(energy(&game, P), 0);
+    }
+}
+
+#[test]
+fn toolcraft_checks_artifacts_at_combat_onset_and_again_for_first_strike() {
+    for artifacts in [0, 1, 3] {
+        let mut game = scenario(P);
+        let source = kld(&mut game, P, "Toolcraft Exemplar", Zone::Battlefield);
+        for _ in 0..artifacts {
+            put(&mut game, P, "Mind Stone", Zone::Battlefield);
+        }
+        put(&mut game, Q, "Mind Stone", Zone::Battlefield);
+        game.begin_step(Step::BeginCombat);
+        game.prepare_triggers();
+        assert_eq!(game.state.stack.len(), usize::from(artifacts > 0));
+        if artifacts > 0 {
+            passes(&mut game);
+        }
+        assert_eq!(
+            stats(&game, source),
+            if artifacts == 0 { (1, 1) } else { (3, 2) }
+        );
+        assert_eq!(
+            game.keywords(source).contains(Keywords::FIRST_STRIKE),
+            artifacts >= 3
+        );
+    }
+}

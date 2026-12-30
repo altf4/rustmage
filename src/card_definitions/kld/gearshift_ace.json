@@ -66,5 +66,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "561d409b6e44db816bbb5e213b8d1c1e5bcdb6f2be07abee7a92a459145f9f9f"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_white_blue_cards.rs::gearshift_ace_grants_first_strike_only_to_the_vehicle_it_actually_crews"
+  ]
 }
