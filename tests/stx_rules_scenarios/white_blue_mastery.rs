@@ -673,14 +673,15 @@ fn a_controller_creature_tax_cohort_is_priced_once_for_a_wide_action_menu() {
                 .all(|&card| actions.contains(&Action::AnnounceCast { card }))
         );
         assert!(
-            reads <= 6 * u64::from(provider_count) + 8 * spell_count as u64 + 32,
+            reads <= 6 * provider_count as usize + 8 * spell_count + 32,
             "{reads} relation reads for {provider_count} providers per seat and {spell_count} spells"
         );
         game.state.players[caster.index()].mana[5] -= 1;
-        assert!(spells.iter().all(|&card| {
-            !game
-                .legal_actions()
-                .contains(&Action::AnnounceCast { card })
-        }));
+        let actions = game.legal_actions();
+        assert!(
+            spells
+                .iter()
+                .all(|&card| !actions.contains(&Action::AnnounceCast { card }))
+        );
     }
 }
