@@ -259,6 +259,8 @@ fn the_equipped_end_step_uses_joint_damage_facts_and_live_or_last_attachment() {
         hit(&g, qualified, true, 1),
     ]);
     assert_eq!(g.object_view(target).damage, 2);
+    g.apply_damage_batch(&[hit(&g, qualified, false, 1)]);
+    assert!(g.object_view(qualified).dealt_damage_this_turn);
     let mut blinked = g.clone();
     let previous = blinked.object_ref(qualified);
     blinked.move_object(qualified, Zone::Exile);

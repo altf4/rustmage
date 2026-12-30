@@ -4896,7 +4896,7 @@ impl Game {
                         object.zone == Zone::Battlefield && self.is_face_down(world.reference(id))
                     }
                     TargetPredicate::Damaged => object.damaged_this_turn,
-                    TargetPredicate::DealtDamage => object.dealt_damage_this_turn,
+                    TargetPredicate::DealtDamage => object.dealt_damage_this_turn(),
                     TargetPredicate::HasCounter(kind) => world.counter_count(id, kind) > 0,
                     TargetPredicate::WithoutCounter(kind) => world.counter_count(id, kind) == 0,
                     TargetPredicate::HasAnyCounter => world.counter_amounts(id).has_any(),

@@ -84,7 +84,7 @@ fn klothys_uses_the_card_kind_from_either_graveyard_only_on_own_first_main() {
     assert_eq!(g.state.players[P.index()].mana, [0; 6]);
     assert_eq!(g.state.players[P.index()].life, 22);
     assert_eq!(g.state.players[Q.index()].life, 18);
-    assert!(g.state.objects[god as usize].dealt_damage_this_turn);
+    assert!(g.state.objects[god as usize].dealt_damage_this_turn());
 }
 
 #[test]

@@ -2141,7 +2141,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 .marked_for_exile_on_exit(self.object_ref(id)),
             damage: obj.damage,
             damaged_this_turn: obj.damaged_this_turn,
-            dealt_damage_this_turn: obj.dealt_damage_this_turn,
+            dealt_damage_this_turn: obj.dealt_damage_this_turn(),
             dealt_combat_damage_this_incarnation: obj.dealt_combat_damage_this_incarnation,
             counters: counters.to_owned(),
             used_abilities: obj.used_abilities,

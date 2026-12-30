@@ -220,7 +220,7 @@ fn only_positive_unprevented_damage_marks_exact_incarnation_across_turn_control_
         let old = g.object_ref(source);
         g.state.active = p.other();
         g.begin_turn();
-        assert!(!g.state.objects[source as usize].dealt_damage_this_turn);
+        assert!(!g.state.objects[source as usize].dealt_damage_this_turn());
         assert!(
             !unspent(&g, source),
             "new turn does not reset incarnation history"

@@ -1727,7 +1727,7 @@ impl Game {
             self.granted_subtypes(object.card),
             o.is_token(),
             choice.source == object,
-            o.dealt_damage_this_turn,
+            o.dealt_damage_this_turn(),
             || ability_world::CharacteristicWorld::colors(self, object.card),
             || ability_world::CharacteristicWorld::legendary(self, object.card),
             || self.is_suspected(object.card),

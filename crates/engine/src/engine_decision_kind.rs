@@ -73,7 +73,7 @@ decision_kinds! {
     Replacement(player),
     CreatedToken(player),
     CopiedSagaLore(player),
-    Endure(player, source, amount, token, sampled_size),
+    Endure(player, source, amount, token, uses_sampled_size),
     PlotX(player),
     PlotPayment(player),
     FaceUpPayment(player),

@@ -1076,8 +1076,7 @@ struct Object {
     cast_marker: Option<CastMarker>,
     damage: i128,
     damaged_this_turn: bool,
-    dealt_damage_this_turn: bool,
-    dealt_combat_damage_to_creature_this_turn: bool,
+    damage_dealt_this_turn: DamageDealtThisTurn,
     // Seats whose spells or abilities have targeted this exact permanent this turn.
     targeted_this_turn_by: u8,
     /// Committed exert this turn, independent of the current untap obligation.
@@ -1096,6 +1095,15 @@ struct Object {
     class_level: u8,
     attached_to: Option<ObjectRef>,
     attached_to_player: Option<Player>,
+}
+
+/// Combat damage to a creature also satisfies the general damage fact.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum DamageDealtThisTurn {
+    None,
+    Damage,
+    CombatToCreature,
 }
 
 /// Exact permanent use count with separate two-use permissions for each seat.
@@ -1151,6 +1159,19 @@ impl LoyaltyUsage {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Object {
+    fn dealt_damage_this_turn(&self) -> bool {
+        self.damage_dealt_this_turn != DamageDealtThisTurn::None
+    }
+    fn dealt_combat_damage_to_creature_this_turn(&self) -> bool {
+        self.damage_dealt_this_turn == DamageDealtThisTurn::CombatToCreature
+    }
+    fn record_dealt_damage_this_turn(&mut self, combat_to_creature: bool) {
+        if combat_to_creature {
+            self.damage_dealt_this_turn = DamageDealtThisTurn::CombatToCreature;
+        } else if !self.dealt_damage_this_turn() {
+            self.damage_dealt_this_turn = DamageDealtThisTurn::Damage;
+        }
+    }
     fn is_attached(&self) -> bool {
         self.attached_to.is_some() || self.attached_to_player.is_some()
     }
@@ -2949,7 +2970,7 @@ enum Pending {
         source: ObjectRef,
         amount: u128,
         token: Card,
-        sampled_size: Option<copies::SampledTokenSize>,
+        uses_sampled_size: bool,
     },
     PlotX {
         player: Player,
@@ -5470,8 +5491,7 @@ impl Game {
                     cast_marker: None,
                     damage: 0,
                     damaged_this_turn: false,
-                    dealt_damage_this_turn: false,
-                    dealt_combat_damage_to_creature_this_turn: false,
+                    damage_dealt_this_turn: DamageDealtThisTurn::None,
                     targeted_this_turn_by: 0,
                     exerted_this_turn: false,
                     dealt_damage_this_incarnation: false,
@@ -15233,8 +15253,7 @@ impl Game {
         obj.summoning_sick = destination == Zone::Battlefield;
         obj.damage = 0;
         obj.damaged_this_turn = false;
-        obj.dealt_damage_this_turn = false;
-        obj.dealt_combat_damage_to_creature_this_turn = false;
+        obj.damage_dealt_this_turn = DamageDealtThisTurn::None;
         obj.targeted_this_turn_by = 0;
         obj.exerted_this_turn = false;
         obj.dealt_damage_this_incarnation = false;
@@ -15851,8 +15870,7 @@ impl Game {
                 obj.used_abilities = obj.card.retain_lifetime_activation_uses(obj.used_abilities);
             }
             obj.damaged_this_turn = false;
-            obj.dealt_damage_this_turn = false;
-            obj.dealt_combat_damage_to_creature_this_turn = false;
+            obj.damage_dealt_this_turn = DamageDealtThisTurn::None;
             obj.targeted_this_turn_by = 0;
             obj.exerted_this_turn = false;
             if obj.controller == self.state.active && obj.zone == Zone::Battlefield {
@@ -16690,8 +16708,7 @@ impl Game {
             .get_mut(event.source.reference.card as usize)
             && source.generation == event.source.reference.generation
         {
-            source.dealt_damage_this_turn = true;
-            source.dealt_combat_damage_to_creature_this_turn |= dealt_combat_damage_to_creature;
+            source.record_dealt_damage_this_turn(dealt_combat_damage_to_creature);
             source.dealt_damage_this_incarnation = true;
             if event.combat {
                 source.dealt_combat_damage_this_incarnation = true;
@@ -17453,13 +17470,13 @@ impl Game {
                         source,
                         amount,
                         token,
-                        sampled_size,
+                        uses_sampled_size,
                         ..
                     } => Some(EndureChoiceView {
                         source,
                         amount,
                         token,
-                        token_size: sampled_size.and_then(|size| u128::try_from(size.value()).ok()),
+                        token_size: uses_sampled_size.then_some(amount),
                     }),
                     _ => None,
                 }

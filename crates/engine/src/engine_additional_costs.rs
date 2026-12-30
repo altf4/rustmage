@@ -641,7 +641,7 @@ impl Game {
             subtypes,
             o.is_token(),
             is_source,
-            o.dealt_damage_this_turn,
+            o.dealt_damage_this_turn(),
             colors,
             legendary,
             suspected,

@@ -1638,8 +1638,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
         object.tapped = false;
         object.damage = 0;
         object.damaged_this_turn = false;
-        object.dealt_damage_this_turn = false;
-        object.dealt_combat_damage_to_creature_this_turn = false;
+        object.damage_dealt_this_turn = DamageDealtThisTurn::None;
         object.targeted_this_turn_by = 0;
         object.exerted_this_turn = false;
         object.dealt_damage_this_incarnation = false;

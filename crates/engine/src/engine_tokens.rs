@@ -278,8 +278,7 @@ impl Game {
                     cast_marker: None,
                     damage: 0,
                     damaged_this_turn: false,
-                    dealt_damage_this_turn: false,
-                    dealt_combat_damage_to_creature_this_turn: false,
+                    damage_dealt_this_turn: DamageDealtThisTurn::None,
                     targeted_this_turn_by: 0,
                     exerted_this_turn: false,
                     dealt_damage_this_incarnation: false,
@@ -400,8 +399,7 @@ impl Game {
         object.summoning_sick = false;
         object.damage = 0;
         object.damaged_this_turn = false;
-        object.dealt_damage_this_turn = false;
-        object.dealt_combat_damage_to_creature_this_turn = false;
+        object.damage_dealt_this_turn = DamageDealtThisTurn::None;
         object.targeted_this_turn_by = 0;
         object.exerted_this_turn = false;
         object.dealt_damage_this_incarnation = false;

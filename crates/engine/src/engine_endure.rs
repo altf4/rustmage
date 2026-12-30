@@ -31,8 +31,11 @@ impl Game {
         if amount == 0 {
             return false;
         }
-        let sampled_size = (!matches!(value, AmountValue::Fixed(_)))
-            .then(|| copies::SampledTokenSize::new(amount));
+        let uses_sampled_size = !matches!(value, AmountValue::Fixed(_));
+        if uses_sampled_size {
+            // Validate the sampled statistic before suspending resolution.
+            i128::try_from(amount).capacity("token base size exhausted");
+        }
         let (source, previous_controller) = match recipient {
             EndureRecipient::Source => {
                 let source = item.source.or_rollback("endure requires an object source");
@@ -61,13 +64,13 @@ impl Game {
                 source,
                 amount,
                 token,
-                sampled_size,
+                uses_sampled_size,
             };
             return true;
         }
         // A departed source cannot bind a later incarnation. If placement
         // is impossible, create the Spirit without offering a choice.
-        self.create_endure_spirit(player, token, sampled_size);
+        self.create_endure_spirit(player, token, amount, uses_sampled_size);
         false
     }
 
@@ -75,10 +78,11 @@ impl Game {
         &mut self,
         player: Player,
         token: Card,
-        sampled_size: Option<copies::SampledTokenSize>,
+        amount: u128,
+        uses_sampled_size: bool,
     ) {
-        if let Some(size) = sampled_size {
-            self.create_token_with_sampled_base(player, token, size);
+        if uses_sampled_size {
+            self.create_sized_token(player, token, amount);
         } else {
             self.create_tokens(player, token, 1, false);
         }
@@ -90,7 +94,7 @@ impl Game {
             source,
             amount,
             token,
-            sampled_size,
+            uses_sampled_size,
         } = self.state.pending
         else {
             unreachable!()
@@ -107,7 +111,7 @@ impl Game {
                 replacements::ResumeMode::Program,
             );
         } else {
-            self.create_endure_spirit(player, token, sampled_size);
+            self.create_endure_spirit(player, token, amount, uses_sampled_size);
         }
         self.run_program();
     }

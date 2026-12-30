@@ -641,8 +641,7 @@ impl FundingState<'_> {
             o.class_level = 1;
             o.damage = 0;
             o.damaged_this_turn = false;
-            o.dealt_damage_this_turn = false;
-            o.dealt_combat_damage_to_creature_this_turn = false;
+            o.damage_dealt_this_turn = DamageDealtThisTurn::None;
             o.targeted_this_turn_by = 0;
             o.exerted_this_turn = false;
             o.dealt_damage_this_incarnation = false;

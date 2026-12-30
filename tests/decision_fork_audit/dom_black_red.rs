@@ -166,7 +166,7 @@ pub(super) fn exercise_replacements(audit: &mut Audit) {
     assert_eq!(t.game().state.players[P0.index()].life, 14);
     for token in tokens {
         assert_eq!(t.game().object_view(token).power, 4);
-        assert!(t.game().state.objects[token as usize].dealt_damage_this_turn);
+        assert!(t.game().state.objects[token as usize].dealt_damage_this_turn());
     }
 }
 
