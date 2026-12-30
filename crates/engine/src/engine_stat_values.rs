@@ -1186,6 +1186,9 @@ impl Game {
                 i128::from(world.graveyard_departure_count(owner))
             }
             StatValue::FoodSacrificedThisTurn => i128::from(world.food_sacrificed(owner)),
+            StatValue::CluesSacrificedThisTurn => {
+                i128::from(world.zone_change_turn_history().clue_sacrifices[owner.index()])
+            }
             StatValue::SourceSuspected => {
                 i128::from(world.reference(source.card) == source && world.suspected(source.card))
             }
@@ -1411,7 +1414,7 @@ impl Game {
                 i128::from(self.state.players[owner.index()].descended_this_turn)
             }
             StatValue::PermanentsSacrificedThisTurn => {
-                i128::from(self.state.players[owner.index()].permanents_sacrificed_this_turn)
+                i128::from(world.permanents_sacrificed(owner))
             }
             StatValue::OpponentPoisonCounters => {
                 i128::from(self.state.players[owner.other().index()].poison_counters)
@@ -1847,10 +1850,10 @@ impl Game {
                     mask | (kinds(id, o) & crate::cards::PERMANENT_KINDS)
                 })
                 .count_ones() as i128,
-            StatValue::GraveyardCardTypes => objects()
-                .filter(|(_, o)| o.zone == Zone::Graveyard && o.is_card())
-                .fold(0u16, |mask, (id, o)| mask | kinds(id, o))
-                .count_ones() as i128,
+            StatValue::GraveyardCardTypes => {
+                let [first, second] = world.graveyard_card_type_masks();
+                i128::from((first | second).count_ones())
+            }
             StatValue::Parity { .. }
             | StatValue::Not(_)
             | StatValue::AtLeast { .. }

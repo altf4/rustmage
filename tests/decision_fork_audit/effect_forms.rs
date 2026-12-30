@@ -8,6 +8,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     exact_combat_graveyard_arrivals(audit);
     distinct_graveyard_returns(audit);
     private_discards(audit);
+    compare_private_discards(audit);
     bounced_permanent_owner_discards(audit);
     count_private_discards(audit);
     inspect_opponent(audit);
@@ -473,6 +474,35 @@ fn private_discards(audit: &mut Audit) {
             .any(|a| matches!(a, Action::Discard { .. }))
     );
     t.pick(|a| matches!(a, Action::Sacrifice { .. }));
+}
+
+fn compare_private_discards(audit: &mut Audit) {
+    const COMPARE: CardRules = spell(&[
+        Discard {
+            players: PlayerSet::Each,
+            amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+            remember: Some(DiscardResult::SharedKinds),
+        },
+        IfDiscardedKinds {
+            kinds: u16::MAX,
+            skip: 1,
+        },
+        Instruction::gain_life(1),
+    ]);
+    let mut t = Deal::new(&["Opt", "Bear Cub", "Shock"])
+        .other(&["Hill Giant", "Divination"])
+        .rules("Opt", &COMPARE)
+        .start(audit);
+    t.resolve("Opt");
+    let first = t.id("Bear Cub");
+    let second = t.id("Hill Giant");
+    assert_eq!(t.kind(), K::EffectDiscard);
+    t.act(Action::Discard { card: first });
+    assert_eq!(t.game().actor(), Some(P1));
+    assert!(t.game().observe(P1).effect_discards.is_empty());
+    assert_eq!(t.game().object_view(first).zone, Zone::Hand);
+    t.act(Action::Discard { card: second });
+    assert_eq!(t.game().observe(P0).players[0].life, 21);
 }
 
 fn count_private_discards(audit: &mut Audit) {

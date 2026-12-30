@@ -286,6 +286,7 @@ pub(super) struct FundingState<'g> {
     controlled_creatures_died: [u64; 2],
     graveyard_left: [u64; 2],
     food_sacrificed: [bool; 2],
+    permanents_sacrificed: [u64; 2],
     pub(super) zone_change_turn_history: turn_facts::ZoneChangeTurnHistory,
     plus_one_counter_recipients: [bool; 2],
     sacrifice_group: legality_work::Rows<ObjectRef>,
@@ -506,6 +507,9 @@ impl ability_world::CharacteristicWorld for FundingState<'_> {
     }
     fn food_sacrificed(&self, player: Player) -> bool {
         self.food_sacrificed[player.index()]
+    }
+    fn permanents_sacrificed(&self, player: Player) -> u64 {
+        self.permanents_sacrificed[player.index()]
     }
     fn zone_change_turn_history(&self) -> turn_facts::ZoneChangeTurnHistory {
         self.zone_change_turn_history.clone()
@@ -1575,6 +1579,11 @@ impl<'g> FundingState<'g> {
                 .each_ref()
                 .map(|p| p.food_sacrificed_this_turn),
             zone_change_turn_history: game.zone_change_turn_history(),
+            permanents_sacrificed: game
+                .state
+                .players
+                .each_ref()
+                .map(|p| p.permanents_sacrificed_this_turn),
             plus_one_counter_recipients: game.plus_one_counter_recipients(),
             actor: goal.actor,
             life_lost: game.state.players.each_ref().map(|p| p.life_lost_this_turn),
@@ -2862,6 +2871,32 @@ impl<'g> FundingState<'g> {
             linear::identity(Some(departure.object))
         });
     }
+    /// Only an actual battlefield departure can pay a sacrifice. Replacement
+    /// changes where the object went, not why it moved or who paid.
+    fn record_cost_departure(
+        &mut self,
+        payer: Player,
+        kinds: u16,
+        (food, clue): (bool, bool),
+        requested: Zone,
+        destination: Zone,
+    ) {
+        if requested == Zone::Graveyard && destination != Zone::Battlefield {
+            let count = &mut self.permanents_sacrificed[payer.index()];
+            *count = count
+                .checked_add(1)
+                .capacity("projected permanent sacrifice history exhausted");
+            self.food_sacrificed[payer.index()] |= food;
+            if kinds & 16 != 0 {
+                self.zone_change_turn_history
+                    .record_artifact_sacrifice(payer, clue);
+            }
+        }
+        if kinds & 16 != 0 && destination == Zone::Graveyard {
+            self.zone_change_turn_history
+                .record_artifact_permanent_arrival();
+        }
+    }
     fn apply(
         &mut self,
         step: &FundingMove,
@@ -3043,6 +3078,10 @@ impl<'g> FundingState<'g> {
                 if object.zone == Zone::Battlefield {
                     let controller = object.controller;
                     let kinds = CharacteristicWorld::kinds(self, id);
+                    let subtypes = (destination == Zone::Graveyard && kinds & 17 != 0)
+                        .then(|| (self.subtypes(id), self.definition(id)));
+                    let has_subtype =
+                        |name| subtypes.is_some_and(|(types, card)| types.has(card, name));
                     self.permanent_left_battlefield[controller.index()] = true;
                     self.zone_change_turn_history.record_battlefield_departure(
                         object.owner,
@@ -3070,19 +3109,20 @@ impl<'g> FundingState<'g> {
                         *deaths = deaths
                             .checked_add(1)
                             .capacity("virtual controlled death history exhausted");
-                        let subtypes = CharacteristicWorld::subtypes(self, id);
-                        let definition = CharacteristicWorld::definition(self, id);
                         let name = CharacteristicWorld::name(self, id);
                         self.zone_change_turn_history.death_names.record(name);
-                        self.non_zombie_creature_died |= !subtypes.has(definition, "Zombie");
+                        self.non_zombie_creature_died |= !has_subtype("Zombie");
                         self.zone_change_turn_history
                             .controlled_non_skeleton_creature_died[controller.index()] |=
-                            !subtypes.has(definition, "Skeleton");
+                            !has_subtype("Skeleton");
                     }
-                    if kinds & 16 != 0 {
-                        self.zone_change_turn_history
-                            .record_artifact_cost_departure(controller, destination, destination);
-                    }
+                    self.record_cost_departure(
+                        controller,
+                        kinds,
+                        (has_subtype("Food"), has_subtype("Clue")),
+                        destination,
+                        destination,
+                    );
                 }
                 self.project_resource_nonbattlefield_move(step.resource, before, destination, None);
             }

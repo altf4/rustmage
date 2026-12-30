@@ -1344,6 +1344,8 @@ pub enum PlayerSet {
     MostCreatures,
     /// Each player whose own persistent speed is strictly below this threshold.
     SpeedBelow(u8),
+    /// Each player with exactly this much life as the instruction resolves.
+    LifeEquals(i32),
     Targeted,
 }
 
@@ -4555,6 +4557,8 @@ pub enum DiscardAmount {
 pub enum DiscardResult {
     Count,
     Kinds,
+    /// Card types shared by at least two known cards in the committed discard batch.
+    SharedKinds,
     /// Total and exact public arrivals for Queen Kayla and similar effects.
     Cards,
     /// Count completed discards separately for each player.
@@ -5264,7 +5268,10 @@ impl LibraryPosition {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OwnerLibraryChoice {
+    /// The target's owner chooses the position in their library.
     TopOrBottom,
+    /// The resolving spell or ability's controller chooses the position in the target's owner's library.
+    ControllerChoosesTopOrBottom,
     SecondOrBottom,
     /// Deal damage to the owner only if they put the card on top.
     TopOrBottomWithDamage(u16),
@@ -12127,6 +12134,8 @@ pub enum StatValue {
     /// Actual physical-card departures from this player's graveyard this turn.
     CardsLeftGraveyardThisTurn,
     FoodSacrificedThisTurn,
+    /// Actual sacrifices by this player with the Clue subtype immediately before leaving.
+    CluesSacrificedThisTurn,
     /// An actual sacrifice of a permanent with the artifact type at departure.
     ArtifactSacrificedThisTurn,
     /// Physical creature-card arrivals, with their graveyard characteristics.
@@ -15449,6 +15458,9 @@ pub enum TriggerCondition {
     SourceDealtDamageToCreature {
         any_subtype: &'static [&'static str],
     },
+    /// One occurrence per simultaneous batch in which this exact source
+    /// dealt positive damage to one or more creatures.
+    SourceDealtDamageToOneOrMoreCreatures,
     /// One event per exact planeswalker this source deals actual damage to.
     SourceDealtDamageToPlaneswalker,
     SourceDealtCombatDamage,

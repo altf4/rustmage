@@ -121,6 +121,42 @@ pub(super) fn exercise(audit: &mut Audit) {
         t.act(Action::FinishResolutionCasts);
     }
     {
+        const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Opponent, 1)]);
+        const POSITION: CardRules = CardRules {
+            effect: Effect::Spell(
+                TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+                    0,
+                    TargetRelation::Any,
+                ))),
+                &[OwnerLibrary(
+                    OwnerLibraryChoice::ControllerChoosesTopOrBottom,
+                )],
+            ),
+            ..CardRules::EMPTY
+        };
+        let mut t = Deal::new(&["Opt", "Shock"])
+            .rules("Opt", &MILL)
+            .rules("Shock", &POSITION)
+            .other_top(&["Hill Giant"])
+            .start(audit);
+        t.resolve("Opt");
+        let object = t.game().object_ref(t.id("Hill Giant"));
+        t.cast("Shock", Some(Target::Card(object.card)));
+        t.pass();
+        assert_eq!(t.kind(), K::TargetLibrary);
+        assert_eq!(t.game().actor(), Some(P0));
+        assert_eq!(t.game().observe(P0).target_library.unwrap().target, object);
+        assert!(t.game().observe(P1).target_library.is_none());
+        t.act(Action::ChooseLibraryDestination {
+            object,
+            destination: LibraryDestination::Bottom,
+        });
+        assert_eq!(
+            t.game().state.players[P1.index()].library.first(),
+            Some(&object.card)
+        );
+    }
+    {
         let mut t = Deal::new(&["Bear Cub", "Desynchronize"]).start(audit);
         t.resolve("Bear Cub");
         t.cast("Desynchronize", Some(t.target("Bear Cub")));

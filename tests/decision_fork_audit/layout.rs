@@ -113,7 +113,7 @@ check_record!(
     switch [],
     replay [
         creature_card_arrivals, land_cards_entered_graveyard, artifact_permanent_arrivals,
-        artifact_sacrifices, permanent_put_into_graveyard, owned_permanent_graveyard_types,
+        artifact_sacrifices, clue_sacrifices, permanent_put_into_graveyard, owned_permanent_graveyard_types,
         controlled_non_skeleton_creature_died, death_names, artifact_entries,
         planeswalker_entered, removed_named_counters, graveyard_permanent_named_counters
     ]

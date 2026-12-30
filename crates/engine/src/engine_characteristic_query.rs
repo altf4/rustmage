@@ -2405,6 +2405,15 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     fn card_left_graveyard(&self, player: Player) -> bool {
         self.world.card_left_graveyard(player)
     }
+    fn graveyard_departure_count(&self, player: Player) -> u64 {
+        self.world.graveyard_departure_count(player)
+    }
+    fn food_sacrificed(&self, player: Player) -> bool {
+        self.world.food_sacrificed(player)
+    }
+    fn permanents_sacrificed(&self, player: Player) -> u64 {
+        self.world.permanents_sacrificed(player)
+    }
     fn zone_change_turn_history(&self) -> turn_facts::ZoneChangeTurnHistory {
         self.world.zone_change_turn_history()
     }

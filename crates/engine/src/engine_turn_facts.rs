@@ -33,6 +33,7 @@ pub(super) struct ZoneChangeTurnHistory {
     land_cards_entered_graveyard: [bool; 2],
     pub(super) artifact_permanent_arrivals: u64,
     pub(super) artifact_sacrifices: [bool; 2],
+    pub(super) clue_sacrifices: [u64; 2],
     pub(super) permanent_put_into_graveyard: bool,
     pub(super) owned_permanent_graveyard_types: [u16; 2],
     pub(super) controlled_non_skeleton_creature_died: [bool; 2],
@@ -128,19 +129,13 @@ impl ZoneChangeTurnHistory {
             .capacity("creature card arrival history exhausted");
     }
 
-    pub(super) fn record_artifact_cost_departure(
-        &mut self,
-        controller: Player,
-        requested: Zone,
-        destination: Zone,
-    ) {
-        // Battlefield-to-graveyard cost proposals are sacrifices. A different
-        // destination can replace the move without changing its cause.
-        if requested == Zone::Graveyard && destination != Zone::Battlefield {
-            self.artifact_sacrifices[controller.index()] = true;
-        }
-        if destination == Zone::Graveyard {
-            self.record_artifact_permanent_arrival();
+    pub(super) fn record_artifact_sacrifice(&mut self, payer: Player, clue: bool) {
+        self.artifact_sacrifices[payer.index()] = true;
+        if clue {
+            let count = &mut self.clue_sacrifices[payer.index()];
+            *count = count
+                .checked_add(1)
+                .capacity("Clue sacrifice history exhausted");
         }
     }
 
@@ -296,11 +291,11 @@ impl Game {
             .land_cards_entered_graveyard = owners;
     }
 
-    pub(super) fn record_artifact_sacrifice(&mut self, payer: Player) {
-        if !self.zone_change_turn_history().artifact_sacrifices[payer.index()] {
+    pub(super) fn record_artifact_sacrifice(&mut self, payer: Player, clue: bool) {
+        if clue || !self.zone_change_turn_history().artifact_sacrifices[payer.index()] {
             self.turn_event_history_mut()
                 .zone_changes
-                .artifact_sacrifices[payer.index()] = true;
+                .record_artifact_sacrifice(payer, clue);
         }
     }
 

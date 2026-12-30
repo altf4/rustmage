@@ -382,10 +382,15 @@ impl Game {
                 return false;
             };
             if self.valid_library_target(&r.item, bound) {
-                self.state.pending = Pending::TargetLibrary {
-                    player: self.state.objects[bound.object.or_rollback("object").card as usize]
-                        .owner,
+                let player = match f.choice {
+                    OwnerLibraryChoice::ControllerChoosesTopOrBottom => f.controller,
+                    OwnerLibraryChoice::TopOrBottom
+                    | OwnerLibraryChoice::SecondOrBottom
+                    | OwnerLibraryChoice::TopOrBottomWithDamage(_) => {
+                        self.state.objects[bound.object.or_rollback("object").card as usize].owner
+                    }
                 };
+                self.state.pending = Pending::TargetLibrary { player };
                 return true;
             }
             self.state
@@ -442,19 +447,18 @@ impl Game {
         }
     }
     pub(super) fn target_library_view(&self, viewer: Player) -> Option<TargetLibraryView> {
-        let viewer = self.choice_information_player(viewer);
-        if self.semantic_actor() != Some(viewer) {
+        let Pending::TargetLibrary { player } = self.state.pending else {
+            return None;
+        };
+        if self.choice_information_player(viewer) != player {
             return None;
         }
         let f = self.state.resolving.as_ref()?.target_library.as_ref()?;
         let target = f.targets.first()?.object?;
-        if self.state.objects[target.card as usize].owner != viewer {
-            return None;
-        }
         Some(TargetLibraryView {
             source: f.source,
             target,
-            player: viewer,
+            player,
         })
     }
 }

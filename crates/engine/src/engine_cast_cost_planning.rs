@@ -1420,7 +1420,7 @@ impl FundingState<'_> {
                         .find(|row| row.object == *r)
                         .map(|row| row.entry),
                     object.is_card(),
-                    has_subtype("Food"),
+                    (has_subtype("Food"), has_subtype("Clue")),
                     (!has_subtype("Zombie"), !has_subtype("Skeleton")),
                 )
             })
@@ -1453,7 +1453,7 @@ impl FundingState<'_> {
                 kinds,
                 meld,
                 was_card,
-                food,
+                artifact_subtypes,
                 (non_zombie, non_skeleton),
             ),
         ) in objects.iter().zip(destinations).zip(&before_facts)
@@ -1515,12 +1515,8 @@ impl FundingState<'_> {
                     .checked_add(1)
                     .capacity("projected graveyard departure history exhausted");
             }
-            if food && zone != Zone::Battlefield {
-                n.food_sacrificed[controller.index()] = true;
-            }
-            if before_zone == Zone::Battlefield && kinds & 16 != 0 {
-                n.zone_change_turn_history
-                    .record_artifact_cost_departure(controller, requested, zone);
+            if before_zone == Zone::Battlefield {
+                n.record_cost_departure(controller, kinds, artifact_subtypes, requested, zone);
             }
             n.project_nonbattlefield_move(*r, zone, meld.map(|entry| entry.front_cards[0]));
             if let Some(entry) = meld {

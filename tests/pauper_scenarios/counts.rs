@@ -175,7 +175,14 @@ fn delirium_raid_and_main_phase_timing_change_the_outcome() {
             let mut g = scenario(P);
             let b = put(&mut g, Q, "Colossal Dreadmaw", Zone::Battlefield);
             let s = put(&mut g, P, name, Zone::Hand);
-            if bonus {
+            let delirium = matches!(name, "Might Beyond Reason" | "Unholy Heat");
+            if delirium {
+                for card in ["Forest", "Grizzly Bears", "Shock"] {
+                    put(&mut g, P, card, Zone::Graveyard);
+                }
+                // A fourth type belonging to the target's controller never qualifies.
+                put(&mut g, Q, "Bone Saw", Zone::Graveyard);
+            } else if bonus {
                 for card in ["Forest", "Grizzly Bears", "Shock", "Bone Saw"] {
                     put(&mut g, P, card, Zone::Graveyard);
                 }
@@ -191,6 +198,10 @@ fn delirium_raid_and_main_phase_timing_change_the_outcome() {
                 settle(&mut g);
             }
             cast(&mut g, s, Some(Target::Card(b)));
+            if delirium && bonus {
+                // Both instants check the caster's graveyard on resolution.
+                put(&mut g, P, "Bone Saw", Zone::Graveyard);
+            }
             settle(&mut g);
             match name {
                 "Might Beyond Reason" => assert_eq!(
@@ -209,6 +220,34 @@ fn delirium_raid_and_main_phase_timing_change_the_outcome() {
                 ),
             }
         }
+    }
+}
+
+#[test]
+fn graveyard_type_union_shares_one_tally_and_tracks_both_owners() {
+    for (sources, repeats) in [(8, 8), (24, 8), (8, 32), (24, 32)] {
+        let mut g = scenario(Q);
+        for _ in 0..repeats {
+            for owner in [P, Q] {
+                put(&mut g, owner, "Island", Zone::Graveyard);
+            }
+        }
+        put(&mut g, P, "Grizzly Bears", Zone::Graveyard);
+        let artifact = put(&mut g, Q, "Bone Saw", Zone::Graveyard);
+        let goyfs: Vec<_> = (0..sources)
+            .map(|_| put(&mut g, P, "Tarmogoyf", Zone::Battlefield))
+            .collect();
+        Game::take_graveyard_card_type_rows();
+        {
+            let query = g.characteristic_query().with_stat_provider_index();
+            for &card in &goyfs {
+                let body = query.stats(card);
+                assert_eq!((body.power, body.toughness), (3, 4));
+            }
+        }
+        assert_eq!(Game::take_graveyard_card_type_rows(), g.state.objects.len());
+        g.move_object(artifact, Zone::Exile);
+        assert_eq!(stats(&g, goyfs[0]), (2, 3));
     }
 }
 

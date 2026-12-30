@@ -645,6 +645,221 @@ fn printed_and_granted_combat_damage_to_player_or_battle_keep_exact_events() {
     }
 }
 
+const CREATURE_WAVE: TriggeredAbility = TriggeredAbility::untargeted(
+    TriggerCondition::SourceDealtDamageToOneOrMoreCreatures,
+    &[Instruction::gain_life(1)],
+);
+
+#[test]
+fn printed_and_granted_creature_hits_trigger_once_per_simultaneous_batch() {
+    const TWO_WAVES: TriggeredAbility = TriggeredAbility::untargeted(
+        TriggerCondition::SelfBecomesBlocked,
+        &[
+            Instruction::DamageCreaturesBlockingSource(1),
+            Instruction::DamageCreaturesBlockingSource(1),
+        ],
+    );
+    const BODY: CardRules = CardRules {
+        effect: Effect::Creature(2, 5),
+        triggers: &[TWO_WAVES],
+        ..CardRules::EMPTY
+    };
+    const PRINTED: CardRules = CardRules {
+        triggers: &[TWO_WAVES, CREATURE_WAVE],
+        ..BODY
+    };
+    const GRANT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+            &[Instruction::GrantTargetTriggerUntilEndOfTurn(0)],
+        ),
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::Granted(&CREATURE_WAVE.condition),
+            ..CREATURE_WAVE
+        }],
+        ..CardRules::EMPTY
+    };
+    const EQUIPMENT: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Ability,
+            fragments: &[StaticAbilityFragment::AttachmentTrigger(0)],
+        }],
+        triggers: GRANT.triggers,
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &PRINTED),
+        (named("Bear Cub"), &BODY),
+        (named("Opt"), &GRANT),
+        (named("Swiftfoot Boots"), &EQUIPMENT),
+    ]);
+    for (player, name, provider) in [
+        (Player::P0, "Grizzly Bears", None),
+        (Player::P1, "Bear Cub", Some("Opt")),
+        (Player::P1, "Bear Cub", Some("Swiftfoot Boots")),
+    ] {
+        let mut game = scenario(player);
+        let attacker = put(&mut game, player, name, Zone::Battlefield);
+        let dealer = game.object_ref(attacker);
+        let grantor = provider.map(|card| {
+            if card == "Swiftfoot Boots" {
+                let gear = put(&mut game, player.other(), card, Zone::Battlefield);
+                let reference = game.object_ref(gear);
+                assert!(game.attach_equipment(reference, dealer));
+                return reference;
+            }
+            let spell = put(&mut game, player.other(), card, Zone::Hand);
+            act(&mut game, Action::Pass);
+            cast(&mut game, spell, Some(Target::Card(attacker)));
+            let grantor = game.object_ref(spell);
+            settle(&mut game);
+            grantor
+        });
+        let blockers =
+            [(); 2].map(|_| put(&mut game, player.other(), "Hill Giant", Zone::Battlefield));
+        start_attackers(&mut game);
+        act(&mut game, Action::Attack { card: attacker });
+        act(&mut game, Action::FinishAttackers);
+        pass_pair(&mut game);
+        for blocker in blockers {
+            act(&mut game, Action::Block { attacker, blocker });
+        }
+        act(&mut game, Action::FinishBlockers);
+        pass_pair(&mut game);
+        assert_eq!(blockers.map(|id| game.object_view(id).damage), [2, 2]);
+        assert_eq!(game.state.ordering_triggers.len(), 2, "{name} {provider:?}");
+        for packet in &game.state.ordering_triggers {
+            assert_eq!(packet.controller, player);
+            assert_eq!(packet.source.unwrap().object, dealer);
+            assert_eq!(
+                packet
+                    .attachment_trigger
+                    .as_ref()
+                    .map(|grant| (grant.grantor, grant.recipient)),
+                grantor.map(|grantor| (grantor, dealer))
+            );
+            let event = packet.event_object.as_ref().unwrap();
+            assert_eq!(event.object, game.object_ref(blockers[0]));
+            assert_eq!(
+                event.semantic_objects.as_deref().map(Vec::as_slice),
+                Some(&[DamageSourceRef::Object(game.object_ref(blockers[1]))][..])
+            );
+        }
+        let action = Action::PutTrigger {
+            id: game.state.ordering_triggers[0].id,
+        };
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|a| *a == action)
+            .unwrap();
+        let saved = game.snapshot();
+        let mut indexed = game.clone();
+        act(&mut game, action.clone());
+        indexed
+            .apply_index(player, indexed.revision(), index)
+            .unwrap();
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        indexed.restore(&saved).unwrap();
+        act(&mut indexed, action);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        game.move_object(attacker, Zone::Graveyard);
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].life, 22);
+        assert_eq!(game.state.players[player.other().index()].life, 20);
+    }
+}
+
+#[test]
+fn creature_damage_batches_require_actual_hits_and_preserve_per_recipient_triggers() {
+    const BOTH: CardRules = CardRules {
+        effect: Effect::Creature(2, 5),
+        triggers: &[
+            CREATURE_WAVE,
+            TriggeredAbility::untargeted(
+                TriggerCondition::SourceDealtDamageToCreature { any_subtype: &[] },
+                &[Instruction::gain_life(3)],
+            ),
+        ],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(Card::GrizzlyBears, &BOTH)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let source = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let other = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    let first = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let second = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let walker = put(
+        &mut game,
+        opponent,
+        "Ajani, Caller of the Pride",
+        Zone::Battlefield,
+    );
+    let battle = put(&mut game, player, "@fixture/siege-front", Zone::Battlefield);
+    game.add_counter(walker, CounterKind::Loyalty, 4);
+    game.add_counter(battle, CounterKind::Defense, 4);
+    game.set_battle_protector(game.object_ref(battle), opponent);
+    game.state.objects[first as usize].gained_keywords = Keywords::PREVENT_COMBAT_TO;
+    let event = |game: &Game, dealer, target, amount| DamageEvent {
+        source: game.damage_source(dealer),
+        target,
+        amount,
+        preventable: true,
+        combat: true,
+    };
+    let prevented = event(&game, source, Target::Card(first), 1);
+    game.apply_damage_batch(&[
+        prevented,
+        event(&game, source, Target::Card(second), 0),
+        event(&game, source, Target::Player(opponent), 1),
+        event(&game, source, Target::Card(walker), 1),
+        event(&game, source, Target::Card(battle), 1),
+    ]);
+    assert!(!game.advance_replacements(false));
+    assert!(game.state.pending_triggers.is_empty());
+    assert_eq!(game.object_view(first).damage, 0);
+    assert_eq!(game.state.players[opponent.index()].life, 19);
+    assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 3);
+    assert_eq!(game.counter_count(battle, CounterKind::Defense), 3);
+    let stale = event(&game, source, Target::Card(second), 1);
+    game.move_object(source, Zone::Exile);
+    game.move_object(source, Zone::Battlefield);
+    game.apply_damage_batch(&[stale]);
+    assert!(!game.advance_replacements(false));
+    assert!(game.state.pending_triggers.is_empty());
+
+    let hit = event(&game, source, Target::Card(first), 1);
+    game.apply_damage_batch(&[
+        DamageEvent {
+            preventable: false,
+            ..hit
+        },
+        DamageEvent {
+            preventable: false,
+            ..hit
+        },
+        event(&game, source, Target::Card(second), 1),
+        event(&game, other, Target::Card(second), 1),
+    ]);
+    assert!(!game.advance_replacements(false));
+    for (dealer, expected) in [(source, [1, 2]), (other, [1, 1])] {
+        let mut counts = [0; 2];
+        for packet in &game.state.pending_triggers {
+            if packet.source.unwrap().object == game.object_ref(dealer) {
+                let StackKind::TriggeredAbility { ability } = packet.kind else {
+                    panic!("damage trigger");
+                };
+                counts[usize::from(ability)] += 1;
+            }
+        }
+        assert_eq!(counts, expected);
+    }
+}
+
 #[test]
 fn attached_combat_damage_filters_recipients_and_retains_the_exact_bearer() {
     const OBSERVER: CardRules = CardRules {

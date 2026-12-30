@@ -1892,6 +1892,7 @@ impl Game {
                     | TriggerCondition::SourceDealtDamage
                     | TriggerCondition::SourceDealtDamageAtLeast(_)
                     | TriggerCondition::SourceDealtDamageToCreature { .. }
+                    | TriggerCondition::SourceDealtDamageToOneOrMoreCreatures
                     | TriggerCondition::SourceDealtDamageToPlaneswalker
                     | TriggerCondition::SourceDealtCombatDamage
                     | TriggerCondition::SourceDealtCombatDamageToCreature
@@ -6905,6 +6906,13 @@ impl Game {
                 let first = self.state.active;
                 [first, first.other()].map(|player| {
                     (self.state.players[player.index()].speed < threshold).then_some(player)
+                })
+            }
+            PlayerSet::LifeEquals(amount) => {
+                let first = self.state.active;
+                [first, first.other()].map(|player| {
+                    (self.state.players[player.index()].life == i128::from(amount))
+                        .then_some(player)
                 })
             }
             PlayerSet::Targeted => {
@@ -18969,9 +18977,13 @@ impl Game {
                                 self.remember_controller_counts([0, 0]);
                                 DiscardAfter::RememberActualControllers
                             }
-                            DiscardResult::Kinds => {
+                            DiscardResult::Kinds | DiscardResult::SharedKinds => {
                                 self.state.active_resolution_mut().discarded_kinds = 0;
-                                DiscardAfter::RememberKinds
+                                if result == DiscardResult::SharedKinds {
+                                    DiscardAfter::RememberSharedKinds
+                                } else {
+                                    DiscardAfter::RememberKinds
+                                }
                             }
                         };
                         self.state.active_resolution_mut().discard_after = Some(after);
