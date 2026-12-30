@@ -747,3 +747,114 @@ fn sole_cast_target_copies_to_each_eligible_creature_in_the_casters_order() {
     }
     assert_eq!(game.state.players[P.index()].spells_cast_this_turn, 1);
 }
+
+#[test]
+fn fixed_copy_cohort_uses_original_spell_after_it_is_countered() {
+    let opt = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &MANDATORY_COPY_OBSERVER),
+        (opt, &MANDATORY_COPY_TARGETS),
+    ]);
+    let mut game = scenario(P);
+    let opponent = P.other();
+    let source = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    let bearer = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    let other = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let counter = put(&mut game, opponent, "Counterspell", Zone::Hand);
+    let spell = spawn(&mut game, P, opt, Zone::Hand);
+    announce(
+        &mut game,
+        spell,
+        &[Target::Card(source), Target::Card(source)],
+    );
+    act(&mut game, Action::Pass);
+    cast(&mut game, counter, Some(Target::Spell(spell)));
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+    assert_eq!(spell_copy_trigger_count(&game), 1);
+    pass_pair(&mut game);
+    assert_eq!(game.state.pending, Pending::Priority);
+    assert_eq!(game.state.stack.len(), 1);
+    assert!(game.state.stack[0].is_copy);
+    assert!(
+        game.state.stack[0]
+            .targets
+            .iter()
+            .all(|bound| bound.target == Target::Card(other))
+    );
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(other).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(bearer).zone, Zone::Battlefield);
+    assert_eq!(game.object_view(source).zone, Zone::Battlefield);
+}
+
+const UNRELATED_COPY_OBSERVERS: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SpellCast {
+                relation: CastRelation::Opponent,
+                filter: CastFilter::InstantSorcery,
+                ordinal: None,
+            },
+            targets: TargetPlan::NONE,
+            program: &[],
+        },
+        TriggeredAbility {
+            condition: TriggerCondition::OpponentTargetsControlledCreature,
+            targets: TargetPlan::NONE,
+            program: &[],
+        },
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn wide_fixed_copy_cohorts_index_unrelated_target_and_cast_observers_once() {
+    let opt = Card::from_name("Opt").unwrap();
+    let registry = Card::from_name("Candy Trail").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &MANDATORY_COPY_OBSERVER),
+        (opt, &MANDATORY_COPY_TARGETS),
+        (registry, &UNRELATED_COPY_OBSERVERS),
+    ]);
+    for (width, unrelated) in [(12, 12), (36, 12), (12, 60), (36, 60)] {
+        let mut game = scenario(P);
+        let source = put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
+        for _ in 0..unrelated {
+            spawn(&mut game, P, registry, Zone::Battlefield);
+        }
+        let recipients: Vec<_> = (0..width)
+            .map(|_| put(&mut game, P, "Bear Cub", Zone::Battlefield))
+            .collect();
+        let spell = spawn(&mut game, P, opt, Zone::Hand);
+        announce(
+            &mut game,
+            spell,
+            &[Target::Card(source), Target::Card(source)],
+        );
+        pass_pair(&mut game);
+        assert_eq!(game.state.pending, Pending::EffectChoice { player: P });
+        let only_choices = game
+            .legal_actions()
+            .iter()
+            .filter(|action| matches!(action, Action::ChooseEffectObject { .. }))
+            .count();
+        assert_eq!(only_choices, width);
+        for &id in &recipients[..width - 1] {
+            let object = game.object_ref(id);
+            act(&mut game, Action::ChooseEffectObject { object });
+        }
+
+        let object = game.object_ref(recipients[width - 1]);
+        let _ = Game::take_relation_reads();
+        act(&mut game, Action::ChooseEffectObject { object });
+        let reads = Game::take_relation_reads();
+        assert!(
+            reads <= 128 + 16 * (width + unrelated),
+            "{width}/{unrelated} used {reads} reads"
+        );
+        assert_eq!(spell_copy_trigger_count(&game), 0);
+        assert_eq!(game.state.stack.len(), width + 1);
+    }
+}

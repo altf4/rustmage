@@ -1,6 +1,14 @@
 //! Owned spell-copy packets, delayed cast triggers, and changes to existing targets.
 use super::*;
 use crate::cards::{CapturedSpellModification, CastFilter, SpellCopyCount};
+use std::cell::OnceCell;
+
+struct SpellCopyObserver {
+    source: ObjectView,
+    grant: Option<AttachmentTriggerView>,
+    ability: usize,
+    instant_or_sorcery_only: bool,
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
@@ -2043,37 +2051,92 @@ impl Game {
         });
     }
 
-    fn push_targeted_stack_copy(&mut self, mut copy: SpellView) {
+    fn insert_targeted_stack_copy(
+        &mut self,
+        mut copy: SpellView,
+        target_observers: Option<&OnceCell<ability_target_events::TargetObserverIndex>>,
+    ) -> usize {
         self.capture_transform_stack_serial(&mut copy);
-        self.acquire_stack_target_set(&copy, &[]);
-        let copied_by = (copy.kind == StackKind::Spell).then_some(copy.controller);
+        if target_observers.is_some() {
+            self.acquire_stack_target_set_indexed(&copy, &[], target_observers);
+        } else {
+            self.acquire_stack_target_set(&copy, &[]);
+        }
         let position = self.state.stack.len();
         self.state.stack.push(copy);
+        position
+    }
+
+    fn push_targeted_stack_copy(&mut self, copy: SpellView) {
+        let copied_by = (copy.kind == StackKind::Spell).then_some(copy.controller);
+        let position = self.insert_targeted_stack_copy(copy, None);
         if let Some(player) = copied_by
             && !self.state.cast_sources.is_empty()
         {
-            let copy = &self.state.stack[position];
-            let kinds =
-                self.current_kinds(copy.source.or_rollback("copied spell has an object").id);
-            for (source, grant, exact_ability) in self.spell_trigger_sources(player, true) {
-                for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
-                    if exact_ability.is_some_and(|exact| index != exact) {
-                        continue;
-                    }
-                    if let TriggerCondition::InstantSorceryCastOrCopied(relation) =
-                        ability.condition.event()
-                        && kinds & (4 | 8) != 0
-                        && relation.matches(source.controller, player)
-                    {
-                        self.queue_instant_sorcery_trigger(&source, index, grant, position);
-                    } else if source.attached_to_player == Some(player)
-                        && ability.condition.event()
-                            == TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
-                        && self.queue_trigger_from(&source, index, grant.map(Box::new))
-                    {
-                        self.state.pending_trigger_mut().event_player = Some(player);
-                    }
+            let observers = self.spell_copy_observers(player);
+            self.dispatch_spell_copy_observers(player, position, &observers);
+        }
+    }
+
+    fn spell_copy_observers(&self, player: Player) -> Vec<SpellCopyObserver> {
+        legality_work::relation_reads(self.state.cast_sources.len());
+        let mut observers = Vec::new();
+        for (source, grant, exact) in self.spell_trigger_sources(player, true) {
+            for (ability, template) in source.trigger_templates_from(grant.as_ref()) {
+                if exact.is_some_and(|slot| slot != ability) {
+                    continue;
                 }
+                let instant_or_sorcery_only = match template.condition.event() {
+                    TriggerCondition::InstantSorceryCastOrCopied(relation)
+                        if relation.matches(source.controller, player) =>
+                    {
+                        true
+                    }
+                    TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
+                        if source.attached_to_player == Some(player) =>
+                    {
+                        false
+                    }
+                    _ => continue,
+                };
+                observers.push(SpellCopyObserver {
+                    source: source.clone(),
+                    grant: grant.clone(),
+                    ability,
+                    instant_or_sorcery_only,
+                });
+            }
+        }
+        observers
+    }
+
+    fn dispatch_spell_copy_observers(
+        &mut self,
+        player: Player,
+        position: usize,
+        observers: &[SpellCopyObserver],
+    ) {
+        if observers.is_empty() {
+            return;
+        }
+        let copy = &self.state.stack[position];
+        let kinds = self.current_kinds(copy.source.or_rollback("copied spell source").id);
+        for observer in legality_work::rows(observers) {
+            if observer.instant_or_sorcery_only {
+                if kinds & (4 | 8) != 0 {
+                    self.queue_instant_sorcery_trigger(
+                        &observer.source,
+                        observer.ability,
+                        observer.grant.clone(),
+                        position,
+                    );
+                }
+            } else if self.queue_trigger_from(
+                &observer.source,
+                observer.ability,
+                observer.grant.clone().map(Box::new),
+            ) {
+                self.state.pending_trigger_mut().event_player = Some(player);
             }
         }
     }
@@ -2176,10 +2239,19 @@ impl Game {
             .captured_copy_template(item)
             .or_rollback("validated cast spell copy")
             .clone();
+        let target_observers = OnceCell::new();
+        // All copies are placed in one resolution, without priority. The
+        // observers enqueue abilities but cannot alter the frozen cohorts.
+        let copy_observers = (recipients.len() > 1).then(|| self.spell_copy_observers(controller));
         for &recipient in legality_work::rows(recipients) {
             let mut copy = self.allocate_spell_copy(&template, controller);
             Self::set_fixed_copy_targets(&mut copy, &template, recipient);
-            self.push_targeted_stack_copy(copy);
+            if let Some(observers) = &copy_observers {
+                let position = self.insert_targeted_stack_copy(copy, Some(&target_observers));
+                self.dispatch_spell_copy_observers(controller, position, observers);
+            } else {
+                self.push_targeted_stack_copy(copy);
+            }
         }
     }
 
