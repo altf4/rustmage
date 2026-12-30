@@ -8485,7 +8485,13 @@ impl Game {
                         return true;
                     }
                     if !casting_prohibited
-                        && self.visit_turn_free_casts(actor, card, sorcery, &mut emit)
+                        && self.visit_turn_free_casts(
+                            actor,
+                            card,
+                            sorcery,
+                            free_hand_cast,
+                            &mut emit,
+                        )
                     {
                         return true;
                     }

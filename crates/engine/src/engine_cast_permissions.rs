@@ -605,9 +605,12 @@ impl Game {
         self.state.static_sources.iter().any(|&id| {
             let object = &self.state.objects[id as usize];
             object.controller == player
-                && object.zone == Zone::Battlefield
                 && object.card.static_fragments().any(free_hand_cast)
-                && self.printed_abilities_available(id)
+                && match object.zone {
+                    Zone::Battlefield => self.printed_abilities_available(id),
+                    Zone::Command => object.card.is_emblem(),
+                    _ => false,
+                }
         })
     }
     /// Evaluate against the selected spell face at announcement, before any

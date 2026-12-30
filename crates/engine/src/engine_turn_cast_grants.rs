@@ -620,6 +620,7 @@ impl Game {
         player: Player,
         card: CardId,
         sorcery: bool,
+        free_hand_cast: bool,
         emit: &mut impl FnMut(Action) -> bool,
     ) -> bool {
         let object = &self.state.objects[card as usize];
@@ -656,9 +657,8 @@ impl Game {
                 // The legacy hand loop emits the identical selected-face/surcharge
                 // alternative with the same availability check, but only for a
                 // nonland physical front. Do not discard a distinct back-face route.
-                let legacy_hand_alternative = object.zone == Zone::Hand
-                    && !object.card.is_land()
-                    && self.free_hand_cast_available(player);
+                let legacy_hand_alternative =
+                    object.zone == Zone::Hand && !object.card.is_land() && free_hand_cast;
                 if ordinary_origin
                     && ordinary_available
                     && !legacy_hand_alternative
