@@ -496,3 +496,78 @@ fn stack_sweep_exiles_spells_and_counters_independent_abilities_for_both_players
     assert_eq!(game.state.players[p.index()].life, 20);
     assert_eq!(game.controlled_token_ids(p).count(), 0);
 }
+
+#[test]
+fn linked_spell_exile_offers_doubled_trigger_links_in_owner_order() {
+    let active = Player::P0;
+    let other = active.other();
+    let body = Card::from_name("Grizzly Bears").unwrap();
+    let _rules = fixture_rules::activate(&[(body, &LINKED_OWNER_CAST)]);
+    let mut game = scenario(active);
+    put(&mut game, active, "Panharmonicon", Zone::Battlefield);
+    let queller = spawn(&mut game, active, body, Zone::Hand);
+    let first = put(&mut game, active, "Revitalize", Zone::Hand);
+    let second = put(&mut game, other, "Shock", Zone::Hand);
+    let removal = put(&mut game, active, "Murder", Zone::Hand);
+    cast(&mut game, first, None);
+    act(&mut game, Action::Pass);
+    cast(&mut game, second, Some(Target::Player(active)));
+    act(&mut game, Action::Pass);
+    assert_eq!(game.actor(), Some(active));
+    cast(&mut game, queller, None);
+    passes(&mut game);
+    aim(&mut game, Target::Spell(first));
+    aim(&mut game, Target::Spell(second));
+    settle(&mut game);
+
+    // Link insertion is reverse resolution order. The active owner is
+    // offered their card first regardless of the order of those records.
+    assert_eq!(game.object_view(first).zone, Zone::Exile);
+    assert_eq!(game.object_view(second).zone, Zone::Exile);
+    cast(&mut game, removal, Some(Target::Card(queller)));
+    passes(&mut game);
+    passes(&mut game);
+    assert_eq!(game.actor(), Some(active));
+    let first = game.object_ref(first);
+    let second = game.object_ref(second);
+    let recast = |object| Action::CastExiledDuringResolution {
+        face: CastFace::Normal,
+        object,
+    };
+    assert_eq!(
+        game.observe(active)
+            .resolution_free_casts
+            .unwrap()
+            .remaining,
+        [first]
+    );
+    reject(&mut game, recast(second));
+    let mut alternative = game.clone();
+    branch(&mut alternative, recast(first));
+    if matches!(alternative.state.pending, Pending::PayCosts { .. }) {
+        act(&mut alternative, Action::PayCosts { payment: [0; 6] });
+    }
+    assert_eq!(alternative.object_view(first.card).zone, Zone::Stack);
+    branch(&mut alternative, Action::FinishResolutionCasts);
+    assert_eq!(alternative.actor(), Some(other));
+    assert!(alternative.legal_actions().contains(&recast(second)));
+
+    branch(&mut game, Action::FinishResolutionCasts);
+    assert_eq!(game.actor(), Some(other));
+    assert_eq!(
+        game.observe(other).resolution_free_casts.unwrap().remaining,
+        [second]
+    );
+    branch(&mut game, recast(second));
+    aim(&mut game, Target::Player(other));
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        act(&mut game, Action::PayCosts { payment: [0; 6] });
+    }
+    if matches!(game.state.pending, Pending::ResolutionCasts { .. }) {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    settle(&mut game);
+    assert_eq!(game.state.players[other.index()].life, 18);
+    assert_eq!(game.object_view(first.card).zone, Zone::Exile);
+    assert_eq!(game.object_view(second.card).zone, Zone::Graveyard);
+}

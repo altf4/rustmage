@@ -551,7 +551,7 @@ check_record!(
         proliferate, explore, manifest_sequence, evidence, item, mana_payment, forage,
         repeated_life_choice, target_library, program, pc, target_group,
         original_single_spell_card_target, moved_count, paid_player_counters, exiled_library_land,
-        exiled_library_nonland, remembered_draws, remembered_objects, remembered_resolution_casts,
+        exiled_library_nonland, remembered_draws, remembered_objects, remembered_resolution_casts, linked_owner_casts,
         remembered_copy_recipes,
         sacrificed_power, sacrificed_mana_value, discard_after, optional_wheel, color_sequence,
         discards, selected_discards, milled, discarded_card, discarded_kinds, milled_selection,

@@ -155,6 +155,8 @@ pub(super) struct Resolution {
     pub remembered_draws: Option<u64>,
     pub remembered_objects: Option<SharedVec<ObjectRef>>,
     pub remembered_resolution_casts: Option<SharedVec<u64>>,
+    /// The nonactive owner's group follows the active owner's free casts.
+    pub linked_owner_casts: Option<Box<(Player, legality_work::Rows<ObjectRef>)>>,
     pub remembered_copy_recipes: Option<SharedVec<CopyRecipe>>,
     pub sacrificed_power: Option<Box<i128>>,
     pub sacrificed_mana_value: Option<u64>,
@@ -6340,6 +6342,7 @@ impl Game {
             remembered_draws: None,
             remembered_objects: None,
             remembered_resolution_casts: None,
+            linked_owner_casts: None,
             remembered_copy_recipes: None,
             discard_after: None,
             optional_wheel: None,
@@ -7046,6 +7049,9 @@ impl Game {
             if self.resume_exile_continuation() {
                 continue;
             }
+            if self.resume_linked_exile_owner_casts() {
+                return Ok(());
+            }
             if self.advance_legendary_split_search() {
                 return Ok(());
             }
@@ -7504,8 +7510,12 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::CastLinkedExileFreeByOwner
-                | Instruction::ExileSpellsAndCounterAbilities => {}
+                Instruction::CastLinkedExileFreeByOwner => {
+                    if self.start_linked_exile_owner_casts(&item) {
+                        return Ok(());
+                    }
+                }
+                Instruction::ExileSpellsAndCounterAbilities => {}
                 Instruction::ReturnLinkedExileToHand
                 | Instruction::ReturnLinkedExileToHandRememberCount => self.return_linked_exile(
                     &item,

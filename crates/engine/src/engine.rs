@@ -19391,6 +19391,10 @@ impl Game {
                         + resolution.proliferate.as_ref().map_or(0, |p| p.bytes())
                         + resolution.mana_payment.as_ref().map_or(0, |p| p.bytes())
                         + resolution.milled.len() * std::mem::size_of::<ObjectRef>()
+                        + resolution.linked_owner_casts.as_deref().map_or(0, |batch| {
+                            std::mem::size_of_val(batch)
+                                + batch.1.len() * std::mem::size_of::<ObjectRef>()
+                        })
                         + resolution
                             .remembered_resolution_casts
                             .as_ref()
