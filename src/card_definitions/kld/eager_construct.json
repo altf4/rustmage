@@ -76,5 +76,8 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "6eec5f7c6f37065875a393ef885781d3f0fc3cf100f50666da3a8e7a41440fe4"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_colorless_cards.rs::eager_construct_offers_both_scries_and_keeps_each_look_private"
+  ]
 }

@@ -101,5 +101,8 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "d4828f9315fdd8a74add2c1bafb7f79bf5a89ea654207917d684313378f90e4b"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_colorless_cards.rs::scrounger_exiles_another_creature_to_return_and_still_cannot_block"
+  ]
 }

@@ -56,5 +56,8 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "44baf5f628c6143f765ad7053701b8433c626e07b54d88b0543c7bceb6f1eb8a"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_colorless_cards.rs::automaton_and_steed_fabricate_the_exact_counter_or_servo"
+  ]
 }

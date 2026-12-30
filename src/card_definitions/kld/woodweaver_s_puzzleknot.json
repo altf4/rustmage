@@ -81,5 +81,8 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "f30e4362e4eaac71b9c49da86bf66fb5a073082776212233e5a760a734ab97f9"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_colorless_cards.rs::puzzleknots_repeat_the_same_entry_and_sacrifice_programs"
+  ]
 }

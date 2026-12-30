@@ -209,6 +209,10 @@ fn skysovereign_targets_an_opposing_creature_then_an_opposing_planeswalker() {
     trigger_target(&mut game, Target::Card(bear));
     assert_eq!(game.object_view(bear).zone, Zone::Graveyard);
     assert_eq!(game.current_kinds(skysovereign) & CREATURE_KIND, 0);
+    let entered = game.state.turn;
+    reach(&mut game, |game| {
+        game.state.turn > entered && game.state.active == P && game.state.step == Step::Main1
+    });
     crew(&mut game, skysovereign, pilot);
     assert!(
         game.object_view(skysovereign)

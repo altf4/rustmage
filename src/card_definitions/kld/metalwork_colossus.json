@@ -111,5 +111,8 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "03cc7accce2c9633dca7e14fa0b4926c86830f9860788faf07fd7ff559ec5ca6"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_colorless_cards.rs::colossus_counts_only_noncreature_artifact_value_and_pays_two_artifacts_to_return"
+  ]
 }

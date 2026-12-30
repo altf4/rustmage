@@ -96,5 +96,8 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "bfd40949504b742ac88f66113f9677fd16d19bd3f5cd6f6b3e753549c7dc245e"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_colorless_cards.rs::fabrication_and_animation_modules_use_exact_counter_events_and_recipients"
+  ]
 }

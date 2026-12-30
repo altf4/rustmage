@@ -116,5 +116,8 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "ed6097da2f58b11598df5b36bce954c7d248a62213c8a183ffabe441e296fd99"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_colorless_cards.rs::marvel_counts_each_controlled_departure_and_casts_from_its_private_six_card_offer"
+  ]
 }

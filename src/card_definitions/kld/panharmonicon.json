@@ -86,5 +86,8 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "d6b545031266801f65f628c5dc46983b3050f0ebf8733cc7a1c2f42d7cd5f97a"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_colorless_cards.rs::panharmonicon_doubles_decoction_on_creature_entry_and_module_bounces_its_target"
+  ]
 }
