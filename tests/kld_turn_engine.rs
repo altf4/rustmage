@@ -1,0 +1,375 @@
+//! Turn-based untap restrictions and exact Crew contribution rules.
+
+use crate::support::*;
+use rustmage as _;
+use rustmage_core::{
+    cards::{
+        authored::{CardExtras, CardRules, one},
+        *,
+    },
+    engine::*,
+};
+
+const EMBLEM: Card = Card::from_catalogue_id(6080);
+const LIMIT: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::OpponentUntapStepLimit(2)],
+    }],
+    ..CardRules::EMPTY
+};
+const WALKER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility::loyalty(
+        -7,
+        TargetPlan::NONE,
+        &[Instruction::CreateEmblem(EMBLEM)],
+    )],
+    ..CardRules::EMPTY
+};
+const SKIP: CardRules = untap_rule(StaticAbilityFragment::MaySkipOwnUntap);
+const LOCK: CardRules = untap_rule(StaticAbilityFragment::SelfUntap(
+    UntapRestriction::ControllerStep,
+));
+const OTHER_STEP: CardRules = untap_rule(StaticAbilityFragment::UntapDuringOtherUntapSteps);
+
+const fn untap_rule(rule: StaticAbilityFragment) -> CardRules {
+    CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[rule],
+        }],
+        ..CardRules::EMPTY
+    }
+}
+
+fn named(name: &str) -> Card {
+    Card::from_name(name).unwrap()
+}
+
+fn activate(source: CardId, ability: u16) -> Action {
+    Action::AnnounceActivate {
+        card: source,
+        ability,
+        counter_payment: Counters::default(),
+    }
+}
+
+fn advance_to_upkeep_or_choice(game: &mut Game, active: Player) {
+    for _ in 0..64 {
+        if game.state.active == active && matches!(game.state.step, Step::Untap | Step::Upkeep) {
+            return;
+        }
+        choose(game, |action| {
+            matches!(
+                action,
+                Action::Pass | Action::FinishAttackers | Action::FinishBlockers
+            )
+        });
+    }
+    panic!("untap step was not reached");
+}
+
+fn choose_untap(game: &Game, object: CardId) -> Action {
+    Action::ChooseEffectObject {
+        object: game.object_ref(object),
+    }
+}
+
+fn choices(game: &Game) -> Vec<ObjectRef> {
+    game.legal_actions()
+        .iter()
+        .filter_map(|action| match action {
+            Action::ChooseEffectObject { object } => Some(*object),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn opponent_chooses_exact_untaps_then_stun_and_other_untaps_commit_together() {
+    let walker_card = named("Gideon of the Trials");
+    let _rules = fixture_rules::activate(&[
+        (EMBLEM, &LIMIT),
+        (walker_card, &WALKER),
+        (named("Bear Cub"), &SKIP),
+        (named("Healer's Hawk"), &LOCK),
+        (named("Hill Giant"), &OTHER_STEP),
+    ]);
+    for active in [Player::P0, Player::P1] {
+        let controller = active.other();
+        let mut game = scenario(controller);
+        for _ in 0..2 {
+            let walker = spawn(&mut game, controller, walker_card, Zone::Battlefield);
+            game.add_counter(walker, CounterKind::Loyalty, 7);
+            act(&mut game, activate(walker, 0));
+            settle(&mut game);
+        }
+        let skip = put(&mut game, active, "Bear Cub", Zone::Battlefield);
+        let locked = put(&mut game, active, "Healer's Hawk", Zone::Battlefield);
+        let first = put(&mut game, active, "Mountain", Zone::Battlefield);
+        let stunned = put(&mut game, active, "Forest", Zone::Battlefield);
+        let last = put(&mut game, active, "Plains", Zone::Battlefield);
+        let already_untapped = put(&mut game, active, "Island", Zone::Battlefield);
+        let off_turn = put(&mut game, controller, "Hill Giant", Zone::Battlefield);
+        let not_choosing = put(&mut game, controller, "Forest", Zone::Battlefield);
+        game.tap_objects_as(active, &[skip, locked, first, stunned, last]);
+        game.tap_objects_as(controller, &[off_turn, not_choosing]);
+        game.add_counter(stunned, CounterKind::Stun, 1);
+        game.add_counter(locked, CounterKind::Stun, 1);
+        advance_to_upkeep_or_choice(&mut game, active);
+        assert_eq!(game.state.step, Step::Untap);
+        assert_eq!(
+            game.observe(active).untap_choice,
+            Some(game.object_ref(skip))
+        );
+        act(&mut game, Action::ChooseOptional { accept: false });
+        assert_eq!(
+            game.state.step,
+            Step::Untap,
+            "emblem requires the opponent's choice"
+        );
+        assert_eq!(game.actor(), Some(active));
+        assert_eq!(
+            choices(&game),
+            [first, stunned, last].map(|id| game.object_ref(id))
+        );
+        for id in [skip, locked, already_untapped, off_turn, not_choosing] {
+            let action = choose_untap(&game, id);
+            reject(&mut game, action);
+        }
+        reject(&mut game, Action::Pass);
+        reject(&mut game, Action::FinishEffectChoice);
+
+        let before = game.snapshot();
+        let first_choice = choose_untap(&game, stunned);
+        assert_eq!(
+            game.apply(controller, first_choice.clone()),
+            Err(Error::WrongActor)
+        );
+        assert_eq!(game.snapshot(), before);
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == first_choice)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed
+            .apply_index(active, indexed.revision(), index)
+            .unwrap();
+        act(&mut game, first_choice);
+        assert_eq!(indexed.snapshot(), game.snapshot());
+        assert!(game.object_view(off_turn).tapped);
+        assert!(game.object_view(stunned).tapped);
+        assert_eq!(game.counter_count(stunned, CounterKind::Stun), 1);
+        assert_eq!(choices(&game), [first, last].map(|id| game.object_ref(id)));
+
+        let last_choice = choose_untap(&game, first);
+        act(&mut game, last_choice);
+        assert_eq!(game.state.step, Step::Upkeep);
+        assert!(!game.object_view(first).tapped);
+        assert!(!game.object_view(off_turn).tapped);
+        for id in [stunned, last, locked, skip, not_choosing] {
+            assert!(game.object_view(id).tapped);
+        }
+        assert_eq!(game.counter_count(stunned, CounterKind::Stun), 0);
+        assert_eq!(game.counter_count(locked, CounterKind::Stun), 1);
+
+        indexed.restore(&before).unwrap();
+        for id in [last, first] {
+            let action = choose_untap(&indexed, id);
+            act(&mut indexed, action);
+        }
+        assert_eq!(indexed.state.step, Step::Upkeep);
+        assert!(!indexed.object_view(last).tapped);
+        assert!(!indexed.object_view(first).tapped);
+        assert_eq!(indexed.counter_count(stunned, CounterKind::Stun), 1);
+    }
+}
+
+const VEHICLE: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[
+        ActivatedAbility::battlefield(
+            ActivationCost::ZERO,
+            TargetPlan::NONE,
+            &[Instruction::Crew { minimum: 3 }],
+        ),
+        ActivatedAbility::saddle::<3>(),
+    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CrewLoyaltyAlternative],
+    }],
+    extras: &CardExtras {
+        vehicle_stats: Some(Stats {
+            power: 4,
+            toughness: 4,
+        }),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+const PILOT: CardRules = CardRules {
+    effect: Effect::Creature(3, 1),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SelfCrewsVehicle,
+        &[
+            Instruction::gain_life(1),
+            Instruction::grow(Subject::Entering, 1, 1),
+        ],
+    )],
+    ..CardRules::EMPTY
+};
+const MOUNT: CardRules = CardRules {
+    effect: Effect::Spell(
+        one(TargetRule::ARTIFACT),
+        &[Instruction::AnimateTargetsUntilNextTurn {
+            creature_types: AnimationCreatureTypes::Additional(&["Mount"]),
+            base: (4, 4),
+            keywords: Keywords::NONE,
+        }],
+    ),
+    ..CardRules::EMPTY
+};
+const ARREST: CardRules = CardRules {
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::AttachedCannotCrewVehicles],
+    }],
+    ..CardRules::EMPTY
+};
+const COUNTER_ABILITY: CardRules = CardRules {
+    effect: Effect::Spell(one(TargetRule::ABILITY), &[Instruction::Counter]),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn only_crewing_the_exact_vehicle_triggers_even_if_its_ability_is_countered() {
+    let vehicle_card = named("Irontread Crusher");
+    let _rules = fixture_rules::activate(&[
+        (vehicle_card, &VEHICLE),
+        (named("Bear Cub"), &PILOT),
+        (named("Opt"), &MOUNT),
+        (Card::Counterspell, &COUNTER_ABILITY),
+    ]);
+    let actor = Player::P1;
+    let mut game = scenario(actor);
+    let vehicle = spawn(&mut game, actor, vehicle_card, Zone::Battlefield);
+    let pilot = put(&mut game, actor, "Bear Cub", Zone::Battlefield);
+    let walker = put(&mut game, actor, "Gideon of the Trials", Zone::Battlefield);
+    game.add_counter(walker, CounterKind::Loyalty, 2);
+    let animation = spawn(&mut game, actor, named("Opt"), Zone::Hand);
+    cast(&mut game, animation, Some(Target::Card(vehicle)));
+    settle(&mut game);
+    let hybrid = game.object_view(vehicle);
+    assert!(hybrid.has_subtype("Vehicle") && hybrid.has_subtype("Mount"));
+    let life = game.state.players[actor.index()].life;
+
+    let mut saddled = game.clone();
+    act(&mut saddled, activate(vehicle, 1));
+    act(
+        &mut saddled,
+        Action::ChooseSaddler {
+            object: game.object_ref(pilot),
+        },
+    );
+    act(&mut saddled, Action::FinishSaddle);
+    settle(&mut saddled);
+    assert!(saddled.object_view(pilot).tapped);
+    assert_eq!(saddled.state.players[actor.index()].life, life);
+
+    let mut ordinary = game.clone();
+    ordinary.tap_objects_as(actor, &[pilot]);
+    settle(&mut ordinary);
+    assert_eq!(ordinary.state.players[actor.index()].life, life);
+
+    let mut loyalty = game.clone();
+    act(&mut loyalty, activate(vehicle, 0));
+    act(
+        &mut loyalty,
+        Action::ChooseAdditionalCost {
+            object: game.object_ref(walker),
+        },
+    );
+    settle(&mut loyalty);
+    assert!(!loyalty.object_view(pilot).tapped);
+    assert_eq!(loyalty.state.players[actor.index()].life, life);
+
+    act(&mut game, activate(vehicle, 0));
+    let pick = Action::ChooseCrewer {
+        object: game.object_ref(pilot),
+    };
+    let before = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == pick)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(actor, indexed.revision(), index)
+        .unwrap();
+    act(&mut game, pick.clone());
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    indexed.restore(&before).unwrap();
+    act(&mut indexed, pick);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    act(&mut game, Action::FinishCrew);
+    let crew = game
+        .state
+        .stack
+        .iter()
+        .find(|item| item.crew.is_some())
+        .unwrap()
+        .id;
+    assert!(game.object_view(pilot).tapped);
+    assert!(
+        game.state
+            .stack
+            .iter()
+            .any(|item| item.entering_object == Some(game.object_ref(vehicle)))
+    );
+    act(&mut game, Action::Pass);
+    let counter = spawn(&mut game, actor.other(), Card::Counterspell, Zone::Hand);
+    cast(&mut game, counter, Some(Target::Stack(crew)));
+    settle(&mut game);
+    assert_eq!(game.state.players[actor.index()].life, life + 1);
+    assert_eq!(game.stats(vehicle).power, 5);
+}
+
+#[test]
+fn restriction_checks_the_exact_attachment_and_blocks_crew_but_not_saddle() {
+    let vehicle_card = named("Irontread Crusher");
+    let aura = named("Pacifism");
+    let _rules = fixture_rules::activate(&[
+        (vehicle_card, &VEHICLE),
+        (aura, &ARREST),
+        (named("Opt"), &MOUNT),
+    ]);
+    let actor = Player::P0;
+    let mut game = scenario(actor);
+    let vehicle = spawn(&mut game, actor, vehicle_card, Zone::Battlefield);
+    let pilot = put(&mut game, actor, "Hill Giant", Zone::Battlefield);
+    let aura = spawn(&mut game, actor, aura, Zone::Hand);
+    let animation = spawn(&mut game, actor, named("Opt"), Zone::Hand);
+    cast(&mut game, animation, Some(Target::Card(vehicle)));
+    settle(&mut game);
+    cast(&mut game, aura, Some(Target::Card(pilot)));
+    settle(&mut game);
+    reject(&mut game, activate(vehicle, 0));
+    act(&mut game, activate(vehicle, 1));
+    let pilot_ref = game.object_ref(pilot);
+    act(&mut game, Action::ChooseSaddler { object: pilot_ref });
+    act(&mut game, Action::FinishSaddle);
+    settle(&mut game);
+    assert!(game.object_view(pilot).tapped);
+}

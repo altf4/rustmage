@@ -1066,6 +1066,8 @@ pub enum StaticAbilityFragment {
     SelfUntap(UntapRestriction),
     /// Its current controller may omit this permanent from their untap action.
     MaySkipOwnUntap,
+    /// Cap the number of permanents an opponent chooses to untap in their untap step.
+    OpponentUntapStepLimit(u16),
     /// Include this permanent in the turn-based action on another player's turn.
     UntapDuringOtherUntapSteps,
     /// Include creatures this source's controller controls in other players' untap steps.

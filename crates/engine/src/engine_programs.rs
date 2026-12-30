@@ -1936,6 +1936,7 @@ impl Game {
                     | TriggerCondition::SelfSaddledFirst
                     | TriggerCondition::SelfBecomesCrewed { .. }
                     | TriggerCondition::SelfCrewsOrSaddles
+                    | TriggerCondition::SelfCrewsVehicle
                     | TriggerCondition::SelfPaysTeamwork
                     | TriggerCondition::EquippedAttacks
                     | TriggerCondition::EquippedAttacksAlone

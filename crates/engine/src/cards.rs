@@ -15087,6 +15087,8 @@ pub enum TriggerCondition {
     SelfBecomesPlotted,
     /// This creature was tapped to pay a committed Crew or Saddle cost.
     SelfCrewsOrSaddles,
+    /// This creature was tapped to pay the committed Crew cost of a Vehicle.
+    SelfCrewsVehicle,
     SelfPaysTeamwork,
     /// A paid promise belongs to this actual cast-to-battlefield entry event.
     SelfGiftEnters,

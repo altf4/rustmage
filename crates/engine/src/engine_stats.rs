@@ -799,6 +799,7 @@ impl Game {
                 | F::ConvokeSpellsFromExile
                 | F::SelfUntap(_)
                 | F::MaySkipOwnUntap
+                | F::OpponentUntapStepLimit(_)
                 | F::UntapDuringOtherUntapSteps
                 | F::UntapControlledCreaturesDuringOtherUntapSteps
                 | F::UntapControlledPermanentsDuringOtherUntapSteps
