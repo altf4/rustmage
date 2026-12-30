@@ -73,3 +73,52 @@ fn current_hour_counters_use_their_original_hand_size_timestamp() {
     game.restore(&before).unwrap();
     assert_eq!(counts(&game), [Some(6), Some(7)]);
 }
+
+const NAMED_SEARCH: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
+        &[
+            Instruction::ChooseCardName { nonland: true },
+            Instruction::ExileTargetNamedCardsAndReplaceHand { maximum: 1 },
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn named_search_rejects_artifacts_and_lands_and_counts_each_actual_hand_exile() {
+    let spell = Card::Divination;
+    let _rules = fixture_rules::activate(&[(spell, &NAMED_SEARCH)]);
+    let searcher = Player::P0;
+    let owner = searcher.other();
+    let mut game = scenario(searcher);
+    let first = put(&mut game, owner, "Bear Cub", Zone::Hand);
+    let second = put(&mut game, owner, "Bear Cub", Zone::Hand);
+    let left = put(&mut game, owner, "Bear Cub", Zone::Graveyard);
+    let library = put(&mut game, owner, "Bear Cub", Zone::Library);
+    let source = spawn(&mut game, searcher, spell, Zone::Hand);
+    cast(&mut game, source, Some(Target::Player(owner)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let name = |name| Action::ChooseEntryValue {
+        value: EntryChoiceValue::CardName(rustmage::CardName::from_name(name).unwrap()),
+    };
+    reject(&mut game, name("Forest"));
+    reject(&mut game, name("Ornithopter"));
+    assert!(game.legal_actions().contains(&name("Ancestral Recall")));
+    act(&mut game, name("Bear Cub"));
+    assert!(game.observe(owner).effect_choice.is_none());
+    let before = game.snapshot();
+    for card in [first, second, library] {
+        let object = game.object_ref(card);
+        act(&mut game, Action::SelectResolutionExile { object });
+    }
+    choose(&mut game, |action| matches!(action, Action::FinishSearch));
+    for card in [first, second, library] {
+        assert_eq!(game.object_view(card).zone, Zone::Exile);
+    }
+    assert_eq!(game.object_view(left).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[owner.index()].library.len(), 6);
+    game.restore(&before).unwrap();
+    assert_eq!(game.snapshot(), before);
+}
