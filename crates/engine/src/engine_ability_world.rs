@@ -6,11 +6,16 @@ use super::*;
 #[cfg(feature = "test-support")]
 thread_local! {
     static ACTIVATION_TAX_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    static SACRIFICE_PROHIBITION_PROVIDER_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 #[cfg(feature = "test-support")]
 impl Game {
     pub fn take_activation_tax_provider_rows() -> usize {
         ACTIVATION_TAX_PROVIDER_ROWS.replace(0)
+    }
+
+    pub fn take_sacrifice_prohibition_provider_rows() -> usize {
+        SACRIFICE_PROHIBITION_PROVIDER_ROWS.replace(0)
     }
 }
 
@@ -1342,6 +1347,10 @@ pub(super) trait CharacteristicWorld {
             && self.kinds(id) & 16 != 0
             && self.subtypes(id).has(target.card, "Treasure");
         (0..self.game().state.objects.len()).any(|index| {
+            legality_work::charge(1);
+            #[cfg(feature = "test-support")]
+            SACRIFICE_PROHIBITION_PROVIDER_ROWS
+                .set(SACRIFICE_PROHIBITION_PROVIDER_ROWS.get().saturating_add(1));
             let source = index as CardId;
             let provider = self.object(source);
             if provider.zone != Zone::Battlefield || provider.controller != target.controller {

@@ -379,8 +379,13 @@ fn compound_spell_material_menus_share_one_funding_witness() {
                     clause: index as u16,
                 },
             );
-            Game::limit_next_legality_check(limit);
+            Game::take_sacrifice_prohibition_provider_rows();
             let actions = g.legal_actions();
+            let rows = Game::take_sacrifice_prohibition_provider_rows();
+            assert!(
+                rows <= 6 * g.state.objects.len(),
+                "{clause:?} at width {width} examined {rows} sacrifice providers",
+            );
             let offered = actions
                 .iter()
                 .filter_map(|action| match action {
