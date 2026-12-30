@@ -7554,6 +7554,7 @@ impl Game {
                         | EffectChoiceKind::CopyControlledNonlegendaryPermanent { .. }
                         | EffectChoiceKind::CopyRememberedExileCastFree { .. }
                         | EffectChoiceKind::ReturnRememberedExileToLibrary
+                        | EffectChoiceKind::DeployRememberedExileUnderChooser
                         | EffectChoiceKind::ExcludeExiledCardFromCast { .. }
                         | EffectChoiceKind::TapAnyUntappedPermanents
                         | EffectChoiceKind::PhaseOutControlledPermanents { .. }

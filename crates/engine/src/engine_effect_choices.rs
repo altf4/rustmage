@@ -405,9 +405,9 @@ impl Game {
                     }
                     None
                 }
-                K::ExcludeExiledCardFromCast { .. } | K::ReturnRememberedExileToLibrary => {
-                    Some(&resolution.milled)
-                }
+                K::ExcludeExiledCardFromCast { .. }
+                | K::ReturnRememberedExileToLibrary
+                | K::DeployRememberedExileUnderChooser => Some(&resolution.milled),
                 K::RememberedEntrantCounter(_)
                 | K::CopyCastSpellToOtherCreature
                 | K::ReturnRememberedCreature
@@ -468,14 +468,17 @@ impl Game {
         player: Player,
     ) -> impl Iterator<Item = ObjectRef> + 'a {
         let picks = self.effect_picks(choice, player);
-        self.state
-            .objects
-            .iter()
-            .enumerate()
-            .filter_map(move |(i, _)| {
-                let object = self.object_ref(i as CardId);
+        let (arena_len, remembered) =
+            if choice.kind == EffectChoiceKind::DeployRememberedExileUnderChooser {
+                (0, self.state.active_resolution().milled.as_slice())
+            } else {
+                (self.state.objects.len(), &[][..])
+            };
+        (0..arena_len)
+            .map(|id| self.object_ref(id as CardId))
+            .chain(remembered.iter().copied())
+            .filter(move |&object| {
                 self.indexed_effect_candidate(choice, player, object, true, &picks)
-                    .then_some(object)
             })
     }
     pub(super) fn effect_choice_candidate(
@@ -536,9 +539,6 @@ impl Game {
                 _ => unreachable!(),
             };
         }
-        if choice.kind == EffectChoiceKind::DeployRememberedExileUnderChooser {
-            return false;
-        }
         if discard_events::is_discard_or_sacrifice(choice.kind)
             && self.resolution_discard_or_sacrifice_prohibited(player)
         {
@@ -548,6 +548,7 @@ impl Game {
             choice.kind,
             EffectChoiceKind::ExcludeExiledCardFromCast { .. }
                 | EffectChoiceKind::ReturnRememberedExileToLibrary
+                | EffectChoiceKind::DeployRememberedExileUnderChooser
         ) {
             let Some(resolution) = self.state.resolving.as_ref() else {
                 return false;
@@ -557,10 +558,13 @@ impl Game {
                 && self.object_ref(object.card) == object
                 && picks.member(object)
                 && !picks.contains(object)
-                && if choice.kind == EffectChoiceKind::ReturnRememberedExileToLibrary {
-                    card.is_card() && !self.exiled_face_down(object)
-                } else {
+                && if matches!(
+                    choice.kind,
+                    EffectChoiceKind::ExcludeExiledCardFromCast { .. }
+                ) {
                     player == resolution.item.controller.other() && !card.card.is_land()
+                } else {
+                    card.is_card() && !self.exiled_face_down(object)
                 };
         }
         if let EffectChoiceKind::ExileControlledUntilSourceLeaves {
@@ -4173,6 +4177,35 @@ impl Game {
                 .collect::<Vec<_>>();
             let events = self.move_objects_raw(&ids, Zone::Library);
             self.finish_zone_events(&events, &[]);
+            return false;
+        }
+        if choice.kind == EffectChoiceKind::DeployRememberedExileUnderChooser {
+            let resolution = self.state.active_resolution_mut();
+            let choice = resolution.choice.take().or_rollback("pending choice");
+            if let Some((controller, object)) =
+                [first, first.other()].into_iter().find_map(|player| {
+                    choice.selected[player.index()]
+                        .first()
+                        .map(|&object| (player, object))
+                })
+            {
+                // The selected card cannot enter again as part of the remainder,
+                // even when its first entry attempt was prohibited or replaced.
+                resolution.milled.retain(|&r| r != object);
+                if self.object_ref(object.card) == object
+                    && self.state.objects[object.card as usize].zone == Zone::Exile
+                    && !self.exiled_face_down(object)
+                    && self.matches_recovery_filter(
+                        crate::cards::RecoveryFilter::Permanent,
+                        object.card,
+                    )
+                {
+                    let mut movement = self.entry_move(object.card, Zone::Battlefield, false);
+                    movement.controller = controller;
+                    movement.public_origin = true;
+                    self.stage_entries(vec![movement], None);
+                }
+            }
             return false;
         }
         if let EffectChoiceKind::ExcludeExiledCardFromCast { maximum_casts } = choice.kind {
