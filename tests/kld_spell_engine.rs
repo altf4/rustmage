@@ -945,7 +945,7 @@ fn nonhuman_prevention_matches_damage_sources_of_both_players_through_cleanup() 
     let human_recipient = spawn(&mut game, Q, human, Zone::Battlefield);
     let opponent_damage = put(&mut game, Q, "Shock", Zone::Hand);
     let after_cleanup = put(&mut game, Q, "Shock", Zone::Hand);
-    put(&mut game, Q, "Mountain", Zone::Battlefield);
+    let mountain = put(&mut game, Q, "Mountain", Zone::Battlefield);
 
     cast(&mut game, prevention, None);
     settle(&mut game);
@@ -964,6 +964,7 @@ fn nonhuman_prevention_matches_damage_sources_of_both_players_through_cleanup() 
     assert_eq!(game.state.players[Q.index()].life, 18);
 
     act(&mut game, Action::Pass);
+    act(&mut game, Action::TapMana { card: mountain });
     cast(&mut game, opponent_damage, Some(Target::Player(P)));
     settle(&mut game);
     assert_eq!(game.state.players[P.index()].life, 20);
@@ -984,6 +985,7 @@ fn nonhuman_prevention_matches_damage_sources_of_both_players_through_cleanup() 
     }
     assert_eq!((game.state.active, game.state.step), (Q, Step::Upkeep));
     assert_eq!(game.actor(), Some(Q));
+    act(&mut game, Action::TapMana { card: mountain });
     cast(&mut game, after_cleanup, Some(Target::Player(P)));
     settle(&mut game);
     assert_eq!(game.state.players[P.index()].life, 16);
@@ -1196,9 +1198,7 @@ fn attacking_copy_exiles_an_exact_target_then_returns_it_after_copying() {
     let source = spawn(&mut game, P, proxy, Zone::Battlefield);
     let target = put(&mut game, Q, "Wind Drake", Zone::Battlefield);
     let answer = put(&mut game, Q, "Murder", Zone::Hand);
-    for _ in 0..3 {
-        put(&mut game, Q, "Swamp", Zone::Battlefield);
-    }
+    let swamps = [(); 3].map(|()| put(&mut game, Q, "Swamp", Zone::Battlefield));
     game.add_counter(target, CounterKind::PlusOne, 1);
     let original_target = game.object_ref(target);
 
@@ -1225,6 +1225,9 @@ fn attacking_copy_exiles_an_exact_target_then_returns_it_after_copying() {
     let mut source_gone = game.clone();
     if source_gone.actor() == Some(P) {
         act(&mut source_gone, Action::Pass);
+    }
+    for card in swamps {
+        act(&mut source_gone, Action::TapMana { card });
     }
     cast(&mut source_gone, answer, Some(Target::Card(source)));
     passes(&mut source_gone);
