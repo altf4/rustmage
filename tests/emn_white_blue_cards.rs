@@ -889,6 +889,9 @@ fn bruna_reanimates_on_cast_and_gisela_melds_both_owned_fronts() {
     );
     assert_eq!(game.object_view(target).zone, Zone::Battlefield);
     step(&mut game, Step::End);
+    passes(&mut game);
+    let partner = game.object_ref(bruna);
+    act(&mut game, Action::ChooseEffectObject { object: partner });
     settle(&mut game);
     let combined = game.observe(P).melded_permanents[0].object.card;
     assert_eq!(
@@ -908,11 +911,25 @@ fn bruna_reanimates_on_cast_and_gisela_melds_both_owned_fronts() {
     game.state.active = Q;
     game.state.priority = Q;
     let cheap = put(&mut game, Q, "Grizzly Bears", Zone::Hand);
-    let admissible = put(&mut game, Q, "Solemn Simulacrum", Zone::Hand);
+    let admissible = put(&mut game, Q, "Hill Giant", Zone::Hand);
     reject(&mut game, Action::AnnounceCast { card: cheap });
     cast(&mut game, admissible, None);
     settle(&mut game);
-    game.move_object(combined, Zone::Graveyard);
+    assert_eq!(game.object_view(admissible).zone, Zone::Battlefield);
+
+    priority(&mut game, P);
+    let destroy = put(&mut game, P, "Murder", Zone::Hand);
+    cast(&mut game, destroy, Some(Target::Card(combined)));
+    passes(&mut game);
+    let order = game.observe(P).meld_ordering_choice.unwrap();
+    assert_eq!(order.destination, Zone::Graveyard);
+    assert!(game.observe(Q).meld_ordering_choice.is_none());
+    act(
+        &mut game,
+        Action::ChooseMeldOrder {
+            first: order.components[1],
+        },
+    );
     for card in [gisela, bruna] {
         assert_eq!(game.object_view(card).zone, Zone::Graveyard);
     }
