@@ -4,6 +4,27 @@ use super::*;
 use crate::cards::{CastFilter, CreatureCastQualifier, StaticAbilityFragment, TriggeredAbility};
 use std::sync::Arc;
 
+/// The previous actual turn's spell counts, limited to the supported thresholds.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum PreviousTurnCasts {
+    #[default]
+    NoPreviousTurn,
+    NeitherPlayerCast,
+    NonzeroWithAtMostOneEach,
+    APlayerCastAtLeastTwo,
+}
+
+impl PreviousTurnCasts {
+    pub(super) fn from_completed_turn(counts: [u64; 2]) -> Self {
+        match counts {
+            [0, 0] => Self::NeitherPlayerCast,
+            [0..=1, 0..=1] => Self::NonzeroWithAtMostOneEach,
+            _ => Self::APlayerCastAtLeastTwo,
+        }
+    }
+}
+
 /// Cumulative history. An arriving card need not still be in the graveyard.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]

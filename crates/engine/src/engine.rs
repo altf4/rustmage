@@ -3371,6 +3371,7 @@ struct State {
     player_control: Option<Box<player_control::PlayerControlState>>,
     turn_schedule: Option<Box<TurnScheduleView>>,
     day_night: Option<crate::cards::DayNight>,
+    previous_turn_casts: turn_facts::PreviousTurnCasts,
     dungeons: Option<Box<dungeons::DungeonState>>,
     bound_sources: Option<SharedVec<CardId>>,
     zone_rules: Option<Box<zone_replacements::ZoneState>>,
@@ -5510,6 +5511,7 @@ impl Game {
                 player_control: None,
                 turn_schedule: None,
                 day_night: None,
+                previous_turn_casts: Default::default(),
                 dungeons: None,
                 bound_sources: None,
                 mana_lots: None,
@@ -16151,8 +16153,14 @@ impl Game {
         // A turn skipped by the scheduler has no cleanup boundary. Combat
         // damage through a repeated cleanup still belongs to the ending turn.
         self.state.players[self.state.active.index()].combat_damage_since_last_own_turn = false;
-        let previous_active_casts =
-            self.state.players[self.state.active.index()].spells_cast_this_turn;
+        let completed_turn_casts = self
+            .state
+            .players
+            .each_ref()
+            .map(|player| player.spells_cast_this_turn);
+        let previous_active_casts = completed_turn_casts[self.state.active.index()];
+        self.state.previous_turn_casts =
+            turn_facts::PreviousTurnCasts::from_completed_turn(completed_turn_casts);
         self.advance_to_actual_turn();
         self.state.turn = self
             .state

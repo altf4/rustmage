@@ -1195,8 +1195,12 @@ impl Game {
             }
             StepGuard::GainedLife => p.life_gained_this_turn > 0,
             StepGuard::LostLifeLastTurn => p.lost_life_last_turn,
-            StepGuard::NoSpellsCastLastTurn | StepGuard::AnyPlayerCastAtLeastTwoSpellsLastTurn => {
-                false
+            StepGuard::NoSpellsCastLastTurn => {
+                self.state.previous_turn_casts == turn_facts::PreviousTurnCasts::NeitherPlayerCast
+            }
+            StepGuard::AnyPlayerCastAtLeastTwoSpellsLastTurn => {
+                self.state.previous_turn_casts
+                    == turn_facts::PreviousTurnCasts::APlayerCastAtLeastTwo
             }
             StepGuard::ScriedOrSurveilledThisTurn => p.scried_or_surveilled_this_turn,
             StepGuard::LoyaltyAbilityActivatedThisTurn => p.loyalty_ability_activated_this_turn,

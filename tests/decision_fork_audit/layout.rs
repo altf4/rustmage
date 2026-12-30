@@ -25,6 +25,7 @@ check_record!(
     replay [
         outside_game, library_top, paradigm, linked_choices, combat_rules, combat_payment,
         attack_enlist, attack_exert, ending_turn, turn_skips, untap_skips, player_control, turn_schedule, day_night,
+        previous_turn_casts,
         dungeons, bound_sources, mana_lots, controls, temporary_controls, casting_prohibited,
         noncreature_casting_prohibited, spell_allowance_until_cleanup, damage_prevention_prohibited,
         temporary_abilities, adapt_counter_overrides, self_granted_abilities, suspected,
