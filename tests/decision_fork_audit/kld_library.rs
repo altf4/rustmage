@@ -74,3 +74,78 @@ fn kld_private_library_cast_choice_reconstructs_its_look_and_remainder() {
     }
     audit.check(&[K::EffectLibrarySelection]);
 }
+
+// The effective reveal quantity must survive normal artifact entry choices
+// in every reconstructed world, before the spell deals its damage.
+#[test]
+fn kld_reveal_count_survives_owned_artifact_entry() {
+    const EXPERIMENT: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::SelectLibraryToRememberEntryCount {
+                    effect: LibrarySelectionEffect {
+                        spec: LibrarySelectionSpec {
+                            count: LibrarySelectionCount::Fixed(1),
+                            filter: LibrarySelectionFilter::Kinds(ARTIFACT_KIND),
+                            optional: false,
+                            reveal: true,
+                            remainder: LibraryRemainder::BottomRandom,
+                        },
+                        look: LibraryLook::UntilMatch(LibrarySelectionFilter::Kinds(ARTIFACT_KIND)),
+                        destination: LibraryPickDestination::Battlefield,
+                        public: true,
+                        maximum_mana_value: None,
+                    },
+                    kinds: ARTIFACT_KIND,
+                },
+                Instruction::DamagePlayers(PlayerSet::Controller, AmountValue::MovedCount),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    const ARTIFACT: CardRules = CardRules {
+        effect: Effect::Permanent,
+        extras: &CardExtras {
+            entry_choice: Some(EntryChoiceKind::Color),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
+    let mut audit = Audit::default();
+    {
+        let mut trial = Deal::new(&["Opt"])
+            .rules("Opt", &EXPERIMENT)
+            .rules("Mind Stone", &ARTIFACT)
+            .top(&["Shock", "Forest", "Mind Stone"])
+            .start(&mut audit);
+        trial.cast("Opt", None);
+        trial.pass();
+        if trial.kind() == K::EffectLibrarySelection {
+            trial.pick(|action| matches!(action, Action::SelectLibrary { .. }));
+            trial.act(Action::FinishLibrarySelection);
+        }
+        assert_eq!(trial.kind(), K::EntryValue);
+        let public: Vec<_> = trial
+            .game()
+            .observe(P1)
+            .zone_reveals
+            .iter()
+            .map(|event| event.card)
+            .collect();
+        assert_eq!(trial.game().state.players[P0.index()].life, 20);
+        trial.act(Action::ChooseEntryValue {
+            value: EntryChoiceValue::Color(ChoiceColor::Blue),
+        });
+        assert_eq!(trial.game().state.players[P0.index()].life, 17);
+        assert_eq!(
+            public,
+            [named("Shock"), named("Forest"), named("Mind Stone")]
+        );
+        assert_eq!(
+            trial.game().object_view(trial.id("Mind Stone")).zone,
+            Zone::Battlefield
+        );
+    }
+    audit.check(&[K::EntryValue]);
+}
