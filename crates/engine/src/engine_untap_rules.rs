@@ -5,6 +5,24 @@ use crate::cards::{StaticAbilityFragment, UntapRestriction};
 use ability_world::CharacteristicWorld;
 use characteristic_query::CharacteristicQuery;
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static UNTAP_ATTACHMENT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[inline]
+fn untap_attachment_row() {
+    #[cfg(feature = "test-support")]
+    UNTAP_ATTACHMENT_ROWS.set(UNTAP_ATTACHMENT_ROWS.get() + 1);
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_untap_attachment_rows() -> usize {
+        UNTAP_ATTACHMENT_ROWS.replace(0)
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
 pub(super) enum UntapCause {
@@ -281,6 +299,7 @@ impl Game {
         let query = CharacteristicQuery::in_world(world);
         !Self::printed_untap_prohibited(world, &query, recipient, recipient, cause, false)
             && !world.attachment_sources().iter().any(|&source| {
+                untap_attachment_row();
                 let object = world.object(source);
                 object.zone == Zone::Battlefield
                     && object.attached_to == Some(recipient)
@@ -399,6 +418,7 @@ impl Game {
             }
         }
         for &source in &self.state.attachment_sources {
+            untap_attachment_row();
             let object = &self.state.objects[source as usize];
             if object.zone == Zone::Battlefield
                 && let Some(recipient) = object.attached_to

@@ -465,3 +465,78 @@ fn crew_attachment_checks_keep_the_wide_menu_and_exact_funding_linear() {
     let wide = menu_cutoff(48, vehicle_card, aura_card);
     assert!(wide <= 5 * small, "Crew menu work grew {small} to {wide}");
 }
+
+#[test]
+fn off_turn_untap_commits_restrictions_once_across_independent_widths() {
+    const MUSE: CardRules = CardRules {
+        effect: Effect::Creature(2, 4),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::UntapControlledPermanentsDuringOtherUntapSteps],
+        }],
+        ..CardRules::EMPTY
+    };
+    const ALL_STEPS: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::AttachedUntap(UntapRestriction::All)],
+        }],
+        ..AURA_LOCK
+    };
+
+    fn attach(game: &mut Game, player: Player, aura: Card, recipient: CardId) {
+        let id = spawn(game, player, aura, Zone::Battlefield);
+        game.state.objects[id as usize].attached_to = Some(game.object_ref(recipient));
+    }
+
+    let muse = named("Hill Giant");
+    let all_steps = named("Pacifism");
+    let own_step = named("Frogify");
+    let _rules = fixture_rules::activate(&[
+        (muse, &MUSE),
+        (all_steps, &ALL_STEPS),
+        (own_step, &AURA_LOCK),
+    ]);
+    for active in [Player::P0, Player::P1] {
+        for (recipients, attachments) in [(8, 8), (32, 8), (8, 32), (32, 32)] {
+            let inactive = active.other();
+            let mut game = scenario(inactive);
+            spawn(&mut game, inactive, muse, Zone::Battlefield);
+            let off_turn: Vec<_> = (0..recipients)
+                .map(|_| put(&mut game, inactive, "Grizzly Bears", Zone::Battlefield))
+                .collect();
+            for _ in 0..attachments {
+                let unrelated = put(&mut game, active, "Grizzly Bears", Zone::Battlefield);
+                attach(&mut game, active, own_step, unrelated);
+            }
+            let active_land = put(&mut game, active, "Forest", Zone::Battlefield);
+            attach(&mut game, active, all_steps, off_turn[0]);
+            attach(&mut game, active, own_step, off_turn[1]);
+            game.tap_objects_as(inactive, &off_turn);
+            game.tap_objects_as(active, &[active_land]);
+            game.add_counter(off_turn[2], CounterKind::Stun, 1);
+
+            Game::take_untap_attachment_rows();
+            advance_to_upkeep_or_choice(&mut game, active);
+            let work = Game::take_untap_attachment_rows();
+            assert_eq!(game.state.step, Step::Upkeep);
+            assert!(!game.object_view(active_land).tapped);
+            assert!(game.object_view(off_turn[0]).tapped, "all-step restriction");
+            assert!(
+                !game.object_view(off_turn[1]).tapped,
+                "controller-step restriction"
+            );
+            assert!(game.object_view(off_turn[2]).tapped);
+            assert_eq!(game.counter_count(off_turn[2], CounterKind::Stun), 0);
+            for &id in &off_turn[3..] {
+                assert!(!game.object_view(id).tapped);
+            }
+            assert!(
+                (attachments + 2..=2 * (attachments + 2)).contains(&work),
+                "{recipients} off-turn recipients, {attachments} extra attachments, {work} attachment reads"
+            );
+        }
+    }
+}
