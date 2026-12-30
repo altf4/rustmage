@@ -42,6 +42,7 @@ decision_kinds! {
     AsTransform(player),
     OutsideSourcePlay(player),
     UntapStepChoice(0),
+    UntapStepSelection(0),
     Proliferate(player),
     EntryBatchCopy(player),
     TargetCounterRemoval(player),

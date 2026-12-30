@@ -73,6 +73,18 @@ check_record!(
     ]
 );
 
+// The turn history reconstructs all candidates, the cap and selected permanents.
+check_record!(
+    untap_rules::UntapStepChoice,
+    switch [],
+    replay [remaining, declined, limit]
+);
+check_record!(
+    untap_rules::UntapStepSelection,
+    switch [],
+    replay [candidates, selected, limit]
+);
+
 // The selected loyalty source remains owned until the other Crew costs commit.
 check_record!(
     crew::CrewPayment,

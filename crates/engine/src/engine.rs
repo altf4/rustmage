@@ -2843,6 +2843,7 @@ enum Pending {
         player: Player,
     },
     UntapStepChoice(Box<untap_rules::UntapStepChoice>),
+    UntapStepSelection(Box<untap_rules::UntapStepSelection>),
     Proliferate {
         player: Player,
     },
@@ -3324,6 +3325,7 @@ impl Pending {
     fn owned_bytes(&self) -> usize {
         match self {
             Self::UntapStepChoice(choice) => choice.owned_bytes(),
+            Self::UntapStepSelection(choice) => choice.owned_bytes(),
             Self::AdjustTargetCounters { .. } => {
                 std::mem::size_of::<live_counters::CounterAdjustments>()
             }
@@ -5853,9 +5855,10 @@ impl Game {
             | Pending::OutsideSourcePlay { player }
             | Pending::LegendarySplitSearch { player }
             | Pending::OutsideEntryReplacement { player } => Some(player),
-            Pending::UntapStepChoice(_) | Pending::Attackers | Pending::Discard => {
-                Some(self.state.active)
-            }
+            Pending::UntapStepChoice(_)
+            | Pending::UntapStepSelection(_)
+            | Pending::Attackers
+            | Pending::Discard => Some(self.state.active),
             // Keep the phase's actor even if a corrupt checkpoint lost its
             // choice. The shared action visitor must report the missing data.
             Pending::Damage => Some(
@@ -9762,6 +9765,16 @@ impl Game {
                     }
                 }
             }
+            Pending::UntapStepSelection(ref choice) => {
+                let selected = linear::IdSet::objects(&choice.selected);
+                for &object in &choice.candidates {
+                    if !selected.contains(linear::identity(Some(object)))
+                        && emit(Action::ChooseEffectObject { object })
+                    {
+                        return true;
+                    }
+                }
+            }
             Pending::EffectOptional { .. }
             | Pending::SurveilIncrease { .. }
             | Pending::UntapStepChoice(_) => {
@@ -12456,6 +12469,11 @@ impl Game {
                 ) =>
             {
                 self.choose_revealed_library_life_card(object);
+            }
+            Action::ChooseEffectObject { object }
+                if matches!(self.state.pending, Pending::UntapStepSelection(_)) =>
+            {
+                self.select_untap_step_permanent(object);
             }
             Action::ChooseEffectObject { object }
                 if matches!(self.state.pending, Pending::TargetCounterRemoval { .. }) =>
@@ -17713,6 +17731,7 @@ impl Game {
             },
             decision: match s.pending {
                 Pending::UntapStepChoice(_) => "untap_step_choice",
+                Pending::UntapStepSelection(_) => "untap_step_selection",
                 Pending::MiracleReveal { .. } if self.draw_replacement_view().is_some() => {
                     "draw_replacement"
                 }
