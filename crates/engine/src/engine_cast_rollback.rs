@@ -102,6 +102,39 @@ impl Game {
             self.state.known_hand.push(reference);
         }
     }
+    /// Publish a whole reveal in exact order while preserving prior knowledge
+    /// and the cast rollback witnesses. Each cohort is indexed once.
+    pub(super) fn remember_public_hand_batch(&mut self, references: &[ObjectRef]) {
+        match references {
+            [] => return,
+            [reference] => return self.remember_public_hand(*reference),
+            _ => {}
+        }
+        if let Some(rollback) = &mut self.state.cast_rollback {
+            let obscured = linear::IdSet::cards(&rollback.obscured_hand_cards);
+            let mut prior = linear::IdSet::cards(&rollback.public_hand_cards);
+            for reference in references {
+                if rollback
+                    .before
+                    .objects
+                    .get(reference.card as usize)
+                    .is_some_and(|o| o.zone == Zone::Hand && o.generation == reference.generation)
+                    && !obscured.contains(u128::from(reference.card))
+                    && prior.insert(u128::from(reference.card))
+                {
+                    rollback.public_hand_cards.push(reference.card);
+                }
+            }
+        }
+        let mut known = linear::IdSet::objects(&self.state.known_hand);
+        self.state.known_hand.extend(
+            references
+                .iter()
+                .copied()
+                .filter(|&reference| known.insert(linear::identity(Some(reference)))),
+        );
+    }
+
     pub(super) fn remember_revealed_disguise(&mut self, id: CardId) {
         if let Some(rollback) = &mut self.state.cast_rollback
             && rollback

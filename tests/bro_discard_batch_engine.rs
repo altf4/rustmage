@@ -210,3 +210,41 @@ fn opposing_effect_discard_offers_private_replacement_to_the_holder() {
     assert!(game.observe(actor).zone_replacement_choice.is_none());
     assert!(game.observe(actor).zone_reveals.is_empty());
 }
+
+#[test]
+fn a_missing_mana_value_group_never_permits_a_substitute_or_decline() {
+    let spell = Card::from_name("Duress").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &PARTITION_DISCARD)]);
+    let actor = Player::P0;
+    let victim = actor.other();
+    for (first, second, has_match) in [
+        ("Mind Stone", "Murder", true),
+        ("Solemn Simulacrum", "Serra Angel", true),
+        ("Island", "Forest", false),
+    ] {
+        let mut game = scenario(actor);
+        let spell = spawn(&mut game, actor, spell, Zone::Hand);
+        let first = put(&mut game, victim, first, Zone::Hand);
+        let second = put(&mut game, victim, second, Zone::Hand);
+        cast(&mut game, spell, Some(Target::Player(victim)));
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        let view = game.observe(actor);
+        assert!(view.known_hand.contains(&game.object_ref(first)));
+        assert!(view.known_hand.contains(&game.object_ref(second)));
+        if has_match {
+            let choice = view.hand_choice.unwrap();
+            assert_eq!(choice.required, 1);
+            assert_eq!(
+                choice.candidates,
+                [game.object_ref(first), game.object_ref(second)]
+            );
+            reject(&mut game, Action::ChooseHandCard { object: None });
+            let exact = hand_choice(&game, first);
+            act(&mut game, exact);
+            assert_eq!(game.object_view(first).zone, Zone::Graveyard);
+        }
+        assert!(game.observe(actor).hand_choice.is_none());
+        assert_eq!(game.object_view(second).zone, Zone::Hand);
+    }
+}

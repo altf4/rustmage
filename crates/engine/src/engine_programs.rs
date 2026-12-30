@@ -12527,8 +12527,8 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::RevealTargetHandDiscardManaValuePartition(_) => {
-                    if self.start_revealed_hand_discard(&item, 2, &[]) {
+                Instruction::RevealTargetHandDiscardManaValuePartition(maximum) => {
+                    if self.start_revealed_hand_mana_value_discard(&item, maximum) {
                         return Ok(());
                     }
                 }

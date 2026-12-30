@@ -30,6 +30,10 @@ pub enum HandChoiceKind {
     RevealSubsetForControlledCast,
     ExileRevealedForControlledCast,
     DiscardRevealed,
+    DiscardRevealedManaValuePartition {
+        maximum: u64,
+        choosing_high: bool,
+    },
     DiscardRevealedNonlegendaryNonland,
     /// Mandatory one-card choice from a publicly revealed hand, using a positive kind union.
     DiscardRevealedKinds {
@@ -263,9 +267,7 @@ impl Game {
             .collect()
     }
     fn reveal_hand_refs(&mut self, objects: &[ObjectRef]) {
-        for &reference in objects {
-            self.remember_public_hand(reference);
-        }
+        self.remember_public_hand_batch(objects);
     }
     pub(super) fn exile_target_reveal_hand_and_exile_name_if_subtype(
         &mut self,
@@ -534,6 +536,59 @@ impl Game {
         });
         true
     }
+    pub(super) fn start_revealed_hand_mana_value_discard(
+        &mut self,
+        item: &SpellView,
+        maximum: u64,
+    ) -> bool {
+        let Some(source) = item.source else {
+            return false;
+        };
+        let Some(victim) = self.program_players(PlayerSet::Targeted, item).next() else {
+            return false;
+        };
+        let hand = self.exact_hand(victim);
+        self.reveal_hand_refs(&hand);
+        if self.resolution_discard_or_sacrifice_prohibited(victim) {
+            return false;
+        }
+        let mut groups = [false; 2];
+        for &object in &hand {
+            if let Some(high) = self.revealed_mana_value_discard_group(object, maximum) {
+                groups[usize::from(high)] = true;
+                if groups == [true; 2] {
+                    break;
+                }
+            }
+        }
+        let [low, high] = groups;
+        if !(low || high) {
+            return false;
+        }
+        self.set_hand_interaction(HandInteraction {
+            kind: HandChoiceKind::DiscardRevealedManaValuePartition {
+                maximum,
+                choosing_high: !low,
+            },
+            actor: item.controller,
+            controller: item.controller,
+            victim: Some(victim),
+            source: source.object,
+            required: usize::from(low) + usize::from(high),
+            selected: Default::default(),
+            candidates: hand.into(),
+        });
+        true
+    }
+
+    fn revealed_mana_value_discard_group(&self, object: ObjectRef, maximum: u64) -> Option<bool> {
+        if self.object_mana_value(object.card) > maximum {
+            Some(true)
+        } else {
+            (!self.state.objects[object.card as usize].card.is_land()).then_some(false)
+        }
+    }
+
     pub(super) fn start_hand_subset_discard(
         &mut self,
         item: &SpellView,
@@ -976,6 +1031,14 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
             | HandChoiceKind::RevealSubsetForControlledCast
             | HandChoiceKind::ExileRevealedForControlledCast
             | HandChoiceKind::DiscardRevealed => in_hand,
+            HandChoiceKind::DiscardRevealedManaValuePartition {
+                maximum,
+                choosing_high,
+            } => {
+                in_hand
+                    && self.revealed_mana_value_discard_group(reference, maximum)
+                        == Some(choosing_high)
+            }
             HandChoiceKind::DiscardRevealedKinds { kinds }
             | HandChoiceKind::MayDiscardRevealedKinds { kinds }
             | HandChoiceKind::ExileRevealedKindsUntilSourceLeaves { kinds }
@@ -1078,6 +1141,26 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
             Some(value) => value,
             None => return false,
         };
+        if let Some(
+            action @ Action::ChooseHandCard {
+                object: Some(object),
+            },
+        ) = proposed
+            && matches!(
+                interaction.kind,
+                HandChoiceKind::DiscardRevealedManaValuePartition { .. }
+            )
+        {
+            // The reveal captured the full hand in physical card order, and
+            // at most one earlier selection can still belong to the hand.
+            return interaction
+                .candidates
+                .binary_search_by_key(&object.card, |candidate| candidate.card)
+                .is_ok_and(|index| interaction.candidates[index] == *object)
+                && !interaction.selected.contains(object)
+                && self.hand_choice_matches(interaction, *object)
+                && emit(action.clone());
+        }
         if interaction.kind.optional() && emit(Action::ChooseHandCard { object: None }) {
             return true;
         }
@@ -1227,6 +1310,23 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                             1,
                         )),
                     );
+                }
+                HandChoiceKind::DiscardRevealedManaValuePartition { maximum, .. } => {
+                    interaction.selected.push(object);
+                    if interaction.selected.len() < interaction.required {
+                        interaction.kind = HandChoiceKind::DiscardRevealedManaValuePartition {
+                            maximum,
+                            choosing_high: true,
+                        };
+                        self.set_hand_interaction(*interaction);
+                        return;
+                    }
+                    let cards = interaction
+                        .selected
+                        .iter()
+                        .map(|object| object.card)
+                        .collect::<Vec<_>>();
+                    self.discard_batch_caused(&cards, None, Some(interaction.controller));
                 }
                 HandChoiceKind::DiscardRevealed if interaction.required > 1 => {
                     interaction.selected.push(object);
