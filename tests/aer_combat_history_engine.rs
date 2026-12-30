@@ -298,7 +298,7 @@ fn an_empty_hand_in_either_seat_allows_the_restricted_creature_to_attack_and_blo
                     subject: Subject::Source,
                     attack: true,
                     block: true,
-                    unless: Some(StepGuard::ActiveHandEmpty),
+                    unless: Some(StepGuard::EitherHandEmpty),
                 },
             )],
         }],

@@ -14490,6 +14490,7 @@ pub enum StepGuard {
     FaceDownCreatureEnteredThisTurn,
     OpponentHasMoreCardsInHand,
     ActiveHandEmpty,
+    EitherHandEmpty,
     ControlsGreatestArtifactManaValue,
     OpponentControlsMoreCreatures,
     ControlsPermanentSubtypeAny(&'static [&'static str]),

@@ -1097,6 +1097,7 @@ impl Game {
                 count(player.other()) > count(player)
             }
             StepGuard::ActiveHandEmpty => hand_count(self.state.active) == 0,
+            StepGuard::EitherHandEmpty => world.hand_card_counts().contains(&0),
             StepGuard::ControlsGreatestArtifactManaValue => {
                 controls_greatest_artifact(greatest_artifact_mana_values(world), player)
             }
