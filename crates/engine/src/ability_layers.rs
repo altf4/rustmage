@@ -131,6 +131,8 @@ pub enum StaticAbilityFragment {
     SelfAlternativeManaCost(ManaCost),
     /// An intrinsic alternative price, checked when declaring the spell.
     /// The nonmana payment is additional to taxes and other cost modifiers.
+    /// Sacrifice one controlled creature and reduce this alternative's generic cost by its mana value.
+    Emerge(ManaCost),
     SelfAlternativeWithPayment {
         mana: ManaCost,
         guard: &'static StepGuard,

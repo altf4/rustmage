@@ -430,48 +430,177 @@ fn alternative_materials_still_require_the_guard_and_cost_modifiers() {
     }
 }
 
+const EMERGE_PRICE: ManaCost = ManaCost {
+    colored: [0, 1, 0, 0, 0, 0],
+    generic: 2,
+};
+const EMERGE_CREATURE: CardRules = CardRules {
+    effect: Effect::Creature(5, 5),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::Emerge(EMERGE_PRICE)],
+    }],
+    ..CardRules::EMPTY
+};
+
 #[test]
 fn creature_donor_reduces_the_alternative_generic_cost_and_preserves_its_color() {
-    const PRICE: ManaCost = ManaCost {
-        colored: [0, 1, 0, 0, 0, 0],
-        generic: 2,
-    };
-    const CREATURE: CardRules = CardRules {
-        effect: Effect::Creature(5, 5),
-        static_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::SelfAlternativeWithPayment {
-                mana: PRICE,
-                guard: &StepGuard::Always,
-                payment: &AdditionalCost {
-                    kind: EffectChoiceKind::Sacrifice,
-                    filter: SacrificeFilter::CREATURE,
-                },
-            }],
-        }],
-        ..CardRules::EMPTY
-    };
-    let _rules = fixture_rules::activate(&[(Card::HillGiant, &CREATURE)]);
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &EMERGE_CREATURE)]);
     let player = Player::P0;
     let mut game = scenario(player);
     game.state.players[player.index()].mana = [0; 6];
     let spell = spawn(&mut game, player, Card::HillGiant, Zone::Hand);
-    let action = Action::AnnouncePrintedManaAlternative {
+    let action = |game: &Game, donor| Action::AnnounceEmerge {
         object: game.object_ref(spell),
         face: CastFace::Normal,
-        cost: PRICE,
+        sacrifice: game.object_ref(donor),
         flash_surcharge: false,
         origin: PaidCastOrigin::Ordinary,
     };
-    put(
+    let enemy = put(
         &mut game,
         player.other(),
         "Grizzly Bears",
         Zone::Battlefield,
     );
     put(&mut game, player, "Island", Zone::Battlefield);
-    reject(&mut game, action.clone());
-    put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
-    assert!(game.legal_actions().contains(&action));
+    let invalid = action(&game, enemy);
+    reject(&mut game, invalid);
+    let donor = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let action = action(&game, donor);
+    let donor = game.object_ref(donor);
+    let view = game.observe(player);
+    let index = view.actions.iter().position(|a| *a == action).unwrap();
+    let checkpoint = game.snapshot();
+    let mut indexed = game.clone();
+    indexed.apply_index(player, view.revision, index).unwrap();
+    act(&mut game, action.clone());
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    game.restore(&checkpoint).unwrap();
+    act(&mut game, action);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    for branch in [&mut game, &mut indexed] {
+        act(branch, Action::BeginOrderedCosts);
+        ordered_clause(branch, CastCostClause::Mana);
+    }
+    let revision = game.revision();
+    let attempt = game.observe(player).attempt.unwrap().attempt_id;
+    let automatic = game
+        .auto_pay_mana(player, revision, attempt, &Default::default())
+        .unwrap();
+    assert_eq!(automatic.payment, Some([0, 1, 0, 0, 0, 0]));
+    for action in automatic.actions {
+        act(&mut indexed, action);
+    }
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    for branch in [&mut game, &mut indexed] {
+        if branch.state.announcing.is_some() {
+            ordered_clause(branch, CastCostClause::OriginSacrificeCreature(Some(donor)));
+        }
+        assert_eq!(branch.state.stack.last().unwrap().mana_value(), 4);
+        assert_eq!(branch.object_view(donor.card).zone, Zone::Graveyard);
+        assert_eq!(branch.object_view(enemy).zone, Zone::Battlefield);
+        settle(branch);
+        assert_eq!(branch.object_view(spell).zone, Zone::Battlefield);
+    }
+    assert_eq!(game.snapshot(), indexed.snapshot());
+}
+
+#[test]
+fn sacrifice_observer_checks_the_ordinary_mana_window_of_a_spell_with_emerge() {
+    const WATCHER: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::SelfSacrificedDuringEmergeCast,
+            &[Instruction::gain_life(3)],
+        )],
+        ..CardRules::EMPTY
+    };
+    let watcher = Card::from_name("Grizzly Bears").unwrap();
+    let _rules =
+        fixture_rules::activate(&[(watcher, &WATCHER), (Card::HillGiant, &EMERGE_CREATURE)]);
+    let player = Player::P0;
+    for during_cast in [false, true] {
+        let mut game = scenario(player);
+        game.state.players[player.index()].mana = [0, 0, 0, 1, 0, 3];
+        let altar = put(&mut game, player, "Ashnod's Altar", Zone::Battlefield);
+        let donor = spawn(&mut game, player, watcher, Zone::Battlefield);
+        let spell = spawn(&mut game, player, Card::HillGiant, Zone::Hand);
+        let activate = Action::AnnounceManaWithSacrifice {
+            source: game.object_ref(altar),
+            ability: 0,
+            sacrifice: game.object_ref(donor),
+        };
+        let life = game.state.players[player.index()].life;
+        if during_cast {
+            act(&mut game, Action::AnnounceCast { card: spell });
+        }
+        act(&mut game, activate);
+        assert_eq!(game.object_view(donor).zone, Zone::Graveyard);
+        assert_eq!(game.state.players[player.index()].life, life);
+        if !during_cast {
+            act(&mut game, Action::AnnounceCast { card: spell });
+        }
+        pay(&mut game);
+        settle(&mut game);
+        assert_eq!(
+            game.state.players[player.index()].life,
+            life + if during_cast { 3 } else { 0 }
+        );
+    }
+}
+
+#[test]
+fn emerge_admits_an_exact_raw_donor_beyond_the_indexed_prefix() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &EMERGE_CREATURE)]);
+    let player = Player::P0;
+    for count in [16, 17, 45] {
+        let mut game = scenario(player);
+        game.state.players[player.index()].mana = EMERGE_PRICE.colored;
+        let spell = spawn(&mut game, player, Card::HillGiant, Zone::Hand);
+        for _ in 0..(2 * count) {
+            put(
+                &mut game,
+                player.other(),
+                "Grizzly Bears",
+                Zone::Battlefield,
+            );
+        }
+        let donors: Vec<_> = (0..count)
+            .map(|_| put(&mut game, player, "Grizzly Bears", Zone::Battlefield))
+            .collect();
+        let view = game.observe(player);
+        assert_eq!(
+            view.actions
+                .iter()
+                .filter(|a| matches!(a, Action::AnnounceEmerge { .. }))
+                .count(),
+            16
+        );
+        let last = game.object_ref(*donors.last().unwrap());
+        let action = |sacrifice| Action::AnnounceEmerge {
+            object: game.object_ref(spell),
+            sacrifice,
+            face: CastFace::Normal,
+            flash_surcharge: false,
+            origin: PaidCastOrigin::Ordinary,
+        };
+        let stale = action(ObjectRef {
+            generation: last.generation + 1,
+            ..last
+        });
+        let legal = action(last);
+        assert_eq!(view.actions.contains(&legal), count == 16);
+        reject(&mut game, stale);
+        act(&mut game, legal);
+        act(&mut game, Action::BeginOrderedCosts);
+        ordered_clause(&mut game, CastCostClause::Mana);
+        pay(&mut game);
+        ordered_clause(
+            &mut game,
+            CastCostClause::OriginSacrificeCreature(Some(last)),
+        );
+        assert_eq!(game.object_view(last.card).zone, Zone::Graveyard);
+    }
 }

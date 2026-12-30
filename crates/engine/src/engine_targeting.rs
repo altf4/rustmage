@@ -5972,6 +5972,7 @@ impl Game {
         let mut announcement =
             self.payment_announcement(item, counters, production, origin_counter_cost);
         configure(&mut announcement);
+        self.mark_emerge_announcement(&announcement.item);
         announcement.maximum_timing_x = self.announcement_timing_maximum_x(&announcement);
         if matches!(
             announcement.limited_cast_permission.as_deref(),
@@ -6560,6 +6561,7 @@ impl Game {
             }
             self.queue_casualty_copies(&announcement);
             self.queue_conspire_copies(&announcement);
+            self.clear_emerge_announcement(&announcement.item);
             self.push_stack_item(announcement.item);
         }
         if announcement.trigger {

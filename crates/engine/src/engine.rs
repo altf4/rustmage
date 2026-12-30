@@ -760,6 +760,8 @@ pub use return_ability_modification::ResolvedAbilityModificationView;
 #[doc(hidden)]
 #[path = "engine_sneak.rs"]
 pub mod sneak;
+#[path = "engine_emerge.rs"]
+mod emerge;
 #[path = "engine_web_slinging.rs"]
 pub mod web_slinging;
 pub use source_linked_effects::{SourceLinkedEffectKind, SourceLinkedEffectView};
@@ -6397,6 +6399,7 @@ impl Game {
             | Action::AnnounceCastWithManaAlternative { origin, .. }
             | Action::AnnounceCastWithEvidenceAlternative { origin, .. }
             | Action::AnnouncePrintedManaAndGraveyardExile { origin, .. }
+            | Action::AnnounceEmerge { origin, .. }
             | Action::AnnouncePrintedManaAlternative { origin, .. }
             | Action::AnnounceCastWithTreasureAlternative { origin, .. } => origin,
             _ => PaidCastOrigin::Ordinary,
@@ -6525,6 +6528,7 @@ impl Game {
             | Action::AnnounceCounterLimitedZeroCast { object, .. }
             | Action::AnnounceCastWithManaAlternative { object, .. }
             | Action::AnnouncePrintedManaAndGraveyardExile { object, .. }
+            | Action::AnnounceEmerge { object, .. }
             | Action::AnnouncePrintedManaAlternative { object, .. }
             | Action::AnnounceCastWithTreasureAlternative { object, .. }
             | Action::AnnounceCastWithEvidenceAlternative { object, .. }
@@ -6585,6 +6589,7 @@ impl Game {
     ) -> bool {
         let skip = std::cell::Cell::new(index);
         let mut pool = None;
+        let _emerge = emerge::ActionScope::enter(proposed);
         ability_evaluation::during_visit(self, || {
             // Entry choices use the current, concrete batch. Never play out
             // other choices to determine the outcome of a pending declaration.
@@ -10388,6 +10393,20 @@ impl Game {
                 flash_surcharge,
                 origin,
             ),
+            Action::AnnounceEmerge {
+                object,
+                face,
+                sacrifice,
+                flash_surcharge,
+                origin,
+            } => {
+                let choice = self
+                    .selected_emerge_alternative(actor, object.card, face, sacrifice)
+                    .or_rollback("selected emerge donor");
+                self.start_paid_cast_alternative(
+                    actor, object.card, face, choice, flash_surcharge, origin,
+                );
+            }
             Action::AnnouncePrintedManaAlternative {
                 object,
                 face,
@@ -13602,6 +13621,7 @@ impl Game {
         self.capture_reflexive_zone_action(&events, roles::ReflexiveAction::Sacrifice);
         self.food_sacrifice_triggers(&events, &sources);
         self.record_own_sacrifices(&events);
+        self.observe_emerge_sacrifices(&events);
         self.finish_zone_events_caused_by(&events, &sources, None, from_white_spell);
         Some(events)
     }

@@ -366,7 +366,7 @@ impl Game {
     pub(super) fn announcement_optional_reduction(a: &Announcement) -> u64 {
         let evidence = a.item.cast.is_some_and(|c| c.evidence == Some(true));
         let bargain = a.item.cast.is_some_and(|c| c.bargain == Some(true));
-        u64::from(if evidence {
+        let optional = u64::from(if evidence {
             a.item
                 .source
                 .or_rollback("cost announcement has object source")
@@ -392,7 +392,13 @@ impl Game {
                 .and_then(|spec| spec.kind.generic_reduction_per_card())
                 .or_rollback("declared discount cost");
             u64::from(count) * u64::from(unit)
-        })
+        });
+        optional.saturating_add(
+            a.cast_costs
+                .as_ref()
+                .and_then(|cost| cost.emerge_mana_value)
+                .unwrap_or(0),
+        )
     }
     pub(super) fn announcement_base_cost(a: &Announcement) -> ManaCost {
         let mut base = a.cost.unwrap_or_else(|| {

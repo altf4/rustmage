@@ -31,6 +31,10 @@ pub(super) enum PaidCastAlternative {
     WebSlinging(ManaCost),
     BeamMeUp(ManaCost),
     Printed(ManaCost),
+    Emerge {
+        mana: ManaCost,
+        donor: emerge::Donor,
+    },
     PrintedGraveyardExile {
         mana: ManaCost,
         kinds: u8,
@@ -57,6 +61,7 @@ impl PaidCastAlternative {
             | Self::WebSlinging(cost)
             | Self::BeamMeUp(cost)
             | Self::Printed(cost)
+            | Self::Emerge { mana: cost, .. }
             | Self::PrintedGraveyardExile { mana: cost, .. }
             | Self::Treasure(cost)
             | Self::Source { cost, .. } => cost,
@@ -91,6 +96,10 @@ impl PaidCastAlternative {
         if let Self::Printed(cost) | Self::PrintedGraveyardExile { mana: cost, .. } = self {
             cast.printed_mana_alternative = Some(cost);
         }
+        if let Self::Emerge { mana, donor } = self {
+            cast.printed_mana_alternative = Some(mana);
+            announcement.add_emerge_cost(donor);
+        }
         if let Self::PrintedGraveyardExile { kinds, .. } = self {
             announcement.add_origin_graveyard_exile(kinds);
         }
@@ -99,7 +108,7 @@ impl PaidCastAlternative {
         }
     }
 
-    fn method(self, origin: PaidCastOrigin) -> CastMethod {
+    pub(super) fn method(self, origin: PaidCastOrigin) -> CastMethod {
         match self {
             Self::Free => CastMethod::Free,
             Self::Blitz(_) => CastMethod::Blitz,
@@ -115,6 +124,7 @@ impl PaidCastAlternative {
             | Self::Evidence { .. }
             | Self::Treasure(_)
             | Self::Printed(_)
+            | Self::Emerge { .. }
             | Self::PrintedGraveyardExile { .. } => match origin {
                 PaidCastOrigin::LinkedExileCounters { .. } => CastMethod::LinkedExileCounterCost,
                 PaidCastOrigin::GraveyardAdditional => CastMethod::GraveyardAdditionalCosts,
@@ -129,8 +139,8 @@ impl PaidCastAlternative {
 #[derive(Clone, Copy, Default)]
 pub(super) struct PaidCastTerms {
     pub counters: Option<u16>,
-    additional: Option<Card>,
-    life: Option<u32>,
+    pub(super) additional: Option<Card>,
+    pub(super) life: Option<u32>,
     entry_counter: Option<CounterKind>,
     pub alternative: cast_permissions::OriginAlternative,
 }
@@ -514,6 +524,21 @@ impl Game {
                         && offer.alternative_cost.is_none()
                         && !offer.discard_instead_of_mana
                 });
+        if offers_normal_mana
+            && emerge::printed_cost(definition).is_some()
+            && !matches!(
+                origin,
+                PaidCastOrigin::BeamMeUp
+                    | PaidCastOrigin::BeamMeUpGranted(_)
+                    | PaidCastOrigin::GraveyardMutate
+            )
+            && let Some(terms) = self.paid_cast_terms(actor, card, face, origin)
+            && self.visit_emerge_alternatives(
+                actor, card, face, sorcery, origin, definition, terms, emit,
+            )
+        {
+            return true;
+        }
         let cleave = definition.cleave().filter(|_| {
             !matches!(
                 origin,
@@ -828,6 +853,9 @@ impl Game {
                             flash_surcharge,
                             origin,
                         }
+                    }
+                    PaidCastAlternative::Emerge { .. } => {
+                        unreachable!("emerge has exact material offers")
                     }
                     PaidCastAlternative::Printed(_) => Action::AnnouncePrintedManaAlternative {
                         object: self.object_ref(card),

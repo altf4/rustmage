@@ -910,6 +910,13 @@ define_actions! {
         object: ObjectRef, face: CastFace, cost: ManaCost, kinds: u8,
         flash_surcharge: bool, origin: PaidCastOrigin,
     },
+    AnnounceEmerge {
+        object: ObjectRef,
+        face: CastFace,
+        sacrifice: ObjectRef,
+        flash_surcharge: bool,
+        origin: PaidCastOrigin,
+    },
     AnnouncePrintedManaAlternative {
         object: ObjectRef,
         face: CastFace,

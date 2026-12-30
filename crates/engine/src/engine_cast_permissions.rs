@@ -27,6 +27,7 @@ pub(super) struct OriginAlternative {
     pub treasure_mana_only: bool,
     pub evidence_threshold: Option<u64>,
     pub graveyard_exile: Option<u8>,
+    pub emerge: Option<emerge::Donor>,
     pub linked_exile_paid: Option<linked_source_casts::LinkedExilePaidCast>,
     pub paid_graveyard: Option<PaidGraveyardCastPermission>,
     pub library_top: Option<LibraryTopCastPermission>,
@@ -1272,6 +1273,7 @@ impl Game {
             treasure_mana_only,
             evidence_threshold,
             graveyard_exile,
+            emerge,
             linked_exile_paid,
             paid_graveyard,
             library_top,
@@ -1779,6 +1781,9 @@ impl Game {
         }
         if let Some(kinds) = graveyard_exile {
             a.add_origin_graveyard_exile(kinds);
+        }
+        if let Some(donor) = emerge {
+            a.add_emerge_cost(donor);
         }
         if let Some(threshold) = evidence_threshold {
             a.add_origin_evidence_cost(threshold);

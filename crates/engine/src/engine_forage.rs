@@ -184,6 +184,9 @@ impl Game {
         if let Some(reserve) = a.item.attached_activation_reserve() {
             return Some(reserve);
         }
+        if let Some(donor) = a.emerge_payment_reserve() {
+            return Some((donor, cast_costs::ORIGIN_CREATURE_SACRIFICE));
+        }
         // A paid additional component is an owned result, not a reservation on
         // its former incarnation. Ordered routes may pay it before their mana.
         if a.additional_paid {

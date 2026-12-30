@@ -16,6 +16,7 @@ pub(super) struct CastRollback {
     pub(super) before: State,
     pub(super) player: Player,
     pub(super) spell: CardId,
+    pub(super) emerge_spell: Option<ObjectRef>,
     foreign_choice: bool,
     bytes: usize,
     pub(super) events: legality_work::Rows<cast_rollback_mana::ManaEvent>,
@@ -41,6 +42,7 @@ impl CastRollback {
             before: checkpoint.state,
             player,
             spell,
+            emerge_spell: None,
             foreign_choice: false,
             bytes,
             events: Default::default(),
@@ -436,6 +438,7 @@ impl Game {
             | Action::AnnounceCounterLimitedZeroCast { object, .. }
             | Action::AnnounceCastWithManaAlternative { object, .. }
             | Action::AnnouncePrintedManaAndGraveyardExile { object, .. }
+            | Action::AnnounceEmerge { object, .. }
             | Action::AnnouncePrintedManaAlternative { object, .. }
             | Action::AnnounceCastWithTreasureAlternative { object, .. }
             | Action::AnnounceCastWithEvidenceAlternative { object, .. }

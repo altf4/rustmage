@@ -15086,6 +15086,8 @@ pub enum TriggerCondition {
     SelfBecomesAttachedToCreature,
     /// Use the permanent’s exact former attachment as the untargeted event object.
     SelfBecomesUnattachedFromPermanent,
+    /// This permanent was sacrificed by its controller while casting a spell with emerge.
+    SelfSacrificedDuringEmergeCast,
     /// The controller committed an activation of a loyalty ability.
     LoyaltyAbilityActivated,
     /// The controller completed a loyalty activation of a planeswalker of this subtype.

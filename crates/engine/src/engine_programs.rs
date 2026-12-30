@@ -1792,6 +1792,7 @@ impl Game {
                     | TriggerCondition::ControlledAuraAttachesToControlledCreature
                     | TriggerCondition::SelfBecomesAttachedToCreature
                     | TriggerCondition::SelfBecomesUnattachedFromPermanent
+                    | TriggerCondition::SelfSacrificedDuringEmergeCast
                     | TriggerCondition::LoyaltyAbilityActivated
                     | TriggerCondition::LoyaltyAbilityActivatedOfPlaneswalkerSubtype(_)
                     | TriggerCondition::AbilityActivatedOfPlaneswalkerSubtype(_)

@@ -111,6 +111,8 @@ pub struct CastCostTransaction {
     pub clauses: Vec<CastCostRow>,
     pub active: Option<u16>,
     pub mana_paid: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub emerge_mana_value: Option<u64>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub teammates: Vec<ObjectRef>,
     /// Declared sacrifice count, independent of spell X and final zone-move results.
@@ -172,6 +174,29 @@ impl Announcement {
             .as_deref()
             .and_then(CastCostTransaction::active_clause)
             .filter(|clause| clause.origin_object_payment().is_some())
+    }
+
+    pub(super) fn add_emerge_cost(&mut self, donor: emerge::Donor) {
+        self.add_cast_cost_clause(CastCostClause::Mana);
+        self.add_cast_cost_clause(CastCostClause::OriginSacrificeCreature(Some(donor.object)));
+        self.cast_costs
+            .as_mut()
+            .or_rollback("declared costs")
+            .emerge_mana_value = Some(donor.mana_value);
+    }
+
+    pub(super) fn emerge_payment_reserve(&self) -> Option<ObjectRef> {
+        let costs = self.cast_costs.as_ref()?;
+        costs.emerge_mana_value?;
+        legality_work::rows(&costs.clauses).iter().find_map(|row| {
+            if let CastCostClause::OriginSacrificeCreature(selected) = row.clause
+                && !row.paid
+            {
+                selected
+            } else {
+                None
+            }
+        })
     }
 
     pub(super) fn add_origin_graveyard_exile(&mut self, kinds: u8) {
@@ -702,6 +727,10 @@ impl Game {
                     self.state.pending = Pending::AdditionalCost { player };
                     self.state.announcing = Some(a);
                 }
+            }
+            CastCostClause::OriginSacrificeCreature(Some(donor)) => {
+                self.state.announcing = Some(a);
+                self.pay_origin_object_clause(donor, kind);
             }
             CastCostClause::Escape(_)
             | CastCostClause::OriginDiscard(_)
