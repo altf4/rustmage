@@ -5298,6 +5298,8 @@ pub enum Instruction {
     CounterOpponentsCounted,
     /// The opponent first selects stack items, then pays the total cost.
     /// Counter the unpaid spells and abilities as a single event.
+    /// Exile all other spells and counter the counterable abilities on the stack.
+    ExileSpellsAndCounterAbilities,
     CounterOpponentsUnlessPayEach(u32),
     /// This source deals the targeted spell's current mana value to that spell's controller.
     DamageTargetSpellControllerItsManaValue,
@@ -5780,6 +5782,8 @@ pub enum Instruction {
     RememberOwnSacrifice,
     RecoverAnotherPermanent,
     ReturnLinkedExileToHand,
+    /// The owner of the card linked to this ability may cast it immediately for free.
+    CastLinkedExileFreeByOwner,
     /// Move the exact still-exiled cohort linked to this ability to its owners’ graveyards.
     ReturnLinkedExileToGraveyard,
     /// Move the linked cohort and record actual graveyard arrivals.

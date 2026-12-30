@@ -7498,6 +7498,8 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::CastLinkedExileFreeByOwner
+                | Instruction::ExileSpellsAndCounterAbilities => {}
                 Instruction::ReturnLinkedExileToHand
                 | Instruction::ReturnLinkedExileToHandRememberCount => self.return_linked_exile(
                     &item,

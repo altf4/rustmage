@@ -288,3 +288,210 @@ fn hippocamp_rewards_the_cast_before_resolution_and_both_observers_see_earlier_c
     settle(&mut late);
     assert_eq!(late.hand_count(p), 0);
 }
+
+const LINKED_OWNER_CAST: CardRules = CardRules {
+    effect: Effect::Creature(2, 3),
+    keywords: Keywords::FLASH,
+    triggers: &[
+        TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::SpellCharacteristics {
+                colors: 0,
+                min_mana: 0,
+                max_mana: 4,
+            })),
+            program: &[Instruction::EXILE_LINKED],
+        },
+        TriggeredAbility::untargeted(
+            TriggerCondition::SelfLeaves,
+            &[Instruction::CastLinkedExileFreeByOwner],
+        ),
+    ],
+    ..CardRules::EMPTY
+};
+
+const OFFER_OPPONENT_TOP: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::ExileTopLibrary {
+                players: PlayerSet::Opponent,
+                amount: AmountValue::Fixed(1),
+                result: LibraryExile::Remember,
+            },
+            Instruction::CastRememberedExileFree,
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+const SWEEP_STACK: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::ExileSpellsAndCounterAbilities],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn linked_spell_exile_lets_its_owner_recast_immediately_with_fresh_costs() {
+    let p = Player::P0;
+    let owner = p.other();
+    let queller = Card::from_name("Grizzly Bears").unwrap();
+    let offer = Card::from_name("Opt").unwrap();
+    let _rules =
+        fixture_rules::activate(&[(queller, &LINKED_OWNER_CAST), (offer, &OFFER_OPPONENT_TOP)]);
+    let mut game = scenario(p);
+    let source = spawn(&mut game, p, queller, Zone::Hand);
+    let spell = put(&mut game, owner, "Thrill of Possibility", Zone::Library);
+    let original_payment = put(&mut game, p, "Mountain", Zone::Hand);
+    let recast_payment = put(&mut game, owner, "Island", Zone::Hand);
+    let unrelated = put(&mut game, owner, "Divination", Zone::Exile);
+    let hidden = put(&mut game, owner, "Mind Stone", Zone::Exile);
+    let hidden_ref = game.object_ref(hidden);
+    game.remember_face_down_exile(hidden_ref, 1 << owner.index(), None);
+    let destruction = put(&mut game, p, "Murder", Zone::Hand);
+    let offer = spawn(&mut game, p, offer, Zone::Hand);
+    cast(&mut game, offer, None);
+    passes(&mut game);
+
+    let cast_exile = |object| Action::CastExiledDuringResolution {
+        object,
+        face: CastFace::Normal,
+    };
+    let first_exile = game.object_ref(spell);
+    act(&mut game, cast_exile(first_exile));
+    let original_payment = game.object_ref(original_payment);
+    act(
+        &mut game,
+        Action::ChooseAdditionalCost {
+            object: original_payment,
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        act(&mut game, Action::PayCosts { payment: [0; 6] });
+    }
+    if matches!(game.state.pending, Pending::ResolutionCasts { .. }) {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    assert_eq!(game.state.stack.last().unwrap().controller, p);
+
+    assert_eq!(game.actor(), Some(p));
+    cast(&mut game, source, None);
+    passes(&mut game);
+    aim(&mut game, Target::Spell(spell));
+    passes(&mut game);
+    assert_eq!(game.object_view(spell).zone, Zone::Exile);
+    let linked_exile = game.object_ref(spell);
+    assert_ne!(linked_exile, first_exile);
+
+    let mut stale = game.clone();
+    stale.move_object(spell, Zone::Hand);
+    stale.move_object(spell, Zone::Exile);
+    cast(&mut stale, destruction, Some(Target::Card(source)));
+    settle(&mut stale);
+    assert_eq!(stale.object_view(spell).zone, Zone::Exile);
+
+    cast(&mut game, destruction, Some(Target::Card(source)));
+    passes(&mut game);
+    passes(&mut game);
+    assert_eq!(
+        game.state.pending,
+        Pending::ResolutionCasts { player: owner }
+    );
+    for seat in [p, owner] {
+        let view = game.observe(seat).resolution_free_casts.unwrap();
+        assert_eq!(view.player, owner);
+        assert_eq!(view.remaining, [linked_exile]);
+    }
+    let before = game.snapshot();
+    assert_eq!(
+        game.apply(p, cast_exile(linked_exile)),
+        Err(Error::WrongActor)
+    );
+    assert_eq!(game.snapshot(), before);
+    for object in [first_exile, game.object_ref(unrelated), hidden_ref] {
+        reject(&mut game, cast_exile(object));
+    }
+    let mut decline = game.clone();
+    branch(&mut decline, Action::FinishResolutionCasts);
+    assert_eq!(decline.object_view(spell).zone, Zone::Exile);
+    assert_eq!(decline.object_view(recast_payment).zone, Zone::Hand);
+    assert!(!decline.legal_actions().contains(&cast_exile(linked_exile)));
+
+    let money = game.state.players[owner.index()].mana;
+    branch(&mut game, cast_exile(linked_exile));
+    reject(
+        &mut game,
+        Action::ChooseAdditionalCost {
+            object: original_payment,
+        },
+    );
+    let recast_payment = game.object_ref(recast_payment);
+    branch(
+        &mut game,
+        Action::ChooseAdditionalCost {
+            object: recast_payment,
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        branch(&mut game, Action::PayCosts { payment: [0; 6] });
+    }
+    if matches!(game.state.pending, Pending::ResolutionCasts { .. }) {
+        branch(&mut game, Action::FinishResolutionCasts);
+    }
+    assert_eq!(game.state.stack.last().unwrap().controller, owner);
+    assert_eq!(game.state.players[owner.index()].mana, money);
+    assert_eq!(game.object_view(recast_payment.card).zone, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.state.players[owner.index()].cards_drawn_this_turn, 2);
+    assert_eq!(game.state.players[p.index()].cards_drawn_this_turn, 0);
+    assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+}
+
+#[test]
+fn stack_sweep_exiles_spells_and_counters_independent_abilities_for_both_players() {
+    let p = Player::P0;
+    let q = p.other();
+    let sweep = Card::from_name("Negate").unwrap();
+    let _rules = fixture_rules::activate(&[(sweep, &SWEEP_STACK)]);
+    let mut game = scenario(p);
+    let omen = put(&mut game, p, "Omen of the Sun", Zone::Hand);
+    let pegasus = put(&mut game, p, "Sunmane Pegasus", Zone::Battlefield);
+    let first = put(&mut game, p, "Hullbreaker Horror", Zone::Hand);
+    let second = put(&mut game, q, "Shock", Zone::Hand);
+    let observer = put(
+        &mut game,
+        q,
+        "Baral, Chief of Compliance",
+        Zone::Battlefield,
+    );
+    let sweep_card = spawn(&mut game, q, sweep, Zone::Hand);
+    cast(&mut game, omen, None);
+    passes(&mut game);
+    assert!(matches!(
+        game.state.stack.last().unwrap().kind,
+        StackKind::TriggeredAbility { .. }
+    ));
+    act(&mut game, activation(pegasus, 0));
+    pay(&mut game);
+    assert!(matches!(
+        game.state.stack.last().unwrap().kind,
+        StackKind::ActivatedAbility { .. }
+    ));
+    cast(&mut game, first, None);
+    act(&mut game, Action::Pass);
+    cast(&mut game, second, Some(Target::Player(p)));
+    cast(&mut game, sweep_card, None);
+    act(&mut game, Action::Pass);
+    branch(&mut game, Action::Pass);
+    assert!(game.state.stack.is_empty());
+    assert_eq!(game.object_view(first).zone, Zone::Exile);
+    assert_eq!(game.object_view(second).zone, Zone::Exile);
+    assert_eq!(game.object_view(sweep_card).zone, Zone::Graveyard);
+    assert!(game.on_battlefield(omen));
+    assert!(game.on_battlefield(pegasus));
+    assert!(game.on_battlefield(observer));
+    assert_eq!(game.state.players[p.index()].life, 20);
+    assert_eq!(game.controlled_token_ids(p).count(), 0);
+}
