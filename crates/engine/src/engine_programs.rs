@@ -13339,7 +13339,11 @@ impl Game {
                 Instruction::DestroyCreaturesWithPowerAtMost(maximum) => {
                     self.destroy_creatures_by_stats(|stats| stats.power <= i128::from(maximum));
                 }
-                Instruction::ChooseCardType => {
+                choice @ (Instruction::ChooseCardType | Instruction::ChooseCardTypeFrom(_)) => {
+                    let choices = match choice {
+                        Instruction::ChooseCardTypeFrom(types) => Some(types),
+                        _ => None,
+                    };
                     if let Some(facts) = self
                         .state
                         .resolving
@@ -13352,6 +13356,7 @@ impl Game {
                     }
                     self.state.pending = Pending::ResolutionCardType {
                         player: item.controller,
+                        choices,
                     };
                     return Ok(());
                 }
@@ -16597,12 +16602,18 @@ impl Game {
                 }
                 Instruction::RevealNamedTopToHandOthersToGraveyard(amount) => {
                     if let Some(name) = resolution.chosen_card_name {
-                        self.reveal_named_top_to_hand_others_to_graveyard(
+                        self.reveal_top_to_hand_others_to_graveyard(
                             item.controller,
-                            name,
                             amount,
+                            |game, id| name.matches(game.object_name(id)),
                         );
                     }
+                }
+                Instruction::RevealTopToHandOthersToGraveyard { amount, filter } => {
+                    let chosen_type = self.source_chosen_creature_type(&item);
+                    self.reveal_top_to_hand_others_to_graveyard(item.controller, amount, |game, id| {
+                        game.library_selection_matches(filter, id, chosen_type)
+                    });
                 }
                 Instruction::RevealTopDrawIfArtifact => {
                     self.reveal_top_draw_if(&item, |game, id, _| game.current_kinds(id) & 16 != 0);
@@ -17016,21 +17027,27 @@ impl Game {
                     self.reveal_until_creature_set_source_base_until_next_turn(&item, multiplier);
                 }
                 Instruction::RevealUntilLandToGraveyard(players) => {
+                    let mut moves = Vec::new();
                     for player in self.program_players(players, &item).collect::<Vec<_>>() {
-                        let library = &self.state.players[player.index()].library;
-                        let cards: Vec<_> = library
-                            .iter()
-                            .rev()
-                            .copied()
-                            .filter(|&id| self.state.objects[id as usize].is_card())
-                            .collect();
-                        let amount = cards
-                            .iter()
-                            .position(|&id| self.state.objects[id as usize].card.is_land())
-                            .map_or(cards.len(), |n| n + 1);
-                        let ids = cards.into_iter().take(amount).collect::<Vec<_>>();
-                        let events = self.move_objects_raw(&ids, Zone::Graveyard);
-                        self.finish_zone_events(&events, &[]);
+                        let mut prefix = Vec::new();
+                        for &id in self.state.players[player.index()].library.iter().rev() {
+                            legality_work::charge(1);
+                            if self.state.objects[id as usize].is_card() {
+                                prefix.push(id);
+                                if self.current_kinds(id) & crate::cards::LAND_KIND != 0 {
+                                    break;
+                                }
+                            }
+                        }
+                        for id in prefix {
+                            self.record_zone_reveal(self.state.objects[id as usize].card, player, Zone::Library);
+                            let mut movement = self.entry_move(id, Zone::Graveyard, false);
+                            movement.public_origin = true;
+                            moves.push(movement);
+                        }
+                    }
+                    if !moves.is_empty() {
+                        self.stage_entries(moves, None);
                     }
                 }
                 Instruction::ReduceMaximumHandSize(amount) => {

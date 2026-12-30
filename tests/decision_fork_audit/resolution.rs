@@ -97,6 +97,10 @@ fn types(audit: &mut Audit) {
     const NAME: CardRules = spell(&[
         ChooseColor,
         ChooseCardType,
+        ChooseCardTypeFrom(&[
+            CardTypeChoice::Creature,
+            CardTypeChoice::Noncreature(NoncreatureCardType::Land),
+        ]),
         ChooseCreatureType,
         ChooseNumberEachPlayerSacrificesCreatures {
             minimum: 0,
@@ -130,6 +134,7 @@ fn types(audit: &mut Audit) {
     t.resolve("Opt");
     for kind in [
         K::ResolutionColor,
+        K::ResolutionCardType,
         K::ResolutionCardType,
         K::CreatureTypeChoice,
         K::SacrificeNumber,

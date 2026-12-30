@@ -669,6 +669,8 @@ pub enum TargetRule {
     },
     /// A spell with no colors in its effective stack characteristics.
     ColorlessSpell,
+    /// Recount all controlled permanents of this subtype at targeting and resolution.
+    SpellManaValueAtMostControlledSubtype(&'static str),
     SpellCharacteristics {
         colors: u8,
         min_mana: u64,
@@ -5344,6 +5346,8 @@ pub enum Instruction {
     GrowEventPowerToughnessDifference,
     ChooseColor,
     ChooseCardType,
+    /// Choose among these types on resolution, before looking at any cards.
+    ChooseCardTypeFrom(&'static [CardTypeChoice]),
     /// Choose a permanent type on resolution, then destroy that entire group at once.
     DestroyAllOfChosenPermanentType(&'static [PermanentType]),
     /// Choose a number on resolution, then simultaneously destroy creatures with at least that power.
@@ -5501,6 +5505,11 @@ pub enum Instruction {
     RevealTopDrawIfArtifact,
     /// Reveal exactly these top cards, putting matches for the chosen name into hand.
     RevealNamedTopToHandOthersToGraveyard(u16),
+    /// Reveal the full prefix. Move all matches to hand and the rest to the graveyard.
+    RevealTopToHandOthersToGraveyard {
+        amount: u16,
+        filter: LibrarySelectionFilter,
+    },
     RevealTopDrawIf(LibrarySelectionFilter),
     /// Reveal the top card to everyone, then skip on an empty library or a name mismatch.
     RevealTopIfChosenName {

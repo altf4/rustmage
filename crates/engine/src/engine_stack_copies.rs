@@ -440,6 +440,17 @@ impl Game {
             TargetRule::ColorlessSpell => {
                 item.kind == StackKind::Spell && spell_colors() == Some(0)
             }
+            TargetRule::SpellManaValueAtMostControlledSubtype(subtype) => {
+                item.kind == StackKind::Spell
+                    && item.source.is_some_and(|spell| {
+                        let filter = crate::cards::CountFilter {
+                            subtype: Some(subtype),
+                            ..crate::cards::CountFilter::controlled(0)
+                        };
+                        i128::from(item.mana_value())
+                            <= self.count_filter_in_world(world, filter, spell.object, controller)
+                    })
+            }
             TargetRule::SpellCharacteristics {
                 colors,
                 min_mana,

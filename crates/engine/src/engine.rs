@@ -1700,6 +1700,47 @@ pub(crate) struct SourceCombatOpponent {
     blocking: bool,
 }
 
+impl SourceCombatOpponent {
+    fn capture(
+        source: CardId,
+        blocks: &legality_work::Rows<(CardId, CardId)>,
+        objects: &[Object],
+    ) -> SharedVec<Self> {
+        let mut rows = Vec::new();
+        for &(blocker, attacker) in blocks {
+            let (other, blocking) = if attacker == source {
+                (blocker, true)
+            } else if blocker == source {
+                (attacker, false)
+            } else {
+                continue;
+            };
+            rows.push(SourceCombatOpponent {
+                reference: ObjectRef {
+                    card: other,
+                    generation: objects[other as usize].generation,
+                },
+                blocking,
+            });
+        }
+        linear::order(&mut rows, |row| linear::identity(Some(row.reference)));
+        SharedVec::from(rows)
+    }
+}
+
+impl SpellView {
+    fn needs_combat_opponents(&self) -> bool {
+        self.program().is_some_and(|(targets, _)| {
+            targets.visit_target_predicates(|predicate| {
+                matches!(
+                    predicate,
+                    TargetPredicate::CombatOpponentOfSource | TargetPredicate::BlockedBySource
+                )
+            })
+        })
+    }
+}
+
 /// Last controlled characteristics of an ability source when it leaves the
 /// battlefield. The packet's event-time DamageFacts remain unchanged.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -3267,6 +3308,7 @@ enum Pending {
     },
     ResolutionCardType {
         player: Player,
+        choices: Option<&'static [crate::cards::CardTypeChoice]>,
     },
     ResolutionColor {
         player: Player,
@@ -5866,7 +5908,7 @@ impl Game {
             | Pending::EntrantCounterKind { player, .. }
             | Pending::TargetExistingCounterKindToPut { player, .. }
             | Pending::AdjustTargetCounters { player, .. }
-            | Pending::ResolutionCardType { player }
+            | Pending::ResolutionCardType { player, .. }
             | Pending::ResolutionColor { player }
             | Pending::ResolutionColors { player }
             | Pending::ResolutionBasicLandType { player, .. }
@@ -7221,8 +7263,11 @@ impl Game {
                     }
                 }
             }
-            Pending::ResolutionCardType { .. } => {
+            Pending::ResolutionCardType { choices, .. } => {
                 for card_type in crate::cards::CardTypeChoice::all() {
+                    if choices.is_some_and(|allowed| !allowed.contains(&card_type)) {
+                        continue;
+                    }
                     if emit(Action::ChooseResolutionCardType { card_type }) {
                         return true;
                     }
@@ -14302,25 +14347,7 @@ impl Game {
         let objects = &state.objects;
         let combat_opponents = std::cell::LazyCell::new(|| {
             let before = single.or_rollback("a battlefield source's combat opponents");
-            let mut rows = Vec::new();
-            for &(blocker, attacker) in blocks {
-                let (other, blocking) = if attacker == before.id {
-                    (blocker, true)
-                } else if blocker == before.id {
-                    (attacker, false)
-                } else {
-                    continue;
-                };
-                rows.push(SourceCombatOpponent {
-                    reference: ObjectRef {
-                        card: other,
-                        generation: objects[other as usize].generation,
-                    },
-                    blocking,
-                });
-            }
-            linear::order(&mut rows, |row| linear::identity(Some(row.reference)));
-            SharedVec::from(rows)
+            SourceCombatOpponent::capture(before.id, blocks, objects)
         });
         for item in state
             .stack
@@ -14358,11 +14385,7 @@ impl Game {
                     && packet
                         .source
                         .is_some_and(|source| source.object == before.reference)
-                    && packet.program().is_some_and(|(targets, _)| {
-                        targets.visit_target_predicates(|predicate| {
-                            predicate == TargetPredicate::CombatOpponentOfSource
-                        })
-                    })
+                    && packet.needs_combat_opponents()
                 {
                     if !combat_opponents.is_empty() {
                         packet
