@@ -227,6 +227,7 @@ impl Game {
             count: events.iter().filter(|event| event.moved).count() as u64,
             selected: cards.len() as u64,
             total_mana_value: None,
+            sacrificed_creatures: None,
             sacrificed_vehicle: false,
             sacrificed_outlaw: false,
             sacrificed_suspected: false,

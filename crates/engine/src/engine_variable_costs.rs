@@ -2,11 +2,25 @@
 //! the same projected predicate used for fixed costs; no optional-subset search.
 use super::*;
 
+/// A tap/source cost and a ranged sacrifice clause share one sacrifice event.
+pub(super) fn sacrifices_source_with_range(cost: ActivationCost) -> bool {
+    cost.sacrifice
+        && cost.additional.is_some_and(|additional| {
+            matches!(
+                additional.kind.payment_kind(),
+                EffectChoiceKind::SacrificeRange { .. }
+            )
+        })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct PaidAdditionalCostView {
     /// Actual objects sacrificed, discarded, or exiled by this paid cost.
     pub count: u64,
+    /// Actual creatures among the sacrificed permanents, using prepayment kinds.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sacrificed_creatures: Option<std::num::NonZeroU64>,
     /// Declared cardinality, independent of replacement-modified outcomes.
     pub selected: u64,
     /// Full-width X sampled immediately before a mana-value exile payment.
@@ -174,7 +188,8 @@ impl Game {
         a: &mut Announcement,
         spec: AdditionalCost,
     ) {
-        let source = a.item.source.or_rollback("cost source").object;
+        let source_details = a.item.source.or_rollback("cost source");
+        let source = source_details.object;
         let selected = a
             .additional_group
             .as_deref()
@@ -204,13 +219,29 @@ impl Game {
                         matches!(op, Instruction::CreateTokenSizedFromSacrificedPower { .. })
                     })
                 });
+                let include_source = match a.item.kind {
+                    StackKind::ActivatedAbility { ability }
+                        if !a.activation_cost_route.replaces_printed_cost() =>
+                    {
+                        sacrifices_source_with_range(source_details.card.activation(ability).cost)
+                    }
+                    _ => false,
+                };
+                if include_source
+                    && (!self.on_battlefield(source.card) || self.object_ref(source.card) != source)
+                {
+                    transaction::abort("combined sacrifice source unavailable");
+                }
+                let sacrifices: Vec<_> = include_source
+                    .then_some(source)
+                    .into_iter()
+                    .chain(selected.iter().copied())
+                    .map(|object| (a.item.controller, object.card))
+                    .collect();
                 let mut total_power = 0;
                 let paid = self
                     .sacrifice_cost_outcome_and_power_caused_by(
-                        &selected
-                            .iter()
-                            .map(|r| (a.item.controller, r.card))
-                            .collect::<Vec<_>>(),
+                        &sacrifices,
                         captures_power.then_some(&mut total_power),
                         additional_costs::records_sacrificed_creature_types(&a.item),
                         self.white_instant_or_sorcery(&a.item),
@@ -280,6 +311,7 @@ impl Game {
                     .count() as u64,
                 selected: selected.len() as u64,
                 total_mana_value,
+                sacrificed_creatures: None,
                 sacrificed_vehicle: false,
                 sacrificed_outlaw: false,
                 sacrificed_suspected: false,
@@ -303,6 +335,7 @@ impl Game {
                     .count() as u64,
                 selected: selected.len() as u64,
                 total_mana_value,
+                sacrificed_creatures: None,
                 sacrificed_vehicle: false,
                 sacrificed_outlaw: false,
                 sacrificed_suspected: false,

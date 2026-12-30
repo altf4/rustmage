@@ -333,7 +333,8 @@ fn records_sacrifice_outcome(a: &Announcement) -> bool {
                             | AmountValue::PaidAdditionalCostSelectionCount
                     )
                 }),
-                _ => false,
+                _ => instruction
+                    .reads_amount(|value| value == AmountValue::PaidCreatureSacrificeCount),
             })
         })
 }

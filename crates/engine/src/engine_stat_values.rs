@@ -2022,6 +2022,7 @@ impl Game {
             | AmountValue::RememberedControllerCount
             | AmountValue::RememberedExileManaValue
             | AmountValue::PaidAdditionalCostCount
+            | AmountValue::PaidCreatureSacrificeCount
             | AmountValue::PaidDiscardManaValue
             | AmountValue::PaidPlayerCounters
             | AmountValue::PaidAdditionalCostSelectionCount

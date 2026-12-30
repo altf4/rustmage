@@ -902,6 +902,11 @@ impl Game {
                 .paid_additional_cost
                 .as_ref()
                 .map_or(0, |paid| u128::from(paid.count)),
+            AmountValue::PaidCreatureSacrificeCount => item
+                .paid_additional_cost
+                .as_ref()
+                .and_then(|paid| paid.sacrificed_creatures)
+                .map_or(0, |count| u128::from(count.get())),
             AmountValue::DiscardEventAmount => item
                 .discard_event
                 .map_or(0, |event| u128::from(event.amount)),

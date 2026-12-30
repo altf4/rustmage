@@ -13515,13 +13515,17 @@ impl Game {
                 .try_fold(0i128, |sum, event| sum.checked_add(event.before.power))
                 .capacity("sacrificed total power exhausted");
         }
+        let (count, creatures) = events
+            .iter()
+            .filter(|event| event.sacrificed_by.is_some())
+            .fold((0, 0), |(total, creatures), event| {
+                (total + 1, creatures + u64::from(event.before.is_creature()))
+            });
         Some(PaidAdditionalCostView {
             selected: sacrifices.len() as u64,
             total_mana_value: None,
-            count: events
-                .iter()
-                .filter(|event| event.sacrificed_by.is_some())
-                .count() as u64,
+            count,
+            sacrificed_creatures: std::num::NonZeroU64::new(creatures),
             sacrificed_vehicle: events
                 .iter()
                 .any(|event| event.sacrificed_by.is_some() && event.before.has_subtype("Vehicle")),

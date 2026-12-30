@@ -843,7 +843,7 @@ const SELF_AND_OTHER_CREATURES: CardRules = CardRules {
         &[Instruction::CreateTokens {
             players: PlayerSet::Controller,
             token: PAID_HORROR,
-            amount: AmountValue::PaidAdditionalCostCount,
+            amount: AmountValue::PaidCreatureSacrificeCount,
             tapped: false,
         }],
     )],
@@ -924,5 +924,49 @@ fn a_fixed_source_sacrifice_and_optional_creatures_share_one_payment_batch() {
                 .count(),
             2
         );
+    }
+}
+
+#[test]
+fn the_fixed_source_alone_counts_only_if_it_was_a_creature_when_sacrificed() {
+    let creature = named("Bear Cub");
+    let artifact = named("Mind Stone");
+    const NONCREATURE_SOURCE: CardRules = CardRules {
+        effect: Effect::Permanent,
+        ..SELF_AND_OTHER_CREATURES
+    };
+    let _fixture = fixture_rules::activate(&[
+        (creature, &SELF_AND_OTHER_CREATURES),
+        (artifact, &NONCREATURE_SOURCE),
+    ]);
+    let player = Player::P0;
+    for (definition, tokens) in [(creature, 1), (artifact, 0)] {
+        for replaced in [false, true] {
+            let mut game = scenario(player);
+            let source = spawn(&mut game, player, definition, Zone::Battlefield);
+            if replaced {
+                put(
+                    &mut game,
+                    player.other(),
+                    "Rest in Peace",
+                    Zone::Battlefield,
+                );
+            }
+            begin(&mut game, source, None);
+            finish(&mut game);
+            drain(&mut game);
+            let expected_zone = if replaced {
+                Zone::Exile
+            } else {
+                Zone::Graveyard
+            };
+            assert_eq!(game.object_view(source).zone, expected_zone);
+            assert_eq!(
+                game.controlled_token_ids(player)
+                    .filter(|&id| game.object_view(id).card == PAID_HORROR)
+                    .count(),
+                tokens
+            );
+        }
     }
 }
