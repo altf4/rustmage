@@ -9086,6 +9086,11 @@ pub enum Instruction {
         kinds: u16,
         increment: u16,
     },
+    /// Find one card of these kinds up to the paid donor's mana value plus the increment.
+    SearchSacrificedManaValueAtMost {
+        kinds: u16,
+        increment: u16,
+    },
     SearchSacrificedManaValueWithEntryCounters {
         kinds: u16,
         increment: u16,

@@ -16129,6 +16129,7 @@ impl Game {
                     }
                 }
                 Instruction::SearchSacrificedManaValue { increment, .. }
+                | Instruction::SearchSacrificedManaValueAtMost { increment, .. }
                 | Instruction::SearchSacrificedManaValueWithEntryCounters { increment, .. }
                 | Instruction::SearchSacrificedCreatureTypeAndManaValue { increment } => {
                     let paid_mana_value = resolution
@@ -16142,7 +16143,8 @@ impl Game {
                         .ok_or("sacrifice search mana value")?;
                     let (kinds, entry_counters): (Option<u16>, &[(CounterKind, u64)]) =
                         match instruction {
-                            Instruction::SearchSacrificedManaValue { kinds, .. } => {
+                            Instruction::SearchSacrificedManaValue { kinds, .. }
+                            | Instruction::SearchSacrificedManaValueAtMost { kinds, .. } => {
                                 (Some(kinds), &[])
                             }
                             Instruction::SearchSacrificedManaValueWithEntryCounters {
