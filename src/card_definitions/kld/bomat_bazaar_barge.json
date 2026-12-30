@@ -61,5 +61,9 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "7b3dd0c7bdae573f5dca4aefdaba39419714a39cd6167cc7f21f942edb390dc0"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_colorless_vehicles.rs::vehicles_accept_the_printed_crew_minimum_and_use_their_printed_stats",
+    "tests/kld_colorless_vehicles.rs::barge_draws_on_entry_and_chief_boosts_only_other_friendly_artifact_creatures"
+  ]
 }

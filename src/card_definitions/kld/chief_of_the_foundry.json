@@ -66,5 +66,8 @@
     "response_sha256": "17442d3d3eac2557cff6c342710edde4ce1ee55166be7e933b5e4a1d154dcf4c",
     "oracle_text_sha256": "653f4a48f421f0f1b919fefe6d6ff99f35171e385ad37e87590a0a1e13b01cfe"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_colorless_vehicles.rs::barge_draws_on_entry_and_chief_boosts_only_other_friendly_artifact_creatures"
+  ]
 }
