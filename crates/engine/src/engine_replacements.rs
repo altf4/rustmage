@@ -3947,7 +3947,7 @@ impl Game {
         let mut combined: Vec<DamageEvent> = Vec::with_capacity(events.len());
         // Keep the first slot for each exact hit. The index is used only for
         // lookup, so its key order never changes the order of the hit rows.
-        let mut first_slots = BTreeMap::new();
+        let mut first_slots: BTreeMap<DamageHitKey<'_>, usize> = BTreeMap::new();
         for event in events {
             if events.len() > 1 && event.amount > 0 {
                 let key = DamageHitKey(event.target, event.combat, event.preventable, &event.source);
