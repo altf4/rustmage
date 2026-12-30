@@ -1,1 +1,7 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::create_tokens(Card::from_catalogue_id(5487), 2)],
+    ),
+    ..CardRules::EMPTY
+};

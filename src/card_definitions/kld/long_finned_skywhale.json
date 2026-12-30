@@ -56,5 +56,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "a8db459c2ebf382e5da14c29f7254b75b783e8dbcc5395c1894738beec09af59"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_white_blue_cards.rs::long_finned_skywhale_blocks_only_a_flying_attacker"
+  ]
 }

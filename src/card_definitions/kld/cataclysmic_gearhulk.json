@@ -126,5 +126,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "ad3e9a3f42bf4108498df80a5fe21e4b1baaf59639f7dc836ad3bf0f859fca3c"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_white_blue_cards.rs::cataclysm_keeps_a_multitype_card_twice_and_never_selects_a_land"
+  ]
 }
