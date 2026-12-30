@@ -15,7 +15,7 @@ const REVEALED_PARTITION: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::NONE,
         &[
-            Instruction::PartitionRevealedLibraryPiles(5),
+            Instruction::PartitionRevealedLibraryPiles(AmountValue::Fixed(5)),
             Instruction::CreateTokensThenCounters {
                 token: THOPTER,
                 amount: 1,

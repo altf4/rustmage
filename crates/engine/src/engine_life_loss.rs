@@ -305,8 +305,10 @@ impl Game {
                     plan.lost = prior - 1;
                 }
                 LifeLossReplacement::TransformToLife(goal) => {
-                    plan.transforms
-                        .push((selected.source, self.life_replacement_face(selected.source)));
+                    plan.transforms.push((
+                        selected.source,
+                        self.unbound_transform_face(selected.source),
+                    ));
                     let offset = prior
                         .checked_sub(i128::from(goal))
                         .capacity("life loss replacement exhausted");
@@ -325,16 +327,11 @@ impl Game {
         plan
     }
 
-    fn life_replacement_face(&self, source: ObjectRef) -> Option<Card> {
-        self.can_transform_permanent(source)
-            .then(|| self.permanent_transform_face(source))
-            .flatten()
-    }
     pub(super) fn retained_loss_possible(&self, plan: &LossPlan) -> bool {
         plan.transforms.iter().all(|&(source, face)| {
             self.on_battlefield(source.card)
                 && self.object_ref(source.card) == source
-                && self.life_replacement_face(source) == face
+                && self.unbound_transform_face(source) == face
         })
     }
 

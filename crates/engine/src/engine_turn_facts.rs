@@ -30,8 +30,10 @@ impl PreviousTurnCasts {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub(super) struct ZoneChangeTurnHistory {
     pub(super) creature_card_arrivals: [u64; 2],
+    land_cards_entered_graveyard: [bool; 2],
     pub(super) artifact_permanent_arrivals: u64,
     pub(super) artifact_sacrifices: [bool; 2],
+    pub(super) clue_sacrifices: [u64; 2],
     pub(super) permanent_put_into_graveyard: bool,
     pub(super) owned_permanent_graveyard_types: [u16; 2],
     pub(super) controlled_non_skeleton_creature_died: [bool; 2],
@@ -127,19 +129,13 @@ impl ZoneChangeTurnHistory {
             .capacity("creature card arrival history exhausted");
     }
 
-    pub(super) fn record_artifact_cost_departure(
-        &mut self,
-        controller: Player,
-        requested: Zone,
-        destination: Zone,
-    ) {
-        // Battlefield-to-graveyard cost proposals are sacrifices. A different
-        // destination can replace the move without changing its cause.
-        if requested == Zone::Graveyard && destination != Zone::Battlefield {
-            self.artifact_sacrifices[controller.index()] = true;
-        }
-        if destination == Zone::Graveyard {
-            self.record_artifact_permanent_arrival();
+    pub(super) fn record_artifact_sacrifice(&mut self, payer: Player, clue: bool) {
+        self.artifact_sacrifices[payer.index()] = true;
+        if clue {
+            let count = &mut self.clue_sacrifices[payer.index()];
+            *count = count
+                .checked_add(1)
+                .capacity("Clue sacrifice history exhausted");
         }
     }
 
@@ -280,11 +276,26 @@ impl Game {
             })
     }
 
-    pub(super) fn record_artifact_sacrifice(&mut self, payer: Player) {
-        if !self.zone_change_turn_history().artifact_sacrifices[payer.index()] {
+    pub(super) fn land_cards_entered_graveyard_this_turn(&self) -> [bool; 2] {
+        self.state
+            .turn_event_history
+            .as_ref()
+            .map_or([false; 2], |history| {
+                history.zone_changes.land_cards_entered_graveyard
+            })
+    }
+
+    pub(super) fn record_land_card_graveyard_arrivals(&mut self, owners: [bool; 2]) {
+        self.turn_event_history_mut()
+            .zone_changes
+            .land_cards_entered_graveyard = owners;
+    }
+
+    pub(super) fn record_artifact_sacrifice(&mut self, payer: Player, clue: bool) {
+        if clue || !self.zone_change_turn_history().artifact_sacrifices[payer.index()] {
             self.turn_event_history_mut()
                 .zone_changes
-                .artifact_sacrifices[payer.index()] = true;
+                .record_artifact_sacrifice(payer, clue);
         }
     }
 
@@ -670,6 +681,9 @@ pub struct TurnFactsView {
     /// A nonempty coin-flip batch has taken place for this player this turn.
     #[serde(skip_serializing_if = "is_false")]
     pub coin_flipped_this_turn: bool,
+    /// This player completed an Investigate action, regardless of its token result.
+    #[serde(skip_serializing_if = "is_false")]
+    pub investigated: bool,
     /// Actual spells or land plays outside this player's hand.
     #[serde(skip_serializing_if = "is_false")]
     pub played_from_outside_own_hand: bool,
@@ -854,7 +868,8 @@ fn condition_uses_facts(condition: TriggerCondition) -> bool {
                 filter: CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked,
                 ..
             }
-            | TriggerCondition::BendsYou => true,
+            | TriggerCondition::BendsYou
+            | TriggerCondition::FirstInvestigateThisTurn => true,
             TriggerCondition::When { guard, .. }
             | TriggerCondition::InterveningIf { guard, .. } => guard_uses_facts(guard),
             _ => false,

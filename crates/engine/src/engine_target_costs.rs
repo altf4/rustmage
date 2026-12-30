@@ -1,6 +1,7 @@
 //! Target-aware cost proposals. Queries observe current facts; virtual funding
 //! never changes which targets qualify. Only the final total enters mutable state.
 use super::*;
+use ability_world::CharacteristicWorld;
 
 #[cfg(feature = "test-support")]
 thread_local! {
@@ -37,7 +38,7 @@ impl Default for TargetBundle {
 }
 
 impl TargetBundle {
-    fn matches(self, game: &Game, types: &SubtypeTargetTaxes, actor: Player, id: CardId) -> bool {
+    fn matches(self, game: &Game, types: &TargetCostIndex, actor: Player, id: CardId) -> bool {
         match self.filter {
             BundleFilter::Kinds(kinds) => {
                 kinds != 0
@@ -51,41 +52,88 @@ impl TargetBundle {
 
 /// One index per actor and immutable world. Equal provider types are collapsed,
 /// and each opposing permanent is classified once for all casts/activations.
-pub(super) struct SubtypeTargetTaxes {
+pub(super) struct TargetCostIndex {
     rates: Vec<(CreatureType, u64)>,
+    // Keyed by canonical target within this immutable world. Bound targets
+    // from previous worlds also require an exact generation check.
+    discounts: linear::IdMap<u64>,
     memberships: std::cell::RefCell<linear::IdMap<Option<subtypes::CreatureTypeSet>>>,
 }
 
-impl SubtypeTargetTaxes {
+impl TargetCostIndex {
     pub(super) fn new(game: &Game, actor: Player) -> Self {
-        use crate::cards::StaticAbilityFragment::OpponentTargetSubtypeBundleTax;
+        use crate::cards::StaticAbilityFragment::{
+            ControlledSpellsTargetingEnchantedPlayerReduction,
+            OpponentSpellsTargetingSourceReduction, OpponentTargetSubtypeBundleTax,
+        };
+        let mut discounts = linear::IdMap::<u64>::default();
         let mut rates = [None::<(CreatureType, u64)>; CREATURE_TYPES.len()];
         let query = std::cell::LazyCell::new(|| game.characteristic_query());
         for &id in &game.state.static_sources {
             let source = &game.state.objects[id as usize];
-            if source.zone != Zone::Battlefield || source.controller == actor {
+            if source.zone != Zone::Battlefield {
                 continue;
             }
             for (index, group) in source.card.static_ability_groups().iter().enumerate() {
                 for fragment in group.fragments {
-                    if let OpponentTargetSubtypeBundleTax { subtype, generic } = *fragment
-                        && generic != 0
+                    let (target, amount) = match *fragment {
+                        OpponentTargetSubtypeBundleTax { subtype, generic }
+                            if source.controller != actor && generic != 0 =>
+                        {
+                            if query.continuous_group_available(game.object_ref(id), index, group) {
+                                let rate = rates[subtype.index()].get_or_insert((subtype, 0));
+                                rate.1 = rate.1.saturating_add(u64::from(generic));
+                            }
+                            continue;
+                        }
+                        OpponentSpellsTargetingSourceReduction(amount)
+                            if source.controller != actor =>
+                        {
+                            (Target::Card(id), amount)
+                        }
+                        ControlledSpellsTargetingEnchantedPlayerReduction(amount)
+                            if source.controller == actor =>
+                        {
+                            let Some(player) = source.attached_to_player else {
+                                continue;
+                            };
+                            (Target::Player(player), amount)
+                        }
+                        _ => continue,
+                    };
+                    if amount != 0
                         && query.continuous_group_available(game.object_ref(id), index, group)
                     {
-                        let rate = rates[subtype.index()].get_or_insert((subtype, 0));
-                        rate.1 = rate.1.saturating_add(u64::from(generic));
+                        let discount = discounts.entry(linear::target(target));
+                        *discount = discount.saturating_add(u64::from(amount));
                     }
                 }
             }
         }
         Self {
             rates: rates.into_iter().flatten().collect(),
+            discounts,
             memberships: std::cell::RefCell::new(linear::IdMap::default()),
         }
     }
 
-    pub(super) fn is_empty(&self) -> bool {
-        self.rates.is_empty()
+    pub(super) fn has_subtype_taxes(&self) -> bool {
+        !self.rates.is_empty()
+    }
+
+    fn has_discounts(&self) -> bool {
+        !self.discounts.values().is_empty()
+    }
+
+    fn is_empty(&self) -> bool {
+        !self.has_subtype_taxes() && !self.has_discounts()
+    }
+
+    fn discount(&self, target: Target) -> u64 {
+        self.discounts
+            .get(linear::target(target))
+            .copied()
+            .unwrap_or_default()
     }
 
     fn of(&self, game: &Game, actor: Player, id: CardId) -> subtypes::CreatureTypeSet {
@@ -114,6 +162,30 @@ impl SubtypeTargetTaxes {
             .fold(0u64, |total, &(_, fee)| total.saturating_add(fee))
     }
 
+    fn subtype_tax(
+        &self,
+        game: &Game,
+        actor: Player,
+        targets: &[BoundTarget],
+        extra: Option<Target>,
+    ) -> u64 {
+        if !self.has_subtype_taxes() {
+            return 0;
+        }
+        let mut types = subtypes::CreatureTypeSet::default();
+        if let Some(Target::Card(id)) = extra {
+            types.union(self.of(game, actor, id));
+        }
+        for bound in legality_work::rows(targets) {
+            if let Target::Card(id) = bound.target
+                && game.same_target_object(*bound)
+            {
+                types.union(self.of(game, actor, id));
+            }
+        }
+        self.fee(types)
+    }
+
     pub(super) fn candidate_fee(&self, game: &Game, actor: Player, target: Target) -> u64 {
         if let Target::Card(id) = target {
             self.fee(self.of(game, actor, id))
@@ -138,8 +210,8 @@ struct CostedTargetCompletion<'a> {
     item: &'a SpellView,
     plan: TargetPlan,
     optional_targets_help: bool,
-    discount_for_creature: bool,
-    discount_for_own_creature: bool,
+    discount_for_creature: u64,
+    discount_for_own_creature: u32,
 }
 
 #[derive(Clone, Copy)]
@@ -150,14 +222,38 @@ enum TargetPricing {
     Spell { target_payment: bool },
 }
 
+// Leave room for two u64 discounts, two u32 adjustments, a u64 fee and
+// a signed per-target rate. Life fees sort above that entire range.
+const NEUTRAL_TARGET_PRICE: u128 = 1 << 66;
+
+// Price each distinct recipient once. These four conditions adjust the cost
+// of the whole spell only on their first matching target.
+struct RecipientQuote {
+    target: Target,
+    price: u128,
+    once: [i128; 4],
+    tie: u128,
+    equipment_discount: u64,
+}
+impl RecipientQuote {
+    fn rank(&self, paid: [bool; 4]) -> u128 {
+        let mut price = self.price as i128;
+        for (applied, adjustment) in paid.into_iter().zip(self.once) {
+            if !applied {
+                price += adjustment;
+            }
+        }
+        ((price as u128) << 5) | self.tie
+    }
+}
 const SINGLETON_TARGET_GROUPS: usize = 5;
 const SINGLETON_BUNDLE_TYPES: usize = 2;
 const SINGLETON_TARGET_STATES: usize = 1 << (SINGLETON_TARGET_GROUPS + SINGLETON_BUNDLE_TYPES);
 
 #[derive(Clone, Copy)]
 struct SingletonTargetWitness {
-    fee: u64,
-    by_group: [Option<CardId>; SINGLETON_TARGET_GROUPS],
+    fee: i128,
+    by_group: [Option<Target>; SINGLETON_TARGET_GROUPS],
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -411,22 +507,7 @@ impl Game {
         if targets.is_empty() && extra.is_none() {
             return 0;
         }
-        let taxes = ability_evaluation::subtype_target_taxes(self, actor);
-        if taxes.is_empty() {
-            return 0;
-        }
-        let mut types = subtypes::CreatureTypeSet::default();
-        if let Some(Target::Card(id)) = extra {
-            types.union(taxes.of(self, actor, id));
-        }
-        for bound in legality_work::rows(targets) {
-            if let Target::Card(id) = bound.target
-                && self.same_target_object(*bound)
-            {
-                types.union(taxes.of(self, actor, id));
-            }
-        }
-        taxes.fee(types)
+        ability_evaluation::target_cost_index(self, actor).subtype_tax(self, actor, targets, extra)
     }
 
     /// CR 115.9 counts one object or player once across target clauses. The
@@ -445,19 +526,20 @@ impl Game {
             extra == Some(Target::Card(source.card))
                 || targeted.contains(linear::identity(Some(source)))
         });
+        let prices = ability_evaluation::target_cost_index(self, actor);
         let source_increase =
-            source_increase.saturating_add(self.opposing_subtype_target_tax(actor, targets, extra));
-        let discount = if creature_discount > 0 && self.targets_creature(targets, extra, None) {
+            source_increase.saturating_add(prices.subtype_tax(self, actor, targets, extra));
+        let mut discount = if creature_discount > 0 && self.targets_creature(targets, extra, None) {
             creature_discount
         } else {
             0
         };
-        if rate == 0 {
+        if rate == 0 && !prices.has_discounts() {
             return (source_increase, discount);
         }
         let mut seen = linear::IdSet::default();
         let mut count = 0u64;
-        for bound in targets {
+        for bound in legality_work::rows(targets) {
             let key = match bound.target {
                 Target::Card(id) | Target::Spell(id) => {
                     (linear::target(bound.target) >> 64) << 96
@@ -469,10 +551,20 @@ impl Game {
             };
             if seen.insert(key) {
                 count += 1;
+                let reduction = prices.discount(bound.target);
+                if reduction > 0 && self.same_target_object(*bound) {
+                    discount = discount.saturating_add(reduction);
+                }
             }
         }
-        if extra.is_some_and(|target| !targets.iter().any(|bound| bound.target == target)) {
+        if let Some(target) = extra
+            && !legality_work::rows(targets).iter().any(|bound| {
+                bound.target == target
+                    && (matches!(target, Target::Stack(_)) || self.same_target_object(*bound))
+            })
+        {
             count += 1;
+            discount = discount.saturating_add(prices.discount(target));
         }
         let generic = rate.unsigned_abs().saturating_mul(count);
         if rate > 0 {
@@ -524,7 +616,7 @@ impl Game {
     }
 
     fn target_cost_rules_apply(&self, actor: Player) -> bool {
-        !ability_evaluation::subtype_target_taxes(self, actor).is_empty()
+        !ability_evaluation::target_cost_index(self, actor).is_empty()
             || self.target_mana_rates(actor, |_| true) != (0, 0, 0)
             || self.visit_opposing_target_life_costs(actor, |_, _| true)
     }
@@ -627,7 +719,7 @@ impl Game {
             && per_target < 0
             && creature_discount == 0
             && source_increase == 0
-            && ability_evaluation::subtype_target_taxes(self, a.item.controller).is_empty()
+            && ability_evaluation::target_cost_index(self, a.item.controller).is_empty()
             && a.own_creature_target_surcharge() == 0
             && card.additional_target_mana().is_none()
             && !card.has_target_cost_modifier()
@@ -691,7 +783,7 @@ impl Game {
         groups: &[TargetSpec],
         targets: &mut Vec<BoundTarget>,
         mana: &[u64],
-        types: &SubtypeTargetTaxes,
+        types: &TargetCostIndex,
         bundles: &[TargetBundle],
     ) -> bool {
         assert!(bundles.len() <= SINGLETON_BUNDLE_TYPES);
@@ -721,48 +813,70 @@ impl Game {
                 })
         };
         for bound in legality_work::rows(targets) {
-            let Target::Card(id) = bound.target else {
-                return false;
-            };
             if usize::from(bound.group) >= groups.len() || !self.same_target_object(*bound) {
                 return false;
             }
             covered |= 1 << bound.group;
-            already_bound.insert(id);
-            covered |= bundle_bits(id);
+            already_bound.insert(linear::target(bound.target));
+            if let Target::Card(id) = bound.target {
+                covered |= bundle_bits(id);
+            }
         }
 
         let mut membership = legality_work::table(0usize, self.state.objects.len());
+        let mut player_groups = [0usize; 2];
         for (group, spec) in groups.iter().enumerate() {
             let bit = 1 << group;
             if covered & bit == 0 {
                 self.visit_item_targets(item, spec.rule, |target| {
-                    if let Target::Card(id) = target {
-                        membership[id as usize] |= bit;
+                    match target {
+                        Target::Card(id) => membership[id as usize] |= bit,
+                        Target::Player(p) => player_groups[p.index()] |= bit,
+                        _ => unreachable!("battlefield or player target"),
                     }
                     false
                 });
             }
         }
 
-        // Exact objects with identical eligibility and bundle membership are
-        // interchangeable for funding. Keep the cheapest representative.
-        let mut representatives = [None::<(u64, CardId)>; SINGLETON_TARGET_STATES];
-        for (index, &roles) in legality_work::rows(&membership).iter().enumerate() {
+        // One representative can satisfy every eligible clause. A discount,
+        // however, rewards distinct choices. At most one new object per
+        // uncovered clause can ever contribute, even on a wide board.
+        let mut representatives: [Vec<(i128, Target)>; SINGLETON_TARGET_STATES] =
+            std::array::from_fn(|_| Vec::new());
+        // Player slots compete with permanent slots in "any target" groups.
+        // Keeping them in the same table lets a later player-only clause
+        // claim its discount without spending it on the first group.
+        let objects = legality_work::rows(&membership)
+            .iter()
+            .enumerate()
+            .map(|(index, &roles)| (Target::Card(index as CardId), roles));
+        let players =
+            [Player::P0, Player::P1].map(|p| (Target::Player(p), player_groups[p.index()]));
+        for (target, roles) in objects.chain(players) {
             if roles == 0 {
                 continue;
             }
-            let id = index as CardId;
-            let taxes = bundle_bits(id);
+            let (taxes, base) = match target {
+                Target::Card(id) => (bundle_bits(id), mana[id as usize]),
+                _ => (0, 0),
+            };
             let signature = roles | taxes;
-            let fee = if already_bound.contains(id) {
+            let fee = if already_bound.contains(linear::target(target)) {
                 0
             } else {
-                mana[index] - added_fee(taxes, true)
+                i128::from(base - added_fee(taxes, true)) - i128::from(types.discount(target))
             };
-            let incumbent = &mut representatives[signature];
-            if incumbent.is_none_or(|(price, _)| fee < price) {
-                *incumbent = Some((fee, id));
+            let row = &mut representatives[signature];
+            let limit = if types.has_discounts() {
+                roles.count_ones() as usize
+            } else {
+                1
+            };
+            let index = row.partition_point(|&(price, _)| price <= fee);
+            if index < limit {
+                row.insert(index, (fee, target));
+                row.truncate(limit);
             }
         }
 
@@ -774,36 +888,40 @@ impl Game {
             fee: 0,
             by_group: [None; SINGLETON_TARGET_GROUPS],
         });
-        let candidates = representatives.iter().take(state_count);
-        legality_work::product(
-            SINGLETON_TARGET_STATES + state_count,
-            candidates.clone().flatten().count(),
-        );
-        for (signature, candidate) in candidates.enumerate() {
-            let Some((price, id)) = *candidate else {
-                continue;
-            };
-            let earlier = witnesses;
-            for (state, witness) in earlier.iter().take(state_count).enumerate() {
-                let Some(mut witness) = *witness else {
-                    continue;
-                };
-                let fresh_groups = signature & full & !state;
-                if fresh_groups == 0 {
-                    continue;
-                }
-                let extra_tax = added_fee(signature & !state & !full, false);
-                witness.fee = witness.fee.saturating_add(price).saturating_add(extra_tax);
-                let next = &mut witnesses[state | signature];
-                if next.is_some_and(|old| old.fee <= witness.fee) {
-                    continue;
-                }
-                for (group, card) in witness.by_group.iter_mut().enumerate() {
-                    if fresh_groups & (1 << group) != 0 {
-                        *card = Some(id);
+        for (signature, row) in representatives.iter().take(state_count).enumerate() {
+            legality_work::product(SINGLETON_TARGET_STATES + state_count, row.len());
+            for &(price, target) in row {
+                let earlier = witnesses;
+                for (state, witness) in earlier.iter().take(state_count).enumerate() {
+                    let Some(witness) = *witness else {
+                        continue;
+                    };
+                    let fresh = signature & full & !state;
+                    let extra_tax = added_fee(signature & !state & !full, false);
+                    let fee = witness.fee + price + i128::from(extra_tax);
+                    // A spell may leave some eligible clauses for other
+                    // discounted objects. Charge this object once for any
+                    // nonempty subset of the remaining clauses (at most five).
+                    let mut assigned = fresh;
+                    while assigned != 0 {
+                        legality_work::charge(1);
+                        let next = &mut witnesses[state | assigned | (signature & !full)];
+                        if next.is_none_or(|old| old.fee > fee) {
+                            let mut choice = witness;
+                            choice.fee = fee;
+                            for (group, binding) in choice.by_group.iter_mut().enumerate() {
+                                if assigned & (1 << group) != 0 {
+                                    *binding = Some(target);
+                                }
+                            }
+                            *next = Some(choice);
+                        }
+                        if !types.has_discounts() {
+                            break;
+                        }
+                        assigned = (assigned - 1) & fresh;
                     }
                 }
-                *next = Some(witness);
             }
         }
         let Some(best) = legality_work::rows(&witnesses[..state_count])
@@ -815,9 +933,9 @@ impl Game {
         else {
             return false;
         };
-        for (group, card) in best.by_group.into_iter().enumerate() {
-            if let Some(card) = card {
-                let mut bound = self.bind_target(Target::Card(card));
+        for (group, target) in best.by_group.into_iter().enumerate() {
+            if let Some(target) = target {
+                let mut bound = self.bind_target(target);
                 bound.group = group as u16;
                 targets.push(bound);
             }
@@ -836,7 +954,7 @@ impl Game {
         targets: &[BoundTarget],
         mana: &[u64],
         life: &[u64],
-        types: &SubtypeTargetTaxes,
+        types: &TargetCostIndex,
         bundle: TargetBundle,
     ) -> Option<[Option<[CardId; 2]>; 3]> {
         let mask = rule.group_constraint()?.shared_type_mask()?;
@@ -869,12 +987,12 @@ impl Game {
 
         // Keep the cheapest mana quote for each number of separate life fees.
         // Exact funding accounts for all other costs and life replacements.
-        let mut pairs = [None::<(u64, [CardId; 2])>; 3];
+        let mut pairs = [None::<(i128, [CardId; 2])>; 3];
         let mut offer =
-            |(first_fee, first): (u64, CardId), (second_fee, second): (u64, CardId), tax| {
+            |(first_fee, first): (i128, CardId), (second_fee, second): (i128, CardId), tax: u64| {
                 let fee_count = usize::from(life[first as usize] != 0)
                     + usize::from(life[second as usize] != 0);
-                let price = first_fee.saturating_add(second_fee).saturating_add(tax);
+                let price = first_fee + second_fee + i128::from(tax);
                 let next = (price, [first, second]);
                 let pair = &mut pairs[fee_count];
                 if first != second && pair.is_none_or(|current| next < current) {
@@ -883,7 +1001,7 @@ impl Game {
             };
         // For each type, keep two distinct objects in each class of bundle and
         // uniform life fee. Each fixed class combination needs one comparison.
-        let mut by_kind = [[[None::<(u64, CardId)>; 2]; 4]; u16::BITS as usize];
+        let mut by_kind = [[[None::<(i128, CardId)>; 2]; 4]; u16::BITS as usize];
         self.visit_item_targets(item, rule, |target| {
             let Target::Card(card) = target else {
                 return false;
@@ -899,7 +1017,7 @@ impl Game {
                 } else {
                     0
                 };
-            let quoted = (fee, card);
+            let quoted = (i128::from(fee) - i128::from(types.discount(target)), card);
             if let Some((first, first_kinds, first_taxed)) = existing {
                 if kinds & first_kinds != 0 {
                     offer(
@@ -989,9 +1107,8 @@ impl Game {
         } else {
             0
         };
-        let subtype_taxes =
-            ability_evaluation::subtype_target_taxes(self, completion.item.controller);
-        if !subtype_taxes.is_empty() {
+        let subtype_taxes = ability_evaluation::target_cost_index(self, completion.item.controller);
+        if subtype_taxes.has_subtype_taxes() {
             bundles.extend(
                 subtype_taxes
                     .rates
@@ -1004,8 +1121,8 @@ impl Game {
         }
         if bundles.len() <= SINGLETON_BUNDLE_TYPES
             && completion.item.kind == StackKind::Spell
-            && !completion.discount_for_creature
-            && !completion.discount_for_own_creature
+            && completion.discount_for_creature == 0
+            && completion.discount_for_own_creature == 0
             && completion.item.source.is_some_and(|source| {
                 !source.card.has_target_cost_modifier() && source.card.additional_cost().is_none()
             })
@@ -1029,7 +1146,8 @@ impl Game {
                                     TargetRule::Object(ObjectTarget {
                                         zone: TargetZone::Battlefield,
                                         ..
-                                    })
+                                    }) | TargetRule::Any
+                                        | TargetRule::Player { .. }
                                 )
                         }) =>
                 {
@@ -1098,9 +1216,22 @@ impl Game {
         // rule, so ties in the base fee favor the matching recipient.
         let mut reduced = linear::IdSet::default();
         let mut increased = linear::IdSet::default();
+        let mut surcharge = 0;
+        let mut reduction = 0;
+        let mut check_shorter_payment = false;
         if completion.item.kind == StackKind::Spell
             && let Some(source) = completion.item.source
         {
+            reduction = source
+                .card
+                .target_cost_reduction()
+                .map_or(0, |r| r.discount.generic);
+            surcharge = source.card.target_cost_increase().map_or(0, |r| r.generic);
+            // An additional target may require colored mana that a generic
+            // discount cannot pay. Check the shorter legal prefixes too,
+            // bounded to the single two-target plan with this extra cost.
+            check_shorter_payment = source.card.additional_target_mana().is_some()
+                && matches!(completion.plan, TargetPlan::Single(spec) if spec.max <= 2);
             for (rule, set) in [
                 (
                     source.card.target_cost_reduction().map(|r| r.rule),
@@ -1125,6 +1256,8 @@ impl Game {
                 }
             }
         }
+        let exact_discounts =
+            completion.item.kind == StackKind::Spell && subtype_taxes.has_discounts();
         let mut distinct = linear::IdSet::default();
         for bound in targets.iter() {
             distinct.insert(linear::target(bound.target));
@@ -1150,17 +1283,31 @@ impl Game {
                 selected.insert(linear::target(t.target));
             }
             let mut count = selected.len();
+            let reduced_already = reduction != 0
+                && legality_work::rows(targets)
+                    .iter()
+                    .any(|t| reduced.contains(linear::target(t.target)));
+            let increased_already = surcharge != 0
+                && legality_work::rows(targets)
+                    .iter()
+                    .any(|t| increased.contains(linear::target(t.target)));
             if count > maximum || minimum > maximum {
                 return false;
             }
             if count < maximum && !(index == group && closed) {
                 let mut candidates = Vec::new();
-                let mut creature =
-                    completion.discount_for_creature && !self.targets_creature(targets, None, None);
+                let creature = completion.discount_for_creature != 0
+                    && !self.targets_creature(targets, None, None);
                 let player = completion.item.controller;
-                let mut own = completion.discount_for_own_creature
+                let own = completion.discount_for_own_creature != 0
                     && !self.targets_creature(targets, None, Some(player));
-                if count < minimum || completion.optional_targets_help || creature || own {
+                let mut paid = [increased_already, reduced_already, !creature, !own];
+                if count < minimum
+                    || completion.optional_targets_help
+                    || creature
+                    || own
+                    || exact_discounts
+                {
                     let partners = self.target_partners(completion.item, spec, count);
                     self.visit_item_targets(completion.item, spec.rule, |candidate| {
                         let key = linear::target(candidate);
@@ -1169,17 +1316,19 @@ impl Game {
                                 .as_ref()
                                 .is_none_or(|compatible| compatible.contains(key))
                         {
-                            let fee = match candidate {
+                            let (life_fee, mana_fee) = match candidate {
                                 Target::Card(id)
                                     if !bound_objects
                                         .contains(linear::identity(Some(self.object_ref(id)))) =>
                                 {
-                                    u128::from(life[id as usize].min(u64::from(u32::MAX))) << 64
-                                        | u128::from(mana[id as usize].saturating_add(
+                                    (
+                                        life[id as usize].min(u64::from(u32::MAX)),
+                                        mana[id as usize].saturating_add(
                                             subtype_taxes.candidate_fee(self, player, candidate),
-                                        ))
+                                        ),
+                                    )
                                 }
-                                _ => 0,
+                                _ => (0, 0),
                             };
                             let controller = if creature || own {
                                 self.target_creature_controller(candidate)
@@ -1192,10 +1341,27 @@ impl Game {
                             } else {
                                 rate > 0 && new_target
                             };
-                            let adjusted = linear::target(candidate);
-                            let rank = (fee << 5)
-                                | (u128::from(increased.contains(adjusted)) << 4)
-                                | (u128::from(!reduced.contains(adjusted)) << 3)
+                            // Keep life fees first. Bias signed generic prices
+                            // into an unsigned field so a savings of two ranks
+                            // ahead of one, and both beat an ordinary free target.
+                            let once = [
+                                i128::from(increased.contains(key)) * i128::from(surcharge),
+                                -i128::from(reduced.contains(key)) * i128::from(reduction),
+                                -i128::from(controller.is_some())
+                                    * i128::from(completion.discount_for_creature),
+                                -i128::from(controller == Some(player))
+                                    * i128::from(completion.discount_for_own_creature),
+                            ];
+                            let net = i128::from(mana_fee)
+                                + if exact_discounts && new_target {
+                                    i128::from(rate) - i128::from(subtype_taxes.discount(candidate))
+                                } else {
+                                    0
+                                };
+                            let price = (u128::from(life_fee) << 67)
+                                | (NEUTRAL_TARGET_PRICE as i128 + net) as u128;
+                            let tie = (u128::from(once[0] != 0) << 4)
+                                | (u128::from(!reduced.contains(key)) << 3)
                                 | (u128::from(tied) << 2)
                                 | (u128::from(own && controller != Some(player)) << 1)
                                 | u128::from(creature && controller.is_none());
@@ -1208,49 +1374,101 @@ impl Game {
                                 }
                                 _ => 0,
                             };
-                            candidates.push((rank, candidate, controller, discount));
+                            candidates.push(RecipientQuote {
+                                target: candidate,
+                                price,
+                                once,
+                                tie,
+                                equipment_discount: discount,
+                            });
                         }
                         false
                     });
                     // An already bound permanent cannot reduce the price twice.
                     if equipment.is_some() {
-                        linear::order(&mut candidates, |e| u128::from(u64::MAX - e.3));
+                        linear::order(&mut candidates, |e| {
+                            u128::from(u64::MAX - e.equipment_discount)
+                        });
                     }
-                    linear::order(&mut candidates, |entry| entry.0);
                 }
-                for (rank, target, controller, _) in candidates {
-                    if count == maximum {
+                // A life fee is independent of mana. Test the cheapest recipient
+                // in each class rather than assuming a zero-life payment wins.
+                if count == 0
+                    && minimum == 1
+                    && maximum == 1
+                    && matches!(completion.plan, TargetPlan::Single(_))
+                    && !compound_life_fee
+                    && legality_work::rows(&life).iter().any(|&cost| cost != 0)
+                {
+                    for pays_life in [false, true] {
+                        let cheapest = legality_work::rows(&candidates)
+                            .iter()
+                            .filter(|quote| (quote.price >> 67 != 0) == pays_life)
+                            .min_by_key(|quote| quote.rank(paid));
+                        if let Some(quote) = cheapest {
+                            targets.push(self.bind_target(quote.target));
+                            if test(targets) {
+                                return true;
+                            }
+                            targets.pop();
+                        }
+                    }
+                    return false;
+                }
+                // Reorder only after consuming a one-time condition. The number
+                // of passes is bounded by the four conditions, not target count.
+                for _ in 0..=paid.len() {
+                    if candidates.is_empty() || count == maximum {
                         break;
                     }
-                    if count >= minimum
-                        && (rank >> 4 != 0
-                            || (!completion.optional_targets_help
-                                && !(creature && controller.is_some()
-                                    || own && controller == Some(player))))
-                    {
-                        continue;
+                    linear::order(&mut candidates, |entry| entry.rank(paid));
+                    let mut restart = None;
+                    for (slot, quote) in candidates.iter().enumerate() {
+                        if count == maximum {
+                            break;
+                        }
+                        let target = quote.target;
+                        let price = quote.rank(paid) >> 5;
+                        if count >= minimum
+                            && (price > NEUTRAL_TARGET_PRICE
+                                || (price == NEUTRAL_TARGET_PRICE
+                                    && !completion.optional_targets_help))
+                        {
+                            break;
+                        }
+                        // Compatibility may read each member of a constrained
+                        // prefix. Never repeat that scan for an unbounded group.
+                        if spec.rule.group_constraint().is_some()
+                            && (targets.len() > 32
+                                || !self.target_group_compatible(spec.rule, index, targets, target))
+                        {
+                            continue;
+                        }
+                        if !selected.insert(linear::target(target)) {
+                            continue;
+                        }
+                        if check_shorter_payment && count >= minimum && test(targets) {
+                            return true;
+                        }
+                        distinct.insert(linear::target(target));
+                        let mut bound = self.bind_target(target);
+                        bound.group = index;
+                        if let Some(object) = bound.object {
+                            bound_objects.insert(linear::identity(Some(object)));
+                        }
+                        targets.push(bound);
+                        count += 1;
+                        let previous = paid;
+                        for (applied, change) in paid.iter_mut().zip(quote.once) {
+                            *applied |= change != 0;
+                        }
+                        if previous != paid {
+                            restart = Some(slot + 1);
+                            break;
+                        }
                     }
-                    // Compatibility may read each member of a constrained
-                    // prefix. Never repeat that scan for an unbounded group.
-                    if spec.rule.group_constraint().is_some()
-                        && (targets.len() > 32
-                            || !self.target_group_compatible(spec.rule, index, targets, target))
-                    {
-                        continue;
-                    }
-                    if !selected.insert(linear::target(target)) {
-                        continue;
-                    }
-                    distinct.insert(linear::target(target));
-                    let mut bound = self.bind_target(target);
-                    bound.group = index;
-                    if let Some(object) = bound.object {
-                        bound_objects.insert(linear::identity(Some(object)));
-                    }
-                    targets.push(bound);
-                    creature &= controller.is_none();
-                    own &= controller != Some(player);
-                    count += 1;
+                    let Some(consumed) = restart else { break };
+                    candidates.drain(..consumed);
                 }
             }
             if count < minimum {
@@ -1281,8 +1499,8 @@ impl Game {
             item: &a.item,
             plan: a.plan,
             optional_targets_help: true,
-            discount_for_creature: false,
-            discount_for_own_creature: false,
+            discount_for_creature: 0,
+            discount_for_own_creature: 0,
         };
         self.costed_target_completion(&completion, &mut targets, a.group, finished, emit)
     }
@@ -1335,8 +1553,8 @@ impl Game {
             plan,
             optional_targets_help: source.card.target_cost_reduction().is_some()
                 || change_per_target < 0,
-            discount_for_creature: creature_discount > 0,
-            discount_for_own_creature: a.own_creature_target_surcharge() > 0,
+            discount_for_creature: creature_discount,
+            discount_for_own_creature: a.own_creature_target_surcharge(),
         };
         proposal.group = u16::MAX;
         let mut fund = |targets: &[BoundTarget]| {
@@ -1367,7 +1585,7 @@ impl Game {
         if change_per_target != 0
             && creature_discount == 0
             && source_increase == 0
-            && ability_evaluation::subtype_target_taxes(self, a.item.controller).is_empty()
+            && ability_evaluation::target_cost_index(self, a.item.controller).is_empty()
             && a.own_creature_target_surcharge() == 0
             && providers.is_empty()
             && source.card.additional_target_mana().is_none()
@@ -1886,6 +2104,100 @@ impl Game {
         }
     }
 
+    fn interchangeable_target_prices(
+        &self,
+        a: &Announcement,
+        plan: TargetPlan,
+        route: TargetPricing,
+        singleton: bool,
+    ) -> Option<(std::rc::Rc<TargetCostIndex>, linear::IdMap<u8>)> {
+        if a.own_creature_target_surcharge() != 0
+            || (a.item.mode.is_none() && a.item.modes().is_some())
+        {
+            return None;
+        }
+        let taxes = ability_evaluation::target_cost_index(self, a.item.controller);
+        if taxes.rates.len() > 1 || taxes.is_empty() {
+            return None;
+        }
+        // With a common unconstrained rule, exchanging two recipients
+        // of equal price preserves every remaining group and its count.
+        // A target used in another group cannot give a second discount.
+        let mut classes = linear::IdMap::<u8>::default();
+        if !singleton {
+            let first = plan.group(0)?;
+            if a.item.kind != StackKind::Spell
+                || a.additional_cost().is_some()
+                || first.rule.group_constraint().is_some()
+                || !taxes.has_discounts()
+                || taxes.has_subtype_taxes()
+                || matches!(plan, TargetPlan::Groups(groups) if groups.len() > SINGLETON_TARGET_GROUPS
+                                || groups.iter().any(|group| group.rule != first.rule))
+            {
+                return None;
+            }
+            for bound in legality_work::rows(&a.item.targets) {
+                *classes.entry(linear::target(bound.target)) |= 1;
+            }
+        }
+        let independent = match route {
+            TargetPricing::Spell {
+                target_payment: true,
+            } => {
+                let (_, creature_discount, target_increase) =
+                    self.target_mana_rates(a.item.controller, |_| true);
+                if target_increase != 0
+                    || self.visit_opposing_target_life_costs(a.item.controller, |_, _| true)
+                {
+                    return None;
+                }
+                // A spell's own modifier and a creature-wide reduction
+                // each distinguish recipients with the same exact fee.
+                // Index matching recipients once for the immutable menu.
+                let source = a.item.source?;
+                for (rule, bit) in [
+                    (source.card.target_cost_reduction().map(|r| r.rule), 2),
+                    (source.card.target_cost_increase().map(|r| r.rule), 4),
+                ] {
+                    if let Some(rule) = rule {
+                        self.visit_cast_targets(
+                            rule,
+                            a.item.controller,
+                            source.object,
+                            source.card,
+                            |target| {
+                                *classes.entry(linear::target(target)) |= bit;
+                                false
+                            },
+                        );
+                    }
+                }
+                if creature_discount > 0 {
+                    let query = self.characteristic_query();
+                    for (index, object) in self.state.objects.iter().enumerate() {
+                        if object.zone == Zone::Battlefield && query.kinds(index as CardId) & 1 != 0
+                        {
+                            *classes.entry(linear::target(Target::Card(index as CardId))) |= 8;
+                        }
+                    }
+                }
+                true
+            }
+            TargetPricing::Activation => {
+                let StackKind::ActivatedAbility { ability } = a.item.kind else {
+                    return None;
+                };
+                a.item.source.is_some_and(|source| {
+                    taxes.has_subtype_taxes()
+                        && !Self::activation_target_sensitive(source.card, ability)
+                        && !self.item_has_equipment_activation_target_discount(&a.item)
+                })
+            }
+            _ => false,
+        };
+        independent.then_some((taxes, classes))
+    }
+
     /// The visitor checks exact-X target completion separately. Price the
     /// remaining candidates using one lazy route for this unchanged announcement.
     pub(super) fn prepare_target_pricing<'a>(
@@ -1912,8 +2224,9 @@ impl Game {
                     .source
                     .is_some_and(|source| !source.card.has_target_cost_modifier())
         });
-        let shared_subtype_quotes = std::cell::OnceCell::new();
-        let subtype_quotes = [std::cell::Cell::new(None), std::cell::Cell::new(None)];
+        let shared_prices = std::cell::OnceCell::new();
+        let quotes =
+            std::cell::RefCell::new(linear::IdMap::<linear::IdMap<Option<bool>>>::default());
         move |extra, finished| {
             let price = |extra, finished| match *route {
                 TargetPricing::Unchanged => true,
@@ -1958,49 +2271,33 @@ impl Game {
             };
             if !finished
                 && let Some(target) = extra
-                && let Some(taxes) = shared_subtype_quotes.get_or_init(|| {
-                    if !*share_stack_quote
-                        || a.own_creature_target_surcharge() != 0
-                        || (a.item.mode.is_none() && a.item.modes().is_some())
-                    {
-                        return None;
-                    }
-                    let taxes = ability_evaluation::subtype_target_taxes(self, a.item.controller);
-                    if taxes.rates.len() != 1 {
-                        return None;
-                    }
-                    let independent = match *route {
-                        TargetPricing::Spell {
-                            target_payment: true,
-                        } => {
-                            let (_, creature_discount, target_increase) =
-                                self.target_mana_rates(a.item.controller, |_| true);
-                            creature_discount == 0
-                                && target_increase == 0
-                                && !self
-                                    .visit_opposing_target_life_costs(a.item.controller, |_, _| {
-                                        true
-                                    })
-                        }
-                        TargetPricing::Activation => {
-                            let StackKind::ActivatedAbility { ability } = a.item.kind else {
-                                return None;
-                            };
-                            a.item.source.is_some_and(|source| {
-                                !Self::activation_target_sensitive(source.card, ability)
-                                    && !self.item_has_equipment_activation_target_discount(&a.item)
-                            })
-                        }
-                        _ => false,
-                    };
-                    independent.then_some(taxes)
+                && let Some((prices, classes)) = shared_prices.get_or_init(|| {
+                    self.interchangeable_target_prices(
+                        a,
+                        plan.unwrap_or(a.plan),
+                        *route,
+                        *share_stack_quote,
+                    )
                 })
             {
-                let fee = taxes.candidate_fee(self, a.item.controller, target);
-                let slot = &subtype_quotes[usize::from(fee != 0)];
-                let fundable = slot.get().unwrap_or_else(|| price(extra, finished));
-                slot.set(Some(fundable));
-                return fundable;
+                // Funding is identical for interchangeable recipients. Keep spell
+                // reductions separate from subtype taxes shared with abilities.
+                let fee = prices.candidate_fee(self, a.item.controller, target);
+                let reduction = if a.item.kind == StackKind::Spell {
+                    prices.discount(target)
+                } else {
+                    0
+                };
+                let key = (u128::from(reduction) << 64) | u128::from(fee);
+                let class = classes
+                    .get(linear::target(target))
+                    .copied()
+                    .unwrap_or_default();
+                return *quotes
+                    .borrow_mut()
+                    .entry(u128::from(class))
+                    .entry(key)
+                    .get_or_insert_with(|| price(extra, finished));
             }
             price(extra, finished)
         }

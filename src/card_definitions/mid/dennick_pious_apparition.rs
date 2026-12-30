@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[TriggeredAbility::untargeted(
         TriggerCondition::OncePerTurn(&TriggerCondition::CreatureCardsEnterAnyGraveyard),
-        &[Instruction::create_tokens(Card::from_catalogue_id(5296), 1)],
+        &[Instruction::investigate(Card::from_catalogue_id(5296), 1)],
     )],
     extras: &CardExtras {
         zone_replacement: Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard),

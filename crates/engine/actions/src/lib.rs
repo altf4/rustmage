@@ -496,6 +496,8 @@ pub enum ZoneReplacementKind {
     Battlefield,
     Shuffle,
     Madness,
+    /// Madness granted for the discarded card's immutable printed mana cost.
+    MadnessForPrintedMana,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

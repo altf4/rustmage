@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         one(TargetRule::ARTIFACT_OR_ENCHANTMENT),
         &[
             Instruction::DESTROY,
-            Instruction::create_tokens(Card::from_catalogue_id(5296), 1),
+            Instruction::investigate(Card::from_catalogue_id(5296), 1),
         ],
     ),
     ..CardRules::EMPTY

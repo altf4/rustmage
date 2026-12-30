@@ -307,6 +307,10 @@ pub(super) struct Announcement {
     pub maximum_timing_x: Option<u32>,
     /// Fixed alternative mana base selected when the cast was announced.
     pub origin_alternative_cost: Option<ManaCost>,
+    /// Generic X symbols on the announced resolution alternative's mana cost.
+    pub resolution_cast_x_symbols: u32,
+    /// Immutable front definition whose printed mana cost a granted Madness event captured.
+    pub resolution_madness_card: Option<Card>,
     /// The eligible printed Spectacle base, frozen before choosing spell costs.
     pub spectacle_cost: Option<ManaCost>,
     pub item: SpellView,
@@ -801,6 +805,7 @@ impl Announcement {
             | StackKind::ExileLandfallReturn { .. }
             | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
+            | StackKind::GrantedMadness
             | StackKind::CopyEndStepSacrifice
             | StackKind::CopyEndStepConditionalSacrifice
             | StackKind::CasualtyCopy
@@ -944,6 +949,9 @@ impl Announcement {
             return None;
         }
         let cast = self.item.cast?;
+        if let Some(card) = self.resolution_madness_card {
+            return card.has_phyrexian_spell_cost().then_some(card);
+        }
         match cast.method {
             CastMethod::Foretell if self.foretold_face.is_some() => {}
             CastMethod::Normal
@@ -1095,6 +1103,7 @@ impl Announcement {
             | StackKind::ExileLandfallReturn { .. }
             | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
+            | StackKind::GrantedMadness
             | StackKind::CopyEndStepSacrifice
             | StackKind::CopyEndStepConditionalSacrifice
             | StackKind::CasualtyCopy
@@ -1112,6 +1121,12 @@ impl Announcement {
         let mayhem = self.item.cast.is_some_and(|cast| cast.method.is_mayhem());
         let options = if mayhem {
             self.mayhem_cost_options()
+        } else if let Some(card) = self.resolution_madness_card {
+            crate::cards::mana_symbols::ManaOptions::Printed(
+                crate::cards::mana_symbols::granted_cost(card, card.info().mana_cost)
+                    .map_or_else(Vec::new, |quote| quote.options)
+                    .into_iter(),
+            )
         } else if self
             .item
             .cast
@@ -1705,6 +1720,7 @@ impl Announcement {
                 | StackKind::ExileLandfallReturn { .. }
                 | StackKind::ExileCounterCast { .. }
                 | StackKind::ReboundCast
+                | StackKind::GrantedMadness
                 | StackKind::CopyEndStepSacrifice
                 | StackKind::CopyEndStepConditionalSacrifice
                 | StackKind::CasualtyCopy
@@ -1720,18 +1736,26 @@ impl Announcement {
     }
 }
 
+/// Shared only within one traversal of the same rule, source and world.
+#[derive(Default)]
+struct TargetPool {
+    greatest_power: OnceCell<IdSet>,
+    source_arrivals: OnceCell<IdSet>,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
 struct TargetCandidate<'a> {
     target: Target,
     stack_item: Option<&'a SpellView>,
-    greatest_power: &'a OnceCell<IdSet>,
+    pool: &'a TargetPool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
 struct TargetSourceCharacteristics<'a> {
     reference: ObjectRef,
+    source_move: Option<&'a TriggerSourceMoveView>,
     snapshot: Option<&'a DamageFacts>,
     target_lki: Option<SourceTargetLki>,
     source_details_lki: Option<SourceDetailsLki>,
@@ -1746,6 +1770,7 @@ struct TargetSourceCharacteristics<'a> {
     source_quantities: Option<&'a SourceQuantityView>,
     source_counters: Option<&'a [SourceCounterQuantityView]>,
     event_object: Option<&'a EventObjectView>,
+    cast_spell: Option<Card>,
     damaged_player: Option<Player>,
     event_player: Option<Player>,
     defending_player: Option<Player>,
@@ -1757,6 +1782,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
     fn for_spell(reference: ObjectRef, definition: Card) -> Self {
         Self {
             reference,
+            source_move: None,
             snapshot: None,
             target_lki: None,
             source_details_lki: None,
@@ -1772,6 +1798,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             source_quantities: None,
             source_counters: None,
             event_object: None,
+            cast_spell: None,
             damaged_player: None,
             event_player: None,
             defending_player: None,
@@ -1793,6 +1820,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             .or_rollback("target source characteristics require an object source");
         Self {
             reference: source.object,
+            source_move: item.source_move.as_deref(),
             snapshot: Some(&source.facts),
             target_lki: source.target_lki,
             source_details_lki: item.source_details_lki(),
@@ -1813,6 +1841,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             source_quantities: item.source_quantity_lki.as_deref(),
             source_counters: item.source_counter_lki.as_deref().map(Vec::as_slice),
             event_object: item.event_object.as_deref(),
+            cast_spell: item.cast_event.as_deref().map(|event| event.card),
             event_player: item.event_player,
             damaged_player: item.damage_event.map(|event| event.player),
             defending_player: item
@@ -1829,6 +1858,17 @@ impl<'a> TargetSourceCharacteristics<'a> {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    // CR 107.3f. With one required target of mana value X, choosing the
+    // target also declares an otherwise unspecified X. A trigger carrying
+    // an earlier choice (including zero) already has its exact restriction.
+    fn unbound_trigger_mana_value(item: &SpellView, plan: TargetPlan) -> Option<TargetSpec> {
+        if item.x.is_some() || !matches!(item.kind, StackKind::TriggeredAbility { .. }) {
+            return None;
+        }
+        let (spec, base) = plan.chosen_x_exact_mana_value()?;
+        (spec.min == 1 && spec.max == 1).then_some(TargetSpec::one(*base))
+    }
+
     pub(super) fn target_spec(&self, item: &SpellView) -> TargetPlan {
         let mut plan = item
             .program()
@@ -1910,6 +1950,9 @@ impl Game {
         if let TargetPlan::Single(mut spec) = plan
             && let TargetRule::ManaValueExactly { base, amount, .. } = spec.rule
         {
+            if let Some(initial) = Self::unbound_trigger_mana_value(item, plan) {
+                return TargetPlan::Single(initial);
+            }
             spec.rule = TargetRule::ManaValueExactly {
                 base,
                 amount,
@@ -2953,6 +2996,16 @@ impl Game {
 
     pub(super) fn bind_announced_target(&mut self, target: Target, slot: Option<u16>) {
         let mut bound = self.bind_target(target);
+        let item = &self.state.active_announcement().item;
+        if let Target::Card(id) = target
+            && item.x.is_none()
+            && matches!(item.kind, StackKind::TriggeredAbility { .. })
+            && let Some((plan, _)) = item.program()
+            && Self::unbound_trigger_mana_value(item, plan).is_some()
+        {
+            let x = u32::try_from(self.object_mana_value(id)).capacity("trigger target mana value");
+            self.state.active_announcement_mut().item.x = Some(x);
+        }
         let item = self.state.active_announcement().item.clone();
         self.target_becomes_bound(&item, bound);
         let announcement = self.state.active_announcement_mut();
@@ -4102,7 +4155,7 @@ impl Game {
             TargetCandidate {
                 target,
                 stack_item: None,
-                greatest_power: &OnceCell::new(),
+                pool: &TargetPool::default(),
             },
             qualification,
         )
@@ -4266,7 +4319,7 @@ impl Game {
         predicates: &'static [TargetPredicate],
     ) {
         let query = self.characteristic_query();
-        let greatest_power = OnceCell::new();
+        let pool = TargetPool::default();
         let source = item.source.or_rollback("group effect has a source").object;
         // A resolving ability can have sacrificed its source for the cost.
         // Sample its signed power once, including last-known power.
@@ -4287,7 +4340,7 @@ impl Game {
                     TargetCandidate {
                         target: Target::Card(id),
                         stack_item: None,
-                        greatest_power: &greatest_power,
+                        pool: &pool,
                     },
                     None,
                 )
@@ -4304,7 +4357,7 @@ impl Game {
         predicates: &'static [TargetPredicate],
     ) -> bool {
         let query = self.characteristic_query();
-        let greatest_power = OnceCell::new();
+        let pool = TargetPool::default();
         predicates.iter().all(|predicate| {
             self.target_clause(
                 &query,
@@ -4317,7 +4370,7 @@ impl Game {
                 TargetCandidate {
                     target: Target::Card(blocker),
                     stack_item: None,
-                    greatest_power: &greatest_power,
+                    pool: &pool,
                 },
                 None,
             )
@@ -4336,7 +4389,7 @@ impl Game {
         let TargetCandidate {
             target,
             stack_item,
-            greatest_power,
+            pool,
         } = candidate;
         let lookup = |id: CardId| {
             self.state
@@ -4728,10 +4781,40 @@ impl Game {
                                     .target_mana_value(world)
                                     .is_some_and(|value| world.mana_value(id) < value)
                         }),
-                    TargetPredicate::OtherThanSource => self.object_ref(id) != source,
+                    TargetPredicate::OtherThanSource => {
+                        // CR 731.3c. Each card of a split permanent is the
+                        // tracked source until that exact object moves again.
+                        let candidate = world.reference(id);
+                        candidate != source
+                            && qualification
+                                .and_then(|q| q.source_move)
+                                .filter(|m| m.merged_after.is_some() || m.melded_after.is_some())
+                                .is_none_or(|movement| {
+                                    !pool
+                                        .source_arrivals
+                                        .get_or_init(|| {
+                                            let mut ids = IdSet::default();
+                                            for object in movement.objects_after() {
+                                                ids.insert(linear::identity(Some(object)));
+                                            }
+                                            ids
+                                        })
+                                        .contains(linear::identity(Some(candidate)))
+                                })
+                    }
                     TargetPredicate::Name(name) => {
                         crate::card_names::same_name(world.name(id), name)
                     }
+                    // The spell may have left the stack. Use its committed face
+                    // and the candidate's current names in its own zone.
+                    TargetPredicate::SharesNameWithCastSpell => qualification
+                        .and_then(|source| source.cast_spell)
+                        .is_some_and(|spell| {
+                            crate::CardName::from_name(spell.name()).map_or_else(
+                                || crate::card_names::same_name(world.name(id), spell.name()),
+                                |name| world.rules_name_matches(id, name),
+                            )
+                        }),
                     TargetPredicate::WithoutName(excluded) => {
                         !crate::card_names::same_name(world.name(id), excluded)
                     }
@@ -4902,7 +4985,8 @@ impl Game {
                     TargetPredicate::GreatestPowerYouControl => {
                         object.zone == Zone::Battlefield
                             && object.controller == controller
-                            && greatest_power
+                            && pool
+                                .greatest_power
                                 .get_or_init(|| self.greatest_power_targets(world, controller))
                                 .contains(id)
                     }
@@ -5358,7 +5442,7 @@ impl Game {
             return false;
         }
         let rule = self.live_mana_value_target_rule(world, rule, source, controller);
-        let greatest_power = OnceCell::new();
+        let pool = TargetPool::default();
         let matches = |target, stack_item| {
             self.target_candidate_matches(
                 world,
@@ -5368,7 +5452,7 @@ impl Game {
                 TargetCandidate {
                     target,
                     stack_item,
-                    greatest_power: &greatest_power,
+                    pool: &pool,
                 },
                 qualification,
             )
@@ -5800,6 +5884,8 @@ impl Game {
             origin_counter_cost: None,
             origin_additional_cost: None,
             origin_alternative_cost: self.origin_alternative_cost_for(&item),
+            resolution_cast_x_symbols: self.resolution_cast_x_symbols(&item),
+            resolution_madness_card: self.resolution_madness_card(&item),
             spectacle_cost: self.spectacle_cost_for(&item),
             item,
             spec: TargetSpec::NONE,
@@ -5946,7 +6032,8 @@ impl Game {
             item.x.is_none()
                 && (matches!(item.kind, StackKind::ActivatedAbility { ability } if source.card.activation(ability).declares_target_value_x())
                     || item.kind == StackKind::Spell
-                        && source.card.x_symbols() != 0
+                        && (source.card.x_symbols() != 0
+                            || self.resolution_cast_x_symbols(&item) != 0)
                         && (plan.has_chosen_x_target_value()
                             || self.protection_depends_on_x(source.card)))
                 || self.item_targets_available(&item, plan)
@@ -6058,6 +6145,8 @@ impl Game {
             origin_counter_cost,
             origin_additional_cost: None,
             origin_alternative_cost: self.origin_alternative_cost_for(&item),
+            resolution_cast_x_symbols: self.resolution_cast_x_symbols(&item),
+            resolution_madness_card: self.resolution_madness_card(&item),
             spectacle_cost: self.spectacle_cost_for(&item),
             item,
             spec: TargetSpec::NONE,
@@ -6687,6 +6776,7 @@ impl Game {
     pub(super) fn object_has_rules_abilities(&self, id: CardId) -> bool {
         let object = &self.state.objects[id as usize];
         if object.card.has_rules_abilities()
+            || zone_replacements::has_granted_madness(self, id)
             || !embalm::abilities(self, id).is_empty()
             || self.copy_recipe(self.object_ref(id)).is_some_and(|recipe| {
                 recipe.exceptions.retained_activation.is_some()

@@ -1,0 +1,68 @@
+{
+  "name": "Pale Rider of Trostad",
+  "catalogue_id": 18305,
+  "oracle_id": "6cc47c8e-9154-4517-940d-d1a7f35e5677",
+  "facts_sha256": "6c4e33d40fb80afe9f49c2bb844a81f3f21387ab3434ef7b8776e08e80362b09",
+  "physical_metadata_sha256": "feaef1615a2a46a6c5f4f514bbdb0acc9cad8f41359a8058b0d166d986af247d",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/p/PaleRiderOfTrostad.java",
+  "java_sha256": "cfc94679e4f6a35b20ae7993d4638e213bcd910e11a7c87186ad99a41dd0d1ef",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/EntersBattlefieldTriggeredAbility.java",
+      "sha256": "fe0f61e31ac694f619d2cc03ac5296abd75a7be102b7257f4a322ad5127b285f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/discard/DiscardControllerEffect.java",
+      "sha256": "48291599ed7d9537f89672284579f8c07f14b4ac974a3f482efa6ef593837717"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SkulkAbility.java",
+      "sha256": "85b2588c4b84aaac559239f58a85ef14216b5071e771ece076b1019099a1f34f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "8dad70b8-0dec-4634-a31a-b78438a313a2",
+    "set": "soi",
+    "collector_number": "128",
+    "uri": "https://scryfall.com/card/soi/128/pale-rider-of-trostad?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8dad70b8-0dec-4634-a31a-b78438a313a2",
+    "type_line": "Creature — Spirit",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "31da712ddfc9e0d4e27ea4db8ec76f8432daebf423800966280c139506580f8c",
+    "oracle_text_sha256": "83e80f2f59069ac3a0d24922df5de2a6c4afbe30df226a625c01d000e24eb4c5"
+  },
+  "complete": true,
+  "rules_tests": [
+    "soi_black_red_cards::rider_makes_its_controller_discard_once_and_has_skulk"
+  ]
+}

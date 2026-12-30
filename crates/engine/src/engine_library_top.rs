@@ -1052,6 +1052,59 @@ impl Game {
         Some((id, amount))
     }
 
+    pub(super) fn start_revealed_top_damage_offer(&mut self, item: &SpellView) -> bool {
+        if self.reveal_top_mana_value(item).is_none() {
+            return false;
+        }
+        self.state.pending = Pending::EffectOptional {
+            player: item.controller.other(),
+            skip_to: self.state.active_resolution().pc,
+        };
+        true
+    }
+
+    pub(super) fn complete_revealed_top_damage_offer(&mut self, accept: bool) -> bool {
+        if !matches!(
+            self.previous_resolution_instruction(),
+            Some(Instruction::RevealTopOpponentMayMillForDamage)
+        ) {
+            return false;
+        }
+        let item = &self.state.active_resolution().item;
+        let Some(event) = self
+            .state
+            .library_top
+            .as_ref()
+            .and_then(|top| top.reveal.as_ref())
+        else {
+            return true;
+        };
+        let object = event.revealed.object;
+        if item.source.map(|s| s.object) != Some(event.source)
+            || event.player != item.controller
+            || self.top_library_card(item.controller) != Some(object.card)
+            || self.object_ref(object.card) != object
+        {
+            return true;
+        }
+        if accept {
+            let damage = DamageEvent {
+                source: self.program_damage_source(item),
+                target: Target::Player(item.controller.other()),
+                amount: i128::from(self.object_mana_value(object.card)),
+                combat: false,
+                preventable: true,
+            };
+            self.move_object(object.card, Zone::Graveyard);
+            if damage.amount > 0 {
+                self.apply_damage_batch(&[damage]);
+            }
+        } else {
+            self.move_revealed_top_to_hand(object.card);
+        }
+        true
+    }
+
     fn reveal_top_to_hand_mana_value(&mut self, item: &SpellView) -> Option<i128> {
         let (id, amount) = self.reveal_top_mana_value(item)?;
         self.move_revealed_top_to_hand(id);

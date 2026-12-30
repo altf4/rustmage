@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         &[
             Instruction::gain_life(1),
             Instruction::IfThisAbilityResolutionNumber { number: 2, skip: 1 },
-            Instruction::create_tokens(Card(5296), 1),
+            Instruction::investigate(Card(5296), 1),
         ],
     )],
     ..CardRules::EMPTY

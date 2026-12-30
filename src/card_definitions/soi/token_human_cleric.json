@@ -1,0 +1,44 @@
+{
+  "name": "@token/soi-human-cleric",
+  "catalogue_id": 18164,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "5e6f3c5648a9abb373d7b460b0f520f3b214d42ec1af23d9b6d30e6a04e5f25b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/HumanClericToken.java",
+  "java_sha256": "98ed4caaced3ae1b632c8cbb82bad128deb34ae027f4f4583f5bf8734fb4f700",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "94ed2eca-1579-411d-af6f-c7359c65de30",
+    "set": "tsoi",
+    "collector_number": "10",
+    "uri": "https://scryfall.com/card/tsoi/10/human-cleric?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/94ed2eca-1579-411d-af6f-c7359c65de30",
+    "type_line": "Token Creature — Human Cleric",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atsoi+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true&include_variations=true",
+    "response_sha256": "70c4290caa8c3938879ecc646bd800e44f9438e460a38f989d807314aae494f0",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "complete": true,
+  "has_rules_abilities": false,
+  "rules_tests": [
+    "soi_colorless_cards::abbey_pays_life_for_its_cleric_then_sacrifices_five_for_an_untapped_demon"
+  ]
+}

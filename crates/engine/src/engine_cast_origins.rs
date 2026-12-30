@@ -1332,7 +1332,11 @@ impl Game {
 
     fn resolution_cast_alternative_method(&self) -> CastMethod {
         match self.resolution_cast_instruction() {
-            Some(Instruction::OfferMadnessCast(_)) => CastMethod::Madness,
+            Some(
+                Instruction::OfferMadnessCast(_)
+                | Instruction::OfferMadnessCastWithX(_)
+                | Instruction::OfferGrantedMadnessCast,
+            ) => CastMethod::Madness,
             Some(
                 Instruction::CopyRememberedCardMayCast {
                     alternative: Some(_),
@@ -1349,22 +1353,65 @@ impl Game {
         self.state.resolution_free_casts.as_ref()?.alternative_cost
     }
 
+    pub(super) fn resolution_madness_card(&self, item: &SpellView) -> Option<Card> {
+        self.state.resolution_free_casts.as_ref()?;
+        item.cast
+            .filter(|cast| cast.method == CastMethod::Madness)?;
+        let resolving = self.state.resolving.as_ref()?;
+        let source = resolving.item.source?;
+        (resolving.item.kind == StackKind::GrantedMadness
+            && self.resolution_cast_instruction() == Some(Instruction::OfferGrantedMadnessCast)
+            && item.source?.id == source.id)
+            .then_some(source.card)
+    }
+
+    pub(super) fn resolution_cast_x_symbols(&self, item: &SpellView) -> u32 {
+        if let Some(card) = self.resolution_madness_card(item) {
+            return crate::cards::mana_symbols::granted_cost(card, card.info().mana_cost)
+                .map_or(0, |quote| quote.x_symbols);
+        }
+        u32::from(
+            item.cast
+                .is_some_and(|cast| cast.method == CastMethod::Madness)
+                && self.state.resolution_free_casts.is_some()
+                && matches!(
+                    self.resolution_cast_instruction(),
+                    Some(Instruction::OfferMadnessCastWithX(_))
+                ),
+        )
+    }
+
+    pub(super) fn offer_granted_madness_cast(&mut self, item: &SpellView) -> bool {
+        let source = item
+            .source
+            .or_rollback("granted Madness has an exiled card");
+        if let Some(base) =
+            crate::cards::mana_symbols::granted_cost(source.card, source.card.info().mana_cost)
+                .and_then(|quote| quote.options.first().copied())
+        {
+            self.offer_madness_cast(item, base)
+        } else {
+            self.finish_uncast_madness_cards(&[source.object]);
+            false
+        }
+    }
+
     pub(super) fn offer_madness_cast(&mut self, item: &SpellView, cost: ManaCost) -> bool {
         let Some(source) = item.source else {
             return false;
         };
-        if self.object_ref(source.id) != source.object
-            || self.state.objects[source.id as usize].zone != Zone::Exile
-        {
+        let object = &self.state.objects[source.id as usize];
+        if self.object_ref(source.id) != source.object || object.zone != Zone::Exile {
             return false;
         }
-        self.offer_exact_free_cast(item.controller, source.object, Zone::Exile, None);
+        let owner = object.owner;
+        self.offer_exact_free_cast(owner, source.object, Zone::Exile, None);
         self.state
             .resolution_free_casts
             .as_mut()
             .or_rollback("suspended cast")
             .alternative_cost = Some(cost);
-        if self.visit_resolution_casts(item.controller, &mut |action| {
+        if self.visit_resolution_casts(owner, &mut |action| {
             matches!(action, Action::CastExiledDuringResolution { .. })
         }) {
             return true;
@@ -1392,15 +1439,18 @@ impl Game {
                 self.move_exact_exiles_to_hand(&offer.remaining);
             }
         } else if self.resolution_cast_alternative_method() == CastMethod::Madness {
-            for object in offer.remaining {
-                if self.object_ref(object.card) == object
-                    && self.state.objects[object.card as usize].zone == Zone::Exile
-                {
-                    // A declined madness spell reaches the graveyard as the
-                    // continuation of the discard, with a new exact incarnation.
-                    let event = self.move_object(object.card, Zone::Graveyard);
-                    self.record_mayhem_discards(std::slice::from_ref(&event));
-                }
+            self.finish_uncast_madness_cards(&offer.remaining);
+        }
+    }
+
+    fn finish_uncast_madness_cards(&mut self, remaining: &[ObjectRef]) {
+        for &object in remaining {
+            if self.object_ref(object.card) == object
+                && self.state.objects[object.card as usize].zone == Zone::Exile
+            {
+                // The declined cast continues the discard with a new exact incarnation.
+                let event = self.move_object(object.card, Zone::Graveyard);
+                self.record_mayhem_discards(std::slice::from_ref(&event));
             }
         }
     }
@@ -2289,7 +2339,10 @@ impl Game {
         };
         let exact_hand_mana_value = matches!(
             instruction,
-            Some(Instruction::CastHandPermanentFreeAtManaValue(_))
+            Some(
+                Instruction::CastHandPermanentFreeAtManaValue(_)
+                    | Instruction::CastHandFreeAtManaValue { .. }
+            )
         );
         let exact_paid_resolution_offer =
             matches!(instruction, Some(Instruction::CastOneOwnedLinkedPaid(_)));
@@ -2309,6 +2362,7 @@ impl Game {
         let filter = match instruction {
             Some(
                 Instruction::CastFilteredHandFree(filter)
+                | Instruction::CastHandFreeAtManaValue { filter, .. }
                 | Instruction::CastOwnedHandGraveyardExileFree(filter)
                 | Instruction::CastOneOwnedLinkedPaid(filter),
             ) => filter,
@@ -2447,15 +2501,19 @@ impl Game {
                 if !eligible {
                     continue;
                 }
-                if self.visit_exile_zero_face(
-                    player,
-                    object,
-                    face,
-                    true,
-                    ExileZeroOrigin::PaidResolution,
-                    &exile_zero,
-                    emit,
-                ) {
+                let madness = free.alternative_cost.is_some()
+                    && self.resolution_cast_alternative_method() == CastMethod::Madness;
+                if !madness
+                    && self.visit_exile_zero_face(
+                        player,
+                        object,
+                        face,
+                        true,
+                        ExileZeroOrigin::PaidResolution,
+                        &exile_zero,
+                        emit,
+                    )
+                {
                     return true;
                 }
                 if (free.paid.is_none()
@@ -2714,22 +2772,24 @@ impl Game {
                         & (4 | 8)
                         != 0
             });
-        if matches!(
+        let fixes_printed_x = matches!(
             method,
             CastMethod::Free
                 | CastMethod::Miracle
                 | CastMethod::ResolutionAlternative
-                | CastMethod::Madness
                 | CastMethod::Flashback
                 | CastMethod::GrantedZeroFlashback
                 | CastMethod::GrantedFixedFlashback(_)
                 | CastMethod::Mayhem
-        ) && item
-            .source
-            .or_rollback("cast spell has source")
-            .card
-            .x_symbols()
-            > 0
+        ) || method == CastMethod::Madness
+            && self.resolution_cast_x_symbols(&item) == 0;
+        if fixes_printed_x
+            && item
+                .source
+                .or_rollback("cast spell has source")
+                .card
+                .x_symbols()
+                > 0
             && !(method == CastMethod::Flashback
                 && item
                     .source

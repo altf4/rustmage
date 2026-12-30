@@ -1,8 +1,9 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::up_to(2, TargetRule::PLAYER),
-        &[Instruction::CreateTokensRepeated {
-            token: Card::from_catalogue_id(5296),
+        &[Instruction::Investigate {
+            players: PlayerSet::Controller,
+            clue: Card::from_catalogue_id(5296),
             amount: AmountValue::TargetPlayersCreatureCount,
         }],
     ),

@@ -1,0 +1,73 @@
+{
+  "name": "Uninvited Geist // Unimpeded Trespasser",
+  "catalogue_id": 18251,
+  "oracle_id": "5c975dbb-aabb-43fe-877c-c3950019a584",
+  "facts_sha256": "6a0f8a4f44c875f3988e7a1dd40e83d88f52ba16f0230d39ee5ed1cad852fc50",
+  "physical_metadata_sha256": "8a7f6bf8ce574579bdb89005627d44db8bfe44ba2657e08f6110acb288dbdc09",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UninvitedGeist.java",
+  "java_sha256": "161ee579f032cf72002c36f1659d80ce31dc8dff4a98be958927b9ce57578656",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/DealsCombatDamageToAPlayerTriggeredAbility.java",
+      "sha256": "4826a26f14f7c32de8ceb0871e12f257bee129e617692a51866243e43865eb11"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TransformSourceEffect.java",
+      "sha256": "cb657dfa68c243833de4af4fd66287c1e8491c1d8846ca1897f3146799dd482e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/CantBeBlockedSourceAbility.java",
+      "sha256": "db5a7fc24b93fadd2bb8e9fd2e03c5ac39dc413d3e35d1a532fcc53aa08fadcb"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/SkulkAbility.java",
+      "sha256": "85b2588c4b84aaac559239f58a85ef14216b5071e771ece076b1019099a1f34f"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/TransformingDoubleFacedCard.java",
+      "sha256": "88d793500dc62ce3e2f672a6977b8ce38a603878244c82c564911611aeb2d5fe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "4dea7c9f-ce66-447b-9f1b-d9bca5806153",
+    "set": "soi",
+    "collector_number": "94",
+    "uri": "https://scryfall.com/card/soi/94/uninvited-geist-unimpeded-trespasser?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/4dea7c9f-ce66-447b-9f1b-d9bca5806153",
+    "type_line": "Creature — Spirit // Creature — Spirit",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "31da712ddfc9e0d4e27ea4db8ec76f8432daebf423800966280c139506580f8c",
+    "oracle_text_sha256": "3e305f83c60760b0d5ea0176ec57f23f5cd45497245d3c462bd490ba5944371d"
+  },
+  "complete": true,
+  "oracle_face": {
+    "oracle_id": "5c975dbb-aabb-43fe-877c-c3950019a584",
+    "index": 0,
+    "sha256": "61d5674bed2094d740dff08806692647217a03efa25430fe2639eb600c7c1f08"
+  },
+  "rules_tests": [
+    "soi_white_blue_cards::geist_skulks_then_becomes_unblockable_after_connecting"
+  ]
+}

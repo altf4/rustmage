@@ -197,8 +197,12 @@ impl SearchChoice {
             })
     }
 
-    pub(super) fn private_hand_partition(&self) -> bool {
+    fn controller_hand_partition(&self) -> bool {
         self.spec.destination == SearchDestination::ControllerChosenHandRestGraveyard
+    }
+
+    pub(super) fn private_hand_partition(&self) -> bool {
+        self.controller_hand_partition() && !self.spec.reveal
     }
 
     pub(super) fn partitions_to_hand(&self) -> bool {
@@ -210,7 +214,7 @@ impl SearchChoice {
     }
 
     pub(super) fn partition_searcher(&self, chooser: Player) -> Player {
-        if self.private_hand_partition() {
+        if self.controller_hand_partition() {
             chooser
         } else {
             chooser.other()
@@ -636,15 +640,15 @@ impl Game {
             .search
             .as_ref()
             .or_rollback("search");
-        let private = choice.private_hand_partition();
-        assert_ne!(choice.spec.reveal, private);
+        let controller_chooses = choice.controller_hand_partition();
+        assert!(choice.spec.reveal || controller_chooses);
         assert!(!choice.defer_shuffle);
         let cohort: Box<[_]> = choice
             .selected
             .iter()
             .map(|&card| self.object_ref(card))
             .collect();
-        if !private {
+        if choice.spec.reveal {
             for object in &cohort {
                 let card = self.state.objects[object.card as usize].card;
                 self.record_zone_reveal(
@@ -671,7 +675,11 @@ impl Game {
         choice.partition_cohort = Some(cohort);
         if needs_choice {
             self.state.pending = Pending::EffectSearch {
-                player: if private { player } else { player.other() },
+                player: if controller_chooses {
+                    player
+                } else {
+                    player.other()
+                },
             };
         } else {
             self.commit_search(player);

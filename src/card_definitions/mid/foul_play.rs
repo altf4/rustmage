@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         }),
         &[
             Instruction::DESTROY,
-            Instruction::create_tokens(Card::from_catalogue_id(5296), 1),
+            Instruction::investigate(Card::from_catalogue_id(5296), 1),
         ],
     ),
     ..CardRules::EMPTY

@@ -56,8 +56,10 @@ struct Layers {
     inherited: Option<Rc<AbilityEvaluation>>,
     controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
     cross_zone_creature_subtypes: [Option<(bool, subtypes::CreatureTypeSet)>; 2],
+    owned_vampire_madness: [Option<bool>; 2],
     cycling_cards_in_graveyard: [Option<usize>; 2],
     graveyard_card_types: Option<stat_values::GraveyardCardTypes>,
+    graveyard_card_colors: Option<[u8; 2]>,
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
     filtered_counts: Vec<FilteredCount>,
     devotion: Vec<(Player, u8, u64)>,
@@ -117,7 +119,9 @@ struct Layers {
     cannot_block: Option<linear::IdSet>,
     static_block_rules: Option<Rc<blocking::StaticBlockRules>>,
     flying_attack_restrictions: Option<FlyingAttackRestrictions>,
-    subtype_target_taxes: [Option<Rc<target_costs::SubtypeTargetTaxes>>; 2],
+    target_cost_index: [Option<Rc<target_costs::TargetCostIndex>>; 2],
+    contributors: Option<Rc<characteristic_query::ContributorProviders>>,
+    damage_prohibitions: Option<DamageProhibitions>,
     creature_subtype_sources: Option<Rc<CreatureSubtypeSources>>,
     attacked: Option<linear::IdSet>,
     activated: Option<linear::IdSet>,
@@ -173,8 +177,10 @@ pub(super) fn during_visit<T>(
             inherited: None,
             controlled_subtypes: Vec::new(),
             cross_zone_creature_subtypes: [None; 2],
+            owned_vampire_madness: [None; 2],
             cycling_cards_in_graveyard: [None; 2],
             graveyard_card_types: None,
+            graveyard_card_colors: None,
             named_land_effects: None,
             filtered_counts: Vec::new(),
             devotion: Vec::new(),
@@ -234,7 +240,9 @@ pub(super) fn during_visit<T>(
             cannot_block: None,
             static_block_rules: None,
             flying_attack_restrictions: None,
-            subtype_target_taxes: [None, None],
+            target_cost_index: [None, None],
+            contributors: None,
+            damage_prohibitions: None,
             creature_subtype_sources: None,
             attacked: None,
             activated: None,
@@ -369,18 +377,92 @@ pub(super) fn flying_attack_restrictions(game: &Game) -> FlyingAttackRestriction
     rules
 }
 
-pub(super) fn subtype_target_taxes(
-    game: &Game,
-    actor: Player,
-) -> Rc<target_costs::SubtypeTargetTaxes> {
+/// Scope of each prohibition in one immutable damage sample. The dealer
+/// can differ between hits, so retain the controller of each combat grant.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Default)]
+pub(super) struct DamageProhibitions {
+    pub all: bool,
+    combat: bool,
+    creatures: [bool; 2],
+}
+
+impl DamageProhibitions {
+    pub(super) fn allows_prevention(self, event: &DamageEvent) -> bool {
+        event.preventable
+            && !self.all
+            && !(event.combat
+                && (self.combat
+                    || self.creatures[event.source.controller.index()]
+                        && event.source.facts.is_creature()))
+    }
+}
+
+pub(super) fn damage_prohibitions(game: &Game) -> DamageProhibitions {
+    if let Some(rules) = current(game, |layers| layers.damage_prohibitions).flatten() {
+        return rules;
+    }
+    let mut rules = DamageProhibitions {
+        all: game.state.damage_prevention_prohibited
+            || game.scheduled_damage_prevention_prohibited(),
+        ..Default::default()
+    };
+    if !rules.all {
+        let query = std::cell::LazyCell::new(|| game.characteristic_query());
+        'providers: for &id in legality_work::rows(&game.state.static_sources) {
+            let object = &game.state.objects[id as usize];
+            if object.zone != Zone::Battlefield {
+                continue;
+            }
+            for (slot, group) in object.card.static_ability_groups().iter().enumerate() {
+                for fragment in group.fragments {
+                    let active = match fragment {
+                        StaticAbilityFragment::DamageCantBePrevented => &mut rules.all,
+                        StaticAbilityFragment::CombatDamageCantBePrevented => &mut rules.combat,
+                        StaticAbilityFragment::ControlledCreatureCombatDamageCantBePrevented => {
+                            &mut rules.creatures[object.controller.index()]
+                        }
+                        _ => continue,
+                    };
+                    if !*active
+                        && query.continuous_group_available(game.object_ref(id), slot, group)
+                    {
+                        *active = true;
+                    }
+                    if rules.all {
+                        break 'providers;
+                    }
+                }
+            }
+        }
+    }
+    current(game, |layers| layers.damage_prohibitions = Some(rules));
+    rules
+}
+
+/// Candidate locations only. Collect outside the layer borrow since reading
+/// copy recipes can itself access the current immutable world's indexes.
+pub(super) fn contributor_providers<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> Option<Rc<characteristic_query::ContributorProviders>> {
+    if let Some(index) = current(world, |layers| layers.contributors.clone())? {
+        return Some(index);
+    }
+    let index = characteristic_query::ContributorProviders::new(world);
+    current(world, |layers| {
+        layers.contributors = Some(Rc::clone(&index))
+    });
+    Some(index)
+}
+
+pub(super) fn target_cost_index(game: &Game, actor: Player) -> Rc<target_costs::TargetCostIndex> {
     let seat = actor.index();
-    if let Some(taxes) = current(game, |layers| layers.subtype_target_taxes[seat].clone()).flatten()
-    {
+    if let Some(taxes) = current(game, |layers| layers.target_cost_index[seat].clone()).flatten() {
         return taxes;
     }
-    let taxes = Rc::new(target_costs::SubtypeTargetTaxes::new(game, actor));
+    let taxes = Rc::new(target_costs::TargetCostIndex::new(game, actor));
     current(game, |layers| {
-        layers.subtype_target_taxes[seat] = Some(Rc::clone(&taxes));
+        layers.target_cost_index[seat] = Some(Rc::clone(&taxes));
     });
     taxes
 }
@@ -999,6 +1081,40 @@ pub(super) fn graveyard_card_types<W: CharacteristicWorld + ?Sized>(
     types
 }
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static GRAVEYARD_COLOR_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_graveyard_color_rows() -> usize {
+        GRAVEYARD_COLOR_ROWS.replace(0)
+    }
+}
+
+pub(super) fn graveyard_card_colors<W: CharacteristicWorld + ?Sized>(world: &W) -> [u8; 2] {
+    during_visit(world, || {
+        if let Some(colors) = current(world, |layers| layers.graveyard_card_colors).flatten() {
+            return colors;
+        }
+        let mut colors = [0; 2];
+        let count = world.game().state.objects.len();
+        legality_work::charge(count);
+        #[cfg(feature = "test-support")]
+        GRAVEYARD_COLOR_ROWS.set(GRAVEYARD_COLOR_ROWS.get().saturating_add(count));
+        for id in 0..count {
+            let id = id as CardId;
+            let object = world.object(id);
+            if object.zone == Zone::Graveyard && object.is_card() {
+                colors[object.owner.index()] |= world.colors(id) & 0b1_1111;
+            }
+        }
+        current(world, |layers| layers.graveyard_card_colors = Some(colors));
+        colors
+    })
+}
+
 /// Share a source-independent count across providers in this one world.
 /// The callback reads effective types and names, which may query other layers.
 pub(super) fn filtered_count<W: CharacteristicWorld + ?Sized>(
@@ -1149,6 +1265,22 @@ pub(super) fn cross_zone_creature_subtypes<W: CharacteristicWorld + ?Sized>(
         layers.cross_zone_creature_subtypes[index] = Some(types)
     });
     types
+}
+
+pub(super) fn owned_vampire_madness<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    collect: impl FnOnce() -> bool,
+) -> bool {
+    let index = player.index();
+    if let Some(Some(found)) = current(world, |layers| layers.owned_vampire_madness[index]) {
+        return found;
+    }
+    let found = collect();
+    current(world, |layers| {
+        layers.owned_vampire_madness[index] = Some(found)
+    });
+    found
 }
 
 pub(super) fn controlled_land_mana_types<W: CharacteristicWorld + ?Sized>(

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TargetPlan::NONE,
         &[
             Instruction::mill(PlayerSet::Controller, 3),
-            Instruction::create_tokens(Card::from_catalogue_id(5296), 1),
+            Instruction::investigate(Card::from_catalogue_id(5296), 1),
         ],
     ),
     extras: &CardExtras {

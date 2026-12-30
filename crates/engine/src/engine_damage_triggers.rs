@@ -10,6 +10,73 @@ struct SourceDamageHits {
     planeswalkers: BTreeMap<ObjectRef, u128>,
 }
 
+fn creature_damage_condition(condition: TriggerCondition) -> bool {
+    matches!(
+        condition,
+        TriggerCondition::SourceDealtDamageToCreature { .. }
+            | TriggerCondition::SourceDealtDamageToOneOrMoreCreatures
+    )
+}
+
+#[derive(Default)]
+struct SourceDamageGrants {
+    total: bool,
+    creatures: bool,
+    planeswalkers: bool,
+    slots: Vec<(usize, AttachmentTriggerView)>,
+}
+
+impl SourceDamageGrants {
+    /// Index each granted slot once per dealer, even for many simultaneous hits.
+    fn index(game: &Game) -> linear::IdMap<Self> {
+        let observes = |condition: TriggerCondition| {
+            condition.minimum_dealt_damage().is_some()
+                || creature_damage_condition(condition)
+                || condition == TriggerCondition::SourceDealtDamageToPlaneswalker
+        };
+        let mut granted = linear::IdMap::<Self>::default();
+        let mut register = |grant: AttachmentTriggerView, slot: usize| {
+            let condition = grant.granting_card.triggers()[slot].condition.event();
+            let row = granted.entry(linear::identity(Some(grant.recipient)));
+            row.total |= condition.minimum_dealt_damage().is_some();
+            row.creatures |= creature_damage_condition(condition);
+            row.planeswalkers |= condition == TriggerCondition::SourceDealtDamageToPlaneswalker;
+            row.slots.push((slot, grant));
+        };
+        for (_, grant, slot) in game.temporary_damage_trigger_sources(observes) {
+            register(grant, slot);
+        }
+        let providers: Vec<_> = game
+            .state
+            .damage_sources
+            .iter()
+            .copied()
+            .filter(|&id| {
+                game.state.objects[id as usize]
+                    .card
+                    .triggers()
+                    .iter()
+                    .any(|ability| {
+                        ability.condition.is_granted() && observes(ability.condition.event())
+                    })
+            })
+            .collect();
+        for (_, grant) in game.indexed_trigger_sources(&providers) {
+            if let Some(grant) = grant
+                && let Some(origin) = grant.static_origin
+                && observes(
+                    grant.granting_card.triggers()[usize::from(origin.ability)]
+                        .condition
+                        .event(),
+                )
+            {
+                register(grant, usize::from(origin.ability));
+            }
+        }
+        granted
+    }
+}
+
 #[derive(Default)]
 struct ControlledCreatureDamageHit {
     combat_amount: u128,
@@ -197,15 +264,8 @@ impl Game {
 
     /// CR 120.4b: capture actual damage after prevention and before its results.
     pub(super) fn source_damage_triggers(&mut self, events: &[DamageEvent]) {
-        let granted = self.temporary_damage_trigger_sources(|condition| {
-            condition.minimum_dealt_damage().is_some()
-                || matches!(
-                    condition,
-                    TriggerCondition::SourceDealtDamageToCreature { .. }
-                        | TriggerCondition::SourceDealtDamageToPlaneswalker
-                )
-        });
-        if self.state.damage_sources.is_empty() && granted.is_empty() {
+        let granted = SourceDamageGrants::index(self);
+        if self.state.damage_sources.is_empty() && granted.values().is_empty() {
             return;
         }
         let mut hits = BTreeMap::<ObjectRef, SourceDamageHits>::new();
@@ -217,30 +277,18 @@ impl Game {
             {
                 continue;
             }
-            let mut grants = granted
-                .iter()
-                .filter(|(recipient, _, _)| recipient.reference == reference)
-                .map(|(_, grant, slot)| grant.granting_card.triggers()[*slot].condition.event());
-            let wants_total = grants
-                .clone()
-                .any(|condition| condition.minimum_dealt_damage().is_some())
+            let grants = granted.get(linear::identity(Some(reference)));
+            let wants_total = grants.is_some_and(|row| row.total)
                 || self.has_trigger(reference.card, |ability| {
                     ability.condition.minimum_dealt_damage().is_some()
                 });
-            let creature_event = |condition| {
-                matches!(
-                    condition,
-                    TriggerCondition::SourceDealtDamageToCreature { .. }
-                )
-            };
-            let wants_creatures = grants.clone().any(creature_event)
+            let wants_creatures = grants.is_some_and(|row| row.creatures)
                 || self.has_trigger(reference.card, |ability| {
-                    creature_event(ability.condition.event())
+                    creature_damage_condition(ability.condition.event())
                 });
-            let walker = TriggerCondition::SourceDealtDamageToPlaneswalker;
-            let wants_planeswalkers = grants.any(|condition| condition == walker)
+            let wants_planeswalkers = grants.is_some_and(|row| row.planeswalkers)
                 || self.has_trigger(reference.card, |ability| {
-                    ability.condition.event() == walker
+                    ability.condition.event() == TriggerCondition::SourceDealtDamageToPlaneswalker
                 });
             if !wants_total && !wants_creatures && !wants_planeswalkers {
                 continue;
@@ -275,9 +323,10 @@ impl Game {
                 .map(|(index, ability)| (index, ability, None))
                 .chain(
                     granted
-                        .iter()
-                        .filter(|(recipient, _, _)| recipient.reference == reference)
-                        .map(|(_, grant, index)| {
+                        .get(linear::identity(Some(reference)))
+                        .into_iter()
+                        .flat_map(|row| &row.slots)
+                        .map(|(index, grant)| {
                             (
                                 *index,
                                 &grant.granting_card.triggers()[*index],
@@ -296,6 +345,14 @@ impl Game {
                                 self.state.pending_trigger_mut().refer_objects([recipient]);
                             }
                         }
+                    }
+                    TriggerCondition::SourceDealtDamageToOneOrMoreCreatures
+                        if !hit.creatures.is_empty()
+                            && self.queue_trigger_from(&source, index, grant.map(Box::new)) =>
+                    {
+                        self.state
+                            .pending_trigger_mut()
+                            .refer_objects(hit.creatures.iter().copied());
                     }
                     TriggerCondition::SourceDealtDamageToPlaneswalker => {
                         for (&recipient, &amount) in &hit.planeswalkers {
@@ -822,7 +879,7 @@ impl Game {
                             && self.queue_trigger_from(&source, index, grant.map(Box::new))
                         {
                             let packet = self.state.pending_trigger_mut();
-                            Self::bind_damage_dealer(packet, actor);
+                            Self::bind_damage_dealer(packet, actor, false);
                             match recipient {
                                 DamageRecipient::Player(player) => {
                                     packet.event_player = Some(player);
@@ -1024,8 +1081,11 @@ impl Game {
         if observers.is_empty() {
             return;
         }
-        let mut hits = [const { std::collections::BTreeMap::new() }; 2];
-        for event in events.iter().filter(|event| event.amount > 0) {
+        let mut rows = [Vec::new(), Vec::new()];
+        for event in legality_work::rows(events)
+            .iter()
+            .filter(|event| event.amount > 0)
+        {
             let recipient_controller = match event.target {
                 Target::Player(player) => player,
                 Target::Card(id) if self.can_receive_damage(id) => {
@@ -1036,20 +1096,49 @@ impl Game {
             if recipient_controller == event.source.controller {
                 continue;
             }
-            let (_, amount, combat) = hits[recipient_controller.index()]
-                .entry((event.target, event.source.reference))
-                .or_insert((event.source, 0u128, event.combat));
-            *amount = amount
-                .checked_add(event.amount as u128)
-                .capacity("opposing damage amount exhausted");
-            *combat &= event.combat;
+            rows[recipient_controller.index()].push(event);
         }
+        // Keep the old (recipient, dealer) order without growing a comparison
+        // tree. Collapse simultaneous hits once, before visiting observers.
+        let hits = rows.map(|mut rows| {
+            linear::order(&mut rows, |event| {
+                linear::identity(Some(event.source.reference))
+            });
+            linear::order(&mut rows, |event| linear::target(event.target));
+            let key = |event: &DamageEvent| (event.target, event.source.reference);
+            rows.chunk_by(|left, right| key(left) == key(right))
+                .map(|group| {
+                    let (amount, combat) =
+                        group.iter().fold((0u128, true), |(amount, combat), event| {
+                            (
+                                amount
+                                    .checked_add(event.amount as u128)
+                                    .capacity("opposing damage amount exhausted"),
+                                combat && event.combat,
+                            )
+                        });
+                    (group[0], amount, combat)
+                })
+                .collect::<Vec<_>>()
+        });
         for (source, grant) in self.indexed_trigger_sources(&observers) {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
                 if ability.condition.event() != condition {
                     continue;
                 }
-                for (&(target, _), &(dealer, amount, combat)) in &hits[source.controller.index()] {
+                // Eligibility and "that player" refer to the hit. Damage to
+                // "that source's controller" looks up the same object later.
+                let track_controller = ability.program.iter().any(|instruction| {
+                    matches!(
+                        instruction,
+                        Instruction::DamagePlayers(PlayerSet::EventObjectController, _)
+                    )
+                });
+                for &(event, amount, combat) in
+                    legality_work::rows(&hits[source.controller.index()])
+                {
+                    let target = event.target;
+                    let dealer = event.source;
                     if !self.queue_trigger_from(&source, index, grant.map(Box::new)) {
                         continue;
                     }
@@ -1058,7 +1147,7 @@ impl Game {
                         _ => None,
                     };
                     let packet = self.state.pending_trigger_mut();
-                    Self::bind_damage_dealer(packet, dealer);
+                    Self::bind_damage_dealer(packet, dealer, track_controller);
                     if let Some(recipient) = recipient {
                         packet.damage_received =
                             Some(Box::new(DamageReceivedView { recipient, amount }));
@@ -1176,29 +1265,24 @@ impl Game {
             return;
         }
         let packet = self.state.pending_trigger_mut();
-        Self::bind_damage_dealer(packet, dealer);
-        if packet.triggered_ability().condition.event()
-            == TriggerCondition::SelfDamagedBySourceTrackController
-        {
-            // Keep the event player for historical consumers and let the exact
-            // event object refresh the dealer's last-known facts on departure.
-            packet
-                .event_object
-                .as_mut()
-                .or_rollback("event object")
-                .facts = EventObjectFacts::DamageActor(dealer);
-        }
+        let track_controller = packet.triggered_ability().condition.event()
+            == TriggerCondition::SelfDamagedBySourceTrackController;
+        Self::bind_damage_dealer(packet, dealer, track_controller);
         packet.damage_received = Some(Box::new(DamageReceivedView {
             recipient: recipient.reference,
             amount,
         }));
     }
 
-    fn bind_damage_dealer(packet: &mut SpellView, dealer: DamageSource) {
+    fn bind_damage_dealer(packet: &mut SpellView, dealer: DamageSource, track_controller: bool) {
         packet.event_player = Some(dealer.controller);
         packet.set_event_object(EventObjectView {
             object: dealer.reference,
-            facts: EventObjectFacts::DamageActorAtEvent(dealer),
+            facts: if track_controller {
+                EventObjectFacts::DamageActor(dealer)
+            } else {
+                EventObjectFacts::DamageActorAtEvent(dealer)
+            },
             semantic_objects: None,
             conniver_creature: None,
             subtype_lki: None,

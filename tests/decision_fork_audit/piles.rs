@@ -14,7 +14,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     }
     const HIDDEN: CardRules = target(&[PartitionLibraryPiles(3)]);
     const OTHER: CardRules = target(&[OpponentPartitionsHiddenLibraryPiles(3)]);
-    const PUBLIC: CardRules = target(&[PartitionRevealedLibraryPiles(3)]);
+    const PUBLIC: CardRules = target(&[PartitionRevealedLibraryPiles(AmountValue::Fixed(3))]);
     const OTHER_PUBLIC: CardRules = target(&[OpponentPartitionsRevealedLibraryPiles(
         AmountValue::Fixed(3),
     )]);

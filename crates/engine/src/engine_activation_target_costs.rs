@@ -919,7 +919,7 @@ impl Game {
             definition.activation(ability),
         );
         let subtype_taxes =
-            target_subtype_tax.then(|| ability_evaluation::subtype_target_taxes(self, actor));
+            target_subtype_tax.then(|| ability_evaluation::target_cost_index(self, actor));
         let exact = target_subtype_tax
             || definition.activation_target_color_discount(ability) != 0
             || self

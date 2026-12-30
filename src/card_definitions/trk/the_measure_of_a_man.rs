@@ -13,7 +13,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         },
         TriggeredAbility::untargeted(
             TriggerCondition::Chapter { number: 2 },
-            &[Instruction::create_tokens(Card(5296), 1)],
+            &[Instruction::investigate(Card(5296), 1)],
         ),
         TriggeredAbility::untargeted(
             TriggerCondition::Chapter { number: 3 },

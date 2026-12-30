@@ -186,6 +186,102 @@ fn copy_exception_changeling_needs_a_creature_or_kindred_card_type() {
 }
 
 #[test]
+fn controller_chooses_the_exact_graveyard_card_position_in_its_owners_library() {
+    const PLACE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::graveyard(
+                0,
+                TargetRelation::Any,
+            ))),
+            &[
+                Instruction::OwnerLibrary(OwnerLibraryChoice::ControllerChoosesTopOrBottom),
+                Instruction::gain_life(1),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _scope = fixture_rules::activate(&[(Card::Shock, &PLACE)]);
+    for caster in [Player::P0, Player::P1] {
+        let owner = caster.other();
+        let mut game = scenario(caster);
+        let target = put(&mut game, owner, "Hill Giant", Zone::Graveyard);
+        let old = game.object_ref(target);
+        game.move_object(target, Zone::Exile);
+        game.move_object(target, Zone::Graveyard);
+        let object = game.object_ref(target);
+        let spell = put(&mut game, caster, "Shock", Zone::Hand);
+        cast(&mut game, spell, Some(Target::Card(target)));
+        let source = game.object_ref(spell);
+
+        let mut stale = game.clone();
+        stale.move_object(target, Zone::Exile);
+        stale.move_object(target, Zone::Graveyard);
+        settle(&mut stale);
+        assert_eq!(stale.object_view(target).zone, Zone::Graveyard);
+        assert!(stale.observe(caster).last_target_library_move.is_none());
+        assert_eq!(stale.state.players[caster.index()].life, 20);
+
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert_eq!(game.actor(), Some(caster));
+        let view = game.observe(caster).target_library.unwrap();
+        assert_eq!(
+            (view.player, view.source, view.target),
+            (caster, source, object)
+        );
+        assert!(game.observe(owner).target_library.is_none());
+        let choose = |object, destination| Action::ChooseLibraryDestination {
+            object,
+            destination,
+        };
+        reject(&mut game, choose(old, LibraryDestination::Top));
+        reject(&mut game, choose(object, LibraryDestination::SecondFromTop));
+        let saved = game.snapshot();
+        assert_eq!(
+            game.apply(owner, choose(object, LibraryDestination::Bottom)),
+            Err(Error::WrongActor)
+        );
+        assert_eq!(game.snapshot(), saved);
+        for destination in [LibraryDestination::Top, LibraryDestination::Bottom] {
+            game.restore(&saved).unwrap();
+            owned(&mut game, choose(object, destination));
+            settle(&mut game);
+            assert_eq!(game.state.players[caster.index()].life, 21);
+            let library = &game.state.players[owner.index()].library;
+            let top = destination == LibraryDestination::Top;
+            assert_eq!(
+                if top { library.last() } else { library.first() },
+                Some(&target)
+            );
+            let after = game.object_ref(target);
+            for viewer in [owner, caster] {
+                let observation = game.observe(viewer);
+                assert!(observation.target_library.is_none());
+                let placed = observation.last_target_library_move.unwrap();
+                assert_eq!(
+                    (placed.source, placed.target_before, placed.target_after),
+                    (source, object, after)
+                );
+                assert_eq!((placed.owner, placed.destination), (owner, destination));
+                let known = observation.known_library_top[owner.index()];
+                assert_eq!(known.is_some(), top);
+                if let Some(known) = known {
+                    assert_eq!(known.card, Card::HillGiant);
+                    assert_eq!(
+                        known.object,
+                        if viewer == owner {
+                            after
+                        } else {
+                            RevealedLibraryCard::FACE_ONLY
+                        }
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
 fn owner_library_moves_uncounterable_spells_and_copies_with_exact_owned_choices() {
     let _scope = fixture_rules::activate(&[(Card::Shock, &LIBRARY)]);
     for p in [Player::P0, Player::P1] {

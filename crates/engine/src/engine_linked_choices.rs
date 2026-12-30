@@ -478,7 +478,10 @@ impl Game {
         {
             return false;
         }
-        if partition == PilePartition::RevealedByOpponent {
+        if matches!(
+            partition,
+            PilePartition::Revealed | PilePartition::RevealedByOpponent
+        ) {
             for &id in &cards {
                 self.record_zone_reveal(
                     self.state.objects[id as usize].card,
@@ -625,6 +628,9 @@ impl Game {
                 piles.separated.swap(0, 1);
             }
             for &object in &piles.separated[1] {
+                if self.object_ref(object.card) != object {
+                    continue;
+                }
                 self.reveal_hideaway_object(object);
                 self.record_zone_reveal(
                     self.state.objects[object.card as usize].card,
@@ -665,12 +671,10 @@ impl Game {
             return;
         }
         // A partition still in the library can hide its former known top.
-        if piles
-            .separated
-            .iter()
-            .flatten()
-            .any(|r| self.state.objects[r.card as usize].zone == Zone::Library)
-        {
+        if piles.separated.iter().flatten().any(|r| {
+            self.object_ref(r.card) == *r
+                && self.state.objects[r.card as usize].zone == Zone::Library
+        }) {
             self.forget_library_top(piles.controller);
         }
         // In a two-player game the opponent who privately made both piles
@@ -682,6 +686,7 @@ impl Game {
             .into_iter()
             .enumerate()
             .flat_map(|(side, objects)| objects.into_iter().map(move |object| (side, object)))
+            .filter(|(_, object)| self.object_ref(object.card) == *object)
             .map(|(side, object)| {
                 let destination = if side == index {
                     Zone::Hand
@@ -712,8 +717,14 @@ impl Game {
         if !sees_all && p.step == PileStep::Partition {
             return None;
         }
-        let views =
-            |objects: &[ObjectRef]| objects.iter().map(|o| self.object_view(o.card)).collect();
+        let views = |objects: &[ObjectRef]| {
+            objects
+                .iter()
+                .copied()
+                .filter(|o| self.object_ref(o.card) == *o)
+                .map(|o| self.object_view(o.card))
+                .collect()
+        };
         Some(LibraryPilesView {
             controller: p.controller,
             choosing: p.step == PileStep::Choose,

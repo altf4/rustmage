@@ -230,6 +230,7 @@ impl Game {
                         old.kind,
                         StackKind::ActivatedAbility { .. }
                             | StackKind::TriggeredAbility { .. }
+                            | StackKind::GrantedMadness
                             | StackKind::DecayedAttack
                     ))
             {
@@ -1213,7 +1214,9 @@ impl Game {
             candidate.id == link.id
                 && matches!(
                     candidate.kind,
-                    StackKind::TriggeredAbility { .. } | StackKind::DecayedAttack
+                    StackKind::TriggeredAbility { .. }
+                        | StackKind::GrantedMadness
+                        | StackKind::DecayedAttack
                 )
         })
     }

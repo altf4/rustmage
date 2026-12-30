@@ -1,9 +1,9 @@
 {
   "name": "Land Grant",
-  "catalogue_id": 18167,
+  "catalogue_id": 18375,
   "oracle_id": "e36f4649-934d-4e8a-bd5f-39f164ea6937",
   "facts_sha256": "15611f0cd9ecd3f600c6b9736dda9ad908b0ce4eec99c029243a1ca00ec72ebf",
-  "physical_metadata_sha256": "3fe5c91cd5e9cb55191823295526bf4f057a87fd12205f428ab8629a0c21f098",
+  "physical_metadata_sha256": "39cbdd607c25822fbb74a8f25a528e283ece5767ad59257dffbc2eafdea320e4",
   "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
   "java_source": "Mage.Sets/src/mage/cards/l/LandGrant.java",
   "java_sha256": "bede40d2cf2dbd3141c6023daef621cbe0bd691a6b5d98cfdfab496f999593fa",

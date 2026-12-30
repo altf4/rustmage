@@ -21,6 +21,7 @@ use ability_world::CharacteristicWorld;
 pub(super) struct StepTriggerFacts {
     active_hand_empty: Option<bool>,
     greatest_artifact_mana_values: Option<[Option<u64>; 2]>,
+    equipped_creatures: Option<linear::IdSet>,
 }
 
 pub(super) enum TriggerGuardBatch<'a> {
@@ -570,6 +571,23 @@ impl Game {
                 let shared = match (&mut batch, guard) {
                     (Some(TriggerGuardBatch::Entries(entrant, counts)), _) => {
                         counts.guard(self, entrant, guard)
+                    }
+                    (
+                        Some(TriggerGuardBatch::Step(facts)),
+                        StepGuard::SourceEquippedOnBattlefield,
+                    ) => {
+                        let equipped = facts.equipped_creatures.get_or_insert_with(|| {
+                            ability_evaluation::during_visit(self, || {
+                                let mut equipped = linear::IdSet::default();
+                                for (recipient, _) in self.live_equipment_links() {
+                                    if self.is_creature(recipient.card) {
+                                        equipped.insert(linear::identity(Some(recipient)));
+                                    }
+                                }
+                                equipped
+                            })
+                        });
+                        Some(equipped.contains(linear::identity(Some(source))))
                     }
                     (Some(TriggerGuardBatch::Step(facts)), StepGuard::ActiveHandEmpty) => Some(
                         *facts
@@ -1275,6 +1293,12 @@ impl Game {
             StepGuard::CommittedCrimeThisTurn => p.committed_crime_this_turn,
             StepGuard::SourceSaddled => self.source_saddled(source),
             StepGuard::SourceEnchantedOrEquipped => world.attachment_status(source).0,
+            StepGuard::SourceEquippedOnBattlefield => {
+                world.object(source.card).zone == Zone::Battlefield
+                    && world.reference(source.card) == source
+                    && world.kinds(source.card) & crate::cards::CREATURE_KIND != 0
+                    && world.equipped(source.card)
+            }
             StepGuard::ImpendingHasTimeCounters => {
                 let object = world.object(source.card);
                 object.zone == Zone::Battlefield

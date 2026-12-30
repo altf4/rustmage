@@ -8,6 +8,8 @@ pub(super) fn exercise(audit: &mut Audit) {
     exact_combat_graveyard_arrivals(audit);
     distinct_graveyard_returns(audit);
     private_discards(audit);
+    compare_private_discards(audit);
+    bounced_permanent_owner_discards(audit);
     count_private_discards(audit);
     inspect_opponent(audit);
     private_hand(audit);
@@ -16,6 +18,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     divide_and_pay(audit);
     order_graveyard_targets(audit);
     move_adventure_and_damage_ally(audit);
+    remembered_exile_name_search(audit);
     sacrifice_before_reflexive_target(audit);
     simultaneous_survivors(audit);
     targeted_greatest_power_sacrifice(audit);
@@ -154,6 +157,94 @@ fn order_graveyard_targets(audit: &mut Audit) {
     }
     assert_eq!(t.game().object_view(t.id("Grizzly Bears")).zone, Zone::Hand);
     assert_eq!(t.game().object_view(cub).zone, Zone::Library);
+}
+
+fn bounced_permanent_owner_discards(audit: &mut Audit) {
+    const BOUNCE: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::NONLAND_PERMANENT),
+            &[
+                Instruction::RETURN_TO_HAND,
+                DiscardTargetOwner(AmountValue::Fixed(1)),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    const OPPOSING_CREATURE: CardRules = opener(2, 2);
+    let mut t = Deal::new(&["Act of Treason", "Opt"])
+        .other(&["Bear Cub", "Shock"])
+        .rules("Bear Cub", &OPPOSING_CREATURE)
+        .rules("Opt", &BOUNCE)
+        .start(audit);
+    let bear = t.id("Bear Cub");
+    let shock = t.id("Shock");
+    t.cast("Act of Treason", Some(Target::Card(bear)));
+    t.pass();
+    assert_eq!(t.game().object_view(bear).controller, P0);
+
+    t.cast("Opt", Some(Target::Card(bear)));
+    t.pass();
+    assert_eq!(t.kind(), K::EffectDiscard);
+    assert_eq!(t.game().actor(), Some(P1));
+    assert_eq!(t.game().object_view(bear).zone, Zone::Hand);
+    assert!(
+        !t.game()
+            .observe(P0)
+            .objects
+            .iter()
+            .any(|object| object.id == shock)
+    );
+    t.act(Action::Discard { card: shock });
+    assert_eq!(t.game().object_view(shock).zone, Zone::Graveyard);
+    assert_eq!(t.game().object_view(bear).zone, Zone::Hand);
+}
+
+fn remembered_exile_name_search(audit: &mut Audit) {
+    const SEARCH: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::OPPONENT),
+            &[
+                RevealTargetHandExileNonlandRemember,
+                SearchTargetPlayerForRememberedExileName,
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let split = "Discovery // Dispersal";
+    let mut t = Deal::new(&["Opt"])
+        .other(&[split, "Shock"])
+        .other_top(&[split])
+        .rules("Opt", &SEARCH)
+        .start(audit);
+    let hand_card = t.game().object_ref(t.id(split));
+    t.cast("Opt", Some(Target::Player(P1)));
+    t.pass();
+    assert_eq!(t.kind(), K::HandCardChoice);
+    t.act(Action::ChooseHandCard {
+        object: Some(hand_card),
+    });
+
+    assert_eq!(t.kind(), K::EffectChoice);
+    assert!(t.game().observe(P1).effect_choice.is_none());
+    let view = t.game().observe(P0).effect_choice.unwrap();
+    let EffectChoiceKind::NamedSearch {
+        name, other_name, ..
+    } = view.kind
+    else {
+        panic!("expected recorded split names");
+    };
+    assert_eq!(name.as_str(), "Discovery");
+    assert_eq!(other_name.unwrap().as_str(), "Dispersal");
+    let hidden = view
+        .inspected_cards
+        .unwrap()
+        .into_iter()
+        .find(|object| object.card == named(split))
+        .unwrap()
+        .reference;
+    t.act(Action::SelectResolutionExile { object: hidden });
+    t.act(Action::FinishSearch);
+    assert_eq!(t.game().object_view(hidden.card).zone, Zone::Exile);
 }
 
 fn move_adventure_and_damage_ally(audit: &mut Audit) {
@@ -383,6 +474,35 @@ fn private_discards(audit: &mut Audit) {
             .any(|a| matches!(a, Action::Discard { .. }))
     );
     t.pick(|a| matches!(a, Action::Sacrifice { .. }));
+}
+
+fn compare_private_discards(audit: &mut Audit) {
+    const COMPARE: CardRules = spell(&[
+        Discard {
+            players: PlayerSet::Each,
+            amount: DiscardAmount::Cards(AmountValue::Fixed(1)),
+            remember: Some(DiscardResult::SharedKinds),
+        },
+        IfDiscardedKinds {
+            kinds: u16::MAX,
+            skip: 1,
+        },
+        Instruction::gain_life(1),
+    ]);
+    let mut t = Deal::new(&["Opt", "Bear Cub", "Shock"])
+        .other(&["Hill Giant", "Divination"])
+        .rules("Opt", &COMPARE)
+        .start(audit);
+    t.resolve("Opt");
+    let first = t.id("Bear Cub");
+    let second = t.id("Hill Giant");
+    assert_eq!(t.kind(), K::EffectDiscard);
+    t.act(Action::Discard { card: first });
+    assert_eq!(t.game().actor(), Some(P1));
+    assert!(t.game().observe(P1).effect_discards.is_empty());
+    assert_eq!(t.game().object_view(first).zone, Zone::Hand);
+    t.act(Action::Discard { card: second });
+    assert_eq!(t.game().observe(P0).players[0].life, 21);
 }
 
 fn count_private_discards(audit: &mut Audit) {

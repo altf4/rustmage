@@ -2189,3 +2189,718 @@ fn ecl_transform_attempt_offers_a_single_faced_incubator_token() {
     assert!(game.object_view(original.card).has_subtype("Incubator"));
     assert_eq!(game.state.players[player.index()].life, 21);
 }
+
+const TRANSFORM_RESTRICTING_AURA: authored::CardRules = authored::CardRules {
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::EnchantedCreatureCannotTransform],
+    }],
+    ..authored::CardRules::EMPTY
+};
+
+#[test]
+fn transform_prohibition_uses_the_live_exact_enchanted_creature() {
+    let player = Player::P0;
+    let _fixture = fixture_rules::activate(&[
+        (Card::Divination, &TRANSFORM_CHOICE),
+        (
+            Card::from_name("Pacifism").unwrap(),
+            &TRANSFORM_RESTRICTING_AURA,
+        ),
+    ]);
+    let mut game = setup(player);
+    let bound = named(&mut game, player, FRONT, Zone::Battlefield);
+    let free = named(
+        &mut game,
+        player,
+        "Ayara, Widow of the Realm",
+        Zone::Battlefield,
+    );
+    let aura = named(&mut game, player, "Pacifism", Zone::Hand);
+    cast(&mut game, aura, None, &[Target::Card(bound)]);
+    settle(&mut game);
+    let bound = game.object_ref(bound);
+    let free = game.object_ref(free);
+    assert_eq!(game.object_view(aura).attached_to, Some(bound));
+
+    let spell = named(&mut game, player, "Divination", Zone::Hand);
+    cast(&mut game, spell, None, &[]);
+    checked(&mut game, Action::Pass);
+    checked(&mut game, Action::Pass);
+    let illegal = Action::ChooseEffectObject { object: bound };
+    let legal = Action::ChooseEffectObject { object: free };
+    assert!(!game.legal_actions().contains(&illegal));
+    let before = game.snapshot();
+    assert!(game.apply(player, illegal).is_err());
+    assert_eq!(game.snapshot(), before);
+    checked(&mut game, legal);
+    settle(&mut game);
+    assert_eq!(game.object_view(bound.card).name, FRONT);
+    assert_eq!(game.object_view(free.card).name, "Ayara, Furnace Queen");
+
+    game.move_object(aura, Zone::Graveyard);
+    game.transform_permanent(bound);
+    assert_eq!(game.object_view(bound.card).reference, bound);
+    assert_eq!(game.object_view(bound.card).name, BACK);
+}
+
+#[test]
+fn transform_choice_indexes_attachments_once_as_the_board_grows() {
+    let player = Player::P0;
+    let _fixture = fixture_rules::activate(&[
+        (Card::Divination, &TRANSFORM_CHOICE),
+        (
+            Card::from_name("Pacifism").unwrap(),
+            &TRANSFORM_RESTRICTING_AURA,
+        ),
+    ]);
+    for width in [40, 171] {
+        let mut game = setup(player);
+        let mut expected = vec![Action::Concede];
+        for index in 0..width {
+            let id = named(&mut game, player, "Kessig Prowler", Zone::Battlefield);
+            let object = game.object_ref(id);
+            if index % 2 == 0 {
+                let aura = named(&mut game, player, "Pacifism", Zone::Battlefield);
+                game.state.objects[aura as usize].attached_to = Some(object);
+            } else {
+                expected.push(Action::ChooseEffectObject { object });
+            }
+        }
+        let spell = named(&mut game, player, "Divination", Zone::Hand);
+        cast(&mut game, spell, None, &[]);
+        for _ in 0..2 {
+            let actor = game.actor().unwrap();
+            game.apply(actor, Action::Pass).unwrap();
+        }
+        assert!(matches!(game.state.pending, Pending::EffectChoice { .. }));
+
+        Game::limit_next_legality_check(96 * game.state.objects.len());
+        assert_eq!(game.legal_actions(), expected, "board width {width}");
+    }
+}
+
+const BLANK_TRANSFORM_AURA: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::ENCHANTMENT)),
+        &[Instruction::RemoveTargetAbilitiesUntilEndOfTurn],
+    ),
+    ..authored::CardRules::EMPTY
+};
+const MAKE_NIGHT: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::BecomeDayNight(DayNight::Night)],
+    ),
+    ..authored::CardRules::EMPTY
+};
+
+#[test]
+fn transform_prohibition_applies_to_target_batch_and_daybound_until_the_aura_is_blank() {
+    let player = Player::P0;
+    let _fixture = fixture_rules::activate(&[
+        (Card::Divination, &TRANSFORM_GROUP),
+        (Card::from_name("Unsummon").unwrap(), &TRANSFORM_ONE),
+        (
+            Card::from_name("Disenchant").unwrap(),
+            &BLANK_TRANSFORM_AURA,
+        ),
+        (Card::from_name("Opt").unwrap(), &MAKE_NIGHT),
+        (
+            Card::from_name("Pacifism").unwrap(),
+            &TRANSFORM_RESTRICTING_AURA,
+        ),
+    ]);
+    let mut game = setup(player);
+    let bound = named(&mut game, player, FRONT, Zone::Battlefield);
+    let free = named(
+        &mut game,
+        player,
+        "Ayara, Widow of the Realm",
+        Zone::Battlefield,
+    );
+    let aura = named(&mut game, player, "Pacifism", Zone::Hand);
+    cast(&mut game, aura, None, &[Target::Card(bound)]);
+    settle(&mut game);
+    let target = named(&mut game, player, "Unsummon", Zone::Hand);
+    cast(&mut game, target, None, &[Target::Card(bound)]);
+    settle(&mut game);
+    assert_eq!(game.object_view(bound).name, FRONT);
+    assert_eq!(game.state.players[player.index()].life, 21);
+    let all = named(&mut game, player, "Divination", Zone::Hand);
+    cast(&mut game, all, None, &[]);
+    settle(&mut game);
+    assert_eq!(game.object_view(free).name, "Ayara, Furnace Queen");
+    assert_eq!(game.object_view(bound).name, FRONT);
+
+    let daybound = named(&mut game, player, "Reckless Stormseeker", Zone::Hand);
+    cast(&mut game, daybound, None, &[]);
+    settle(&mut game);
+    assert_eq!(game.observe(player).day_night, Some(DayNight::Day));
+    let daybound_aura = named(&mut game, player, "Pacifism", Zone::Hand);
+    cast(&mut game, daybound_aura, None, &[Target::Card(daybound)]);
+    settle(&mut game);
+    let night = named(&mut game, player, "Opt", Zone::Hand);
+    cast(&mut game, night, None, &[]);
+    settle(&mut game);
+    assert_eq!(game.observe(player).day_night, Some(DayNight::Night));
+    assert_eq!(game.object_view(daybound).name, "Reckless Stormseeker");
+    assert_eq!(game.transform_serial(game.object_ref(daybound)), 0);
+
+    let night_entry = named(&mut game, player, "Reckless Stormseeker", Zone::Hand);
+    cast(&mut game, night_entry, None, &[]);
+    settle(&mut game);
+    assert_eq!(game.object_view(night_entry).name, "Storm-Charged Slasher");
+    assert_eq!(game.transform_serial(game.object_ref(night_entry)), 0);
+
+    let blank = named(&mut game, player, "Disenchant", Zone::Hand);
+    cast(&mut game, blank, None, &[Target::Card(daybound_aura)]);
+    settle(&mut game);
+    assert_eq!(game.object_view(daybound).name, "Storm-Charged Slasher");
+    assert_eq!(game.transform_serial(game.object_ref(daybound)), 1);
+    // Blanking also removes the enchant ability. The now-illegal Aura goes
+    // to its owner's graveyard as a state-based action (CR 704.5m).
+    assert_eq!(game.object_view(daybound_aura).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(daybound_aura).attached_to, None);
+}
+
+const OBSERVE_NONHUMAN_TRANSFORMS: authored::CardRules = authored::CardRules {
+    effect: Effect::Creature(2, 2),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledNonHumanCreatureTransforms,
+        &[Instruction::gain_life(1)],
+    )],
+    ..authored::CardRules::EMPTY
+};
+#[test]
+fn transform_subtype_observer_near_misses_scale_with_distinct_conditions() {
+    let player = Player::P0;
+    let _fixture = fixture_rules::activate(&[(
+        Card::from_name("Bear Cub").unwrap(),
+        &OBSERVE_GOLEM_TRANSFORMS,
+    )]);
+    const TRANSFORMS: usize = 40;
+    for observers in [1, 32] {
+        let mut game = setup(player);
+        for _ in 0..observers {
+            named(&mut game, player, "Bear Cub", Zone::Battlefield);
+        }
+        let objects: Vec<_> = (0..TRANSFORMS)
+            .map(|_| {
+                let id = named(&mut game, player, "Kessig Prowler", Zone::Battlefield);
+                game.object_ref(id)
+            })
+            .collect();
+
+        faces::take_transform_subtype_checks();
+        game.transform_permanents(&objects);
+        assert!(objects.iter().all(|object| {
+            let view = game.object_view(object.card);
+            view.name == "Sinuous Predator" && !view.has_subtype("Golem")
+        }));
+        assert!(game.state.pending_triggers.is_empty());
+        assert_eq!(
+            faces::take_transform_subtype_checks(),
+            TRANSFORMS,
+            "{observers} observers"
+        );
+    }
+}
+
+#[test]
+fn transform_subtype_observers_keep_source_and_ability_order_for_each_result() {
+    const fn observe(condition: TriggerCondition) -> TriggeredAbility {
+        const EFFECT: &[Instruction] = &[Instruction::gain_life(1)];
+        TriggeredAbility::untargeted(condition, EFFECT)
+    }
+    const fn subtype(subtype: &'static str) -> TriggeredAbility {
+        observe(TriggerCondition::ControlledPermanentTransforms {
+            subtype: Some(subtype),
+        })
+    }
+    const NONHUMAN: TriggeredAbility =
+        observe(TriggerCondition::ControlledNonHumanCreatureTransforms);
+    const FIRST: authored::CardRules = authored::CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[
+            subtype("Golem"),
+            subtype("Werewolf"),
+            observe(TriggerCondition::ControlledPermanentTransforms { subtype: None }),
+            subtype("Eldrazi"),
+            NONHUMAN,
+        ],
+        ..authored::CardRules::EMPTY
+    };
+    const SECOND: authored::CardRules = authored::CardRules {
+        effect: Effect::Creature(2, 2),
+        triggers: &[
+            subtype("Eldrazi"),
+            NONHUMAN,
+            subtype("Werewolf"),
+            observe(TriggerCondition::ControlledPermanentTransformsOrEntersTransformed),
+        ],
+        ..authored::CardRules::EMPTY
+    };
+    let player = Player::P0;
+    let _fixture = fixture_rules::activate(&[
+        (Card::from_name("Bear Cub").unwrap(), &FIRST),
+        (Card::GrizzlyBears, &SECOND),
+    ]);
+    let mut game = setup(player);
+    let first = named(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let second = named(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let prowler = named(&mut game, player, "Kessig Prowler", Zone::Battlefield);
+    let iceberg = named(&mut game, player, "Inverted Iceberg", Zone::Battlefield);
+    let [prowler, iceberg] = [prowler, iceberg].map(|id| game.object_ref(id));
+    game.transform_permanents(&[prowler, iceberg]);
+    let emitted: Vec<_> = game
+        .state
+        .pending_triggers
+        .iter()
+        .map(|trigger| {
+            let StackKind::TriggeredAbility { ability } = trigger.kind else {
+                panic!("unexpected transform event packet");
+            };
+            (
+                trigger.event_object.as_ref().unwrap().object,
+                trigger.source.unwrap().id,
+                ability,
+            )
+        })
+        .collect();
+    assert_eq!(
+        emitted,
+        [
+            (prowler, first, 1),
+            (prowler, first, 2),
+            (prowler, first, 3),
+            (prowler, second, 0),
+            (prowler, second, 2),
+            (prowler, second, 3),
+            (prowler, first, 4),
+            (prowler, second, 1),
+            (iceberg, first, 0),
+            (iceberg, first, 2),
+            (iceberg, second, 3),
+            (iceberg, first, 4),
+            (iceberg, second, 1),
+        ]
+    );
+}
+
+const OBSERVE_EQUIPPED_TRANSFORMS: authored::CardRules = authored::CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::EquippedCreatureTransforms,
+        &[Instruction::gain_life(1)],
+    )],
+    ..authored::CardRules::EMPTY
+};
+const ADD_HUMAN_TYPE: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::AddCreatureTypes {
+            subject: Subject::Targets,
+            types: &["Human"],
+        }],
+    ),
+    ..authored::CardRules::EMPTY
+};
+
+#[test]
+fn transform_observer_uses_resulting_creature_types_and_excludes_transformed_entry() {
+    let player = Player::P0;
+    let _fixture = fixture_rules::activate(&[
+        (
+            Card::from_name("Bear Cub").unwrap(),
+            &OBSERVE_NONHUMAN_TRANSFORMS,
+        ),
+        (Card::from_name("Opt").unwrap(), &ADD_HUMAN_TYPE),
+        (Card::Divination, &TRANSFORM_GROUP),
+    ]);
+    let mut game = setup(player);
+    named(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let entering = named(&mut game, player, "Inverted Iceberg", Zone::Exile);
+    let entry = game
+        .source_return_entry(game.object_ref(entering), Zone::Exile, true, None)
+        .unwrap();
+    game.stage_entries(vec![entry], None);
+    assert_eq!(game.object_view(entering).name, "Iceberg Titan");
+    assert!(game.state.pending_triggers.is_empty());
+    let qualifies = named(&mut game, player, "Inverted Iceberg", Zone::Battlefield);
+    let remains_noncreature = named(&mut game, player, "Tithing Blade", Zone::Battlefield);
+    let human = named(&mut game, player, FRONT, Zone::Battlefield);
+    let opposing = named(
+        &mut game,
+        player.other(),
+        "Inverted Iceberg",
+        Zone::Battlefield,
+    );
+    let spell = named(&mut game, player, "Opt", Zone::Hand);
+    cast(&mut game, spell, None, &[Target::Card(human)]);
+    settle(&mut game);
+
+    let mass = named(&mut game, player, "Divination", Zone::Hand);
+    cast(&mut game, mass, None, &[]);
+    settle(&mut game);
+    assert_eq!(game.object_view(qualifies).name, "Iceberg Titan");
+    assert_eq!(game.object_view(entering).name, "Inverted Iceberg");
+    assert_eq!(game.object_view(opposing).name, "Iceberg Titan");
+    assert!(!game.object_view(remains_noncreature).is_creature());
+    assert_eq!(game.object_view(human).name, BACK);
+    assert!(game.object_view(human).has_subtype("Human"));
+    assert_eq!(game.state.players[player.index()].life, 21);
+    assert_eq!(game.state.players[player.other().index()].life, 20);
+}
+
+#[test]
+fn equipped_transform_observer_keeps_its_event_after_the_bearer_stops_being_a_creature() {
+    let player = Player::P0;
+    let _fixture = fixture_rules::activate(&[
+        (
+            Card::from_name("Short Sword").unwrap(),
+            &OBSERVE_EQUIPPED_TRANSFORMS,
+        ),
+        (Card::Divination, &TRANSFORM_GROUP),
+    ]);
+    let mut game = setup(player);
+    let bearer = named(&mut game, player, "Inverted Iceberg", Zone::Exile);
+    let entry = game
+        .source_return_entry(game.object_ref(bearer), Zone::Exile, true, None)
+        .unwrap();
+    game.stage_entries(vec![entry], None);
+    let sword = named(&mut game, player.other(), "Short Sword", Zone::Battlefield);
+    let sword_ref = game.object_ref(sword);
+    let bearer_ref = game.object_ref(bearer);
+    assert!(game.attach_equipment(sword_ref, bearer_ref));
+    let other = named(&mut game, player, FRONT, Zone::Battlefield);
+    let unconnected = named(&mut game, player.other(), "Short Sword", Zone::Battlefield);
+    assert!(game.object_view(unconnected).attached_to.is_none());
+
+    let mass = named(&mut game, player, "Divination", Zone::Hand);
+    cast(&mut game, mass, None, &[]);
+    settle(&mut game);
+    assert_eq!(game.object_view(bearer).name, "Inverted Iceberg");
+    assert_eq!(game.object_view(bearer).reference, bearer_ref);
+    assert_eq!(game.object_view(other).name, BACK);
+    assert_eq!(game.object_view(sword).attached_to, None);
+    assert_eq!(game.state.players[player.index()].life, 20);
+    assert_eq!(game.state.players[player.other().index()].life, 21);
+}
+
+const TRANSFORM_ENTERING_WEREWOLF: authored::CardRules = authored::CardRules {
+    effect: Effect::Creature(3, 4),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::enters_you(EntryPredicate::Permanent {
+            kinds: CREATURE_KIND,
+            subtypes: &["Werewolf"],
+            tokens: None,
+        }),
+        &[
+            Instruction::may_if(OptionalCondition::TransformableEnteringPermanent, 1),
+            Instruction::TransformEnteringPermanent,
+        ],
+    )],
+    ..authored::CardRules::EMPTY
+};
+
+#[test]
+fn transform_untargeted_entrant_follows_exact_object_and_ignores_other_objects_serial() {
+    let player = Player::P0;
+    let _fixture = fixture_rules::activate(&[
+        (
+            Card::from_name("Bear Cub").unwrap(),
+            &TRANSFORM_ENTERING_WEREWOLF,
+        ),
+        (Card::from_name("Opt").unwrap(), &TRANSFORM_ONE),
+    ]);
+    let mut game = setup(player);
+    let observer = named(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let entrant = named(&mut game, player, "Kessig Prowler", Zone::Hand);
+    cast(&mut game, entrant, None, &[]);
+    checked(&mut game, Action::Pass);
+    checked(&mut game, Action::Pass);
+    let entered = game.object_ref(entrant);
+    assert_eq!(game.state.stack.len(), 1);
+    let packet = game.state.stack.last().unwrap();
+    assert!(packet.targets.is_empty());
+    assert_eq!(packet.entering_object, Some(entered));
+
+    let mut leaves = game.clone();
+    leaves.move_object(observer, Zone::Graveyard);
+    leaves.move_object(entrant, Zone::Hand);
+    leaves.move_object(entrant, Zone::Battlefield);
+    let returned = leaves.object_ref(entrant);
+    assert_ne!(returned, entered);
+    assert_eq!(leaves.state.stack[0].entering_object, Some(entered));
+    checked(&mut leaves, Action::Pass);
+    checked(&mut leaves, Action::Pass);
+    assert_eq!(leaves.state.pending, Pending::Priority);
+    assert!(leaves.state.stack.is_empty());
+    assert_eq!(leaves.transform_serial(returned), 0);
+
+    let mut response = game.clone();
+    let spell = named(&mut response, player, "Opt", Zone::Hand);
+    cast(&mut response, spell, None, &[Target::Card(entrant)]);
+    checked(&mut response, Action::Pass);
+    checked(&mut response, Action::Pass);
+    assert_eq!(response.object_view(entrant).name, "Sinuous Predator");
+    assert_eq!(response.transform_serial(entered), 1);
+    checked(&mut response, Action::Pass);
+    checked(&mut response, Action::Pass);
+    checked(&mut response, Action::ChooseOptional { accept: true });
+    assert_eq!(response.object_view(entrant).name, "Kessig Prowler");
+    assert_eq!(response.transform_serial(entered), 2);
+
+    game.move_object(observer, Zone::Graveyard);
+    checked(&mut game, Action::Pass);
+    checked(&mut game, Action::Pass);
+    let mut declined = game.clone();
+    checked(&mut declined, Action::ChooseOptional { accept: false });
+    assert_eq!(declined.object_view(entrant).name, "Kessig Prowler");
+    checked(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(game.object_view(entrant).name, "Sinuous Predator");
+    assert_eq!(game.object_view(entrant).reference, entered);
+}
+
+#[test]
+fn transform_self_entrant_honors_the_source_transform_serial() {
+    let player = Player::P0;
+    let _fixture = fixture_rules::activate(&[
+        (
+            Card::from_name("Sinuous Predator").unwrap(),
+            &TRANSFORM_ENTERING_WEREWOLF,
+        ),
+        (Card::from_name("Opt").unwrap(), &TRANSFORM_ONE),
+    ]);
+    let mut game = setup(player);
+    let entering = named(&mut game, player, "Kessig Prowler", Zone::Exile);
+    let entry = game
+        .source_return_entry(game.object_ref(entering), Zone::Exile, true, None)
+        .unwrap();
+    game.stage_entries(vec![entry], None);
+    let exact = game.object_ref(entering);
+    game.prepare_triggers();
+    let mut unchanged = game.clone();
+    checked(&mut unchanged, Action::Pass);
+    checked(&mut unchanged, Action::Pass);
+    checked(&mut unchanged, Action::ChooseOptional { accept: true });
+    assert_eq!(unchanged.object_view(entering).name, "Kessig Prowler");
+    assert_eq!(unchanged.transform_serial(exact), 1);
+
+    let spell = named(&mut game, player, "Opt", Zone::Hand);
+    cast(&mut game, spell, None, &[Target::Card(entering)]);
+    settle(&mut game);
+    assert_eq!(game.object_view(entering).name, "Kessig Prowler");
+    assert_eq!(game.transform_serial(exact), 1);
+}
+
+const DELAY_TRANSFORM_ON_NON_ANGEL_DEATH: authored::CardRules = authored::CardRules {
+    effect: Effect::Creature(4, 4),
+    triggers: &[
+        TriggeredAbility::on_departure(
+            DepartureRule {
+                excluded_subtype: Some("Angel"),
+                ..DepartureRule::YOUR_CREATURE_DIES
+            },
+            &[Instruction::ScheduleStep {
+                step: TriggerStep::Upkeep,
+                relation: CastRelation::Any,
+                ability: 1,
+                this_turn_only: false,
+            }],
+        ),
+        TriggeredAbility::untargeted(TriggerCondition::Reflexive, &[Instruction::TransformSource]),
+    ],
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Type,
+        fragments: &[StaticAbilityFragment::IntrinsicCreatureSubtypes(&["Angel"])],
+    }],
+    extras: &authored::CardExtras::TRANSFORMING,
+    ..authored::CardRules::EMPTY
+};
+const ADD_ANGEL_TYPE: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+        &[Instruction::AddCreatureTypes {
+            subject: Subject::Targets,
+            types: &["Angel"],
+        }],
+    ),
+    ..authored::CardRules::EMPTY
+};
+const END_TURN_FOR_DELAYED_TRANSFORM: authored::CardRules = authored::CardRules {
+    effect: Effect::Spell(TargetPlan::NONE, &[Instruction::EndTurn]),
+    ..authored::CardRules::EMPTY
+};
+
+#[test]
+fn delayed_transform_uses_predeath_subtype_and_the_next_actual_upkeep_once() {
+    let player = Player::P0;
+    let _fixture = fixture_rules::activate(&[
+        (
+            Card::from_name(FRONT).unwrap(),
+            &DELAY_TRANSFORM_ON_NON_ANGEL_DEATH,
+        ),
+        (Card::from_name("Opt").unwrap(), &ADD_ANGEL_TYPE),
+        (
+            Card::from_name("Unsummon").unwrap(),
+            &END_TURN_FOR_DELAYED_TRANSFORM,
+        ),
+    ]);
+    let mut game = setup(player);
+    let observer = named(&mut game, player, FRONT, Zone::Battlefield);
+    let angel = named(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let non_angels =
+        ["Grizzly Bears", "Bear Cub"].map(|name| named(&mut game, player, name, Zone::Battlefield));
+    let opponent = named(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    let grant = named(&mut game, player, "Opt", Zone::Hand);
+    cast(&mut game, grant, None, &[Target::Card(angel)]);
+    settle(&mut game);
+    assert!(game.object_view(angel).has_subtype("Angel"));
+
+    for (victim, expected_delays) in [
+        (angel, 0),
+        (opponent, 0),
+        (non_angels[0], 1),
+        (non_angels[1], 2),
+    ] {
+        let murder = named(&mut game, player, "Murder", Zone::Hand);
+        cast(&mut game, murder, None, &[Target::Card(victim)]);
+        settle(&mut game);
+        assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+        assert_eq!(game.object_view(observer).name, FRONT);
+        assert_eq!(
+            game.observe(player)
+                .delayed_steps
+                .as_ref()
+                .map_or(0, Vec::len),
+            expected_delays
+        );
+    }
+    let observer = game.object_ref(observer);
+    for skip_next_turn in [false, true] {
+        let mut branch = game.clone();
+        if skip_next_turn {
+            branch.state.turn_skips.get_or_insert_default()[player.other().index()] = 1;
+        }
+        let end = named(&mut branch, player, "Unsummon", Zone::Hand);
+        cast(&mut branch, end, None, &[]);
+        settle(&mut branch);
+        assert_eq!(branch.state.step, Step::Upkeep);
+        assert_eq!(
+            branch.state.active,
+            if skip_next_turn {
+                player
+            } else {
+                player.other()
+            }
+        );
+        assert!(branch.observe(player).delayed_steps.is_none());
+        assert_eq!(branch.object_view(observer.card).name, BACK);
+        assert_eq!(branch.object_view(observer.card).reference, observer);
+        assert_eq!(branch.transform_serial(observer), 1);
+    }
+}
+
+#[test]
+fn delayed_transform_captures_departed_source_and_ignores_reentry_or_intervening_transform() {
+    let player = Player::P1;
+    let _fixture = fixture_rules::activate(&[
+        (
+            Card::from_name(FRONT).unwrap(),
+            &DELAY_TRANSFORM_ON_NON_ANGEL_DEATH,
+        ),
+        (Card::from_name("Opt").unwrap(), &TRANSFORM_ONE),
+        (
+            Card::from_name("Unsummon").unwrap(),
+            &END_TURN_FOR_DELAYED_TRANSFORM,
+        ),
+    ]);
+    let mut game = setup(player);
+    let observer = named(&mut game, player, FRONT, Zone::Battlefield);
+    let original = game.object_ref(observer);
+    let non_angel = named(&mut game, player, "Bear Cub", Zone::Battlefield);
+
+    let mut departed = game.clone();
+    let wipe = named(&mut departed, player, "Day of Judgment", Zone::Hand);
+    cast(&mut departed, wipe, None, &[]);
+    settle(&mut departed);
+    assert_eq!(departed.object_view(observer).zone, Zone::Graveyard);
+    let receipts = departed.observe(player).delayed_steps.unwrap();
+    assert_eq!(receipts.len(), 1);
+    assert_eq!(receipts[0].item.source.unwrap().object, original);
+    departed.move_object(observer, Zone::Battlefield);
+    let returned = departed.object_ref(observer);
+    assert_ne!(returned, original);
+    let end = named(&mut departed, player, "Unsummon", Zone::Hand);
+    cast(&mut departed, end, None, &[]);
+    settle(&mut departed);
+    assert_eq!(departed.state.step, Step::Upkeep);
+    assert_eq!(departed.object_view(observer).name, FRONT);
+    assert_eq!(departed.transform_serial(returned), 0);
+    assert!(departed.observe(player).delayed_steps.is_none());
+
+    let kill = named(&mut game, player, "Murder", Zone::Hand);
+    cast(&mut game, kill, None, &[Target::Card(non_angel)]);
+    settle(&mut game);
+    let flip = named(&mut game, player, "Opt", Zone::Hand);
+    cast(&mut game, flip, None, &[Target::Card(observer)]);
+    settle(&mut game);
+    assert_eq!(game.object_view(observer).name, BACK);
+    let end = named(&mut game, player, "Unsummon", Zone::Hand);
+    cast(&mut game, end, None, &[]);
+    settle(&mut game);
+    assert_eq!(game.state.step, Step::Upkeep);
+    assert_eq!(game.object_view(observer).name, BACK);
+    assert_eq!(game.transform_serial(original), 1);
+}
+
+const TRANSFORM_IF_EQUIPPED: authored::CardRules = authored::CardRules {
+    effect: Effect::Creature(3, 4),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::InterveningIf {
+            guard: StepGuard::SourceEquippedOnBattlefield,
+            event: &TriggerCondition::YOUR_END_STEP,
+        },
+        &[Instruction::TransformSource],
+    )],
+    extras: &authored::CardExtras::TRANSFORMING,
+    ..authored::CardRules::EMPTY
+};
+
+#[test]
+fn transform_if_equipped_rechecks_actual_equipment_at_the_end_step_and_resolution() {
+    let player = Player::P0;
+    let _fixture =
+        fixture_rules::activate(&[(Card::from_name(FRONT).unwrap(), &TRANSFORM_IF_EQUIPPED)]);
+    let mut game = setup(player);
+    let creature = named(&mut game, player, FRONT, Zone::Battlefield);
+    let enchantment = named(&mut game, player, "Pacifism", Zone::Hand);
+    cast(&mut game, enchantment, None, &[Target::Card(creature)]);
+    settle(&mut game);
+    game.state.step = Step::Main2;
+
+    let mut enchanted_only = game.clone();
+    checked(&mut enchanted_only, Action::Pass);
+    checked(&mut enchanted_only, Action::Pass);
+    assert_eq!(enchanted_only.state.step, Step::End);
+    assert!(enchanted_only.state.stack.is_empty());
+    assert_eq!(enchanted_only.object_view(creature).name, FRONT);
+
+    let equipment = named(&mut game, player, "Short Sword", Zone::Battlefield);
+    assert!(game.attach_equipment(game.object_ref(equipment), game.object_ref(creature)));
+    checked(&mut game, Action::Pass);
+    checked(&mut game, Action::Pass);
+    assert_eq!(game.state.stack.len(), 1);
+    let mut removed = game.clone();
+    removed.move_object(equipment, Zone::Graveyard);
+    settle(&mut removed);
+    assert_eq!(removed.object_view(creature).name, FRONT);
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).name, BACK);
+}

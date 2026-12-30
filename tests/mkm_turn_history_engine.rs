@@ -495,6 +495,193 @@ fn artifact_sacrifices_qualify_the_payer_even_when_the_destination_is_exile() {
 }
 
 #[test]
+fn sacrifice_counts_follow_the_payer_and_last_known_subtypes_through_replacements() {
+    const CLUES: StatValue = StatValue::CluesSacrificedThisTurn;
+    const THRESHOLD: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[ActivatedAbility {
+            guard: ActivationGuard::at_least(CLUES, 3),
+            ..ACTIVATION
+        }],
+        ..CardRules::EMPTY
+    };
+    let guard = card("Soul-Guide Lantern");
+    let _rules = fixture_rules::activate(&[(guard, &THRESHOLD)]);
+    for payer in [Player::P0, Player::P1] {
+        let owner = payer.other();
+        let mut root = scenario(payer);
+        let unrelated = put(&mut root, payer, "Gingerbrute", Zone::Battlefield);
+        let first = put(&mut root, payer, "Rope", Zone::Battlefield);
+        let opposing = put(&mut root, owner, "Candy Trail", Zone::Battlefield);
+        let lost = put(&mut root, payer, "Rope", Zone::Battlefield);
+        root.move_object(lost, Zone::Graveyard);
+        root.sacrifice_batch(&[(payer, unrelated), (payer, first), (owner, opposing)]);
+        let token = Card::from_catalogue_id(5296);
+        root.create_tokens(payer, token, 1, false);
+        let clue = root.controlled_token_ids(payer).next().unwrap();
+        activate(&mut root, clue, 0);
+        settle(&mut root);
+
+        let observer = spawn(&mut root, payer, guard, Zone::Battlefield);
+        let final_clue = put(&mut root, owner, "Rope", Zone::Battlefield);
+        root.record_control(root.object_ref(final_clue), payer, None);
+        root.add_counter(final_clue, CounterKind::Finality, 1);
+        let can_activate = |game: &Game| {
+            game.legal_actions().iter().any(|action| {
+                matches!(action,
+                Action::Activate { card, .. } | Action::AnnounceActivate { card, .. }
+                | Action::BeginActivate { card, .. } if *card == observer)
+            })
+        };
+        let count = |game: &Game, p| stat(game, CLUES, observer, p);
+        assert_eq!([count(&root, payer), count(&root, owner)], [2, 1]);
+        assert!(!can_activate(&root));
+        let saved = root.snapshot();
+        let goal = FundingGoal {
+            actor: payer,
+            required: [0; 6],
+            generic: 0,
+            reserve: None,
+            source: None,
+        };
+        let world = FundingState::from_game(&root, &goal);
+        for (requested, expected) in [(Zone::Exile, 2), (Zone::Graveyard, 3)] {
+            assert!(world.cost_departures(
+                &[root.object_ref(final_clue)],
+                requested,
+                &mut |next| {
+                    assert_eq!(next.value(CLUES, observer), expected);
+                    true
+                }
+            ));
+        }
+        assert_eq!(root.snapshot(), saved);
+        let action = Action::AnnounceActivate {
+            card: final_clue,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        let index = root
+            .legal_actions()
+            .iter()
+            .position(|a| a == &action)
+            .unwrap();
+        let mut raw = root.clone();
+        let mut indexed = root.clone();
+        drop(root);
+        act(&mut raw, action);
+        indexed
+            .apply_index(payer, indexed.revision(), index)
+            .unwrap();
+        for game in [&mut raw, &mut indexed] {
+            pay(game);
+            settle(game);
+        }
+        assert_eq!(raw.snapshot(), indexed.snapshot());
+        assert_eq!(raw.object_view(final_clue).zone, Zone::Exile);
+        assert_eq!([count(&raw, payer), count(&raw, owner)], [3, 1]);
+        assert!(can_activate(&raw));
+        activate(&mut raw, observer, 0);
+        settle(&mut raw);
+        assert_eq!(raw.state.players[payer.index()].life, 21);
+        indexed.restore(&saved).unwrap();
+        assert!(!can_activate(&indexed));
+        assert_eq!(count(&indexed, payer), 2);
+        raw.begin_turn();
+        assert_eq!([count(&raw, payer), count(&raw, owner)], [0, 0]);
+    }
+}
+
+#[test]
+fn projected_sacrifice_mana_preserves_all_cost_history_for_the_next_choice() {
+    const BLUE: Mana = [0, 1, 0, 0, 0, 0];
+    const FUEL: CardRules = CardRules {
+        effect: Effect::Permanent,
+        activated: &[ActivatedAbility {
+            cost: ActivationCost {
+                sacrifice: true,
+                ..ActivationCost::ZERO
+            },
+            program: &[Instruction::AddMana(ManaProduction::Fixed(BLUE))],
+            ..ACTIVATION
+        }],
+        ..CardRules::EMPTY
+    };
+    let fuel = card("Candy Trail");
+    let _scope = fixture_rules::activate(&[(fuel, &FUEL)]);
+    for replaced in [false, true] {
+        let actor = Player::P0;
+        let mut root = scenario(actor);
+        root.state.players[actor.index()].mana = [0; 6];
+        let source = spawn(&mut root, actor, fuel, Zone::Battlefield);
+        let observer = put(&mut root, actor, "Goblin Blast-Runner", Zone::Battlefield);
+        let graveyard = put(&mut root, actor, "Island", Zone::Graveyard);
+        if replaced {
+            root.add_counter(source, CounterKind::Finality, 1);
+        }
+        let action = Action::ActivateMana {
+            card: source,
+            ability: 0,
+            production: BLUE,
+            counter_payment: Counters::default(),
+            payment: [0; 6],
+        };
+        let goal = FundingGoal {
+            actor,
+            required: BLUE,
+            generic: 0,
+            reserve: None,
+            source: None,
+        };
+        let world = FundingState::from_game(&root, &goal);
+        let step = world
+            .moves(&goal)
+            .into_iter()
+            .find(|step| world.action(step) == action)
+            .unwrap();
+        let fields = [
+            StatValue::PermanentsSacrificedThisTurn,
+            StatValue::FoodSacrificedThisTurn,
+            StatValue::CluesSacrificedThisTurn,
+            StatValue::ArtifactSacrificedThisTurn,
+            StatValue::ArtifactsPutIntoGraveyardsFromBattlefieldThisTurn,
+        ];
+        let expected = [1, 1, 1, 1, i128::from(!replaced)];
+        assert!(world.visit_applied(&step, &mut |next| {
+            assert_eq!(fields.map(|field| next.value(field, observer)), expected);
+            let query = characteristic_query::CharacteristicQuery::in_world(next);
+            assert_eq!(fields.map(|field| query.value(field, observer)), expected);
+            assert_eq!(query.stats(observer).power, 3);
+            assert!(query.keywords(observer).contains(Keywords::MENACE));
+            true
+        }));
+        assert!(
+            world.cost_departures(&[root.object_ref(graveyard)], Zone::Exile, &mut |next| {
+                let query = characteristic_query::CharacteristicQuery::in_world(next);
+                assert_eq!(
+                    query.value(StatValue::CardsLeftGraveyardThisTurn, observer),
+                    1
+                );
+                assert_eq!(
+                    query.value(StatValue::PermanentsSacrificedThisTurn, observer),
+                    0
+                );
+                true
+            })
+        );
+        assert_eq!(stats(&root, observer), (1, 2));
+        assert_eq!(fields.map(|field| world.value(field, observer)), [0; 5]);
+        act(&mut root, action);
+        assert_eq!(stats(&root, observer), (3, 2));
+        assert!(root.keywords(observer).contains(Keywords::MENACE));
+        assert_eq!(
+            fields.map(|field| stat(&root, field, observer, actor)),
+            expected
+        );
+    }
+}
+
+#[test]
 fn actual_sacrifices_enable_history_guarded_mana_at_the_next_check() {
     const BLUE: Mana = [0, 1, 0, 0, 0, 0];
     const TWO_COLORLESS: Mana = [0, 0, 0, 0, 0, 2];

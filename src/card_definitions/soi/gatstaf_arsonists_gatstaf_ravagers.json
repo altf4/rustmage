@@ -1,0 +1,73 @@
+{
+  "name": "Gatstaf Arsonists // Gatstaf Ravagers",
+  "catalogue_id": 18279,
+  "oracle_id": "cde622fa-a634-409d-962c-1e4c5ddf9b3b",
+  "facts_sha256": "34dc70c11c0a05d6f97fbc1cb611bf1b153ce23074fc7854bb2a0a058283292e",
+  "physical_metadata_sha256": "c910ee1e126cea0959ebe9f519880b9d6fa5566a2afc99e839002458757ce932",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GatstafArsonists.java",
+  "java_sha256": "096e6c7912f4cbbabad395880f5819a024d6c474bf4e8333aa981468eae0be76",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/WerewolfBackTriggeredAbility.java",
+      "sha256": "1c2452ef2b4a0eaa83a21da72dcc0888f1ebe570be4de36c5543f46e30d17a6a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/WerewolfFrontTriggeredAbility.java",
+      "sha256": "80cb401ce122e0c9d4b6547dcab8ec6501c5dea862735c9ac69f3d24923cea46"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/MenaceAbility.java",
+      "sha256": "e9d08dba8430a640c7cf3f2d13bdad8af1f1c877f4b866e9535b797783aaaae2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/TransformingDoubleFacedCard.java",
+      "sha256": "88d793500dc62ce3e2f672a6977b8ce38a603878244c82c564911611aeb2d5fe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SuperType.java",
+      "sha256": "4ec4cf97e8c73dee7d1d0e4be9f4b90eb980dcdcd26698fcb610aed30da9e6cc"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "6ab67098-d3d5-4799-ae03-c734244f370e",
+    "set": "soi",
+    "collector_number": "158",
+    "uri": "https://scryfall.com/card/soi/158/gatstaf-arsonists-gatstaf-ravagers?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/6ab67098-d3d5-4799-ae03-c734244f370e",
+    "type_line": "Creature — Human Werewolf // Creature — Werewolf",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "31da712ddfc9e0d4e27ea4db8ec76f8432daebf423800966280c139506580f8c",
+    "oracle_text_sha256": "e85f9d225d537639fd16ebf6206903d4261316c265d81517ebe775bd543535f5"
+  },
+  "complete": true,
+  "oracle_face": {
+    "oracle_id": "cde622fa-a634-409d-962c-1e4c5ddf9b3b",
+    "index": 0,
+    "sha256": "220f371553f00e26fcf29a8fa94da175e051f5ed160e042d0ee35a8734d99daa"
+  },
+  "rules_tests": [
+    "soi_black_red_cards::red_werewolves_track_last_turn_spells_in_both_directions"
+  ]
+}

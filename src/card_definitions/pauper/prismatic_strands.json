@@ -1,9 +1,9 @@
 {
   "name": "Prismatic Strands",
-  "catalogue_id": 18170,
+  "catalogue_id": 18378,
   "oracle_id": "8e414ad6-ba19-44a1-a291-2e420734a6dd",
   "facts_sha256": "66434859178a5f4fc593c2deef63d99f69162793022050c45f003445f3a456cd",
-  "physical_metadata_sha256": "ac7c1ab3c0711f0aec22a1dd6acf6849181965ee4126ae192cfb2c360a095cc4",
+  "physical_metadata_sha256": "b5ed497c46b9e49449f9845ed5d1b936df968bb02af5563771773a0f8034e9e6",
   "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
   "java_source": "Mage.Sets/src/mage/cards/p/PrismaticStrands.java",
   "java_sha256": "6cb782abbe106f9734e4067a41b4e7bb01f1ea0c1565d9361ccc037c4a996e4a",

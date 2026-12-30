@@ -1152,6 +1152,7 @@ impl Game {
         if matches!(
             spec.kind,
             EffectChoiceKind::SacrificeAndDiscardCard
+                | EffectChoiceKind::MillAndDiscard(_)
                 | EffectChoiceKind::SacrificePermanentsAndDiscardNamed { .. }
                 | EffectChoiceKind::ReturnTappedCreature
                 | EffectChoiceKind::UntapCreatures(_)
@@ -2262,6 +2263,7 @@ impl Game {
             | EffectChoiceKind::ExileOwnedControlledPermanentsRemember
             | EffectChoiceKind::ExileFromHandGraveyardOrControlledPermanent
             | EffectChoiceKind::ReturnDifferentNamedPermanents
+            | EffectChoiceKind::ReturnDistinctManaValuesToHand
             | EffectChoiceKind::CopyDifferentNamedPermanents
             | EffectChoiceKind::ExileControlledUntilSourceLeaves { .. }
             | EffectChoiceKind::DestroyNonbasicLandsForEachPlayer
@@ -2399,6 +2401,7 @@ impl Game {
             | EffectChoiceKind::CloakFromHand
             | EffectChoiceKind::TurnControlledCreatureFaceUp
             | EffectChoiceKind::SacrificeAndDiscardCard
+            | EffectChoiceKind::MillAndDiscard(_)
             | EffectChoiceKind::SacrificePermanentsAndDiscardNamed { .. }
             | EffectChoiceKind::TransformPermanent(_)
             | EffectChoiceKind::AttemptTransformPermanent(_)

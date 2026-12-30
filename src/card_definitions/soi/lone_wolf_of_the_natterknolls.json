@@ -1,0 +1,84 @@
+{
+  "name": "Lone Wolf of the Natterknolls",
+  "catalogue_id": 18343,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "6c3ca61cb1ba68bed82c4d81479fd891002d67cab6f7c11534ec21d511dff799",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HermitOfTheNatterknolls.java",
+  "java_sha256": "7c30a777dcf27bbac7d10041b11eff1fbb6ea7e1934e9972099c0a523ca124ba",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SpellCastOpponentTriggeredAbility.java",
+      "sha256": "84626f91214806489e0cd62e2dfae9fb0f0e510af41d84ca8bdd20d94ca9d9f3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/WerewolfBackTriggeredAbility.java",
+      "sha256": "1c2452ef2b4a0eaa83a21da72dcc0888f1ebe570be4de36c5543f46e30d17a6a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/WerewolfFrontTriggeredAbility.java",
+      "sha256": "80cb401ce122e0c9d4b6547dcab8ec6501c5dea862735c9ac69f3d24923cea46"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/MyTurnCondition.java",
+      "sha256": "a6c7cf96d2fdec34c9c999ad4b486627d257eeac9b7e7de139f104ac1ef45d90"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DrawCardSourceControllerEffect.java",
+      "sha256": "efa83a2226b5e0cfa705be5b96a271da2a1b4c5a43c6efd157dcf237adb235f2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/TransformingDoubleFacedCard.java",
+      "sha256": "88d793500dc62ce3e2f672a6977b8ce38a603878244c82c564911611aeb2d5fe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "d5e84d80-b5a6-4cd1-9f31-f6ca46bf2c0c",
+    "set": "soi",
+    "collector_number": "209",
+    "uri": "https://scryfall.com/card/soi/209/hermit-of-the-natterknolls-lone-wolf-of-the-natterknolls?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/d5e84d80-b5a6-4cd1-9f31-f6ca46bf2c0c",
+    "type_line": "Creature — Human Werewolf // Creature — Werewolf",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "aa06e1be12959c6cec310d959ee2d5c53fc28dff1d67425df4c7fc898d1d9507",
+    "oracle_text_sha256": "3106bd98893cb7d357f468bc72f6bf2ec5d00256cd7fd3442d6277123518e34d"
+  },
+  "complete": true,
+  "oracle_face": {
+    "oracle_id": "6d32f688-a854-4d82-b654-d720b93fb766",
+    "index": 1,
+    "sha256": "f04c73f1e0b0e625c67ae4ade9eab3f226354ddd7b25daa7ca6276eaa9d32d4c"
+  },
+  "rules_tests": [
+    "soi_green_gold_cards::werewolves_transform_on_a_quiet_turn_and_back_after_one_player_casts_twice",
+    "soi_green_gold_cards::hermit_rewards_only_opposing_spells_during_its_controllers_turn"
+  ]
+}

@@ -763,6 +763,13 @@ impl Game {
                     self.prevent_next_controller_untaps(ids);
                 }
             }
+            ModifyThenUntap { stats, keywords } => {
+                for &id in &ids {
+                    self.state.objects[id as usize].growth += stats;
+                }
+                self.grant_keyword_effects(&ids, source(), keywords);
+                self.untap_objects(&ids, untap_rules::UntapCause::Effect);
+            }
             Untap {
                 power,
                 toughness,

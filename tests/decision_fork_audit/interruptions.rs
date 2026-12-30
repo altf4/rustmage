@@ -12,7 +12,7 @@ pub(super) fn exercise(audit: &mut Audit) {
             BecomeDayNight(DayNight::Night),
             BecomeDayNight(DayNight::Day),
         ]);
-        let name = "Curse of Leeches";
+        let name = "Curse of Leeches // Leeching Lurker";
         let mut t = Deal::new(&[name, "Opt"]).rules("Opt", &CYCLE).start(audit);
         let curse = t.id(name);
         t.cast(name, Some(Target::Player(P1)));
@@ -24,8 +24,54 @@ pub(super) fn exercise(audit: &mut Audit) {
         assert_eq!(t.game().object_view(curse).attached_to_player, Some(P0));
     }
     {
+        const NIGHT: CardRules = spell(&[BecomeDayNight(DayNight::Night)]);
+        const DAY: CardRules = spell(&[BecomeDayNight(DayNight::Day)]);
+        const EQUIPMENT: CardRules = CardRules {
+            effect: Effect::Permanent,
+            activated: &[ActivatedAbility::equip(ManaCost::with_symbols(1, &[]))],
+            triggers: &[TriggeredAbility::untargeted(
+                TriggerCondition::EquippedCreatureTransforms,
+                &[Instruction::gain_life(1)],
+            )],
+            ..CardRules::EMPTY
+        };
+        let curse = "Curse of Leeches // Leeching Lurker";
+        let equipment = "Short Sword";
+        let mut t = Deal::new(&[curse, equipment, "Opt", "Unsummon"])
+            .rules("Opt", &NIGHT)
+            .rules("Unsummon", &DAY)
+            .rules(equipment, &EQUIPMENT)
+            .start(audit);
+        let bearer = t.id(curse);
+        t.cast(curse, Some(Target::Player(P1)));
+        t.pass();
+        t.resolve("Opt");
+        t.resolve(equipment);
+        t.announce_ability(equipment, 0);
+        t.act(Action::ChooseTarget {
+            target: Target::Card(bearer),
+        });
+        if t.game().legal_actions().contains(&Action::FinishTargets) {
+            t.act(Action::FinishTargets);
+        }
+        t.finish_payment();
+        t.pass();
+        let equipped = t.id(equipment);
+        assert_eq!(
+            t.game().object_view(equipped).attached_to,
+            Some(t.game().object_ref(bearer))
+        );
+        let before = t.game().state.players[P0.index()].life;
+        t.resolve("Unsummon");
+        assert_eq!(t.kind(), K::AsTransform);
+        t.act(Action::ChooseAuraPlayerAttachment { player: P1 });
+        assert_eq!(t.game().object_view(equipped).attached_to, None);
+        t.pass();
+        assert_eq!(t.game().state.players[P0.index()].life, before + 1);
+    }
+    {
         const MILL: CardRules = spell(&[Instruction::mill(PlayerSet::Controller, 2)]);
-        let name = "Ludevic, Necrogenius";
+        let name = "Ludevic, Necrogenius // Olag, Ludevic's Hubris";
         let mut t = Deal::new(&["Opt", name])
             .top(&["Grizzly Bears", "Bear Cub", "Forest"])
             .rules("Opt", &MILL)

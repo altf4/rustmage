@@ -1,0 +1,68 @@
+{
+  "name": "Dissension in the Ranks",
+  "catalogue_id": 18272,
+  "oracle_id": "717266b6-2bbc-4a04-8f30-e3eaf0283acd",
+  "facts_sha256": "f5f0ca84b897331f2333de21b58cd319f1e58819151e216d96e4f649a8f05e74",
+  "physical_metadata_sha256": "ee77d9c429e3028e719c4d4714ca381546d23ad449c46e637e2c310ce6f33028",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/d/DissensionInTheRanks.java",
+  "java_sha256": "f1b4fa951a2f9f882d14c5f7029857dd4cbcb829b8798d4f5858d567cd71d65c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/FightTargetsEffect.java",
+      "sha256": "e562370eb9b15a7fc0db16f44b32e8dce627719fc405b2bc09eb8dad21f8edc2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
+      "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/other/AnotherTargetPredicate.java",
+      "sha256": "0bd31702560d09b13d609b0d6b4ca2a84fe7a880970798a8e1b3fd6b76f3e47c"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/permanent/BlockingPredicate.java",
+      "sha256": "1fcfe3517912ad061f7fdd895594aa6780b6b08e5bcb34df86191c19369ae735"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "2c1b563a-7856-40bf-954a-a0110ed4880d",
+    "set": "soi",
+    "collector_number": "152",
+    "uri": "https://scryfall.com/card/soi/152/dissension-in-the-ranks?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2c1b563a-7856-40bf-954a-a0110ed4880d",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "31da712ddfc9e0d4e27ea4db8ec76f8432daebf423800966280c139506580f8c",
+    "oracle_text_sha256": "25ba0db350b1af2cfccd6b18ce6bc3e1d5539b3486e9ce8d78b37a141b7d6926"
+  },
+  "complete": true,
+  "rules_tests": [
+    "soi_black_red_cards::dissension_requires_two_distinct_blockers_to_fight"
+  ]
+}

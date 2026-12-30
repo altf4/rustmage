@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(1, 1),
     triggers: &[
-        TriggeredAbility::enters(&[Instruction::create_tokens(Card(5296), 1)]),
+        TriggeredAbility::enters(&[Instruction::investigate(Card(5296), 1)]),
         TriggeredAbility::untargeted(
             TriggerCondition::Sacrificed {
                 filter: SacrificeFilter::ARTIFACT,

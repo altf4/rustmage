@@ -18,6 +18,8 @@ thread_local! {
 pub(in crate::engine) const MAX_COST_CLAUSES: usize = 16;
 pub(in crate::engine) const MAX_DEPARTURES: usize = 32;
 
+type CostMoveDestination = (Option<Zone>, Option<(Player, u8)>);
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
 enum CostWeight {
@@ -226,7 +228,7 @@ impl CostContext {
                 .or(a.total_cost)
                 .or(a.cost)
                 .or_else(|| {
-                    if !a.ordered_craft() {
+                    if !a.ordered_craft() && !a.ordered_mill() {
                         return None;
                     }
                     let StackKind::ActivatedAbility { ability } = a.item.kind else {
@@ -360,7 +362,9 @@ impl FundingState<'_> {
                 .iter()
                 .filter(|row| !row.paid)
                 .any(|row| match row.clause {
-                    CastCostClause::CraftSource => c.source == source,
+                    CastCostClause::CraftSource | CastCostClause::SacrificeSource => {
+                        c.source == source
+                    }
                     CastCostClause::Additional => c.additional.is_some_and(|spec| {
                         !matches!(
                             spec.kind.payment_kind(),
@@ -563,6 +567,8 @@ impl FundingState<'_> {
                 | CastCostClause::Escape(_)
                 | CastCostClause::Additional
                 | CastCostClause::CraftSource
+                | CastCostClause::SacrificeSource
+                | CastCostClause::Mill(_)
                 | CastCostClause::Mana
                 | CastCostClause::Life(_)
                 | CastCostClause::AlternativeLife(_)
@@ -888,6 +894,8 @@ impl FundingState<'_> {
                             | SpellCastLimitExceptCreatureType { .. }
                             | SpellCostPerTarget { .. }
                             | OpponentSpellsTargetingSourceGenericCost(_)
+                            | OpponentSpellsTargetingSourceReduction(_)
+                            | ControlledSpellsTargetingEnchantedPlayerReduction(_)
                             | OpposingSpellTaxPerControlledKeywordCreature { .. }
                             | ControlledPermanentTargetTax { .. }
                             | OpponentSpellTargetBundleTax { .. }
@@ -1220,6 +1228,162 @@ impl FundingState<'_> {
             .get(self.resource_by_id[id as usize])
             .map_or(Keywords::NONE, |r| self.keywords(r))
     }
+    /// Price only colors that can be added by this particular sacrifice.
+    /// Reuse the same pre-move replacement rules as the selected cost batch.
+    pub(in crate::engine) fn sacrifice_reaches_graveyard(&self, id: CardId) -> bool {
+        self.cost_move_destinations(
+            &self.reference(id),
+            CharacteristicWorld::kinds(self, id),
+            Zone::Graveyard,
+            &std::cell::OnceCell::new(),
+        )
+        .first()
+        .is_some_and(|(zone, _)| *zone == Some(Zone::Graveyard))
+    }
+
+    fn cost_move_destinations(
+        &self,
+        r: &ObjectRef,
+        kinds: u16,
+        requested: Zone,
+        discard_providers: &std::cell::OnceCell<Vec<CardId>>,
+    ) -> Vec<CostMoveDestination> {
+        let o = self.object(r.card);
+        let prevented = self.zone_move_prevented(*r, requested);
+        let exile_on_exit = zone_replacements::exile_on_battlefield_exit(self, *r, requested);
+        if requested != Zone::Graveyard {
+            let destination = if exile_on_exit {
+                Zone::Exile
+            } else {
+                requested
+            };
+            let cannot_exile =
+                destination == Zone::Exile && self.graveyard_exile_prohibited(r.card);
+            return vec![((!prevented && !cannot_exile).then_some(destination), None)];
+        }
+        let own = o.card.zone_replacement();
+        let own_available = o.zone != Zone::Battlefield || self.printed_abilities_available(r.card);
+        let shuffle = own_available && own == Some(ZoneReplacementRule::RevealShuffleSelf);
+        let exile_self = own_available
+            && (own == Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard)
+                || o.zone == Zone::Battlefield
+                    && matches!(
+                        own,
+                        Some(
+                            ZoneReplacementRule::ExileSelfCreatureDeath
+                                | ZoneReplacementRule::ExileSelfDeathWithCounters { .. }
+                        )
+                    ));
+        let providers = if o.zone == Zone::Hand {
+            legality_work::rows(
+                discard_providers.get_or_init(|| zone_replacements::hand_graveyard_providers(self)),
+            )
+        } else {
+            self.static_sources()
+        };
+        let exile =
+            providers.iter().any(|&id| {
+                let p = self.object(id);
+                p.zone == Zone::Battlefield
+                && self.printed_abilities_available(id)
+                && match p.card.zone_replacement() {
+                    Some(ZoneReplacementRule::ExileAllCardsAndTokens) => {
+                        o.is_card() || o.is_token()
+                    }
+                    Some(ZoneReplacementRule::ExileControllerGraveyard) => {
+                        (o.is_card() || o.is_token()) && p.controller == o.owner
+                    }
+                    Some(ZoneReplacementRule::ExileControllerGraveyardCyclingCards) => {
+                        o.is_card() && p.controller == o.owner
+                            && zone_replacements::has_available_cycling(self, r.card)
+                    }
+                    Some(
+                        rule @ (ZoneReplacementRule::ExileOpponentGraveyardCards
+                        | ZoneReplacementRule::ExileUncontrolledOpponentGraveyardCardsLinked),
+                    ) => zone_replacements::opponent_graveyard_card_matches(
+                        rule, p.controller, o.owner, o.controller, o.zone, o.is_card(),
+                    ),
+                    Some(
+                        ZoneReplacementRule::ExileOpposingNontokenCreatureDeath { .. }
+                        | ZoneReplacementRule::ExileOpposingNontokenCreatureDeathWithCounter(_),
+                    ) => {
+                        o.zone == Zone::Battlefield
+                            && kinds & 1 != 0
+                            && p.controller != o.controller
+                            && !o.is_token()
+                    }
+                    Some(
+                        ZoneReplacementRule::ExileOpposingCreatureDeath { .. }
+                        | ZoneReplacementRule::ExileOpposingCreatureDeathLinked
+                        | ZoneReplacementRule::ExileOpposingCreatureDeathPlain,
+                    ) => {
+                        o.zone == Zone::Battlefield
+                            && kinds & 1 != 0
+                            && p.controller != o.controller
+                    }
+                    Some(ZoneReplacementRule::ExileInstantSorceryCards) => {
+                        kinds & 12 != 0 && o.is_card()
+                    }
+                    _ => false,
+                }
+            }) || (o.zone == Zone::Battlefield
+                && (self.counter_count(r.card, CounterKind::Finality) > 0
+                    || self.game.opponent_death_exile_applies(o.controller, kinds)
+                    || (kinds & 1 != 0 && self.live_damage_exile(*r))
+                    || self
+                        .game
+                        .state
+                        .death_exile_replacements
+                        .as_ref()
+                        .is_some_and(|rules| {
+                            rules.iter().any(|rule| {
+                                rule.object == *r && rule.expires_turn == self.game.state.turn
+                            })
+                        })));
+        let mut choices = Vec::new();
+        if shuffle && !exile_on_exit {
+            choices.push((Some(Zone::Library), None));
+        }
+        let madness = o.zone == Zone::Hand
+            && (zone_replacements::discard_with_madness(o.card)
+                || zone_replacements::discard_with_granted_madness(self, r.card));
+        if exile_self
+            || exile_on_exit
+            || exile
+            || madness
+            || self.game.turn_exiles_graveyard_card(o)
+        {
+            choices.push((Some(Zone::Exile), None));
+        }
+        if o.zone == Zone::Battlefield && kinds & 1 != 0 && !o.is_token() {
+            let mut gains = linear::IdSet::default();
+            for &id in self.static_sources() {
+                let provider = self.object(id);
+                let Some(ZoneReplacementRule::ExileOpposingNontokenCreatureDeathLinked { life }) =
+                    provider.card.zone_replacement()
+                else {
+                    continue;
+                };
+                if provider.zone == Zone::Battlefield
+                    && provider.controller != o.controller
+                    && self.printed_abilities_available(id)
+                {
+                    let choice = (Some(Zone::Exile), Some((provider.controller, life)));
+                    if gains.insert((u128::from(life) << 1) | provider.controller.index() as u128) {
+                        choices.push(choice);
+                    }
+                }
+            }
+        }
+        if prevented {
+            choices.push((None, None));
+        }
+        if choices.is_empty() {
+            choices.push((Some(Zone::Graveyard), None));
+        }
+        choices
+    }
+
     pub(super) fn cost_departures(
         &self,
         objects: &[ObjectRef],
@@ -1262,131 +1426,21 @@ impl FundingState<'_> {
                         .find(|row| row.object == *r)
                         .map(|row| row.entry),
                     object.is_card(),
-                    has_subtype("Food"),
+                    (has_subtype("Food"), has_subtype("Clue")),
                     (!has_subtype("Zombie"), !has_subtype("Skeleton")),
                 )
             })
             .collect();
-        let destinations = objects
-            .iter()
-            .zip(&before_facts)
-            .map(|(r, &(_, _, _, kinds, _, _, _, _))| {
-                let o = self.object(r.card);
-                let prevented = self.zone_move_prevented(*r, requested);
-                let exile_on_exit = zone_replacements::exile_on_battlefield_exit(self, *r, requested);
-                if requested != Zone::Graveyard {
-                    let destination = if exile_on_exit { Zone::Exile } else { requested };
-                    let cannot_exile =
-                        destination == Zone::Exile && self.graveyard_exile_prohibited(r.card);
-                    return vec![((!prevented && !cannot_exile).then_some(destination), None)];
-                }
-                let own = o.card.zone_replacement();
-                let own_available =
-                    o.zone != Zone::Battlefield || self.printed_abilities_available(r.card);
-                let shuffle = own_available && own == Some(ZoneReplacementRule::RevealShuffleSelf);
-                let exile_self = own_available
-                    && (own == Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard)
-                        || o.zone == Zone::Battlefield
-                            && matches!(
-                                own,
-                                Some(ZoneReplacementRule::ExileSelfCreatureDeath
-                                    | ZoneReplacementRule::ExileSelfDeathWithCounters { .. })
-                            ));
-                let exile = self.static_sources().iter().any(|&id| {
-                    let p = self.object(id);
-                    p.zone == Zone::Battlefield
-                        && self.printed_abilities_available(id)
-                        && match p.card.zone_replacement() {
-                            Some(ZoneReplacementRule::ExileAllCardsAndTokens) => {
-                                o.is_card() || o.is_token()
-                            }
-                            Some(ZoneReplacementRule::ExileControllerGraveyard) => {
-                                (o.is_card() || o.is_token()) && p.controller == o.owner
-                            }
-                            Some(ZoneReplacementRule::ExileControllerGraveyardCyclingCards) => {
-                                o.is_card() && p.controller == o.owner
-                                    && zone_replacements::has_available_cycling(self, r.card)
-                            }
-                            Some(
-                                rule @ (ZoneReplacementRule::ExileOpponentGraveyardCards
-                                | ZoneReplacementRule::ExileUncontrolledOpponentGraveyardCardsLinked),
-                            ) => zone_replacements::opponent_graveyard_card_matches(
-                                rule, p.controller, o.owner, o.controller, o.zone, o.is_card(),
-                            ),
-                            Some(
-                                ZoneReplacementRule::ExileOpposingNontokenCreatureDeath { .. }
-                                | ZoneReplacementRule::ExileOpposingNontokenCreatureDeathWithCounter(_),
-                            ) => {
-                                o.zone == Zone::Battlefield
-                                    && kinds & 1 != 0
-                                    && p.controller != o.controller
-                                    && !o.is_token()
-                            }
-                            Some(
-                                ZoneReplacementRule::ExileOpposingCreatureDeath { .. }
-                                | ZoneReplacementRule::ExileOpposingCreatureDeathLinked
-                                | ZoneReplacementRule::ExileOpposingCreatureDeathPlain,
-                            ) => {
-                                o.zone == Zone::Battlefield
-                                    && kinds & 1 != 0
-                                    && p.controller != o.controller
-                            }
-                            Some(ZoneReplacementRule::ExileInstantSorceryCards) => {
-                                kinds & 12 != 0 && o.is_card()
-                            }
-                            _ => false,
-                        }
-                }) || (o.zone == Zone::Battlefield
-                    && (self.counter_count(r.card, CounterKind::Finality) > 0
-                        || self.game.opponent_death_exile_applies(o.controller, kinds)
-                        || (kinds & 1 != 0 && self.live_damage_exile(*r))
-                        || self
-                            .game
-                            .state
-                            .death_exile_replacements
-                            .as_ref()
-                            .is_some_and(|rules| {
-                                rules.iter().any(|rule| {
-                                    rule.object == *r && rule.expires_turn == self.game.state.turn
-                                })
-                            })));
-                let mut choices = Vec::new();
-                if shuffle && !exile_on_exit {
-                    choices.push((Some(Zone::Library), None));
-                }
-                if exile_self || exile_on_exit || exile || self.game.turn_exiles_graveyard_card(o) {
-                    choices.push((Some(Zone::Exile), None));
-                }
-                if o.zone == Zone::Battlefield && kinds & 1 != 0 && !o.is_token() {
-let mut gains=linear::IdSet::default();
-                    for &id in self.static_sources() {
-                        let provider = self.object(id);
-                        let Some(ZoneReplacementRule::ExileOpposingNontokenCreatureDeathLinked {
-                            life,
-                        }) = provider.card.zone_replacement()
-                        else {
-                            continue;
-                        };
-                        if provider.zone == Zone::Battlefield
-                            && provider.controller != o.controller
-                            && self.printed_abilities_available(id)
-                        {
-                            let choice = (Some(Zone::Exile), Some((provider.controller, life)));
-if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
-                                choices.push(choice);
-                            }
-                        }
-                    }
-                }
-                if prevented {
-                    choices.push((None, None));
-                }
-                if choices.is_empty() {
-                    choices.push((Some(Zone::Graveyard), None));
-                }
-                choices
-            })
-            .collect::<Vec<_>>();
+        let destinations = ability_evaluation::during_visit(self, || {
+            let discard_providers = std::cell::OnceCell::new();
+            objects
+                .iter()
+                .zip(&before_facts)
+                .map(|(r, &(_, _, _, kinds, _, _, _, _))| {
+                    self.cost_move_destinations(r, kinds, requested, &discard_providers)
+                })
+                .collect::<Vec<_>>()
+        });
         let mut initial = self.clone();
         // These costs move one simultaneous group. Freeze all source facts
         // before any member or a layer provider leaves that world.
@@ -1405,7 +1459,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                 kinds,
                 meld,
                 was_card,
-                food,
+                artifact_subtypes,
                 (non_zombie, non_skeleton),
             ),
         ) in objects.iter().zip(destinations).zip(&before_facts)
@@ -1467,12 +1521,8 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                     .checked_add(1)
                     .capacity("projected graveyard departure history exhausted");
             }
-            if food && zone != Zone::Battlefield {
-                n.food_sacrificed[controller.index()] = true;
-            }
-            if before_zone == Zone::Battlefield && kinds & 16 != 0 {
-                n.zone_change_turn_history
-                    .record_artifact_cost_departure(controller, requested, zone);
+            if before_zone == Zone::Battlefield {
+                n.record_cost_departure(controller, kinds, artifact_subtypes, requested, zone);
             }
             n.project_nonbattlefield_move(*r, zone, meld.map(|entry| entry.front_cards[0]));
             if let Some(entry) = meld {
@@ -2375,6 +2425,37 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                     }
                 }
             }
+            CastCostClause::Mill(cards) => {
+                // A projected life payment may already have exiled some
+                // cards. Count physical cards still in the library without
+                // moving them or checking any hidden characteristics.
+                let required = usize::from(cards);
+                let available = self.game.state.players[c.actor.index()]
+                    .library
+                    .iter()
+                    .rev()
+                    .filter(|&&id| {
+                        let object = self.object(id);
+                        object.zone == Zone::Library && object.is_card()
+                    })
+                    .take(required)
+                    .count();
+                if available == required && accept(self, &later, &rest) {
+                    return true;
+                }
+            }
+            CastCostClause::SacrificeSource => {
+                if self.reference(c.source.card) == c.source
+                    && self.object(c.source.card).zone == Zone::Battlefield
+                    && self.object(c.source.card).controller == c.actor
+                    && !self.sacrifice_payment_prohibited(c.source.card)
+                    && self.cost_departures(&[c.source], Zone::Graveyard, &mut |world| {
+                        accept(world, &later, &rest)
+                    })
+                {
+                    return true;
+                }
+            }
             CastCostClause::CraftSource => {
                 if self.reference(c.source.card) == c.source
                     && self.object(c.source.card).zone == Zone::Battlefield
@@ -2931,29 +3012,28 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
                         == Some(ZoneReplacementRule::ExileControllerGraveyardCyclingCards)
                     && self.printed_abilities_available(id)
             });
-            let Some(discard) = hand.min_by_key(|r| {
-                let card = r.object.card;
-                let replaced = matches!(
-                    card.zone_replacement(),
-                    Some(
-                        ZoneReplacementRule::RevealShuffleSelf
-                            | ZoneReplacementRule::ExileSelfInsteadOfGraveyard
-                    )
-                ) || (exile_spells && card.kind_mask() & 12 != 0)
-                    || (exile_cycling && zone_replacements::has_available_cycling(self, r.id))
-                    || zone_replacements::discard_with_madness(card);
-                (!replaced, card.fixed_mana_value())
-            }) else {
-                return false;
+            let choose_discard = || {
+                hand.min_by_key(|r| {
+                    let card = r.object.card;
+                    let replaced = matches!(
+                        card.zone_replacement(),
+                        Some(
+                            ZoneReplacementRule::RevealShuffleSelf
+                                | ZoneReplacementRule::ExileSelfInsteadOfGraveyard
+                        )
+                    ) || (exile_spells && card.kind_mask() & 12 != 0)
+                        || (exile_cycling && zone_replacements::has_available_cycling(self, r.id))
+                        || zone_replacements::discard_with_madness(card)
+                        || zone_replacements::discard_with_granted_madness(self, r.id);
+                    (!replaced, card.fixed_mana_value())
+                })
             };
-            let destination = if zone_replacements::discard_with_madness(discard.object.card) {
-                Zone::Exile
-            } else {
-                Zone::Graveyard
+            let Some(discard) = ability_evaluation::during_visit(self, choose_discard) else {
+                return false;
             };
             return self.cost_departures(
                 &[self.reference(discard.id)],
-                destination,
+                Zone::Graveyard,
                 &mut |world| accept(world, later, remaining),
             );
         }
@@ -3610,7 +3690,7 @@ impl Game {
         spec: AdditionalCost,
         craft: bool,
     ) -> bool {
-        let Some((source, ..)) = goal.source.as_ref() else {
+        let Some((source, ability, _, definition, ..)) = goal.source.as_ref() else {
             return false;
         };
         let purpose = self.funding_purpose(&goal);
@@ -3629,6 +3709,9 @@ impl Game {
             clauses: std::iter::once(CastCostClause::Mana)
                 .chain(craft.then_some(CastCostClause::CraftSource))
                 .chain(CastCostClause::activation_discard(spec.kind))
+                .chain(CastCostClause::activation_mill(
+                    definition.activation(*ability).cost,
+                ))
                 .chain(std::iter::once(CastCostClause::Additional))
                 .map(|clause| CastCostRow {
                     clause,
@@ -3824,25 +3907,25 @@ impl Game {
         false
     }
 
-    pub(in crate::engine) fn visit_compound_spell_cost_choices(
+    pub(in crate::engine) fn visit_compound_cost_choices(
         &self,
         proposed: Option<&Action>,
         emit: &mut dyn FnMut(Action) -> bool,
     ) -> Option<bool> {
         let a = self.state.announcing.as_ref()?;
-        if a.item.kind != StackKind::Spell {
-            return None;
-        }
-        let sacrifice = a.printed_additional_cost()?;
-        if sacrifice.kind != EffectChoiceKind::SacrificeAndDiscardCard {
-            return None;
-        }
         let costs = a.cast_costs.as_ref()?;
         let active = usize::from(costs.active?);
         let clause = costs.clauses[active].clause;
+        let printed = a.printed_additional_cost()?;
+        let mill = match (a.item.kind, printed.kind) {
+            (StackKind::Spell, EffectChoiceKind::SacrificeAndDiscardCard) => false,
+            (StackKind::ActivatedAbility { .. }, EffectChoiceKind::MillAndDiscard(_)) => true,
+            _ => return None,
+        };
         let (spec, zone) = match clause {
-            CastCostClause::Additional => (sacrifice, Zone::Battlefield),
-            CastCostClause::PrintedDiscard { .. } => {
+            CastCostClause::Additional if mill => (printed, Zone::Hand),
+            CastCostClause::Additional => (printed, Zone::Battlefield),
+            CastCostClause::PrintedDiscard { .. } if !mill => {
                 (clause.origin_object_payment()?.0, Zone::Hand)
             }
             _ => return None,
@@ -3872,13 +3955,19 @@ impl Game {
         };
         let mut world = self.cast_cost_world(a);
         let context = world.cast_costs.as_ref()?;
-        // After the mana window, an ordinary pool remains spendable after
-        // either choice. The only material obligations occupy disjoint zones,
-        // so one witness for the other clause suffices for the entire cohort.
-        // Individual mana grants are irrelevant once these funding facts hold.
+        // With the mana window closed and any unpaid mana already floated,
+        // the hand and battlefield payments occupy disjoint zones. A mill
+        // activation can only sacrifice its own source, if still unpaid.
+        // Exclude life replacements that could consume the same library.
+        // The stable-world check below rules out changes to cost permissions
+        // and linked returns. One completion then witnesses every discard.
         let independent = exact.is_none()
-            && sacrifice.filter == SacrificeFilter::CREATURE
             && context.mana_closed
+            && if mill {
+                printed.filter == SacrificeFilter::ANY && !world.life_replacement_possible
+            } else {
+                printed.filter == SacrificeFilter::CREATURE
+            }
             && legality_work::rows(&context.clauses).iter().all(|row| {
                 row.paid
                     || match row.clause {
@@ -3893,7 +3982,11 @@ impl Game {
                                     )
                                 })
                         }
-                        CastCostClause::PrintedDiscard { .. } | CastCostClause::Additional => true,
+                        CastCostClause::Additional => true,
+                        CastCostClause::PrintedDiscard { .. } => !mill,
+                        CastCostClause::Life(_)
+                        | CastCostClause::Mill(_)
+                        | CastCostClause::SacrificeSource => mill,
                         _ => false,
                     }
             })

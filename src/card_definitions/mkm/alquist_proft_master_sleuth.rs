@@ -1,7 +1,7 @@
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(3, 3),
     keywords: Keywords::VIGILANCE,
-    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+    triggers: &[TriggeredAbility::enters(&[Instruction::investigate(
         Card(5296),
         1,
     )])],

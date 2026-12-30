@@ -395,14 +395,23 @@ impl Game {
         if !events.iter().any(|event| event.combat && event.amount > 0) {
             return;
         }
-        let observes = |ability: &crate::cards::TriggeredAbility| {
-            !ability.condition.is_granted()
-                && matches!(
-                    ability.condition.event(),
-                    TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle
-                        | TriggerCondition::AttachedDealtCombatDamageToCreature
-                )
+        const PLAYERS: usize = 0;
+        const PLAYERS_AND_BATTLES: usize = 1;
+        const CREATURES: usize = 2;
+        let bucket = |ability: &crate::cards::TriggeredAbility| {
+            if ability.condition.is_granted() {
+                return None;
+            }
+            match ability.condition.event() {
+                TriggerCondition::AttachedDealtCombatDamageToPlayer => Some(PLAYERS),
+                TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle => {
+                    Some(PLAYERS_AND_BATTLES)
+                }
+                TriggerCondition::AttachedDealtCombatDamageToCreature => Some(CREATURES),
+                _ => None,
+            }
         };
+        let mut bearers = linear::IdSet::default();
         let observers: Vec<_> = self
             .state
             .damage_sources
@@ -413,46 +422,87 @@ impl Game {
                 (self.on_battlefield(id)
                     && self.on_battlefield(bearer.card)
                     && self.object_ref(bearer.card) == bearer
-                    && self.has_trigger(id, observes))
-                .then_some((id, bearer))
+                    && self.has_trigger(id, |ability| bucket(ability).is_some()))
+                .then(|| {
+                    bearers.insert(linear::identity(Some(bearer)));
+                    (id, bearer)
+                })
             })
             .collect();
-        for (id, dealer) in observers {
-            let mut hits = std::collections::BTreeMap::<_, u128>::new();
-            for event in events.iter().filter(|event| {
+        if observers.is_empty() {
+            return;
+        }
+
+        let mut hits: Vec<_> = events
+            .iter()
+            .filter(|event| {
                 event.combat
                     && event.amount > 0
-                    && event.source.reference == dealer
                     && event.source.facts.battlefield
                     && event.source.facts.is_creature()
-            }) {
-                let Some(recipient) = self.damage_recipient(event.target, 1 | BATTLE_KIND) else {
-                    continue;
+            })
+            .filter_map(|event| {
+                let dealer = linear::identity(Some(event.source.reference));
+                if !bearers.contains(dealer) {
+                    return None;
+                }
+                let recipient = match event.target {
+                    Target::Player(player) => DamageRecipient::Player(player),
+                    Target::Card(id) if self.on_battlefield(id) => {
+                        DamageRecipient::Permanent(self.object_ref(id))
+                    }
+                    _ => return None,
                 };
-                let amount = hits.entry(recipient).or_default();
-                *amount = amount
-                    .checked_add(event.amount as u128)
-                    .capacity("equipped combat damage exhausted");
+                Some((dealer, recipient, event.amount as u128))
+            })
+            .collect();
+        // Match the previous recipient order within each observer's triggers.
+        linear::order(&mut hits, |&(_, recipient, _)| match recipient {
+            DamageRecipient::Player(player) => player.index() as u128,
+            DamageRecipient::Permanent(object) => 2 + linear::identity(Some(object)),
+        });
+        linear::order(&mut hits, |&(dealer, _, _)| dealer);
+        type DamageBuckets = [Vec<(DamageRecipient, u128)>; 3];
+        let mut by_bearer = linear::IdMap::<DamageBuckets>::default();
+        let mut permanent_kinds = linear::IdMap::<Option<u16>>::default();
+        for group in hits.chunk_by(|a, b| (a.0, a.1) == (b.0, b.1)) {
+            let (dealer, recipient, _) = group[0];
+            let amount = group.iter().fold(0u128, |total, &(_, _, amount)| {
+                total
+                    .checked_add(amount)
+                    .capacity("equipped combat damage exhausted")
+            });
+            let rows = by_bearer.entry(dealer);
+            match recipient {
+                DamageRecipient::Player(_) => {
+                    rows[PLAYERS].push((recipient, amount));
+                    rows[PLAYERS_AND_BATTLES].push((recipient, amount));
+                }
+                DamageRecipient::Permanent(object) => {
+                    let kinds = *permanent_kinds
+                        .entry(linear::identity(Some(object)))
+                        .get_or_insert_with(|| self.current_kinds(object.card));
+                    if kinds & 1 != 0 {
+                        rows[CREATURES].push((recipient, amount));
+                    }
+                    if kinds & BATTLE_KIND != 0 {
+                        rows[PLAYERS_AND_BATTLES].push((recipient, amount));
+                    }
+                }
             }
-            if hits.is_empty() {
+        }
+
+        for (id, dealer) in observers {
+            let Some(rows) = by_bearer.get(linear::identity(Some(dealer))) else {
+                continue;
+            };
+            if rows.iter().all(Vec::is_empty) {
                 continue;
             }
             let source = self.object_view(id);
             for (index, ability) in source.trigger_templates() {
-                if observes(ability) {
-                    let creatures = ability.condition.event()
-                        == TriggerCondition::AttachedDealtCombatDamageToCreature;
-                    for (&recipient, &amount) in &hits {
-                        let matches = match recipient {
-                            DamageRecipient::Player(_) => !creatures,
-                            DamageRecipient::Permanent(object) => {
-                                let mask = if creatures { 1 } else { BATTLE_KIND };
-                                self.current_kinds(object.card) & mask != 0
-                            }
-                        };
-                        if !matches {
-                            continue;
-                        }
+                if let Some(group) = bucket(ability) {
+                    for &(recipient, amount) in &rows[group] {
                         let receipt = CreatureCombatEventView { dealer, amount };
                         self.queue_combat_damage_recipient(
                             &source, index, None, recipient, receipt,

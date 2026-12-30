@@ -1,0 +1,63 @@
+{
+  "name": "Gloomwidow",
+  "catalogue_id": 18340,
+  "oracle_id": "e5139376-cdb1-4f1e-b417-b956d6b713b9",
+  "facts_sha256": "a8831445e53bfc29094b1333c438c3dc071fc66cda5d2677b61f4e759b7b61c1",
+  "physical_metadata_sha256": "2d3b149040dbf9d02cc38401fead557043c7a903e8b41fce0e719c96a1c87107",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/Gloomwidow.java",
+  "java_sha256": "edce18f0ffc4b05549a98f66aaaf1b0c532997e3695860b5f1124639a2f43f1b",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/CanBlockOnlyFlyingAbility.java",
+      "sha256": "87823f56d6bf407f68e320a5a06c155e80f2a6fbd86725fdf83f1fb6367e00cd"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/ReachAbility.java",
+      "sha256": "99cf1067899dff68c26a4d403159b7f70653df59b029831c5b4979f4e2afc559"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "ee04dfd8-e704-46d7-bdf8-b0b2ee747a49",
+    "set": "soi",
+    "collector_number": "206",
+    "uri": "https://scryfall.com/card/soi/206/gloomwidow?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ee04dfd8-e704-46d7-bdf8-b0b2ee747a49",
+    "type_line": "Creature — Spider",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "aa06e1be12959c6cec310d959ee2d5c53fc28dff1d67425df4c7fc898d1d9507",
+    "oracle_text_sha256": "2bfc21925f4ab6f261fd1b7e6ddd896572068babf8a5f6ab14369c0f15629f6a"
+  },
+  "complete": true,
+  "rules_tests": [
+    "soi_green_gold_cards::pacifist_counts_its_own_boosted_power_and_gloomwidow_can_block_only_fliers"
+  ]
+}

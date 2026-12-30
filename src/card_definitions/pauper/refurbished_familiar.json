@@ -1,9 +1,9 @@
 {
   "name": "Refurbished Familiar",
-  "catalogue_id": 18171,
+  "catalogue_id": 18379,
   "oracle_id": "009e1638-9055-4872-93e1-85841bce4648",
   "facts_sha256": "632b1f962b32b8c05e0a182160245c8e877fa1107364211f412759aa3bf9526d",
-  "physical_metadata_sha256": "1ec75a08b354c5866a0ba7ef14d6e81b12fcc4a0ca87c8e4701dbb4905dfc62c",
+  "physical_metadata_sha256": "8704c0df2b46972bfcd10425c188829b7296e84da22fdf94cbad7d1e34fad114",
   "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
   "java_source": "Mage.Sets/src/mage/cards/r/RefurbishedFamiliar.java",
   "java_sha256": "5b3d4f089b2ba6e79595aa841912e822fabd524116bf01189e73782367232772",

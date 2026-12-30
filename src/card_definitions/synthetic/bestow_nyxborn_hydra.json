@@ -1,9 +1,9 @@
 {
   "name": "Nyxborn Hydra",
-  "catalogue_id": 18178,
+  "catalogue_id": 18386,
   "oracle_id": "4d1b655f-05b8-4b82-9cb9-67660f570a9b",
   "facts_sha256": "1ee8d3509ddbcb2cb53a102e18b0d32deaabbc2de84727dc800c2e356db427c4",
-  "physical_metadata_sha256": "9f2ecbea0ece6a22c94bc0a58e89ef3d16f3abdcfa42f104095b86f2e8e645cd",
+  "physical_metadata_sha256": "84f82296da66f764890c1a66af7a2ba291ce9593bb4bffc2d8044db25d3e616a",
   "java_revision": "688ee53a9a2dc4646bf0588cd900f2ab91ca45e8",
   "java_source": "Mage.Sets/src/mage/cards/n/NyxbornHydra.java",
   "java_sha256": "b213c38661bffc7f8dbb2d44e1a8db27323c91c2c65d408b5ef095ace5ffbb84",

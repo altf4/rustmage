@@ -1518,10 +1518,18 @@ impl Game {
             AmountValue::DeclaredAttackerCount => item.declared_attacker_count(),
             AmountValue::SourceEquipmentCount => self.source_equipment_quantity(item),
             AmountValue::SourceAuraOrEquipmentCount => self.source_aura_or_equipment_quantity(item),
-            AmountValue::PaidDiscardManaValue => item
-                .paid_additional_cost
+            AmountValue::PaidDiscardManaValue => self
+                .state
+                .resolving
                 .as_ref()
-                .and_then(|paid| paid.discarded_mana_value)
+                .filter(|resolution| resolution.item.id == item.id)
+                .and_then(|resolution| resolution.facts.as_deref())
+                .and_then(|facts| facts.resolution_discard_mana_value)
+                .or_else(|| {
+                    item.paid_additional_cost
+                        .as_ref()
+                        .and_then(|paid| paid.discarded_mana_value)
+                })
                 .map_or(0, u128::from),
             AmountValue::SourcePower => self.signed_source_power(item).max(0) as u128,
             AmountValue::SourceMutations => {
@@ -1555,6 +1563,16 @@ impl Game {
                     .unwrap_or(0),
             ),
             AmountValue::ChosenX => x(),
+            AmountValue::MadnessXOr(default) => {
+                if item
+                    .cast
+                    .is_some_and(|cast| cast.method == CastMethod::Madness)
+                {
+                    u128::from(item.x.unwrap_or(0))
+                } else {
+                    u128::from(default)
+                }
+            }
             AmountValue::ChosenXWithThresholdMultiplier { minimum, factor } => {
                 let x = x();
                 x * if x >= u128::from(minimum) {
