@@ -130,3 +130,61 @@ fn colorless_protection_checks_blockers_and_uses_damage_source_lki() {
     assert!(!game.advance_replacements(false));
     assert_eq!(game.object_view(creature).damage, 0);
 }
+
+const INSTANT_PROTECTION: CardRules = CardRules {
+    effect: Effect::Creature(4, 6),
+    keywords: Keywords::PROTECTION_INSTANT_SORCERY,
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn protection_from_instants_excludes_instants_but_allows_sorcery_targets() {
+    let _rules = fixture_rules::activate(&[(Card::HillGiant, &INSTANT_PROTECTION)]);
+    let p = Player::P0;
+    let mut game = scenario(p);
+    let protected = put(&mut game, p, "Hill Giant", Zone::Battlefield);
+    let other = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let shock = put(&mut game, p, "Shock", Zone::Hand);
+    let strangle = put(&mut game, p, "Strangle", Zone::Hand);
+
+    act(&mut game, Action::AnnounceCast { card: shock });
+    let target = Action::ChooseTarget {
+        target: Target::Card(protected),
+    };
+    assert!(!game.legal_actions().contains(&target));
+    reject(&mut game, target.clone());
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(other),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(other).zone, Zone::Graveyard);
+
+    act(&mut game, Action::AnnounceCast { card: strangle });
+    let index = game
+        .legal_action_space()
+        .choices
+        .iter()
+        .position(|action| *action == target);
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(
+            p,
+            game.revision(),
+            index.expect("a sorcery can target the creature"),
+        )
+        .unwrap();
+    act(&mut game, target);
+    pay(&mut game);
+    pay(&mut indexed);
+    settle(&mut game);
+    settle(&mut indexed);
+    assert_eq!(game.object_view(protected).damage, 3);
+    assert_eq!(
+        game.object_view(protected).damage,
+        indexed.object_view(protected).damage
+    );
+}
