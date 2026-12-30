@@ -1,0 +1,73 @@
+{
+  "name": "Cryptolith Rite",
+  "catalogue_id": 18333,
+  "oracle_id": "043f869d-b11c-4c0d-9591-2bf0df7bde55",
+  "facts_sha256": "fee80688d5e1f068fbf7dbc46800e238e3104742fd9d7496afcd9d959abeecf1",
+  "physical_metadata_sha256": "ca38ddaa556d9f48a88640c836104d5f584866ea8c4393deabb7edd86f37f07c",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/c/CryptolithRite.java",
+  "java_sha256": "5c0fb26c83499973dc42658b5c9a50b4dcda4a93dfd4112fc32006d399f05b29",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/continuous/GainAbilityControlledEffect.java",
+      "sha256": "4d0179305bf4650cd782fa4f3c2df12c5966416ecebe5a9fd239a9e32e649e59"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/mana/AnyColorManaAbility.java",
+      "sha256": "00c9d147d7ae5aea30cf0213451ea9b3e4e78819226fe14ed5569c25549a8a11"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "2910adcd-882a-46af-8236-ca1a9e2c19ab",
+    "set": "soi",
+    "collector_number": "200",
+    "uri": "https://scryfall.com/card/soi/200/cryptolith-rite?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/2910adcd-882a-46af-8236-ca1a9e2c19ab",
+    "type_line": "Enchantment",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "aa06e1be12959c6cec310d959ee2d5c53fc28dff1d67425df4c7fc898d1d9507",
+    "oracle_text_sha256": "71cbe0ced115f917e667459c9fca6e2a5ba126109bd051690b607a4bfd2eb3dd"
+  },
+  "complete": true,
+  "rules_tests": [
+    "soi_green_gold_cards::cryptolith_rite_grants_payment_mana_only_to_ready_controlled_creatures"
+  ]
+}

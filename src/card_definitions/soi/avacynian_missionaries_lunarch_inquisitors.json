@@ -1,0 +1,98 @@
+{
+  "name": "Avacynian Missionaries // Lunarch Inquisitors",
+  "catalogue_id": 18193,
+  "oracle_id": "5b356a01-900c-4fe5-93bd-45629528c484",
+  "facts_sha256": "68179063bef37c47247cf8700451c63178b76ebe990e6dc36895f3e8366b0741",
+  "physical_metadata_sha256": "49d97ab3e85d9acb6d669fb303d9d409362de42d971bb62d0c051606dc56efea",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AvacynianMissionaries.java",
+  "java_sha256": "fe5e4033e23ff631d5816403b62aba0540b1d392921eae0543c620a2d152566c",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/TransformIntoSourceTriggeredAbility.java",
+      "sha256": "e73f9679df45502b01140df759bcfb53d6b726818603112f63e7f127b1355277"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/condition/common/EquippedSourceCondition.java",
+      "sha256": "13dbc6ee9c36c3d082180fcba6165b21402d3be53b450a5d42fe7e26f5942979"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileUntilSourceLeavesEffect.java",
+      "sha256": "b996095b17f25f3acb6d649beaf87d3f4abca10338c9444419cca03029d940bf"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TransformSourceEffect.java",
+      "sha256": "cb657dfa68c243833de4af4fd66287c1e8491c1d8846ca1897f3146799dd482e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/triggers/BeginningOfEndStepTriggeredAbility.java",
+      "sha256": "797e7d1a3285c709d5a007fb079940216b0d4a574d1dfb26787bb95c08a225de"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/TransformingDoubleFacedCard.java",
+      "sha256": "88d793500dc62ce3e2f672a6977b8ce38a603878244c82c564911611aeb2d5fe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/TargetController.java",
+      "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/TargetPermanent.java",
+      "sha256": "1287b2516023fe0a65202c59b9c8cfde8144239d0fbaf8b2a8da636b55a4d2fb"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "1001e708-e4f9-456a-8b9d-3421a2a3833d",
+    "set": "soi",
+    "collector_number": "6",
+    "uri": "https://scryfall.com/card/soi/6/avacynian-missionaries-lunarch-inquisitors?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/1001e708-e4f9-456a-8b9d-3421a2a3833d",
+    "type_line": "Creature — Human Cleric // Creature — Human Cleric",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "31da712ddfc9e0d4e27ea4db8ec76f8432daebf423800966280c139506580f8c",
+    "oracle_text_sha256": "73c7fa935b0c239ecb53ed7ec0d0980237a50b6250e1b5be9dbfbacdeb0f60cd"
+  },
+  "complete": true,
+  "oracle_face": {
+    "oracle_id": "5b356a01-900c-4fe5-93bd-45629528c484",
+    "index": 0,
+    "sha256": "295f7905ebdf7bd9144d8e70a2062b5939c6293b714f7fa8ed8a7f0b096d7d41"
+  },
+  "rules_tests": [
+    "soi_white_blue_cards::missionaries_recheck_equipment_and_only_exile_until_they_leave"
+  ]
+}

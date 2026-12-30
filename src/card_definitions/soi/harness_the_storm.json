@@ -1,0 +1,108 @@
+{
+  "name": "Harness the Storm",
+  "catalogue_id": 18287,
+  "oracle_id": "38eaf0ea-8cdd-45f4-bfb9-0f8d0fcf863a",
+  "facts_sha256": "b5f58c2579fc6ec8376d7de9fad53b22d12a67e847a14f26f002b9754da630b2",
+  "physical_metadata_sha256": "93593e98bc1bea76da1f53d0a38e30cfecac23bbf87d8ef9bcb5eded78727b64",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/h/HarnessTheStorm.java",
+  "java_sha256": "a7272badcb5d5b49586fb9a098d62b0d86d414928858de33327b2c4f82cacc5f",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/Ability.java",
+      "sha256": "013065404a9a86318329e698299b6fe0f9abc8aac86759382c56abf274cb3a6b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SpellCastControllerTriggeredAbility.java",
+      "sha256": "ce0e43dcafae177c0b5ad79437bfd9ed8bd3f63c57557dda4bbe27ed77ac94a2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/MayCastTargetCardEffect.java",
+      "sha256": "f2c37f7ccdb36f97486391bd46784eee91990f591c5fa3a445dea0e37c1e6c15"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SetTargetPointer.java",
+      "sha256": "a8f2e34b69d3cf460248cf90b28dbea3bb31fa6c912d89a6fdb32b0fd46ad4e6"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Zone.java",
+      "sha256": "4d8040e25af69a6e12c441a029b7cb44f1115d1016148738eafa4d2096f5610e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/FilterCard.java",
+      "sha256": "84b94ddf1a688a21cc9967d198dcd0745547bc91c072dd75c604d8d744e382d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/predicate/mageobject/NamePredicate.java",
+      "sha256": "dd549c35b34f063ea5ec3f405a726fbee961e09b9a10f1cacf821f9125db9858"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/Game.java",
+      "sha256": "00346aa13d1605eb083c8f7687dbc04a64aa1cd3a7c3ea0e9252038ba10d0a6d"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/stack/Spell.java",
+      "sha256": "7613dc12a6650f28f30cddca34bc409021108489792961eb4a7a7bcf9e747099"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCardInYourGraveyard.java",
+      "sha256": "374eeaa08611b6b2db2fa3693325c8b50dad9b3b71dcbefd18e059c4403258f4"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/targetadjustment/TargetAdjuster.java",
+      "sha256": "93fceb33534a96946e6bef534a6fb518e43aee4be2b7ce20547fa551b41ebbd8"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/targetpointer/FirstTargetPointer.java",
+      "sha256": "acba826ac7ff3bf67b6d9b761933a2f6c972674ebea166101957854527a00aa9"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "5294d359-c599-40ed-9e06-2a3cc8624d6a",
+    "set": "soi",
+    "collector_number": "163",
+    "uri": "https://scryfall.com/card/soi/163/harness-the-storm?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/5294d359-c599-40ed-9e06-2a3cc8624d6a",
+    "type_line": "Enchantment",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "31da712ddfc9e0d4e27ea4db8ec76f8432daebf423800966280c139506580f8c",
+    "oracle_text_sha256": "7097e802838d0c6e8f69071581b96aecc47d49a8505151050114952ae50e33ec"
+  },
+  "complete": true,
+  "rules_tests": [
+    "soi_black_red_cards::storm_requires_the_same_name_and_a_second_real_payment"
+  ]
+}

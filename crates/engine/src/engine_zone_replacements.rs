@@ -45,8 +45,16 @@ pub(super) fn discard_with_granted_madness<W: CharacteristicWorld + ?Sized>(
     world: &W,
     card: CardId,
 ) -> bool {
+    world.object(card).zone == Zone::Hand && has_granted_madness(world, card)
+}
+
+/// Searches and targeting also see the grant where no discard can occur.
+pub(super) fn has_granted_madness<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    card: CardId,
+) -> bool {
     let object = world.object(card);
-    object.zone == Zone::Hand
+    object.zone != Zone::Battlefield
         && object.is_card()
         && characteristic_layers::creature_kind(world, card)
         && ability_evaluation::owned_vampire_madness(world, object.owner, || {

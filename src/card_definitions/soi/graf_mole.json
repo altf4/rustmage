@@ -1,0 +1,68 @@
+{
+  "name": "Graf Mole",
+  "catalogue_id": 18341,
+  "oracle_id": "5b2c6b44-99b3-496d-93ca-d5211222038f",
+  "facts_sha256": "23ee09115c24f79cd7e819c5c848321cbc7942aeea03d64e3fa978a7aa15bcd7",
+  "physical_metadata_sha256": "6fdfa8d5f430501af042c1165c9559a4a9211ec8cf8b630e7c744b50f6b13924",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/g/GrafMole.java",
+  "java_sha256": "85a551b025f9eeba968b566fad23ab2716f96cad9f9e0cbf2d4d4086967dd365",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SacrificePermanentTriggeredAbility.java",
+      "sha256": "fa6f6ae71009e45d59ba6080503c75b1c96b730ea7e0b5a075d5dc26a230efe8"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "25a40334-65d8-46d2-9c56-389e9b32107c",
+    "set": "soi",
+    "collector_number": "207",
+    "uri": "https://scryfall.com/card/soi/207/graf-mole?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/25a40334-65d8-46d2-9c56-389e9b32107c",
+    "type_line": "Creature — Mole Beast",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "aa06e1be12959c6cec310d959ee2d5c53fc28dff1d67425df4c7fc898d1d9507",
+    "oracle_text_sha256": "856ec95137f86ef294146340b24faaf7eb94ab611171eba50c7dd0b5acd35ad2"
+  },
+  "complete": true,
+  "rules_tests": [
+    "soi_green_gold_cards::tracker_mole_and_mysteries_share_one_clue_sacrifice_and_ignore_a_token_death"
+  ]
+}

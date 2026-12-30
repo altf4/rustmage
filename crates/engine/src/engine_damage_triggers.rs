@@ -879,7 +879,7 @@ impl Game {
                             && self.queue_trigger_from(&source, index, grant.map(Box::new))
                         {
                             let packet = self.state.pending_trigger_mut();
-                            Self::bind_damage_dealer(packet, actor);
+                            Self::bind_damage_dealer(packet, actor, false);
                             match recipient {
                                 DamageRecipient::Player(player) => {
                                     packet.event_player = Some(player);
@@ -1126,6 +1126,14 @@ impl Game {
                 if ability.condition.event() != condition {
                     continue;
                 }
+                // Eligibility and "that player" refer to the hit. Damage to
+                // "that source's controller" looks up the same object later.
+                let track_controller = ability.program.iter().any(|instruction| {
+                    matches!(
+                        instruction,
+                        Instruction::DamagePlayers(PlayerSet::EventObjectController, _)
+                    )
+                });
                 for &(event, amount, combat) in
                     legality_work::rows(&hits[source.controller.index()])
                 {
@@ -1139,7 +1147,7 @@ impl Game {
                         _ => None,
                     };
                     let packet = self.state.pending_trigger_mut();
-                    Self::bind_damage_dealer(packet, dealer);
+                    Self::bind_damage_dealer(packet, dealer, track_controller);
                     if let Some(recipient) = recipient {
                         packet.damage_received =
                             Some(Box::new(DamageReceivedView { recipient, amount }));
@@ -1257,29 +1265,24 @@ impl Game {
             return;
         }
         let packet = self.state.pending_trigger_mut();
-        Self::bind_damage_dealer(packet, dealer);
-        if packet.triggered_ability().condition.event()
-            == TriggerCondition::SelfDamagedBySourceTrackController
-        {
-            // Keep the event player for historical consumers and let the exact
-            // event object refresh the dealer's last-known facts on departure.
-            packet
-                .event_object
-                .as_mut()
-                .or_rollback("event object")
-                .facts = EventObjectFacts::DamageActor(dealer);
-        }
+        let track_controller = packet.triggered_ability().condition.event()
+            == TriggerCondition::SelfDamagedBySourceTrackController;
+        Self::bind_damage_dealer(packet, dealer, track_controller);
         packet.damage_received = Some(Box::new(DamageReceivedView {
             recipient: recipient.reference,
             amount,
         }));
     }
 
-    fn bind_damage_dealer(packet: &mut SpellView, dealer: DamageSource) {
+    fn bind_damage_dealer(packet: &mut SpellView, dealer: DamageSource, track_controller: bool) {
         packet.event_player = Some(dealer.controller);
         packet.set_event_object(EventObjectView {
             object: dealer.reference,
-            facts: EventObjectFacts::DamageActorAtEvent(dealer),
+            facts: if track_controller {
+                EventObjectFacts::DamageActor(dealer)
+            } else {
+                EventObjectFacts::DamageActorAtEvent(dealer)
+            },
             semantic_objects: None,
             conniver_creature: None,
             subtype_lki: None,

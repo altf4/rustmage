@@ -64,6 +64,7 @@ rustmage-cards-rix = { path = "../cards/rix", version = "=0.1.0" }
 rustmage-cards-rna = { path = "../cards/rna", version = "=0.1.0" }
 rustmage-cards-snc = { path = "../cards/snc", version = "=0.1.0" }
 rustmage-cards-soc = { path = "../cards/soc", version = "=0.1.0" }
+rustmage-cards-soi = { path = "../cards/soi", version = "=0.1.0" }
 rustmage-cards-sos = { path = "../cards/sos", version = "=0.1.0" }
 rustmage-cards-spm = { path = "../cards/spm", version = "=0.1.0" }
 rustmage-cards-stx = { path = "../cards/stx", version = "=0.1.0" }

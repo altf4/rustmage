@@ -639,3 +639,7 @@ path = "tests/emn_complete_games.rs"
 [[test]]
 name = "soi_scenarios"
 path = "tests/suite_soi_scenarios.rs"
+
+[[test]]
+name = "soi_complete_games"
+path = "tests/soi_complete_games.rs"

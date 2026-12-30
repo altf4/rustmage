@@ -1,0 +1,58 @@
+{
+  "name": "Anguished Unmaking",
+  "catalogue_id": 18326,
+  "oracle_id": "ad09b3c3-c8e7-481c-8c45-e7f234935117",
+  "facts_sha256": "f1df8e964a5086cd1275e6237efb63f0a3efa0bd48b2171cb3d7ed7917129569",
+  "physical_metadata_sha256": "3c9cf1121aaf39950fcea2817f192eca9dc4a3a16dbc262ae4f1d09afae3c715",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/a/AnguishedUnmaking.java",
+  "java_sha256": "eb16d6b6f5b13bc75287f4d39351ac1821e32bb894056389f41fdb7ac070d09e",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/ExileTargetEffect.java",
+      "sha256": "de16f6773a323217ce61b5af02b0d191ff4f68a53102c88b9297d6096ccfa756"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/LoseLifeSourceControllerEffect.java",
+      "sha256": "d384378167b3ab4285c39d5bfba2281fa4481005d6a5e11f6ba81aa2c49c07be"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetNonlandPermanent.java",
+      "sha256": "6e4720e1386bdaa8f84eaf97cc8d6646845307f0be8697190c25cd1285ba598a"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "90ced4fa-6509-4f7a-9da7-efc70de6f90c",
+    "set": "soi",
+    "collector_number": "242",
+    "uri": "https://scryfall.com/card/soi/242/anguished-unmaking?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/90ced4fa-6509-4f7a-9da7-efc70de6f90c",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "aa06e1be12959c6cec310d959ee2d5c53fc28dff1d67425df4c7fc898d1d9507",
+    "oracle_text_sha256": "a8d7c3b29d70efbb94a0595877a146307481480a995d0cc93361ca2d3cff8651"
+  },
+  "complete": true,
+  "rules_tests": [
+    "soi_green_gold_cards::anguished_unmaking_exiles_only_nonlands_and_loses_life_on_resolution"
+  ]
+}

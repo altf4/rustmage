@@ -1735,18 +1735,26 @@ impl Announcement {
     }
 }
 
+/// Shared only within one traversal of the same rule, source and world.
+#[derive(Default)]
+struct TargetPool {
+    greatest_power: OnceCell<IdSet>,
+    source_arrivals: OnceCell<IdSet>,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
 struct TargetCandidate<'a> {
     target: Target,
     stack_item: Option<&'a SpellView>,
-    greatest_power: &'a OnceCell<IdSet>,
+    pool: &'a TargetPool,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy)]
 struct TargetSourceCharacteristics<'a> {
     reference: ObjectRef,
+    source_move: Option<&'a TriggerSourceMoveView>,
     snapshot: Option<&'a DamageFacts>,
     target_lki: Option<SourceTargetLki>,
     source_details_lki: Option<SourceDetailsLki>,
@@ -1773,6 +1781,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
     fn for_spell(reference: ObjectRef, definition: Card) -> Self {
         Self {
             reference,
+            source_move: None,
             snapshot: None,
             target_lki: None,
             source_details_lki: None,
@@ -1810,6 +1819,7 @@ impl<'a> TargetSourceCharacteristics<'a> {
             .or_rollback("target source characteristics require an object source");
         Self {
             reference: source.object,
+            source_move: item.source_move.as_deref(),
             snapshot: Some(&source.facts),
             target_lki: source.target_lki,
             source_details_lki: item.source_details_lki(),
@@ -1847,6 +1857,17 @@ impl<'a> TargetSourceCharacteristics<'a> {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    // CR 107.3f. With one required target of mana value X, choosing the
+    // target also declares an otherwise unspecified X. A trigger carrying
+    // an earlier choice (including zero) already has its exact restriction.
+    fn unbound_trigger_mana_value(item: &SpellView, plan: TargetPlan) -> Option<TargetSpec> {
+        if item.x.is_some() || !matches!(item.kind, StackKind::TriggeredAbility { .. }) {
+            return None;
+        }
+        let (spec, base) = plan.chosen_x_exact_mana_value()?;
+        (spec.min == 1 && spec.max == 1).then_some(TargetSpec::one(*base))
+    }
+
     pub(super) fn target_spec(&self, item: &SpellView) -> TargetPlan {
         let mut plan = item
             .program()
@@ -1928,6 +1949,9 @@ impl Game {
         if let TargetPlan::Single(mut spec) = plan
             && let TargetRule::ManaValueExactly { base, amount, .. } = spec.rule
         {
+            if let Some(initial) = Self::unbound_trigger_mana_value(item, plan) {
+                return TargetPlan::Single(initial);
+            }
             spec.rule = TargetRule::ManaValueExactly {
                 base,
                 amount,
@@ -2971,6 +2995,16 @@ impl Game {
 
     pub(super) fn bind_announced_target(&mut self, target: Target, slot: Option<u16>) {
         let mut bound = self.bind_target(target);
+        let item = &self.state.active_announcement().item;
+        if let Target::Card(id) = target
+            && item.x.is_none()
+            && matches!(item.kind, StackKind::TriggeredAbility { .. })
+            && let Some((plan, _)) = item.program()
+            && Self::unbound_trigger_mana_value(item, plan).is_some()
+        {
+            let x = u32::try_from(self.object_mana_value(id)).capacity("trigger target mana value");
+            self.state.active_announcement_mut().item.x = Some(x);
+        }
         let item = self.state.active_announcement().item.clone();
         self.target_becomes_bound(&item, bound);
         let announcement = self.state.active_announcement_mut();
@@ -4120,7 +4154,7 @@ impl Game {
             TargetCandidate {
                 target,
                 stack_item: None,
-                greatest_power: &OnceCell::new(),
+                pool: &TargetPool::default(),
             },
             qualification,
         )
@@ -4284,7 +4318,7 @@ impl Game {
         predicates: &'static [TargetPredicate],
     ) {
         let query = self.characteristic_query();
-        let greatest_power = OnceCell::new();
+        let pool = TargetPool::default();
         let source = item.source.or_rollback("group effect has a source").object;
         // A resolving ability can have sacrificed its source for the cost.
         // Sample its signed power once, including last-known power.
@@ -4305,7 +4339,7 @@ impl Game {
                     TargetCandidate {
                         target: Target::Card(id),
                         stack_item: None,
-                        greatest_power: &greatest_power,
+                        pool: &pool,
                     },
                     None,
                 )
@@ -4322,7 +4356,7 @@ impl Game {
         predicates: &'static [TargetPredicate],
     ) -> bool {
         let query = self.characteristic_query();
-        let greatest_power = OnceCell::new();
+        let pool = TargetPool::default();
         predicates.iter().all(|predicate| {
             self.target_clause(
                 &query,
@@ -4335,7 +4369,7 @@ impl Game {
                 TargetCandidate {
                     target: Target::Card(blocker),
                     stack_item: None,
-                    greatest_power: &greatest_power,
+                    pool: &pool,
                 },
                 None,
             )
@@ -4354,7 +4388,7 @@ impl Game {
         let TargetCandidate {
             target,
             stack_item,
-            greatest_power,
+            pool,
         } = candidate;
         let lookup = |id: CardId| {
             self.state
@@ -4746,7 +4780,27 @@ impl Game {
                                     .target_mana_value(world)
                                     .is_some_and(|value| world.mana_value(id) < value)
                         }),
-                    TargetPredicate::OtherThanSource => self.object_ref(id) != source,
+                    TargetPredicate::OtherThanSource => {
+                        // CR 731.3c. Each card of a split permanent is the
+                        // tracked source until that exact object moves again.
+                        let candidate = world.reference(id);
+                        candidate != source
+                            && qualification
+                                .and_then(|q| q.source_move)
+                                .filter(|m| m.merged_after.is_some() || m.melded_after.is_some())
+                                .is_none_or(|movement| {
+                                    !pool
+                                        .source_arrivals
+                                        .get_or_init(|| {
+                                            let mut ids = IdSet::default();
+                                            for object in movement.objects_after() {
+                                                ids.insert(linear::identity(Some(object)));
+                                            }
+                                            ids
+                                        })
+                                        .contains(linear::identity(Some(candidate)))
+                                })
+                    }
                     TargetPredicate::Name(name) => {
                         crate::card_names::same_name(world.name(id), name)
                     }
@@ -4934,7 +4988,8 @@ impl Game {
                     TargetPredicate::GreatestPowerYouControl => {
                         object.zone == Zone::Battlefield
                             && object.controller == controller
-                            && greatest_power
+                            && pool
+                                .greatest_power
                                 .get_or_init(|| self.greatest_power_targets(world, controller))
                                 .contains(id)
                     }
@@ -5390,7 +5445,7 @@ impl Game {
             return false;
         }
         let rule = self.live_mana_value_target_rule(world, rule, source, controller);
-        let greatest_power = OnceCell::new();
+        let pool = TargetPool::default();
         let matches = |target, stack_item| {
             self.target_candidate_matches(
                 world,
@@ -5400,7 +5455,7 @@ impl Game {
                 TargetCandidate {
                     target,
                     stack_item,
-                    greatest_power: &greatest_power,
+                    pool: &pool,
                 },
                 qualification,
             )
@@ -6722,6 +6777,7 @@ impl Game {
     pub(super) fn object_has_rules_abilities(&self, id: CardId) -> bool {
         let object = &self.state.objects[id as usize];
         if object.card.has_rules_abilities()
+            || zone_replacements::has_granted_madness(self, id)
             || !embalm::abilities(self, id).is_empty()
             || self.copy_recipe(self.object_ref(id)).is_some_and(|recipe| {
                 recipe.exceptions.retained_activation.is_some()

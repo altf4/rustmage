@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "catalogue_version": "67e011e66c3a696399f3865c58c72e28a53c7a886ab4ac99b67ac69c24922fe6",
+  "catalogue_version": "a25e65a2abaaf40d4c0774fbbe8cd11527ce38c0ab1bc6e2dbed55d5c64783d1",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 16918,
-  "token_definitions": 456,
-  "emblem_definitions": 55,
+  "implemented_total": 17088,
+  "token_definitions": 459,
+  "emblem_definitions": 57,
   "adventure_definitions": 116,
   "omen_definitions": 13,
   "definition_ownership": {
@@ -135526,6 +135526,1366 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/emn/hanweir_the_writhing_township.rs",
       "set": "emn"
+    },
+    {
+      "name": "Brain in a Jar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/brain_in_a_jar.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Choked Estuary",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/choked_estuary.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Corrupted Grafstone",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/corrupted_grafstone.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Drownyard Temple",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/drownyard_temple.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Foreboding Ruins",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/foreboding_ruins.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Fortified Village",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/fortified_village.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Game Trail",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/game_trail.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Harvest Hand // Scrounged Scythe",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/harvest_hand_scrounged_scythe.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Murderer's Axe",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/murderer_s_axe.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Neglected Heirloom // Ashmouth Blade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/neglected_heirloom_ashmouth_blade.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Port Town",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/port_town.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Runaway Carriage",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/runaway_carriage.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Skeleton Key",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/skeleton_key.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Slayer's Plate",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/slayer_s_plate.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Tamiyo's Journal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/tamiyo_s_journal.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Thraben Gargoyle // Stonewing Antagonizer",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/thraben_gargoyle_stonewing_antagonizer.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Westvale Abbey // Ormendahl, Profane Prince",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/westvale_abbey_ormendahl_profane_prince.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Aberrant Researcher // Perfected Form",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/aberrant_researcher_perfected_form.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Always Watching",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/always_watching.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Angel of Deliverance",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/angel_of_deliverance.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Archangel Avacyn // Avacyn, the Purifier",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/archangel_avacyn_avacyn_the_purifier.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Avacynian Missionaries // Lunarch Inquisitors",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/avacynian_missionaries_lunarch_inquisitors.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Bound by Moonsilver",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/bound_by_moonsilver.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Broken Concentration",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/broken_concentration.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Bygone Bishop",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/bygone_bishop.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Compelling Deterrence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/compelling_deterrence.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Confirm Suspicions",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/confirm_suspicions.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Daring Sleuth // Bearer of Overwhelming Truths",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/daring_sleuth_bearer_of_overwhelming_truths.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Declaration in Stone",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/declaration_in_stone.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Descend upon the Sinful",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/descend_upon_the_sinful.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Drogskol Cavalry",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/drogskol_cavalry.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Drunau Corpse Trawler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/drunau_corpse_trawler.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Eerie Interlude",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/eerie_interlude.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Engulf the Shore",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/engulf_the_shore.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Epiphany at the Drownyard",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/epiphany_at_the_drownyard.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Erdwal Illuminator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/erdwal_illuminator.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Fleeting Memories",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/fleeting_memories.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Forgotten Creation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/forgotten_creation.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Geralf's Masterpiece",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/geralf_s_masterpiece.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Ghostly Wings",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/ghostly_wings.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Gryff's Boon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/gryff_s_boon.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Hanweir Militia Captain // Westvale Cult Leader",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/hanweir_militia_captain_westvale_cult_leader.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Hope Against Hope",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/hope_against_hope.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Humble the Brute",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/humble_the_brute.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Invasive Surgery",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/invasive_surgery.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Invocation of Saint Traft",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/invocation_of_saint_traft.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Jace, Unraveler of Secrets",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/jace_unraveler_of_secrets.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Manic Scribe",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/manic_scribe.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Nahiri's Machinations",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/nahiri_s_machinations.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Nearheath Chaplain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/nearheath_chaplain.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Nephalia Moondrakes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/nephalia_moondrakes.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Not Forgotten",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/not_forgotten.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Odric, Lunarch Marshal",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/odric_lunarch_marshal.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Ongoing Investigation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/ongoing_investigation.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Open the Armory",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/open_the_armory.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Paranoid Parish-Blade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/paranoid_parish_blade.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Pious Evangel // Wayward Disciple",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/pious_evangel_wayward_disciple.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Pore Over the Pages",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/pore_over_the_pages.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Rattlechains",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/rattlechains.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Reaper of Flight Moonsilver",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/reaper_of_flight_moonsilver.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Rise from the Tides",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/rise_from_the_tides.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Silburlind Snapper",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/silburlind_snapper.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Silverstrike",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/silverstrike.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Spectral Shepherd",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/spectral_shepherd.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Startled Awake // Persistent Nightmare",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/startled_awake_persistent_nightmare.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Stitchwing Skaab",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/stitchwing_skaab.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Tenacity",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/tenacity.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Thalia's Lieutenant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/thalia_s_lieutenant.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Thing in the Ice // Awoken Horror",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/thing_in_the_ice_awoken_horror.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Topplegeist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/topplegeist.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Town Gossipmonger // Incited Rabble",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/town_gossipmonger_incited_rabble.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Trail of Evidence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/trail_of_evidence.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Uninvited Geist // Unimpeded Trespasser",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/uninvited_geist_unimpeded_trespasser.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Welcome to the Fold",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/welcome_to_the_fold.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Accursed Witch // Infectious Curse",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/accursed_witch_infectious_curse.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Asylum Visitor",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/asylum_visitor.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Avacyn's Judgment",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/avacyn_s_judgment.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Behind the Scenes",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/behind_the_scenes.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Behold the Beyond",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/behold_the_beyond.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Biting Rain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/biting_rain.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Breakneck Rider // Neck Breaker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/breakneck_rider_neck_breaker.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Burn from Within",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/burn_from_within.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Call the Bloodline",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/call_the_bloodline.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Convicted Killer // Branded Howler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/convicted_killer_branded_howler.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Creeping Dread",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/creeping_dread.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Dance with Devils",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/dance_with_devils.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Devils' Playground",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/devils_playground.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Diregraf Colossus",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/diregraf_colossus.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Dissension in the Ranks",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/dissension_in_the_ranks.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Elusive Tormentor // Insidious Mist",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/elusive_tormentor_insidious_mist.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Ever After",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/ever_after.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Falkenrath Gorger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/falkenrath_gorger.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Flameblade Angel",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/flameblade_angel.rs",
+      "set": "soi"
+    },
+    {
+      "name": "From Under the Floorboards",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/from_under_the_floorboards.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Gatstaf Arsonists // Gatstaf Ravagers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/gatstaf_arsonists_gatstaf_ravagers.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Geier Reach Bandit // Vildin-Pack Alpha",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/geier_reach_bandit_vildin_pack_alpha.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Geistblast",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/geistblast.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Ghoulsteed",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/ghoulsteed.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Gibbering Fiend",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/gibbering_fiend.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Goldnight Castigator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/goldnight_castigator.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Harness the Storm",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/harness_the_storm.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Heir of Falkenrath // Heir to the Night",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/heir_of_falkenrath_heir_to_the_night.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Howlpack Wolf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/howlpack_wolf.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Incorrigible Youths",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/incorrigible_youths.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Indulgent Aristocrat",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/indulgent_aristocrat.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Inner Struggle",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/inner_struggle.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Kessig Forgemaster // Flameheart Werewolf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/kessig_forgemaster_flameheart_werewolf.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Kindly Stranger // Demon-Possessed Witch",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/kindly_stranger_demon_possessed_witch.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Liliana's Indignation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/liliana_s_indignation.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Malevolent Whispers",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/malevolent_whispers.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Markov Dreadknight",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/markov_dreadknight.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Mindwrack Demon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/mindwrack_demon.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Morkrut Necropod",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/morkrut_necropod.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Olivia's Bloodsworn",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/olivia_s_bloodsworn.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Olivia, Mobilized for War",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/olivia_mobilized_for_war.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Pale Rider of Trostad",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/pale_rider_of_trostad.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Pick the Brain",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/pick_the_brain.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Ravenous Bloodseeker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/ravenous_bloodseeker.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Relentless Dead",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/relentless_dead.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Scourge Wolf",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/scourge_wolf.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Sin Prodder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/sin_prodder.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Sinister Concoction",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/sinister_concoction.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Skin Invasion // Skin Shedder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/skin_invasion_skin_shedder.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Spiteful Motives",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/spiteful_motives.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Stensia Masquerade",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/stensia_masquerade.rs",
+      "set": "soi"
+    },
+    {
+      "name": "To the Slaughter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/to_the_slaughter.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Tooth Collector",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/tooth_collector.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Triskaidekaphobia",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/triskaidekaphobia.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Ulrich's Kindred",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/ulrich_s_kindred.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Village Messenger // Moonrise Intruder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/village_messenger_moonrise_intruder.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Wolf of Devil's Breach",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/wolf_of_devil_s_breach.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Altered Ego",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/altered_ego.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Anguished Unmaking",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/anguished_unmaking.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Arlinn Kord // Arlinn, Embraced by the Moon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/arlinn_kord_arlinn_embraced_by_the_moon.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Autumnal Gloom // Ancient of the Equinox",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/autumnal_gloom_ancient_of_the_equinox.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Briarbridge Patrol",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/briarbridge_patrol.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Crawling Sensation",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/crawling_sensation.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Cryptolith Rite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/cryptolith_rite.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Cult of the Waxing Moon",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/cult_of_the_waxing_moon.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Deathcap Cultivator",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/deathcap_cultivator.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Duskwatch Recruiter // Krallenhorde Howler",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/duskwatch_recruiter_krallenhorde_howler.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Fevered Visions",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/fevered_visions.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Fork in the Road",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/fork_in_the_road.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Gloomwidow",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/gloomwidow.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Graf Mole",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/graf_mole.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Hermit of the Natterknolls // Lone Wolf of the Natterknolls",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/hermit_of_the_natterknolls_lone_wolf_of_the_natterknolls.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Hinterland Logger // Timber Shredder",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/hinterland_logger_timber_shredder.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Howlpack Resurgence",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/howlpack_resurgence.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Inexorable Blob",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/inexorable_blob.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Lambholt Pacifist // Lambholt Butcher",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/lambholt_pacifist_lambholt_butcher.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Moonlight Hunt",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/moonlight_hunt.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Nahiri, the Harbinger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/nahiri_the_harbinger.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Obsessive Skinner",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/obsessive_skinner.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Pack Guardian",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/pack_guardian.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Prized Amalgam",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/prized_amalgam.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Sage of Ancient Lore // Werewolf of Ancient Hunger",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/sage_of_ancient_lore_werewolf_of_ancient_hunger.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Seasons Past",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/seasons_past.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Second Harvest",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/second_harvest.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Sigarda, Heron's Grace",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/sigarda_heron_s_grace.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Silverfur Partisan",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/silverfur_partisan.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Solitary Hunter // One of the Pack",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/solitary_hunter_one_of_the_pack.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Sorin, Grim Nemesis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/sorin_grim_nemesis.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Soul Swallower",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/soul_swallower.rs",
+      "set": "soi"
+    },
+    {
+      "name": "The Gitrog Monster",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/the_gitrog_monster.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Tireless Tracker",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/tireless_tracker.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Traverse the Ulvenwald",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/traverse_the_ulvenwald.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Ulvenwald Hydra",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/ulvenwald_hydra.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Ulvenwald Mysteries",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/ulvenwald_mysteries.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Veteran Cathar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/veteran_cathar.rs",
+      "set": "soi"
+    },
+    {
+      "name": "Weirding Wood",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/soi/weirding_wood.rs",
+      "set": "soi"
     }
   ]
 }

@@ -1,0 +1,58 @@
+{
+  "name": "Silverstrike",
+  "catalogue_id": 18238,
+  "oracle_id": "8652fa06-33dc-4fe5-90cb-83cbfe5c681b",
+  "facts_sha256": "311033ce4e2daa62b9a9f3f6621a0d2c2376752edb74d5850ca422232c180d7a",
+  "physical_metadata_sha256": "c56a27c78f12853c4aae4f4ff6bafe8aae09154256fb7cc1d32902cda579cb4b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/s/Silverstrike.java",
+  "java_sha256": "f2b570354f7ae624bd5ea0b66142f6f84a670d833530e1b5c5c55152912428a0",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DestroyTargetEffect.java",
+      "sha256": "50e593333c49c56802fa00b28691f01008a2212154c08cc120560dc6a655fe00"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/GainLifeEffect.java",
+      "sha256": "26f9a577e4c05bdc220b36536a5ec882a66ba7b0cee1acde0539e06590723029"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetAttackingCreature.java",
+      "sha256": "363350ad2acb98ab5c6c846d03056ec043afe46651ae395550f1c25d56314965"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "0f27b92a-cde9-41bc-9b23-d83b74b167d4",
+    "set": "soi",
+    "collector_number": "37",
+    "uri": "https://scryfall.com/card/soi/37/silverstrike?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0f27b92a-cde9-41bc-9b23-d83b74b167d4",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Asoi+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "31da712ddfc9e0d4e27ea4db8ec76f8432daebf423800966280c139506580f8c",
+    "oracle_text_sha256": "8f82786139097a005002d38350f40f6c6eda6c0af750ab6e61ff5e39aa257801"
+  },
+  "complete": true,
+  "rules_tests": [
+    "soi_white_blue_cards::snapper_needs_a_noncreature_spell_and_silverstrike_requires_an_attacker"
+  ]
+}

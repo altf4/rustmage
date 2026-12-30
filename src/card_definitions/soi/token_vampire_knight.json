@@ -1,0 +1,48 @@
+{
+  "name": "@token/soi-vampire-knight",
+  "catalogue_id": 18254,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "74cbf6a63c062982b9aa654c11f06f8cf157eac62bf80e6bb407d013c0f02f90",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage/src/main/java/mage/game/permanent/token/VampireKnightToken.java",
+  "java_sha256": "ad1593bc0eccf215035f7d38404513c54b63ce3d4a2534402452aa9781abdc73",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/LifelinkAbility.java",
+      "sha256": "69092b45fa1ae21ecaadabdb5bc28e6ae306ed510a894839155a5ec9dc9ada81"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/shadows-over-innistrad-release-notes-2016-03-30",
+  "scryfall_reference": {
+    "scryfall_id": "8989fdb4-723b-4c80-89b4-930ccac13b22",
+    "set": "tsoi",
+    "collector_number": "4",
+    "uri": "https://scryfall.com/card/tsoi/4/vampire-knight?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/8989fdb4-723b-4c80-89b4-930ccac13b22",
+    "type_line": "Token Creature — Vampire Knight",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Atsoi+lang%3Aen+game%3Apaper&unique=prints&order=set&include_extras=true&include_variations=true",
+    "response_sha256": "70c4290caa8c3938879ecc646bd800e44f9438e460a38f989d807314aae494f0",
+    "oracle_text_sha256": "8701c4216ab0c9a70ce992c6ad633b95b7b22843efa55b31fd1400fc813569e2"
+  },
+  "complete": true,
+  "rules_tests": [
+    "soi_black_red_cards::bloodline_pays_one_and_discards_for_a_single_lifelinking_knight_per_turn"
+  ]
+}

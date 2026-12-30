@@ -1,5 +1,5 @@
 //! Positive creature-damage receipts, separate incoming damage replacements
-//! and optional retaliation against the controller captured at the hit.
+//! and optional retaliation against the damage source's current or last controller.
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules, one};
@@ -64,7 +64,7 @@ const ANGEL: CardRules = CardRules {
         targets: TargetPlan::NONE,
         program: &[
             Instruction::may(1),
-            Instruction::DamagePlayers(PlayerSet::EventPlayer, AmountValue::Fixed(1)),
+            Instruction::DamagePlayers(PlayerSet::EventObjectController, AmountValue::Fixed(1)),
         ],
     }],
     ..CardRules::EMPTY
@@ -208,7 +208,7 @@ fn incoming_doublers_check_exact_recipient_and_affected_player_orders_prevention
 }
 
 #[test]
-fn optional_retaliation_remembers_the_dealer_controller_and_can_be_declined() {
+fn optional_retaliation_checks_the_exact_dealers_controller_at_resolution() {
     let _scope = fixture_rules::activate(&[(Card::HillGiant, &ANGEL)]);
     let p = Player::P0;
     let enemy = p.other();
@@ -238,14 +238,24 @@ fn optional_retaliation_remembers_the_dealer_controller_and_can_be_declined() {
             .iter()
             .all(|item| item.targets.is_empty() && item.event_player == Some(enemy))
     );
-    for (player, accept) in [(p, true), (enemy, false), (p, false)] {
-        pass_pair(&mut game);
-        assert_eq!(game.actor(), Some(player));
-        branch(&mut game, Action::ChooseOptional { accept });
+    for returns in [false, true] {
+        let mut game = game.clone();
+        if returns {
+            let old = game.object_ref(dealer);
+            game.move_object(dealer, Zone::Graveyard);
+            game.move_object(dealer, Zone::Battlefield);
+            assert_ne!(game.object_ref(dealer), old);
+            assert_eq!(game.object_view(dealer).controller, enemy);
+        }
+        for accept in [true, false] {
+            pass_pair(&mut game);
+            assert_eq!(game.actor(), Some(p));
+            branch(&mut game, Action::ChooseOptional { accept });
+        }
+        settle(&mut game);
+        assert_eq!(game.state.players[p.index()].life, 18);
+        assert_eq!(game.state.players[enemy.index()].life, 20);
     }
-    settle(&mut game);
-    assert_eq!(game.state.players[p.index()].life, 19);
-    assert_eq!(game.state.players[enemy.index()].life, 19);
 }
 
 #[test]

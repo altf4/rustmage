@@ -1,0 +1,742 @@
+{
+  "decks": [
+    {
+      "id": "wu_spirits",
+      "name": "White-blue Spirits",
+      "cards": [
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Port Town",
+          "oracle_id": "458d2b12-f578-4392-98d3-c3bc83f316c4",
+          "count": 4
+        },
+        {
+          "name": "Thraben Inspector",
+          "oracle_id": "caa02547-66e3-4e27-a2d3-5e94f3e7a069",
+          "count": 4
+        },
+        {
+          "name": "Topplegeist",
+          "oracle_id": "4a71f404-e48d-4c86-882e-4e21c8210dea",
+          "count": 4
+        },
+        {
+          "name": "Rattlechains",
+          "oracle_id": "ee2ca311-7639-436d-8ecb-d2aad075f25f",
+          "count": 4
+        },
+        {
+          "name": "Spectral Shepherd",
+          "oracle_id": "d28b7c07-ef65-4187-a15e-2180bdc593d1",
+          "count": 4
+        },
+        {
+          "name": "Bygone Bishop",
+          "oracle_id": "a47d9ea3-95fe-4774-8e72-30e7f56756f4",
+          "count": 4
+        },
+        {
+          "name": "Apothecary Geist",
+          "oracle_id": "3420da71-0af4-46b4-a994-91a82332d0fb",
+          "count": 4
+        },
+        {
+          "name": "Drownyard Explorers",
+          "oracle_id": "c1ebbe89-8976-4ed7-a68a-8b08aac4616c",
+          "count": 4
+        },
+        {
+          "name": "Stormrider Spirit",
+          "oracle_id": "2c378f72-917c-49d4-ba68-51ebaf18d976",
+          "count": 4
+        },
+        {
+          "name": "Declaration in Stone",
+          "oracle_id": "49554441-bb48-4829-b8d6-55e687a6c2e2",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "br_madness",
+      "name": "Black-red Madness",
+      "cards": [
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Foreboding Ruins",
+          "oracle_id": "5c87e2fa-77f1-4978-b25f-f14d227301d1",
+          "count": 4
+        },
+        {
+          "name": "Insolent Neonate",
+          "oracle_id": "a9a1d92d-150b-48e1-b41b-dd746b7c1626",
+          "count": 4
+        },
+        {
+          "name": "Heir of Falkenrath // Heir to the Night",
+          "oracle_id": "d5b9c62d-fe98-4cbc-b4b6-012702bf6657",
+          "count": 4
+        },
+        {
+          "name": "Ravenous Bloodseeker",
+          "oracle_id": "bc548ecb-57c4-49ef-a7aa-312bf3665fab",
+          "count": 4
+        },
+        {
+          "name": "Pale Rider of Trostad",
+          "oracle_id": "6cc47c8e-9154-4517-940d-d1a7f35e5677",
+          "count": 4
+        },
+        {
+          "name": "Fiery Temper",
+          "oracle_id": "f07bd49d-8e71-4d56-be2a-638514011318",
+          "count": 4
+        },
+        {
+          "name": "Alms of the Vein",
+          "oracle_id": "2013a774-e6ab-4f2d-a84f-fd277a637d7e",
+          "count": 4
+        },
+        {
+          "name": "Bloodmad Vampire",
+          "oracle_id": "c8a20fc7-025b-403a-b893-ff5efcbdc9d8",
+          "count": 4
+        },
+        {
+          "name": "Incorrigible Youths",
+          "oracle_id": "9c239027-c5cb-43c6-b4f3-93c269a1d853",
+          "count": 4
+        },
+        {
+          "name": "Twins of Maurer Estate",
+          "oracle_id": "378110e9-62d6-4dcf-a2e3-813081c82ec4",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "bg_delirium",
+      "name": "Black-green Delirium",
+      "cards": [
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Foul Orchard",
+          "oracle_id": "ad6a2776-801f-4743-8268-6d654122171e",
+          "count": 4
+        },
+        {
+          "name": "Vessel of Nascency",
+          "oracle_id": "e33dec01-c114-436a-befc-dab4e806c10b",
+          "count": 4
+        },
+        {
+          "name": "Fork in the Road",
+          "oracle_id": "3bc12623-3852-42f0-b458-5c67fe1b7a07",
+          "count": 4
+        },
+        {
+          "name": "Moldgraf Scavenger",
+          "oracle_id": "558fe476-edbd-4f18-86ee-6d7f61331789",
+          "count": 4
+        },
+        {
+          "name": "Crow of Dark Tidings",
+          "oracle_id": "a4ffe297-5e82-43f9-91a4-7aa3d8dd3b4a",
+          "count": 4
+        },
+        {
+          "name": "Wicker Witch",
+          "oracle_id": "cc2f945f-9048-4978-b61f-49eefb3d94d7",
+          "count": 4
+        },
+        {
+          "name": "Dead Weight",
+          "oracle_id": "b1804304-fac1-4b19-a48d-6ade9407972a",
+          "count": 4
+        },
+        {
+          "name": "Mindwrack Demon",
+          "oracle_id": "3dda8d3d-89e2-4600-be8d-9b76b4f36e33",
+          "count": 4
+        },
+        {
+          "name": "Inexorable Blob",
+          "oracle_id": "bddf0772-503c-42f1-bb86-1dfeeedf4a7e",
+          "count": 4
+        },
+        {
+          "name": "Soul Swallower",
+          "oracle_id": "6cc99047-91dc-4ef2-99f3-65932b82ca31",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "rg_werewolves",
+      "name": "Red-green Werewolves",
+      "cards": [
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Game Trail",
+          "oracle_id": "00de57d2-7cb6-4337-9bc6-f6711e4dfabf",
+          "count": 4
+        },
+        {
+          "name": "Village Messenger // Moonrise Intruder",
+          "oracle_id": "f6634a84-a9ce-4bbd-bc2c-3f9179b7f16a",
+          "count": 4
+        },
+        {
+          "name": "Hinterland Logger // Timber Shredder",
+          "oracle_id": "29b22d41-4c6e-46de-8553-983d05f12f0f",
+          "count": 4
+        },
+        {
+          "name": "Duskwatch Recruiter // Krallenhorde Howler",
+          "oracle_id": "87c43776-dd98-4e12-9b95-82d2b8f4f1ab",
+          "count": 4
+        },
+        {
+          "name": "Lambholt Pacifist // Lambholt Butcher",
+          "oracle_id": "e7d6ef32-616f-4c21-bcdd-467ce8296c31",
+          "count": 4
+        },
+        {
+          "name": "Kessig Forgemaster // Flameheart Werewolf",
+          "oracle_id": "b0d66546-c6a3-4052-b86e-98c3c2ab44b3",
+          "count": 4
+        },
+        {
+          "name": "Breakneck Rider // Neck Breaker",
+          "oracle_id": "51685f85-06ad-4de2-a7a6-06e6f59a1cbb",
+          "count": 4
+        },
+        {
+          "name": "Hermit of the Natterknolls // Lone Wolf of the Natterknolls",
+          "oracle_id": "6d32f688-a854-4d82-b654-d720b93fb766",
+          "count": 4
+        },
+        {
+          "name": "Howlpack Resurgence",
+          "oracle_id": "614c3f71-e231-4c12-9e6b-cb8ea1d100bf",
+          "count": 4
+        },
+        {
+          "name": "Moonlight Hunt",
+          "oracle_id": "f38a6cb4-79dd-4c12-9896-8c6655e275f8",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "gu_clues",
+      "name": "Green-blue Clues",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Woodland Stream",
+          "oracle_id": "e887fb3f-d4c9-4022-8f75-1de6ec94af96",
+          "count": 4
+        },
+        {
+          "name": "Daring Sleuth // Bearer of Overwhelming Truths",
+          "oracle_id": "69ca69c7-403b-4b5d-be08-d9dce8ce410e",
+          "count": 4
+        },
+        {
+          "name": "Erdwal Illuminator",
+          "oracle_id": "5ff4ef34-acb9-46c3-8530-f4b093807066",
+          "count": 4
+        },
+        {
+          "name": "Graf Mole",
+          "oracle_id": "5b2c6b44-99b3-496d-93ca-d5211222038f",
+          "count": 4
+        },
+        {
+          "name": "Tireless Tracker",
+          "oracle_id": "e6555cca-e608-4c87-b835-9cd47fd1f543",
+          "count": 4
+        },
+        {
+          "name": "Byway Courier",
+          "oracle_id": "e186cc6f-8c11-4475-a704-0b4c3a9eade9",
+          "count": 4
+        },
+        {
+          "name": "Press for Answers",
+          "oracle_id": "4960c3a0-77ca-48d8-b565-6c5f1e6522cf",
+          "count": 4
+        },
+        {
+          "name": "Drownyard Explorers",
+          "oracle_id": "c1ebbe89-8976-4ed7-a68a-8b08aac4616c",
+          "count": 4
+        },
+        {
+          "name": "Confront the Unknown",
+          "oracle_id": "221240c5-3c97-438c-b906-2508eacf190f",
+          "count": 4
+        },
+        {
+          "name": "Briarbridge Patrol",
+          "oracle_id": "784f0ca3-efe1-4e22-aedd-57cba7996fa5",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "ub_skulk",
+      "name": "Blue-black Skulk",
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Swamp",
+          "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+          "count": 10
+        },
+        {
+          "name": "Choked Estuary",
+          "oracle_id": "d473b507-8c33-4118-bc10-b0a268776074",
+          "count": 4
+        },
+        {
+          "name": "Furtive Homunculus",
+          "oracle_id": "6b59ffa2-5c8b-4549-aa09-2f2a5cabc5af",
+          "count": 4
+        },
+        {
+          "name": "Rancid Rats",
+          "oracle_id": "e3552730-fe09-443f-b432-9640b69c7bbb",
+          "count": 4
+        },
+        {
+          "name": "Farbog Revenant",
+          "oracle_id": "6d32139f-839f-441b-930f-151816143142",
+          "count": 4
+        },
+        {
+          "name": "Uninvited Geist // Unimpeded Trespasser",
+          "oracle_id": "5c975dbb-aabb-43fe-877c-c3950019a584",
+          "count": 4
+        },
+        {
+          "name": "Stitched Mangler",
+          "oracle_id": "4c502f1b-7361-48c0-8def-0d3b3e9ff628",
+          "count": 4
+        },
+        {
+          "name": "Drunau Corpse Trawler",
+          "oracle_id": "870ca989-0e72-4e74-9570-57e129298f2e",
+          "count": 4
+        },
+        {
+          "name": "Crow of Dark Tidings",
+          "oracle_id": "a4ffe297-5e82-43f9-91a4-7aa3d8dd3b4a",
+          "count": 4
+        },
+        {
+          "name": "Dead Weight",
+          "oracle_id": "b1804304-fac1-4b19-a48d-6ade9407972a",
+          "count": 4
+        },
+        {
+          "name": "Just the Wind",
+          "oracle_id": "761ebd6a-8f53-46fa-b3cd-16616b773007",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "gw_humans",
+      "name": "Green-white Humans",
+      "cards": [
+        {
+          "name": "Forest",
+          "oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+          "count": 10
+        },
+        {
+          "name": "Plains",
+          "oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+          "count": 10
+        },
+        {
+          "name": "Fortified Village",
+          "oracle_id": "56f1a16a-9f41-41fb-b580-c200bca27cd6",
+          "count": 4
+        },
+        {
+          "name": "Thraben Inspector",
+          "oracle_id": "caa02547-66e3-4e27-a2d3-5e94f3e7a069",
+          "count": 4
+        },
+        {
+          "name": "Dauntless Cathar",
+          "oracle_id": "c14bd133-ff17-48b3-a1c8-56c93d8c6e43",
+          "count": 4
+        },
+        {
+          "name": "Thalia's Lieutenant",
+          "oracle_id": "91508175-fa1d-4c51-99d4-036a2de6abb0",
+          "count": 4
+        },
+        {
+          "name": "Hanweir Militia Captain // Westvale Cult Leader",
+          "oracle_id": "2d8eba16-cfca-4a38-bde0-6ee36c67231a",
+          "count": 4
+        },
+        {
+          "name": "Veteran Cathar",
+          "oracle_id": "1eb89059-b691-431d-bcda-ab8aa14c67c8",
+          "count": 4
+        },
+        {
+          "name": "Tireless Tracker",
+          "oracle_id": "e6555cca-e608-4c87-b835-9cd47fd1f543",
+          "count": 4
+        },
+        {
+          "name": "Intrepid Provisioner",
+          "oracle_id": "7d84873a-c079-4a0f-8878-c62e4bade20a",
+          "count": 4
+        },
+        {
+          "name": "Sigarda, Heron's Grace",
+          "oracle_id": "79b56cf8-d573-40cf-b797-6b4eef2bed23",
+          "count": 4
+        },
+        {
+          "name": "Rabid Bite",
+          "oracle_id": "6d5dc34b-3eea-4b77-8db7-94bc30b14c4c",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "ur_spells",
+      "name": "Blue-red Spells",
+      "cards": [
+        {
+          "name": "Island",
+          "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+          "count": 10
+        },
+        {
+          "name": "Mountain",
+          "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+          "count": 10
+        },
+        {
+          "name": "Highland Lake",
+          "oracle_id": "c643365a-4255-4d23-adb9-0f8b456f0838",
+          "count": 4
+        },
+        {
+          "name": "Sanguinary Mage",
+          "oracle_id": "d3fb0388-bfa8-4d22-831c-40a81a11d8c6",
+          "count": 4
+        },
+        {
+          "name": "Niblis of Dusk",
+          "oracle_id": "d14d41a5-6f38-43c7-b95c-b4a723002c20",
+          "count": 4
+        },
+        {
+          "name": "Thing in the Ice // Awoken Horror",
+          "oracle_id": "f2c10591-4c0c-4286-af91-e8d8d10a4c9d",
+          "count": 4
+        },
+        {
+          "name": "Pyre Hound",
+          "oracle_id": "0a6f45e9-5c7a-4e2c-bf8a-fc5fe0ae0793",
+          "count": 4
+        },
+        {
+          "name": "Aberrant Researcher // Perfected Form",
+          "oracle_id": "722ee05f-6815-41b7-9813-5ec3902c1e9f",
+          "count": 4
+        },
+        {
+          "name": "Tormenting Voice",
+          "oracle_id": "f307b5b4-e949-4f69-8dc7-856e33a45a16",
+          "count": 4
+        },
+        {
+          "name": "Fiery Temper",
+          "oracle_id": "f07bd49d-8e71-4d56-be2a-638514011318",
+          "count": 4
+        },
+        {
+          "name": "Just the Wind",
+          "oracle_id": "761ebd6a-8f53-46fa-b3cd-16616b773007",
+          "count": 4
+        },
+        {
+          "name": "Press for Answers",
+          "oracle_id": "4960c3a0-77ca-48d8-b565-6c5f1e6522cf",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "pairings": [
+    {
+      "p0": "wu_spirits",
+      "p1": "br_madness",
+      "runs": [
+        {
+          "seed": 1031,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 1031,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 1033,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 1033,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "bg_delirium",
+      "p1": "rg_werewolves",
+      "runs": [
+        {
+          "seed": 1048,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 1048,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 1050,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 1050,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "gu_clues",
+      "p1": "ub_skulk",
+      "runs": [
+        {
+          "seed": 1065,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 1065,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 1067,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 1067,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "gw_humans",
+      "p1": "ur_spells",
+      "runs": [
+        {
+          "seed": 1082,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 1082,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 1084,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 1084,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "wu_spirits",
+      "p1": "gu_clues",
+      "runs": [
+        {
+          "seed": 1099,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 1099,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 1101,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 1101,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "br_madness",
+      "p1": "rg_werewolves",
+      "runs": [
+        {
+          "seed": 1116,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 1116,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 1118,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 1118,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "ub_skulk",
+      "p1": "gw_humans",
+      "runs": [
+        {
+          "seed": 1133,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 1133,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 1135,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 1135,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    },
+    {
+      "p0": "bg_delirium",
+      "p1": "ur_spells",
+      "runs": [
+        {
+          "seed": 1150,
+          "starting_player": 0,
+          "swap_decks": false
+        },
+        {
+          "seed": 1150,
+          "starting_player": 1,
+          "swap_decks": false
+        },
+        {
+          "seed": 1152,
+          "starting_player": 0,
+          "swap_decks": true
+        },
+        {
+          "seed": 1152,
+          "starting_player": 1,
+          "swap_decks": true
+        }
+      ]
+    }
+  ]
+}
