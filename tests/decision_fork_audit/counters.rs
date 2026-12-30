@@ -29,6 +29,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     distribution(audit);
     distributed_removal(audit);
     recipient(audit);
+    existing_player_counter(audit);
     player_recipient(audit);
     const TOKENS: CardRules = spell(&[
         CreateTokensScaledRememberEntrants {
@@ -118,6 +119,55 @@ fn recipient(audit: &mut Audit) {
     };
     t.raw(remove(23), remove(200));
     t.first(K::TargetCounterRemoval);
+}
+
+fn existing_player_counter(audit: &mut Audit) {
+    const GIVE: CardRules = spell(&[
+        PutPlayerCountersScaled {
+            players: PlayerSet::Opponent,
+            kind: PlayerCounterKind::Energy,
+            amount: AmountValue::Fixed(2),
+        },
+        PutPlayerCountersScaled {
+            players: PlayerSet::Opponent,
+            kind: PlayerCounterKind::Experience,
+            amount: AmountValue::Fixed(3),
+        },
+    ]);
+    const ADD: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::PLAYER)),
+            &[ChooseTargetExistingCounterKindToPut],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut t = Deal::new(&["Consider", "Opt"])
+        .rules("Consider", &GIVE)
+        .rules("Opt", &ADD)
+        .start(audit);
+    t.resolve("Consider");
+    t.cast("Opt", Some(Target::Player(P1)));
+    t.pass();
+    assert_eq!(t.kind(), K::TargetExistingCounterKindToPut);
+    t.reject(Action::SelectTargetPlayerCounter {
+        counter: PlayerCounterKind::Poison,
+    });
+    t.act(Action::SelectTargetPlayerCounter {
+        counter: PlayerCounterKind::Energy,
+    });
+    let opponent = &t.game().observe(P1).players[P1.index()];
+    assert!(
+        opponent
+            .other_counters
+            .iter()
+            .any(|counter| { counter.kind == PlayerCounterKind::Energy && counter.count == 3 })
+    );
+    assert!(
+        opponent
+            .other_counters
+            .iter()
+            .any(|counter| { counter.kind == PlayerCounterKind::Experience && counter.count == 3 })
+    );
 }
 
 fn distributed_removal(audit: &mut Audit) {

@@ -422,6 +422,62 @@ impl Game {
         .then_some(source.id)
     }
 
+    pub(super) fn offer_existing_counter_kind(&mut self, item: &SpellView) -> bool {
+        let [bound] = item.targets.as_slice() else {
+            return false;
+        };
+        let target = match (bound.target, bound.object) {
+            (Target::Player(player), _) => CounterRecipient::Player(player),
+            (Target::Card(_), Some(object)) => CounterRecipient::Permanent(object),
+            _ => return false,
+        };
+        if !self.visit_existing_counter_kinds(target, None, &mut |_| true) {
+            return false;
+        }
+        self.state.pending = Pending::TargetExistingCounterKindToPut {
+            player: item.controller,
+            target,
+        };
+        true
+    }
+
+    pub(super) fn visit_existing_counter_kinds(
+        &self,
+        target: CounterRecipient,
+        proposed: Option<&Action>,
+        emit: &mut dyn FnMut(Action) -> bool,
+    ) -> bool {
+        match target {
+            CounterRecipient::Permanent(object)
+                if self.on_battlefield(object.card) && self.object_ref(object.card) == object =>
+            {
+                let mut visit = |counter| {
+                    self.counter_count(object.card, counter) != 0
+                        && emit(Action::ChooseTargetExistingCounterKindToPut { counter })
+                };
+                match proposed {
+                    Some(Action::ChooseTargetExistingCounterKindToPut { counter }) => {
+                        visit(*counter)
+                    }
+                    Some(_) => false,
+                    None => CounterKind::ALL.into_iter().any(visit),
+                }
+            }
+            CounterRecipient::Player(player) => {
+                let mut visit = |counter| {
+                    self.state.players[player.index()].player_counter(counter) != 0
+                        && emit(Action::SelectTargetPlayerCounter { counter })
+                };
+                match proposed {
+                    Some(Action::SelectTargetPlayerCounter { counter }) => visit(*counter),
+                    Some(_) => false,
+                    None => crate::cards::PlayerCounterKind::ALL.into_iter().any(visit),
+                }
+            }
+            _ => false,
+        }
+    }
+
     pub fn player_counter_choice(&self) -> Option<PlayerCounterChoiceView> {
         let Pending::PlayerCounterAmount { kind, maximum, .. } = self.state.pending else {
             return None;

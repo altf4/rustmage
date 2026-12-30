@@ -13342,19 +13342,7 @@ impl Game {
                     self.add_one_counter_of_each_kind_to_target(&item);
                 }
                 Instruction::ChooseTargetExistingCounterKindToPut => {
-                    if let Some(target) = item.targets.iter().find_map(|&bound| {
-                        let object = bound.object?;
-                        (self.same_target_object(bound)
-                            && self.on_battlefield(object.card)
-                            && CounterKind::ALL
-                                .iter()
-                                .any(|&kind| self.counter_count(object.card, kind) > 0))
-                        .then_some(object)
-                    }) {
-                        self.state.pending = Pending::TargetExistingCounterKindToPut {
-                            player: item.controller,
-                            target,
-                        };
+                    if self.offer_existing_counter_kind(&item) {
                         return Ok(());
                     }
                 }

@@ -3296,7 +3296,7 @@ enum Pending {
     },
     TargetExistingCounterKindToPut {
         player: Player,
-        target: ObjectRef,
+        target: CounterRecipient,
     },
     EffectChoice {
         player: Player,
@@ -7285,17 +7285,7 @@ impl Game {
                 }
             }
             Pending::TargetExistingCounterKindToPut { target, .. } => {
-                if self.object_ref(target.card) == target
-                    && self.object_view(target.card).zone == Zone::Battlefield
-                {
-                    for counter in CounterKind::ALL {
-                        if self.counter_count(target.card, counter) > 0
-                            && emit(Action::ChooseTargetExistingCounterKindToPut { counter })
-                        {
-                            return true;
-                        }
-                    }
-                }
+                return self.visit_existing_counter_kinds(target, proposed, emit);
             }
             Pending::TokenChoice { tokens, .. } => {
                 for &token in tokens {
@@ -12444,19 +12434,20 @@ impl Game {
                 self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseTargetExistingCounterKindToPut { counter } => {
-                let Pending::TargetExistingCounterKindToPut { target, .. } = self.state.pending
+                let Pending::TargetExistingCounterKindToPut {
+                    player,
+                    target: CounterRecipient::Permanent(target),
+                } = self.state.pending
                 else {
                     unreachable!()
                 };
-                if self.object_ref(target.card) == target
-                    && self.on_battlefield(target.card)
-                    && self.counter_count(target.card, counter) > 0
-                {
-                    self.effect_counters(
-                        vec![(target, Counters::of(counter, 1))],
-                        replacements::ResumeMode::Program,
-                    );
-                }
+                self.effect_counter_by(
+                    target.card,
+                    counter,
+                    1,
+                    player,
+                    replacements::ResumeMode::Program,
+                );
                 self.try_run_program().map_err(Error::InvalidState)?;
             }
             Action::ChooseToken { token }
@@ -12717,12 +12708,28 @@ impl Game {
                 self.finish_target_counter_removal();
             }
             Action::SelectTargetPlayerCounter { counter } => {
-                let TargetCounterRemoval::Player(choice) = self.target_counter_removal_mut()?
-                else {
-                    return Err(Error::InvalidState("player counter removal"));
-                };
-                let amount = choice.selected.get(counter);
-                choice.selected.set(counter, amount + 1);
+                if let Pending::TargetExistingCounterKindToPut {
+                    player,
+                    target: CounterRecipient::Player(target),
+                } = self.state.pending
+                {
+                    let mut amounts = [[0; 5]; 2];
+                    amounts[target.index()][counter.index()] = 1;
+                    self.effect_counters_with_players(
+                        Vec::new(),
+                        amounts,
+                        player,
+                        replacements::ResumeMode::Program,
+                    );
+                    self.try_run_program().map_err(Error::InvalidState)?;
+                } else {
+                    let TargetCounterRemoval::Player(choice) = self.target_counter_removal_mut()?
+                    else {
+                        return Err(Error::InvalidState("player counter removal"));
+                    };
+                    let amount = choice.selected.get(counter);
+                    choice.selected.set(counter, amount + 1);
+                }
             }
             Action::FinishTargetCounterRemoval => self.finish_target_counter_removal(),
             Action::ChooseRevealedDiscard { object } => {
