@@ -108,35 +108,48 @@ pub(super) fn contribution_terms<W: CharacteristicWorld + ?Sized>(
 pub(super) struct PlainCrewPreflight {
     total: PowerSum,
     by_object: linear::IdMap<(i128, i128)>,
+    named_taxes: std::collections::BTreeSet<&'static str>,
 }
 
 impl PlainCrewPreflight {
     pub(super) fn new(game: &Game, actor: Player) -> Option<Self> {
-        // With a potential increase, defer to the normal per-ability funding
-        // path, which accounts for name matching, live abilities and discounts.
-        if game.state.static_sources.iter().any(|&id| {
-            let object = &game.state.objects[id as usize];
-            object.zone == Zone::Battlefield
-                && object.card.static_fragments().any(|fragment| {
+        let mut result = Self::default();
+        for &id in legality_work::rows(&game.state.static_sources) {
+            let provider = &game.state.objects[id as usize];
+            if provider.zone != Zone::Battlefield {
+                continue;
+            }
+            if game.state.active != actor
+                && provider.controller == game.state.active
+                && game.active_rule_fragment(id, |fragment| {
                     matches!(
                         fragment,
-                        StaticAbilityFragment::NamedActivationGenericIncrease(_)
-                            | StaticAbilityFragment::NamedNonmanaActivationGenericIncrease(_)
-                    ) || (game.state.active != actor
-                        && object.controller == game.state.active
-                        && matches!(
-                            fragment,
-                            StaticAbilityFragment::OpponentNonmanaActivationTaxDuringOwnTurn(_)
-                        ))
+                        StaticAbilityFragment::OpponentNonmanaActivationTaxDuringOwnTurn(amount)
+                            if *amount != 0
+                    )
                 })
-        }) {
-            return None;
+            {
+                // An actual mana cost can change the available contributors
+                // during payment. Use the ordinary projected funding path.
+                return None;
+            }
+            if let Some(EntryChoiceValue::CardName(name)) = game.entry_value(game.object_ref(id))
+                && game.active_rule_fragment(id, |fragment| {
+                    matches!(
+                        fragment,
+                        StaticAbilityFragment::NamedActivationGenericIncrease(amount)
+                            | StaticAbilityFragment::NamedNonmanaActivationGenericIncrease(amount)
+                            if *amount != 0
+                    )
+                })
+            {
+                result.named_taxes.extend(linear::name_keys(name.as_str()));
+            }
         }
 
         let subject = ContributorSubject::Vehicle;
         let query = game.characteristic_query().with_contributor_index();
         let restricted = restricted_contributors(game, &query, subject);
-        let mut result = Self::default();
         for index in 0..game.state.objects.len() {
             let id = index as CardId;
             let object = game.object_ref(id);
@@ -191,8 +204,16 @@ impl Game {
             return None;
         }
 
-        ability_evaluation::plain_crew_preflight(self, actor)
-            .map(|preflight| preflight.excludes_source(source, minimum))
+        let preflight = ability_evaluation::plain_crew_preflight(self, actor)?;
+        if !preflight.named_taxes.is_empty()
+            && linear::name_keys(self.object_name(source.card)).any(|name| {
+                legality_work::charge(1);
+                preflight.named_taxes.contains(name)
+            })
+        {
+            return None;
+        }
+        Some(preflight.excludes_source(source, minimum))
     }
 }
 
