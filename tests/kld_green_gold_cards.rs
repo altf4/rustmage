@@ -399,6 +399,63 @@ fn cultivator_samples_its_power_and_boosts_only_other_attackers() {
 }
 
 #[test]
+fn cultivator_may_shrink_other_attackers_using_live_or_last_known_negative_power() {
+    let mut game = scenario(P);
+    let cultivator = spawn(
+        &mut game,
+        P,
+        name("Cultivator of Blades"),
+        Zone::Battlefield,
+    );
+    let other = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let idle = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    game.add_counter(other, CounterKind::PlusOne, 2);
+    let islands = [
+        put(&mut game, P, "Island", Zone::Battlefield),
+        put(&mut game, P, "Island", Zone::Battlefield),
+        put(&mut game, P, "Island", Zone::Battlefield),
+    ];
+    let opposing_island = put(&mut game, Q, "Island", Zone::Battlefield);
+    let shrink = hand(&mut game, P, "Befuddle");
+    let bounce = hand(&mut game, Q, "Unsummon");
+    attackers(&mut game, &[cultivator, other]);
+    for card in islands {
+        act(&mut game, Action::TapMana { card });
+    }
+    cast(&mut game, shrink, Some(Target::Card(cultivator)));
+    pass_pair(&mut game);
+    assert_eq!(stats(&game, cultivator), (-3, 1));
+
+    let mut departed = game.clone();
+    if departed.actor() == Some(P) {
+        act(&mut departed, Action::Pass);
+    }
+    act(
+        &mut departed,
+        Action::TapMana {
+            card: opposing_island,
+        },
+    );
+    cast(&mut departed, bounce, Some(Target::Card(cultivator)));
+    pass_pair(&mut departed);
+    assert_eq!(departed.object_view(cultivator).zone, Zone::Hand);
+
+    let mut decline = game.clone();
+    pass_pair(&mut decline);
+    act(&mut decline, Action::ChooseOptional { accept: false });
+    assert_eq!(stats(&decline, other), (4, 4));
+
+    for (state, description) in [(&mut game, "live"), (&mut departed, "last known")] {
+        pass_pair(state);
+        act(state, Action::ChooseOptional { accept: true });
+        assert_eq!(stats(state, other), (1, 1), "{description} source power");
+        assert_eq!(stats(state, idle), (2, 2));
+        next_main(state, P);
+        assert_eq!(stats(state, other), (4, 4), "it expires at cleanup");
+    }
+}
+
+#[test]
 fn attacking_energy_creatures_spend_the_printed_amount_for_their_own_bonus() {
     for (label, cost, before, after, has_trample) in [
         ("Thriving Rhino", 2, (2, 3), (3, 4), false),
