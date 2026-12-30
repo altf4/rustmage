@@ -80,12 +80,20 @@ mod rix_ascend;
 mod rix_blue;
 mod routes;
 mod searches;
+mod soi_madness;
 mod tokens;
 mod xln_artifact_combat;
 mod xln_black_red;
 mod xln_green_gold;
 mod xln_white_blue;
 use fixture::*;
+
+#[test]
+fn soi_madness_replay() {
+    let mut audit = Audit::default();
+    soi_madness::exercise(&mut audit);
+    audit.check(&[K::ResolutionCasts, K::X]);
+}
 
 #[derive(Default)]
 struct Audit {

@@ -1313,7 +1313,12 @@ impl Game {
             | EffectChoiceKind::DiscardMatchingLegendary
             | EffectChoiceKind::DiscardLegendary => {
                 let cause = self.state.active_resolution().item.controller;
-                self.discard_batch_caused(&cards, None, Some(cause));
+                self.discard_batch_with_after(
+                    &cards,
+                    None,
+                    Some(cause),
+                    Some(discard_events::DiscardAfter::RememberPaidManaValue),
+                );
             }
             EffectChoiceKind::ExileGraveyard
             | EffectChoiceKind::ExileGraveyardCards(_)

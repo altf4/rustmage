@@ -28,6 +28,7 @@ impl Announcement {
             return additional_x;
         }
         let base_x = match self.item.cast.map(|cast| cast.method) {
+            Some(CastMethod::Madness) => self.resolution_cast_x_symbols,
             Some(CastMethod::Flashback) if card.flashback_uses_counter_x() => 0,
             Some(CastMethod::Harmonize) => u32::from(card.harmonize_x_symbols()),
             Some(CastMethod::Foretell) => {

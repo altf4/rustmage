@@ -1,8 +1,29 @@
 //! Typed graveyard-event replacements and rare owned competing-effect choices.
 use super::ability_world::CharacteristicWorld;
 use super::*;
-use crate::cards::ZoneReplacementRule;
+use crate::cards::{StaticAbilityFragment, ZoneReplacementRule};
 use std::{collections::BTreeMap, sync::Arc};
+
+#[cfg(feature = "test-support")]
+thread_local! {
+    static GRANTED_MADNESS_PROVIDER_ROWS: std::cell::Cell<usize> = const {
+        std::cell::Cell::new(0)
+    };
+    static HAND_GRAVEYARD_PROVIDER_ROWS: std::cell::Cell<usize> = const {
+        std::cell::Cell::new(0)
+    };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_granted_madness_provider_rows() -> usize {
+        GRANTED_MADNESS_PROVIDER_ROWS.replace(0)
+    }
+
+    pub fn take_hand_graveyard_provider_rows() -> usize {
+        HAND_GRAVEYARD_PROVIDER_ROWS.replace(0)
+    }
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn affected_player(before: &ObjectView) -> Player {
@@ -18,6 +39,61 @@ pub(super) fn discard_with_madness(card: Card) -> bool {
     legality_work::rows(card.triggers())
         .iter()
         .any(|trigger| trigger.condition.event() == TriggerCondition::Madness)
+}
+
+pub(super) fn discard_with_granted_madness<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    card: CardId,
+) -> bool {
+    let object = world.object(card);
+    object.zone == Zone::Hand
+        && object.is_card()
+        && characteristic_layers::creature_kind(world, card)
+        && ability_evaluation::owned_vampire_madness(world, object.owner, || {
+            let grants_madness = |fragment: &StaticAbilityFragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::GrantMadnessToOwnedVampireCreatures
+                )
+            };
+            world.static_sources().iter().any(|&id| {
+                #[cfg(feature = "test-support")]
+                GRANTED_MADNESS_PROVIDER_ROWS.set(GRANTED_MADNESS_PROVIDER_ROWS.get() + 1);
+                let source = world.object(id);
+                source.zone == Zone::Battlefield
+                    && source.controller == object.owner
+                    && source.card.static_fragments().any(grants_madness)
+                    && world.fragment_available(id, grants_madness)
+            })
+        })
+        && world.subtypes(card).has(world.definition(card), "Vampire")
+}
+
+/// The graveyard replacements that can affect a card discarded from a hand.
+/// Freeze this once before sampling the individual moves in a discard batch.
+pub(super) fn hand_graveyard_providers<W: CharacteristicWorld + ?Sized>(world: &W) -> Vec<CardId> {
+    world
+        .static_sources()
+        .iter()
+        .copied()
+        .filter(|&id| {
+            #[cfg(feature = "test-support")]
+            HAND_GRAVEYARD_PROVIDER_ROWS.set(HAND_GRAVEYARD_PROVIDER_ROWS.get() + 1);
+            let source = world.object(id);
+            source.zone == Zone::Battlefield
+                && matches!(
+                    source.card.zone_replacement(),
+                    Some(
+                        ZoneReplacementRule::ExileAllCardsAndTokens
+                            | ZoneReplacementRule::ExileControllerGraveyard
+                            | ZoneReplacementRule::ExileControllerGraveyardCyclingCards
+                            | ZoneReplacementRule::ExileOpponentGraveyardCards
+                            | ZoneReplacementRule::ExileUncontrolledOpponentGraveyardCardsLinked
+                            | ZoneReplacementRule::ExileInstantSorceryCards
+                    )
+                )
+        })
+        .collect()
 }
 
 pub(super) fn has_available_cycling<W: CharacteristicWorld + ?Sized>(
@@ -297,6 +373,7 @@ pub(super) struct FrozenRules {
     pub discard_to_battlefield: bool,
     pub reveal_discard_to_library_top: bool,
     pub madness: bool,
+    pub granted_madness: bool,
     pub reflexive_exiles: Vec<(u16, ObjectView)>,
     pub linked_graveyard_exiles: Vec<LinkedGraveyardExile>,
     pub countered_graveyard_exiles: Vec<(ObjectRef, CounterKind, u16)>,
@@ -328,6 +405,7 @@ pub(super) enum ZoneMoveCompletion {
     LinkedGraveyardExile(LinkedGraveyardExile),
     ExileWithCounter(CounterKind, u16),
     Madness,
+    GrantedMadness,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1006,7 +1084,7 @@ impl Game {
         requested: Zone,
         discard_cause: Option<Player>,
     ) -> FrozenRules {
-        self.freeze_zone_rules_with_cycling(before, requested, discard_cause, false)
+        self.freeze_zone_rules_with_cycling(before, requested, discard_cause, false, None)
     }
 
     fn freeze_zone_rules_with_cycling(
@@ -1015,6 +1093,7 @@ impl Game {
         requested: Zone,
         discard_cause: Option<Player>,
         cycled: bool,
+        discard_providers: Option<&[CardId]>,
     ) -> FrozenRules {
         let prevent = self.zone_move_prevented(before.reference, requested);
         let exile_on_battlefield_exit =
@@ -1049,7 +1128,9 @@ impl Game {
         {
             countered_graveyard_exiles.push((before.reference, kind, amount));
         }
-        for &id in &self.state.static_sources {
+        let providers = discard_providers
+            .map_or_else(|| self.state.static_sources.as_slice(), legality_work::rows);
+        for &id in providers {
             let source = &self.state.objects[id as usize];
             let Some(rule) = source.card.zone_replacement() else {
                 continue;
@@ -1190,6 +1271,7 @@ impl Game {
                     )),
             exile_on_battlefield_exit,
             madness: false,
+            granted_madness: false,
             reveal_discard_to_library_top: false,
             discard_to_battlefield: before.zone == Zone::Hand
                 && own == Some(ZoneReplacementRule::OpponentDiscardToBattlefield)
@@ -1201,9 +1283,17 @@ impl Game {
         before: &ObjectView,
         cause: Option<Player>,
         cycled: bool,
+        providers: &[CardId],
     ) -> FrozenRules {
-        let mut rules = self.freeze_zone_rules_with_cycling(before, Zone::Graveyard, cause, cycled);
+        let mut rules = self.freeze_zone_rules_with_cycling(
+            before,
+            Zone::Graveyard,
+            cause,
+            cycled,
+            Some(providers),
+        );
         rules.madness = discard_with_madness(before.card);
+        rules.granted_madness = discard_with_granted_madness(self, before.id);
         rules
     }
 
@@ -1229,6 +1319,7 @@ impl Game {
                     || rules.discard_to_battlefield
                     || rules.reveal_discard_to_library_top
                     || rules.madness
+                    || rules.granted_madness
                     || !rules.reflexive_exiles.is_empty()
                     || !rules.linked_graveyard_exiles.is_empty()
                     || !rules.countered_graveyard_exiles.is_empty()
@@ -1587,6 +1678,9 @@ impl Game {
         if rules.madness {
             choices.push(ZoneReplacementKind::Madness);
         }
+        if rules.granted_madness {
+            choices.push(ZoneReplacementKind::MadnessForPrintedMana);
+        }
         if rules.reveal_discard_to_library_top {
             let optional_only = choices.is_empty();
             choices.push(ZoneReplacementKind::RevealDiscardToLibraryTop);
@@ -1682,6 +1776,9 @@ impl Game {
                 }
                 ZoneReplacementKind::Plot => Some(ZoneMoveCompletion::Plot),
                 ZoneReplacementKind::Madness => Some(ZoneMoveCompletion::Madness),
+                ZoneReplacementKind::MadnessForPrintedMana => {
+                    Some(ZoneMoveCompletion::GrantedMadness)
+                }
                 ZoneReplacementKind::RevealDiscardToLibraryTop => {
                     Some(ZoneMoveCompletion::RevealDiscardToLibraryTop)
                 }
@@ -1734,6 +1831,7 @@ impl Game {
                 | ZoneReplacementKind::AdventureExile
                 | ZoneReplacementKind::Exile
                 | ZoneReplacementKind::Madness
+                | ZoneReplacementKind::MadnessForPrintedMana
                 | ZoneReplacementKind::ExileReflexive { .. }
                 | ZoneReplacementKind::ExileLinked { .. }
                 | ZoneReplacementKind::ExileWithCounter { .. } => Zone::Exile,

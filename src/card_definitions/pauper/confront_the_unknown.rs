@@ -2,7 +2,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Spell(
         one(TargetRule::CREATURE),
         &[
-            Instruction::create_tokens(Card::from_catalogue_id(5296), 1),
+            Instruction::investigate(Card::from_catalogue_id(5296), 1),
             Instruction::Grow {
                 subject: Subject::Targets,
                 power: 1,

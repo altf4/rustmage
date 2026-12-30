@@ -6,11 +6,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetSpec::one(TargetRule::CREATURE),
         ]),
         &[
-            Instruction::CreateTokens {
+            Instruction::Investigate {
                 players: PlayerSet::Targeted,
-                token: Card(5296),
+                clue: Card(5296),
                 amount: AmountValue::Fixed(1),
-                tapped: false,
             },
             Instruction::SelectGroup(1),
             Instruction::grow(Subject::Targets, 1, 0),

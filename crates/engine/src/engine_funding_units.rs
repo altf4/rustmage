@@ -57,6 +57,8 @@ struct Output {
     source: usize,
     life: u32,
     sacrifice: bool,
+    // A color that requires the paid source itself to reach the actor's graveyard.
+    arrival_color: u8,
     tap: bool,
     mana: Mana,
     bonus: mana_tap_bonus::TapBonusOutput,
@@ -292,7 +294,11 @@ impl<'g> Search<'_, 'g> {
             let source = step.resource;
             let entry = &w.resources[source];
             let production = step.production;
-            if production == [0; 6] || taps[entry.id as usize] {
+            let deferred_graveyard = production == [0; 6]
+                && step.output.as_ref().is_some_and(|o| {
+                    matches!(o.recipe.base(), ManaProduction::GraveyardCardColors)
+                });
+            if (production == [0; 6] && !deferred_graveyard) || taps[entry.id as usize] {
                 continue;
             }
             if last != Some(source) {
@@ -337,47 +343,77 @@ impl<'g> Search<'_, 'g> {
             {
                 continue;
             }
-            let quality = step.quality.or_else(|| {
-                mana_lots::quality_from_world(w, ManaProduction::Fixed(production), entry.id)
-            });
-            let (mana, bonus) = if cost.tap {
-                let event = receipts[usize::from(sacrifice)].get_or_insert_with(|| {
-                    mana_tap_bonus::capture(w, w.actor, entry.id, sacrifice).payment_event(
-                        w,
-                        w.actor,
-                        Some(w.reference(entry.id)),
-                        sacrifice,
-                    )
-                });
-                let Some(amount) = event.replace_production(production) else {
+            // Concrete choices already cover all colors present before costs.
+            // Price only new colors of a sacrificed physical card here. Check
+            // the actual destination and color on the one selected assignment.
+            let mut arrival_colors = if deferred_graveyard {
+                if !sacrifice
+                    || !entry.object.is_card()
+                    || entry.object.owner != w.actor
+                    || !w.sacrifice_reaches_graveyard(entry.id)
+                {
                     continue;
-                };
-                (amount, event.singleton(amount).unwrap_or_default())
+                }
+                let present = ability_evaluation::graveyard_card_colors(w)[w.actor.index()];
+                w.game.physical_definition(entry.id).front_face().colors() & !present & 0b1_1111
             } else {
-                (production, Default::default())
+                0
             };
-            // A restricted producer can still trigger unrestricted mana.
-            // The base and each bonus lot are tested independently in finish_source.
-            if quality.is_some_and(|q| !q.eligible(payment.purpose)) && bonus.total == [0; 6] {
-                continue;
-            }
-            let Ok(life) = u32::try_from(step.mana_activation_life_increase + u64::from(cost.life))
-            else {
-                continue;
+            let mut price = |production: Mana, arrival_color: u8| {
+                let quality = step.quality.or_else(|| {
+                    mana_lots::quality_from_world(w, ManaProduction::Fixed(production), entry.id)
+                });
+                let (mana, bonus) = if cost.tap {
+                    let event = receipts[usize::from(sacrifice)].get_or_insert_with(|| {
+                        mana_tap_bonus::capture(w, w.actor, entry.id, sacrifice).payment_event(
+                            w,
+                            w.actor,
+                            Some(w.reference(entry.id)),
+                            sacrifice,
+                        )
+                    });
+                    let Some(amount) = event.replace_production(production) else {
+                        return;
+                    };
+                    (amount, event.singleton(amount).unwrap_or_default())
+                } else {
+                    (production, Default::default())
+                };
+                // A restricted producer can still trigger unrestricted mana.
+                // The base and each bonus lot are tested independently in finish_source.
+                if quality.is_some_and(|q| !q.eligible(payment.purpose)) && bonus.total == [0; 6] {
+                    return;
+                }
+                let Ok(life) =
+                    u32::try_from(step.mana_activation_life_increase + u64::from(cost.life))
+                else {
+                    return;
+                };
+                if life == UNAVAILABLE {
+                    return;
+                }
+                priced[index] = Some(inventory.outputs.len());
+                inventory.outputs.push(Output {
+                    source,
+                    life,
+                    sacrifice,
+                    arrival_color,
+                    tap: cost.tap,
+                    mana,
+                    bonus,
+                    quality,
+                });
             };
-            if life == UNAVAILABLE {
-                continue;
+            if !deferred_graveyard {
+                price(production, 0);
             }
-            priced[index] = Some(inventory.outputs.len());
-            inventory.outputs.push(Output {
-                source,
-                life,
-                sacrifice,
-                tap: cost.tap,
-                mana,
-                bonus,
-                quality,
-            });
+            while arrival_colors != 0 {
+                let color = arrival_colors.trailing_zeros() as usize;
+                arrival_colors &= arrival_colors - 1;
+                let mut unit = [0; 6];
+                unit[color] = 1;
+                price(unit, 1 << color);
+            }
         }
         starts.push(inventory.outputs.len());
         let groups = starts
@@ -429,6 +465,7 @@ impl<'g> Search<'_, 'g> {
         let mut next = self.world.clone();
         let mut used = legality_work::table(false, next.resources.len());
         let mut departing = Vec::new();
+        let mut required_arrivals = Vec::new();
         let mut providers = None;
         let mut leaving_provider = false;
         let material = next.cast_costs.is_some()
@@ -464,7 +501,10 @@ impl<'g> Search<'_, 'g> {
                 // A token or an object exiled instead of dying is not a
                 // reusable graveyard material. Consult the existing zone
                 // rules once for the selected batch when this can matter.
-                if material {
+                if m.arrival_color != 0 {
+                    required_arrivals.push((self.world.resources[m.source].id, m.arrival_color));
+                }
+                if material || m.arrival_color != 0 {
                     departing.push(next.reference(next.resources[m.source].id));
                 } else {
                     let controller = object.controller;
@@ -501,7 +541,13 @@ impl<'g> Search<'_, 'g> {
         }
         let mut finish = |world: &FundingState<'g>| {
             ability_evaluation::during_visit(world, || {
-                world.obligations(self.goal)
+                required_arrivals.iter().all(|&(id, color)| {
+                    let object = world.object(id);
+                    object.zone == Zone::Graveyard
+                        && object.owner == world.actor
+                        && object.is_card()
+                        && world.colors(id) & color != 0
+                }) && world.obligations(self.goal)
                     && world.can_finish(self.goal, self.evidence, &world.planner_payment(self.goal))
                     && (self.completion)(world)
             })

@@ -43,10 +43,11 @@ check_record!(
         modal_history, cycling_history, face_changes, room_state, ability_resolutions,
         activation_ordinals, attacked_this_turn, cards_exiled_this_turn, void_active_this_turn,
         creatures_died_this_turn, nontoken_creatures_died_this_turn,
-        non_zombie_creature_died_this_turn, free_tokens, static_sources, cast_sources,
+        non_zombie_creature_died_this_turn, free_tokens, static_sources, token_replacement_sources, cast_sources,
         expend_sources, bend_sources, activation_observers, attack_sources, tap_sources,
         damage_sources, discard_sources, draw_sources, cleanup_discards, triggered_this_turn,
         counted_resolutions, creature_type_casts, step_sources, life_sources, scry_sources,
+        investigate_sources,
         counter_sources, death_sources, ability_target_sources, attachment_sources, exile_links,
         exile_permissions, hand_play_bans, borrowed_links, graveyard_borrowing, borrowed_slots,
         borrowed_uses, granted_exhaust_uses, used_free_hand_permissions,
@@ -104,6 +105,17 @@ check_record!(
         combat_blockers, combat_block_pairs,
         zombie_block_opponents,
         plus_one_counter_recipients, plus_one_counters_put_on_controlled_creatures
+    ]
+);
+
+check_record!(
+    turn_facts::ZoneChangeTurnHistory,
+    switch [],
+    replay [
+        creature_card_arrivals, land_cards_entered_graveyard, artifact_permanent_arrivals,
+        artifact_sacrifices, permanent_put_into_graveyard, owned_permanent_graveyard_types,
+        controlled_non_skeleton_creature_died, death_names, artifact_entries,
+        planeswalker_entered, removed_named_counters, graveyard_permanent_named_counters
     ]
 );
 
@@ -273,6 +285,8 @@ check_record!(
         choices, objects, watch, previous, day_changed
     ]
 );
+
+check_record!(faces::TransformedPermanent, switch [], replay [object, attachments]);
 
 check_record!(
     zone_replacements::ZoneState,
@@ -533,8 +547,14 @@ check_record!(
     replay [
         card_type, targets, copy_targets, damage, excess, creature_destruction_power, revealed_library_batch,
         revealed_library_life, remembered_controller_counts, removed_counter_amount, sacrificed_card_types,
-        remembered_counter_distribution, resolution_x, die_roll
+        remembered_counter_distribution, resolution_x, resolution_discard_mana_value, die_roll
     ]
+);
+
+check_record!(
+    programs::TargetFacts,
+    switch [],
+    replay [object, group, controller, owner, mana_value, attacking, damaged, legendary, kinds, power]
 );
 
 check_record!(
@@ -557,7 +577,7 @@ check_record!(
     replay [
         pending_assimilated_form, power_difference, chosen_color, chosen_card_name,
         chosen_creature_type, target_counter_removal, linked_copy, blight_copy, cascade, facts,
-        exile_continuation, exiled_type_replacements, repeated_instruction_remaining, connive,
+        exile_continuation, exiled_type_replacements, repeated_instruction_remaining, investigate, connive,
         proliferate, explore, manifest_sequence, evidence, item, mana_payment, forage,
         repeated_life_choice, target_library, program, pc, target_group,
         original_single_spell_card_target, moved_count, paid_player_counters, exiled_library_land,
@@ -569,6 +589,23 @@ check_record!(
         deferred_search_shuffle, search_result, exile_name_search, optional_searches, choice
     ]
 );
+
+check_record!(stats::SparseSources, switch [], replay [rows]);
+check_record!(investigate::InvestigationSequence, switch [], replay [recipients, remaining]);
+
+const _: fn(&effect_choices::ExileNameSearch) = |search| match search {
+    effect_choices::ExileNameSearch::ExileMatches {
+        owner: _,
+        name: _,
+        remember_exiles: _,
+    }
+    | effect_choices::ExileNameSearch::RegisteredMatch {
+        owner: _,
+        name: _,
+        minimum_graveyard_types: _,
+    }
+    | effect_choices::ExileNameSearch::OwnLibraryToHand(_) => (),
+};
 
 // A pending exact copy recipient and return receipt are reconstructed
 // by resolving the original exile, including its replacement continuation.
@@ -606,7 +643,9 @@ check_record!(
     targeting::Announcement,
     switch [],
     replay [
-        behold_required, maximum_timing_x, origin_alternative_cost, spectacle_cost, item, spec, plan, group,
+        behold_required, maximum_timing_x, origin_alternative_cost, resolution_cast_x_symbols,
+        resolution_madness_card,
+        spectacle_cost, item, spec, plan, group,
         trigger, payment, cost, equip_zero_available, cycling_zero_mana_available, exhaust_reuse_authorized,
         activation_cost_route, total_cost, activation_discount, activation_generic_increase,
         activation_choice, activation_reductions, spell_order_costs, foretold_face,
@@ -752,7 +791,7 @@ check_record!(
 check_record!(
     replacements::TokenBatch,
     switch [],
-    replay [first_this_turn, optional, recipes, player, original_player, groups, effect, used, completion]
+    replay [first_this_turn, optional, offered, recipes, player, original_player, groups, effect, used, completion]
 );
 
 check_record!(

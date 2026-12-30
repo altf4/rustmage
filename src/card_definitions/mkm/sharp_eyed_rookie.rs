@@ -5,7 +5,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggerCondition::OtherCreatureEntersYouIfGreaterStats,
         &[
             Instruction::put_counters(Subject::Source, CounterKind::PlusOne, 1),
-            Instruction::create_tokens(Card(5296), 1),
+            Instruction::investigate(Card(5296), 1),
         ],
     )],
     ..CardRules::EMPTY

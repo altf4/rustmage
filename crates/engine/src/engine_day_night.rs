@@ -106,7 +106,6 @@ impl Game {
             // A granted/copied bound ability acts only on its specified physical side.
             if let CopyFaces::Double { back_up, .. } = self.physical_copy_faces(object)
                 && back_up == (designation == DayNight::Day)
-                && self.permanent_transform_face(object).is_some()
             {
                 changes.push(object);
             }

@@ -155,3 +155,42 @@ fn constable_odo_taps_and_stuns_or_investigates_twice() {
         }
     }
 }
+
+#[test]
+fn constable_odo_investigates_in_separate_token_events() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let case = owned(&mut game, "Case of the Pilfered Proof", Zone::Battlefield);
+    for _ in 0..3 {
+        owned(&mut game, "Novice Inspector", Zone::Battlefield);
+    }
+    put(
+        &mut game,
+        player.other(),
+        "Grizzly Bears",
+        Zone::Battlefield,
+    );
+    game.begin_step(Step::End);
+    game.prepare_triggers();
+    drain(&mut game);
+    assert_eq!(game.observe(player).solved_cases, [game.object_ref(case)]);
+
+    game.begin_step(Step::Main1);
+    game.state.players[player.index()].mana = [8; 6];
+    let odo = owned(&mut game, "Constable Odo", Zone::Hand);
+    cast(&mut game, odo, None);
+    choose_mode(&mut game, 1);
+    drain(&mut game);
+
+    let clues = game
+        .observe(player)
+        .objects
+        .into_iter()
+        .filter(|object| {
+            object.zone == Zone::Battlefield
+                && object.controller == player
+                && object.card == Card(5296)
+        })
+        .count();
+    assert_eq!(clues, 4, "the Case adds one Clue to each investigation");
+}

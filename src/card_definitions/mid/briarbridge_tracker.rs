@@ -9,7 +9,7 @@ const BONUS: ScalingModifier = ScalingModifier::source(
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Creature(2, 3),
     keywords: Keywords::VIGILANCE,
-    triggers: &[TriggeredAbility::enters(&[Instruction::create_tokens(
+    triggers: &[TriggeredAbility::enters(&[Instruction::investigate(
         Card::from_catalogue_id(5296),
         1,
     )])],

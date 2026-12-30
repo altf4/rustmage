@@ -4,7 +4,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         TriggerCondition::OncePerTurn(&TriggerCondition::BattlefieldDeparture(
             DepartureRule::YOUR_CREATURE_DIES.nontoken(),
         )),
-        &[Instruction::create_tokens(Card(5296), 1)],
+        &[Instruction::investigate(Card(5296), 1)],
     )],
     ..CardRules::EMPTY
 };

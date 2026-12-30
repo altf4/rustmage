@@ -223,6 +223,7 @@ impl Game {
                             | TriggerCondition::Surveilled
                             | TriggerCondition::FirstSurveilThisTurn
                             | TriggerCondition::ScryToBottom
+                            | TriggerCondition::FirstInvestigateThisTurn
                             | TriggerCondition::Proliferated(_)
                             | TriggerCondition::PermanentCardsEnterYourGraveyard
                             | TriggerCondition::CreatureCardsEnterYourGraveyard
@@ -232,6 +233,7 @@ impl Game {
                             | TriggerCondition::LandCardEntersYourGraveyard
                             | TriggerCondition::CreatureCardEntersYourGraveyard
                             | TriggerCondition::LandCardsEnterYourGraveyard
+                            | TriggerCondition::FirstLandCardsEnterYourGraveyard
                             | TriggerCondition::CreatureDiesOrCreatureCardEntersGraveyardFromLibrary
                             | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
                             | TriggerCondition::CardsEnterYourGraveyardFromLibrary
@@ -290,6 +292,8 @@ impl Game {
                             | TriggerCondition::AtStepWithLinkedExile { .. }
                             | TriggerCondition::OwnUntapStepUntaps
                             | TriggerCondition::ControlledPermanentTransforms { .. }
+                            | TriggerCondition::ControlledNonHumanCreatureTransforms
+                            | TriggerCondition::EquippedCreatureTransforms
                             | TriggerCondition::ControlledPermanentTransformsOrEntersTransformed
                             | TriggerCondition::SelfTurnedFaceUp
                             | TriggerCondition::SelfEntersOrTurnsFaceUp

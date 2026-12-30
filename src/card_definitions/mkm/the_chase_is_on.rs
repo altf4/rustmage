@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Targets,
                 keywords: Keywords::FIRST_STRIKE,
             },
-            Instruction::create_tokens(Card(5296), 1),
+            Instruction::investigate(Card(5296), 1),
         ],
     ),
     ..CardRules::EMPTY

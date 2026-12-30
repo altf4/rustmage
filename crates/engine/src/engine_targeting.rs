@@ -306,6 +306,10 @@ pub(super) struct Announcement {
     pub maximum_timing_x: Option<u32>,
     /// Fixed alternative mana base selected when the cast was announced.
     pub origin_alternative_cost: Option<ManaCost>,
+    /// Generic X symbols on the announced resolution alternative's mana cost.
+    pub resolution_cast_x_symbols: u32,
+    /// Immutable front definition whose printed mana cost a granted Madness event captured.
+    pub resolution_madness_card: Option<Card>,
     /// The eligible printed Spectacle base, frozen before choosing spell costs.
     pub spectacle_cost: Option<ManaCost>,
     pub item: SpellView,
@@ -800,6 +804,7 @@ impl Announcement {
             | StackKind::ExileLandfallReturn { .. }
             | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
+            | StackKind::GrantedMadness
             | StackKind::CopyEndStepSacrifice
             | StackKind::CopyEndStepConditionalSacrifice
             | StackKind::CasualtyCopy
@@ -943,6 +948,9 @@ impl Announcement {
             return None;
         }
         let cast = self.item.cast?;
+        if let Some(card) = self.resolution_madness_card {
+            return card.has_phyrexian_spell_cost().then_some(card);
+        }
         match cast.method {
             CastMethod::Foretell if self.foretold_face.is_some() => {}
             CastMethod::Normal
@@ -1094,6 +1102,7 @@ impl Announcement {
             | StackKind::ExileLandfallReturn { .. }
             | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
+            | StackKind::GrantedMadness
             | StackKind::CopyEndStepSacrifice
             | StackKind::CopyEndStepConditionalSacrifice
             | StackKind::CasualtyCopy
@@ -1111,6 +1120,12 @@ impl Announcement {
         let mayhem = self.item.cast.is_some_and(|cast| cast.method.is_mayhem());
         let options = if mayhem {
             self.mayhem_cost_options()
+        } else if let Some(card) = self.resolution_madness_card {
+            crate::cards::mana_symbols::ManaOptions::Printed(
+                crate::cards::mana_symbols::granted_cost(card, card.info().mana_cost)
+                    .map_or_else(Vec::new, |quote| quote.options)
+                    .into_iter(),
+            )
         } else if self
             .item
             .cast
@@ -1704,6 +1719,7 @@ impl Announcement {
                 | StackKind::ExileLandfallReturn { .. }
                 | StackKind::ExileCounterCast { .. }
                 | StackKind::ReboundCast
+                | StackKind::GrantedMadness
                 | StackKind::CopyEndStepSacrifice
                 | StackKind::CopyEndStepConditionalSacrifice
                 | StackKind::CasualtyCopy
@@ -5803,6 +5819,8 @@ impl Game {
             origin_counter_cost: None,
             origin_additional_cost: None,
             origin_alternative_cost: self.origin_alternative_cost_for(&item),
+            resolution_cast_x_symbols: self.resolution_cast_x_symbols(&item),
+            resolution_madness_card: self.resolution_madness_card(&item),
             spectacle_cost: self.spectacle_cost_for(&item),
             item,
             spec: TargetSpec::NONE,
@@ -5947,7 +5965,8 @@ impl Game {
             item.x.is_none()
                 && (matches!(item.kind, StackKind::ActivatedAbility { ability } if source.card.activation(ability).declares_target_value_x())
                     || item.kind == StackKind::Spell
-                        && source.card.x_symbols() != 0
+                        && (source.card.x_symbols() != 0
+                            || self.resolution_cast_x_symbols(&item) != 0)
                         && (plan.has_chosen_x_target_value()
                             || self.protection_depends_on_x(source.card)))
                 || self.item_targets_available(&item, plan)
@@ -6059,6 +6078,8 @@ impl Game {
             origin_counter_cost,
             origin_additional_cost: None,
             origin_alternative_cost: self.origin_alternative_cost_for(&item),
+            resolution_cast_x_symbols: self.resolution_cast_x_symbols(&item),
+            resolution_madness_card: self.resolution_madness_card(&item),
             spectacle_cost: self.spectacle_cost_for(&item),
             item,
             spec: TargetSpec::NONE,

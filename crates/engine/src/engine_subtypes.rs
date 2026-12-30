@@ -1052,11 +1052,19 @@ pub(super) fn initial_subtypes<W: super::ability_world::CharacteristicWorld + ?S
     let mut mask = GrantedSubtypes::default();
     let recipe = world.recipe(id);
     mask.apply_copy_subtypes(Some(recipe));
-    if recipe.has_copied_changeling() && world.kinds(id) & CREATURE_OR_KINDRED != 0 {
-        // A noncreature, nonkindred copy cannot have creature subtypes (CR205.3d).
-        mask.set_flag(ALL_CREATURE_TYPES, true);
+    let zone = world.object(id).zone;
+    if recipe.has_copied_changeling() {
+        let kinds = if zone == Zone::Battlefield {
+            world.kinds(id)
+        } else {
+            characteristic_layers::creature_related_kinds(world, id)
+        };
+        if kinds & CREATURE_OR_KINDRED != 0 {
+            // A noncreature, nonkindred copy cannot have creature subtypes (CR205.3d).
+            mask.set_flag(ALL_CREATURE_TYPES, true);
+        }
     }
-    if world.object(id).zone == Zone::Stack {
+    if zone == Zone::Stack {
         mask.add_creature_types(cast_added_types(world.roles(), world.reference(id)));
     }
     mask
@@ -1127,7 +1135,7 @@ fn in_world_with_types<W: super::ability_world::CharacteristicWorld + ?Sized>(
         };
         if let Some(player) = player
             && (world.roles().is_some() || !world.entry_values().is_empty())
-            && world.kinds(id) & 1 != 0
+            && characteristic_layers::creature_kind(world, id)
         {
             add_cross_zone_creature_subtypes(world, player, &mut mask);
         }

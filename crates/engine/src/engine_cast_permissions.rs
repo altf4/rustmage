@@ -1563,8 +1563,10 @@ impl Game {
         };
         let flashback_counter_x =
             method == CastMethod::Flashback && definition.flashback_uses_counter_x();
+        let resolution_cast_x_symbols = self.resolution_cast_x_symbols(&item);
         let fixed_x = source_alternative
             || cleave.is_some_and(|spec| spec.x_symbols == 0)
+            || method == CastMethod::Madness && resolution_cast_x_symbols == 0
             || matches!(
                 method,
                 CastMethod::Airbend
@@ -1584,7 +1586,6 @@ impl Game {
                     | CastMethod::BeamMeUp
                     | CastMethod::Miracle
                     | CastMethod::ResolutionAlternative
-                    | CastMethod::Madness
             );
         if fixed_x
             && !flashback_counter_x
@@ -1637,6 +1638,7 @@ impl Game {
         let scalar_x = foretell_x
             || flashback_counter_x
             || waterbend_x
+            || resolution_cast_x_symbols > 0
             || cleave.is_some_and(|spec| spec.x_symbols > 0)
             || cleave.is_none()
                 && (!source_alternative || matches!(method, CastMethod::BeamMeUpGranted(_)))
@@ -1722,6 +1724,7 @@ impl Game {
             return false;
         }
         if scalar_x
+            && resolution_cast_x_symbols == 0
             && !method.is_escape()
             && method != CastMethod::Foretell
             && !flashback_counter_x
@@ -1771,6 +1774,8 @@ impl Game {
             origin_alternative_cost: granted_warp
                 .or(mana_base)
                 .or_else(|| self.origin_alternative_cost_for(&item)),
+            resolution_cast_x_symbols,
+            resolution_madness_card: self.resolution_madness_card(&item),
             spectacle_cost: self.spectacle_cost_for(&item),
             item,
             spec: TargetSpec::NONE,

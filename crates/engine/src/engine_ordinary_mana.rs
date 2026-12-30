@@ -37,6 +37,7 @@ pub(super) fn recipe(recipe: ManaProduction) -> bool {
             | ManaProduction::CommanderIdentity
             | ManaProduction::CountSubtype { .. }
             | ManaProduction::ColorsAmongControlledPermanents
+            | ManaProduction::GraveyardCardColors
             | ManaProduction::ControlledLandManaTypes { .. }
             | ManaProduction::LandManaColors { .. }
             | ManaProduction::BasicLandManaColors

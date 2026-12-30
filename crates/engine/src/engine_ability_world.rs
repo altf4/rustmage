@@ -3294,6 +3294,14 @@ impl ManaInWorld for ManaProduction {
                 Self::split_for_power(first, second, power)
             }
             Self::AnyColorChangingSource(amount) => Self::any_color(amount),
+            Self::GraveyardCardColors => {
+                let mask = ability_evaluation::graveyard_card_colors(world)[controller.index()];
+                if mask == 0 {
+                    Self::Fixed([0; 6])
+                } else {
+                    Self::Choice { mask, amount: 1 }
+                }
+            }
             Self::SourceColorsWithOtherActivation | Self::SourceColors => {
                 let mask = world.colors(source);
                 if mask == 0 {

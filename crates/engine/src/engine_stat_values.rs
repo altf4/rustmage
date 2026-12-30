@@ -1870,7 +1870,7 @@ impl Game {
         owner: Player,
     ) -> u128 {
         linear::amount(value, |value| match value {
-            AmountValue::Fixed(n) => u128::from(n),
+            AmountValue::Fixed(n) | AmountValue::MadnessXOr(n) => u128::from(n),
             AmountValue::SourceMutations => u128::from(self.mutation_count(source)),
             AmountValue::CrewContributorCount => self.crew_contributors(source).len() as u128,
             AmountValue::SourceDamageReceivedThisTurn => self.damage_received_this_turn(source),

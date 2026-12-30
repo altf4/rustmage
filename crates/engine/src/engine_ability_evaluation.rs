@@ -56,8 +56,10 @@ struct Layers {
     inherited: Option<Rc<AbilityEvaluation>>,
     controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
     cross_zone_creature_subtypes: [Option<(bool, subtypes::CreatureTypeSet)>; 2],
+    owned_vampire_madness: [Option<bool>; 2],
     cycling_cards_in_graveyard: [Option<usize>; 2],
     graveyard_card_types: Option<stat_values::GraveyardCardTypes>,
+    graveyard_card_colors: Option<[u8; 2]>,
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
     filtered_counts: Vec<FilteredCount>,
     devotion: Vec<(Player, u8, u64)>,
@@ -172,8 +174,10 @@ pub(super) fn during_visit<T>(
             inherited: None,
             controlled_subtypes: Vec::new(),
             cross_zone_creature_subtypes: [None; 2],
+            owned_vampire_madness: [None; 2],
             cycling_cards_in_graveyard: [None; 2],
             graveyard_card_types: None,
+            graveyard_card_colors: None,
             named_land_effects: None,
             filtered_counts: Vec::new(),
             devotion: Vec::new(),
@@ -975,6 +979,40 @@ pub(super) fn graveyard_card_types<W: CharacteristicWorld + ?Sized>(
     types
 }
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static GRAVEYARD_COLOR_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+#[cfg(feature = "test-support")]
+impl Game {
+    pub fn take_graveyard_color_rows() -> usize {
+        GRAVEYARD_COLOR_ROWS.replace(0)
+    }
+}
+
+pub(super) fn graveyard_card_colors<W: CharacteristicWorld + ?Sized>(world: &W) -> [u8; 2] {
+    during_visit(world, || {
+        if let Some(colors) = current(world, |layers| layers.graveyard_card_colors).flatten() {
+            return colors;
+        }
+        let mut colors = [0; 2];
+        let count = world.game().state.objects.len();
+        legality_work::charge(count);
+        #[cfg(feature = "test-support")]
+        GRAVEYARD_COLOR_ROWS.set(GRAVEYARD_COLOR_ROWS.get().saturating_add(count));
+        for id in 0..count {
+            let id = id as CardId;
+            let object = world.object(id);
+            if object.zone == Zone::Graveyard && object.is_card() {
+                colors[object.owner.index()] |= world.colors(id) & 0b1_1111;
+            }
+        }
+        current(world, |layers| layers.graveyard_card_colors = Some(colors));
+        colors
+    })
+}
+
 /// Share a source-independent count across providers in this one world.
 /// The callback reads effective types and names, which may query other layers.
 pub(super) fn filtered_count<W: CharacteristicWorld + ?Sized>(
@@ -1125,6 +1163,22 @@ pub(super) fn cross_zone_creature_subtypes<W: CharacteristicWorld + ?Sized>(
         layers.cross_zone_creature_subtypes[index] = Some(types)
     });
     types
+}
+
+pub(super) fn owned_vampire_madness<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    collect: impl FnOnce() -> bool,
+) -> bool {
+    let index = player.index();
+    if let Some(Some(found)) = current(world, |layers| layers.owned_vampire_madness[index]) {
+        return found;
+    }
+    let found = collect();
+    current(world, |layers| {
+        layers.owned_vampire_madness[index] = Some(found)
+    });
+    found
 }
 
 pub(super) fn controlled_land_mana_types<W: CharacteristicWorld + ?Sized>(

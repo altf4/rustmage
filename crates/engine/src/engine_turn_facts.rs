@@ -30,6 +30,7 @@ impl PreviousTurnCasts {
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub(super) struct ZoneChangeTurnHistory {
     pub(super) creature_card_arrivals: [u64; 2],
+    land_cards_entered_graveyard: [bool; 2],
     pub(super) artifact_permanent_arrivals: u64,
     pub(super) artifact_sacrifices: [bool; 2],
     pub(super) permanent_put_into_graveyard: bool,
@@ -278,6 +279,21 @@ impl Game {
             .map_or(ZoneChangeTurnHistory::default(), |history| {
                 history.zone_changes.clone()
             })
+    }
+
+    pub(super) fn land_cards_entered_graveyard_this_turn(&self) -> [bool; 2] {
+        self.state
+            .turn_event_history
+            .as_ref()
+            .map_or([false; 2], |history| {
+                history.zone_changes.land_cards_entered_graveyard
+            })
+    }
+
+    pub(super) fn record_land_card_graveyard_arrivals(&mut self, owners: [bool; 2]) {
+        self.turn_event_history_mut()
+            .zone_changes
+            .land_cards_entered_graveyard = owners;
     }
 
     pub(super) fn record_artifact_sacrifice(&mut self, payer: Player) {
@@ -670,6 +686,9 @@ pub struct TurnFactsView {
     /// A nonempty coin-flip batch has taken place for this player this turn.
     #[serde(skip_serializing_if = "is_false")]
     pub coin_flipped_this_turn: bool,
+    /// This player completed an Investigate action, regardless of its token result.
+    #[serde(skip_serializing_if = "is_false")]
+    pub investigated: bool,
     /// Actual spells or land plays outside this player's hand.
     #[serde(skip_serializing_if = "is_false")]
     pub played_from_outside_own_hand: bool,
@@ -854,7 +873,8 @@ fn condition_uses_facts(condition: TriggerCondition) -> bool {
                 filter: CastFilter::FirstQualifiedCreature(_) | CastFilter::FirstKicked,
                 ..
             }
-            | TriggerCondition::BendsYou => true,
+            | TriggerCondition::BendsYou
+            | TriggerCondition::FirstInvestigateThisTurn => true,
             TriggerCondition::When { guard, .. }
             | TriggerCondition::InterveningIf { guard, .. } => guard_uses_facts(guard),
             _ => false,

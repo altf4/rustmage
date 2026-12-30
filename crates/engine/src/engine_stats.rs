@@ -2,6 +2,43 @@
 //! setters, additive modifiers, and final power/toughness switches.
 use super::*;
 
+/// Rare observer lists cost one pointer per game and share storage across
+/// snapshots. Removal of an unrelated object must not detach a live list.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(super) struct SparseSources {
+    rows: Option<SharedVec<CardId>>,
+}
+
+impl SparseSources {
+    pub(super) fn as_slice(&self) -> &[CardId] {
+        self.rows.as_ref().map_or(&[], SharedVec::as_slice)
+    }
+
+    fn register(&mut self, id: CardId, already_registered: bool) {
+        if !already_registered || !self.as_slice().contains(&id) {
+            self.rows.get_or_insert_default().push(id);
+        }
+    }
+
+    pub(super) fn forget(&mut self, id: CardId) {
+        if let Some(rows) = &mut self.rows
+            && rows.contains(&id)
+        {
+            rows.retain(|&source| source != id);
+            if rows.is_empty() {
+                self.rows = None;
+            }
+        }
+    }
+
+    pub(super) fn owned_bytes(&self) -> usize {
+        self.rows.as_ref().map_or(0, |rows| {
+            std::mem::size_of::<Vec<CardId>>() + rows.len() * std::mem::size_of::<CardId>()
+        })
+    }
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn attachment_uses_greater_toughness(&self, id: CardId) -> bool {
@@ -68,7 +105,7 @@ impl Game {
                         | TriggerCondition::ScryToBottom
                 )
         }) {
-            self.state.scry_sources.push(id);
+            self.state.scry_sources.register(id, false);
         }
         if triggers.iter().any(|ability| {
             ability.condition.origin() == Some(TargetZone::Graveyard)
@@ -150,9 +187,7 @@ impl Game {
         if self.state.step_sources.contains(&id) {
             self.state.step_sources.retain(|&source| source != id);
         }
-        if self.state.scry_sources.contains(&id) {
-            self.state.scry_sources.retain(|&source| source != id);
-        }
+        self.state.scry_sources.forget(id);
         if self.state.draw_sources.contains(&id) {
             self.state.draw_sources.retain(|&source| source != id);
         }
@@ -385,7 +420,15 @@ impl Game {
                         | TriggerCondition::ScryToBottom
                 )
         }) {
-            register(&mut self.state.scry_sources);
+            self.state.scry_sources.register(id, already_registered);
+        }
+        if triggers().any(|ability| {
+            ability.condition.origin() != Some(TargetZone::Graveyard)
+                && ability.condition.event() == TriggerCondition::FirstInvestigateThisTurn
+        }) {
+            self.state
+                .investigate_sources
+                .register(id, already_registered);
         }
         if triggers().any(|ability| {
             ability.condition.origin() != Some(TargetZone::Graveyard)
@@ -412,7 +455,7 @@ impl Game {
                     | TriggerCondition::DiscardedOneOrMoreExcludingKinds { .. }
             )
         }) {
-            register(&mut self.state.discard_sources);
+            self.state.discard_sources.register(id, already_registered);
         }
         if triggers().any(|ability| {
             matches!(
@@ -448,6 +491,7 @@ impl Game {
                     | TriggerCondition::AttachedDealtCombatDamage
                     | TriggerCondition::AttachedDealtCombatDamageToCreature
                     | TriggerCondition::AttachedDealtCombatDamageToPlayerOrBattle
+                    | TriggerCondition::AttachedDealtCombatDamageToPlayer
                     | TriggerCondition::ControlledCreatureCombatDamageOwnTurn
             )
         }) {
@@ -480,6 +524,7 @@ impl Game {
                         | TriggerCondition::LandCardEntersYourGraveyard
                         | TriggerCondition::CreatureCardEntersYourGraveyard
                         | TriggerCondition::LandCardsEnterYourGraveyard
+                        | TriggerCondition::FirstLandCardsEnterYourGraveyard
                         | TriggerCondition::PermanentCardEntersYourGraveyardFromLibrary
                         | TriggerCondition::CardsEnterYourGraveyardFromLibrary
                         | TriggerCondition::LandCardsEnterYourGraveyardFromLibrary
@@ -641,6 +686,7 @@ impl Game {
                 | F::OpponentLibrarySearchTopFour
                 | F::OpponentCausedDiscardAndSacrificeProhibited
                 | F::OpponentCausedDiscardMayRevealToLibraryTop
+                | F::GrantMadnessToOwnedVampireCreatures
                 | F::OpponentGraveyardLandPlaysProhibited
                 | F::GraveyardPermanentEntryProhibited
                 | F::GraveyardCreatureEntryProhibited
@@ -952,6 +998,13 @@ impl Game {
 
     fn register_remaining_static_sources(&mut self, id: CardId) {
         let card = self.state.objects[id as usize].card;
+        if card
+            .replacement_effects()
+            .copied()
+            .any(crate::cards::ReplacementSpec::is_token_replacement)
+        {
+            self.state.token_replacement_sources.register(id, false);
+        }
         if card.static_fragments().any(Self::indexed_static_fragment)
             || matches!(
                 card.zone_replacement(),

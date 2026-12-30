@@ -63,6 +63,7 @@ pub(super) fn exercise(audit: &mut Audit) {
     proliferate(audit);
     connive(audit);
     tokens(audit);
+    sequential_investigations(audit);
     optional_tokens(audit);
     combat_damage(audit);
     split_damage_prevention(audit);
@@ -235,6 +236,49 @@ fn tokens(audit: &mut Audit) {
     t.resolve("Opt");
     choose_second(&mut t, "Tokens");
     assert_eq!(t.game().controlled_token_ids(P0).count(), 4);
+}
+
+fn sequential_investigations(audit: &mut Audit) {
+    const CLUE: Card = Card::from_catalogue_id(5296);
+    const PRODUCE: CardRules = spell(&[
+        Instruction::create_tokens(CLUE, 1),
+        Instruction::investigate(CLUE, 0),
+        Instruction::investigate(CLUE, 2),
+    ]);
+    const OBSERVER: CardRules = CardRules {
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::FirstInvestigateThisTurn,
+            &[Instruction::investigate(CLUE, 1)],
+        )],
+        ..opener(1, 3)
+    };
+    let add_clue = provider!(ReplacementSpec::AddToken(CLUE));
+    let mut t = Deal::new(&["Grizzly Bears", "Bear Cub", "Serra Angel", "Opt"])
+        .rules("Grizzly Bears", add_clue)
+        .rules("Bear Cub", add_clue)
+        .rules("Serra Angel", &OBSERVER)
+        .rules("Opt", &PRODUCE)
+        .start(audit);
+    t.resolve("Opt");
+
+    // A plain Clue and a zero instruction leave the first event available.
+    choose_second(&mut t, "Tokens");
+    assert_eq!(t.game().controlled_token_ids(P0).count(), 3);
+    assert!(!t.game().state.players[P0.index()].turn_facts.investigated);
+    assert_eq!(view(&t, "Tokens").tokens[0].amount, 1);
+
+    choose_second(&mut t, "Tokens");
+    assert_eq!(t.game().controlled_token_ids(P0).count(), 6);
+    assert!(t.game().state.players[P0.index()].turn_facts.investigated);
+    assert_eq!(view(&t, "Tokens").tokens[0].amount, 1);
+
+    choose_second(&mut t, "Tokens");
+    assert_eq!(t.game().controlled_token_ids(P0).count(), 9);
+    t.pass();
+    choose_second(&mut t, "Tokens");
+    assert_eq!(t.game().controlled_token_ids(P0).count(), 12);
+    assert!(t.game().state.stack.is_empty());
+    assert!(t.game().state.pending_triggers.is_empty());
 }
 
 fn optional_tokens(audit: &mut Audit) {

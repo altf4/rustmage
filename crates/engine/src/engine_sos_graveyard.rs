@@ -256,15 +256,25 @@ impl Game {
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Default)]
+struct FirstLandArrivals {
+    cards: Vec<ObjectRef>,
+    creature_died: bool,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     /// Ordinary from-anywhere triggers inspect the committed new zone, not dying
     /// characteristics or pre-event observers. Tokens never become creature cards.
     pub(super) fn card_arrivals_in_graveyard(&mut self, events: &[ZoneChange]) {
-        if self.state.death_sources.is_empty()
-            || !events
-                .iter()
-                .any(|event| event.moved && event.destination == Zone::Graveyard && event.was_card)
+        if !events
+            .iter()
+            .any(|event| event.moved && event.destination == Zone::Graveyard && event.was_card)
         {
+            return;
+        }
+        let first_land_arrivals = self.record_first_land_arrivals(events);
+        if self.state.death_sources.is_empty() {
             return;
         }
         let sources = self.indexed_trigger_sources(&self.state.death_sources);
@@ -273,6 +283,23 @@ impl Game {
                 continue;
             }
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
+                if ability.condition.event() == TriggerCondition::FirstLandCardsEnterYourGraveyard {
+                    let arrivals = &first_land_arrivals[source.controller.index()];
+                    if !arrivals.cards.is_empty()
+                        && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                    {
+                        if arrivals.creature_died && source.additional_creature_death_triggers != 0
+                        {
+                            self.add_event_trigger_multiplicity(
+                                source.additional_creature_death_triggers,
+                            );
+                        }
+                        self.state
+                            .pending_trigger_mut()
+                            .refer_objects(arrivals.cards.iter().copied());
+                    }
+                    continue;
+                }
                 let owner = Some(source.controller);
                 let (kinds, from, per_card, owner) = match ability.condition.event() {
                     TriggerCondition::CreatureCardsEnterYourGraveyard => (1, None, false, owner),
@@ -340,6 +367,50 @@ impl Game {
             }
         }
     }
+    /// Record actual first arrivals independently of the observers or whether
+    /// a dying land creature is prevented from causing abilities to trigger.
+    fn record_first_land_arrivals(&mut self, events: &[ZoneChange]) -> [FirstLandArrivals; 2] {
+        let before = self.land_cards_entered_graveyard_this_turn();
+        let mut after = before;
+        let mut arrivals: [FirstLandArrivals; 2] = Default::default();
+        if before == [true; 2] {
+            return arrivals;
+        }
+        ability_evaluation::during_visit(self, || {
+            let suppress_deaths =
+                std::cell::LazyCell::new(|| self.creature_death_triggers_suppressed());
+            for event in events.iter().filter(|event| {
+                event.moved
+                    && event.was_card
+                    && event.destination == Zone::Graveyard
+                    && event.before.zone != Zone::Graveyard
+            }) {
+                for object in event.objects_after() {
+                    let card = &self.state.objects[object.card as usize];
+                    let seat = card.owner.index();
+                    if before[seat]
+                        || card.zone != Zone::Graveyard
+                        || !card.is_card()
+                        || self.object_ref(object.card) != object
+                        || self.current_kinds(object.card) & crate::cards::LAND_KIND == 0
+                    {
+                        continue;
+                    }
+                    after[seat] = true;
+                    let died = event.is_creature_death();
+                    if !died || !*suppress_deaths {
+                        arrivals[seat].cards.push(object);
+                        arrivals[seat].creature_died |= died;
+                    }
+                }
+            }
+        });
+        if after != before {
+            self.record_land_card_graveyard_arrivals(after);
+        }
+        arrivals
+    }
+
     /// Use the post-move identity for each actual library departure. A replacement
     /// to another zone and a later incarnation of the same card do not qualify.
     pub(super) fn self_library_graveyard_triggers(&mut self, events: &[ZoneChange]) {

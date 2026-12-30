@@ -1104,6 +1104,7 @@ impl<'g> FundingState<'g> {
             }
             ManaProduction::DistinctCreaturePowers => ManaProduction::any_color(u32::MAX),
             ManaProduction::LinkedExileCardColor
+            | ManaProduction::GraveyardCardColors
             | ManaProduction::LandManaColors { .. }
             | ManaProduction::BasicLandManaColors
             | ManaProduction::SourceColorsWithOtherActivation
@@ -2570,6 +2571,7 @@ impl<'g> FundingState<'g> {
                         | ManaProduction::Combination { .. }
                         | ManaProduction::DistinctColorPair { .. }
                         | ManaProduction::LinkedExileCardColor
+                        | ManaProduction::GraveyardCardColors
                 ) && self.fixed_mana_choice_can_be_late(id, definition, index);
                 offer(recipe, Some(index), key(index, grant), late, None);
             }
@@ -4318,6 +4320,7 @@ impl<'g> FundingState<'g> {
                 let recipe = production.base();
                 let fixed = match recipe {
                     ManaProduction::ColorsAmongControlledPermanents
+                    | ManaProduction::GraveyardCardColors
                     | ManaProduction::ControlledLandManaTypes { .. }
                     | ManaProduction::LandManaColors { .. }
                     | ManaProduction::BasicLandManaColors
@@ -6376,6 +6379,8 @@ impl Game {
         }
         if a.has_ordered_life_cost()
             || a.has_ordered_origin_payment()
+            || a.resolution_cast_x_symbols > 0
+            || a.resolution_madness_card.is_some()
             || matches!(
                 a.limited_cast_permission.as_deref(),
                 Some(LimitedCastPermission::LinkedExilePaid(grant))
@@ -6721,6 +6726,7 @@ impl Game {
             | StackKind::ExileLandfallReturn { .. }
             | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
+            | StackKind::GrantedMadness
             | StackKind::CopyEndStepSacrifice
             | StackKind::CopyEndStepConditionalSacrifice
             | StackKind::CasualtyCopy
@@ -6841,6 +6847,7 @@ impl Game {
             | StackKind::ExileLandfallReturn { .. }
             | StackKind::ExileCounterCast { .. }
             | StackKind::ReboundCast
+            | StackKind::GrantedMadness
             | StackKind::CopyEndStepSacrifice
             | StackKind::CopyEndStepConditionalSacrifice
             | StackKind::CasualtyCopy

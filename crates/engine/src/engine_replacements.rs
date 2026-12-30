@@ -779,6 +779,8 @@ impl TokenCompletion {
 struct TokenBatch {
     first_this_turn: Option<bool>,
     optional: Option<ReplacementEffectView>,
+    /// Exact applicable effects for this suspended decision, in menu order.
+    offered: Option<Box<[TokenReplacement]>>,
     recipes: legality_work::Rows<Option<CopyRecipe>>,
     player: Player,
     /// The intended player before any change to who creates the tokens.
@@ -800,6 +802,7 @@ impl TokenBatch {
         Self {
             first_this_turn: None,
             optional: None,
+            offered: None,
             recipes: Default::default(),
             player,
             original_player: player,
@@ -824,6 +827,7 @@ impl TokenBatch {
         Self {
             first_this_turn: None,
             optional: None,
+            offered: None,
             recipes: vec![Some(recipe)].into(),
             player,
             original_player: player,
@@ -837,6 +841,14 @@ impl TokenBatch {
             used: Default::default(),
             completion,
         }
+    }
+
+    fn offered_replacements(&self) -> &[TokenReplacement] {
+        legality_work::rows(
+            self.offered
+                .as_deref()
+                .or_rollback("token replacement offers"),
+        )
     }
 
     fn replace_embalmed_group(&mut self) {
@@ -1389,7 +1401,8 @@ impl ReplacementState {
         let token_bytes = |b: &TokenBatch| {
             b.groups.len() * std::mem::size_of::<TokenGroupView>()
                 + b.recipes.len() * std::mem::size_of::<Option<CopyRecipe>>()
-                + b.used.len() * std::mem::size_of::<TokenReplacement>()
+                + (b.used.len() + b.offered.as_ref().map_or(0, |offered| offered.len()))
+                    * std::mem::size_of::<TokenReplacement>()
                 + b.completion.owned_bytes()
         };
         std::mem::size_of::<Self>()
@@ -5206,15 +5219,19 @@ impl Game {
                 return out;
             }
         }
-        for &id in legality_work::rows(&self.state.static_sources) {
+        for &id in self.state.token_replacement_sources.as_slice() {
             let o = &self.state.objects[id as usize];
             if o.zone != Zone::Battlefield || o.controller != b.player {
                 continue;
             }
             let source = self.object_ref(id);
             for (i, &spec) in o.card.replacement_effects().enumerate() {
-                if !self.continuous_fragment_available(id, |fragment| matches!(fragment,
-                    crate::cards::StaticAbilityFragment::Replacement(slot, _) if usize::from(*slot) == i)) { continue; }
+                if !spec.is_token_replacement()
+                    || !self.continuous_fragment_available(id, |fragment| matches!(fragment,
+                        crate::cards::StaticAbilityFragment::Replacement(slot, _) if usize::from(*slot) == i))
+                {
+                    continue;
+                }
                 let ability = u16::try_from(i).capacity("immutable replacement index");
                 let applicable = match spec {
                     ReplacementSpec::DoubleTokens { effects_only } => !effects_only || b.effect,
@@ -5381,6 +5398,7 @@ impl Game {
             .map(|(player, group)| TokenBatch {
                 first_this_turn: None,
                 optional: None,
+                offered: None,
                 recipes: vec![recipe].into(),
                 player,
                 original_player: player,
@@ -5596,6 +5614,7 @@ impl Game {
         self.stage_copy_token_batch(TokenBatch {
             first_this_turn: None,
             optional: None,
+            offered: None,
             recipes: recipes.into_iter().map(Some).collect(),
             player,
             original_player: player,
@@ -5682,6 +5701,7 @@ impl Game {
         state.work.push_back(Work::Tokens(TokenBatch {
             first_this_turn: None,
             optional: None,
+            offered: None,
             recipes: Default::default(),
             player,
             original_player: player,
@@ -5701,6 +5721,7 @@ impl Game {
         self.stage_copy_token_batch(TokenBatch {
             first_this_turn: None,
             optional: None,
+            offered: None,
             recipes: legality_work::table(None, groups.len()).into(),
             player,
             original_player: player,
@@ -5740,32 +5761,37 @@ impl Game {
                         .iter()
                         .any(|effect| effect.controller != player)
             })
-            && !self.state.static_sources.iter().any(|&id| {
-                let o = &self.state.objects[id as usize];
-                o.zone == Zone::Battlefield
-                    && o.controller == player
-                    && o.card.replacement_effects().any(|s| {
-                        matches!(
-                            s,
-                            ReplacementSpec::FirstTokensCopyAttached
-                                | ReplacementSpec::DoubleTokens { .. }
-                                | ReplacementSpec::AddToken(_)
-                                | ReplacementSpec::AddArtifactToken(_)
-                                | ReplacementSpec::ReplaceTokens(_)
-                                | ReplacementSpec::MayReplaceTokensWithOneOf(_)
-                        ) || matches!(s, ReplacementSpec::MultiplyTokens { kinds, .. }
-                            if *kinds == 0 || token.kind_mask() & *kinds != 0)
-                            || matches!(s, ReplacementSpec::ReplaceArtifactTokens(_))
-                                && token.is_artifact()
-                            || matches!(
+            && !self
+                .state
+                .token_replacement_sources
+                .as_slice()
+                .iter()
+                .any(|&id| {
+                    let o = &self.state.objects[id as usize];
+                    o.zone == Zone::Battlefield
+                        && o.controller == player
+                        && o.card.replacement_effects().any(|s| {
+                            matches!(
                                 s,
-                                ReplacementSpec::AddCreatureToken(_)
-                                    | ReplacementSpec::ReplaceCreatureTokens(_)
-                            ) && token.is_creature()
-                            || matches!(s, ReplacementSpec::AddTokenForSubtype { subtype, .. }
-                                if token.has_subtype(subtype))
-                    })
-            })
+                                ReplacementSpec::FirstTokensCopyAttached
+                                    | ReplacementSpec::DoubleTokens { .. }
+                                    | ReplacementSpec::AddToken(_)
+                                    | ReplacementSpec::AddArtifactToken(_)
+                                    | ReplacementSpec::ReplaceTokens(_)
+                                    | ReplacementSpec::MayReplaceTokensWithOneOf(_)
+                            ) || matches!(s, ReplacementSpec::MultiplyTokens { kinds, .. }
+                                if *kinds == 0 || token.kind_mask() & *kinds != 0)
+                                || matches!(s, ReplacementSpec::ReplaceArtifactTokens(_))
+                                    && token.is_artifact()
+                                || matches!(
+                                    s,
+                                    ReplacementSpec::AddCreatureToken(_)
+                                        | ReplacementSpec::ReplaceCreatureTokens(_)
+                                ) && token.is_creature()
+                                || matches!(s, ReplacementSpec::AddTokenForSubtype { subtype, .. }
+                                    if token.has_subtype(subtype))
+                        })
+                })
         {
             self.begin_token_event(player, amount);
             self.create_token_batch_capture(player, token, amount, tapped, None, false);
@@ -6064,6 +6090,7 @@ impl Game {
                                 state.work.push_front(Work::Tokens(TokenBatch {
                                     first_this_turn: None,
                                     optional: None,
+                                    offered: None,
                                     recipes: Default::default(),
                                     player,
                                     original_player: player,
@@ -6409,6 +6436,13 @@ impl Game {
                     }
                 }
                 Event::Tokens(batch) => {
+                    if batch.offered.is_some() {
+                        self.state.pending = Pending::Replacement {
+                            player: batch.player,
+                        };
+                        self.state.replacements = Some(state);
+                        return true;
+                    }
                     let choices = self.token_replacements(batch);
                     if !matches!(choices.first(), Some(TokenReplacement::Redirect(_))) {
                         self.begin_token_batch(batch);
@@ -6588,6 +6622,7 @@ impl Game {
                             if only.spec().optional_token_replacement() =>
                         {
                             batch.optional = Some(*only);
+                            batch.offered = Some(choices.into_boxed_slice());
                             self.state.pending = Pending::Replacement {
                                 player: batch.player,
                             };
@@ -6596,6 +6631,7 @@ impl Game {
                         }
                         [only] => self.modify_tokens(*only, batch),
                         _ => {
+                            batch.offered = Some(choices.into_boxed_slice());
                             self.state.pending = Pending::Replacement {
                                 player: batch.player,
                             };
@@ -7023,9 +7059,10 @@ impl Game {
                 );
             }
             Event::Tokens(batch) => {
-                let choice = self
-                    .token_replacements(batch)
-                    .into_iter()
+                let choice = batch
+                    .offered_replacements()
+                    .iter()
+                    .copied()
                     .find_map(|choice| match choice {
                         TokenReplacement::Printed(c)
                             if c.source == source && c.ability == ability =>
@@ -7040,6 +7077,7 @@ impl Game {
                     self.state.replacements = Some(state);
                     return;
                 }
+                batch.offered = None;
                 self.modify_tokens(TokenReplacement::Printed(choice), batch);
             }
         }
@@ -7062,15 +7100,17 @@ impl Game {
         let Some(Event::Tokens(batch)) = state.active.as_mut() else {
             unreachable!("resolved token replacement event")
         };
-        let chosen = self
-            .token_replacements(batch)
-            .into_iter()
+        let chosen = batch
+            .offered_replacements()
+            .iter()
+            .copied()
             .find(|choice| match choice {
                 TokenReplacement::Resolved(row) => row.id == effect,
                 TokenReplacement::Redirect(row) => row.id == effect,
                 TokenReplacement::Printed(_) => false,
             })
             .or_rollback("applicable resolved token replacement");
+        batch.offered = None;
         self.modify_tokens(chosen, batch);
         self.state.replacements = Some(state);
         self.advance_replacements(true);
@@ -7382,9 +7422,9 @@ impl Game {
                     .any(|choice| emit(choice.action()));
             }
             Event::Tokens(b) => {
-                return self
-                    .token_replacements(b)
-                    .into_iter()
+                return b
+                    .offered_replacements()
+                    .iter()
                     .any(|choice| emit(choice.action()));
             }
         };
@@ -7654,7 +7694,7 @@ impl Game {
                 let mut effects = Vec::new();
                 let mut resolved_token_effects = Vec::new();
                 let mut token_redirections = Vec::new();
-                for choice in self.token_replacements(batch) {
+                for &choice in batch.offered_replacements() {
                     match choice {
                         TokenReplacement::Printed(printed) => effects.push(printed),
                         TokenReplacement::Resolved(resolved) => {
@@ -7924,6 +7964,7 @@ impl Game {
             unreachable!()
         };
         let choice = batch.optional.take().or_rollback("optional");
+        batch.offered = None;
         if let Some(token) = replacement {
             batch.replace_token_recipes(token);
             batch.effect = true;
@@ -8043,6 +8084,7 @@ impl Game {
         self.stage_copy_token_batch(TokenBatch {
             first_this_turn: None,
             optional: None,
+            offered: None,
             recipes: vec![Some(*recipe)].into(),
             player,
             original_player: player,

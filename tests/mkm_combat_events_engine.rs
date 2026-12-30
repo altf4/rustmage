@@ -728,6 +728,84 @@ fn attached_combat_damage_filters_recipients_and_retains_the_exact_bearer() {
 }
 
 #[test]
+fn attached_player_combat_damage_observes_only_players_and_the_exact_bearer() {
+    const OBSERVER: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::AttachedDealtCombatDamageToPlayer,
+            &[Instruction::GainLife(
+                PlayerSet::Controller,
+                AmountValue::DamageEventAmount,
+            )],
+        )],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[(named("Swiftfoot Boots"), &OBSERVER)]);
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let bearer = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let other = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let creature = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let equipment = put(&mut game, opponent, "Swiftfoot Boots", Zone::Battlefield);
+    let battle = put(&mut game, player, "@fixture/siege-front", Zone::Battlefield);
+    let walker = put(
+        &mut game,
+        opponent,
+        "Ajani, Caller of the Pride",
+        Zone::Battlefield,
+    );
+    let equipment = game.object_ref(equipment);
+    assert!(game.attach_equipment(equipment, game.object_ref(bearer)));
+    game.add_counter(battle, CounterKind::Defense, 4);
+    game.set_battle_protector(game.object_ref(battle), opponent);
+    game.add_counter(walker, CounterKind::Loyalty, 4);
+    let damage = [
+        (bearer, Target::Card(battle), 1, true),
+        (bearer, Target::Card(walker), 1, true),
+        (bearer, Target::Card(creature), 1, true),
+        (bearer, Target::Player(opponent), 1, false),
+        (other, Target::Player(opponent), 1, true),
+        (bearer, Target::Player(opponent), 0, true),
+    ]
+    .map(|(dealer, target, amount, combat)| DamageEvent {
+        source: game.damage_source(dealer),
+        target,
+        amount,
+        preventable: true,
+        combat,
+    });
+    game.apply_damage_batch(&damage);
+    assert!(
+        game.state.pending_triggers.is_empty(),
+        "no player combat damage from the bearer"
+    );
+
+    let event = DamageEvent {
+        source: game.damage_source(bearer),
+        target: Target::Player(opponent),
+        amount: 1,
+        preventable: true,
+        combat: true,
+    };
+    game.apply_damage_batch(&[event, DamageEvent { amount: 2, ..event }]);
+    let [trigger] = game.state.pending_triggers.as_slice() else {
+        panic!("one event per damaged player");
+    };
+    assert_eq!(trigger.source.unwrap().object, equipment);
+    assert_eq!(trigger.damage_event.as_ref().unwrap().player, opponent);
+    assert_eq!(trigger.damage_event.as_ref().unwrap().amount, 3);
+    assert_eq!(
+        trigger.creature_combat_event.as_ref().unwrap().dealer,
+        game.object_ref(bearer)
+    );
+    assert!(game.attach_equipment(equipment, game.object_ref(other)));
+    game.prepare_triggers();
+    settle(&mut game);
+    assert_eq!(game.state.players[opponent.index()].life, 18);
+}
+
+#[test]
 fn actual_damaged_player_binds_planeswalker_controller_or_battle_protector() {
     const OBSERVER: CardRules = CardRules {
         effect: Effect::Creature(2, 5),

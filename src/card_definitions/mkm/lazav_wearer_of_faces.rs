@@ -6,7 +6,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             targets: one(TargetRule::graveyard(0, TargetRelation::Any)),
             program: &[
                 Instruction::EXILE_LINKED,
-                Instruction::create_tokens(Card(5296), 1),
+                Instruction::investigate(Card(5296), 1),
             ],
         },
         TriggeredAbility::untargeted(
