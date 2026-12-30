@@ -130,10 +130,34 @@ fn spell_queller_links_the_exact_spell_and_lets_its_owner_cast_it() {
     passes(&mut game);
     assert_eq!(game.actor(), Some(Q));
     let offer = game.observe(Q).resolution_free_casts.unwrap();
-    assert_eq!(offer.remaining, [game.object_ref(shot)]);
-    act(&mut game, Action::FinishResolutionCasts);
-    assert_eq!(game.object_view(shot).zone, Zone::Exile);
+    let object = game.object_ref(shot);
+    assert_eq!(offer.remaining, [object]);
     assert_eq!(game.object_view(queller).zone, Zone::Hand);
+
+    let mut decline = game.clone();
+    act(&mut decline, Action::FinishResolutionCasts);
+    assert_eq!(decline.object_view(shot).zone, Zone::Exile);
+
+    let available = game.state.players[Q.index()].mana;
+    act(
+        &mut game,
+        Action::CastExiledDuringResolution {
+            object,
+            face: CastFace::Normal,
+        },
+    );
+    aim(&mut game, Target::Player(P));
+    pay_if_requested(&mut game);
+    if game
+        .legal_actions()
+        .contains(&Action::FinishResolutionCasts)
+    {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    assert_eq!(game.state.players[Q.index()].mana, available);
+    settle(&mut game);
+    assert_eq!(game.object_view(shot).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[P.index()].life, 18);
 }
 
 #[test]
@@ -555,7 +579,7 @@ fn homunculus_restricts_its_mana_and_reader_reduces_only_instant_sorcery() {
     let creature = put(&mut game, P, "Ornithopter", Zone::Hand);
     let bear = put(&mut game, P, "Grizzly Bears", Zone::Hand);
     let draw = put(&mut game, P, "Divination", Zone::Hand);
-    game.state.players[P.index()].mana = [0, 1, 0, 0, 1, 1];
+    game.state.players[P.index()].mana = [0, 1, 0, 0, 1, 0];
     choose(
         &mut game,
         |action| matches!(action, Action::ActivateMana {card, ..} if *card == source),
