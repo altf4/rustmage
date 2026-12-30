@@ -52,6 +52,7 @@ struct Layers {
     controlled_subtypes: Vec<(Player, &'static [&'static str], bool)>,
     cross_zone_creature_subtypes: [Option<(bool, subtypes::CreatureTypeSet)>; 2],
     cycling_cards_in_graveyard: [Option<usize>; 2],
+    graveyard_card_types: Option<stat_values::GraveyardCardTypes>,
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
     filtered_counts: Vec<FilteredCount>,
     devotion: Vec<(Player, u8, u64)>,
@@ -166,6 +167,7 @@ pub(super) fn during_visit<T>(
             controlled_subtypes: Vec::new(),
             cross_zone_creature_subtypes: [None; 2],
             cycling_cards_in_graveyard: [None; 2],
+            graveyard_card_types: None,
             named_land_effects: None,
             filtered_counts: Vec::new(),
             devotion: Vec::new(),
@@ -935,6 +937,18 @@ pub(super) fn plain_crew_preflight(
         layers.plain_crew[seat] = Some(preflight.clone());
     });
     preflight
+}
+
+pub(super) fn graveyard_card_types<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    compute: impl FnOnce() -> stat_values::GraveyardCardTypes,
+) -> stat_values::GraveyardCardTypes {
+    if let Some(types) = current(world, |layers| layers.graveyard_card_types).flatten() {
+        return types;
+    }
+    let types = compute();
+    current(world, |layers| layers.graveyard_card_types = Some(types));
+    types
 }
 
 /// Share a source-independent count across providers in this one world.

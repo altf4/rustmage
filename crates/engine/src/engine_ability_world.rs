@@ -1141,6 +1141,9 @@ pub(super) trait CharacteristicWorld {
     fn name(&self, id: CardId) -> &'static str {
         characteristic_layers::name(self, id)
     }
+    fn graveyard_card_type_masks(&self) -> [u16; 2] {
+        stat_values::graveyard_card_types_in_world(self).present
+    }
     fn controlled_battlefield_name_count(&self, controller: Player, name: &'static str) -> usize {
         characteristic_layers::controlled_battlefield_name_count(self, controller, name)
     }
@@ -2900,6 +2903,17 @@ impl CharacteristicWorld for CastDepartureWorld<'_> {
         } else {
             self.game.object(id)
         }
+    }
+    fn graveyard_card_type_masks(&self) -> [u16; 2] {
+        // The departure only changes one off-battlefield object's location.
+        // Existing graveyard definitions and battlefield type providers are intact.
+        ability_evaluation::during_visit(self.game, || {
+            let mut types = stat_values::graveyard_card_types_in_world(self.game);
+            if let Some(owner) = self.graveyard_owner {
+                types.remove_one(owner, self.game.kinds(self.id));
+            }
+            types.present
+        })
     }
     fn graveyard_departure_count(&self, player: Player) -> u64 {
         self.game

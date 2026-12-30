@@ -56,6 +56,44 @@ fn record_graveyard_card_type_walk(rows: usize) {
     GRAVEYARD_CARD_TYPE_ROWS.set(GRAVEYARD_CARD_TYPE_ROWS.get().saturating_add(rows));
 }
 
+/// Effective types of physical graveyard cards, including which types can
+/// survive the removal of one exact card in a cast proposal.
+#[derive(Clone, Copy, Default)]
+pub(super) struct GraveyardCardTypes {
+    pub(super) present: [u16; 2],
+    duplicate: [u16; 2],
+}
+
+impl GraveyardCardTypes {
+    pub(super) fn remove_one(&mut self, owner: Player, kinds: u16) {
+        let seat = owner.index();
+        self.present[seat] &= !kinds | self.duplicate[seat];
+    }
+}
+
+pub(super) fn graveyard_card_types_in_world<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+) -> GraveyardCardTypes {
+    ability_evaluation::during_visit(world, || {
+        ability_evaluation::graveyard_card_types(world, || {
+            let count = world.game().state.objects.len();
+            record_graveyard_card_type_walk(count);
+            let mut types = GraveyardCardTypes::default();
+            for index in 0..count {
+                let id = index as CardId;
+                let card = world.object(id);
+                if card.zone == Zone::Graveyard && card.is_card() {
+                    let seat = card.owner.index();
+                    let kinds = world.kinds(id);
+                    types.duplicate[seat] |= types.present[seat] & kinds;
+                    types.present[seat] |= kinds;
+                }
+            }
+            types
+        })
+    })
+}
+
 const CONTROLLED_NONCREATURE_ARTIFACTS: CountFilter = CountFilter {
     exclude: CREATURE_KIND,
     ..CountFilter::controlled(ARTIFACT_KIND)
@@ -1560,6 +1598,9 @@ impl Game {
                 Self::count_object_matches(filter, source, owner, id, o, subtypes, kinds)
                     && colors(id) & (1u8 << color.index()) != 0
             })),
+            StatValue::CardTypes(filter) if filter == CountFilter::in_your_graveyard(0) => {
+                i128::from(world.graveyard_card_type_masks()[owner.index()].count_ones())
+            }
             StatValue::Colors(filter) | StatValue::CardTypes(filter) => {
                 if matches!(value, StatValue::CardTypes(_)) && filter.zone == CountZone::Graveyard {
                     record_graveyard_card_type_walk(self.state.objects.len());

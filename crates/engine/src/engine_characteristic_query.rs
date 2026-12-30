@@ -132,6 +132,7 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     hand_card_counts: OnceCell<[usize; 2]>,
     distinct_name_counts: RefCell<Vec<(Player, CountFilter, i128)>>,
     graveyard_counts: [RefCell<Vec<(CountFilter, i128)>>; 2],
+    graveyard_card_type_masks: OnceCell<[u16; 2]>,
     cycling_cards_in_graveyard: [OnceCell<i128>; 2],
     creature_counter_presence: RefCell<Vec<(CounterKind, bool)>>,
 }
@@ -168,6 +169,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             hand_card_counts: OnceCell::new(),
             distinct_name_counts: Default::default(),
             graveyard_counts: Default::default(),
+            graveyard_card_type_masks: Default::default(),
             cycling_cards_in_graveyard: Default::default(),
             creature_counter_presence: Default::default(),
         }
@@ -2353,6 +2355,13 @@ impl<W: CharacteristicWorld + ?Sized> CharacteristicWorld for CharacteristicQuer
     }
     fn characteristic_row_owner(&self) -> Option<ability_evaluation::LayerOwner> {
         self.world.characteristic_row_owner()
+    }
+    fn graveyard_card_type_masks(&self) -> [u16; 2] {
+        // This query preserves off-battlefield kinds and zones. Its owner
+        // world supplies the corresponding board or payment projection.
+        *self
+            .graveyard_card_type_masks
+            .get_or_init(|| self.world.graveyard_card_type_masks())
     }
     // This query preserves the underlying name, controller and zone. Share
     // exactly that earlier-layer fact without sharing the full layer cache.
