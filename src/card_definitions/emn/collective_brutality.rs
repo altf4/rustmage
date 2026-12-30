@@ -1,3 +1,5 @@
+use rustmage_core::cards::authored::ModalMaterialCost;
+
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
         SpellMode {

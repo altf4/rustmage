@@ -1,5 +1,5 @@
 // Typed rules from the complete pinned Oracle and XMage sources.
-use crate::cards::authored::ModalMaterialCost;
+use rustmage_core::cards::authored::ModalMaterialCost;
 
 pub(in crate::cards) const RULES: CardRules = CardRules {
     effect: Effect::Modal(&[
