@@ -1,7 +1,11 @@
 //! The noncreature-artifact reduction and its independent graveyard activation.
 use crate::support::*;
 use rustmage::{AutoTapOptions, AutoTapStatus};
-use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
+use rustmage_core::{
+    cards::authored::{CardExtras, CardRules},
+    cards::*,
+    engine::*,
+};
 
 const REDUCTION: SpellReduction = SpellReduction {
     source_only: true,
@@ -342,8 +346,48 @@ fn wide_cast_pricing_shares_devotion_and_named_type_inputs() {
         assert!(game.on_battlefield(*casts.last().unwrap()));
         (devotion, named)
     }
+    // These two fixtures retain exactly the type rules being priced and their
+    // physical names and costs. Their independent activated abilities are
+    // exercised by their owning suites, outside this cast-menu measurement.
+    const GOD: CardRules = CardRules {
+        effect: Effect::Creature(5, 5),
+        static_groups: &[StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Type,
+            fragments: &[StaticAbilityFragment::SourceNoncreatureBelowDevotion {
+                colors: colors::WHITE,
+                minimum: 5,
+            }],
+        }],
+        ..CardRules::EMPTY
+    };
+    const SHIP: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Type,
+            fragments: &[
+                StaticAbilityFragment::SourceArtifactCreatureWhileControlNamed {
+                    name: "Phoenix Fleet Airship",
+                    minimum: 8,
+                },
+            ],
+        }],
+        extras: &CardExtras {
+            vehicle_stats: Some(Stats {
+                power: 4,
+                toughness: 4,
+            }),
+            ..CardExtras::EMPTY
+        },
+        ..CardRules::EMPTY
+    };
     let card = named("Darksteel Colossus");
-    let _rules = fixture_rules::activate(&[(card, &COLOSSUS)]);
+    let _rules = fixture_rules::activate(&[
+        (card, &COLOSSUS),
+        (named("Heliod, Sun-Crowned"), &GOD),
+        (named("Phoenix Fleet Airship"), &SHIP),
+    ]);
     let narrow = composed_menu(6, card);
     let wide = composed_menu(24, card);
     assert!(
