@@ -228,6 +228,7 @@ fn spell_value_floor_checks_creatures_and_noncreatures_and_bounds_paid_x() {
     let cheap_creature = put(&mut game, actor, "Grizzly Bears", Zone::Hand);
     let allowed_creature = put(&mut game, actor, "Solemn Simulacrum", Zone::Hand);
     let variable = put(&mut game, actor, "Exsanguinate", Zone::Hand);
+    let disguise = put(&mut game, actor, "Vengeful Creeper", Zone::Hand);
     let offers = |game: &Game, card| {
         game.legal_actions().iter().any(|action| matches!(action,
             Action::AnnounceCast { card: candidate } | Action::Cast { card: candidate, .. } if *candidate == card
@@ -238,6 +239,8 @@ fn spell_value_floor_checks_creatures_and_noncreatures_and_bounds_paid_x() {
         assert!(!offers(&game, card));
     }
     assert!(offers(&game, allowed_creature));
+    assert!(offers(&game, disguise));
+    reject(&mut game, Action::AnnounceDisguise { card: disguise });
     let mut restricted = game.clone();
     restricted.state.players[actor.index()].mana = [0, 0, 2, 0, 0, 1];
     reject(&mut restricted, Action::AnnounceCast { card: variable });
@@ -247,19 +250,33 @@ fn spell_value_floor_checks_creatures_and_noncreatures_and_bounds_paid_x() {
     assert!(offers(&departed, cheap_spell));
     assert!(offers(&departed, cheap_creature));
 
-    game.state.players[actor.index()].mana = [0, 0, 2, 0, 0, 2];
+    game.state.players[actor.index()].mana = [0, 0, 2, 0, 0, 4];
     act(&mut game, Action::AnnounceCast { card: variable });
     let domain = game.x_choice().unwrap();
     assert_eq!(
         domain.intervals,
         [XInterval {
             minimum: 2,
-            maximum: 2
+            maximum: 4
         }]
     );
     reject(&mut game, Action::ChooseX { value: 1 });
-    reject(&mut game, Action::ChooseX { value: 3 });
-    act(&mut game, Action::ChooseX { value: 2 });
+    reject(&mut game, Action::ChooseX { value: 5 });
+    let choice = Action::ChooseX { value: 2 };
+    let checkpoint = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == choice)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed
+        .apply_index(actor, indexed.revision(), index)
+        .unwrap();
+    act(&mut game, choice);
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    indexed.restore(&checkpoint).unwrap();
+    assert_eq!(indexed.snapshot(), checkpoint);
     pay(&mut game);
     assert_eq!(game.state.stack.last().unwrap().mana_value(), 4);
     settle(&mut game);
@@ -287,4 +304,38 @@ fn spell_value_floor_rejects_an_x_zero_top_card_during_free_resolution_casting()
             .known_hand
             .contains(&game.object_ref(card))
     );
+}
+
+#[test]
+fn spell_value_floor_reads_its_provider_cohort_once_for_the_action_menu() {
+    let actor = Player::P0;
+    let cast_floor = named("Hill Giant");
+    let _rules = fixture_rules::activate(&[(cast_floor, &CAST_VALUE_FLOOR)]);
+    let measure = |proposals, providers| {
+        let mut game = scenario(actor);
+        for _ in 0..providers {
+            spawn(&mut game, actor.other(), cast_floor, Zone::Battlefield);
+        }
+        let cheap = (0..proposals)
+            .map(|_| put(&mut game, actor, "Opt", Zone::Hand))
+            .collect::<Vec<_>>();
+        Game::take_relation_reads();
+        let actions = game.legal_actions();
+        let reads = Game::take_relation_reads();
+        assert!(actions.iter().all(|action| match action {
+            Action::AnnounceCast { card } | Action::Cast { card, .. } => !cheap.contains(card),
+            _ => true,
+        }));
+        assert!(
+            reads < 8 * (proposals + providers) + 64,
+            "{proposals} spells and {providers} static sources read {reads} rows"
+        );
+        reads
+    };
+    let narrow = measure(12, 12);
+    let wider_hand = measure(48, 12);
+    let wider_board = measure(12, 48);
+    let wide = measure(48, 48);
+    eprintln!("spell value floor relation reads: {narrow}, {wider_hand}, {wider_board}, {wide}");
+    assert!(wide <= wider_hand + wider_board + 48);
 }

@@ -312,14 +312,16 @@ impl Game {
         let Some(minimum) = minimum else {
             return domain;
         };
-        let minimum = u64::from(minimum).max(u64::from(counter_x)).max(u64::from(
-            current
-                .and_then(Announcement::kicker_x_minimum)
-                .unwrap_or(0),
-        ));
-        let Some(cast_maximum) = self.cast_x_ceiling(actor, source, card) else {
+        let Some((cast_minimum, cast_maximum)) = self.cast_x_bounds(actor, source, card) else {
             return domain;
         };
+        let minimum = u64::from(
+            minimum.max(counter_x).max(cast_minimum).max(
+                current
+                    .and_then(Announcement::kicker_x_minimum)
+                    .unwrap_or(0),
+            ),
+        );
         let mut end = self.scalar_x_end(card).min(u64::from(cast_maximum) + 1);
         if let Some(maximum) = current.and_then(|a| a.maximum_timing_x) {
             end = end.min(u64::from(maximum) + 1);
@@ -697,20 +699,20 @@ impl Game {
             proposal.add_life_cost(x);
             self.announced_x_fundable(&proposal, cost)
         };
-        if !fundable(0) {
-            return Vec::new();
-        }
         let Some(source) = a.item.source else {
             return Vec::new();
         };
-        let Some(maximum) = self.cast_x_ceiling(a.item.controller, source.object, source.card)
+        let Some((minimum, maximum)) =
+            self.cast_x_bounds(a.item.controller, source.object, source.card)
         else {
             return Vec::new();
         };
-        let low = last_payable(0, maximum, self.state.objects.len(), fundable);
+        if !fundable(minimum) {
+            return Vec::new();
+        }
         vec![XInterval {
-            minimum: 0,
-            maximum: low,
+            minimum,
+            maximum: last_payable(minimum, maximum, self.state.objects.len(), fundable),
         }]
     }
     fn casualty_x_intervals(&self) -> Vec<XInterval> {
