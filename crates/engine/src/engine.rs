@@ -1665,6 +1665,9 @@ fn serialize_tap_mana_bonus<S: serde::Serializer>(
 pub enum SourceLessRule {
     Radiation,
     Speed,
+    InitiativeUpkeep,
+    InitiativeCombatDamage,
+    InitiativeTaken,
 }
 
 /// Cold last-known facts for a relational target that changed zones.
@@ -2608,6 +2611,13 @@ impl SpellView {
                 rule: SourceLessRule::Speed,
                 ..
             } => Some((TargetPlan::NONE, &[Instruction::IncreaseSpeed])),
+            StackKind::InherentRule {
+                rule:
+                    SourceLessRule::InitiativeUpkeep
+                    | SourceLessRule::InitiativeCombatDamage
+                    | SourceLessRule::InitiativeTaken,
+                ..
+            } => Some((TargetPlan::NONE, &[Instruction::ResolveInitiative])),
         }
     }
 }
@@ -16640,6 +16650,7 @@ impl Game {
         self.record_combat_and_excess_damage(events);
         // Cohort guards see the actual life lost to this completed damage batch.
         self.controlled_combat_damage_cohort_triggers(events);
+        self.queue_initiative_combat_damage(events);
         self.state.excess_damage_controllers |= results.excess_damage_controllers;
         if capture_damage && results.excess_damage_controllers != 0 {
             self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::ExcessControllers(

@@ -14845,6 +14845,14 @@ impl Game {
                         self.add_extra_turn(player, false);
                     }
                 }
+                Instruction::TakeInitiative(undercity) => {
+                    self.take_initiative(item.controller, undercity);
+                }
+                Instruction::ResolveInitiative => {
+                    if self.resolve_initiative(item.kind) {
+                        return Ok(());
+                    }
+                }
                 Instruction::VentureIntoDungeon(choices) => {
                     if self.start_venture(item.controller, choices) {
                         return Ok(());
@@ -14927,6 +14935,9 @@ impl Game {
                     }
                 }
                 Instruction::RequireBlocks(filter) => self.require_blocks(&item, filter),
+                Instruction::GoadTargets => {
+                    self.resolve_source_linked_effect(&item, SourceLinkedEffectKind::Goad);
+                }
                 Instruction::RequireTargetsAttackPlayerUntilNextTurn => {
                     self.resolve_source_linked_effect(
                         &item,

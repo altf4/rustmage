@@ -2,6 +2,25 @@ use super::*;
 
 pub(super) fn exercise(audit: &mut Audit) {
     mandatory_attachment_after_control_change(audit);
+    // Use the existing Lost Mine graph to exercise taking and retaking the
+    // initiative, including a fork at the subsequent room choice (CR 727).
+    {
+        const TAKE: CardRules = spell(&[Instruction::TakeInitiative(&[Card::from_catalogue_id(
+            8694,
+        )])]);
+        let mut t = Deal::new(&["Opt", "Shock"])
+            .rules("Opt", &TAKE)
+            .rules("Shock", &TAKE)
+            .start(audit);
+        t.resolve("Opt");
+        t.pass(); // inherent venture
+        t.pass(); // Cave Entrance
+        t.first(K::EffectLibrary);
+        t.resolve("Shock");
+        t.pass();
+        t.first(K::DungeonRoom);
+        t.pass();
+    }
     {
         let mut t = Deal::new(&["Cori-Steel Cutter", "Kin-Tree Nurturer"]).start(audit);
         t.resolve("Cori-Steel Cutter");

@@ -15,6 +15,8 @@ pub struct DungeonPosition {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
 pub struct DungeonPlayerView {
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub has_initiative: bool,
     pub current: Option<DungeonPosition>,
     /// Counts in order of first completion. Re-entering a dungeon starts a fresh marker.
     pub completed: Vec<(Card, u64)>,
@@ -32,6 +34,7 @@ pub enum DungeonChoiceView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(super) struct DungeonState {
+    initiative: Option<(Player, &'static [Card; 1])>,
     current: [Option<DungeonPosition>; 2],
     completed: [legality_work::Rows<(Card, u64)>; 2],
     last_venture_turn: [Option<u32>; 2],
@@ -51,6 +54,71 @@ impl DungeonState {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn initiative_holder(&self) -> Option<Player> {
+        Some(self.state.dungeons.as_deref()?.initiative?.0)
+    }
+
+    pub(super) fn take_initiative(&mut self, player: Player, undercity: &'static [Card; 1]) {
+        // CR 727.5. Taking it again still triggers, even without a transfer.
+        self.state.dungeons.get_or_insert_default().initiative = Some((player, undercity));
+        self.queue_inherent_trigger(SourceLessRule::InitiativeTaken, player);
+    }
+
+    pub(super) fn queue_initiative_combat_damage(&mut self, events: &[DamageEvent]) {
+        let Some(holder) = self.initiative_holder() else {
+            return;
+        };
+        // Count controllers once per simultaneous, post-prevention batch.
+        // The holder controls the trigger, even when the other player takes it.
+        let mut dealt = [false; 2];
+        for event in events {
+            if event.combat
+                && event.amount > 0
+                && event.target == Target::Player(holder)
+                && event.source.facts.is_creature()
+            {
+                dealt[event.source.controller.index()] = true;
+            }
+        }
+        for player in [Player::P0, Player::P1] {
+            if dealt[player.index()] {
+                self.queue_inherent_trigger_for(
+                    SourceLessRule::InitiativeCombatDamage,
+                    holder,
+                    player,
+                );
+            }
+        }
+    }
+
+    /// CR 727.2 captures "that player" when the ability triggers. Copies and
+    /// changes of holder before resolution don't change who gets to venture.
+    pub(super) fn resolve_initiative(&mut self, kind: StackKind) -> bool {
+        let StackKind::InherentRule {
+            rule,
+            affected_player,
+        } = kind
+        else {
+            unreachable!()
+        };
+        let (_, undercity) = self
+            .state
+            .dungeons
+            .as_deref()
+            .and_then(|state| state.initiative)
+            .or_rollback("initiative designation");
+        match rule {
+            SourceLessRule::InitiativeCombatDamage => {
+                self.take_initiative(affected_player, undercity);
+                false
+            }
+            SourceLessRule::InitiativeUpkeep | SourceLessRule::InitiativeTaken => {
+                self.start_venture(affected_player, undercity)
+            }
+            _ => unreachable!(),
+        }
+    }
+
     fn dungeon_position(&self, player: Player) -> Option<DungeonPosition> {
         self.state.dungeons.as_deref()?.current[player.index()]
     }
@@ -82,6 +150,9 @@ impl Game {
     pub(super) fn dungeons_view(&self) -> Option<[DungeonPlayerView; 2]> {
         let state = self.state.dungeons.as_deref()?;
         Some(std::array::from_fn(|index| DungeonPlayerView {
+            has_initiative: state
+                .initiative
+                .is_some_and(|(holder, _)| holder.index() == index),
             current: state.current[index],
             completed: state.completed[index].to_vec(),
             ventured_this_turn: state.last_venture_turn[index] == Some(self.state.turn),

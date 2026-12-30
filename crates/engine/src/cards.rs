@@ -7408,6 +7408,11 @@ pub enum Instruction {
     BecomeDayNight(DayNight),
     /// CR 701.49. The card library supplies the ordinary dungeons available outside the game.
     VentureIntoDungeon(&'static [Card]),
+    /// CR 727. The catalogue supplies the sole dungeon available to an
+    /// initiative venture when its recipient is not already in a dungeon.
+    TakeInitiative(&'static [Card; 1]),
+    /// Resolve one of the three inherent initiative triggers.
+    ResolveInitiative,
     /// Become day at night, or become night otherwise.
     ToggleDayNight,
     /// Transform the legal permanent target, if possible.
@@ -7438,6 +7443,8 @@ pub enum Instruction {
     RequireTargetsAttackNextControllerCombat,
     /// The exact targets must attack a player if able until your next turn.
     RequireTargetsAttackPlayerUntilNextTurn,
+    /// Goad each legal creature target until the resolving controller's next turn.
+    GoadTargets,
     /// The exact targets cannot be blocked by creatures with this power or greater this turn.
     RestrictBlockerPower {
         group: u16,

@@ -245,6 +245,9 @@ impl Game {
         self.queue_delayed_steps(step);
         if step == Step::Upkeep {
             self.queue_suspend_upkeep();
+            if self.initiative_holder() == Some(self.state.active) {
+                self.queue_inherent_trigger(SourceLessRule::InitiativeUpkeep, self.state.active);
+            }
             self.queue_countered_exile_upkeep();
             self.queue_delayed_token_cleanup(Step::Upkeep);
         }
@@ -365,6 +368,15 @@ impl Game {
     }
 
     pub(super) fn queue_inherent_trigger(&mut self, rule: SourceLessRule, player: Player) {
+        self.queue_inherent_trigger_for(rule, player, player);
+    }
+
+    pub(super) fn queue_inherent_trigger_for(
+        &mut self,
+        rule: SourceLessRule,
+        controller: Player,
+        affected_player: Player,
+    ) {
         let id = self.next_stack_id();
         self.state.pending_triggers.push(SpellView {
             source: None,
@@ -417,7 +429,7 @@ impl Game {
             id,
             kind: StackKind::InherentRule {
                 rule,
-                affected_player: player,
+                affected_player,
             },
 
             split_second: false,
@@ -453,7 +465,7 @@ impl Game {
 
             targets: Vec::new(),
             mode: None,
-            controller: player,
+            controller,
         });
     }
 
