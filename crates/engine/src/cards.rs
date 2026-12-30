@@ -16974,6 +16974,7 @@ impl ActivatedAbility {
                     instruction,
                     Instruction::PhyrexianActivationCost(_)
                         | Instruction::AllSourceCounterCost { .. }
+                        | Instruction::ActivationPlayerCounterCost(_)
                         | Instruction::RevealHandSourceCost
                 )
             })

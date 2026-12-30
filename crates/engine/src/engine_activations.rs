@@ -147,7 +147,7 @@ pub(super) fn player_counter_cost_available<W: ability_world::CharacteristicWorl
     actor: Player,
     ability: &ActivatedAbility,
 ) -> bool {
-    // These are stack activations. No mana action during the cost window spends this cost.
+    // Counter-funded mana remains a manual activation outside automatic payment.
     ability
         .player_counter_cost()
         .is_none_or(|cost| world.game().state.players[actor.index()].can_pay_counter_cost(cost))
