@@ -1,0 +1,93 @@
+{
+  "name": "Fibrous Entangler",
+  "catalogue_id": 18158,
+  "oracle_id": null,
+  "facts_sha256": null,
+  "physical_metadata_sha256": "b1887a3059496e6750f540aa6c8f6edc94913a6595a4352c780fc207b6756eb7",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/t/TangleclawWerewolf.java",
+  "java_sha256": "73e693aa4c4c4e7dc713ca0f289eb5121e7593c7c7c1b7511a44cc5e7efc01da",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleActivatedAbility.java",
+      "sha256": "db94fb83e343cb87799b0b9f07f487e017d17a8d0b4252abadf57d4cbefbff89"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/SimpleStaticAbility.java",
+      "sha256": "1c9a66a2159199adcaae9d4286a63b525791d4974175c39bba959fb1599fb789"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/costs/mana/ManaCostsImpl.java",
+      "sha256": "688c76a95c8de7351eda3a0f3aafc95d8d01b0b0db70970a286cd60e537b6154"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/TransformSourceEffect.java",
+      "sha256": "cb657dfa68c243833de4af4fd66287c1e8491c1d8846ca1897f3146799dd482e"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/CanBlockAdditionalCreatureEffect.java",
+      "sha256": "9e2c04702e58c6b6d376c8392dde946efe3ea76f71ee407d8118b53c6e658bc0"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/combat/MustBeBlockedByAtLeastOneSourceEffect.java",
+      "sha256": "42ab952dae5eebdb7102f4b9fcaecab4c07c03e855267c0e83d8d35a5f478cd5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/VigilanceAbility.java",
+      "sha256": "b13667e57e722e4e7d363513465e99b399fd04b268ec6ec4039edc1142420a7a"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/TransformingDoubleFacedCard.java",
+      "sha256": "88d793500dc62ce3e2f672a6977b8ce38a603878244c82c564911611aeb2d5fe"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/Duration.java",
+      "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/eldritch-moon-release-notes-2016-07-08",
+  "scryfall_reference": {
+    "scryfall_id": "ee648500-a213-4aa4-a97c-b7223c11bebd",
+    "set": "emn",
+    "collector_number": "174",
+    "uri": "https://scryfall.com/card/emn/174/tangleclaw-werewolf-fibrous-entangler?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/ee648500-a213-4aa4-a97c-b7223c11bebd",
+    "type_line": "Creature — Werewolf Horror // Creature — Eldrazi Werewolf",
+    "source_page": "https://api.scryfall.com/cards/search?format=json&include_extras=false&include_multilingual=false&include_variations=true&order=set&page=2&q=set%3Aemn+lang%3Aen+game%3Apaper&unique=prints",
+    "response_sha256": "903eebea503a560dce882d02d7cf126fe2c4446feefe60e05dade69c2d099b21",
+    "oracle_text_sha256": "2851903efc5c3f2a5d30d8227a1b7b8bbf6a201efd9a908762a4d50e0f0ef42c"
+  },
+  "complete": false,
+  "oracle_face": {
+    "oracle_id": "280d5601-802c-4607-9655-75cc83248210",
+    "index": 1,
+    "sha256": "50ee59bdd091573ffd6c0720c480b155a463f8b3814bae9e86523e22978b1b10"
+  },
+  "rules_tests": [
+    "tests/emn_green_gold_cards.rs::tangleclaw_blocks_twice_both_faces_and_entangler_attacks_untapped_with_a_required_block"
+  ]
+}
