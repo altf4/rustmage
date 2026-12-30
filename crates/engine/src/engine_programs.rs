@@ -811,19 +811,22 @@ impl Game {
     }
 
     pub(super) fn has_counter_batch_observers(&self) -> bool {
-        self.state.counter_sources.iter().any(|&id| {
-            self.has_trigger(id, |a| {
-                matches!(
-                    a.condition.event(),
-                    TriggerCondition::CounterBatchOnControlledSubtype { .. }
-                        | TriggerCondition::LoyaltyPlacedOnControlledPlaneswalkers
-                        | TriggerCondition::CounterBatchPlacedByYou { .. }
-                        | TriggerCondition::CounterPlacedByYouOnControlledSubtypes { .. }
-                        | TriggerCondition::CountersPlacedOnRecipientByYou
-                        | TriggerCondition::CreatureCountersPutByYou
-                )
+        legality_work::rows(&self.state.counter_sources)
+            .iter()
+            .any(|&id| {
+                self.has_trigger(id, |a| {
+                    matches!(
+                        a.condition.event(),
+                        TriggerCondition::CounterBatchOnControlledSubtype { .. }
+                            | TriggerCondition::ControlledPermanentPlusOneCountersPlaced
+                            | TriggerCondition::LoyaltyPlacedOnControlledPlaneswalkers
+                            | TriggerCondition::CounterBatchPlacedByYou { .. }
+                            | TriggerCondition::CounterPlacedByYouOnControlledSubtypes { .. }
+                            | TriggerCondition::CountersPlacedOnRecipientByYou
+                            | TriggerCondition::CreatureCountersPutByYou
+                    )
+                })
             })
-        })
     }
 
     /// Dispatch once per observing ability after every recipient of a simultaneous
@@ -834,9 +837,7 @@ impl Game {
         placements: impl Iterator<Item = (ObjectRef, &'a Counters, Player)> + Clone,
         player_placements: [Option<CounterPlacementView>; 2],
     ) {
-        let sources: Vec<_> = self
-            .state
-            .counter_sources
+        let sources: Vec<_> = legality_work::rows(&self.state.counter_sources)
             .iter()
             .copied()
             .filter(|&id| {
@@ -844,6 +845,7 @@ impl Game {
                     matches!(
                         a.condition.event(),
                         TriggerCondition::CounterBatchOnControlledSubtype { .. }
+                            | TriggerCondition::ControlledPermanentPlusOneCountersPlaced
                             | TriggerCondition::LoyaltyPlacedOnControlledPlaneswalkers
                             | TriggerCondition::CounterBatchPlacedByYou { .. }
                             | TriggerCondition::CounterPlacedByYouOnControlledSubtypes { .. }
@@ -855,6 +857,7 @@ impl Game {
             .map(|id| self.object_view(id))
             .collect();
         let mut loyalty_totals = None;
+        let mut plus_one_recipients = None;
         for source in sources {
             for (index, ability) in source.trigger_templates() {
                 let condition = ability.condition.event();
@@ -905,6 +908,44 @@ impl Game {
                                 && self.queue_trigger(&source, index)
                             {
                                 self.state.pending_trigger_mut().refer_objects([object]);
+                            }
+                        }
+                    }
+                    TriggerCondition::ControlledPermanentPlusOneCountersPlaced => {
+                        let recipients = plus_one_recipients.get_or_insert_with(|| {
+                            let mut by_controller =
+                                [linear::IdMap::default(), linear::IdMap::default()];
+                            for (object, counters, _) in placements.clone() {
+                                legality_work::charge(1);
+                                if counters.plus_one != 0
+                                    && self.on_battlefield(object.card)
+                                    && self.object_ref(object.card) == object
+                                {
+                                    let controller =
+                                        self.state.objects[object.card as usize].controller;
+                                    let result: &mut (Option<ObjectRef>, u128) = by_controller
+                                        [controller.index()]
+                                    .entry(linear::identity(Some(object)));
+                                    result.0 = Some(object);
+                                    result.1 += u128::from(counters.plus_one);
+                                }
+                            }
+                            by_controller
+                        });
+                        for &(object, amount) in
+                            legality_work::rows(recipients[source.controller.index()].values())
+                        {
+                            if self.queue_trigger(&source, index) {
+                                let object = object.or_rollback("recorded +1/+1 counter recipient");
+                                let trigger = self.state.pending_trigger_mut();
+                                trigger.entering_object = Some(object);
+                                trigger.set_event_object(EventObjectView {
+                                    object,
+                                    facts: EventObjectFacts::CounterPlacementGroup { amount },
+                                    semantic_objects: None,
+                                    conniver_creature: None,
+                                    subtype_lki: None,
+                                });
                             }
                         }
                     }
@@ -1888,6 +1929,7 @@ impl Game {
                     | TriggerCondition::CounterPlacedByYou { .. }
                     | TriggerCondition::ControlledCreatureCountersPlaced { .. }
                     | TriggerCondition::ControlledCreatureCounterPlaced(_)
+                    | TriggerCondition::ControlledPermanentPlusOneCountersPlaced
                     | TriggerCondition::LoyaltyPlacedOnControlledPlaneswalkers
                     | TriggerCondition::SelfLoyaltyCountersRemoved
                     | TriggerCondition::CounterBatchPlacedByYou { .. }

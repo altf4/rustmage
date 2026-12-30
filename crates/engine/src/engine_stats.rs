@@ -253,6 +253,7 @@ impl Game {
                     | TriggerCondition::CounterPlacedByYou { .. }
                     | TriggerCondition::ControlledCreatureCountersPlaced { .. }
                     | TriggerCondition::ControlledCreatureCounterPlaced(_)
+                    | TriggerCondition::ControlledPermanentPlusOneCountersPlaced
                     | TriggerCondition::CounterBatchOnControlledSubtype { .. }
                     | TriggerCondition::LoyaltyPlacedOnControlledPlaneswalkers
                     | TriggerCondition::CounterBatchPlacedByYou { .. }

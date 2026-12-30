@@ -270,7 +270,7 @@ fn energy_receipts_preserve_distinct_positive_replacement_descendants() {
 const PERMANENT_OBSERVER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
     triggers: &[TriggeredAbility::untargeted(
-        TriggerCondition::ControlledCreatureCounterPlaced(CounterKind::PlusOne),
+        TriggerCondition::ControlledPermanentPlusOneCountersPlaced,
         &[
             Instruction::grow(Subject::Source, 2, 0),
             Instruction::GainLife(PlayerSet::Controller, AmountValue::CounterPlacementAmount),

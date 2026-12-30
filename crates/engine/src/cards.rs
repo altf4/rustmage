@@ -15395,6 +15395,9 @@ pub enum TriggerCondition {
     },
     /// A positive placement of this kind on a controlled creature by any player.
     ControlledCreatureCounterPlaced(CounterKind),
+    /// Once for each controlled permanent that actually receives positive
+    /// +1/+1 counters, including as it enters.
+    ControlledPermanentPlusOneCountersPlaced,
     /// One simultaneous placement of loyalty counters on planeswalkers you control.
     LoyaltyPlacedOnControlledPlaneswalkers,
     /// Actual loyalty removed from this exact battlefield permanent.
