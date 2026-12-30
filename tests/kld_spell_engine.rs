@@ -330,6 +330,60 @@ fn a_wide_bound_retarget_walks_one_live_candidate_group() {
 }
 
 #[test]
+fn final_retarget_checks_one_wide_power_budget_per_side() {
+    const BUDGET: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec {
+                rule: TargetRule::Grouped {
+                    base: &TargetRule::CREATURE,
+                    constraint: TargetGroupConstraint::TotalPowerAtMost(2),
+                },
+                min: 1,
+                max: 64,
+            }),
+            &[Instruction::DamageAllTargetsScaled(AmountValue::Fixed(2))],
+        ),
+        ..CardRules::EMPTY
+    };
+    let deal = Card::from_name("Shock").unwrap();
+    let redirect = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(deal, &BUDGET), (redirect, &REDIRECT)]);
+    let mut game = scenario(P);
+    let deal = spawn(&mut game, P, deal, Zone::Hand);
+    let redirect = spawn(&mut game, Q, redirect, Zone::Hand);
+    let targets: Vec<_> = (0..64)
+        .map(|_| Target::Card(put(&mut game, P, "Tasseled Dromedary", Zone::Battlefield)))
+        .collect();
+    let valid = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let invalid = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    announce(&mut game, deal, &targets);
+    act(&mut game, Action::Pass);
+    cast(&mut game, redirect, Some(Target::Spell(deal)));
+    passes(&mut game);
+
+    act(
+        &mut game,
+        Action::SetStackTarget {
+            index: 0,
+            target: Target::Card(invalid),
+        },
+    );
+    reject(&mut game, Action::FinishStackTargets);
+    act(
+        &mut game,
+        Action::SetStackTarget {
+            index: 0,
+            target: Target::Card(valid),
+        },
+    );
+    Game::limit_next_legality_check(4_096);
+    assert_eq!(game.apply(Q, Action::FinishStackTargets), Ok(()));
+    settle(&mut game);
+    assert_eq!(game.object_view(valid).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(invalid).damage, 0);
+}
+
+#[test]
 fn chosen_source_shield_prevents_repeated_hits_to_its_recipient_this_turn() {
     let proxy = Card::from_name("Glorious Anthem").unwrap();
     let dealer = Card::from_name("Hill Giant").unwrap();
