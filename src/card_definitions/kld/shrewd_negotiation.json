@@ -76,5 +76,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "bf74d52ad038db8f241c7da5a57f2649e27f9c46d65e1ec57991cb934640b76c"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_white_blue_cards.rs::shrewd_negotiation_exchanges_only_if_both_original_targets_survive"
+  ]
 }

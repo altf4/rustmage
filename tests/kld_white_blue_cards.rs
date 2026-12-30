@@ -664,7 +664,7 @@ fn era_innovation_triggers_once_per_artifact_or_artificer_and_sacrifices_for_dra
         assert_eq!(game.state.stack.len(), 1, "one trigger from {name}");
         passes(&mut game);
         let mut declined = game.clone();
-        act(&mut declined, Action::DeclineEffectPayment);
+        act(&mut declined, Action::DeclineResolutionMana);
         assert_eq!(energy(&declined, P), energy(&game, P));
         choose(&mut game, |action| {
             matches!(action, Action::PayResolutionMana { .. })
@@ -802,4 +802,540 @@ fn toolcraft_checks_artifacts_at_combat_onset_and_again_for_first_strike() {
             artifacts >= 3
         );
     }
+}
+
+#[test]
+fn captured_by_consulate_redirects_the_actual_opposing_spell_and_stops_attacking() {
+    let mut game = scenario(P);
+    let aura = kld(&mut game, P, "Captured by the Consulate", Zone::Hand);
+    let enchanted = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let ally = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let shock = put(&mut game, Q, "Shock", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: aura });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(ally),
+        },
+    );
+    select_target(&mut game, Target::Card(enchanted));
+    pay(&mut game);
+    settle(&mut game);
+    let mut attack_path = game.clone();
+    attack_path.state.active = Q;
+    begin_combat(&mut attack_path);
+    reject(&mut attack_path, Action::Attack { card: enchanted });
+
+    act(&mut game, Action::Pass);
+    cast(&mut game, shock, Some(Target::Card(ally)));
+    assert_eq!(game.state.stack.len(), 2);
+    passes(&mut game);
+    assert_eq!(game.state.pending, Pending::Priority);
+    assert_eq!(
+        game.state.stack[0].targets[0].object,
+        Some(game.object_ref(enchanted))
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(enchanted).damage, 2);
+    assert_eq!(game.object_view(ally).damage, 0);
+}
+
+#[test]
+fn ceremonious_rejection_accepts_only_a_colorless_spell() {
+    for (name, colorless) in [("Mind Stone", true), ("Grizzly Bears", false)] {
+        let mut game = scenario(Q);
+        let spell = put(&mut game, Q, name, Zone::Hand);
+        let rejection = kld(&mut game, P, "Ceremonious Rejection", Zone::Hand);
+        cast(&mut game, spell, None);
+        act(&mut game, Action::Pass);
+        if colorless {
+            resolved_spell(&mut game, rejection, Some(Target::Spell(spell)));
+            assert_eq!(game.object_view(spell).zone, Zone::Graveyard);
+        } else {
+            reject(&mut game, Action::AnnounceCast { card: rejection });
+            assert_eq!(game.object_view(spell).zone, Zone::Stack);
+        }
+    }
+}
+
+#[test]
+fn disappearing_act_returns_a_controlled_permanent_as_its_cast_cost() {
+    let mut game = scenario(Q);
+    let shock = put(&mut game, Q, "Shock", Zone::Hand);
+    let counter = kld(&mut game, P, "Disappearing Act", Zone::Hand);
+    cast(&mut game, shock, Some(Target::Player(P)));
+    act(&mut game, Action::Pass);
+    reject(&mut game, Action::AnnounceCast { card: counter });
+
+    let stolen = put(&mut game, Q, "Mind Stone", Zone::Battlefield);
+    game.state.objects[stolen as usize].controller = P;
+    let foreign = put(&mut game, Q, "Forest", Zone::Battlefield);
+    act(&mut game, Action::AnnounceCast { card: counter });
+    for _ in 0..3 {
+        let target = Action::ChooseTarget {
+            target: Target::Spell(shock),
+        };
+        let menu = game.legal_actions();
+        if menu.contains(&target) {
+            act(&mut game, target);
+        } else if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            pay(&mut game);
+        } else {
+            let wrong = Action::ChooseAdditionalCost {
+                object: game.object_ref(foreign),
+            };
+            reject(&mut game, wrong);
+            let object = game.object_ref(stolen);
+            act(&mut game, Action::ChooseAdditionalCost { object });
+        }
+        if game.state.pending == Pending::Priority {
+            break;
+        }
+    }
+    assert_eq!(game.object_view(stolen).zone, Zone::Hand);
+    assert_eq!(game.object_view(stolen).controller, Q);
+    settle(&mut game);
+    assert_eq!(game.object_view(shock).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[P.index()].life, 20);
+}
+
+#[test]
+fn dovins_loyalty_abilities_lock_one_source_draw_and_create_the_exact_untap_emblem() {
+    let mut game = scenario(P);
+    let dovin = kld(&mut game, P, "Dovin Baan", Zone::Hand);
+    let target = put(&mut game, Q, "Llanowar Elves", Zone::Battlefield);
+    let other = put(&mut game, Q, "Llanowar Elves", Zone::Battlefield);
+    resolved_spell(&mut game, dovin, None);
+    assert_eq!(game.counter_count(dovin, CounterKind::Loyalty), 3);
+
+    let mut draw = game.clone();
+    activate(&mut draw, dovin, 1, None);
+    settle(&mut draw);
+    assert_eq!(draw.state.players[P.index()].life, 22);
+    assert_eq!(draw.state.players[P.index()].cards_drawn_this_turn, 1);
+    assert_eq!(draw.counter_count(dovin, CounterKind::Loyalty), 2);
+
+    let mut lock = game.clone();
+    activate(&mut lock, dovin, 0, Some(Target::Card(target)));
+    settle(&mut lock);
+    assert_eq!(stats(&lock, target), (-2, 1));
+    assert_eq!(stats(&lock, other), (1, 1));
+    assert_eq!(lock.counter_count(dovin, CounterKind::Loyalty), 4);
+    act(&mut lock, Action::Pass);
+    let mana = |card| Action::ActivateMana {
+        card,
+        ability: 0,
+        payment: [0; 6],
+        counter_payment: Counters::default(),
+        production: [0, 0, 0, 0, 1, 0],
+    };
+    reject(&mut lock, mana(target));
+    act(&mut lock, mana(other));
+
+    game.add_counter(dovin, CounterKind::Loyalty, 4);
+    activate(&mut game, dovin, 2, None);
+    settle(&mut game);
+    assert!(game.observe(P).objects.iter().any(|object| {
+        object.card == Card::from_catalogue_id(17853) && object.zone == Zone::Command
+    }));
+    let lands = [
+        put(&mut game, Q, "Island", Zone::Battlefield),
+        put(&mut game, Q, "Plains", Zone::Battlefield),
+        put(&mut game, Q, "Forest", Zone::Battlefield),
+    ];
+    for card in lands {
+        game.state.objects[card as usize].tapped = true;
+    }
+    game.begin_step(Step::End);
+    for _ in 0..12 {
+        if game.state.active == Q && game.state.step == Step::Untap {
+            break;
+        }
+        act(&mut game, Action::Pass);
+    }
+    assert_eq!(game.state.step, Step::Untap);
+    assert_eq!(game.actor(), Some(Q));
+    for card in [lands[2], lands[0]] {
+        let object = game.object_ref(card);
+        act(&mut game, Action::ChooseEffectObject { object });
+    }
+    assert!(!game.object_view(lands[2]).tapped);
+    assert!(!game.object_view(lands[0]).tapped);
+    assert!(game.object_view(lands[1]).tapped);
+}
+
+#[test]
+fn glimmer_scries_privately_before_drawing_two_and_granting_energy() {
+    let mut game = scenario(P);
+    let spell = kld(&mut game, P, "Glimmer of Genius", Zone::Hand);
+    let third = put(&mut game, P, "Mountain", Zone::Library);
+    let keep = put(&mut game, P, "Plains", Zone::Library);
+    let bottom = put(&mut game, P, "Island", Zone::Library);
+    cast(&mut game, spell, None);
+    passes(&mut game);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 0);
+    assert_eq!(energy(&game, P), 0);
+    let selection = game.observe(P).library_choice.unwrap();
+    assert_eq!(
+        selection
+            .remaining
+            .iter()
+            .map(|object| object.id)
+            .collect::<Vec<_>>(),
+        [bottom, keep]
+    );
+    assert!(game.observe(Q).library_choice.is_none());
+    act(
+        &mut game,
+        Action::ArrangeLibrary {
+            card: bottom,
+            destination: LibraryDestination::Bottom,
+        },
+    );
+    act(
+        &mut game,
+        Action::ArrangeLibrary {
+            card: keep,
+            destination: LibraryDestination::Top,
+        },
+    );
+    assert_eq!(game.object_view(keep).zone, Zone::Hand);
+    assert_eq!(game.object_view(third).zone, Zone::Hand);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 2);
+    assert_eq!(energy(&game, P), 2);
+}
+
+#[test]
+fn glint_nest_crane_privately_looks_at_four_and_only_reveals_the_chosen_artifact() {
+    let mut game = scenario(P);
+    let bird = kld(&mut game, P, "Glint-Nest Crane", Zone::Hand);
+    let creature = put(&mut game, P, "Grizzly Bears", Zone::Library);
+    let artifact = put(&mut game, P, "Mind Stone", Zone::Library);
+    let land = put(&mut game, P, "Island", Zone::Library);
+    let instant = put(&mut game, P, "Shock", Zone::Library);
+    cast(&mut game, bird, None);
+    passes(&mut game);
+    assert_eq!(stats(&game, bird), (1, 3));
+    assert!(game.keywords(bird).contains(Keywords::FLYING));
+    passes(&mut game);
+    let selection = game.observe(P).library_selection.unwrap();
+    assert_eq!(
+        selection
+            .remaining
+            .iter()
+            .map(|object| object.id)
+            .collect::<Vec<_>>(),
+        [instant, land, artifact, creature]
+    );
+    assert!(game.observe(Q).library_selection.is_none());
+    reject(&mut game, Action::SelectLibrary { card: creature });
+    act(&mut game, Action::SelectLibrary { card: artifact });
+    act(&mut game, Action::FinishLibrarySelection);
+    for card in [creature, instant, land] {
+        if game
+            .legal_actions()
+            .contains(&Action::OrderLibraryBottom { card })
+        {
+            act(&mut game, Action::OrderLibraryBottom { card });
+        }
+    }
+    settle(&mut game);
+    assert_eq!(game.object_view(artifact).zone, Zone::Hand);
+    assert!(
+        game.observe(Q)
+            .known_hand
+            .contains(&game.object_ref(artifact))
+    );
+    for card in [creature, instant, land] {
+        assert_eq!(game.object_view(card).zone, Zone::Library);
+        assert!(!game.observe(Q).known_hand.contains(&game.object_ref(card)));
+    }
+}
+
+fn choose_spell_mode(game: &mut Game, spell: CardId, mode: u16) {
+    act(game, Action::AnnounceCast { card: spell });
+    act(game, Action::ChooseMode { mode });
+}
+
+#[test]
+fn insidious_will_counters_retargets_and_copies_using_three_distinct_modes() {
+    for mode in 0..3 {
+        let mut game = scenario(Q);
+        let will = kld(&mut game, P, "Insidious Will", Zone::Hand);
+        let burn = put(&mut game, Q, "Shock", Zone::Hand);
+        cast(&mut game, burn, Some(Target::Player(P)));
+        act(&mut game, Action::Pass);
+        choose_spell_mode(&mut game, will, mode);
+        select_target(&mut game, Target::Spell(burn));
+        pay(&mut game);
+        passes(&mut game);
+        if mode != 0 {
+            assert!(matches!(game.state.pending, Pending::Retarget { .. }));
+            act(
+                &mut game,
+                Action::SetStackTarget {
+                    index: 0,
+                    target: Target::Player(Q),
+                },
+            );
+            act(&mut game, Action::FinishStackTargets);
+        }
+        settle(&mut game);
+        assert_eq!(
+            game.state.players[P.index()].life,
+            if mode == 2 { 18 } else { 20 }
+        );
+        assert_eq!(
+            game.state.players[Q.index()].life,
+            if mode == 0 { 20 } else { 18 }
+        );
+        assert_eq!(game.object_view(burn).zone, Zone::Graveyard);
+    }
+}
+
+#[test]
+fn metallurgic_summonings_uses_cast_mana_value_and_exiles_itself_at_six_artifacts() {
+    let mut game = scenario(P);
+    let source = kld(&mut game, P, "Metallurgic Summonings", Zone::Hand);
+    let bear = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let growth = put(&mut game, P, "Giant Growth", Zone::Hand);
+    let sorcery = put(&mut game, P, "Divination", Zone::Graveyard);
+    let untouched = put(&mut game, P, "Grizzly Bears", Zone::Graveyard);
+    resolved_spell(&mut game, source, None);
+    resolved_spell(&mut game, growth, Some(Target::Card(bear)));
+    assert_factory(&game, P, Card::from_catalogue_id(17851), 1, false, 1);
+    for _ in 0..4 {
+        put(&mut game, P, "Mind Stone", Zone::Battlefield);
+    }
+    put(&mut game, Q, "Mind Stone", Zone::Battlefield);
+    reject(&mut game, activation(source, 0));
+    put(&mut game, P, "Mind Stone", Zone::Battlefield);
+    activate(&mut game, source, 0, None);
+    assert_eq!(game.object_view(source).zone, Zone::Exile);
+    settle(&mut game);
+    assert_eq!(game.object_view(growth).zone, Zone::Hand);
+    assert_eq!(game.object_view(sorcery).zone, Zone::Hand);
+    assert_eq!(game.object_view(untouched).zone, Zone::Graveyard);
+}
+
+#[test]
+fn padeem_grants_hexproof_only_to_friendly_artifacts_and_draws_on_a_tie() {
+    let mut game = scenario(P);
+    let padeem = kld(
+        &mut game,
+        P,
+        "Padeem, Consul of Innovation",
+        Zone::Battlefield,
+    );
+    let own = put(&mut game, P, "Mind Stone", Zone::Battlefield);
+    let other = put(&mut game, Q, "Mind Stone", Zone::Battlefield);
+    assert_eq!(stats(&game, padeem), (1, 4));
+    assert!(game.keywords(own).contains(Keywords::HEXPROOF));
+    assert!(!game.keywords(other).contains(Keywords::HEXPROOF));
+    assert!(!game.keywords(padeem).contains(Keywords::HEXPROOF));
+
+    let mut behind = game.clone();
+    put(&mut behind, Q, "Irontread Crusher", Zone::Battlefield);
+    behind.begin_step(Step::Upkeep);
+    behind.prepare_triggers();
+    assert!(behind.state.stack.is_empty());
+
+    game.begin_step(Step::Upkeep);
+    game.prepare_triggers();
+    assert_eq!(game.state.stack.len(), 1);
+    let mut removed = game.clone();
+    removed.move_object(own, Zone::Graveyard);
+    settle(&mut removed);
+    assert_eq!(removed.state.players[P.index()].cards_drawn_this_turn, 0);
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 1);
+}
+
+#[test]
+fn paradoxical_outcome_returns_foreign_cards_but_draws_only_for_own_arrivals() {
+    let mut game = scenario(P);
+    let spell = kld(&mut game, P, "Paradoxical Outcome", Zone::Hand);
+    let own = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let foreign = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    game.state.objects[foreign as usize].controller = P;
+    let land = put(&mut game, P, "Forest", Zone::Battlefield);
+    game.create_tokens(P, SERVO, 1, false);
+    let token = tokens(&game, P, SERVO)[0].id;
+    let drawn = put(&mut game, P, "Mountain", Zone::Library);
+    let mut no_targets = game.clone();
+    resolved_spell(&mut no_targets, spell, None);
+    assert_eq!(no_targets.state.players[P.index()].cards_drawn_this_turn, 0);
+
+    act(&mut game, Action::AnnounceCast { card: spell });
+    for id in [land, token] {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(id),
+            },
+        );
+    }
+    for id in [own, foreign] {
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(id),
+            },
+        );
+    }
+    act(&mut game, Action::FinishTargets);
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(own).zone, Zone::Hand);
+    assert_eq!(game.object_view(foreign).zone, Zone::Hand);
+    assert_eq!(game.object_view(foreign).controller, Q);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 1);
+    assert_eq!(game.object_view(drawn).zone, Zone::Hand);
+    assert!(!game.observe(Q).known_hand.contains(&game.object_ref(drawn)));
+}
+
+#[test]
+fn revoke_privileges_blocks_combat_and_crew_but_keeps_activated_abilities() {
+    let mut game = scenario(P);
+    let revoke = kld(&mut game, P, "Revoke Privileges", Zone::Hand);
+    let restricted = put(&mut game, P, "Llanowar Elves", Zone::Battlefield);
+    let ally = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let foe = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let vehicle = put(&mut game, P, "Mobile Garrison", Zone::Battlefield);
+    resolved_spell(&mut game, revoke, Some(Target::Card(restricted)));
+    assert!(
+        game.legal_actions().iter().any(
+            |action| matches!(action, Action::ActivateMana { card, .. } if *card == restricted)
+        )
+    );
+    let mut attack_path = game.clone();
+    begin_combat(&mut attack_path);
+    reject(&mut attack_path, Action::Attack { card: restricted });
+    let mut defend_path = game.clone();
+    defend_path.state.active = Q;
+    begin_combat(&mut defend_path);
+    act(&mut defend_path, Action::Attack { card: foe });
+    act(&mut defend_path, Action::FinishAttackers);
+    passes(&mut defend_path);
+    reject(
+        &mut defend_path,
+        Action::Block {
+            blocker: restricted,
+            attacker: foe,
+        },
+    );
+
+    act(&mut game, activation(vehicle, 0));
+    let banned = game.object_ref(restricted);
+    reject(&mut game, Action::ChooseCrewer { object: banned });
+    let legal = game.object_ref(ally);
+    act(&mut game, Action::ChooseCrewer { object: legal });
+    act(&mut game, Action::FinishCrew);
+    settle(&mut game);
+    assert!(game.object_view(ally).tapped);
+    assert!(!game.object_view(restricted).tapped);
+}
+
+#[test]
+fn saheelis_artistry_can_copy_the_same_artifact_creature_in_both_groups() {
+    for (mode, same) in [(0, false), (1, false), (2, false), (2, true)] {
+        let mut game = scenario(P);
+        let spell = kld(&mut game, P, "Saheeli's Artistry", Zone::Hand);
+        let artifact = put(&mut game, Q, "Ornithopter", Zone::Battlefield);
+        let creature = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+        game.add_counter(creature, CounterKind::PlusOne, 1);
+        choose_spell_mode(&mut game, spell, mode);
+        let selected_creature = if same { artifact } else { creature };
+        for card in match mode {
+            0 => vec![artifact],
+            1 => vec![selected_creature],
+            _ => vec![artifact, selected_creature],
+        } {
+            act(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Card(card),
+                },
+            );
+        }
+        pay(&mut game);
+        settle(&mut game);
+        let copies: Vec<_> = game
+            .controlled_token_ids(P)
+            .map(|id| game.object_view(id))
+            .collect();
+        assert_eq!(copies.len(), if mode == 2 { 2 } else { 1 });
+        assert!(copies.iter().all(|token| token.kinds & ARTIFACT_KIND != 0));
+        if mode != 0 && !same {
+            let copied = copies
+                .iter()
+                .find(|token| token.name == "Grizzly Bears")
+                .unwrap();
+            assert_eq!((copied.power, copied.toughness), (2, 2));
+            assert_eq!(copied.kinds, ARTIFACT_KIND | CREATURE_KIND);
+        }
+    }
+}
+
+#[test]
+fn shrewd_negotiation_exchanges_only_if_both_original_targets_survive() {
+    let mut game = scenario(P);
+    let trade = kld(&mut game, P, "Shrewd Negotiation", Zone::Hand);
+    let own = put(&mut game, P, "Mind Stone", Zone::Battlefield);
+    let foe = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let destroy = put(&mut game, Q, "Naturalize", Zone::Hand);
+    announce(&mut game, trade, &[Target::Card(own), Target::Card(foe)]);
+    let mut lost = game.clone();
+    act(&mut lost, Action::Pass);
+    resolved_spell(&mut lost, destroy, Some(Target::Card(own)));
+    assert_eq!(lost.object_view(foe).controller, Q);
+    settle(&mut game);
+    assert_eq!(game.object_view(own).controller, Q);
+    assert_eq!(game.object_view(foe).controller, P);
+}
+
+#[test]
+fn torrential_gearhulk_recasts_only_an_own_instant_and_exiles_the_result() {
+    let mut game = scenario(Q);
+    let gearhulk = kld(&mut game, P, "Torrential Gearhulk", Zone::Hand);
+    let instant = put(&mut game, P, "Shock", Zone::Graveyard);
+    let sorcery = put(&mut game, P, "Divination", Zone::Graveyard);
+    let foreign = put(&mut game, Q, "Opt", Zone::Graveyard);
+    act(&mut game, Action::Pass);
+    cast(&mut game, gearhulk, None);
+    passes(&mut game);
+    assert_eq!(stats(&game, gearhulk), (5, 6));
+    for card in [sorcery, foreign] {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+    }
+    select_target(&mut game, Target::Card(instant));
+    passes(&mut game);
+    let mut decline = game.clone();
+    act(&mut decline, Action::FinishResolutionCasts);
+    assert_eq!(decline.object_view(instant).zone, Zone::Graveyard);
+    let before = game.state.players[P.index()].mana;
+    let object = game.object_ref(instant);
+    act(
+        &mut game,
+        Action::CastFreeDuringResolution {
+            object,
+            face: CastFace::Normal,
+        },
+    );
+    select_target(&mut game, Target::Player(Q));
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        act(&mut game, Action::PayCosts { payment: [0; 6] });
+    }
+    if matches!(game.state.pending, Pending::ResolutionCasts { .. }) {
+        act(&mut game, Action::FinishResolutionCasts);
+    }
+    assert_eq!(game.state.players[P.index()].mana, before);
+    settle(&mut game);
+    assert_eq!(game.state.players[Q.index()].life, 18);
+    assert_eq!(game.object_view(instant).zone, Zone::Exile);
 }

@@ -3,7 +3,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
     keywords: Keywords::FLYING,
     triggers: &[
         TriggeredAbility::untargeted(
-            TriggerCondition::enters_you(EntryPredicate::kinds(CREATURE_KIND)),
+            TriggerCondition::SELF_OR_YOUR_CREATURE_ENTERS,
             &[Instruction::PutPlayerCountersScaled {
                 players: PlayerSet::Controller,
                 kind: PlayerCounterKind::Energy,
@@ -11,7 +11,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             }],
         ),
         TriggeredAbility {
-            condition: TriggerCondition::SelfAttacks,
+            condition: TriggerCondition::SelfAttacksDefendingPlayer,
             targets: TargetPlan::up_to(1, TargetRule::DEFENDING_CREATURE),
             program: &[
                 Instruction::MayPayPlayerCounters {

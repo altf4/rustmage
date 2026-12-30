@@ -51,5 +51,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "5c9dca41090e3dcae5ced7cb6ef571dfd427c8487166d16687628416d7f457e7"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_white_blue_cards.rs::glimmer_scries_privately_before_drawing_two_and_granting_energy"
+  ]
 }

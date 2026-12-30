@@ -1,1 +1,15 @@
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::scry(2),
+            Instruction::draw(2),
+            Instruction::PutPlayerCountersScaled {
+                players: PlayerSet::Controller,
+                kind: PlayerCounterKind::Energy,
+                amount: AmountValue::Fixed(2),
+            },
+        ],
+    ),
+    ..CardRules::EMPTY
+};

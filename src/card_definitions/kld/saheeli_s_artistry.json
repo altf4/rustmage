@@ -56,5 +56,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "92bfefb6657844f83092b8e062257189dd73f7d4b00707a206b2e67f62f5586d"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_white_blue_cards.rs::saheelis_artistry_can_copy_the_same_artifact_creature_in_both_groups"
+  ]
 }

@@ -136,5 +136,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "fdefa904f8caa5b60debfe3d3a7ed18aed905f328440b08854120a0460510ef1"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_white_blue_cards.rs::padeem_grants_hexproof_only_to_friendly_artifacts_and_draws_on_a_tie"
+  ]
 }

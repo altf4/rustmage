@@ -131,5 +131,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "f7855aa8be9569328ed64393c52261ade1d12a637530e72bb694fe87b42590f9"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_white_blue_cards.rs::captured_by_consulate_redirects_the_actual_opposing_spell_and_stops_attacking"
+  ]
 }
