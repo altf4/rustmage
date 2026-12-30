@@ -5,7 +5,7 @@ use super::*;
 fn kld_spell_and_damage_source_continuations_are_owned() {
     const RETARGET: CardRules = CardRules {
         effect: Effect::Spell(
-            one(TargetRule::SPELL),
+            TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
             &[Instruction::ChangeTargetSpellTargets],
         ),
         ..CardRules::EMPTY

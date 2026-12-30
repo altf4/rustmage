@@ -119,6 +119,20 @@ const SPLIT: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+fn settle_counter_triggers(game: &mut Game) {
+    for _ in 0..24 {
+        match game.state.pending {
+            Pending::OrderTriggers { .. } => {
+                choose(game, |action| matches!(action, Action::PutTrigger { .. }))
+            }
+            Pending::Priority if !game.state.stack.is_empty() => act(game, Action::Pass),
+            Pending::Priority => return,
+            ref unexpected => panic!("unexpected trigger continuation {unexpected:?}"),
+        }
+    }
+    panic!("counter triggers did not settle");
+}
+
 fn start_resolution(game: &mut Game) {
     act(game, Action::Pass);
     act(game, Action::Pass);
@@ -222,17 +236,7 @@ fn energy_observer_uses_actual_recipient_and_once_per_gain_event() {
     put(&mut prohibited, caster, "Solemnity", Zone::Battlefield);
 
     cast(&mut game, spell, None);
-    for _ in 0..12 {
-        match game.state.pending {
-            Pending::OrderTriggers { .. } => choose(&mut game, |action| {
-                matches!(action, Action::PutTrigger { .. })
-            }),
-            Pending::Priority if !game.state.stack.is_empty() => act(&mut game, Action::Pass),
-            Pending::Priority => break,
-            ref unexpected => panic!("unexpected trigger continuation {unexpected:?}"),
-        }
-    }
-    assert!(game.state.stack.is_empty());
+    settle_counter_triggers(&mut game);
     assert_eq!(energy(&game, caster.other()), 5);
     assert_eq!(stats(&game, right), (6, 6));
     assert_eq!(stats(&game, wrong), (2, 2));
@@ -256,7 +260,7 @@ fn energy_receipts_preserve_distinct_positive_replacement_descendants() {
     let original = spawn(&mut game, caster.other(), watcher, Zone::Battlefield);
 
     cast(&mut game, spell, None);
-    settle(&mut game);
+    settle_counter_triggers(&mut game);
     assert_eq!(energy(&game, caster), 4);
     assert_eq!(energy(&game, caster.other()), 3);
     assert_eq!(stats(&game, diverted), (4, 4));
@@ -332,13 +336,13 @@ fn controlled_permanent_counters_include_nontoken_artifact_entry_and_each_group_
     assert_eq!(prohibited.state.players[player.index()].life, 20);
 
     cast(&mut game, second, None);
-    settle(&mut game);
+    settle_counter_triggers(&mut game);
     assert_eq!(game.counter_count(second, CounterKind::PlusOne), 1);
     assert_eq!(stats(&game, watcher), (4, 2));
     assert_eq!(game.state.players[player.index()].life, 21);
 
     cast(&mut game, spell, None);
-    settle(&mut game);
+    settle_counter_triggers(&mut game);
     assert_eq!(game.counter_count(first, CounterKind::PlusOne), 2);
     assert_eq!(game.counter_count(second, CounterKind::PlusOne), 3);
     assert_eq!(stats(&game, watcher), (8, 2));
