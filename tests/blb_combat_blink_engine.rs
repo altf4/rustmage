@@ -398,8 +398,15 @@ fn a_loyalty_watch_draws_for_exact_opposing_dealers_until_its_controllers_next_a
         assert_eq!(game.state.step, Step::CombatDamage);
         settle(&mut game);
         assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 3);
-        assert!(game.observe(player).delayed_target_events.is_some());
+        let watches = game.observe(player).delayed_target_events.unwrap();
+        assert_eq!(watches.len(), 2);
 
+        let before_next_turn = game.snapshot();
+        game.state.turn_skips.get_or_insert_default()[player.index()] = 1;
+        game.finish_cleanup();
+        assert_eq!(game.state.active, opponent);
+        assert_eq!(game.observe(player).delayed_target_events.unwrap(), watches);
+        game.restore(&before_next_turn).unwrap();
         game.finish_cleanup();
         assert_eq!(game.state.active, player);
         assert!(game.observe(player).delayed_target_events.is_none());
