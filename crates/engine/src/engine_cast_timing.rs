@@ -135,6 +135,43 @@ impl Game {
             self.as_though_cast_timing(actor, object, chosen, additional_types)
         }
     }
+    fn active_static_cast_timing_filters(&self, actor: Player) -> std::rc::Rc<Vec<CastFilter>> {
+        ability_evaluation::static_cast_timing_filters(self, actor, || {
+            let mut filters = Vec::new();
+            // These are immutable authored predicates. Repeated providers
+            // with the same predicate never change the permission.
+            for &source in legality_work::rows(&self.state.static_sources) {
+                legality_work::cast_timing_provider_row();
+                let provider = &self.state.objects[source as usize];
+                if !self.on_battlefield(source)
+                    || (provider.controller != actor
+                        && !provider.card.cast_timing_grants_all_players())
+                    || !provider
+                        .card
+                        .cast_timing_grants()
+                        .any(|filter| !filters.contains(filter))
+                    || !self.printed_abilities_available(source)
+                    || (provider.card.cast_timing_requires_opponent_spell()
+                        && self.state.players[actor.other().index()].spells_cast_this_turn == 0)
+                    || !self.step_guard(
+                        provider.card.cast_timing_guard(),
+                        actor,
+                        self.object_ref(source),
+                        provider.tapped,
+                    )
+                {
+                    continue;
+                }
+                for &filter in provider.card.cast_timing_grants() {
+                    if !filters.contains(&filter) {
+                        filters.push(filter);
+                    }
+                }
+            }
+            filters
+        })
+    }
+
     fn as_though_cast_timing(
         &self,
         actor: Player,
@@ -166,32 +203,19 @@ impl Game {
                     .iter()
                     .copied()
                     .any(has_subtype))
-            || self.state.static_sources.iter().any(|&source| {
-                let provider = &self.state.objects[source as usize];
-                self.on_battlefield(source)
-                    && self.printed_abilities_available(source)
-                    && provider.card.cast_timing_grants().next().is_some()
-                    && (provider.controller == actor
-                        || provider.card.cast_timing_grants_all_players())
-                    && (!provider.card.cast_timing_requires_opponent_spell()
-                        || self.state.players[actor.other().index()].spells_cast_this_turn > 0)
-                    && self.step_guard(
-                        provider.card.cast_timing_guard(),
-                        actor,
-                        self.object_ref(source),
-                        provider.tapped,
+            || self
+                .active_static_cast_timing_filters(actor)
+                .iter()
+                .any(|filter| {
+                    filter.matches_characteristics_with_legendary(
+                        chosen,
+                        chosen.fixed_mana_value(),
+                        *effective_kinds,
+                        has_subtype,
+                        |wanted| chosen.keywords().intersects(wanted),
+                        || *legendary,
                     )
-                    && provider.card.cast_timing_grants().any(|filter| {
-                        filter.matches_characteristics_with_legendary(
-                            chosen,
-                            chosen.fixed_mana_value(),
-                            *effective_kinds,
-                            has_subtype,
-                            |wanted| chosen.keywords().intersects(wanted),
-                            || *legendary,
-                        )
-                    })
-            })
+                })
         {
             CastTiming::Unrestricted
         } else if let Some(SelfCastTiming::AsThoughFlashAtMostX(maximum)) = own_timing {

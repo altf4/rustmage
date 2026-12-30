@@ -1113,3 +1113,43 @@ fn aid_targets_a_creature_for_the_exact_entering_equipment_at_off_turn_priority(
     assert_eq!(stale.state.pending, Pending::Priority);
     assert_eq!(stale.object_view(equipment).zone, Zone::Graveyard);
 }
+
+#[test]
+fn static_flash_checks_reuse_matching_provider_filters_across_the_off_turn_menu() {
+    let proxy = Card::from_name("Glorious Anthem").unwrap();
+    let _rules = fixture_rules::activate(&[(proxy, &EQUIPMENT_AID)]);
+    for (spells, providers) in [(8, 8), (48, 8), (8, 48), (48, 48)] {
+        let mut game = scenario(Q);
+        for _ in 0..providers {
+            spawn(&mut game, P, proxy, Zone::Battlefield);
+        }
+        let mut ordinary = Vec::new();
+        for _ in 0..spells {
+            ordinary.push(put(&mut game, P, "Mind Stone", Zone::Hand));
+        }
+        let permitted = put(&mut game, P, "Short Sword", Zone::Hand);
+        act(&mut game, Action::Pass);
+        Game::take_cast_timing_provider_rows();
+        let menu = game.legal_actions();
+        let reads = Game::take_cast_timing_provider_rows();
+        eprintln!(
+            "{spells} nonmatching spells and {providers} Aid providers read {reads} timing rows"
+        );
+        assert!(reads >= providers && reads <= 3 * providers + 16);
+        let cast = menu
+            .iter()
+            .find(|action| {
+                matches!(action,
+                    Action::AnnounceCast { card } | Action::Cast { card, .. } if *card == permitted
+                )
+            })
+            .cloned()
+            .expect("Equipment cast while the other player is active");
+        for card in ordinary {
+            assert!(!menu.iter().any(|action| matches!(action,
+                Action::AnnounceCast { card: offered } | Action::Cast { card: offered, .. } if *offered == card
+            )));
+        }
+        branch(&mut game, cast);
+    }
+}
