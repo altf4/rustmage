@@ -704,7 +704,7 @@ fn sacrifice_x_funding_reserves_creatures_needed_for_payment() {
     for _ in 0..4 {
         put(&mut game, player, "Swamp", Zone::Battlefield);
     }
-    put(&mut game, player, "Skirk Prospector", Zone::Battlefield);
+    let skirk = put(&mut game, player, "Skirk Prospector", Zone::Battlefield);
     put(
         &mut game,
         player.other(),
@@ -712,7 +712,23 @@ fn sacrifice_x_funding_reserves_creatures_needed_for_payment() {
         Zone::Battlefield,
     );
     let spell = spawn(&mut game, player, template, Zone::Hand);
+    let announce = Action::AnnounceCast { card: spell };
+    reject(&mut game, announce.clone());
     let mut short = game.clone();
+    let float_red = |game: &mut Game| {
+        let donor = game.object_ref(skirk);
+        choose(
+            game,
+            |action| matches!(action, Action::AnnounceMana { card, .. } if *card == skirk),
+        );
+        act(game, Action::ChooseAdditionalCost { object: donor });
+        if game.object_view(skirk).zone == Zone::Battlefield {
+            pay(game);
+        }
+        assert_eq!(game.object_view(skirk).zone, Zone::Graveyard);
+        assert_eq!(game.state.players[player.index()].mana[3], 1);
+    };
+    float_red(&mut short);
 
     announce_sacrifice_x(&mut short, spell);
     let no_spare = short.legal_action_space().x_choice.unwrap();
@@ -721,6 +737,8 @@ fn sacrifice_x_funding_reserves_creatures_needed_for_payment() {
     reject(&mut short, Action::ChooseX { value: 1 });
 
     put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    reject(&mut game, announce);
+    float_red(&mut game);
     announce_sacrifice_x(&mut game, spell);
     let with_spare = game.legal_action_space().x_choice.unwrap();
     assert!(with_spare.contains(1));
@@ -730,14 +748,38 @@ fn sacrifice_x_funding_reserves_creatures_needed_for_payment() {
 #[test]
 fn sacrifice_x_ordinary_donor_menus_share_the_funding_witness() {
     let template = Card::from_name("Tidy Conclusion").unwrap();
-    let _rules = fixture_rules::activate(&[(template, &SACRIFICE_AND_DESTROY)]);
+    let tap_observer = Card::from_name("Hill Giant").unwrap();
+    const TAP_OBSERVER: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::ControlledPermanentBecomesTapped {
+                kinds: CREATURE_KIND,
+            },
+            &[Instruction::draw(1)],
+        )],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (template, &SACRIFICE_AND_DESTROY),
+        (tap_observer, &TAP_OBSERVER),
+    ]);
     let player = Player::P0;
 
-    for (own, unrelated) in [(4, 4), (16, 4), (16, 48)] {
+    for (own, unrelated, contended) in [
+        (4, 4, false),
+        (16, 4, false),
+        (16, 48, false),
+        (22, 48, true),
+    ] {
         let mut game = scenario(player);
         game.state.players[player.index()].mana = [0; 6];
-        for _ in 0..5 {
-            put(&mut game, player, "Swamp", Zone::Battlefield);
+        let swamps: Vec<_> = (0..5)
+            .map(|_| put(&mut game, player, "Swamp", Zone::Battlefield))
+            .collect();
+        put(&mut game, player.other(), "Rule of Law", Zone::Battlefield);
+        spawn(&mut game, player.other(), tap_observer, Zone::Battlefield);
+        if contended {
+            put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
         }
         for _ in 0..unrelated {
             put(
@@ -764,6 +806,10 @@ fn sacrifice_x_ordinary_donor_menus_share_the_funding_witness() {
         if game.legal_actions().contains(&Action::FinishTargets) {
             act(&mut game, Action::FinishTargets);
         }
+        for card in swamps {
+            act(&mut game, Action::TapMana { card });
+        }
+        act(&mut game, Action::BeginOrderedCosts);
         let clause = game
             .state
             .announcing
@@ -796,12 +842,22 @@ fn sacrifice_x_ordinary_donor_menus_share_the_funding_witness() {
 
         let first = game.object_ref(donors[0]);
         let _ = Game::take_choice_checks();
-        let menu = game.legal_actions();
-        assert_eq!(
-            Game::take_choice_checks(),
-            0,
-            "whole-world funding per donor"
-        );
+        let menu = game.legal_action_space();
+        let checks = Game::take_choice_checks();
+        if contended {
+            assert!(menu.manual_actions);
+            assert!((1..=16).contains(&checks));
+            let raw = Action::ChooseAdditionalCost {
+                object: game.object_ref(*donors.last().unwrap()),
+            };
+            assert!(!menu.choices.contains(&raw));
+            let mut exact = game.clone();
+            act(&mut exact, raw);
+            continue;
+        }
+        assert!(!menu.manual_actions);
+        assert_eq!(checks, 0, "whole-world funding per donor");
+        let menu = menu.choices;
         assert_eq!(
             menu.iter()
                 .filter(|action| matches!(action, Action::ChooseAdditionalCost { .. }))

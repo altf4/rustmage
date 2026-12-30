@@ -5315,13 +5315,26 @@ impl Game {
         let source = a.item.source?;
         let spec = source.card.additional_cost()?;
         if spec.filter != SacrificeFilter::CREATURE
-            || !self.state.static_sources.is_empty()
-            || !self.state.tap_sources.is_empty()
+            || legality_work::rows(&self.state.static_sources).iter().any(|&id| {
+                // Cast limits qualify the announcement. They do not change
+                // creature membership or the mana inventory during payment.
+                ability_world::CharacteristicWorld::definition(self, id)
+                    .static_fragments()
+                    .any(|fragment| !matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::SpellCastLimit(_)
+                            | crate::cards::StaticAbilityFragment::NoncreatureSpellCastLimit(_)
+                            | crate::cards::StaticAbilityFragment::ControllerOwnTurnSpellCastLimit(_)
+                            | crate::cards::StaticAbilityFragment::SpellCastLimitExceptCreatureType { .. }
+                    ))
+            })
         {
             return None;
         }
         let goal = self.funding_goal(a);
         let world = FundingState::from_game(self, &goal);
+        // The ordinary tap observers only enqueue stack abilities. They do
+        // not alter the cohort during the mana window.
         if !world.fixed_payment_inventory(FundingState::only_tap_mana) {
             return None;
         }

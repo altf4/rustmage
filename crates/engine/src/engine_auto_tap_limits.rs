@@ -89,17 +89,21 @@ pub(super) fn bounded<T>(run: impl FnOnce() -> T) -> Option<T> {
     }
 }
 
-/// A declared harmonizer is one named object. Untapping one creature
-/// after the mana clause needs only an existence check. Its identity
-/// remains the player's choice.
+/// A declared harmonizer is one named object. Untapping one creature or
+/// choosing a declared number of sacrifices after the mana clause only
+/// needs an available cohort. Its identities remain the player's choice.
 pub(in crate::engine) fn simple_clause(
     clause: CastCostClause,
     additional: Option<AdditionalCost>,
+    sacrifice_count_x: bool,
 ) -> bool {
     match clause {
         CastCostClause::Mana | CastCostClause::Harmonize(_) => true,
-        CastCostClause::Additional => additional.is_some_and(|cost|
-            matches!(cost.kind, EffectChoiceKind::UntapCreatures(amount) if amount.get() == 1)),
+        CastCostClause::Additional => additional.is_some_and(|cost| {
+            matches!(cost.kind, EffectChoiceKind::UntapCreatures(amount) if amount.get() == 1)
+                || (sacrifice_count_x
+                    && matches!(cost.kind, EffectChoiceKind::SacrificePermanents(_)))
+        }),
         _ => false,
     }
 }
@@ -156,7 +160,12 @@ impl Game {
                         // contributors to the caller.
                         costs.clauses.len() <= 2
                             && costs.clauses.iter().all(|row| {
-                                row.paid || simple_clause(row.clause, frame.additional_cost())
+                                row.paid
+                                    || simple_clause(
+                                        row.clause,
+                                        frame.additional_cost(),
+                                        frame.spell_sacrifice_count_x(),
+                                    )
                             })
                     })
             })

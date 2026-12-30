@@ -2156,12 +2156,20 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
         remaining: &[usize],
         accept: &mut dyn FnMut(&Self, &CostContext, &[usize]) -> bool,
     ) -> bool {
+        let sacrifice_count_x = matches!(self.purpose, mana_lots::Purpose::Spell(spell)
+        if spell.card.additional_cost().is_some_and(|spec| {
+            spec.kind == EffectChoiceKind::SacrificeXPermanents
+        }));
         if auto_tap::limits::active() {
             auto_tap::limits::charge();
             if remaining.len() > 2
-                || remaining
-                    .iter()
-                    .any(|&i| !auto_tap::limits::simple_clause(c.clauses[i].clause, c.additional))
+                || remaining.iter().any(|&i| {
+                    !auto_tap::limits::simple_clause(
+                        c.clauses[i].clause,
+                        c.additional,
+                        sacrifice_count_x,
+                    )
+                })
             {
                 auto_tap::limits::hand_off();
             }
@@ -2216,7 +2224,7 @@ if gains.insert((u128::from(life)<<1) | provider.controller.index() as u128) {
             .enumerate()
             .filter(|(_, i)| c.active.is_none_or(|active| usize::from(active) == **i))
             .min_by_key(|(_, i)| match c.clauses[**i].clause {
-                CastCostClause::Additional if keep_delve => 4,
+                CastCostClause::Additional if keep_delve || sacrifice_count_x => 4,
                 CastCostClause::Additional
                     if c.additional
                         .is_some_and(|a| matches!(a.kind, EffectChoiceKind::UntapCreatures(_))) =>
