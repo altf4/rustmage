@@ -37,6 +37,7 @@ pub(super) struct ZoneChangeTurnHistory {
     pub(super) controlled_non_skeleton_creature_died: [bool; 2],
     pub(super) death_names: DeathNames,
     pub(super) artifact_entries: [u64; 2],
+    pub(super) planeswalker_entered: [bool; 2],
     pub(super) removed_named_counters: [u128; 2],
     pub(super) graveyard_permanent_named_counters: u128,
 }
@@ -888,6 +889,7 @@ impl Game {
         let mut facts = [TurnFactsView::default(); 2];
         let mut entered_types = [subtypes::CreatureTypeSet::default(); 2];
         let mut artifact_entries = [0u64; 2];
+        let mut planeswalker_entered = [false; 2];
         for event in events {
             if !event.moved
                 || event.destination != Zone::Battlefield
@@ -902,6 +904,8 @@ impl Game {
             let subtypes = self.granted_subtypes(id);
             let zombie = subtypes.has(object.card, "Zombie");
             let kinds = self.current_kinds(id);
+            planeswalker_entered[controller.index()] |=
+                kinds & crate::cards::PLANESWALKER_KIND != 0;
             let (creature_types, entered_creature_types) = if kinds & (1 | 128) != 0 {
                 entry_history::EntryCreatureTypes::capture(object.card, subtypes)
             } else {
@@ -948,11 +952,14 @@ impl Game {
             }
         }
         for controller in [Player::P0, Player::P1] {
-            let count = artifact_entries[controller.index()];
-            if count != 0 {
-                self.turn_event_history_mut()
-                    .zone_changes
-                    .record_artifact_entry(controller, count);
+            let seat = controller.index();
+            let count = artifact_entries[seat];
+            if count != 0 || planeswalker_entered[seat] {
+                let history = &mut self.turn_event_history_mut().zone_changes;
+                if count != 0 {
+                    history.record_artifact_entry(controller, count);
+                }
+                history.planeswalker_entered[seat] |= planeswalker_entered[seat];
             }
         }
         for (player, event) in self.state.players.iter_mut().zip(facts) {
