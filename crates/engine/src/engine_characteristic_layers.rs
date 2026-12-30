@@ -322,6 +322,24 @@ fn controlled_names_for_type<W: CharacteristicWorld + ?Sized>(
     player: Player,
     name: &'static str,
 ) -> usize {
+    if matches!(
+        world.layer_owner(),
+        Some(ability_evaluation::LayerOwner::Cast { .. })
+    ) {
+        // The exact cast departure cannot change which battlefield permanents share this name.
+        let board = world.game();
+        return ability_evaluation::during_visit(board, || {
+            count_controlled_battlefield_name(board, player, name)
+        });
+    }
+    count_controlled_battlefield_name(world, player, name)
+}
+
+fn count_controlled_battlefield_name<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    name: &'static str,
+) -> usize {
     ability_evaluation::filtered_count(
         world,
         crate::cards::CountFilter::controlled(0),

@@ -104,6 +104,24 @@ pub(super) fn devotion_in_world<W: CharacteristicWorld + ?Sized>(
     player: Player,
     colors: u8,
 ) -> u64 {
+    if matches!(
+        world.layer_owner(),
+        Some(ability_evaluation::LayerOwner::Cast { .. })
+    ) {
+        // An off-battlefield cast departure leaves all printed battlefield mana symbols intact.
+        let board = world.game();
+        return ability_evaluation::during_visit(board, || {
+            devotion_of_battlefield(board, player, colors)
+        });
+    }
+    devotion_of_battlefield(world, player, colors)
+}
+
+fn devotion_of_battlefield<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    player: Player,
+    colors: u8,
+) -> u64 {
     ability_evaluation::devotion(world, player, colors, || {
         let rows = world.game().state.objects.len();
         legality_work::charge(rows);
