@@ -9467,6 +9467,10 @@ pub enum Instruction {
         skip: usize,
     },
     RemoveFromCombat(Subject),
+    /// Creatures blocked by the selected blocker during this combat gain trample this turn.
+    GrantTrampleToCreaturesBlockedByTarget,
+    /// The exact creature hit by the source becomes a copy of the source.
+    CopySourceOntoCombatDamageRecipient,
     /// Follow the exact nontargeted event object through resolution.
     TapEventObjectAndSkipNextUntap,
     /// One simultaneous tap event for the exact source and all surviving targets.
@@ -15484,6 +15488,10 @@ pub enum TriggerCondition {
     CreatureDiesWithMaximumToughness {
         relation: CastRelation,
         maximum: i32,
+    },
+    CreatureDiesWithMinimumToughness {
+        relation: CastRelation,
+        minimum: i32,
     },
     /// The step and whose turn it is. Use When for event-time checks or
     /// InterveningIf for a condition checked again at resolution.

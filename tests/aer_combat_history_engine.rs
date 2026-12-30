@@ -132,3 +132,100 @@ fn a_departing_source_uses_its_exact_last_velocity_and_draws_without_a_sacrifice
         );
     }
 }
+
+const TWO_BLOCKS: CardRules = CardRules {
+    effect: Effect::Creature(4, 4),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::BlockAdditionalAttackers(Some(1))],
+    }],
+    ..CardRules::EMPTY
+};
+
+const REMOVE_BLOCKER_AND_GRANT_TRAMPLE: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::Filtered {
+            base: &TargetRule::CREATURE,
+            predicate: &TargetPredicate::Blocking,
+        })),
+        &[
+            Instruction::DESTROY,
+            Instruction::GrantTrampleToCreaturesBlockedByTarget,
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn blocker_spell_grants_trample_to_exact_declared_attackers_after_one_leaves_combat() {
+    let multi_blocker = Card::from_name("Serra Angel").unwrap();
+    let spell = Card::from_name("Lightning Strike").unwrap();
+    let _fixture = fixture_rules::activate(&[
+        (multi_blocker, &TWO_BLOCKS),
+        (spell, &REMOVE_BLOCKER_AND_GRANT_TRAMPLE),
+    ]);
+    for active in [Player::P0, Player::P1] {
+        let defender = active.other();
+        let mut game = scenario(active);
+        let still_attacking = put(&mut game, active, "Hill Giant", Zone::Battlefield);
+        let leaves_combat = put(&mut game, active, "Grizzly Bears", Zone::Battlefield);
+        let unrelated = put(&mut game, active, "Runeclaw Bear", Zone::Battlefield);
+        let blocker = spawn(&mut game, defender, multi_blocker, Zone::Battlefield);
+        let unrelated_blocker = put(&mut game, defender, "Bear Cub", Zone::Battlefield);
+        let labyrinth = put(&mut game, active, "Labyrinth of Skophos", Zone::Battlefield);
+        for _ in 0..4 {
+            put(&mut game, active, "Forest", Zone::Battlefield);
+        }
+        put(&mut game, active, "Mountain", Zone::Battlefield);
+        put(&mut game, active, "Plains", Zone::Battlefield);
+        let spell = spawn(&mut game, active, spell, Zone::Hand);
+
+        reach(&mut game, |g| g.state.pending == Pending::Attackers);
+        for card in [still_attacking, leaves_combat, unrelated] {
+            act(&mut game, Action::Attack { card });
+        }
+        act(&mut game, Action::FinishAttackers);
+        reach(&mut game, |g| g.state.pending == Pending::Blockers);
+        for attacker in [still_attacking, leaves_combat] {
+            act(&mut game, Action::Block { blocker, attacker });
+        }
+        act(
+            &mut game,
+            Action::Block {
+                blocker: unrelated_blocker,
+                attacker: unrelated,
+            },
+        );
+        act(&mut game, Action::FinishBlockers);
+        act(
+            &mut game,
+            Action::AnnounceActivate {
+                card: labyrinth,
+                ability: 1,
+                counter_payment: Counters::default(),
+            },
+        );
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Card(leaves_combat),
+            },
+        );
+        pay(&mut game);
+        settle(&mut game);
+        assert!(game.on_battlefield(leaves_combat));
+        assert!(!game.state.attackers.iter().any(|a| a.card == leaves_combat));
+        assert_eq!(game.state.blocks.len(), 2);
+
+        cast(&mut game, spell, Some(Target::Card(blocker)));
+        settle(&mut game);
+        assert_eq!(game.object_view(blocker).zone, Zone::Graveyard);
+        assert!(game.keywords(leaves_combat).contains(Keywords::TRAMPLE));
+        assert!(game.keywords(still_attacking).contains(Keywords::TRAMPLE));
+        assert!(!game.keywords(unrelated).contains(Keywords::TRAMPLE));
+        assert!(game.state.attackers.iter().any(|a| a.card == still_attacking && a.blocked));
+        reach(&mut game, |g| g.state.step == Step::EndCombat);
+        assert_eq!(game.state.players[defender.index()].life, 17);
+    }
+}

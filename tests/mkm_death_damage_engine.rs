@@ -1378,3 +1378,103 @@ fn madness_payment_receipt_triggers_on_entry_only_for_the_alternate_cast() {
     assert!(game.on_battlefield(creature));
     assert_eq!(game.state.players[p.index()].life, 21);
 }
+
+const COMBAT_COPY_SOURCE: CardRules = CardRules {
+    effect: Effect::Creature(1, 3),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::SourceDealtCombatDamageToCreature,
+        &[Instruction::CopySourceOntoCombatDamageRecipient],
+    )],
+    ..CardRules::EMPTY
+};
+
+const TOUGHNESS_DEATH_OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(3, 4),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::CreatureDiesWithMinimumToughness {
+            relation: CastRelation::You,
+            minimum: 4,
+        },
+        &[Instruction::draw(1)],
+    )],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_surviving_combat_recipient_becomes_the_departed_dealers_copiable_form() {
+    let definition = named("Bear Cub");
+    let _rules = fixture_rules::activate(&[(definition, &COMBAT_COPY_SOURCE)]);
+    let player = Player::P0;
+    let defender = player.other();
+    let mut game = scenario(player);
+    let original = spawn(&mut game, player, definition, Zone::Battlefield);
+    let dealer = put(&mut game, player, "Mirror Image", Zone::Hand);
+    let recipient = put(&mut game, defender, "Hill Giant", Zone::Battlefield);
+    let exact_recipient = game.object_ref(recipient);
+    game.add_counter(recipient, CounterKind::PlusOne, 1);
+    cast(&mut game, dealer, None);
+    pass_pair(&mut game);
+    let blueprint = game.object_ref(original);
+    act(
+        &mut game,
+        Action::ChooseEntryCopy {
+            object: Some(blueprint),
+        },
+    );
+    // Use the next appropriate combat for this exact existing permanent.
+    game.state.objects[dealer as usize].summoning_sick = false;
+    game.begin_step(Step::BeginCombat);
+    pass_pair(&mut game);
+    act(&mut game, Action::Attack { card: dealer });
+    act(&mut game, Action::FinishAttackers);
+    pass_pair(&mut game);
+    act(
+        &mut game,
+        Action::Block {
+            blocker: recipient,
+            attacker: dealer,
+        },
+    );
+    act(&mut game, Action::FinishBlockers);
+    pass_pair(&mut game);
+
+    assert_eq!(game.object_view(dealer).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(dealer).name, "Mirror Image");
+    assert_eq!(game.object_ref(recipient), exact_recipient);
+    assert_eq!(game.state.stack.len(), 1);
+    settle(&mut game);
+    let recipient = game.object_view(recipient);
+    assert_eq!(recipient.reference, exact_recipient);
+    assert_eq!(recipient.controller, defender);
+    assert_eq!(recipient.name, "Bear Cub");
+    assert_eq!(recipient.counters.get(CounterKind::PlusOne), 1);
+    assert_eq!(recipient.damage, 1);
+}
+
+#[test]
+fn death_observer_uses_own_creatures_last_effective_toughness_before_the_batch() {
+    let definition = named("Bear Cub");
+    let _rules = fixture_rules::activate(&[(definition, &TOUGHNESS_DEATH_OBSERVER)]);
+    for player in [Player::P0, Player::P1] {
+        let mut game = scenario(player);
+        let observer = spawn(&mut game, player, definition, Zone::Battlefield);
+        let qualified = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let below = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let opposing = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+        for card in [qualified, opposing] {
+            game.add_counter(card, CounterKind::PlusOne, 1);
+        }
+        let sweep = put(&mut game, player, "Day of Judgment", Zone::Hand);
+        cast(&mut game, sweep, None);
+        pass_pair(&mut game);
+
+        assert!(game.object_view(observer).zone == Zone::Graveyard);
+        assert!(game.object_view(below).zone == Zone::Graveyard);
+        while game.legal_actions().iter().any(|a| matches!(a, Action::PutTrigger { .. })) {
+            choose(&mut game, |a| matches!(a, Action::PutTrigger { .. }));
+        }
+        assert_eq!(game.state.stack.len(), 2, "observer and own 4-toughness creature");
+        settle(&mut game);
+        assert_eq!(game.state.players[player.index()].cards_drawn_this_turn, 2);
+    }
+}
