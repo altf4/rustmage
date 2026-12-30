@@ -1,5 +1,5 @@
 use crate::support::*;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const LOSS: &[TriggeredAbility] = &[TriggeredAbility {
