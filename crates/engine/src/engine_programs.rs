@@ -18969,6 +18969,7 @@ impl Game {
                 Instruction::ExchangeLifeWithSourcePower => {
                     self.exchange_life_with_source_power(&item);
                 }
+                Instruction::ExchangeTargetLifeWithSourceToughness => {}
                 Instruction::SetPlayersLife { players, value } => {
                     if let Some(total) = self.resolved_stat_value(&item, value) {
                         for player in self.program_players(players, &item) {

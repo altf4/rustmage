@@ -7269,6 +7269,8 @@ pub enum Instruction {
     ExchangeTargetPlayersLifeTotals(u16),
     /// Exchange the resolving controller's life with the exact source creature's live power.
     ExchangeLifeWithSourcePower,
+    /// Exchange target life with the exact source creature's live toughness.
+    ExchangeTargetLifeWithSourceToughness,
     CopyTargetSpell {
         group: u16,
         retarget: bool,

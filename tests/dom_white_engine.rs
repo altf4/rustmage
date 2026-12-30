@@ -832,3 +832,92 @@ fn land_replacement_menu_shares_provider_work_and_folds_the_last_multiplier_grou
     assert_eq!(game.state.pending, Pending::Priority);
     assert_eq!(game.state.players[P.index()].mana[5], 3u32.pow(18));
 }
+
+const TARGET_LIFE_AND_TOUGHNESS_EXCHANGE: CardRules = CardRules {
+    effect: Effect::Creature(0, 13),
+    activated: &[ActivatedAbility {
+        cost: ActivationCost {
+            tap: true,
+            ..ActivationCost::ZERO
+        },
+        targets: TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+        program: &[Instruction::ExchangeTargetLifeWithSourceToughness],
+        guard: ActivationGuard::Always,
+        origin: ActivationOrigin::Battlefield,
+        exhaust: false,
+        cycling: false,
+        sorcery: false,
+        once_per_turn: false,
+    }],
+    ..CardRules::EMPTY
+};
+
+fn target_life_exchange(game: &mut Game, source: CardId) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    reject(
+        game,
+        Action::ChooseTarget {
+            target: Target::Player(P),
+        },
+    );
+    act(
+        game,
+        Action::ChooseTarget {
+            target: Target::Player(P.other()),
+        },
+    );
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(game);
+    }
+}
+
+#[test]
+fn targeted_life_toughness_exchange_uses_exact_live_source_and_preserves_modifiers() {
+    let definition = Card::from_name("Hill Giant").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &TARGET_LIFE_AND_TOUGHNESS_EXCHANGE)]);
+    let opponent = P.other();
+    let mut game = scenario(P);
+    let source = spawn(&mut game, P, definition, Zone::Battlefield);
+    let gain = put(&mut game, opponent, "Cleric Class", Zone::Battlefield);
+    game.add_counter(source, CounterKind::PlusOne, 1);
+    game.state.players[opponent.index()].life = 7;
+    assert_eq!(stats(&game, source), (1, 14));
+
+    target_life_exchange(&mut game, source);
+    let mut departed = game.clone();
+    departed.move_object(source, Zone::Exile);
+    settle(&mut departed);
+    assert_eq!(departed.state.players[opponent.index()].life, 7);
+
+    let mut prohibited = game.clone();
+    let tibalt = put(
+        &mut prohibited,
+        P,
+        "Tibalt, Rakish Instigator",
+        Zone::Battlefield,
+    );
+    prohibited.add_counter(tibalt, CounterKind::Loyalty, 5);
+    settle(&mut prohibited);
+    assert_eq!(prohibited.state.players[opponent.index()].life, 7);
+    assert_eq!(stats(&prohibited, source), (1, 14));
+
+    let exact = game.object_ref(source);
+    game.change_controller(exact, opponent);
+    settle(&mut game);
+    assert_eq!(game.state.players[opponent.index()].life, 15);
+    assert_eq!(game.state.players[P.index()].life, 20);
+    assert_eq!(stats(&game, source), (1, 8));
+    assert!(game.object_view(source).tapped);
+    game.move_object(gain, Zone::Graveyard);
+    game.move_object(source, Zone::Exile);
+    game.move_object(source, Zone::Battlefield);
+    assert_ne!(game.object_ref(source), exact);
+    assert_eq!(stats(&game, source), (0, 13));
+}
