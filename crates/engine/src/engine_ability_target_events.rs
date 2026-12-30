@@ -141,6 +141,7 @@ impl Game {
         if !self.is_creature(target.card) {
             return;
         }
+        legality_work::relation_reads(sources.len());
         let listeners: Vec<_> = sources
             .iter()
             .copied()
@@ -358,6 +359,12 @@ impl Game {
         if !opponent && (!permanent || !creature) {
             return;
         }
+        legality_work::relation_reads(
+            self.state
+                .ability_target_sources
+                .as_ref()
+                .map_or(0, |rows| rows.len()),
+        );
         let sources: Vec<_> = self
             .state
             .ability_target_sources

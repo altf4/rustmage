@@ -510,3 +510,82 @@ fn confirming_an_unchanged_wide_spell_does_not_rescan_its_target_set_per_slot() 
         "retarget acquisition reads grew {narrow} to {wide}"
     );
 }
+
+#[test]
+fn new_retarget_bindings_skip_unrelated_attached_observers() {
+    const MANY: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec {
+                rule: TargetRule::CREATURE,
+                min: 1,
+                max: 64,
+            }),
+            &[Instruction::DamageAllTargetsScaled(AmountValue::Fixed(1))],
+        ),
+        ..CardRules::EMPTY
+    };
+    let spell = Card::from_name("Shock").unwrap();
+    let redirect = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &MANY), (redirect, &REDIRECT)]);
+    let measure = |width, observers, relevant| {
+        let mut game = scenario(P);
+        let existing: Vec<_> = (0..width)
+            .map(|_| Target::Card(put(&mut game, Q, "Grizzly Bears", Zone::Battlefield)))
+            .collect();
+        let new: Vec<_> = (0..width)
+            .map(|_| put(&mut game, Q, "Grizzly Bears", Zone::Battlefield))
+            .collect();
+        for i in 0..observers {
+            let recipient = if relevant && i == 0 {
+                new[0]
+            } else {
+                put(&mut game, Q, "Grizzly Bears", Zone::Battlefield)
+            };
+            let aura = put(&mut game, Q, "Spinal Graft", Zone::Battlefield);
+            game.state.objects[aura as usize].attached_to = Some(game.object_ref(recipient));
+        }
+        let spell = spawn(&mut game, P, spell, Zone::Hand);
+        let redirect = spawn(&mut game, Q, redirect, Zone::Hand);
+        announce(&mut game, spell, &existing);
+        act(&mut game, Action::Pass);
+        cast(&mut game, redirect, Some(Target::Spell(spell)));
+        passes(&mut game);
+        for (index, &id) in new.iter().enumerate() {
+            act(
+                &mut game,
+                Action::SetStackTarget {
+                    index: index as u32,
+                    target: Target::Card(id),
+                },
+            );
+        }
+        Game::take_relation_reads();
+        act(&mut game, Action::FinishStackTargets);
+        let reads = Game::take_relation_reads();
+        let stack = &game.state.stack;
+        assert_eq!(stack.len(), if relevant { 2 } else { 1 });
+        assert_eq!(
+            stack[0]
+                .targets
+                .iter()
+                .map(|bound| bound.target)
+                .collect::<Vec<_>>(),
+            new.iter().copied().map(Target::Card).collect::<Vec<_>>(),
+        );
+        if relevant {
+            settle(&mut game);
+            assert_eq!(game.object_view(new[0]).zone, Zone::Graveyard);
+            assert_eq!(game.object_view(new[1]).damage, 1);
+        }
+        reads
+    };
+    let narrow = measure(8, 12, false);
+    let more_targets = measure(32, 12, false);
+    let more_observers = measure(8, 48, false);
+    let wide = measure(32, 48, false);
+    assert!(
+        wide <= more_targets + more_observers + 64,
+        "retarget observer reads with targets/observers scaled separately: {narrow}, {more_targets}, {more_observers}, {wide}"
+    );
+    measure(8, 12, true);
+}
