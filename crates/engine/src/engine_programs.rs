@@ -6285,8 +6285,11 @@ impl Game {
                         players: PlayerSet::TargetController,
                         ..
                     }
+                    | Instruction::CopyResolvingSpell(
+                        PlayerSet::TargetOrController | PlayerSet::TargetController
+                    )
                     | Instruction::MayPayCosts {
-                        payer: PlayerSet::TargetController,
+                        payer: PlayerSet::TargetController | PlayerSet::TargetOrController,
                         ..
                     }
                     | Instruction::DrawTargetControllerIfNotAttacking
@@ -6294,7 +6297,7 @@ impl Game {
                     | Instruction::DrawIfTargetLegendaryKind(_)
                     | Instruction::LoseLifeTargetCardManaValue(_)
                     | Instruction::May {
-                        player: PlayerSet::TargetController,
+                        player: PlayerSet::TargetController | PlayerSet::TargetOrController,
                         ..
                     }
                     | Instruction::SearchFor {
@@ -6763,6 +6766,20 @@ impl Game {
                         self.state.objects[source.id as usize].attached_to_player
                     } else {
                         item.source_attached_player
+                    }
+                }),
+                None,
+            ],
+            PlayerSet::TargetOrController => [
+                self.state.resolving.as_ref().and_then(|r| {
+                    let target = item.targets.iter().find(|b| b.group == r.target_group)?;
+                    match target.target {
+                        Target::Player(player) => Some(player),
+                        _ => r
+                            .target_facts()
+                            .iter()
+                            .find(|f| f.group == r.target_group)
+                            .map(|f| f.controller),
                     }
                 }),
                 None,
@@ -7335,6 +7352,7 @@ impl Game {
                     | Instruction::MakeTargetsTreasure
                     | Instruction::BlinkFollowingPublicMove { all_groups: true }
                     | Instruction::DestroyTargetsThenSourceCountersIfOwnCreature { .. }
+                    | Instruction::CopyResolvingSpell(_)
                     | Instruction::CopyTargetSpell { .. }
                     | Instruction::CopyTargetAbility { .. }
                     | Instruction::CopyTargetSpellOrAbility { .. }
@@ -8137,6 +8155,14 @@ impl Game {
                 }
                 Instruction::ResolveSuspendCast => {
                     if self.resolve_suspend_cast(&item) {
+                        return Ok(());
+                    }
+                }
+                Instruction::CopyResolvingSpell(player) => {
+                    let controller = self.program_players(player, &item).next();
+                    if let Some(controller) = controller
+                        && self.copy_resolving_spell(item, controller)
+                    {
                         return Ok(());
                     }
                 }
@@ -10252,6 +10278,13 @@ impl Game {
                             );
                         }
                     }
+                }
+                Instruction::PreventChosenColorSourceDamageThisTurn => {
+                    let color = self.resolution_chosen_color().ok_or("damage shield color")?;
+                    self.prevent_creature_damage_this_turn(
+                        &item,
+                        CreatureDamageShieldScope::SourcesWithColor(1 << color.index()),
+                    );
                 }
                 Instruction::PreventNonhumanSourceDamageThisTurn => self
                     .prevent_creature_damage_this_turn(
@@ -12654,11 +12687,6 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::RevealTargetHandMayExileLinked => {
-                    if self.start_optional_revealed_hand_link(&item) {
-                        return Ok(());
-                    }
-                }
                 Instruction::CreateSizedTokensForLinkedExileOwners { token } => {
                     self.create_sized_tokens_for_linked_exile_owners(&item, token);
                 }
@@ -12692,8 +12720,20 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::RevealTargetHandExileLinked => {
-                    if self.start_revealed_hand_exile_linked(&item) {
+                Instruction::RevealTargetHandExileLinked
+                | Instruction::RevealTargetHandExileLinkedForReturn
+                | Instruction::RevealTargetHandMayExileLinked => {
+                    use hand_choices::HandChoiceKind;
+                    let kind = match instruction {
+                        Instruction::RevealTargetHandMayExileLinked => {
+                            HandChoiceKind::ExileRevealedLinkedOptional
+                        }
+                        Instruction::RevealTargetHandExileLinkedForReturn => {
+                            HandChoiceKind::ExileRevealedLinkedForReturn
+                        }
+                        _ => HandChoiceKind::ExileRevealedLinked,
+                    };
+                    if self.start_revealed_hand_link(&item, kind) {
                         return Ok(());
                     }
                 }

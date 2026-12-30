@@ -75,6 +75,7 @@ pub enum HandChoiceKind {
     },
     ExileRevealedOrCreature,
     ExileRevealedLinked,
+    ExileRevealedLinkedForReturn,
     ExileRevealedLinkedOptional,
     DiscardNonlandReflexive {
         ability: u16,
@@ -751,13 +752,11 @@ impl Game {
             candidates: candidates.into(),
         });
     }
-    pub(super) fn start_revealed_hand_exile_linked(&mut self, item: &SpellView) -> bool {
-        self.start_revealed_hand_link(item, false)
-    }
-    pub(super) fn start_optional_revealed_hand_link(&mut self, item: &SpellView) -> bool {
-        self.start_revealed_hand_link(item, true)
-    }
-    fn start_revealed_hand_link(&mut self, item: &SpellView, optional: bool) -> bool {
+    pub(super) fn start_revealed_hand_link(
+        &mut self,
+        item: &SpellView,
+        kind: HandChoiceKind,
+    ) -> bool {
         let Some(victim) = self.program_players(PlayerSet::Targeted, item).next() else {
             return false;
         };
@@ -771,16 +770,12 @@ impl Game {
             return false;
         }
         self.set_hand_interaction(HandInteraction {
-            kind: if optional {
-                HandChoiceKind::ExileRevealedLinkedOptional
-            } else {
-                HandChoiceKind::ExileRevealedLinked
-            },
+            kind,
             actor: item.controller,
             controller: item.controller,
             victim: Some(victim),
             source: item.source.or_rollback("object-backed packet").object,
-            required: usize::from(!optional),
+            required: usize::from(!kind.optional()),
             selected: Default::default(),
             candidates: candidates.into(),
         });
@@ -1093,7 +1088,9 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                         Some(interaction.controller),
                     )
             }
-            HandChoiceKind::ExileRevealedLinked | HandChoiceKind::ExileRevealedLinkedOptional => {
+            HandChoiceKind::ExileRevealedLinked
+            | HandChoiceKind::ExileRevealedLinkedForReturn
+            | HandChoiceKind::ExileRevealedLinkedOptional => {
                 o.zone == Zone::Hand
                     && Some(o.owner) == interaction.victim
                     && !o.is_token()
@@ -1481,7 +1478,8 @@ proposed.is_none_or(|a| matches!(a,Action::ChooseHandCard {object:Some(wanted)} 
                             });
                     }
                 }
-                HandChoiceKind::ExileRevealedLinkedOptional => {
+                HandChoiceKind::ExileRevealedLinkedForReturn
+                | HandChoiceKind::ExileRevealedLinkedOptional => {
                     let event = self.move_object(object.card, Zone::Exile);
                     if event.moved && event.destination == Zone::Exile {
                         let item = &self.state.active_resolution().item;

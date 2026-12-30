@@ -1356,6 +1356,16 @@ impl Game {
         (!template.source?.card.spell_cannot_be_copied()).then_some(template)
     }
 
+    pub(super) fn copy_resolving_spell(&mut self, spell: SpellView, controller: Player) -> bool {
+        self.copy_event_amount(
+            &CopyEvent { spell, amount: 1 },
+            1,
+            controller,
+            true,
+            CapturedSpellModification::None,
+        )
+    }
+
     pub(super) fn copy_captured_spell(
         &mut self,
         item: &SpellView,
@@ -2390,9 +2400,14 @@ impl Game {
             if !r.item.targets.is_empty()
                 && (r.victim.is_none() || self.visit_retarget_actions(None, |_| true))
             {
-                self.state.pending = Pending::Retarget {
-                    player: self.state.active_resolution().item.controller,
+                // The player copying a spell chooses its new targets. An effect
+                // changing an existing spell's targets keeps its own chooser.
+                let player = if r.victim.is_some() {
+                    self.state.active_resolution().item.controller
+                } else {
+                    r.item.controller
                 };
+                self.state.pending = Pending::Retarget { player };
                 return true;
             }
             // A mandatory retarget with no alternatives leaves its target unchanged.

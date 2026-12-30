@@ -1315,6 +1315,9 @@ pub enum PlayerSet {
     /// Current or last known controller of the first legal card, spell, or
     /// ability in the selected target group.
     TargetController,
+    /// A single targeted player or the controller of the targeted object at
+    /// resolution. Keep that player through mana abilities and later choices.
+    TargetOrController,
     CastingPlayer,
     OtherThanCastingPlayer,
     /// Untargeted player frozen when the triggering event occurred.
@@ -6267,6 +6270,8 @@ pub enum Instruction {
     CopySourceFromGraveyardKeepingNameLegendaryAndActivation {
         blueprint_group: u16,
     },
+    /// The selected player copies this resolving spell and may choose new targets.
+    CopyResolvingSpell(PlayerSet),
     /// Copy the captured actual spell, optionally permitting new legal targets.
     CopyCapturedSpell {
         count: SpellCopyCount,
@@ -6721,6 +6726,8 @@ pub enum Instruction {
     PreventAllCreatureDamageThisTurn,
     /// Prevent damage from sources without the Human subtype through cleanup.
     PreventNonhumanSourceDamageThisTurn,
+    /// Use each damage source's colors when damage would be dealt.
+    PreventChosenColorSourceDamageThisTurn,
     PreventDamageFromCreaturesThisTurn,
     PreventCombatFromCreaturesWithoutKeywordThisTurn(Keywords),
     PreventAttackerCombatDamageThisTurn,
@@ -8476,6 +8483,8 @@ pub enum Instruction {
         kinds: u16,
     },
     RevealTargetHandExileLinked,
+    /// Link a mandatory nonland exile to the source for a separate return ability.
+    RevealTargetHandExileLinkedForReturn,
     /// Reveal the full target hand, then optionally link one nonland exile.
     RevealTargetHandMayExileLinked,
     /// Exile top cards one at a time until an actual nonland exile. Offer only

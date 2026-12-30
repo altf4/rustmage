@@ -98,6 +98,7 @@ hand_cases! {
     ],
     ExileRevealedOrCreature() => [RevealTargetHandExileUntilSourceLeaves],
     ExileRevealedLinked() => [RevealTargetHandExileLinked],
+    ExileRevealedLinkedForReturn() => [RevealTargetHandExileLinkedForReturn],
     ExileRevealedLinkedOptional() => [RevealTargetHandMayExileLinked],
     DiscardNonlandReflexive(ability) => [MayDiscardNonlandReflexive(0)],
     DiscardAnyReflexive(ability) => [MayDiscardAnyReflexive(0)],

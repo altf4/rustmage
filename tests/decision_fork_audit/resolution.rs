@@ -235,3 +235,52 @@ fn controlled_players_own_discard(audit: &mut Audit) {
     t.pick(|a| matches!(a, Action::Discard { .. }));
     assert_eq!(t.kind(), K::Priority);
 }
+
+#[test]
+fn targeted_player_can_pay_for_and_retarget_a_resolving_spell_copy_in_a_fork() {
+    const COPY: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::Any)),
+            &[
+                Instruction::damage(3),
+                MayPayCosts {
+                    payer: PlayerSet::TargetOrController,
+                    costs: &[ResolutionCost::mana(ManaCost::with_symbols(
+                        0,
+                        &[ChoiceColor::Red, ChoiceColor::Red],
+                    ))],
+                    skip: 2,
+                },
+                Instruction::may_for(PlayerSet::TargetOrController, 1),
+                CopyResolvingSpell(PlayerSet::TargetOrController),
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut audit = Audit::default();
+    let mut t = Deal::new(&["Shock"])
+        .other(&[STARTER])
+        .rules("Shock", &COPY)
+        .start(&mut audit);
+    t.cast("Shock", Some(Target::Player(P1)));
+    t.act(Action::Pass);
+    t.pick(|a| matches!(a, Action::ActivateMana { .. }));
+    t.until(K::ResolutionMana);
+    assert_eq!(t.game().actor(), Some(P1));
+    t.act(Action::PayResolutionMana {
+        payment: [0, 0, 0, 2, 0, 0],
+    });
+    t.act(Action::ChooseOptional { accept: true });
+    assert_eq!(t.game().actor(), Some(P1));
+    t.act(Action::SetStackTarget {
+        index: 0,
+        target: Target::Player(P0),
+    });
+    t.act(Action::FinishStackTargets);
+    assert_eq!(t.game().state.stack[0].controller, P1);
+    t.pass();
+    assert_eq!(t.game().actor(), Some(P0));
+    t.act(Action::DeclineResolutionMana);
+    assert_eq!(t.game().state.players[0].life, 17);
+    audit.check(&[K::ResolutionMana, K::EffectOptional, K::Retarget]);
+}
