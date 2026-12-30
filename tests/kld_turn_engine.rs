@@ -48,6 +48,18 @@ const LOCK: CardRules = untap_rule!(StaticAbilityFragment::SelfUntap(
     UntapRestriction::ControllerStep,
 ));
 const OTHER_STEP: CardRules = untap_rule!(StaticAbilityFragment::UntapDuringOtherUntapSteps);
+const AURA_LOCK: CardRules = CardRules {
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
+    aura: Some(AuraSpec::CREATURE),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::AttachedUntap(
+            UntapRestriction::ControllerStep,
+        )],
+    }],
+    ..CardRules::EMPTY
+};
 
 fn named(name: &str) -> Card {
     Card::from_name(name).unwrap()
@@ -101,6 +113,7 @@ fn opponent_chooses_exact_untaps_then_stun_and_other_untaps_commit_together() {
         (named("Bear Cub"), &SKIP),
         (named("Healer's Hawk"), &LOCK),
         (named("Hill Giant"), &OTHER_STEP),
+        (named("Pacifism"), &AURA_LOCK),
     ]);
     for active in [Player::P0, Player::P1] {
         let controller = active.other();
@@ -114,16 +127,30 @@ fn opponent_chooses_exact_untaps_then_stun_and_other_untaps_commit_together() {
         }
         let skip = put(&mut game, active, "Bear Cub", Zone::Battlefield);
         let locked = put(&mut game, active, "Healer's Hawk", Zone::Battlefield);
+        let attached_lock = put(&mut game, active, "Grizzly Bears", Zone::Battlefield);
+        let aura = put(&mut game, controller, "Pacifism", Zone::Hand);
+        cast(&mut game, aura, Some(Target::Card(attached_lock)));
+        settle(&mut game);
         let first = put(&mut game, active, "Mountain", Zone::Battlefield);
         let stunned = put(&mut game, active, "Forest", Zone::Battlefield);
         let last = put(&mut game, active, "Plains", Zone::Battlefield);
         let already_untapped = put(&mut game, active, "Island", Zone::Battlefield);
         let off_turn = put(&mut game, controller, "Hill Giant", Zone::Battlefield);
         let not_choosing = put(&mut game, controller, "Forest", Zone::Battlefield);
-        game.tap_objects_as(active, &[skip, locked, first, stunned, last]);
+        game.tap_objects_as(active, &[skip, locked, attached_lock, first, stunned, last]);
         game.tap_objects_as(controller, &[off_turn, not_choosing]);
         game.add_counter(stunned, CounterKind::Stun, 1);
         game.add_counter(locked, CounterKind::Stun, 1);
+        game.add_counter(attached_lock, CounterKind::Stun, 1);
+
+        let mut short = game.clone();
+        short.state.objects[last as usize].tapped = false;
+        advance_to_upkeep_or_choice(&mut short, active);
+        act(&mut short, Action::ChooseOptional { accept: false });
+        assert_eq!(short.state.step, Step::Upkeep);
+        assert!(!short.object_view(first).tapped);
+        assert_eq!(short.counter_count(stunned, CounterKind::Stun), 0);
+
         advance_to_upkeep_or_choice(&mut game, active);
         assert_eq!(game.state.step, Step::Untap);
         assert_eq!(
@@ -141,7 +168,14 @@ fn opponent_chooses_exact_untaps_then_stun_and_other_untaps_commit_together() {
             choices(&game),
             [first, stunned, last].map(|id| game.object_ref(id))
         );
-        for id in [skip, locked, already_untapped, off_turn, not_choosing] {
+        for id in [
+            skip,
+            locked,
+            attached_lock,
+            already_untapped,
+            off_turn,
+            not_choosing,
+        ] {
             let action = choose_untap(&game, id);
             reject(&mut game, action);
         }
@@ -176,11 +210,12 @@ fn opponent_chooses_exact_untaps_then_stun_and_other_untaps_commit_together() {
         assert_eq!(game.state.step, Step::Upkeep);
         assert!(!game.object_view(first).tapped);
         assert!(!game.object_view(off_turn).tapped);
-        for id in [stunned, last, locked, skip, not_choosing] {
+        for id in [stunned, last, locked, attached_lock, skip, not_choosing] {
             assert!(game.object_view(id).tapped);
         }
         assert_eq!(game.counter_count(stunned, CounterKind::Stun), 0);
         assert_eq!(game.counter_count(locked, CounterKind::Stun), 1);
+        assert_eq!(game.counter_count(attached_lock, CounterKind::Stun), 1);
 
         indexed.restore(&before).unwrap();
         for id in [last, first] {
@@ -241,7 +276,7 @@ const MOUNT: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 const ARREST: CardRules = CardRules {
-    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE))),
     aura: Some(AuraSpec::CREATURE),
     static_groups: &[StaticAbilityGroup {
         line: 0,
@@ -375,4 +410,58 @@ fn restriction_checks_the_exact_attachment_and_blocks_crew_but_not_saddle() {
     act(&mut game, Action::FinishSaddle);
     settle(&mut game);
     assert!(game.object_view(pilot).tapped);
+}
+
+#[test]
+fn crew_attachment_checks_keep_the_wide_menu_and_exact_funding_linear() {
+    fn menu_cutoff(width: usize, vehicle_card: Card, aura_card: Card) -> usize {
+        let actor = Player::P0;
+        let mut game = scenario(actor);
+        let vehicle = spawn(&mut game, actor, vehicle_card, Zone::Battlefield);
+        for _ in 0..width {
+            let blocked = put(&mut game, actor, "Hill Giant", Zone::Battlefield);
+            let aura = spawn(&mut game, actor.other(), aura_card, Zone::Battlefield);
+            game.state.objects[aura as usize].attached_to = Some(game.object_ref(blocked));
+        }
+        let legal: Vec<_> = (0..width)
+            .map(|_| {
+                let pilot = put(&mut game, actor, "Hill Giant", Zone::Battlefield);
+                Action::ChooseCrewer {
+                    object: game.object_ref(pilot),
+                }
+            })
+            .collect();
+        act(&mut game, activate(vehicle, 0));
+        assert_eq!(
+            game.legal_actions()
+                .into_iter()
+                .filter(|action| matches!(action, Action::ChooseCrewer { .. }))
+                .collect::<Vec<_>>(),
+            legal,
+        );
+        let last = legal.last().unwrap();
+        let (mut low, mut high) = (0, 1 << 24);
+        while low < high {
+            let next = (low + high) / 2;
+            Game::limit_next_legality_check(next);
+            if game.legal_action_space().choices.contains(last) {
+                high = next;
+            } else {
+                low = next + 1;
+            }
+        }
+        let mut raw = game;
+        Game::limit_next_legality_check(low);
+        assert_eq!(raw.apply(actor, last.clone()), Ok(()));
+        act(&mut raw, Action::FinishCrew);
+        assert!(raw.state.stack.iter().any(|item| item.crew.is_some()));
+        low
+    }
+
+    let vehicle_card = named("Irontread Crusher");
+    let aura_card = named("Pacifism");
+    let _rules = fixture_rules::activate(&[(vehicle_card, &VEHICLE), (aura_card, &ARREST)]);
+    let small = menu_cutoff(12, vehicle_card, aura_card);
+    let wide = menu_cutoff(48, vehicle_card, aura_card);
+    assert!(wide <= 5 * small, "Crew menu work grew {small} to {wide}");
 }
