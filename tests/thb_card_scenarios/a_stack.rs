@@ -5,6 +5,7 @@ use super::a_grave::play;
 use crate::support::*;
 use crate::thb::{aim, branch};
 use rustmage as _;
+use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 pub(super) fn priority(g: &mut Game, p: Player) {
