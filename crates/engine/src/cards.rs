@@ -9928,6 +9928,8 @@ pub enum Instruction {
     Regenerate(Subject),
     /// Attempt to destroy a live target and gain life from its pre-destruction toughness.
     DestroyTargetGainLifeEqualToughness,
+    /// Destroy the legal target and gain life equal to its last toughness if destroyed.
+    DestroyTargetGainLifeIfDestroyed,
     /// Destroy an exact permanent without targeting it. A later change
     /// to its type or controller cannot rebind it.
     DestroyPermanent {

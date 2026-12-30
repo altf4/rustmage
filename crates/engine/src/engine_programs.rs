@@ -21007,13 +21007,18 @@ impl Game {
                 Instruction::Regenerate(subject) => {
                     self.grant_regeneration(&item, subject);
                 }
-                Instruction::DestroyTargetGainLifeEqualToughness => {
+                Instruction::DestroyTargetGainLifeEqualToughness
+                | Instruction::DestroyTargetGainLifeIfDestroyed => {
                     if let Some(target) = Self::destruction_targets(&item.targets).find(|object| {
                         self.on_battlefield(object.card) && self.object_ref(object.card) == *object
                     }) {
                         let toughness = self.stats(target.card).toughness.max(0);
-                        self.destroy_objects_outcome([target]);
-                        self.gain_life(item.controller, toughness);
+                        let events = self.destroy_objects_outcome([target]);
+                        if matches!(instruction, Instruction::DestroyTargetGainLifeEqualToughness)
+                            || events.iter().any(|event| event.moved && event.before.reference == target)
+                        {
+                            self.gain_life(item.controller, toughness);
+                        }
                     }
                 }
                 Instruction::MoveTargets {

@@ -9,7 +9,7 @@ use rustmage_core::{
 const DESTRUCTION: CardRules = CardRules {
     effect: Effect::Spell(
         TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
-        &[Instruction::DestroyTargetGainLifeEqualToughness],
+        &[Instruction::DestroyTargetGainLifeIfDestroyed],
     ),
     ..CardRules::EMPTY
 };
@@ -19,7 +19,9 @@ const HAND_SIZE: CardRules = CardRules {
     static_groups: &[StaticAbilityGroup {
         line: 0,
         first_layer: AbilityLayer::Rule,
-        fragments: &[StaticAbilityFragment::MaximumHandSize(7)],
+        fragments: &[StaticAbilityFragment::MaximumHandSizeBySourceCounters(
+            CounterKind::Hour,
+        )],
     }],
     ..CardRules::EMPTY
 };

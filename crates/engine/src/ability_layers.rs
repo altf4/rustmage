@@ -1009,6 +1009,8 @@ pub enum StaticAbilityFragment {
     NoMaximumHandSize,
     PlayersNoMaximumHandSize,
     MaximumHandSize(u16),
+    /// Set the controller's maximum hand size to the live source counter count.
+    MaximumHandSizeBySourceCounters(CounterKind),
     /// Increase or reduce the live maximum, following its current controller.
     AdjustMaximumHandSize {
         opponent: bool,
