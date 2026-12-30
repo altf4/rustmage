@@ -14491,6 +14491,8 @@ pub enum StepGuard {
     YourTurn,
     /// The exact source card is still in the evaluating player's graveyard.
     SourceInYourGraveyard,
+    /// At least one card in your graveyard is both colorless and a creature.
+    ColorlessCreatureCardInYourGraveyard,
     YourMainPhase,
     YourCombatPhase,
     SourcePowerAtLeast(u16),

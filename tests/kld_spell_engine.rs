@@ -1303,3 +1303,66 @@ fn targeted_opponent_does_not_sacrifice_a_blocker_to_an_attacking_creature_edict
     assert_eq!(game.object_view(blocker).zone, Zone::Battlefield);
     assert_eq!(game.object_view(attacker).zone, Zone::Battlefield);
 }
+
+#[test]
+fn mill_then_transform_uses_the_actual_colorless_creature_cards_in_own_graveyard() {
+    const TRANSFORM_AFTER_MILL: CardRules = CardRules {
+        effect: Effect::Creature(2, 3),
+        activated: &[ActivatedAbility::tap(&[
+            Instruction::mill(PlayerSet::Controller, 2),
+            Instruction::If {
+                guard: StepGuard::ColorlessCreatureCardInYourGraveyard,
+                skip: 1,
+            },
+            Instruction::TransformSource,
+        ])],
+        extras: &CardExtras::TRANSFORMING,
+        ..CardRules::EMPTY
+    };
+    let proxy = Card::from_name("Deathbonnet Sprout").unwrap();
+    let seraph = Card::from_name("Steel Seraph").unwrap();
+    let _rules = fixture_rules::activate(&[(proxy, &TRANSFORM_AFTER_MILL)]);
+    assert_eq!(seraph.colors(), 0);
+    assert_ne!(seraph.color_identity(), 0);
+
+    for (top, replace, transform) in [
+        ("Forest", false, false),
+        ("Steel Seraph", false, true),
+        ("Steel Seraph", true, false),
+    ] {
+        let mut game = scenario(P);
+        let source = spawn(&mut game, P, proxy, Zone::Battlefield);
+        put(&mut game, P, "Grizzly Bears", Zone::Graveyard);
+        put(&mut game, P, "Forest", Zone::Graveyard);
+        put(&mut game, Q, "Ornithopter", Zone::Graveyard);
+        put(&mut game, P, "Ornithopter", Zone::Exile);
+        let below = put(&mut game, P, "Ornithopter", Zone::Library);
+        let second = put(&mut game, P, "Island", Zone::Library);
+        let first = put(&mut game, P, top, Zone::Library);
+        if replace {
+            put(&mut game, Q, "Rest in Peace", Zone::Battlefield);
+        }
+
+        activate(&mut game, source, None);
+        settle(&mut game);
+        let destination = if replace {
+            Zone::Exile
+        } else {
+            Zone::Graveyard
+        };
+        assert_eq!(game.object_view(first).zone, destination);
+        assert_eq!(game.object_view(second).zone, destination);
+        assert_eq!(game.top_library_card(P), Some(below));
+        let expected = if transform {
+            "Deathbonnet Hulk"
+        } else {
+            "Deathbonnet Sprout"
+        };
+        assert_eq!(
+            game.object_view(source).name,
+            expected,
+            "{top}, replacement={replace}"
+        );
+        assert!(game.object_view(source).tapped);
+    }
+}
