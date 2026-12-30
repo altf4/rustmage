@@ -598,13 +598,16 @@ fn a_subtype_block_requirement_only_counts_a_qualifying_blocker() {
     let player = Player::P0;
     let defender = player.other();
     let mut game = scenario(player);
-    let source = spawn(&mut game, player, equipment, Zone::Battlefield);
+    let sources = [(); 2].map(|()| spawn(&mut game, player, equipment, Zone::Battlefield));
     let attacker = put(&mut game, player, "Hill Giant", Zone::Battlefield);
     let other = put(&mut game, defender, "Bear Cub", Zone::Battlefield);
     let eldrazi = put(&mut game, defender, "Kozilek's Predator", Zone::Battlefield);
-    assert!(game.attach_equipment(game.object_ref(source), game.object_ref(attacker)));
+    for source in sources {
+        assert!(game.attach_equipment(game.object_ref(source), game.object_ref(attacker)));
+    }
     declare(&mut game, &[attacker]);
     pass_pair(&mut game);
+    assert_eq!(game.maximum_weighted_block_requirements(&[]), Some(2));
     reject(&mut game, Action::FinishBlockers);
     act(&mut game, block(other, attacker));
     reject(&mut game, Action::FinishBlockers);

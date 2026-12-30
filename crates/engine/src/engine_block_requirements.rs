@@ -230,6 +230,7 @@ impl Game {
             by_attacker: linear::IdMap::default(),
             required_types: [false; CREATURE_TYPES.len()],
         };
+        let mut type_rows = linear::IdMap::<Option<usize>>::default();
         let mut attacking = linear::IdSet::default();
         for attacker in &self.state.attackers {
             attacking.insert(attacker.card);
@@ -267,12 +268,15 @@ impl Game {
                     else {
                         continue;
                     };
-                    requirements.required_types[kind.index()] = true;
-                    if let Some((_, count)) =
-                        weights.iter_mut().find(|(existing, _)| *existing == kind)
-                    {
-                        *count += 1;
+                    let kind_index = kind.index();
+                    requirements.required_types[kind_index] = true;
+                    // Keep the first provider's position for each type on this attacker.
+                    let key = (u128::from(attacker.card) << u64::BITS) | kind_index as u128;
+                    let position = type_rows.entry(key);
+                    if let Some(index) = *position {
+                        weights[index].1 += 1;
                     } else {
+                        *position = Some(weights.len());
                         weights.push((kind, 1));
                     }
                 }
