@@ -1691,14 +1691,14 @@ impl Game {
                 let entrants = match ability.condition.event() {
                     TriggerCondition::TokensEnterYou => tokens,
                     TriggerCondition::TokensEnterOpponent => {
-                        self.queue_entry_copy_trigger(source, index, opponent_tokens);
+                        self.queue_entry_copy_trigger(source, index, opponent_tokens, entry_rules);
                         continue;
                     }
                     TriggerCondition::NontokenCreaturesEnterFromExile => &exile_creatures,
                     _ => continue,
                 };
                 if !entrants.is_empty() && self.queue_trigger(source, index) {
-                    self.add_entry_trigger_multiplicity(source, entrants);
+                    self.add_entry_trigger_multiplicity(source, entrants, entry_rules);
                     self.state
                         .pending_trigger_mut()
                         .refer_objects(entrants.iter().copied());

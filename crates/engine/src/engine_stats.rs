@@ -818,6 +818,8 @@ impl Game {
                 | F::MaximumHandSize(_)
                 | F::AdjustMaximumHandSize { .. }
                 | F::AdditionalLandPlays(_)
+                | F::AdditionalLandPlaysForEachPlayer(_)
+                | F::AdditionalArtifactOrCreatureEntryTriggers
                 | F::ConditionalAdditionalLandPlays { .. }
                 | F::DamageCantBePrevented
                 | F::CombatDamageCantBePrevented

@@ -208,7 +208,12 @@ impl Game {
                                 }
                             }));
                             if !entrants.is_empty() {
-                                self.observe_graveyard_entry(source, &entrants, entry_sources);
+                                self.observe_graveyard_entry(
+                                    source,
+                                    &entrants,
+                                    entry_rules,
+                                    entry_sources,
+                                );
                             }
                         }
                     }
@@ -219,7 +224,12 @@ impl Game {
                             if self.queue_zone_trigger_from(source, index, event, None)
                                 && event.destination == Zone::Battlefield
                             {
-                                self.observe_graveyard_entry(source, &[event.after], entry_sources);
+                                self.observe_graveyard_entry(
+                                    source,
+                                    &[event.after],
+                                    entry_rules,
+                                    entry_sources,
+                                );
                             }
                         }
                     }
@@ -236,10 +246,11 @@ impl Game {
         &mut self,
         source: &ObjectView,
         entrants: &[ObjectRef],
+        entry_rules: entry_batch_triggers::EntryTriggerRules,
         entry_sources: &[ObjectView],
     ) {
         let first = self.state.pending_triggers.len() - 1;
-        self.add_entry_trigger_multiplicity(source, entrants);
+        self.add_entry_trigger_multiplicity(source, entrants, entry_rules);
         self.observe_entry_triggers(first, entry_sources);
     }
 }

@@ -524,22 +524,25 @@ impl Game {
         &mut self,
         source: &ObjectView,
         event: &ZoneChange,
-        entering: bool,
+        entry_rules: Option<entry_batch_triggers::EntryTriggerRules>,
     ) {
         if !source.commander || !source.is_creature() {
             return;
         }
-        let condition = if entering {
+        let condition = if entry_rules.is_some() {
             TriggerCondition::SelfEnters
         } else {
             TriggerCondition::SelfLeaves
         };
         let grants: Vec<_> = self.commander_creature_grants(source, condition).collect();
         for (index, grant) in grants {
-            if self.queue_zone_trigger_from(source, index, event, Some(grant)) && entering {
+            if self.queue_zone_trigger_from(source, index, event, Some(grant))
+                && let Some(entry_rules) = entry_rules
+            {
                 self.add_entry_trigger_multiplicity(
                     source,
                     std::slice::from_ref(&source.reference),
+                    entry_rules,
                 );
                 let packet = self.state.pending_trigger_mut();
                 packet.entering_object = Some(source.reference);

@@ -14,7 +14,42 @@ impl Step {
         )
     }
 }
+use crate::cards::ARTIFACT_KIND;
 use ability_world::CharacteristicWorld;
+
+#[derive(Default)]
+pub(super) struct StepTriggerFacts {
+    active_hand_empty: Option<bool>,
+    greatest_artifact_mana_values: Option<[Option<u64>; 2]>,
+}
+
+pub(super) enum TriggerGuardBatch<'a> {
+    Entries(&'a ObjectView, &'a mut EntrySubtypeCounts),
+    Step(&'a mut StepTriggerFacts),
+}
+
+fn greatest_artifact_mana_values(world: &(impl CharacteristicWorld + ?Sized)) -> [Option<u64>; 2] {
+    ability_evaluation::during_visit(world, || {
+        let len = world.game().state.objects.len();
+        legality_work::relation_reads(len);
+        let mut greatest: [Option<u64>; 2] = [None; 2];
+        for id in 0..len {
+            let id = id as CardId;
+            let object = world.object(id);
+            if object.zone == Zone::Battlefield && world.kinds(id) & ARTIFACT_KIND != 0 {
+                let value = world.mana_value(id);
+                let best = &mut greatest[object.controller.index()];
+                *best = Some(best.map_or(value, |previous| previous.max(value)));
+            }
+        }
+        greatest
+    })
+}
+
+fn controls_greatest_artifact(greatest: [Option<u64>; 2], player: Player) -> bool {
+    let own = greatest[player.index()];
+    own.is_some() && own >= greatest[player.other().index()]
+}
 
 /// Temporary facts of a pure battlefield-entry batch, after all arrivals.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -257,10 +292,16 @@ impl Game {
             self.queue_warp_exiles();
         }
         let sources = self.indexed_trigger_sources(&self.state.step_sources);
+        let mut facts = StepTriggerFacts::default();
         for (source, grant) in sources {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
                 if self.step_event_matches(ability.condition, step, source.controller) {
-                    let queued = self.queue_trigger_from(&source, index, grant.map(Box::new));
+                    let queued = self.queue_trigger_with_batch_guards(
+                        &source,
+                        index,
+                        grant.map(Box::new),
+                        Some(TriggerGuardBatch::Step(&mut facts)),
+                    );
                     if queued
                         && matches!(
                             ability.condition,
@@ -465,7 +506,7 @@ impl Game {
         source: ObjectRef,
         tapped: bool,
         (attachment_lki, enchanted_or_equipped_lki): (Option<ObjectRef>, bool),
-        mut entry_counts: Option<(&ObjectView, &mut EntrySubtypeCounts)>,
+        mut batch: Option<TriggerGuardBatch<'_>>,
     ) -> bool {
         let mut guard_holds = |guard| match guard {
             StepGuard::SourceEnchantedOrEquipped
@@ -500,10 +541,29 @@ impl Game {
                 }));
                 minimum.is_none_or(|min| value >= min) && maximum.is_none_or(|max| value <= max)
             }
-            _ => entry_counts
-                .as_mut()
-                .and_then(|(entrant, counts)| counts.guard(self, entrant, guard))
-                .unwrap_or_else(|| self.step_guard(guard, player, source, tapped)),
+            _ => {
+                let shared = match (&mut batch, guard) {
+                    (Some(TriggerGuardBatch::Entries(entrant, counts)), _) => {
+                        counts.guard(self, entrant, guard)
+                    }
+                    (Some(TriggerGuardBatch::Step(facts)), StepGuard::ActiveHandEmpty) => Some(
+                        *facts
+                            .active_hand_empty
+                            .get_or_insert_with(|| self.hand_count(self.state.active) == 0),
+                    ),
+                    (
+                        Some(TriggerGuardBatch::Step(facts)),
+                        StepGuard::ControlsGreatestArtifactManaValue,
+                    ) => {
+                        let greatest = *facts
+                            .greatest_artifact_mana_values
+                            .get_or_insert_with(|| greatest_artifact_mana_values(self));
+                        Some(controls_greatest_artifact(greatest, player))
+                    }
+                    _ => None,
+                };
+                shared.unwrap_or_else(|| self.step_guard(guard, player, source, tapped))
+            }
         };
         for clause in condition.clauses() {
             match clause {
@@ -1033,7 +1093,10 @@ impl Game {
                 };
                 count(player.other()) > count(player)
             }
-            StepGuard::ActiveHandEmpty | StepGuard::ControlsGreatestArtifactManaValue => false,
+            StepGuard::ActiveHandEmpty => hand_count(self.state.active) == 0,
+            StepGuard::ControlsGreatestArtifactManaValue => {
+                controls_greatest_artifact(greatest_artifact_mana_values(world), player)
+            }
             StepGuard::OpponentHasMoreCardsInHand => {
                 hand_count(player.other()) > hand_count(player)
             }

@@ -485,6 +485,7 @@ impl Game {
                 self.add_entry_trigger_multiplicity(
                     &source,
                     std::slice::from_ref(&entered.reference),
+                    entry_rules,
                 );
                 let packet = self.state.pending_trigger_mut();
                 packet.entering_object = Some(entered.reference);

@@ -179,7 +179,12 @@ fn greatest_artifact_mana_value_distinguishes_zero_from_no_artifact_and_rechecks
     assert_eq!(game.state.pending_triggers.len(), 1);
     game.prepare_triggers();
     let mut blocked = game.clone();
-    put(&mut blocked, active.other(), "Sol Ring", Zone::Battlefield);
+    put(
+        &mut blocked,
+        active.other(),
+        "Mind Stone",
+        Zone::Battlefield,
+    );
     settle(&mut blocked);
     assert_eq!(blocked.state.players[active.index()].library.len(), 8);
     settle(&mut game);

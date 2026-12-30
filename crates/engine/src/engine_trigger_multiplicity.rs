@@ -1,7 +1,7 @@
 //! Extra trigger instances freeze at the same characteristic boundary as their
 //! source view, then expand only after callers finish capturing event metadata.
 use super::*;
-use crate::cards::{AdditionalTriggerScope, StaticAbilityFragment};
+use crate::cards::{ARTIFACT_KIND, AdditionalTriggerScope, CREATURE_KIND, StaticAbilityFragment};
 use ability_world::CharacteristicWorld;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -375,16 +375,27 @@ impl Game {
         &mut self,
         source: &ObjectView,
         entrants: &[ObjectRef],
+        rules: entry_batch_triggers::EntryTriggerRules,
     ) {
-        if TriggerMultiplicityState::providers(self).is_empty() || source.zone != Zone::Battlefield
-        {
+        if source.zone != Zone::Battlefield {
             return;
         }
-        let extra = additional_triggers_for_event(
-            &self.characteristic_query(),
-            source.id,
-            TriggerCause::Entry(entrants),
-        );
+        let artifact_or_creature = rules.artifact_or_creature_extras[source.controller.index()];
+        let providers = TriggerMultiplicityState::providers(self);
+        if artifact_or_creature == 0 && providers.is_empty() {
+            return;
+        }
+        let query = self.characteristic_query();
+        let extra = additional_triggers_for_event(&query, source.id, TriggerCause::Entry(entrants));
+        if artifact_or_creature != 0
+            && entrants.iter().any(|&entrant| {
+                query.object(entrant.card).zone == Zone::Battlefield
+                    && query.reference(entrant.card) == entrant
+                    && query.kinds(entrant.card) & (ARTIFACT_KIND | CREATURE_KIND) != 0
+            })
+        {
+            self.add_event_trigger_multiplicity(artifact_or_creature);
+        }
         self.add_event_trigger_multiplicity(extra);
     }
 

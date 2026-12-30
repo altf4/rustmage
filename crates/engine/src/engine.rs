@@ -19494,17 +19494,28 @@ impl Game {
         self.maximum_hand_size(player).is_none()
     }
     fn continuous_land_plays(&self, player: Player) -> u64 {
+        ability_evaluation::continuous_land_plays(self, player, || {
+            self.count_continuous_land_plays(player)
+        })
+    }
+
+    fn count_continuous_land_plays(&self, player: Player) -> u64 {
+        legality_work::relation_reads(self.state.static_sources.len());
         let printed: u64 = self.state
             .static_sources
             .iter()
-            .filter(|&&id| self.state.objects[id as usize].controller == player)
             .map(|&id| {
-                self.state.objects[id as usize]
-                    .card
-                    .static_fragments()
-                    .filter_map(|f| match f {
+                let source = &self.state.objects[id as usize];
+                source.card.static_fragments().filter_map(|f| match f {
+                        crate::cards::StaticAbilityFragment::AdditionalLandPlaysForEachPlayer(n)
+                            if source.zone == Zone::Battlefield && self.continuous_fragment_available(id, |x| {
+                                matches!(x, crate::cards::StaticAbilityFragment::AdditionalLandPlaysForEachPlayer(_))
+                            }) =>
+                        {
+                            Some(u64::from(*n))
+                        }
                         crate::cards::StaticAbilityFragment::AdditionalLandPlays(n)
-                            if self.continuous_fragment_available(id, |x| {
+                            if source.controller == player && self.continuous_fragment_available(id, |x| {
                                 matches!(
                                     x,
                                     crate::cards::StaticAbilityFragment::AdditionalLandPlays(_)
@@ -19516,7 +19527,7 @@ impl Game {
                         crate::cards::StaticAbilityFragment::ConditionalAdditionalLandPlays {
                             condition,
                             amount,
-                        } if self.continuous_fragment_available(id, |candidate| {
+                        } if source.controller == player && self.continuous_fragment_available(id, |candidate| {
                             matches!(candidate,
                                 crate::cards::StaticAbilityFragment::ConditionalAdditionalLandPlays {
                                     condition: candidate_condition,

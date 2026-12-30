@@ -55,6 +55,7 @@ struct Layers {
     named_land_effects: Option<Rc<subtypes::NamedLandEffects>>,
     filtered_counts: Vec<FilteredCount>,
     hand_card_counts: Option<[usize; 2]>,
+    continuous_land_plays: [Option<u64>; 2],
     controlled_creature_powers: [Option<Rc<ControlledCreaturePowers>>; 2],
     zero_cycling_mana: [Option<bool>; 2],
     controlled_land_mana_types: [Option<[u8; 3]>; 2],
@@ -162,6 +163,7 @@ pub(super) fn during_visit<T>(
             named_land_effects: None,
             filtered_counts: Vec::new(),
             hand_card_counts: None,
+            continuous_land_plays: [None; 2],
             controlled_creature_powers: [None, None],
             zero_cycling_mana: [None; 2],
             controlled_land_mana_types: [None; 2],
@@ -776,6 +778,22 @@ impl Game {
     pub fn take_named_battlefield_count_rows() -> usize {
         NAMED_BATTLEFIELD_COUNT_ROWS.replace(0)
     }
+}
+
+pub(super) fn continuous_land_plays(
+    game: &Game,
+    player: Player,
+    count: impl FnOnce() -> u64,
+) -> u64 {
+    let seat = player.index();
+    if let Some(allowance) = current(game, |layers| layers.continuous_land_plays[seat]).flatten() {
+        return allowance;
+    }
+    let allowance = count();
+    current(game, |layers| {
+        layers.continuous_land_plays[seat] = Some(allowance)
+    });
+    allowance
 }
 
 /// Hand quantities are keyed to the exact Board, Funding or Cast view.

@@ -1,5 +1,6 @@
 //! Exact entry-event cohorts with last battlefield copiable values, never new incarnations.
 use super::*;
+use crate::cards::StaticAbilityFragment;
 
 /// Frozen immediately after a whole entry batch. A prohibition can depend on
 /// the entrant (Torpor Orb) or on the observing permanent's controller.
@@ -8,6 +9,7 @@ use super::*;
 pub(super) struct EntryTriggerRules {
     entrant_kind_mask: u16,
     suppressed_controllers: [bool; 2],
+    pub(super) artifact_or_creature_extras: [usize; 2],
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -125,6 +127,10 @@ impl EventObjectView {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn entry_trigger_rules(&self) -> EntryTriggerRules {
+        ability_evaluation::during_visit(self, || self.freeze_entry_trigger_rules())
+    }
+
+    fn freeze_entry_trigger_rules(&self) -> EntryTriggerRules {
         let mut rules = EntryTriggerRules::default();
         for &id in &self.state.static_sources {
             let source = &self.state.objects[id as usize];
@@ -134,6 +140,17 @@ impl Game {
             let mask = source.card.entry_trigger_suppression();
             if mask != 0 && self.printed_abilities_available(id) {
                 rules.entrant_kind_mask |= mask;
+            }
+            let adds_entry_trigger = |fragment: &StaticAbilityFragment| {
+                matches!(
+                    fragment,
+                    StaticAbilityFragment::AdditionalArtifactOrCreatureEntryTriggers
+                )
+            };
+            if source.card.static_fragments().any(adds_entry_trigger)
+                && self.continuous_fragment_available(id, adds_entry_trigger)
+            {
+                rules.artifact_or_creature_extras[source.controller.index()] += 1;
             }
         }
         for &id in trigger_multiplicity::TriggerMultiplicityState::providers(self) {
@@ -445,7 +462,7 @@ impl Game {
             entrants.push(entrant.reference);
         }
         if !entrants.is_empty() && self.queue_trigger(source, index) {
-            self.add_entry_trigger_multiplicity(source, &entrants);
+            self.add_entry_trigger_multiplicity(source, &entrants, rules);
             self.state.pending_trigger_mut().refer_objects(entrants);
         }
     }
@@ -455,11 +472,12 @@ impl Game {
         source: &ObjectView,
         index: usize,
         entrants: &[ObjectRef],
+        rules: EntryTriggerRules,
     ) {
         if entrants.is_empty() || !self.queue_trigger(source, index) {
             return;
         }
-        self.add_entry_trigger_multiplicity(source, entrants);
+        self.add_entry_trigger_multiplicity(source, entrants, rules);
         let rows = entrants
             .iter()
             .copied()
@@ -693,9 +711,9 @@ impl Game {
                     })
                     .collect();
                 if predicate.is_none() {
-                    self.queue_entry_copy_trigger(source, index, &entrants);
+                    self.queue_entry_copy_trigger(source, index, &entrants, rules);
                 } else if !entrants.is_empty() && self.queue_trigger(source, index) {
-                    self.add_entry_trigger_multiplicity(source, &entrants);
+                    self.add_entry_trigger_multiplicity(source, &entrants, rules);
                     self.state.pending_trigger_mut().refer_objects(entrants);
                 }
             }

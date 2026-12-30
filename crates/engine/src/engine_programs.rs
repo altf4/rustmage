@@ -1267,7 +1267,7 @@ impl Game {
         self.forget_self_grants(event);
         if event.before.zone == Zone::Battlefield && !suppressed {
             self.battlefield_departure_triggers(event);
-            self.commander_creature_zone_triggers(&event.before, event, false);
+            self.commander_creature_zone_triggers(&event.before, event, None);
             // A self-departure trigger needs only its frozen pre-event source.
             // This also covers exile/bounce paths which do not collect death observers.
             let source = &event.before;
@@ -1461,7 +1461,7 @@ impl Game {
         let first_entry_trigger = self.state.pending_triggers.len();
         self.temporary_entry_triggers(event, &entered, entry_rules);
         if entered.commander && !entry_rules.suppresses_source(&entered) {
-            self.commander_creature_zone_triggers(&entered, event, true);
+            self.commander_creature_zone_triggers(&entered, event, Some(entry_rules));
         }
         for provider in sources {
             for (index, ability) in provider.trigger_templates() {
@@ -2086,6 +2086,7 @@ impl Game {
                     self.add_entry_trigger_multiplicity(
                         source,
                         std::slice::from_ref(&entered.reference),
+                        entry_rules,
                     );
                     if matches!(
                         ability.condition.event(),
@@ -2272,7 +2273,8 @@ impl Game {
         grant: Option<Box<AttachmentTriggerView>>,
         entry_counts: Option<&mut steps::EntrySubtypeCounts>,
     ) -> bool {
-        if !self.queue_trigger_with_entry_counts(source, index, grant, entry_counts) {
+        let batch = entry_counts.map(|counts| steps::TriggerGuardBatch::Entries(source, counts));
+        if !self.queue_trigger_with_batch_guards(source, index, grant, batch) {
             return false;
         }
         if source.additional_creature_death_triggers != 0 && event.is_creature_death() {
@@ -2466,15 +2468,15 @@ impl Game {
         index: usize,
         event: Option<Box<AttachmentTriggerView>>,
     ) -> bool {
-        self.queue_trigger_with_entry_counts(source, index, event, None)
+        self.queue_trigger_with_batch_guards(source, index, event, None)
     }
 
-    fn queue_trigger_with_entry_counts(
+    pub(super) fn queue_trigger_with_batch_guards(
         &mut self,
         source: &ObjectView,
         index: usize,
         event: Option<Box<AttachmentTriggerView>>,
-        entry_counts: Option<&mut steps::EntrySubtypeCounts>,
+        batch: Option<steps::TriggerGuardBatch<'_>>,
     ) -> bool {
         let copied = index >= granted_abilities::COPIED_TRIGGER_INDEX;
         let Some((mut definition, ability, acquired_link_cohort)) =
@@ -2577,7 +2579,7 @@ impl Game {
                 source.reference,
                 source.tapped,
                 (source.attached_to, source.enchanted_or_equipped),
-                entry_counts.map(|counts| (source, counts)),
+                batch,
             )
         {
             return false;
@@ -6649,7 +6651,7 @@ impl Game {
                 None,
             ],
             PlayerSet::Active => [Some(self.state.active), None],
-            PlayerSet::Nonactive => [None, None],
+            PlayerSet::Nonactive => [Some(self.state.active.other()), None],
             PlayerSet::Controller => [Some(controller), None],
             PlayerSet::Opponent => [Some(controller.other()), None],
             PlayerSet::OpponentsWithoutControlledPermanents(filters) => {
