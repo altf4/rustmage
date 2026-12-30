@@ -116,5 +116,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "28fdab564c9b3b2a198f53c4f5c53d56109229213c874e9ba905932ab1c17cfa"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_black_red_cards.rs::designs_optional_drain_and_artifact_threshold_bound_the_two_abilities"
+  ]
 }

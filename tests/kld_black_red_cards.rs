@@ -766,7 +766,12 @@ fn noxious_gearhulk_gains_toughness_only_when_destruction_succeeds() {
         );
         target_trigger(&mut game, Target::Card(target));
         passes(&mut game);
-        act(&mut game, Action::ChooseOptional { accept });
+        let optional = Action::ChooseOptional { accept };
+        if indestructible {
+            assert!(!game.legal_actions().contains(&optional));
+        } else {
+            act(&mut game, optional);
+        }
         assert_eq!(
             game.object_view(target).zone,
             if accept && !indestructible {
@@ -886,6 +891,10 @@ fn fateful_showdown_counts_damage_before_discard_and_draws_actual_discard_count(
     let second = put(&mut game, P, "Murder", Zone::Hand);
     let draw = put(&mut game, P, "Shock", Zone::Library);
     put_cast(&mut game, P, "Fateful Showdown", Some(Target::Player(Q)));
+    passes(&mut game);
+    assert_eq!(game.state.players[Q.index()].life, 18);
+    act(&mut game, Action::Discard { card: first });
+    act(&mut game, Action::Discard { card: second });
     settle(&mut game);
     assert_eq!(game.state.players[Q.index()].life, 18);
     assert_eq!(game.object_view(first).zone, Zone::Graveyard);
@@ -982,4 +991,225 @@ fn spark_uses_exact_exiled_mana_value_or_grants_an_ordinary_play() {
             assert_eq!(game.object_view(top).zone, Zone::Battlefield);
         }
     }
+}
+
+#[test]
+fn chandra_pyrogenius_uses_each_loyalty_route_and_targets_player_or_walker() {
+    let mut game = scenario(P);
+    let walker = put_cast(&mut game, P, "Chandra, Pyrogenius", None);
+    settle(&mut game);
+    assert_eq!(game.counter_count(walker, CounterKind::Loyalty), 5);
+    let victim = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let ally = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let opposing_walker = put(
+        &mut game,
+        Q,
+        "Chandra, Torch of Defiance",
+        Zone::Battlefield,
+    );
+    game.add_counter(opposing_walker, CounterKind::Loyalty, 7);
+    let mut plus = game.clone();
+    activate(&mut plus, walker, 0, None);
+    settle(&mut plus);
+    assert_eq!(plus.counter_count(walker, CounterKind::Loyalty), 7);
+    assert_eq!(plus.state.players[Q.index()].life, 18);
+    assert_eq!(plus.state.players[P.index()].life, 20);
+    let mut minus = game.clone();
+    activate(&mut minus, walker, 1, Some(Target::Card(victim)));
+    settle(&mut minus);
+    assert_eq!(minus.counter_count(walker, CounterKind::Loyalty), 2);
+    assert_eq!(minus.object_view(victim).zone, Zone::Graveyard);
+    game.add_counter(walker, CounterKind::Loyalty, 5);
+    for target in [Target::Player(Q), Target::Card(opposing_walker)] {
+        let mut branch = game.clone();
+        activate(&mut branch, walker, 2, Some(target));
+        settle(&mut branch);
+        assert_eq!(branch.object_view(walker).zone, Zone::Graveyard);
+        assert_eq!(branch.object_view(ally).zone, Zone::Battlefield);
+        assert_eq!(branch.object_view(victim).zone, Zone::Graveyard);
+        let (life, loyalty) = if target == Target::Player(Q) {
+            (14, 7)
+        } else {
+            (20, 1)
+        };
+        assert_eq!(branch.state.players[Q.index()].life, life);
+        assert_eq!(
+            branch.counter_count(opposing_walker, CounterKind::Loyalty),
+            loyalty
+        );
+    }
+}
+
+#[test]
+fn demon_of_dark_schemes_shrinks_others_counts_deaths_and_reanimates_tapped() {
+    let mut game = scenario(P);
+    let own = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let victim = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let survivor = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let demon = put_cast(&mut game, P, "Demon of Dark Schemes", None);
+    settle_triggers(&mut game);
+    assert!(game.object_view(demon).keywords.contains(Keywords::FLYING));
+    assert_eq!(game.object_view(demon).power, 5);
+    assert_eq!(game.object_view(survivor).toughness, 1);
+    assert_eq!(game.object_view(own).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(victim).zone, Zone::Graveyard);
+    assert_eq!(energy(&game, P), 2);
+    reject(&mut game, announced_ability(demon, 0));
+    add_energy(&mut game, P, 2);
+    activate(&mut game, demon, 0, Some(Target::Card(victim)));
+    settle(&mut game);
+    let returned = game.object_view(victim);
+    assert_eq!(returned.controller, P);
+    assert_eq!(returned.owner, Q);
+    assert!(returned.tapped && returned.zone == Zone::Battlefield);
+    assert_eq!(energy(&game, P), 0);
+}
+
+#[test]
+fn artifact_entry_triggers_optional_exact_graveyard_return_or_loot() {
+    let mut grave = scenario(P);
+    let daredevil = put(&mut grave, P, "Ovalchase Daredevil", Zone::Graveyard);
+    put_cast(&mut grave, P, "Ornithopter", None);
+    passes(&mut grave);
+    passes(&mut grave);
+    let mut decline = grave.clone();
+    act(&mut decline, Action::ChooseOptional { accept: false });
+    assert_eq!(decline.object_view(daredevil).zone, Zone::Graveyard);
+    act(&mut grave, Action::ChooseOptional { accept: true });
+    assert_eq!(grave.object_view(daredevil).zone, Zone::Hand);
+    let mut loot = scenario(P);
+    put_cast(&mut loot, P, "Quicksmith Genius", None);
+    settle(&mut loot);
+    let land = put(&mut loot, P, "Mountain", Zone::Hand);
+    let top = put(&mut loot, P, "Shock", Zone::Library);
+    put_cast(&mut loot, P, "Ornithopter", None);
+    passes(&mut loot);
+    passes(&mut loot);
+    let mut decline = loot.clone();
+    act(&mut decline, Action::DeclineEffectPayment);
+    assert_eq!(decline.object_view(top).zone, Zone::Library);
+    act(&mut loot, Action::Discard { card: land });
+    finish_if_offered(&mut loot, Action::DeclineEffectPayment);
+    settle(&mut loot);
+    assert_eq!(loot.object_view(land).zone, Zone::Graveyard);
+    assert_eq!(loot.object_view(top).zone, Zone::Hand);
+}
+
+#[test]
+fn pia_nalaar_creates_a_thopter_pumps_artifact_creature_and_pays_artifact_cost() {
+    let mut game = scenario(P);
+    let pia = put_cast(&mut game, P, "Pia Nalaar", None);
+    settle(&mut game);
+    let token = game
+        .observe(P)
+        .objects
+        .into_iter()
+        .find(|row| row.card == Card::from_catalogue_id(5266) && row.zone == Zone::Battlefield)
+        .unwrap();
+    assert!(token.keywords.contains(Keywords::FLYING) && token.is_creature() && token.is_token());
+    assert_ne!(token.kinds & ARTIFACT_KIND, 0);
+    assert_eq!((token.power, token.toughness, token.colors), (1, 1, 0));
+    activate(&mut game, pia, 0, Some(Target::Card(token.id)));
+    settle(&mut game);
+    assert_eq!(game.object_view(token.id).power, 2);
+    let defender = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    act(&mut game, announced_ability(pia, 1));
+    target_trigger(&mut game, Target::Card(defender));
+    pay_sacrifices(&mut game, &[token.id]);
+    assert!(game.object_view(token.id).zone != Zone::Battlefield);
+    settle(&mut game);
+    assert!(
+        game.object_view(defender)
+            .keywords
+            .contains(Keywords::CANT_BLOCK)
+    );
+}
+
+#[test]
+fn fanatic_grants_haste_when_crewing_and_engines_animate_only_owned_vehicles() {
+    let mut game = scenario(P);
+    let fanatic = put_cast(&mut game, P, "Speedway Fanatic", None);
+    settle(&mut game);
+    let vehicle = put_cast(&mut game, P, "Daredevil Dragster", None);
+    settle(&mut game);
+    assert!(game.object_view(fanatic).keywords.contains(Keywords::HASTE));
+    game.begin_step(Step::BeginCombat);
+    act(&mut game, announced_ability(vehicle, 0));
+    let object = game.object_ref(fanatic);
+    act(&mut game, Action::ChooseCrewer { object });
+    act(&mut game, Action::FinishCrew);
+    assert!(game.object_view(fanatic).tapped);
+    passes(&mut game);
+    assert!(!game.object_view(vehicle).is_creature());
+    assert!(game.object_view(vehicle).keywords.contains(Keywords::HASTE));
+    settle(&mut game);
+    assert!(game.object_view(vehicle).is_creature());
+    passes(&mut game);
+    act(&mut game, Action::Attack { card: vehicle });
+    act(&mut game, Action::FinishAttackers);
+    assert!(game.observe(P).attackers.contains(&vehicle));
+    let mut engines = scenario(P);
+    let ally = put(&mut engines, P, "Bear Cub", Zone::Battlefield);
+    let own = put(&mut engines, P, "Daredevil Dragster", Zone::Battlefield);
+    let enemy = put(&mut engines, Q, "Daredevil Dragster", Zone::Battlefield);
+    put_cast(&mut engines, P, "Start Your Engines", None);
+    settle(&mut engines);
+    let vehicle = engines.object_view(own);
+    assert!(vehicle.is_creature());
+    assert_eq!((vehicle.power, vehicle.toughness), (6, 4));
+    assert_eq!(engines.object_view(ally).power, 4);
+    assert!(!engines.object_view(enemy).is_creature());
+}
+
+#[test]
+fn trafficker_remains_indestructible_when_counter_placement_is_prohibited() {
+    for prohibited in [false, true] {
+        let mut game = scenario(P);
+        if prohibited {
+            put(&mut game, Q, "Solemnity", Zone::Battlefield);
+        }
+        let trafficker = put_cast(&mut game, P, "Syndicate Trafficker", None);
+        settle(&mut game);
+        let artifact = put(&mut game, P, "Mind Stone", Zone::Battlefield);
+        act(&mut game, announced_ability(trafficker, 0));
+        pay_sacrifices(&mut game, &[artifact]);
+        assert_eq!(game.object_view(artifact).zone, Zone::Graveyard);
+        settle(&mut game);
+        assert_eq!(
+            game.counter_count(trafficker, CounterKind::PlusOne),
+            if prohibited { 0 } else { 1 }
+        );
+        assert!(
+            game.object_view(trafficker)
+                .keywords
+                .contains(Keywords::INDESTRUCTIBLE)
+        );
+    }
+}
+
+#[test]
+fn designs_optional_drain_and_artifact_threshold_bound_the_two_abilities() {
+    let mut game = scenario(P);
+    let designs = put_cast(&mut game, P, "Underhanded Designs", None);
+    settle(&mut game);
+    let target = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    put_cast(&mut game, P, "Ornithopter", None);
+    passes(&mut game);
+    passes(&mut game);
+    act(&mut game, Action::DeclineResolutionMana);
+    assert_eq!(game.state.players[Q.index()].life, 20);
+    reject(&mut game, announced_ability(designs, 0));
+    put_cast(&mut game, P, "Mind Stone", None);
+    passes(&mut game);
+    passes(&mut game);
+    choose(&mut game, |action| {
+        matches!(action, Action::PayResolutionMana { .. })
+    });
+    assert_eq!(game.state.players[P.index()].life, 21);
+    assert_eq!(game.state.players[Q.index()].life, 19);
+    activate(&mut game, designs, 0, Some(Target::Card(target)));
+    assert_eq!(game.object_view(designs).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(target).zone, Zone::Battlefield);
+    settle(&mut game);
+    assert_eq!(game.object_view(target).zone, Zone::Graveyard);
 }

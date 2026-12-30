@@ -101,5 +101,8 @@
     "response_sha256": "9deb09ddf27b8d7f254a27a3ae595b9afde083e84f18b9d603561d2ed139fde9",
     "oracle_text_sha256": "c5b13f30680484fb4ee34e7603dab4870416c0a5dfa9df2bf28aa7e3ae271fdb"
   },
-  "complete": false
+  "complete": false,
+  "rules_tests": [
+    "tests/kld_black_red_cards.rs::trafficker_remains_indestructible_when_counter_placement_is_prohibited"
+  ]
 }
