@@ -12503,6 +12503,11 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::RevealTargetHandDiscardManaValuePartition(_) => {
+                    if self.start_revealed_hand_discard(&item, 2, &[]) {
+                        return Ok(());
+                    }
+                }
                 Instruction::RevealTargetHandSubsetDiscard(amount) => {
                     if self.start_hand_subset_discard(&item, amount) {
                         return Ok(());

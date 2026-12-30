@@ -69,3 +69,95 @@ fn simultaneous_artifacts_queue_one_normal_trigger_for_that_source_each_turn() {
         );
     }
 }
+
+const PARTITION_DISCARD: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::OPPONENT)),
+        &[Instruction::RevealTargetHandDiscardManaValuePartition(3)],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn hand_choice(game: &Game, card: CardId) -> Action {
+    Action::ChooseHandCard {
+        object: Some(game.object_ref(card)),
+    }
+}
+
+#[test]
+fn revealed_mana_value_groups_choose_exact_cards_then_discard_once() {
+    let spell = Card::from_name("Duress").unwrap();
+    let _rules =
+        fixture_rules::activate(&[(spell, &PARTITION_DISCARD), (Card::HillGiant, &WATCHER)]);
+    let actor = Player::P0;
+    let victim = actor.other();
+    let mut game = scenario(actor);
+    put(&mut game, victim, "Hill Giant", Zone::Battlefield);
+    let spell = spawn(&mut game, actor, spell, Zone::Hand);
+    let low = put(&mut game, victim, "Mind Stone", Zone::Hand);
+    let low_alternative = put(&mut game, victim, "Murder", Zone::Hand);
+    let high = put(&mut game, victim, "Solemn Simulacrum", Zone::Hand);
+    let high_alternative = put(&mut game, victim, "Serra Angel", Zone::Hand);
+    let land = put(&mut game, victim, "Island", Zone::Hand);
+    let library = put(&mut game, victim, "Opt", Zone::Library);
+    assert!(game.observe(actor).known_hand.is_empty());
+    cast(&mut game, spell, Some(Target::Player(victim)));
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+
+    assert_eq!(game.actor(), Some(actor));
+    let public = game.observe(actor);
+    let view = public.hand_choice.unwrap();
+    assert_eq!(
+        view.candidates,
+        [game.object_ref(low), game.object_ref(low_alternative)]
+    );
+    for card in [low, low_alternative, high, high_alternative, land] {
+        assert!(public.known_hand.contains(&game.object_ref(card)));
+    }
+    assert!(!public.known_hand.contains(&game.object_ref(library)));
+    assert!(game.observe(victim).hand_choice.is_none());
+    for card in [high, land, library] {
+        let action = hand_choice(&game, card);
+        reject(&mut game, action);
+    }
+    reject(&mut game, Action::ChooseHandCard { object: None });
+
+    let low_choice = hand_choice(&game, low);
+    act(&mut game, low_choice);
+    assert_eq!(game.object_view(low).zone, Zone::Hand);
+    assert_eq!(game.object_view(high).zone, Zone::Hand);
+    assert_eq!(
+        game.state.players[victim.index()].cards_discarded_this_turn,
+        0
+    );
+    let view = game.observe(actor).hand_choice.unwrap();
+    assert_eq!(view.selected, [game.object_ref(low)]);
+    assert_eq!(
+        view.candidates,
+        [game.object_ref(high), game.object_ref(high_alternative)]
+    );
+    let invalid_second = hand_choice(&game, low_alternative);
+    reject(&mut game, invalid_second);
+
+    let high_choice = hand_choice(&game, high);
+    let snapshot = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| *action == high_choice)
+        .unwrap();
+    let mut branch = game.clone();
+    branch.apply_index(actor, branch.revision(), index).unwrap();
+    act(&mut game, high_choice);
+    assert_eq!(branch.snapshot(), game.snapshot());
+    branch.restore(&snapshot).unwrap();
+    assert_eq!(branch.snapshot(), snapshot);
+    assert_eq!(game.state.stack.len(), 1);
+    assert_eq!(game.state.stack[0].discard_event.unwrap().amount, 2);
+    assert_eq!(game.object_view(low).zone, Zone::Graveyard);
+    assert_eq!(game.object_view(high).zone, Zone::Graveyard);
+    for card in [land, low_alternative, high_alternative] {
+        assert_eq!(game.object_view(card).zone, Zone::Hand);
+    }
+}

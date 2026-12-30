@@ -8436,6 +8436,9 @@ pub enum Instruction {
         ability: u16,
     },
     RevealTargetHandSubsetDiscard(AmountValue),
+    /// Reveal the target's hand. Choose one nonland up to the given mana
+    /// value and one card above it, as many as possible, then discard both together.
+    RevealTargetHandDiscardManaValuePartition(u64),
     /// Reveal all cards and select a simultaneous discard, optionally by subtype.
     RevealTargetHandDiscardMatching {
         count: u16,
