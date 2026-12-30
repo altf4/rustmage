@@ -858,3 +858,67 @@ fn wide_fixed_copy_cohorts_index_unrelated_target_and_cast_observers_once() {
         assert_eq!(game.state.stack.len(), width + 1);
     }
 }
+
+#[test]
+fn wide_fixed_copy_cohorts_use_one_spell_type_lookup_with_a_matching_observer() {
+    const CAST_OR_COPY: CardRules = CardRules {
+        effect: Effect::Permanent,
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::InstantSorceryCastOrCopied(CastRelation::You),
+            &[],
+        )],
+        ..CardRules::EMPTY
+    };
+    let opt = Card::from_name("Opt").unwrap();
+    let registry = Card::from_name("Candy Trail").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &MANDATORY_COPY_OBSERVER),
+        (opt, &MANDATORY_COPY_TARGETS),
+        (registry, &CAST_OR_COPY),
+    ]);
+    for width in [12, 48] {
+        let mut game = scenario(P);
+        let source = put(&mut game, P.other(), "Grizzly Bears", Zone::Battlefield);
+        let listener = spawn(&mut game, P, registry, Zone::Battlefield);
+        let recipients: Vec<_> = (0..width)
+            .map(|_| put(&mut game, P, "Bear Cub", Zone::Battlefield))
+            .collect();
+        let spell = spawn(&mut game, P, opt, Zone::Hand);
+        announce(
+            &mut game,
+            spell,
+            &[Target::Card(source), Target::Card(source)],
+        );
+        pass_pair(&mut game);
+        assert_eq!(game.state.pending, Pending::EffectChoice { player: P });
+        for &id in &recipients[..width - 1] {
+            let object = game.object_ref(id);
+            act(&mut game, Action::ChooseEffectObject { object });
+        }
+        let object = game.object_ref(recipients[width - 1]);
+        Game::take_stack_spell_batch_rows();
+        act(&mut game, Action::ChooseEffectObject { object });
+        let reads = Game::take_stack_spell_batch_rows();
+        let observed = game
+            .state
+            .stack
+            .iter()
+            .chain(game.state.ordering_triggers.iter())
+            .chain(game.state.pending_triggers.iter())
+            .filter(|packet| packet.source.is_some_and(|source| source.id == listener))
+            .count();
+        assert_eq!(observed, width + 1);
+        assert_eq!(
+            game.state
+                .stack
+                .iter()
+                .filter(|packet| packet.is_copy)
+                .count(),
+            width
+        );
+        assert!(
+            reads <= 12 * width + 60,
+            "{width} copies visited {reads} stack rows"
+        );
+    }
+}

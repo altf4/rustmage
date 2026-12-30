@@ -242,6 +242,15 @@ fn opposing_effect_discard_offers_private_replacement_to_the_holder() {
         Card::from_name("Solemn Simulacrum").unwrap()
     );
     assert_eq!(reveals[0].from, Zone::Hand);
+    act(&mut game, Action::Pass);
+    for viewer in [actor, victim] {
+        let observation = game.observe(viewer);
+        assert!(observation.zone_reveals.is_empty());
+        assert_eq!(
+            observation.known_library_top[victim.index()].map(|known| known.card),
+            Some(reveals[0].card),
+        );
+    }
 }
 
 #[test]
