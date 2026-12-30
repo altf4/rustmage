@@ -261,3 +261,89 @@ fn noncreature_artifact_mana_value_is_shared_across_the_wide_cast_menu() {
         "artifact mana-value work grew {narrow} to {wide}"
     );
 }
+
+#[test]
+fn wide_cast_pricing_shares_devotion_and_named_type_inputs() {
+    fn composed_menu(width: usize, colossus: Card) -> (usize, usize) {
+        let player = Player::P0;
+        let mut game = scenario(player);
+        game.state.players[player.index()].mana = [0; 6];
+        put(&mut game, player, "Mirror Box", Zone::Battlefield);
+        put(&mut game, player, "Hedron Archive", Zone::Battlefield);
+        put(
+            &mut game,
+            player,
+            "Encroaching Mycosynth",
+            Zone::Battlefield,
+        );
+        for _ in 0..(3 * width) {
+            put(&mut game, player.other(), "Forest", Zone::Battlefield);
+        }
+        for _ in 0..width {
+            put(&mut game, player, "Heliod, Sun-Crowned", Zone::Battlefield);
+        }
+        let ships: Vec<_> = (0..width)
+            .map(|_| {
+                put(
+                    &mut game,
+                    player,
+                    "Phoenix Fleet Airship",
+                    Zone::Battlefield,
+                )
+            })
+            .collect();
+        for &ship in &ships {
+            assert_eq!(
+                game.object_view(ship).kinds & CREATURE_KIND != 0,
+                width >= 8
+            );
+        }
+        let casts: Vec<_> = (0..width)
+            .map(|_| spawn(&mut game, player, colossus, Zone::Hand))
+            .collect();
+        Game::take_devotion_rows();
+        Game::take_named_type_condition_rows();
+        let offered = game.legal_actions();
+        let devotion = Game::take_devotion_rows();
+        let named = Game::take_named_type_condition_rows();
+        assert!(devotion > 0 && named > 0);
+        assert!(
+            casts
+                .iter()
+                .all(|&id| offered.contains(&Action::AnnounceCast { card: id }))
+        );
+        let last = Action::AnnounceCast {
+            card: *casts.last().unwrap(),
+        };
+        act(&mut game, last);
+        assert_eq!(
+            game.observe(player)
+                .attempt
+                .unwrap()
+                .locked_cost
+                .unwrap()
+                .generic,
+            0
+        );
+        pay(&mut game);
+        settle(&mut game);
+        assert!(game.on_battlefield(*casts.last().unwrap()));
+        (devotion, named)
+    }
+    let card = named("Darksteel Colossus");
+    let _rules = fixture_rules::activate(&[(card, &COLOSSUS)]);
+    let narrow = composed_menu(6, card);
+    let wide = composed_menu(24, card);
+    assert!(
+        wide.0 <= 5 * narrow.0,
+        "devotion work grew {} to {}",
+        narrow.0,
+        wide.0
+    );
+    assert!(
+        wide.1 <= 5 * narrow.1,
+        "named type work grew {} to {}",
+        narrow.1,
+        wide.1
+    );
+}

@@ -5,6 +5,7 @@ use ability_world::CharacteristicWorld;
 
 #[cfg(feature = "test-support")]
 thread_local! {
+    static DEVOTION_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static TOTAL_MANA_VALUE_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static BASIC_LAND_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static CONTROLLED_ARTIFACT_COUNT_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
@@ -15,6 +16,10 @@ thread_local! {
 
 #[cfg(feature = "test-support")]
 impl Game {
+    pub fn take_devotion_rows() -> usize {
+        DEVOTION_ROWS.replace(0)
+    }
+
     pub fn take_total_mana_value_rows() -> usize {
         TOTAL_MANA_VALUE_ROWS.replace(0)
     }
@@ -99,6 +104,10 @@ pub(super) fn devotion_in_world<W: CharacteristicWorld + ?Sized>(
     player: Player,
     colors: u8,
 ) -> u64 {
+    let rows = world.game().state.objects.len();
+    legality_work::charge(rows);
+    #[cfg(feature = "test-support")]
+    DEVOTION_ROWS.set(DEVOTION_ROWS.get().saturating_add(rows));
     let prospective = world.prospective_entrant();
     let mut total = 0;
     for index in 0..world.game().state.objects.len() {
