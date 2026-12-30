@@ -655,6 +655,9 @@ fn simultaneous_damage_skips_shields_for_other_sources_and_recipients() {
         let reads = Game::take_relation_reads();
         let comparisons = Game::take_damage_batch_key_comparisons();
         let hits = events.len();
+        eprintln!(
+            "staging {hits} hits, {shields} unrelated shields, with_match={with_match}: {comparisons} key comparisons",
+        );
         if with_match {
             assert!(
                 (1..=12 * hits).contains(&comparisons),
@@ -816,4 +819,93 @@ fn wide_retarget_only_visits_observers_matching_the_exact_target_facts() {
             "{provider} on {side:?} scales as a target-by-observer product: {reads:?}"
         );
     }
+}
+
+#[test]
+fn staged_damage_combines_only_exact_positive_hits_in_first_occurrence_order() {
+    const SHIELD: CardRules = CardRules {
+        effect: Effect::Spell(
+            one(TargetRule::PLAYER),
+            &[Instruction::PreventNextDamageToTarget {
+                amount: AmountValue::Fixed(20),
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let spell = Card::from_name("Opt").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &SHIELD)]);
+    let mut game = scenario(P);
+    let shield = spawn(&mut game, P, spell, Zone::Hand);
+    cast(&mut game, shield, Some(Target::Player(P)));
+    settle(&mut game);
+
+    let dealer = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let hit = DamageEvent {
+        source: game.damage_source(dealer),
+        target: Target::Player(P),
+        amount: 1,
+        combat: false,
+        preventable: true,
+    };
+    let mut changed_facts = DamageEvent { amount: 2, ..hit };
+    changed_facts.source.facts.power += 1;
+    let combat = DamageEvent {
+        amount: 3,
+        combat: true,
+        ..hit
+    };
+    let unpreventable = DamageEvent {
+        amount: 4,
+        preventable: false,
+        ..hit
+    };
+    game.apply_damage_batch(&[
+        DamageEvent {
+            target: Target::Player(Q),
+            ..hit
+        },
+        DamageEvent { amount: 0, ..hit },
+        DamageEvent { amount: -1, ..hit },
+        hit,
+        changed_facts,
+        combat,
+        unpreventable,
+        DamageEvent { amount: 5, ..hit },
+    ]);
+    assert!(game.advance_replacements(false));
+    assert_eq!(game.actor(), Some(P));
+    let other = game.observe(Q);
+    assert!(
+        other
+            .actions
+            .iter()
+            .all(|action| !matches!(action, Action::ChooseDamageEvent { .. }))
+    );
+    let rows = game
+        .observe(P)
+        .replacement_choice
+        .unwrap()
+        .damage_event_order;
+    assert_eq!(other.replacement_choice.unwrap().damage_event_order, rows);
+    assert_eq!(
+        rows.into_iter()
+            .map(|row| (row.index, row.event))
+            .collect::<Vec<_>>(),
+        [
+            (2, DamageEvent { amount: 6, ..hit }),
+            (3, changed_facts),
+            (4, combat),
+            (5, unpreventable),
+        ],
+    );
+    for _ in 0..4 {
+        let Some(view) = game.observe(P).replacement_choice else {
+            break;
+        };
+        let first = view.damage_event_order.first().unwrap();
+        branch(&mut game, Action::ChooseDamageEvent { index: first.index });
+    }
+    assert!(game.state.replacements.is_none());
+    assert_eq!(game.state.players[P.index()].life, 16);
+    assert_eq!(game.state.players[Q.index()].life, 19);
 }

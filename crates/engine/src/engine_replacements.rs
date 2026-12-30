@@ -1,7 +1,24 @@
 //! Owned, event-local replacement ordering. Immutable programs stay in the catalogue.
 use super::*;
 use crate::cards::{AnimationSpec, PlayerCounterKind, ReplacementFilter, ReplacementSpec};
-use std::collections::VecDeque;
+use std::cmp::Ordering;
+use std::collections::{BTreeMap, VecDeque, btree_map::Entry};
+
+#[derive(PartialEq, Eq)]
+struct DamageHitKey<'a>(Target, bool, bool, &'a DamageSource);
+
+impl PartialOrd for DamageHitKey<'_> {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for DamageHitKey<'_> {
+    fn cmp(&self, other: &Self) -> Ordering {
+        legality_work::damage_batch_key_comparison();
+        (self.0, self.1, self.2, self.3).cmp(&(other.0, other.1, other.2, other.3))
+    }
+}
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
@@ -3928,24 +3945,27 @@ impl Game {
         // exact source/recipient. They are one damage instance for "next time"
         // prevention, rather than consuming the shield on only one fragment.
         let mut combined: Vec<DamageEvent> = Vec::with_capacity(events.len());
-        for &event in events {
-            if event.amount > 0
-                && let Some(existing) = combined.iter_mut().find(|existing| {
-                    legality_work::damage_batch_key_comparison();
-                    existing.amount > 0
-                        && existing.source == event.source
-                        && existing.target == event.target
-                        && existing.combat == event.combat
-                        && existing.preventable == event.preventable
-                })
-            {
-                existing.amount = existing
-                    .amount
-                    .checked_add(event.amount)
-                    .capacity("simultaneous damage quantity exhausted");
-            } else {
-                combined.push(event);
+        // Keep the first slot for each exact hit. The index is used only for
+        // lookup, so its key order never changes the order of the hit rows.
+        let mut first_slots = BTreeMap::new();
+        for event in events {
+            if events.len() > 1 && event.amount > 0 {
+                let key = DamageHitKey(event.target, event.combat, event.preventable, &event.source);
+                match first_slots.entry(key) {
+                    Entry::Occupied(slot) => {
+                        let existing = &mut combined[*slot.get()];
+                        existing.amount = existing
+                            .amount
+                            .checked_add(event.amount)
+                            .capacity("simultaneous damage quantity exhausted");
+                        continue;
+                    }
+                    Entry::Vacant(slot) => {
+                        slot.insert(combined.len());
+                    }
+                }
             }
+            combined.push(*event);
         }
         let mut events = combined;
         // Simultaneous affected-player choices are made in APNAP order.
