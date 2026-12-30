@@ -561,29 +561,28 @@ impl Game {
         }
     }
 
-    pub(super) fn target_becomes_bound(&mut self, item: &SpellView, bound: BoundTarget) {
-        self.target_acquisition_event(item, bound, &item.targets);
-    }
-
     pub(super) fn target_acquisition_event(
         &mut self,
         item: &SpellView,
         bound: BoundTarget,
-        prior_acquisitions: &[BoundTarget],
+        previous: ability_target_events::PreviousTargetAcquisitions,
     ) {
-        self.controlled_ability_target_acquired(item, bound);
-        self.backup_target_acquired(item, bound);
-        self.controlled_target_acquired(item, bound, prior_acquisitions);
+        if !previous.binding {
+            self.controlled_ability_target_acquired(item, bound);
+        }
+        if !previous.object {
+            self.backup_target_acquired(item, bound);
+        }
+        if !previous.binding {
+            self.controlled_target_acquired(item, bound, previous.controller);
+        }
         let Target::Card(id) = bound.target else {
             return;
         };
         let Some(reference) = bound.object else {
             return;
         };
-        if !self.on_battlefield(id)
-            || self.object_ref(id) != reference
-            || item.targets.iter().any(|old| old.object == Some(reference))
-        {
+        if !self.on_battlefield(id) || self.object_ref(id) != reference || previous.object {
             return;
         }
         // Announcement and stack copies retain the chosen face rather than the physical front.

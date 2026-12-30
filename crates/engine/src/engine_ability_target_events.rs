@@ -1,5 +1,14 @@
 //! Target acquisition is an actual event; queries and provisional edits stay pure.
 use super::*;
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Default)]
+pub(super) struct PreviousTargetAcquisitions {
+    pub(super) binding: bool,
+    pub(super) object: bool,
+    pub(super) controller: bool,
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) type Sources = Option<SharedVec<CardId>>;
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -174,13 +183,7 @@ impl Game {
         item: &SpellView,
         bound: BoundTarget,
     ) {
-        if self.state.ability_target_sources.is_none()
-            || item.kind == StackKind::Spell
-            || item
-                .targets
-                .iter()
-                .any(|old| old.target == bound.target && old.object == bound.object)
-        {
+        if self.state.ability_target_sources.is_none() || item.kind == StackKind::Spell {
             return;
         }
         let qualified = match bound.target {
@@ -265,7 +268,6 @@ impl Game {
         if !self.on_battlefield(recipient.card)
             || self.object_ref(recipient.card) != recipient
             || !self.is_creature(recipient.card)
-            || item.targets.iter().any(|old| old.object == Some(recipient))
         {
             return;
         }
@@ -320,14 +322,9 @@ impl Game {
         &mut self,
         item: &SpellView,
         bound: BoundTarget,
-        prior_acquisitions: &[BoundTarget],
+        controller_already_targeted: bool,
     ) {
-        if self.state.ability_target_sources.is_none()
-            || item
-                .targets
-                .iter()
-                .any(|old| old.target == bound.target && old.object == bound.object)
-        {
+        if self.state.ability_target_sources.is_none() {
             return;
         }
         let target = match bound.target {
@@ -382,7 +379,6 @@ impl Game {
             })
             .map(|&id| self.object_view(id))
             .collect();
-        let grouped = std::cell::OnceCell::new();
         for source in sources {
             for (index, ability) in source.trigger_templates() {
                 let event = ability.condition.event();
@@ -415,13 +411,8 @@ impl Game {
                     }
                     TriggerCondition::OpponentTargetsControllerOrPermanents => {
                         opponent
-                            && *grouped.get_or_init(|| {
-                                (permanent || matches!(bound.target, Target::Player(_)))
-                                    && !prior_acquisitions.iter().any(|&previous| {
-                                        self.controller_of_targeted_player_or_permanent(previous)
-                                            == Some(controller)
-                                    })
-                            })
+                            && (permanent || matches!(bound.target, Target::Player(_)))
+                            && !controller_already_targeted
                     }
                     TriggerCondition::OpponentTargetsControllerOrOtherPermanent => {
                         opponent
@@ -468,20 +459,59 @@ impl Game {
             }
         }
     }
+    pub(super) fn target_becomes_bound(&mut self, item: &SpellView, bound: BoundTarget) {
+        let mut previous = PreviousTargetAcquisitions::default();
+        let controller = self
+            .state
+            .ability_target_sources
+            .is_some()
+            .then(|| self.controller_of_targeted_player_or_permanent(bound))
+            .flatten();
+        for &old in legality_work::rows(&item.targets) {
+            previous.binding |= old.target == bound.target && old.object == bound.object;
+            previous.object |= bound.object.is_some() && old.object == bound.object;
+            if let Some(controller) = controller
+                && !previous.controller
+            {
+                previous.controller =
+                    self.controller_of_targeted_player_or_permanent(old) == Some(controller);
+            }
+        }
+        self.target_acquisition_event(item, bound, previous);
+    }
+
     /// Commit only final entity acquisitions, independent of target group/slot.
     /// A new copied ability uses an empty previous set, exactly like a new spell.
     pub(super) fn acquire_stack_target_set(&mut self, item: &SpellView, previous: &[BoundTarget]) {
-        let mut before = item.clone();
-        before.targets = previous.to_vec();
-        for bound in &item.targets {
-            legality_work::relation_reads(before.targets.len());
-            if !before
-                .targets
-                .iter()
-                .any(|old| old.target == bound.target && old.object == bound.object)
-            {
-                self.target_acquisition_event(&before, *bound, &before.targets[previous.len()..]);
-                before.targets.push(*bound);
+        let mut bindings = linear::IdMap::<linear::IdSet>::default();
+        let mut objects = linear::IdSet::default();
+        legality_work::relation_reads(previous.len() + item.targets.len());
+        for bound in legality_work::rows(previous) {
+            bindings
+                .entry(linear::target(bound.target))
+                .insert(linear::identity(bound.object));
+            if bound.object.is_some() {
+                objects.insert(linear::identity(bound.object));
+            }
+        }
+        let has_observers = self.state.ability_target_sources.is_some();
+        let mut acquired_controllers = [false; 2];
+        for &bound in legality_work::rows(&item.targets) {
+            let object = linear::identity(bound.object);
+            if !bindings.entry(linear::target(bound.target)).insert(object) {
+                continue;
+            }
+            let controller = has_observers
+                .then(|| self.controller_of_targeted_player_or_permanent(bound))
+                .flatten();
+            let history = PreviousTargetAcquisitions {
+                binding: false,
+                object: bound.object.is_some() && !objects.insert(object),
+                controller: controller.is_some_and(|player| acquired_controllers[player.index()]),
+            };
+            self.target_acquisition_event(item, bound, history);
+            if let Some(controller) = controller {
+                acquired_controllers[controller.index()] = true;
             }
         }
     }
