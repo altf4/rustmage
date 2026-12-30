@@ -68,6 +68,7 @@
   },
   "complete": true,
   "rules_tests": [
-    "tests/emn_green_gold_cards.rs::hamlet_captain_and_herons_grace_champion_buff_other_current_humans"
+    "tests/emn_green_gold_cards.rs::hamlet_captain_and_herons_grace_champion_buff_other_current_humans",
+    "tests/emn_green_gold_cards.rs::hamlet_captain_buffs_a_kindred_human_before_it_animates"
   ]
 }
