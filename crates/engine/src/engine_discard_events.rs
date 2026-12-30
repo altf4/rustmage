@@ -756,7 +756,11 @@ impl Game {
             }
             library.extend(ordered.iter().map(|object| object.card));
         }
-        self.remember_private_library_top(owner, owner, top);
+        if ordered.len() == 1 {
+            self.remember_library_top(owner, top);
+        } else {
+            self.remember_private_library_top(owner, owner, top);
+        }
     }
 
     fn finish_discard_after(

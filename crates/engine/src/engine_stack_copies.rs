@@ -2088,7 +2088,7 @@ impl Game {
             && !self.state.cast_sources.is_empty()
         {
             let observers = self.spell_copy_observers(player);
-            self.dispatch_spell_copy_observers(player, position, &observers);
+            self.dispatch_spell_copy_observers(player, position, &observers, &OnceCell::new());
         }
     }
 
@@ -2129,15 +2129,15 @@ impl Game {
         player: Player,
         position: usize,
         observers: &[SpellCopyObserver],
+        spell_kinds: &OnceCell<u16>,
     ) {
-        if observers.is_empty() {
-            return;
-        }
-        let copy = &self.state.stack[position];
-        let kinds = self.current_kinds(copy.source.or_rollback("copied spell source").id);
         for observer in legality_work::rows(observers) {
             if observer.instant_or_sorcery_only {
-                if kinds & (4 | 8) != 0 {
+                let kinds = spell_kinds.get_or_init(|| {
+                    let copy = &self.state.stack[position];
+                    self.current_kinds(copy.source.or_rollback("copied spell source").id)
+                });
+                if *kinds & (4 | 8) != 0 {
                     self.queue_instant_sorcery_trigger(
                         &observer.source,
                         observer.ability,
@@ -2257,12 +2257,13 @@ impl Game {
         // All copies are placed in one resolution, without priority. The
         // observers enqueue abilities but cannot alter the frozen cohorts.
         let copy_observers = (recipients.len() > 1).then(|| self.spell_copy_observers(controller));
+        let spell_kinds = OnceCell::new();
         for &recipient in legality_work::rows(recipients) {
             let mut copy = self.allocate_spell_copy(&template, controller);
             Self::set_fixed_copy_targets(&mut copy, &template, recipient);
             if let Some(observers) = &copy_observers {
                 let position = self.insert_targeted_stack_copy(copy, Some(&target_observers));
-                self.dispatch_spell_copy_observers(controller, position, observers);
+                self.dispatch_spell_copy_observers(controller, position, observers, &spell_kinds);
             } else {
                 self.push_targeted_stack_copy(copy);
             }
