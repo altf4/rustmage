@@ -1148,6 +1148,7 @@ impl Game {
                     && object.owner == player
                     && object.is_card()
             }
+            StepGuard::ColorlessCreatureCardInYourGraveyard => false,
             StepGuard::YourMainPhase => {
                 self.state.active == player && matches!(self.state.step, Step::Main1 | Step::Main2)
             }
