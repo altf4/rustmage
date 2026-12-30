@@ -286,11 +286,10 @@ impl EldritchMoonMechanics {
                     && payment.discarded_kinds.is_some()
             })
         } else {
-            let generic_paid = definition.tiered_costs().and_then(|costs| {
-                let base = costs.iter().map(|cost| cost.generic).min()?;
-                Some(costs.get(usize::from(selected))?.generic == base + scaled)
-            });
-            generic_paid == Some(true)
+            let surcharge = definition
+                .tiered_costs()
+                .and_then(|costs| costs.get(usize::from(selected)));
+            surcharge.is_some_and(|cost| cost.generic == scaled)
                 && mana_total(cast.payment) == definition.fixed_mana_value() + u64::from(scaled)
         };
         if cost_verified {
