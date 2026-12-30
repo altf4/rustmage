@@ -598,6 +598,7 @@ fn modal_materials_charge_each_extra_mode_and_allow_one_without_a_donor() {
     let opponent = player.other();
     for donors in 0..=2 {
         let mut game = scenario(player);
+        game.state.players[player.index()].mana = [0; 6];
         let spell = put(&mut game, player, "Feed the Swarm", Zone::Hand);
         let foreign = put(&mut game, opponent, "Forest", Zone::Hand);
         let cards: Vec<_> = (0..donors)
@@ -688,6 +689,7 @@ fn modal_tap_costs_preserve_mana_producers_and_use_distinct_untapped_creatures()
     let player = Player::P0;
     let opponent = player.other();
     let mut game = scenario(player);
+    game.state.players[player.index()].mana = [0; 6];
     let spell = put(&mut game, player, "Make a Stand", Zone::Hand);
     for _ in 0..2 {
         put(&mut game, player, "Plains", Zone::Battlefield);
