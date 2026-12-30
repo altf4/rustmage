@@ -137,7 +137,7 @@ impl SourceShields {
         self.by_id.get(&id)
     }
 
-    fn remove(&mut self, id: u64) -> Shield {
+    fn take_shield(&mut self, id: u64) -> Shield {
         legality_work::charge(1);
         let shield = self.by_id.remove(&id).or_rollback("chosen shield");
         for key in Self::keys(&shield.view) {
@@ -986,7 +986,7 @@ impl Game {
             .source_prevention
             .as_mut()
             .or_rollback("source prevention");
-        let shield = Arc::make_mut(&mut state.shields).remove(id);
+        let shield = Arc::make_mut(&mut state.shields).take_shield(id);
         if state.shields.by_id.is_empty() && state.choice.is_none() {
             self.state
                 .roles
@@ -1019,7 +1019,7 @@ impl Game {
                 .map(|shield| shield.view.id)
                 .collect();
             for id in expired {
-                Arc::make_mut(&mut state.shields).remove(id);
+                Arc::make_mut(&mut state.shields).take_shield(id);
             }
             if state.shields.by_id.is_empty() && state.choice.is_none() {
                 roles.source_prevention = None;
