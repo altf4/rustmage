@@ -605,7 +605,10 @@ fn simultaneous_damage_skips_shields_for_other_sources_and_recipients() {
     let measure = |width, shields, with_match| {
         let mut game = scenario(P);
         let protection = spawn(&mut game, P, proxy, Zone::Battlefield);
-        game.state.players[P.index()].add_player_counter(PlayerCounterKind::Energy, 2 * shields);
+        game.state.players[P.index()].add_player_counter(
+            PlayerCounterKind::Energy,
+            2 * u64::try_from(shields).unwrap(),
+        );
         for _ in 0..shields {
             let unrelated = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
             let source = game.object_ref(unrelated);
