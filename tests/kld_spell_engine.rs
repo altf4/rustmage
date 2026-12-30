@@ -1309,7 +1309,7 @@ fn targeted_opponent_does_not_sacrifice_a_blocker_to_an_attacking_creature_edict
     let attacker = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
     let blocker = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
     let spell = spawn(&mut game, P, edict, Zone::Hand);
-    put(&mut game, P, "Forest", Zone::Battlefield);
+    let forest = put(&mut game, P, "Forest", Zone::Battlefield);
     game.begin_step(Step::BeginCombat);
     passes(&mut game);
     act(&mut game, Action::Attack { card: attacker });
@@ -1317,6 +1317,7 @@ fn targeted_opponent_does_not_sacrifice_a_blocker_to_an_attacking_creature_edict
     passes(&mut game);
     act(&mut game, Action::Block { blocker, attacker });
     act(&mut game, Action::FinishBlockers);
+    act(&mut game, Action::TapMana { card: forest });
     cast(&mut game, spell, Some(Target::Player(Q)));
     passes(&mut game);
     assert_eq!(game.decision_kind(), Some(DecisionKind::Priority));
