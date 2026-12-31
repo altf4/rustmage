@@ -91,5 +91,9 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "134e0d9943b320d5e8d4f69ec1dc66ec15ae8caf9f07d4185f620f0bcf49219a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::lightform_and_cloudform_follow_the_manifest_through_turn_up",
+    "frf_white_blue_cards::sages_reverie_draw_and_stats_count_controlled_creature_auras_including_lightform"
+  ]
 }

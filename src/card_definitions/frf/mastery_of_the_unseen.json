@@ -81,5 +81,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "bf835345fe43f79fcc69787fe7f7c6531e2e2c86d0bb4efcbd9d2f43c51b5785"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::mastery_counts_live_creatures_when_a_controlled_permanent_turns_up"
+  ]
 }

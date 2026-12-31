@@ -101,5 +101,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "9ad75a248f80b444d0ba598fa0f85fe2da7dae04df8dd30bbc645b7555c05e12"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::jeskai_infiltrator_needs_solitude_to_evade_and_shuffles_only_after_connecting"
+  ]
 }

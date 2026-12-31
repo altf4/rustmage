@@ -86,5 +86,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "630e66467fcc63bc05dbf9925856a4b5317e03e0271f3a80f169952a3f82ef7f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::reality_shift_manifests_for_the_exiled_creatures_last_controller"
+  ]
 }

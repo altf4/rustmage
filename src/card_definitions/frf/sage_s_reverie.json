@@ -136,5 +136,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "1250eefc17635f850953628620a6e3dc766137493bbff0c1ffc29efd5fa9b776"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::sages_reverie_draw_and_stats_count_controlled_creature_auras_including_lightform"
+  ]
 }

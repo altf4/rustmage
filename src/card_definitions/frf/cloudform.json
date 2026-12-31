@@ -91,5 +91,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "602825d6ebb5f3301b29c9c0fd9ae15636c8f6d59987b94bf882000e3de9bb01"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_white_blue_cards::lightform_and_cloudform_follow_the_manifest_through_turn_up"
+  ]
 }
