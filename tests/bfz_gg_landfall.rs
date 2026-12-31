@@ -136,3 +136,128 @@ fn oran_rief_hydra_remembers_a_departed_forest_dual_but_island_gives_one_counter
     assert_eq!(game.object_view(forest).zone, Zone::Hand);
     assert_eq!(game.counter_count(hydra, CounterKind::PlusOne), 2);
 }
+
+fn awaken(game: &mut Game, spell: CardId, cost: ManaCost, first: CardId, land: CardId) {
+    act(
+        game,
+        Action::AnnouncePrintedManaAlternative {
+            object: game.object_ref(spell),
+            face: CastFace::Normal,
+            cost,
+            flash_surcharge: false,
+            origin: PaidCastOrigin::Ordinary,
+        },
+    );
+    for id in [first, land] {
+        act(
+            game,
+            Action::ChooseTarget {
+                target: Target::Card(id),
+            },
+        );
+    }
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+    pay(game);
+}
+
+#[test]
+fn earthen_arms_can_choose_one_land_twice_and_roil_spout_still_awakes_when_only_its_land_is_legal()
+{
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let land = put(&mut game, player, "Island", Zone::Battlefield);
+    let arms = put(&mut game, player, "Earthen Arms", Zone::Hand);
+    let arm_cost = ManaCost::with_symbols(6, &[ChoiceColor::Green]);
+    let mut base = game.clone();
+    cast(&mut base, arms, Some(Target::Card(land)));
+    settle(&mut base);
+    assert_eq!(base.counter_count(land, CounterKind::PlusOne), 2);
+    assert!(!base.is_creature(land));
+    awaken(&mut game, arms, arm_cost, land, land);
+    settle(&mut game);
+    assert_eq!(game.counter_count(land, CounterKind::PlusOne), 6);
+    assert_eq!(stats(&game, land), (6, 6));
+    assert_eq!(game.current_kinds(land), LAND_KIND | CREATURE_KIND);
+    assert!(game.has_subtype(land, "Island") && game.has_subtype(land, "Elemental"));
+    assert!(game.keywords(land).contains(Keywords::HASTE));
+
+    let creature = put(&mut game, enemy, "Hill Giant", Zone::Battlefield);
+    let second = put(&mut game, player, "Forest", Zone::Battlefield);
+    let spout = put(&mut game, player, "Roil Spout", Zone::Hand);
+    let response = put(&mut game, enemy, "Boomerang", Zone::Hand);
+    let spout_cost = ManaCost::with_symbols(4, &[ChoiceColor::White, ChoiceColor::Blue]);
+    let mut base = game.clone();
+    base.change_controller(base.object_ref(creature), player);
+    cast(&mut base, spout, Some(Target::Card(creature)));
+    settle(&mut base);
+    assert_eq!(base.top_library_card(enemy), Some(creature));
+    assert!(!base.is_creature(second));
+
+    awaken(&mut game, spout, spout_cost, creature, second);
+    act(&mut game, Action::Pass);
+    cast(&mut game, response, Some(Target::Card(creature)));
+    settle(&mut game);
+    assert_eq!(game.object_view(creature).zone, Zone::Hand);
+    assert_eq!(stats(&game, second), (4, 4));
+    assert!(game.has_subtype(second, "Forest") && game.has_subtype(second, "Elemental"));
+    assert!(game.keywords(second).contains(Keywords::HASTE));
+}
+
+#[test]
+fn noyan_dar_animates_only_when_the_optional_counter_placement_is_paid() {
+    let player = Player::P1;
+    let mut game = scenario(player);
+    let noyan = put(
+        &mut game,
+        player,
+        "Noyan Dar, Roil Shaper",
+        Zone::Battlefield,
+    );
+    let land = put(&mut game, player, "Island", Zone::Battlefield);
+    let spell = put(&mut game, player, "Divination", Zone::Hand);
+    let noble = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+    let mut normal = game.clone();
+    cast(&mut normal, noble, None);
+    assert_eq!(normal.state.stack.len(), 1);
+    settle(&mut normal);
+    assert!(!normal.is_creature(land));
+
+    cast(&mut game, spell, None);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(land),
+        },
+    );
+    assert_eq!(game.state.stack.len(), 2);
+    let mut blocked = game.clone();
+    put(&mut blocked, player.other(), "Solemnity", Zone::Battlefield);
+    act(&mut blocked, Action::Pass);
+    act(&mut blocked, Action::Pass);
+    let decline = Action::ChooseOptional { accept: false };
+    if blocked.legal_actions().contains(&decline) {
+        act(&mut blocked, decline.clone());
+    }
+    settle(&mut blocked);
+    assert_eq!(blocked.counter_count(land, CounterKind::PlusOne), 0);
+    assert!(!blocked.is_creature(land));
+
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    let mut declined = game.clone();
+    act(&mut declined, decline);
+    settle(&mut declined);
+    assert!(!declined.is_creature(land));
+
+    act(&mut game, Action::ChooseOptional { accept: true });
+    settle(&mut game);
+    assert_eq!(stats(&game, land), (3, 3));
+    assert!(game.has_subtype(land, "Island") && game.has_subtype(land, "Elemental"));
+    assert!(game.keywords(land).contains(Keywords::HASTE));
+    game.move_object(noyan, Zone::Graveyard);
+    game.finish_cleanup();
+    assert_eq!(stats(&game, land), (3, 3));
+}

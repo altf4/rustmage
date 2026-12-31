@@ -235,3 +235,51 @@ fn kioras_emblem_gives_each_of_the_three_octopuses_its_own_optional_fight() {
     damage.sort_unstable();
     assert_eq!(damage, [0, 3, 4]);
 }
+
+#[test]
+fn greenwarden_recovers_on_entry_then_exiles_its_exact_death_card_to_recover_again() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let [first, second] =
+        ["Forest", "Shock"].map(|name| put(&mut game, player, name, Zone::Graveyard));
+    let foreign = put(&mut game, player.other(), "Island", Zone::Graveyard);
+    let source = put(&mut game, player, "Greenwarden of Murasa", Zone::Hand);
+    cast(&mut game, source, None);
+    passes(&mut game);
+    reject(&mut game, target(foreign));
+    act(&mut game, target(first));
+    passes(&mut game);
+    let mut declined = game.clone();
+    act(&mut declined, Action::ChooseOptional { accept: false });
+    settle(&mut declined);
+    assert_eq!(declined.object_view(first).zone, Zone::Graveyard);
+
+    act(&mut game, Action::ChooseOptional { accept: true });
+    settle(&mut game);
+    assert_eq!(game.object_view(first).zone, Zone::Hand);
+
+    let wrath = put(&mut game, player, "Day of Judgment", Zone::Hand);
+    cast(&mut game, wrath, None);
+    passes(&mut game);
+    assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+    assert!(game.legal_actions().contains(&target(source)));
+    act(&mut game, target(second));
+
+    let mut stale = game.clone();
+    stale.move_object(source, Zone::Exile);
+    stale.move_object(source, Zone::Graveyard);
+    passes(&mut stale);
+    let accept = Action::ChooseOptional { accept: true };
+    if stale.legal_actions().contains(&accept) {
+        act(&mut stale, accept.clone());
+    }
+    settle(&mut stale);
+    assert_eq!(stale.object_view(source).zone, Zone::Graveyard);
+    assert_eq!(stale.object_view(second).zone, Zone::Graveyard);
+
+    passes(&mut game);
+    act(&mut game, accept);
+    settle(&mut game);
+    assert_eq!(game.object_view(source).zone, Zone::Exile);
+    assert_eq!(game.object_view(second).zone, Zone::Hand);
+}
