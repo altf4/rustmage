@@ -176,20 +176,21 @@ fn random_reveal_publishes_exactly_one_card_then_hits_both_recipients() {
     assert_eq!(game.object_view(revealed[0]).zone, Zone::Hand);
 }
 
+const AURA: CardRules = CardRules {
+    effect: Effect::Aura(one(TargetRule::CREATURE)),
+    aura: Some(AuraSpec::CREATURE),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Modify,
+        fragments: &[StaticAbilityFragment::ScalingModifier(
+            ScalingModifier::attached(StatValue::ControlledAurasOnCreatures, 1, 1),
+        )],
+    }],
+    ..CardRules::EMPTY
+};
+
 #[test]
 fn aura_scaling_counts_each_controlled_aura_on_either_players_creature() {
-    const AURA: CardRules = CardRules {
-        effect: Effect::Aura(one(TargetRule::CREATURE)),
-        aura: Some(AuraSpec::CREATURE),
-        static_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Modify,
-            fragments: &[StaticAbilityFragment::ScalingModifier(
-                ScalingModifier::attached(StatValue::ControlledAurasOnCreatures, 1, 1),
-            )],
-        }],
-        ..CardRules::EMPTY
-    };
     let definition = Card::from_name("Ethereal Armor").unwrap();
     let _fixture = fixture_rules::activate(&[(definition, &AURA)]);
     let mut game = scenario(P);
@@ -207,4 +208,57 @@ fn aura_scaling_counts_each_controlled_aura_on_either_players_creature() {
     assert_eq!(stats(&stacked, bear), (6, 6));
     game.move_object(second, Zone::Graveyard);
     assert_eq!(stats(&game, bear), (3, 3));
+}
+
+#[test]
+fn repeated_aura_modifiers_and_controller_taxes_share_one_inventory_per_query() {
+    let aura = Card::from_name("Ethereal Armor").unwrap();
+    let provider = Card::from_name("Candy Trail").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &PROTECT), (aura, &AURA)]);
+    for (population, providers) in [(40, 1), (40, 8), (171, 8), (171, 171)] {
+        let mut game = scenario(P);
+        let recipients: Vec<_> = (0..population)
+            .map(|_| {
+                let id = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+                BoundTarget {
+                    target: Target::Card(id),
+                    group: 0,
+                    object: Some(game.object_ref(id)),
+                }
+            })
+            .collect();
+        let mut sources = Vec::new();
+        for bound in &recipients[..providers] {
+            let id = spawn(&mut game, P, aura, Zone::Battlefield);
+            game.state.objects[id as usize].attached_to = bound.object;
+            let tax = spawn(&mut game, Q, provider, Zone::Battlefield);
+            game.set_entry_value(game.object_ref(tax), EntryChoiceValue::NamedMode(1));
+            sources.push(tax);
+        }
+        Game::limit_next_legality_check(200 * game.state.objects.len());
+        game.check_work(|| {
+            let query = game.characteristic_query();
+            for (index, recipient) in recipients.iter().enumerate() {
+                let stats = query.stats(recipient.object.unwrap().card);
+                let n = if index < providers {
+                    2 + providers as i128
+                } else {
+                    2
+                };
+                assert_eq!((stats.power, stats.toughness), (n, n));
+            }
+        })
+        .expect("bounded Aura inventory");
+        for extra in [None, Some(Target::Player(Q))] {
+            Game::limit_next_legality_check(100 * game.state.objects.len());
+            assert_eq!(
+                game.check_work(|| game.per_target_adjustments(P, &recipients, extra)),
+                Some((2 * providers as u64, 0))
+            );
+        }
+        for tax in sources {
+            game.move_object(tax, Zone::Graveyard);
+        }
+        assert_eq!(game.per_target_adjustments(P, &recipients, None), (0, 0));
+    }
 }
