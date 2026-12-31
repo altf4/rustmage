@@ -477,6 +477,8 @@ pub enum TargetGroupConstraint {
     OtherThanGroup(u16),
     /// An optional occurrence whose targets must differ from every earlier occurrence.
     OptionalOtherThanEarlierGroups,
+    /// All fixed-size target groups in this plan share one rule and exclude one another.
+    DistinctOccurrences,
     TotalManaValueAtMost(u64),
     /// Signed current power, including negative and characteristic-defined values.
     TotalPowerAtMost(u16),
@@ -4667,6 +4669,7 @@ pub enum DamageMode {
 pub enum DamageRecord {
     Players,
     Creatures,
+    ColorlessCreatures,
     Permanents,
     PermanentSubtype(&'static str),
 }
@@ -7412,10 +7415,17 @@ pub enum Instruction {
         first: i32,
         other: i32,
     },
+    /// Apply one simultaneous damage batch, with one amount for each original target group.
+    DamageByGroupAmounts {
+        amounts: &'static [u16],
+        exile_if_dies: Option<DamageExile>,
+    },
     DamageForExcess(AmountValue),
     RetainManaColorThisTurn(ChoiceColor),
     /// Destroy only the exact permanents in the preceding damage record.
     DestroyDamagedPermanents,
+    /// Tap only the exact permanents in the preceding damage record.
+    TapDamagedPermanents,
     DamageCannotBePreventedThisTurn,
     /// The selected players cannot gain life until this turn’s cleanup.
     ProhibitLifeGainThisTurn(PlayerSet),

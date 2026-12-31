@@ -16626,13 +16626,19 @@ impl Game {
                     }
                     _ => 0,
                 };
-                let matches_subtype = self
+                let matches_record = self
                     .state
                     .active_resolution()
                     .facts
                     .as_ref()
                     .and_then(|facts| facts.damage.as_ref())
                     .is_none_or(|receipt| match receipt.record {
+                        crate::cards::DamageRecord::Creatures => {
+                            permanent.is_some_and(|hit| hit.was_creature)
+                        }
+                        crate::cards::DamageRecord::ColorlessCreatures => {
+                            missing_colors == 0x1f && permanent.is_some_and(|hit| hit.was_creature)
+                        }
                         crate::cards::DamageRecord::PermanentSubtype(subtype) => {
                             matches!(event.target, Target::Card(card) if self.has_subtype(card, subtype))
                         }
@@ -16660,11 +16666,9 @@ impl Game {
                 match event.target {
                     Target::Player(p) => receipt.players |= 1 << p.index(),
                     Target::Card(id) => {
-                        if matches_subtype
+                        if matches_record
                             && let Some(permanents) = &mut receipt.permanents
                             && let Some(permanent) = permanent
-                            && (receipt.record != crate::cards::DamageRecord::Creatures
-                                || permanent.was_creature)
                             && self.state.objects[id as usize].zone == Zone::Battlefield
                         {
                             let seen = remembered_hits.get_or_insert_with(|| {

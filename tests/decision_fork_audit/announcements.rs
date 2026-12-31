@@ -2,6 +2,48 @@ use super::*;
 
 const BODY: CardRules = opener(3, 4);
 
+#[test]
+fn distinct_damage_occurrences_reconstruct_each_choice_with_its_original_address() {
+    const TARGET: TargetSpec = TargetSpec::one(TargetRule::Grouped {
+        base: &TargetRule::CREATURE,
+        constraint: TargetGroupConstraint::DistinctOccurrences,
+    });
+    const DAMAGE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Groups(&[TARGET; 3]),
+            &[Instruction::DamageByGroupAmounts {
+                amounts: &[2, 3, 4],
+                exile_if_dies: Some(DamageExile::Creatures),
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let mut audit = Audit::default();
+    let mut t = Deal::new(&["Divination"])
+        .other(&["Grizzly Bears", "Bear Cub", "Hill Giant"])
+        .rules("Divination", &DAMAGE)
+        .rules("Grizzly Bears", &BODY)
+        .rules("Bear Cub", &BODY)
+        .rules("Hill Giant", &BODY)
+        .start(&mut audit);
+    t.announce("Divination");
+    t.target_card("Hill Giant");
+    t.reject(Action::ChooseTarget {
+        target: t.target("Hill Giant"),
+    });
+    t.target_card("Grizzly Bears");
+    t.reject(Action::ChooseTarget {
+        target: t.target("Grizzly Bears"),
+    });
+    t.target_card("Bear Cub");
+    t.finish_payment();
+    t.pass();
+    assert_eq!(t.game().object_view(t.id("Hill Giant")).damage, 2);
+    assert_eq!(t.game().object_view(t.id("Grizzly Bears")).damage, 3);
+    assert_eq!(t.game().object_view(t.id("Bear Cub")).zone, Zone::Exile);
+    audit.check(&[K::Targets]);
+}
+
 pub(super) fn exercise(audit: &mut Audit) {
     dom_green::exercise(audit);
     super::grn_black::exercise(audit);

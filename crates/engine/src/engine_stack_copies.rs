@@ -1658,6 +1658,7 @@ impl Game {
                     | TargetGroupConstraint::SharedPermanentType
                     | TargetGroupConstraint::OtherThanGroup(_)
                     | TargetGroupConstraint::OptionalOtherThanEarlierGroups
+                    | TargetGroupConstraint::DistinctOccurrences
             )
         ) {
             self.target_group_compatible(

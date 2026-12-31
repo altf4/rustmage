@@ -6747,6 +6747,17 @@ impl Game {
         resolution.item.id
     }
 
+    fn take_damaged_permanents(&mut self) -> Option<legality_work::Rows<ObjectRef>> {
+        self.state
+            .active_resolution_mut()
+            .facts
+            .as_mut()?
+            .damage
+            .take()?
+            .permanents
+            .filter(|rows| !rows.is_empty())
+    }
+
     pub(super) fn program_players(
         &self,
         set: PlayerSet,
@@ -7367,6 +7378,7 @@ impl Game {
                     | Instruction::CopyTargetSpellOrAbility { .. }
                     | Instruction::MoveCounterBetweenTargets { .. }
                     | Instruction::DamageByGroup { .. }
+                    | Instruction::DamageByGroupAmounts { .. }
                     | Instruction::DamageAllTargetsScaled(_)
                     | Instruction::DamageTargetAndPermanents { .. }
                     | Instruction::DestroyTargetPlayersCreaturesRememberPower(_)
@@ -14804,27 +14816,44 @@ impl Game {
                     }
                 }
                 Instruction::DamageByGroup { first, other } => {
-                    self.damage_by_group(&item, i128::from(first), i128::from(other))
+                    self.damage_by_group(
+                        &item,
+                        |group| i128::from(if group == 0 { first } else { other }),
+                        None,
+                    )
+                }
+                Instruction::DamageByGroupAmounts { amounts, exile_if_dies } => {
+                    self.damage_by_group(
+                        &item,
+                        |group| i128::from(amounts[usize::from(group)]),
+                        exile_if_dies,
+                    );
                 }
                 Instruction::DamageAllTargetsScaled(amount) => {
                     let damage = i128::try_from(self.item_amount(amount, &item))
                         .capacity("damage amount representation exhausted");
-                    self.damage_by_group(&item, damage, damage)
+                    self.damage_by_group(&item, |_| damage, None)
                 }
                 Instruction::DamageForExcess(amount) => self.damage_for_excess(&item, amount),
                 Instruction::RetainManaColorThisTurn(color) => {
                     self.retain_mana_color_until_cleanup(item.controller, color);
                 }
                 Instruction::DestroyDamagedPermanents => {
-                    if let Some(recipients) = self
-                        .state
-                        .active_resolution_mut()
-                        .facts
-                        .as_mut()
-                        .and_then(|facts| facts.damage.take()?.permanents)
-                        .filter(|rows| !rows.is_empty())
-                    {
+                    if let Some(recipients) = self.take_damaged_permanents() {
                         self.destroy_objects_outcome(recipients);
+                    }
+                }
+                Instruction::TapDamagedPermanents => {
+                    if let Some(recipients) = self.take_damaged_permanents() {
+                        let ids: Vec<_> = recipients
+                            .iter()
+                            .filter_map(|&object| {
+                                (self.on_battlefield(object.card)
+                                    && self.object_ref(object.card) == object)
+                                    .then_some(object.card)
+                            })
+                            .collect();
+                        self.tap_objects_as(item.controller, &ids);
                     }
                 }
                 Instruction::CopyTargetSpell {
