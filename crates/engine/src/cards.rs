@@ -15097,6 +15097,8 @@ pub enum DepartureSubject {
     Token,
     /// The departing permanent was owned by the source’s controller.
     OwnedBySourceController,
+    /// The departing permanent was owned by an opponent of the source controller.
+    OwnedByOpponentOfSourceController,
     /// The source itself with the required counters, or another object that meets every filter.
     SelfOrOtherMatching,
 }
