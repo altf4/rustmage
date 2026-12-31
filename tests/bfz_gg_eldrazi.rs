@@ -107,3 +107,187 @@ fn sire_triggers_once_per_land_in_an_opposing_batch_and_ignores_own_lands() {
     assert!(own.state.stack.is_empty());
     assert_eq!(own.state.players[player.index()].cards_drawn_this_turn, 0);
 }
+
+#[test]
+fn void_attendant_processes_at_activation_and_creates_the_scion_at_resolution() {
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let attendant = put(&mut game, player, "Void Attendant", Zone::Battlefield);
+    let own = put(&mut game, player, "Plains", Zone::Exile);
+    let foreign = put(&mut game, enemy, "Swamp", Zone::Exile);
+    let activate = Action::AnnounceActivate {
+        card: attendant,
+        ability: 0,
+        counter_payment: Counters::default(),
+    };
+    let payment = [0, 0, 0, 0, 1, 1];
+    assert_eq!(game.object_view(attendant).colors, 0);
+    let mut short = game.clone();
+    short.state.players[player.index()].mana = [0; 6];
+    reject(&mut short, activate.clone());
+
+    game.state.players[player.index()].mana = payment;
+    act(&mut game, activate);
+    act(&mut game, Action::PayCosts { payment });
+    let own = game.object_ref(own);
+    let foreign = game.object_ref(foreign);
+    reject(&mut game, Action::DeclineProcessing);
+    reject(&mut game, Action::ProcessExiledCard { object: own });
+    assert_eq!(game.object_view(foreign.card).zone, Zone::Exile);
+    act(&mut game, Action::ProcessExiledCard { object: foreign });
+    assert_eq!(game.object_view(foreign.card).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+    assert_eq!(game.controlled_token_ids(player).count(), 0);
+    settle(&mut game);
+    let tokens: Vec<_> = game.controlled_token_ids(player).collect();
+    assert_eq!(tokens.len(), 1);
+    let token = game.object_view(tokens[0]);
+    assert_eq!(token.card, Card::from_catalogue_id(15990));
+    assert_eq!(token.colors, 0);
+    assert!(token.has_subtype("Eldrazi") && token.has_subtype("Scion"));
+    assert_eq!(stats(&game, token.id), (1, 1));
+    assert_eq!(game.object_view(own.card).zone, Zone::Exile);
+}
+
+#[test]
+fn nullifier_processes_two_only_on_resolution_and_a_legal_uncounterable_target_can_be_chosen() {
+    let active = Player::P0;
+    let player = active.other();
+    for (name, uncounterable) in [("Divination", false), ("Shifting Ceratops", true)] {
+        let mut game = scenario(active);
+        let spell = put(&mut game, active, name, Zone::Hand);
+        let counter = put(&mut game, active, "Negate", Zone::Hand);
+        let nullifier = put(&mut game, player, "Ulamog's Nullifier", Zone::Hand);
+        let exiled = ["Forest", "Island"].map(|name| put(&mut game, active, name, Zone::Exile));
+
+        cast(&mut game, spell, None);
+        act(&mut game, Action::Pass);
+        cast(&mut game, nullifier, None);
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        assert!(
+            game.keywords(nullifier)
+                .contains(Keywords::FLASH.union(Keywords::FLYING))
+        );
+        assert!(game.observe(player).processor_choice.is_none());
+        act(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Spell(spell),
+            },
+        );
+
+        if !uncounterable {
+            let mut stale = game.clone();
+            assert_eq!(stale.actor(), Some(active));
+            cast(&mut stale, counter, Some(Target::Spell(spell)));
+            settle(&mut stale);
+            for card in exiled {
+                assert_eq!(stale.object_view(card).zone, Zone::Exile);
+            }
+        }
+        act(&mut game, Action::Pass);
+        act(&mut game, Action::Pass);
+        let mut decline = game.clone();
+        act(&mut decline, Action::DeclineProcessing);
+        settle(&mut decline);
+        for card in exiled {
+            assert_eq!(decline.object_view(card).zone, Zone::Exile);
+        }
+        let [first, second] = exiled.map(|id| game.object_ref(id));
+        act(&mut game, Action::ProcessExiledCard { object: first });
+        assert_eq!(game.object_view(first.card).zone, Zone::Exile);
+        reject(&mut game, Action::ProcessExiledCard { object: first });
+        act(&mut game, Action::ProcessExiledCard { object: second });
+        for card in exiled {
+            assert_eq!(game.object_view(card).zone, Zone::Graveyard);
+        }
+        assert_eq!(
+            game.object_view(spell).zone,
+            if uncounterable {
+                Zone::Stack
+            } else {
+                Zone::Graveyard
+            }
+        );
+        settle(&mut game);
+    }
+}
+
+#[test]
+fn unnatural_aggression_applies_its_exile_replacement_only_to_the_opposing_target() {
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let ally = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let foe = put(&mut game, enemy, "Grizzly Bears", Zone::Battlefield);
+    let fight = put(&mut game, player, "Unnatural Aggression", Zone::Hand);
+    let bounce = put(&mut game, enemy, "Boomerang", Zone::Hand);
+    let burn = put(&mut game, player, "Shock", Zone::Hand);
+    announce(&mut game, fight, &[Target::Card(ally), Target::Card(foe)]);
+    let mut both_fight = game.clone();
+    settle(&mut both_fight);
+    assert_eq!(both_fight.object_view(ally).zone, Zone::Graveyard);
+    assert_eq!(both_fight.object_view(foe).zone, Zone::Exile);
+
+    act(&mut game, Action::Pass);
+    cast(&mut game, bounce, Some(Target::Card(ally)));
+    settle(&mut game);
+    assert_eq!(game.object_view(ally).zone, Zone::Hand);
+    assert_eq!(game.object_view(foe).damage, 0);
+    cast(&mut game, burn, Some(Target::Card(foe)));
+    settle(&mut game);
+    assert_eq!(game.object_view(foe).zone, Zone::Exile);
+}
+
+#[test]
+fn scion_creators_supply_their_printed_counts_and_blisterpod_only_triggers_on_death() {
+    let player = Player::P0;
+    let enemy = player.other();
+    for (name, count) in [
+        ("Brood Monitor", 3),
+        ("Call the Scions", 2),
+        ("Eyeless Watcher", 2),
+        ("Brood Butcher", 1),
+        ("Catacomb Sifter", 1),
+    ] {
+        let mut game = scenario(player);
+        let spell = put(&mut game, player, name, Zone::Hand);
+        cast(&mut game, spell, None);
+        settle(&mut game);
+        let tokens: Vec<_> = game.controlled_token_ids(player).collect();
+        assert_eq!(tokens.len(), count, "{name}");
+        for token in tokens {
+            assert_eq!(
+                game.object_view(token).card,
+                Card::from_catalogue_id(15990),
+                "{name}"
+            );
+        }
+    }
+    let mut game = scenario(player);
+    let pod = put(&mut game, player, "Blisterpod", Zone::Battlefield);
+    let spell = put(&mut game, player, "Shock", Zone::Hand);
+    let bounce = put(&mut game, player, "Boomerang", Zone::Hand);
+    let mut bounced = game.clone();
+    cast(&mut bounced, bounce, Some(Target::Card(pod)));
+    settle(&mut bounced);
+    assert_eq!(bounced.object_view(pod).zone, Zone::Hand);
+    assert_eq!(bounced.controlled_token_ids(player).count(), 0);
+    cast(&mut game, spell, Some(Target::Card(pod)));
+    settle(&mut game);
+    assert_eq!(game.object_view(pod).zone, Zone::Graveyard);
+    let tokens: Vec<_> = game.controlled_token_ids(player).collect();
+    assert_eq!(tokens.len(), 1);
+    let scion = tokens[0];
+    assert_eq!(game.object_view(scion).card, Card::from_catalogue_id(15990));
+    game.state.players[player.index()].mana = [0; 6];
+    choose(
+        &mut game,
+        |action| matches!(action, Action::ActivateMana { card, .. } if *card == scion),
+    );
+    assert!(!game.on_battlefield(scion));
+    assert_eq!(game.state.players[player.index()].mana, [0, 0, 0, 0, 0, 1]);
+    assert_eq!(game.controlled_token_ids(enemy).count(), 0);
+}
