@@ -111,10 +111,14 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "784ca0d2b5f01f78893c53f4cd1899b149651da756dbc83cb6d1ae937f0895f5"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "594f6881-c059-46f8-aa4e-7151d502de73",
     "index": 1,
     "sha256": "cd95c371f17a406158dcaf4f9daeaabc331132558454f8a421681698e13d020a"
-  }
+  },
+  "rules_tests": [
+    "ori_white_blue_cards::jace_loots_into_his_exact_back_face_and_uses_each_loyalty_ability",
+    "dmu_cast_receipts_engine::selected_discard_and_exact_paid_graveyard_route_have_separate_receipts"
+  ]
 }

@@ -988,3 +988,165 @@ fn whirler_rogue_can_tap_its_two_new_thopters_to_make_a_creature_unblockable() {
     settle(&mut game);
     assert!(game.keywords(ally).contains(Keywords::CANT_BE_BLOCKED));
 }
+
+fn loyalty(game: &mut Game, card: CardId, ability: u16, target_card: Option<CardId>) {
+    act(game, activation(card, ability));
+    if let Some(card) = target_card {
+        act(game, target(card));
+    }
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(game);
+    }
+    settle(game);
+}
+
+#[test]
+fn jace_loots_into_his_exact_back_face_and_uses_each_loyalty_ability() {
+    let mut game = scenario(P);
+    let jace = put(&mut game, P, "Jace, Vryn's Prodigy", Zone::Hand);
+    let discard = put(&mut game, P, "Mountain", Zone::Library);
+    let spell = put(&mut game, P, "Shock", Zone::Graveyard);
+    for name in ["Opt", "Island", "Forest"] {
+        put(&mut game, P, name, Zone::Graveyard);
+    }
+    let enemy = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let divination = put(&mut game, P, "Divination", Zone::Hand);
+    cast(&mut game, jace, None);
+    settle(&mut game);
+    let front = game.object_ref(jace);
+    game.finish_cleanup();
+    game.finish_cleanup();
+    act(&mut game, activation(jace, 0));
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    passes(&mut game);
+    assert_eq!(game.object_view(discard).zone, Zone::Hand);
+    let mut too_few = game.clone();
+    too_few.move_object(spell, Zone::Exile);
+    act(&mut too_few, Action::Discard { card: discard });
+    settle(&mut too_few);
+    assert_eq!(too_few.object_ref(jace), front);
+    act(&mut game, Action::Discard { card: discard });
+    settle(&mut game);
+
+    assert_eq!(game.object_view(jace).name, "Jace, Telepath Unbound");
+    assert_ne!(game.object_ref(jace), front);
+    assert_eq!(game.counter_count(jace, CounterKind::Loyalty), 5);
+    let mut shrink = game.clone();
+    loyalty(&mut shrink, jace, 0, Some(enemy));
+    assert_eq!(shrink.object_view(enemy).power, 1);
+    assert_eq!(shrink.object_view(enemy).toughness, 3);
+    shrink.finish_cleanup();
+    assert_eq!(shrink.object_view(enemy).power, 1);
+    shrink.finish_cleanup();
+    assert_eq!(shrink.object_view(enemy).power, 3);
+
+    let mut grave = game.clone();
+    loyalty(&mut grave, jace, 1, Some(spell));
+    choose(
+        &mut grave,
+        |action| matches!(action, Action::AnnounceGraveyardPaid { object, .. } if object.card == spell),
+    );
+    act(
+        &mut grave,
+        Action::ChooseTarget {
+            target: Target::Player(Q),
+        },
+    );
+    pay(&mut grave);
+    settle(&mut grave);
+    assert_eq!(grave.object_view(spell).zone, Zone::Exile);
+    assert_eq!(grave.state.players[Q.index()].life, STARTING_LIFE - 2);
+
+    game.add_counter(jace, CounterKind::Loyalty, 4);
+    loyalty(&mut game, jace, 2, None);
+    let before = game.state.players[Q.index()].library.len();
+    cast(&mut game, divination, None);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(Q),
+        },
+    );
+    passes(&mut game);
+    assert_eq!(game.state.players[Q.index()].library.len(), before - 5);
+    assert_eq!(game.object_view(divination).zone, Zone::Stack);
+    settle(&mut game);
+}
+
+#[test]
+fn kytheon_transforms_after_three_declarations_and_gideon_uses_each_loyalty_ability() {
+    let mut game = scenario(P);
+    let kytheon = put(&mut game, P, "Kytheon, Hero of Akros", Zone::Hand);
+    let a = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let b = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let rival = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    let shock = put(&mut game, P, "Shock", Zone::Hand);
+    cast(&mut game, kytheon, None);
+    settle(&mut game);
+    act(&mut game, activation(kytheon, 0));
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.keywords(kytheon).contains(Keywords::INDESTRUCTIBLE));
+
+    let front = game.object_ref(kytheon);
+    game.finish_cleanup();
+    game.finish_cleanup();
+    let mut short = game.clone();
+    start_attacks(&mut short, P, &[kytheon, a]);
+    short.begin_step(Step::EndCombat);
+    settle(&mut short);
+    assert_eq!(short.object_ref(kytheon), front);
+    start_attacks(&mut game, P, &[kytheon, a, b]);
+    game.move_object(b, Zone::Exile);
+    game.begin_step(Step::EndCombat);
+    settle(&mut game);
+    assert_eq!(game.object_view(kytheon).name, "Gideon, Battle-Forged");
+    assert_ne!(game.object_ref(kytheon), front);
+    assert_eq!(game.counter_count(kytheon, CounterKind::Loyalty), 3);
+    game.begin_step(Step::Main2);
+
+    let mut untap = game.clone();
+    assert!(untap.object_view(a).tapped);
+    loyalty(&mut untap, kytheon, 1, Some(a));
+    assert!(!untap.object_view(a).tapped);
+    assert!(untap.keywords(a).contains(Keywords::INDESTRUCTIBLE));
+    untap.finish_cleanup();
+    assert!(untap.keywords(a).contains(Keywords::INDESTRUCTIBLE));
+    untap.finish_cleanup();
+    assert!(!untap.keywords(a).contains(Keywords::INDESTRUCTIBLE));
+
+    let mut animation = game.clone();
+    loyalty(&mut animation, kytheon, 2, None);
+    let view = animation.object_view(kytheon);
+    assert_eq!(
+        view.kinds & (PLANESWALKER_KIND | CREATURE_KIND),
+        PLANESWALKER_KIND | CREATURE_KIND
+    );
+    assert_eq!((view.power, view.toughness), (4, 4));
+    assert!(view.has_subtype("Human") && view.has_subtype("Soldier"));
+    assert!(view.keywords.contains(Keywords::INDESTRUCTIBLE));
+    cast(&mut animation, shock, Some(Target::Card(kytheon)));
+    settle(&mut animation);
+    assert_eq!(animation.object_view(kytheon).damage, 0);
+    assert_eq!(animation.counter_count(kytheon, CounterKind::Loyalty), 3);
+
+    loyalty(&mut game, kytheon, 0, Some(rival));
+    game.finish_cleanup();
+    game.begin_step(Step::BeginCombat);
+    passes(&mut game);
+    reject(&mut game, Action::Attack { card: rival });
+    let defender = game.object_ref(kytheon);
+    act(
+        &mut game,
+        Action::AttackPlaneswalker {
+            card: rival,
+            defender,
+        },
+    );
+    act(&mut game, Action::FinishAttackers);
+}

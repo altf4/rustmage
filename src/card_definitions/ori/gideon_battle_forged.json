@@ -131,10 +131,14 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "929cfa74d11b302c85b6cfa0e7378a9d74779ef1e9a630b0b06575ce32082e93"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "e49d745c-5130-4b54-bcbb-643b08528456",
     "index": 1,
     "sha256": "f788b082c75953000a7b71fd4a4e6bc2c3b2433aa035df5782ff925264b2cdcc"
-  }
+  },
+  "rules_tests": [
+    "ori_white_blue_cards::kytheon_transforms_after_three_declarations_and_gideon_uses_each_loyalty_ability",
+    "spm_combat_requirements_engine::exact_walker_requirement_follows_control_before_the_first_declaration"
+  ]
 }

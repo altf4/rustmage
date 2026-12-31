@@ -66,5 +66,8 @@
     "response_sha256": "68a8d21676e27bbc4d111b3a520e3c7cf03fe9f47d9091dd8579fa0a651ab93f",
     "oracle_text_sha256": "dfa387f55de43b8f7a1a59660ed4a52728ca47cc33f465d0766e37573a249c69"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::jace_loots_into_his_exact_back_face_and_uses_each_loyalty_ability"
+  ]
 }

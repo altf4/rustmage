@@ -131,10 +131,14 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "fcff233a227e8c5956aa1e9a953de6651f6bafef4cdefae541a5252c4887e6ec"
   },
-  "complete": false,
+  "complete": true,
   "oracle_face": {
     "oracle_id": "e49d745c-5130-4b54-bcbb-643b08528456",
     "index": 0,
     "sha256": "73c761445ce8f10f84e2a87da0a867b7dd27d42e4775c910c43f6a0271b8671b"
-  }
+  },
+  "rules_tests": [
+    "ori_white_blue_cards::kytheon_transforms_after_three_declarations_and_gideon_uses_each_loyalty_ability",
+    "aer_combat_history_engine::end_of_combat_counts_departed_declarations_but_not_entering_attackers"
+  ]
 }
