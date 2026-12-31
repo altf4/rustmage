@@ -611,3 +611,73 @@ fn damage_threshold_uses_settled_hits_across_control_changes_but_not_zone_change
         assert_eq!(game.snapshot(), indexed.snapshot());
     }
 }
+
+#[test]
+fn transformed_return_receipt_follows_actual_entry_and_pays_the_original_controller() {
+    const RETURNER: CardRules = CardRules {
+        activated: &[ActivatedAbility {
+            program: &[
+                Instruction::CaptureEntryResult,
+                Instruction::ExileBattlefieldSourceReturn {
+                    transformed: true,
+                    under_owner: true,
+                },
+                Instruction::IfAmountAtLeast {
+                    value: AmountValue::CapturedEntryResultCount,
+                    minimum: 1,
+                    skip: 1,
+                },
+                Instruction::create_tokens(Card::from_catalogue_id(5258), 1),
+            ],
+            ..TRANSFORM_ENTRY
+        }],
+        ..FRONT_RULES
+    };
+    let front = Card::from_name(FRONT).unwrap();
+    let _rules = fixture_rules::activate(&[(front, &RETURNER)]);
+    let caster = Player::P0;
+    let owner = caster.other();
+    for (blocked, returns) in [(true, false), (false, true)] {
+        let mut game = scenario(caster);
+        let source = put(&mut game, owner, FRONT, Zone::Battlefield);
+        game.state.objects[source as usize].controller = caster;
+        if blocked {
+            put(&mut game, owner, "Containment Priest", Zone::Battlefield);
+        }
+        activate(&mut game, source);
+        assert_eq!(game.controlled_token_ids(caster).count(), 0);
+        let saved = game.snapshot();
+        let actor = game.actor().unwrap();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == Action::Pass)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(actor, game.revision(), index).unwrap();
+        act(&mut game, Action::Pass);
+        settle(&mut indexed);
+        settle(&mut game);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        let ended = game.object_view(source);
+        assert_eq!(
+            ended.zone,
+            if returns {
+                Zone::Battlefield
+            } else {
+                Zone::Exile
+            }
+        );
+        assert_eq!(game.controlled_token_ids(owner).count(), 0);
+        let tokens: Vec<_> = game.controlled_token_ids(caster).collect();
+        assert_eq!(tokens.len(), usize::from(returns));
+        if let [token] = tokens.as_slice() {
+            assert_eq!(ended.controller, owner);
+            assert_eq!(game.object_view(*token).card, Card::from_catalogue_id(5258));
+        }
+        indexed.restore(&saved).unwrap();
+        act(&mut indexed, Action::Pass);
+        settle(&mut indexed);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+    }
+}
