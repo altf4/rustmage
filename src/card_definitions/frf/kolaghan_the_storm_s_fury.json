@@ -61,5 +61,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "c8271a48719c46df8217870790e08fb0ab6fef00ec511d4fe2c0b712837b90f6"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::kolaghan_dashes_for_its_normal_price_and_pumps_the_whole_team_per_dragon"
+  ]
 }

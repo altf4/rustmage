@@ -71,5 +71,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "6595d6163292b76039920ae823d36803c6a31026830351b21d61d8ae68f53175"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::dromoka_recomputes_the_minimum_for_each_attacking_dragon"
+  ]
 }

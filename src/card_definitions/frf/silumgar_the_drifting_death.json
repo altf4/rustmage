@@ -86,5 +86,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "a78f8144384e5e334f9654077340bafb30840bc7efc4672af40d56b61131f4cf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::silumgar_keeps_the_defending_player_even_when_the_attacked_planeswalker_leaves"
+  ]
 }

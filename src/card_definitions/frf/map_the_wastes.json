@@ -56,5 +56,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "84b8c747664a10c7cab21b104995870b3c190e998139dc8fb4f1ada63f271113"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::map_the_wastes_searches_for_a_basic_then_bolsters_even_after_finding_nothing"
+  ]
 }

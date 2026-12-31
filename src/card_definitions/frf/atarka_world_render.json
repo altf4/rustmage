@@ -66,5 +66,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "1b02e2f0a764612bfb4701092d699a7c22bfd41da8957cef537dc36866fecb39"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::atarka_gives_double_strike_to_each_attacking_dragon_for_two_damage_steps"
+  ]
 }

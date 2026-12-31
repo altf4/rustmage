@@ -41,5 +41,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "4d255d64ccb473b07fb8f9d00c360cf08cde3dea9bd95b55ee92ae6a11caa9a5"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::cached_defenses_and_sandsteppe_mastodon_bolster_the_current_minimum_including_self"
+  ]
 }

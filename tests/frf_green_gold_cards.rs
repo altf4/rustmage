@@ -248,3 +248,271 @@ fn grim_contest_uses_both_current_toughness_values_and_requires_both_targets() {
         assert_eq!(game.object_view(card).zone, Zone::Graveyard);
     }
 }
+
+fn order_triggers(game: &mut Game) {
+    for _ in 0..4 {
+        if !matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+            return;
+        }
+        choose(game, |a| matches!(a, Action::PutTrigger { .. }));
+    }
+}
+
+fn advance_to(game: &mut Game, done: impl Fn(&Game) -> bool) {
+    for _ in 0..64 {
+        if done(game) {
+            return;
+        }
+        choose(game, |a| {
+            matches!(
+                a,
+                Action::Pass | Action::FinishAttackers | Action::FinishBlockers
+            )
+        });
+    }
+    panic!("expected a step within two turns");
+}
+
+#[test]
+fn cached_defenses_and_sandsteppe_mastodon_bolster_the_current_minimum_including_self() {
+    for (name, amount) in [("Cached Defenses", 3), ("Sandsteppe Mastodon", 5)] {
+        let mut game = scenario(P);
+        let foe = put(&mut game, Q, "Llanowar Elves", Zone::Battlefield);
+        let card = put(&mut game, P, name, Zone::Hand);
+        cast(&mut game, card, None);
+        if name == "Sandsteppe Mastodon" {
+            passes(&mut game);
+            assert!(game.keywords(card).contains(Keywords::REACH));
+            let mut alone = game.clone();
+            settle(&mut alone);
+            assert_eq!(stats(&alone, card), (10, 10));
+        }
+        let recipient = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+        settle(&mut game);
+        assert_eq!(counters(&game, recipient), amount);
+        assert_eq!(counters(&game, foe), 0);
+        assert_eq!(counters(&game, card), 0);
+    }
+}
+
+#[test]
+fn map_the_wastes_searches_for_a_basic_then_bolsters_even_after_finding_nothing() {
+    let mut game = scenario(P);
+    let land = put(&mut game, P, "Island", Zone::Library);
+    let dual = put(&mut game, P, "Hallowed Fountain", Zone::Library);
+    let bear = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let other = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let map = put(&mut game, P, "Map the Wastes", Zone::Hand);
+    cast(&mut game, map, None);
+    passes(&mut game);
+    assert!(game.observe(Q).search_choice.is_none());
+    reject(&mut game, Action::ChooseSearch { card: dual });
+    for find in [false, true] {
+        let mut fork = game.clone();
+        if find {
+            act(&mut fork, Action::ChooseSearch { card: land });
+        }
+        act(&mut fork, Action::FinishSearch);
+        assert_ne!(fork.state.rng, game.state.rng);
+        assert_eq!(
+            fork.object_view(land).zone,
+            if find {
+                Zone::Battlefield
+            } else {
+                Zone::Library
+            }
+        );
+        assert_eq!(fork.object_view(land).tapped, find);
+        let object = fork.object_ref(bear);
+        act(&mut fork, Action::ChooseEffectObject { object });
+        settle(&mut fork);
+        assert_eq!(counters(&fork, bear), 1);
+        assert_eq!(counters(&fork, other), 0);
+    }
+}
+
+#[test]
+fn atarka_gives_double_strike_to_each_attacking_dragon_for_two_damage_steps() {
+    let mut game = scenario(P);
+    game.state.players[1].life = 40;
+    let atarka = put(&mut game, P, "Atarka, World Render", Zone::Battlefield);
+    let dragon = put(&mut game, P, "Shivan Dragon", Zone::Battlefield);
+    let idle = put(&mut game, P, "Shivan Dragon", Zone::Battlefield);
+    let bear = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    assert!(
+        game.keywords(atarka)
+            .contains(Keywords::FLYING.union(Keywords::TRAMPLE))
+    );
+    attack(&mut game, &[atarka, dragon, bear]);
+    order_triggers(&mut game);
+    assert_eq!(game.state.stack.len(), 2);
+    let mut blinked = game.clone();
+    blinked.move_object(dragon, Zone::Exile);
+    blinked.move_object(dragon, Zone::Battlefield);
+    settle(&mut blinked);
+    assert!(!blinked.keywords(dragon).contains(Keywords::DOUBLE_STRIKE));
+    settle(&mut game);
+    for id in [atarka, dragon, idle, bear] {
+        assert_eq!(
+            game.keywords(id).contains(Keywords::DOUBLE_STRIKE),
+            id == atarka || id == dragon
+        );
+    }
+    advance_to(&mut game, |g| g.state.players[1].life < 40);
+    assert_eq!(game.state.players[1].life, 29);
+    advance_to(&mut game, |g| g.state.step == Step::EndCombat);
+    assert_eq!(game.state.players[1].life, 16);
+    advance_to(&mut game, |g| g.state.active == Q);
+    assert!(!game.keywords(atarka).contains(Keywords::DOUBLE_STRIKE));
+}
+
+#[test]
+fn dromoka_recomputes_the_minimum_for_each_attacking_dragon() {
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Dromoka, the Eternal", Zone::Battlefield);
+    let dragon = put(&mut game, P, "Shivan Dragon", Zone::Battlefield);
+    let bear = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let giant = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    assert!(game.keywords(source).contains(Keywords::FLYING));
+    attack(&mut game, &[source, dragon, bear]);
+    order_triggers(&mut game);
+    assert_eq!(game.state.stack.len(), 2);
+    passes(&mut game);
+    assert_eq!(counters(&game, bear), 2);
+    assert_eq!(counters(&game, giant), 0);
+    settle(&mut game);
+    assert_eq!(counters(&game, bear), 2);
+    assert_eq!(counters(&game, giant), 2);
+}
+
+#[test]
+fn kolaghan_dashes_for_its_normal_price_and_pumps_the_whole_team_per_dragon() {
+    let mut game = scenario(P);
+    let card = put(&mut game, P, "Kolaghan, the Storm's Fury", Zone::Hand);
+    let dragon = put(&mut game, P, "Shivan Dragon", Zone::Battlefield);
+    let bench = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let opponent = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    game.state.players[0].mana = [0, 0, 1, 1, 0, 3];
+    let mut ordinary = game.clone();
+    cast(&mut ordinary, card, None);
+    settle(&mut ordinary);
+    assert_eq!(ordinary.state.players[0].mana, [0; 6]);
+    assert!(!ordinary.keywords(card).contains(Keywords::HASTE));
+    assert!(ordinary.observe(P).delayed_returns.is_empty());
+
+    let object = game.object_ref(card);
+    act(
+        &mut game,
+        Action::AnnounceDash {
+            object,
+            face: CastFace::Normal,
+            origin: PaidCastOrigin::Ordinary,
+            flash_surcharge: false,
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[0].mana, [0; 6]);
+    assert!(
+        game.keywords(card)
+            .contains(Keywords::FLYING.union(Keywords::HASTE))
+    );
+    assert_eq!(
+        game.observe(P).delayed_returns[0].returning.object,
+        game.object_ref(card)
+    );
+    attack(&mut game, &[card, dragon]);
+    order_triggers(&mut game);
+    assert_eq!(game.state.stack.len(), 2);
+    passes(&mut game);
+    let late = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    settle(&mut game);
+    assert_eq!(stats(&game, card), (6, 5));
+    assert_eq!(stats(&game, dragon), (7, 5));
+    assert_eq!(stats(&game, bench), (4, 2));
+    assert_eq!(stats(&game, late), (3, 2));
+    assert_eq!(stats(&game, opponent), (2, 2));
+    advance_to(&mut game, |g| g.state.step == Step::End);
+    assert_eq!(game.object_view(card).zone, Zone::Battlefield);
+    settle(&mut game);
+    assert_eq!(game.object_view(card).zone, Zone::Hand);
+}
+
+#[test]
+fn ojutai_taps_only_an_opposing_nonland_and_skips_exactly_the_next_untap() {
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Ojutai, Soul of Winter", Zone::Battlefield);
+    let land = put(&mut game, Q, "Forest", Zone::Battlefield);
+    let artifact = put(&mut game, Q, "Short Bow", Zone::Battlefield);
+    assert!(
+        game.keywords(source)
+            .contains(Keywords::FLYING.union(Keywords::VIGILANCE))
+    );
+    attack(&mut game, &[source]);
+    assert!(!game.object_view(source).tapped);
+    reject(&mut game, target(land));
+    reject(&mut game, target(source));
+    act(&mut game, target(artifact));
+    for already_tapped in [false, true] {
+        let mut fork = game.clone();
+        fork.state.objects[artifact as usize].tapped = already_tapped;
+        settle(&mut fork);
+        assert!(fork.object_view(artifact).tapped);
+        fork.move_object(source, Zone::Exile);
+        advance_to(&mut fork, |g| {
+            g.state.active == Q && g.state.step == Step::Upkeep
+        });
+        assert!(fork.object_view(artifact).tapped);
+        advance_to(&mut fork, |g| g.state.active == P);
+        advance_to(&mut fork, |g| {
+            g.state.active == Q && g.state.step == Step::Upkeep
+        });
+        assert!(!fork.object_view(artifact).tapped);
+    }
+}
+
+#[test]
+fn silumgar_keeps_the_defending_player_even_when_the_attacked_planeswalker_leaves() {
+    let mut game = scenario(Q);
+    let source = put(
+        &mut game,
+        Q,
+        "Silumgar, the Drifting Death",
+        Zone::Battlefield,
+    );
+    let dragon = put(&mut game, Q, "Shivan Dragon", Zone::Battlefield);
+    let bear = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let walker = put(
+        &mut game,
+        P,
+        "Ajani, Caller of the Pride",
+        Zone::Battlefield,
+    );
+    game.set_counters(walker, Counters::of(CounterKind::Loyalty, 4));
+    let defender = game.object_ref(walker);
+    assert!(
+        game.keywords(source)
+            .contains(Keywords::FLYING.union(Keywords::HEXPROOF))
+    );
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(
+        &mut game,
+        Action::AttackPlaneswalker {
+            card: source,
+            defender,
+        },
+    );
+    act(&mut game, Action::Attack { card: dragon });
+    act(&mut game, Action::FinishAttackers);
+    order_triggers(&mut game);
+    assert_eq!(game.state.stack.len(), 2);
+    game.move_object(walker, Zone::Exile);
+    passes(&mut game);
+    assert_eq!(stats(&game, bear), (1, 1));
+    let late = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    settle(&mut game);
+    assert_eq!(game.object_view(bear).zone, Zone::Graveyard);
+    assert_eq!(stats(&game, late), (2, 2));
+    assert_eq!(stats(&game, dragon), (5, 5));
+}
