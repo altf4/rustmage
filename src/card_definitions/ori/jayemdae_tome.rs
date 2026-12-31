@@ -1,2 +1,8 @@
-// Gated Magic Origins catalogue definition.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility::untargeted(
+        ActivationCost::mana_and_tap(generic(4)),
+        &[Instruction::draw(1)],
+    )],
+    ..CardRules::EMPTY
+};
