@@ -877,7 +877,7 @@ impl Game {
                     .iter()
                     .any(|&r| self.can_attack_defender(id, CombatDefender::Battle(r)))
                     .then_some(requirements);
-                let available_walker = |walker, shared| {
+                let available_walker = |walker: ObjectRef, shared: bool| {
                     let route = CombatDefender::Planeswalker(walker);
                     (!shared || !occupied[walker.card as usize])
                         && (walker_cost == 0 || selected == Some(route))
