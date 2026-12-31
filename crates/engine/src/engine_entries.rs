@@ -319,7 +319,8 @@ pub(super) enum EntryCleanup {
         cleanup: temporary_tokens::TokenCleanup,
         death_trigger: Option<u16>,
     },
-    NextEndStep {
+    NextStep {
+        step: TriggerStep,
         relation: CastRelation,
         ability: u16,
     },
@@ -2989,9 +2990,13 @@ impl Game {
                 EntryCleanup::WatchDeath { ability } => {
                     self.watch_entered_creatures_dying(&packet.item, ability, recipients)
                 }
-                EntryCleanup::NextEndStep { relation, ability } => self.schedule_delayed_step(
+                EntryCleanup::NextStep {
+                    step,
+                    relation,
+                    ability,
+                } => self.schedule_delayed_step(
                     &packet.item,
-                    TriggerStep::End,
+                    step,
                     relation,
                     ability,
                     recipients,

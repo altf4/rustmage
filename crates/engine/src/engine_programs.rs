@@ -11871,6 +11871,15 @@ impl Game {
                     let events = self.move_objects_raw(&cards, Zone::Hand);
                     self.finish_zone_events(&events, &[]);
                 }
+                Instruction::ReturnGraveyardCreaturesAtMostWithDelayedStep { maximum, step, relation, ability } => {
+                    let maximum = u64::try_from(self.item_amount(maximum, &item)).unwrap_or(u64::MAX);
+                    let moves = self.owned_graveyard_entries(&item, 1, 0, false, Some(maximum), false);
+                    self.stage_entries_with_cleanup(
+                        moves,
+                        &item,
+                        entries::EntryCleanup::NextStep { step, relation, ability },
+                    );
+                }
                 Instruction::ReturnOwnedGraveyardPermanentsOfKinds(kinds) => {
                     self.return_owned_graveyard_permanents(
                         &item,

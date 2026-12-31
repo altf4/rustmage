@@ -8291,6 +8291,13 @@ pub enum Instruction {
     PhaseOutTargetPlayerCreaturesUntilNextTurnEnd,
     /// Return the controller's graveyard permanent cards sharing any of the specified kinds.
     ReturnOwnedGraveyardPermanentsOfKinds(u16),
+    /// Return a single group and bind the next step trigger to the actual entrants.
+    ReturnGraveyardCreaturesAtMostWithDelayedStep {
+        maximum: AmountValue,
+        step: TriggerStep,
+        relation: CastRelation,
+        ability: u16,
+    },
     /// Return all legendary permanent cards from the controller's graveyard together.
     ReturnOwnedGraveyardLegendaryPermanents,
     /// Return all physical cards of these kinds from your graveyard to your hand together.
@@ -11779,6 +11786,7 @@ impl Instruction {
             | Self::PutControlledCreatureCountersBelowToughness {
                 threshold: value, ..
             }
+            | Self::ReturnGraveyardCreaturesAtMostWithDelayedStep { maximum: value, .. }
             | Self::PutCountersOnManifested { amount: value, .. }
             | Self::PutCounters { amount: value, .. }
             | Self::Bolster(value)
