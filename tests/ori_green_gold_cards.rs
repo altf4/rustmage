@@ -268,7 +268,7 @@ fn origins_renown_creatures_receive_their_printed_counters_once() {
         let mana_actions = |game: &Game| {
             game.legal_actions()
                 .into_iter()
-                .filter(|action| matches!(action, Action::TapMana { card } | Action::ActivateMana { card, .. } if *card == creature))
+                .filter(|action| matches!(action, Action::TapGrantedMana { card, grantor, .. } if *card == creature && grantor.card == creature))
                 .collect::<Vec<_>>()
         };
         assert!(mana_actions(&game).is_empty());
