@@ -1,17 +1,30 @@
 """A newly appended identity must not invalidate unrelated set/engine sources."""
-import copy
 import json
-from pathlib import Path
 import unittest
 import link_catalogue
 
 
 class WorkspaceCatalogueTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # Loading reads every definition and provenance file. Share the real
+        # catalogue and its render across the probes in this suite.
+        cls.metadata, cls.records, version = link_catalogue.load()
+        cls.baseline = link_catalogue.render(cls.metadata, cls.records, version)
+
+    @classmethod
+    def tearDownClass(cls):
+        del cls.metadata, cls.records, cls.baseline
+
+    def append_fixture(self):
+        # Probes append new rows and replace aliases, leaving existing rows intact.
+        metadata = dict(self.metadata, cards=list(self.metadata['cards']),
+                        colors=list(self.metadata['colors']))
+        return metadata, dict(self.records)
+
     def test_new_physical_identity_after_tokens_keeps_engine_and_old_sets_stable(self):
-        metadata, records, version = link_catalogue.load()
-        before = link_catalogue.render(metadata, records, version)
-        metadata = copy.deepcopy(metadata)
-        records = dict(records)
+        metadata, records = self.append_fixture()
+        before = self.baseline
         card = dict(metadata['cards'][4])
         index = len(metadata['cards'])
         card.update(index=index, name='Workspace Registry Probe', oracle_id=None,
@@ -33,8 +46,27 @@ class WorkspaceCatalogueTests(unittest.TestCase):
         self.assertIn('rustmage-cards-cache-probe = ', after[root/'crates/catalogue/Cargo.toml'])
         self.assertEqual(before[root/'src/catalogue.rs'], after[root/'src/catalogue.rs'])
 
+    def test_bestow_has_an_aura_identity_but_no_second_deck_entry(self):
+        aliases = dict(self.metadata['aliases'])
+        parent_id = aliases['Nyxborn Hydra']
+        aura_id = aliases.pop('@bestow/nyxborn-hydra')
+        self.assertEqual(self.metadata['cards'][parent_id]['category'], 'physical')
+        self.assertEqual(self.metadata['cards'][aura_id]['category'], 'bestow_face')
+        with self.assertRaisesRegex(ValueError, 'synthetic factory alias'):
+            link_catalogue.validate_synthetic_aliases(dict(self.metadata, aliases=list(aliases.items())))
+        output = self.baseline
+        root = link_catalogue.ROOT
+        assembly = output[root/'src/generated/catalogue.rs']
+        self.assertIn(f'{aura_id} => Some("@bestow/nyxborn-hydra")', assembly)
+        self.assertIn(f'Card::from_catalogue_id({parent_id}),', assembly)
+        self.assertNotIn(f'Card::from_catalogue_id({aura_id}),', assembly)
+        self.assertIn(f'RULES.extras.bestow_parent, Some(card) if card.index() == {parent_id}',
+                      output[root/'crates/cards/synthetic/src/lib.rs'])
+        self.assertIn(f'RULES.extras.bestow, Some((card, _)) if card.index() == {aura_id}',
+                      output[root/'crates/cards/pauper/src/lib.rs'])
+
     def test_prototype_inset_keeps_the_physical_name_and_one_deck_identity(self):
-        metadata, records, _ = link_catalogue.load()
+        metadata, records = self.append_fixture()
         parent = next(c for c in metadata['cards'] if c['name'] == 'Meteor Golem')
         inset_id = len(metadata['cards'])
         inset = dict(parent, category='prototype_face', index=inset_id, standard_legal=False,

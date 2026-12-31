@@ -255,7 +255,13 @@ impl Game {
                         _ => false,
                     }
                 {
-                    batch.deaths.push(id);
+                    if returned_auras::row(self, id)
+                        .is_some_and(|row| row.spec == returned_auras::Spec::Bestow)
+                    {
+                        batch.detached.push(self.object_ref(id));
+                    } else {
+                        batch.deaths.push(id);
+                    }
                 }
             } else if object.attached_to_player.is_some() {
                 batch.detached.push(self.object_ref(id));

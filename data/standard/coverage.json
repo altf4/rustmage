@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "catalogue_version": "3ce2edfba75894b087fd55dcc1d80eb65c9d2078c3d199e7fa0b34dbbd8def72",
+  "catalogue_version": "c2c48083e60f60e42d63a23cc9b7024c696e078582639084ad51dd5b9f40c3b4",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 17404,
-  "token_definitions": 466,
+  "implemented_total": 17416,
+  "token_definitions": 467,
   "emblem_definitions": 60,
   "adventure_definitions": 116,
   "omen_definitions": 13,
@@ -139414,6 +139414,102 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/bfz/zulaport_cutthroat.rs",
       "set": "bfz"
+    },
+    {
+      "name": "Avenging Hunter",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/avenging_hunter.rs",
+      "set": "clb"
+    },
+    {
+      "name": "Balustrade Spy",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/balustrade_spy.rs",
+      "set": "j25"
+    },
+    {
+      "name": "Chain Lightning",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/chain_lightning.rs",
+      "set": "dmr"
+    },
+    {
+      "name": "Land Grant",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/land_grant.rs",
+      "set": "mmq"
+    },
+    {
+      "name": "Mesmeric Fiend",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/mesmeric_fiend.rs",
+      "set": "a25"
+    },
+    {
+      "name": "Nyxborn Hydra",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/nyxborn_hydra.rs",
+      "set": "mh3"
+    },
+    {
+      "name": "Prismatic Strands",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/prismatic_strands.rs",
+      "set": "c19"
+    },
+    {
+      "name": "Refurbished Familiar",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/refurbished_familiar.rs",
+      "set": "mh3"
+    },
+    {
+      "name": "Spellstutter Sprite",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/spellstutter_sprite.rs",
+      "set": "mma"
+    },
+    {
+      "name": "Tinder Wall",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/tinder_wall.rs",
+      "set": "me2"
+    },
+    {
+      "name": "Winding Way",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/winding_way.rs",
+      "set": "otc"
+    },
+    {
+      "name": "Writhing Chrysalis",
+      "standard_legal": false,
+      "implemented": true,
+      "implementation": "typed_rust",
+      "definition": "src/card_definitions/pauper/writhing_chrysalis.rs",
+      "set": "mh3"
     }
   ]
 }
