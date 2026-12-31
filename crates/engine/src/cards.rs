@@ -1043,6 +1043,7 @@ pub enum TargetPredicate {
     ToughnessAtMostStat(StatValue),
     PowerOrToughnessAtLeast(i32),
     PowerPlusToughnessAtMost(i32),
+    UnequalPowerAndToughness,
     Colors(u8),
     WithoutColors(u8),
     ColorCount(ColorCount),

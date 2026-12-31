@@ -5000,6 +5000,10 @@ impl Game {
                         let stats = characteristics().stats(id);
                         stats.power.saturating_add(stats.toughness) <= i128::from(n)
                     }
+                    TargetPredicate::UnequalPowerAndToughness => {
+                        let stats = characteristics().stats(id);
+                        stats.power != stats.toughness
+                    }
                     TargetPredicate::Colors(mask) => world.colors(id) & mask != 0,
                     TargetPredicate::WithoutColors(mask) => world.colors(id) & mask == 0,
                     TargetPredicate::ColorCount(count) => count.matches(world.colors(id)),
