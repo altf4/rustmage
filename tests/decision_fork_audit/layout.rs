@@ -628,6 +628,17 @@ check_record!(
 check_record!(stats::SparseSources, switch [], replay [rows]);
 check_record!(investigate::InvestigationSequence, switch [], replay [recipients, remaining]);
 
+// Replaying the resolving instruction freezes its exact recipient cohort.
+check_record!(
+    effect_choices::EffectChoice,
+    switch [],
+    replay [
+        variable_discard, discarded, kind, filter, amount, source, required, selected,
+        frozen_candidates, skip_to, greatest_value, negative_power_totals, discard_mana_value_life,
+        hand_defender, entry_life_bonus, hand_entry_filter, equipment_recipient, blight_copy_attacking
+    ]
+);
+
 const _: fn(&effect_choices::ExileNameSearch) = |search| match search {
     effect_choices::ExileNameSearch::ExileMatches {
         owner: _,

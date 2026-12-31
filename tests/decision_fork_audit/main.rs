@@ -497,6 +497,15 @@ fn ori_storage_mana_forks() {
     audit.check(&[K::SourceCounterAmount, K::PayCosts]);
 }
 
+mod dtk_bolster;
+
+#[test]
+fn dtk_bolster_replay() {
+    let mut audit = Audit::default();
+    dtk_bolster::exercise(&mut audit);
+    audit.check(&[K::EffectChoice]);
+}
+
 #[test]
 fn xln_green_gold_forks() {
     let mut audit = Audit::default();
