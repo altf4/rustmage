@@ -698,15 +698,13 @@ impl TypeProviders {
                     {
                         continue;
                     }
-                    // None of these providers changes which objects are enchantments.
-                    // Applying only the earlier type facts breaks the dependency cycle.
-                    let (initial, changes) = kind_timeline_with_providers(
-                        world,
-                        id,
-                        original_kinds(world, id, object),
-                        TypeDetail::Enchantment,
-                        Some(self),
-                    );
+                    let EarlyTypeTimeline {
+                        kinds: initial,
+                        changes,
+                        ..
+                    } = early_type_timeline(world, id, original_kinds(world, id, object), || {
+                        Some(self.loyalty.as_slice())
+                    });
                     if let Some(time) = kind_scope_timestamp(initial, &changes, ENCHANTMENT_KIND) {
                         enchantment_times[object.controller.index()].push(time);
                     }
@@ -1002,7 +1000,6 @@ enum TypeDetail {
     Creature,
     Kinds,
     LandEvents,
-    Enchantment,
 }
 
 impl TypeDetail {
@@ -1011,24 +1008,23 @@ impl TypeDetail {
     }
 }
 
-// Keep uncommon projection/sort work out of ordinary type queries.
-#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
-fn kind_timeline<W: CharacteristicWorld + ?Sized>(
-    world: &W,
-    id: CardId,
-    result: u16,
-    detail: TypeDetail,
-) -> (u16, Vec<(u64, CardTypeChange)>) {
-    kind_timeline_with_providers(world, id, result, detail, None)
+struct EarlyTypeTimeline {
+    kinds: u16,
+    changes: Vec<(u64, CardTypeChange)>,
+    auras: Vec<(u64, &'static AttachedCharacteristics)>,
+    vehicle_auras: Vec<u64>,
+    conditional_creature: Option<SourceCreatureChange>,
 }
 
-fn kind_timeline_with_providers<W: CharacteristicWorld + ?Sized>(
+/// Enchantment membership is settled by local changes and loyalty conversion.
+/// The later providers can add Creature, Artifact and Land without changing
+/// that membership, so their thresholds can read this earlier timeline.
+fn early_type_timeline<'a, W: CharacteristicWorld + ?Sized>(
     world: &W,
     id: CardId,
     mut result: u16,
-    detail: TypeDetail,
-    existing_providers: Option<&TypeProviders>,
-) -> (u16, Vec<(u64, CardTypeChange)>) {
+    loyalty_providers: impl FnOnce() -> Option<&'a [u64]>,
+) -> EarlyTypeTimeline {
     let auras = aura_effects(world, id);
     let mut vehicle_auras = Vec::new();
     let mut changes: Vec<_> = auras
@@ -1119,23 +1115,41 @@ fn kind_timeline_with_providers<W: CharacteristicWorld + ?Sized>(
         result |= 17;
     }
     linear::order(&mut changes, |c| u128::from(c.0));
-    let providers = std::cell::LazyCell::new(|| {
-        existing_providers
-            .is_none()
-            .then(|| type_providers(world))
-            .flatten()
-    });
-    let index = || existing_providers.or_else(|| providers.as_deref());
     if world.counter_count(id, CounterKind::Loyalty) != 0
-        && let Some(index) = index()
+        && let Some(loyalty) = loyalty_providers()
     {
-        insert_loyalty_type_changes(result, &mut changes, &index.loyalty);
+        insert_loyalty_type_changes(result, &mut changes, loyalty);
     }
-    if detail == TypeDetail::Enchantment {
-        return (result, changes);
+    EarlyTypeTimeline {
+        kinds: result,
+        changes,
+        auras,
+        vehicle_auras,
+        conditional_creature,
     }
+}
+
+// Keep uncommon projection/sort work out of ordinary type queries.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+fn kind_timeline<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    id: CardId,
+    result: u16,
+    detail: TypeDetail,
+) -> (u16, Vec<(u64, CardTypeChange)>) {
+    let providers = std::cell::LazyCell::new(|| type_providers(world));
+    let EarlyTypeTimeline {
+        kinds: result,
+        mut changes,
+        auras,
+        vehicle_auras,
+        conditional_creature,
+    } = early_type_timeline(world, id, result, || {
+        providers.as_deref().map(|index| index.loyalty.as_slice())
+    });
     if let Some(since) = kind_scope_timestamp(result, &changes, ENCHANTMENT_KIND)
-        && let Some(animation) = index()
+        && let Some(animation) = providers
+            .as_deref()
             .and_then(|index| index.enchantment_animation(world, world.object(id).controller))
         && !animation.types.is_empty()
         && !is_layer_four_aura(world, id)
@@ -1172,7 +1186,7 @@ fn kind_timeline_with_providers<W: CharacteristicWorld + ?Sized>(
     if detail == TypeDetail::Creature {
         return (result, changes);
     }
-    let Some(index) = index() else {
+    let Some(index) = providers.as_deref() else {
         return (result, changes);
     };
     if let Some(timestamp) = index.food_time(id)
