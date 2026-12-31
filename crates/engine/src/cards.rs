@@ -3093,6 +3093,8 @@ pub enum EffectChoiceKind {
     KeepNonlandThenReturnOthers,
     /// Each player saves any number of their creatures within this signed power budget.
     KeepCreaturesWithinTotalPower(i128),
+    /// Preserve the affected seats even after a player elects to keep none.
+    KeepUpToCreaturesThenSacrificeOthers { affected: [bool; 2] },
     /// Each player chooses an opposing permanent relative to the resolving controller.
     ExileOpposingPermanentsByEachPlayer(u64),
     /// Choose up to one nonbasic land per controller for a simultaneous destruction.
@@ -3732,7 +3734,9 @@ impl EffectChoiceKind {
     pub fn ordered_permanent_choice(self) -> bool {
         matches!(
             self,
-            Self::KeepCreaturesWithinTotalPower(_) | Self::ExileOpposingPermanentsByEachPlayer(_)
+            Self::KeepCreaturesWithinTotalPower(_)
+                | Self::KeepUpToCreaturesThenSacrificeOthers { .. }
+                | Self::ExileOpposingPermanentsByEachPlayer(_)
         )
     }
 
@@ -8243,6 +8247,8 @@ pub enum Instruction {
     /// Each player chooses one permanent they control with any of these types in APNAP order.
     /// All other permanents of those types are then sacrificed simultaneously.
     SacrificePermanentsExceptEachPlayersChoice(u16),
+    /// Affected players may save zero through the limit, then sacrifice their other creatures.
+    SacrificeCreaturesExceptUpTo { players: PlayerSet, maximum: u16 },
     /// Each player keeps a nonland of each available type. Optionally let the
     /// spell's controller choose for both players. Sacrifice the rest together.
     SacrificeNonlandsExceptTypeChoices {

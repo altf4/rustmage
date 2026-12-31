@@ -7705,6 +7705,7 @@ impl Game {
                         | EffectChoiceKind::KeepNonlandTypesThenSacrifice { .. }
                         | EffectChoiceKind::KeepNonlandThenReturnOthers
                         | EffectChoiceKind::KeepCreaturesWithinTotalPower(_)
+                        | EffectChoiceKind::KeepUpToCreaturesThenSacrificeOthers { .. }
                         | EffectChoiceKind::ExileOpposingPermanentsByEachPlayer(_)
                         | EffectChoiceKind::DestroyNonbasicLandsForEachPlayer
                         | EffectChoiceKind::DamageAmongTargetGroup { .. }

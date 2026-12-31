@@ -11715,6 +11715,22 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::SacrificeCreaturesExceptUpTo { players, maximum } => {
+                    let mut affected = [false; 2];
+                    for player in self.program_players(players, &item) {
+                        affected[player.index()] = true;
+                    }
+                    if self.start_effect_choice(
+                        &item,
+                        EffectChoiceKind::KeepUpToCreaturesThenSacrificeOthers { affected },
+                        players,
+                        SacrificeFilter::CREATURE,
+                        maximum,
+                        None,
+                    ) {
+                        return Ok(());
+                    }
+                }
                 Instruction::SacrificePermanentsExceptEachPlayersChoice(_)
                 | Instruction::ReturnNonlandsExceptEachPlayersChoice => {
                     let kind = match instruction {
