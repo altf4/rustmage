@@ -63,7 +63,7 @@ fn grouped_blocker_hits_use_actual_positive_combat_damage_in_each_batch() {
     let a = put(&mut game, Q, "Aegis Turtle", Zone::Battlefield);
     let b = put(&mut game, Q, "Aegis Turtle", Zone::Battlefield);
     let other = put(&mut game, Q, "Aegis Turtle", Zone::Battlefield);
-    game.state.blocking = vec![a, b];
+    game.state.blocking = vec![a, b].into();
     let source = game.damage_source(dealer);
     let hit = |id, amount, combat| DamageEvent {
         source,
