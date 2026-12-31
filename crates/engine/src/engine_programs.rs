@@ -6800,6 +6800,9 @@ impl Game {
                 });
             }
             [Instruction::FightAttached] => return self.attached_fighters(item).is_none(),
+            [Instruction::LookAtFaceDownCombatCreatures] => {
+                return self.face_down_combatants().next().is_none();
+            }
             _ => {}
         }
         let Some(&first) = block.iter().find(|op| {
@@ -9600,6 +9603,9 @@ impl Game {
                         .manifest
                         .get_or_insert_with(Default::default)
                         .temporary_opposing_look[item.controller.index()] = true;
+                }
+                Instruction::LookAtFaceDownCombatCreatures => {
+                    self.remember_face_down_combatants(item.controller);
                 }
                 Instruction::PutCountersOnAttackBearerAndSharedCreatureTypes { kind, amount } => {
                     self.put_counters_on_attack_bearer_and_shared_creature_types(

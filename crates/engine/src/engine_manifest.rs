@@ -316,6 +316,42 @@ impl Game {
         }
     }
 
+    pub(super) fn face_down_combatants(&self) -> impl Iterator<Item = ObjectRef> + '_ {
+        let manifest = self.state.manifest.as_ref();
+        let combatants = manifest.map(|_| linear::IdSet::cards(&self.combatants()));
+        let query = std::cell::LazyCell::new(move || self.characteristic_query());
+        manifest
+            .into_iter()
+            .flat_map(|state| state.permanents.iter())
+            .filter_map(move |row| {
+                let id = row.object.card;
+                (combatants
+                    .as_ref()
+                    .is_some_and(|cards| cards.contains(u128::from(id)))
+                    && self.object_ref(id) == row.object
+                    && query.is_creature(id))
+                .then_some(row.object)
+            })
+    }
+
+    pub(super) fn remember_face_down_combatants(&mut self, viewer: Player) {
+        let cohort: Vec<_> = self.face_down_combatants().collect();
+        if cohort.is_empty() {
+            return;
+        }
+        let cohort = linear::IdSet::objects(&cohort);
+        let mask = self.face_down_knowledge_mask(viewer);
+        let included = |object| cohort.contains(linear::identity(Some(object)));
+        self.remember_hidden_components(mask, |reference, _| included(reference));
+        if let Some(state) = &mut self.state.manifest {
+            for row in &mut state.permanents {
+                if included(row.object) {
+                    row.known_to |= mask;
+                }
+            }
+        }
+    }
+
     /// Looking is always available while the rule applies. Record each view
     /// at the event boundary so that later loss of the rule cannot erase it.
     pub(super) fn remember_opposing_face_down_creatures(&mut self) {

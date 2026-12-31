@@ -7961,6 +7961,8 @@ pub enum Instruction {
     TurnEntryResultFaceUp,
     MayTurnControlledCreatureFaceUp,
     LookAtOpposingFaceDownCreaturesUntilEndOfTurn,
+    /// Privately inspect the exact face-down creatures attacking or blocking now.
+    LookAtFaceDownCombatCreatures,
     /// Put counters on the attacking attachment recipient and creatures you control sharing a type with it.
     PutCountersOnAttackBearerAndSharedCreatureTypes {
         kind: CounterKind,
