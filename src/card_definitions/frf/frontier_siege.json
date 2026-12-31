@@ -131,5 +131,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "1aff80d6288036cc07018d41863193af2db4b1265f8750b0ff2b5d63ea8c8e8f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::frontier_siege_rechooses_between_green_mana_each_main_and_fights_for_flying_entrants"
+  ]
 }

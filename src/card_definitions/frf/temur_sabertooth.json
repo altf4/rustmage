@@ -121,5 +121,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "a4b4752370b2c1c5a5eb1f0dbd7c90bff9626d71bbc92ae42ba675e4507ea197"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::temur_sabertooth_only_gains_indestructible_after_returning_another_controlled_creature"
+  ]
 }

@@ -674,3 +674,265 @@ fn winds_of_qal_sisma_fixes_its_ferocious_branch_at_resolution_for_both_sides_of
         );
     }
 }
+
+fn cast_siege(game: &mut Game, card: CardId, mode: u16) {
+    cast(game, card, None);
+    passes(game);
+    let value = EntryChoiceValue::NamedMode(mode);
+    act(game, Action::ChooseEntryValue { value });
+    settle(game);
+    assert_eq!(game.object_view(card).entry_choice, Some(value));
+}
+
+#[test]
+fn frontier_siege_rechooses_between_green_mana_each_main_and_fights_for_flying_entrants() {
+    let mut game = scenario(P);
+    let enemy = put(&mut game, Q, "Aegis Turtle", Zone::Battlefield);
+    let siege = put(&mut game, P, "Frontier Siege", Zone::Hand);
+    cast_siege(&mut game, siege, 0);
+    let first = put(&mut game, P, "Air Elemental", Zone::Hand);
+    cast(&mut game, first, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(enemy).damage, 0);
+    for (active, step, expected) in [
+        (P, Step::Main1, 2),
+        (P, Step::Main2, 2),
+        (Q, Step::Main1, 0),
+    ] {
+        let mut fork = game.clone();
+        fork.state.players[0].mana = [0; 6];
+        fork.state.active = active;
+        begin(&mut fork, step);
+        settle(&mut fork);
+        assert_eq!(fork.state.players[0].mana, [0, 0, 0, 0, expected, 0]);
+    }
+
+    game.move_object(siege, Zone::Hand);
+    game.state.players[0].mana = [8; 6];
+    cast_siege(&mut game, siege, 1);
+    let remaining = game.state.players[0].mana;
+    begin(&mut game, Step::Main2);
+    settle(&mut game);
+    assert_eq!(game.state.players[0].mana, remaining);
+    let ground = put(&mut game, P, "Bear Cub", Zone::Hand);
+    cast(&mut game, ground, None);
+    settle(&mut game);
+    let flyer = put(&mut game, P, "Air Elemental", Zone::Hand);
+    cast(&mut game, flyer, None);
+    passes(&mut game);
+    reject(&mut game, target(ground));
+    act(&mut game, target(enemy));
+    for (accept, removed) in [(false, false), (true, true), (true, false)] {
+        let mut fork = game.clone();
+        if removed {
+            fork.move_object(flyer, Zone::Exile);
+        }
+        passes(&mut fork);
+        act(&mut fork, Action::ChooseOptional { accept });
+        settle(&mut fork);
+        assert_eq!(
+            fork.object_view(enemy).damage,
+            if accept && !removed { 4 } else { 0 }
+        );
+    }
+}
+
+#[test]
+fn ruthless_instincts_checks_attack_status_and_applies_only_the_chosen_combat_mode() {
+    let mut game = scenario(P);
+    let attacker = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let idle = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    game.state.objects[idle as usize].tapped = true;
+    attack(&mut game, &[attacker]);
+    let card = put(&mut game, P, "Ruthless Instincts", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card });
+    for (mode, legal, wrong) in [(0, idle, attacker), (1, attacker, idle)] {
+        let mut fork = game.clone();
+        act(&mut fork, Action::ChooseMode { mode });
+        reject(&mut fork, target(wrong));
+        act(&mut fork, target(legal));
+        pay(&mut fork);
+        settle(&mut fork);
+        let defense = Keywords::REACH.union(Keywords::DEATHTOUCH);
+        assert_eq!(fork.keywords(idle).contains(defense), mode == 0);
+        assert_eq!(fork.object_view(idle).tapped, mode == 1);
+        assert_eq!(
+            fork.keywords(attacker).contains(Keywords::TRAMPLE),
+            mode == 1
+        );
+        assert_eq!(
+            stats(&fork, attacker),
+            if mode == 1 { (4, 4) } else { (2, 2) }
+        );
+        advance_to(&mut fork, |g| g.state.active == Q);
+        assert!(!fork.keywords(idle).intersects(defense));
+        assert!(!fork.keywords(attacker).contains(Keywords::TRAMPLE));
+        assert_eq!(stats(&fork, attacker), (2, 2));
+    }
+}
+
+#[test]
+fn temur_sabertooth_only_gains_indestructible_after_returning_another_controlled_creature() {
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Temur Sabertooth", Zone::Battlefield);
+    let foreign = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    game.state.players[0].mana = [0, 0, 0, 0, 1, 1];
+    activate(&mut game, source, 0);
+    assert_eq!(game.state.players[0].mana, [0; 6]);
+    let mut alone = game.clone();
+    settle(&mut alone);
+    assert!(!alone.keywords(source).contains(Keywords::INDESTRUCTIBLE));
+
+    let stolen = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    game.change_controller(game.object_ref(stolen), P);
+    let mut blinked = game.clone();
+    blinked.move_object(source, Zone::Exile);
+    blinked.move_object(source, Zone::Battlefield);
+    let object = game.object_ref(stolen);
+    passes(&mut blinked);
+    act(&mut blinked, Action::ChooseEffectObject { object });
+    settle(&mut blinked);
+    assert!(!blinked.keywords(source).contains(Keywords::INDESTRUCTIBLE));
+
+    passes(&mut game);
+    for wrong in [source, foreign] {
+        let object = game.object_ref(wrong);
+        reject(&mut game, Action::ChooseEffectObject { object });
+    }
+    let mut decline = game.clone();
+    act(&mut decline, Action::ChooseOptional { accept: false });
+    settle(&mut decline);
+    assert!(!decline.keywords(source).contains(Keywords::INDESTRUCTIBLE));
+    assert_eq!(decline.object_view(stolen).zone, Zone::Battlefield);
+
+    act(&mut game, Action::ChooseEffectObject { object });
+    settle(&mut game);
+    assert!(game.keywords(source).contains(Keywords::INDESTRUCTIBLE));
+    assert_eq!(game.object_view(stolen).zone, Zone::Hand);
+    assert_eq!(game.object_view(stolen).owner, Q);
+    advance_to(&mut game, |g| g.state.active == Q);
+    assert!(!game.keywords(source).contains(Keywords::INDESTRUCTIBLE));
+}
+
+fn pay_warden(game: &mut Game, card: CardId, ability: u16, white: u16) {
+    let symbols = u32::from(ability + 1);
+    let payment = [
+        u32::from(white),
+        0,
+        symbols - u32::from(white),
+        0,
+        0,
+        symbols,
+    ];
+    game.state.players[0].mana = payment;
+    act(
+        game,
+        Action::AnnounceActivate {
+            card,
+            ability,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(game, Action::ChooseActivationCost { cost: white });
+    act(game, Action::PayCosts { payment });
+    assert_eq!(game.state.players[0].mana, [0; 6]);
+}
+
+#[test]
+fn warden_of_the_first_tree_pays_every_hybrid_split_and_checks_each_type_on_resolution() {
+    let mut game = scenario(P);
+    let card = put(&mut game, P, "Warden of the First Tree", Zone::Battlefield);
+    let gifts = Keywords::LIFELINK.union(Keywords::TRAMPLE);
+    pay_warden(&mut game, card, 1, 1);
+    settle(&mut game);
+    pay_warden(&mut game, card, 2, 2);
+    settle(&mut game);
+    assert_eq!(stats(&game, card), (1, 1));
+    assert!(!game.keywords(card).intersects(gifts));
+    for whites in 0..=3 {
+        let mut fork = game.clone();
+        pay_warden(&mut fork, card, 0, whites % 2);
+        settle(&mut fork);
+        assert_eq!(stats(&fork, card), (3, 3));
+        assert!(fork.has_subtype(card, "Human") && fork.has_subtype(card, "Warrior"));
+        assert!(!fork.has_subtype(card, "Spirit"));
+
+        // Paying for the final stage first works if the creature becomes a Spirit in response.
+        pay_warden(&mut fork, card, 2, whites);
+        pay_warden(&mut fork, card, 1, whites % 3);
+        passes(&mut fork);
+        assert_eq!(stats(&fork, card), (3, 3));
+        for kind in ["Human", "Warrior", "Spirit"] {
+            assert!(fork.has_subtype(card, kind));
+        }
+        assert!(fork.keywords(card).contains(gifts));
+        settle(&mut fork);
+        assert_eq!(stats(&fork, card), (8, 8));
+        pay_warden(&mut fork, card, 2, 1);
+        settle(&mut fork);
+        assert_eq!(counters(&fork, card), 10);
+        pay_warden(&mut fork, card, 0, 0);
+        settle(&mut fork);
+        assert!(!fork.has_subtype(card, "Spirit"));
+        advance_to(&mut fork, |g| g.state.active == Q);
+        assert_eq!(stats(&fork, card), (13, 13));
+        assert!(fork.keywords(card).contains(gifts));
+        fork.move_object(card, Zone::Exile);
+        fork.move_object(card, Zone::Battlefield);
+        assert_eq!(stats(&fork, card), (1, 1));
+        assert!(!fork.keywords(card).intersects(gifts));
+    }
+}
+
+#[test]
+fn yasova_dragonclaw_requires_less_power_and_a_hybrid_payment_for_temporary_control() {
+    let mut game = scenario(P);
+    let source = put(&mut game, P, "Yasova Dragonclaw", Zone::Battlefield);
+    let equal = put(&mut game, Q, "Air Elemental", Zone::Battlefield);
+    let ally = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let victim = put(&mut game, Q, "Hill Giant", Zone::Battlefield);
+    game.state.objects[victim as usize].tapped = true;
+    assert!(game.keywords(source).contains(Keywords::TRAMPLE));
+    begin(&mut game, Step::BeginCombat);
+    reject(&mut game, target(ally));
+    reject(&mut game, target(equal));
+    act(&mut game, target(victim));
+    let mut too_big = game.clone();
+    too_big.set_counters(victim, Counters::of(CounterKind::PlusOne, 1));
+    settle(&mut too_big);
+    assert_eq!(too_big.object_view(victim).controller, Q);
+
+    let mut decline = game.clone();
+    passes(&mut decline);
+    reject(
+        &mut decline,
+        Action::PayResolutionMana {
+            payment: [0, 0, 0, 0, 0, 3],
+        },
+    );
+    act(&mut decline, Action::DeclineResolutionMana);
+    settle(&mut decline);
+    assert_eq!(decline.object_view(victim).controller, Q);
+    assert!(decline.object_view(victim).tapped);
+
+    for red in 0..=2 {
+        let mut fork = game.clone();
+        let payment = [0, 2 - red, 0, red, 0, 1];
+        fork.state.players[0].mana = payment;
+        if red == 1 {
+            fork.set_counters(source, Counters::of(CounterKind::PlusOne, 1));
+            fork.set_counters(victim, Counters::of(CounterKind::PlusOne, 1));
+            fork.move_object(source, Zone::Exile);
+        }
+        passes(&mut fork);
+        act(&mut fork, Action::PayResolutionMana { payment });
+        settle(&mut fork);
+        assert_eq!(fork.state.players[0].mana, [0; 6]);
+        assert_eq!(fork.object_view(victim).controller, P);
+        assert!(!fork.object_view(victim).tapped);
+        assert!(fork.keywords(victim).contains(Keywords::HASTE));
+        advance_to(&mut fork, |g| g.state.active == Q);
+        assert_eq!(fork.object_view(victim).controller, Q);
+        assert!(!fork.keywords(victim).contains(Keywords::HASTE));
+    }
+}

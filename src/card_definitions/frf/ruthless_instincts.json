@@ -111,5 +111,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "21fb7db3cde01b12cc894c8b5128d45be01af6c807156f45de9a4c8cd9b46f94"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::ruthless_instincts_checks_attack_status_and_applies_only_the_chosen_combat_mode"
+  ]
 }

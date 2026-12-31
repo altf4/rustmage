@@ -121,5 +121,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "f410981f809dda6e3fcaa2c6b15c6bb0514ec1d78aff60821419e4981444ffe6"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_green_gold_cards::warden_of_the_first_tree_pays_every_hybrid_split_and_checks_each_type_on_resolution"
+  ]
 }
