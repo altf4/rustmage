@@ -562,6 +562,34 @@ fn rite_of_undoing_delves_for_four_and_checks_each_nonland_independently() {
 }
 
 #[test]
+fn rite_of_undoing_returns_the_aura_and_blanked_creature_together() {
+    let mut game = scenario(P);
+    let mender = put(&mut game, Q, "Circuit Mender", Zone::Battlefield);
+    let aura = play(&mut game, "Witness Protection", Some(Target::Card(mender)));
+    assert_eq!(stats(&game, mender), (1, 1));
+    let card = put(&mut game, P, "Rite of Undoing", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card });
+    act(&mut game, select(Target::Card(aura)));
+    act(&mut game, select(Target::Card(mender)));
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+
+    let mut partial = game.clone();
+    partial.move_object(aura, Zone::Exile);
+    settle(&mut partial);
+    assert_eq!(partial.object_view(aura).zone, Zone::Exile);
+    assert_eq!(partial.object_view(mender).zone, Zone::Hand);
+    assert_eq!(partial.state.players[1].cards_drawn_this_turn, 1);
+
+    settle(&mut game);
+    assert_eq!(game.object_view(aura).zone, Zone::Hand);
+    assert_eq!(game.object_view(mender).zone, Zone::Hand);
+    assert_eq!(game.state.players[1].cards_drawn_this_turn, 0);
+}
+
+#[test]
 fn temporal_trespass_exiles_itself_only_as_it_grants_the_extra_turn() {
     let mut game = scenario(P);
     let fuel = [(); 8].map(|_| put(&mut game, P, "Island", Zone::Graveyard));
