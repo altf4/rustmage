@@ -1,2 +1,8 @@
-// Gated Battle for Zendikar catalogue placeholder.
-pub(in crate::cards) const RULES: CardRules = CardRules::EMPTY;
+pub(in crate::cards) const RULES: CardRules = CardRules {
+    effect: Effect::Creature(3, 2),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::LANDFALL,
+        &[Instruction::damage_players(PlayerSet::Opponent, 1)],
+    )],
+    ..CardRules::EMPTY
+};

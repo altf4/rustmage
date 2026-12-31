@@ -19,7 +19,7 @@
     "oracle_text_sha256": "7afe245d9511e4cdfe30448f6999ad9e6bd961fefd4d2b7aa11b49191bc97108"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -71,5 +71,8 @@
       "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
       "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_lands_and_allies::rally_resolves_for_self_or_another_ally_and_grants_keywords_to_non_allies"
   ]
 }

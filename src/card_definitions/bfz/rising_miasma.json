@@ -19,7 +19,7 @@
     "oracle_text_sha256": "7e92d3954a445e5b1c7ddc7cda3956d7a02a7c702e3d3ee29d0eef9949e07da4"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -51,5 +51,8 @@
       "path": "Mage/src/main/java/mage/constants/Duration.java",
       "sha256": "2cd81a07ff7ef291a2ffef0b9a55e3c5ade0f0b5ad8a996ebc1f0d34eef52747"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_lands_and_allies::black_and_red_awaken_spells_keep_their_ordinary_effects_and_printed_land_counts"
   ]
 }

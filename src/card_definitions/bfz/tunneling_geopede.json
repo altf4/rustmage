@@ -19,7 +19,7 @@
     "oracle_text_sha256": "ac4d6441eb2bdc3116812bc1050427fef35ac98d3b45dd827948ee6b78b8831c"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -61,5 +61,8 @@
       "path": "Mage/src/main/java/mage/constants/TargetController.java",
       "sha256": "bd1591f2b4d3613a47bd6e509f92d688fea7c10d31a19ce7601ccba62cbba7f6"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_lands_and_allies::tunneling_geopede_deals_damage_only_on_its_controllers_land_entries"
   ]
 }

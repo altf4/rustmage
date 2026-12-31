@@ -19,7 +19,7 @@
     "oracle_text_sha256": "7f905ec8116e599126dd9fc2f6391d4a3d2e0b287bb0ef319186f5b0e88945de"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -71,5 +71,8 @@
       "path": "Mage/src/main/java/mage/constants/SubType.java",
       "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_lands_and_allies::kalastria_healer_drains_on_each_of_its_controllers_ally_entries"
   ]
 }

@@ -19,7 +19,7 @@
     "oracle_text_sha256": "94ca4eba0a6a8a661c76aadb9098172ad64eeb0de5c7fc52994c1a9d69531200"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -106,5 +106,8 @@
       "path": "Mage/src/main/java/mage/game/permanent/Permanent.java",
       "sha256": "ae9259afa26bffad5163ced5f8b655c2bab0e44106eb320dd43afa5fdc6499cf"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_lands_and_allies::akoum_firebird_pays_to_return_from_the_graveyard_and_must_attack"
   ]
 }

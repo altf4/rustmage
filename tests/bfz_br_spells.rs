@@ -1,6 +1,6 @@
 //! Distinct target, mana receipt, and named search behavior on BFZ spells.
 use crate::support::*;
-use rustmage_core::{cards::*, engine::*};
+use rustmage_core::engine::*;
 
 fn passes(game: &mut Game) {
     act(game, Action::Pass);

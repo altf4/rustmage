@@ -19,7 +19,7 @@
     "oracle_text_sha256": "6a43cf231ddd0a68d71389e950aca9b70df7ef477f6d47b9f8ecc60e012a3745"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -66,5 +66,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
       "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_lands_and_allies::the_retreats_choose_their_printed_landfall_modes_and_targets"
   ]
 }

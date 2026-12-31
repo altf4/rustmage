@@ -19,7 +19,7 @@
     "oracle_text_sha256": "6108e45178bb56fd141882618e1beeda9436de1aadac68e01d238fe6ab6ba26a"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -106,5 +106,8 @@
       "path": "Mage/src/main/java/mage/players/Player.java",
       "sha256": "81ab7eab7d469f6a29fb0a469b295a1971f495b98a095f377aac52f2d27eb31f"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_lands_and_allies::hellkite_and_overseer_distinguish_the_named_basic_land_types_even_after_departure"
   ]
 }
