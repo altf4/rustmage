@@ -280,6 +280,10 @@ fn the_revealed_land_batch_untaps_only_actual_entrants_with_two_graveyard_spells
                 Instruction::UntapRememberedMovedPermanents,
             ],
         ),
+        extras: &rustmage_core::cards::authored::CardExtras {
+            x_symbols: 1,
+            ..rustmage_core::cards::authored::CardExtras::EMPTY
+        },
         ..CardRules::EMPTY
     };
     struct ResetEntryReplacement;
