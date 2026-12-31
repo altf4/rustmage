@@ -796,15 +796,15 @@ fn partial_taxed_attack_requires_company_when_the_extended_attack_can_be_funded(
         put(&mut game, owner, "Swiftfoot Boots", Zone::Battlefield);
         let company = put(&mut game, attacker, "Hill Giant", Zone::Battlefield);
         let volunteer = put(&mut game, attacker, "Bear Cub", Zone::Battlefield);
-        for _ in 0..64 {
-            put(&mut game, attacker, "Grizzly Bears", Zone::Battlefield);
-        }
         let lands = use_lands.then(|| {
             [
                 put(&mut game, attacker, "Plains", Zone::Battlefield),
                 put(&mut game, attacker, "Plains", Zone::Battlefield),
             ]
         });
+        for _ in 0..64 {
+            put(&mut game, attacker, "Grizzly Bears", Zone::Battlefield);
+        }
         require_exact_defender(&mut game, defender, Some(company));
         advance_to_attackers_for(&mut game, attacker);
         let mana = if use_lands {
@@ -826,14 +826,18 @@ fn partial_taxed_attack_requires_company_when_the_extended_attack_can_be_funded(
 
         act(&mut game, Action::Attack { card: volunteer });
         if !restricted {
-            reject(&mut game, Action::FinishAttackers);
-            act(
-                &mut game,
-                Action::AttackPlaneswalker {
-                    card: company,
-                    defender,
-                },
+            let company_attack = Action::AttackPlaneswalker {
+                card: company,
+                defender,
+            };
+            let mut extended = game.clone();
+            assert_eq!(
+                extended.apply(attacker, company_attack),
+                Ok(()),
+                "required company should be payable with lands={use_lands}"
             );
+            reject(&mut game, Action::FinishAttackers);
+            game = extended;
         }
         act(&mut game, Action::FinishAttackers);
         assert_eq!(game.observe(attacker).attack_payment.unwrap().generic, 2);
