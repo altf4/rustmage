@@ -367,17 +367,21 @@ fn keeping_a_mana_activation_replays_the_frozen_converted_gain_once() {
     let producer = put(&mut game, caster, land.name(), Zone::Battlefield);
     let spell = put(&mut game, caster, "Opt", Zone::Hand);
     game.state.players[caster.index()].mana = [0; 6];
-    put(&mut game, caster, "Island", Zone::Battlefield);
     game.state.cast_rollback = Some(Box::new(cast_rollback::CastRollback::new(
         game.state.clone(),
         caster,
         spell,
     )));
-    act(&mut game, Action::AnnounceCast { card: spell });
-    choose(
-        &mut game,
-        |action| matches!(action, Action::ActivateMana { card, .. } | Action::TapMana { card } if *card == producer),
-    );
+    // Life-affecting mana activations are priority-only. Record the actual
+    // activation to test keeping its outcome after a cancelled proposal.
+    let production = game
+        .legal_actions()
+        .into_iter()
+        .find(|action| {
+            matches!(action, Action::ActivateMana { card, .. } | Action::TapMana { card } if *card == producer)
+        })
+        .unwrap();
+    record_mana_receipt(&mut game, production);
     assert_eq!(life(&game, caster), 18);
     game.finish_cast_rollback(false);
     assert_eq!(game.state.pending, Pending::ManaRollback { player: caster });
