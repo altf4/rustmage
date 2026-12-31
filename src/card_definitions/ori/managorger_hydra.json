@@ -66,5 +66,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "5c2e6baba8079601b87ed1759c05738491d0fed7b6ac4ab7c936a2cd56054666"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::managorger_hydra_grows_once_for_each_players_cast_even_when_countered"
+  ]
 }

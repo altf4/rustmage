@@ -81,5 +81,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "38b103f1be64cb879b7aefe7c5e7dd4968e28b880352d232c55753a40e3ddd09"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::zendikar_incarnate_recomputes_only_power_from_its_controllers_lands"
+  ]
 }

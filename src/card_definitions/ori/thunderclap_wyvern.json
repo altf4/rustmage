@@ -91,5 +91,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "2297f19d4d7d42c86397bfb1cb362100312689c30672b92c3814a3715d15861b"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::thunderclap_wyvern_flashes_in_and_boosts_only_its_other_flyers"
+  ]
 }

@@ -71,5 +71,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "badf6bce1c9fd15e67008f77b7e3a58a5881fbca337b1be180e76a802300a010"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::timberpack_wolf_counts_other_controlled_wolves_of_its_exact_name"
+  ]
 }

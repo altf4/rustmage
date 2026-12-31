@@ -71,5 +71,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "748fbe1a64f9108c2a6319eefa4793faaedf196098e6ee0bc9f0fd9c17236467"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::bounding_krasis_flashes_and_may_toggle_the_chosen_creature"
+  ]
 }

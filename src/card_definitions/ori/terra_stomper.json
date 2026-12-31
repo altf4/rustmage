@@ -66,5 +66,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "42c25fa7543dec3a7a4ffd785564933e84877d72534c3947638ff5deb2983cc0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::terra_stomper_survives_cancel_and_tramples_through_a_real_blocker"
+  ]
 }

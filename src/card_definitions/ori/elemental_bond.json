@@ -66,5 +66,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "809b53539009fdb4bc1886e21b9fdd52ff818599cde10501dcff50efcddfe6be"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::elemental_bond_draws_for_entry_power_even_if_the_entrant_shrinks"
+  ]
 }
