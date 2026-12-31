@@ -131,6 +131,7 @@ impl Inventory {
         range: std::ops::Range<usize>,
         purpose: mana_lots::Purpose,
         outstanding: &mut [u64; 6],
+        flexible: Option<&[u128; 64]>,
     ) {
         let start = range.start;
         let modes = &self.outputs[range];
@@ -147,6 +148,14 @@ impl Inventory {
                 > 1
         });
         if bundled {
+            // Rank bundles against the joint capacity of all ordinary
+            // one-mana sources. Two U/B lands can cover U and B or BB,
+            // but cannot supply the R lost by committing a bundle to UB.
+            let required = outstanding.map(|amount| amount as u32);
+            let required_mask = required
+                .iter()
+                .enumerate()
+                .fold(0u8, |mask, (i, &n)| mask | (u8::from(n != 0) << i));
             let (mode, output) = modes
                 .iter()
                 .enumerate()
@@ -162,7 +171,19 @@ impl Inventory {
                         .chain(m.bonus.total)
                         .map(u64::from)
                         .sum::<u64>();
+                    let remaining_payable = flexible.is_some_and(|sources| {
+                        let fixed = std::array::from_fn(|i| {
+                            u128::from(m.mana[i]) + u128::from(m.bonus.total[i])
+                        });
+                        (linked_planner().joint_colors_possible)(
+                            required,
+                            required_mask,
+                            fixed,
+                            sources,
+                        )
+                    });
                     (
+                        remaining_payable,
                         colored,
                         amount.min(self.need[GENERIC]),
                         std::cmp::Reverse(m.life),
@@ -437,21 +458,32 @@ impl<'g> Search<'_, 'g> {
             .windows(2)
             .map(|p| p[0]..p[1])
             .filter(|r| !r.is_empty());
-        // A land with exactly one ordinary output can only supply that
-        // color. Count these before flexible bundles, even when the
-        // bundle entered first. Keep the original order of payment slots.
+        // Index each ordinary source once, before choosing any indivisible
+        // bundle. A single-color source can always cover its own color.
+        // Keep alternatives together so a dual land can never count twice.
+        let mut flexible = None;
         for range in groups.clone() {
-            if let [fixed] = &inventory.outputs[range]
-                && fixed.bonus.total == [0; 6]
-                && fixed.mana.into_iter().map(u64::from).sum::<u64>() == 1
-            {
-                for (need, amount) in outstanding.iter_mut().zip(fixed.mana) {
-                    *need = need.saturating_sub(u64::from(amount));
+            let mut mask = 0usize;
+            for output in &inventory.outputs[range] {
+                if output.bonus.total != [0; 6]
+                    || output.mana.into_iter().map(u64::from).sum::<u64>() != 1
+                {
+                    mask = 0;
+                    break;
                 }
+                if let Some(color) = output.mana.iter().position(|&n| n == 1) {
+                    mask |= 1 << color;
+                }
+            }
+            if mask.is_power_of_two() {
+                let need = &mut outstanding[mask.trailing_zeros() as usize];
+                *need = need.saturating_sub(1);
+            } else if mask != 0 {
+                flexible.get_or_insert([0u128; 64])[mask] += 1;
             }
         }
         for range in groups {
-            inventory.finish_source(range, payment.purpose, &mut outstanding);
+            inventory.finish_source(range, payment.purpose, &mut outstanding, flexible.as_ref());
         }
         // Preserve an Aura, type grant or other material when an equivalent
         // payment can use a tap that leaves its producer on the battlefield.
