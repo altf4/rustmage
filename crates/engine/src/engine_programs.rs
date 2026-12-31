@@ -1752,6 +1752,9 @@ impl Game {
                             .as_ref()
                             .is_some_and(|cast| cast.web_slinging_return_mana_value.is_some())
                     }
+                    TriggerCondition::SelfEntersIfCastWithRevealedOrControlledSubtype => {
+                        same && event.cast_with_revealed_or_controlled_subtype
+                    }
                     TriggerCondition::SelfEvokedEnters => same && event.evoked,
                     TriggerCondition::SelfSpectacleEnters => same && event.spectacle,
                     TriggerCondition::SelfSurged => same && event.surged,
@@ -6126,6 +6129,9 @@ impl Game {
                             _ => movement.attachment = target.object,
                         }
                         movement.cast_event = item.actual_cast_event().map(Box::new);
+                        movement.cast_with_revealed_or_controlled_subtype = item
+                            .cast
+                            .is_some_and(CastInfo::revealed_or_controlled_subtype);
                         movement.x = item.x.unwrap_or(0);
                         movement.kicker_count =
                             item.cast.as_ref().map_or(0, CastInfo::kicker_count);
@@ -6175,6 +6181,8 @@ impl Game {
                             // object still has the selected half until the move.
                             self.state.objects[source.id as usize].card = source.card;
                             movement.cast_event = item.actual_cast_event().map(Box::new);
+                            movement.cast_with_revealed_or_controlled_subtype =
+                                item.cast.is_some_and(CastInfo::revealed_or_controlled_subtype);
                             movement.kicker_count =
                                 item.cast.as_ref().map_or(0, CastInfo::kicker_count);
                             movement.convokers = item.convokers().cloned();
@@ -6221,6 +6229,7 @@ impl Game {
                                             | EntryCounterAmount::IfNotCastOrZero(_)
                                             | EntryCounterAmount::IfEscaped { .. }
                                             | EntryCounterAmount::WebSlingingReturnedManaValue
+                                            | EntryCounterAmount::IfCastWithRevealedOrControlledSubtype(_)
                                     )
                                 })
                         }) || item.x.is_some()
@@ -6258,6 +6267,8 @@ impl Game {
                                 item.cast.is_some_and(|c| c.method == CastMethod::Sneak);
                             movement.warp_controller = item.delayed_warp_controller();
                             movement.cast_event = item.actual_cast_event().map(Box::new);
+                            movement.cast_with_revealed_or_controlled_subtype =
+                                item.cast.is_some_and(CastInfo::revealed_or_controlled_subtype);
                             movement.kicker_count =
                                 item.cast.as_ref().map_or(0, CastInfo::kicker_count);
                             movement.convokers = item.convokers().cloned();
@@ -6301,6 +6312,8 @@ impl Game {
                         } else {
                             let mut event = self.move_object_raw(source.id, Zone::Battlefield);
                             event.cast_event = item.actual_cast_event().map(Box::new);
+                            event.cast_with_revealed_or_controlled_subtype =
+                                item.cast.is_some_and(CastInfo::revealed_or_controlled_subtype);
                             event.convokers = item.convokers().cloned();
                             event.was_cast = item.cast.is_some() && !item.is_copy;
                             if event.moved && event.destination == Zone::Battlefield {
@@ -9593,6 +9606,11 @@ impl Game {
                         .cast
                         .is_some_and(|cast| cast.controlled_subtype_at_cast)
                     {
+                        self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
+                    }
+                }
+                Instruction::IfCastWithRevealedOrControlledSubtype { skip } => {
+                    if !item.cast.is_some_and(CastInfo::revealed_or_controlled_subtype) {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;
                     }
                 }

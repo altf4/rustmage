@@ -822,6 +822,8 @@ pub struct CardExtras {
     pub uncounterable_x_minimum: Option<u32>,
     /// This spell cannot be countered while its controller meets this live threshold.
     pub uncounterable_stat_minimum: Option<(StatValue, u16)>,
+    /// This spell protects itself if its casting choices or history qualify by subtype.
+    pub uncounterable_if_cast_with_revealed_or_controlled_subtype: bool,
     /// This Aura may enchant an artifact or a non-Aura enchantment.
     pub aura_artifact_or_non_aura_enchantment: bool,
     /// Live subtype accepted in addition to the listed kinds, or alone when the kind mask is zero.
@@ -1034,6 +1036,7 @@ impl CardExtras {
         uncounterable: false,
         uncounterable_x_minimum: None,
         uncounterable_stat_minimum: None,
+        uncounterable_if_cast_with_revealed_or_controlled_subtype: false,
         aura_artifact_or_non_aura_enchantment: false,
         aura_kind_or_subtype: None,
         enchant_legendary: false,

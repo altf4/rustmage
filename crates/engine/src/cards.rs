@@ -6172,6 +6172,10 @@ pub enum Instruction {
     IfCastWithControlledSubtype {
         skip: usize,
     },
+    /// Require the declared cast subtype or a reveal paid as an additional cost.
+    IfCastWithRevealedOrControlledSubtype {
+        skip: usize,
+    },
     /// Compare the selected alternative cost, including for a copied spell.
     IfMayhemPaid {
         paid: bool,
@@ -13223,6 +13227,8 @@ pub enum EntryCounterAmount {
     CastPayment(EntryPaymentCount),
     /// Last battlefield mana value of the creature returned to Web-sling this entrant.
     WebSlingingReturnedManaValue,
+    /// Counters for an entrant that carried the subtype qualification on the stack.
+    IfCastWithRevealedOrControlledSubtype(u16),
     ControlledCreatureDeaths,
     GreatestOtherCreaturePower,
     /// The total loyalty on planeswalkers already controlled before this entry event.
@@ -15705,6 +15711,7 @@ pub enum TriggerCondition {
     /// Each creature entering from your graveyard or resolving after you cast it from there.
     CreatureEntersFromOrCastFromYourGraveyard,
     SelfEntersWithWebSlinging,
+    SelfEntersIfCastWithRevealedOrControlledSubtype,
     SelfEvokedEnters,
     /// The selected alternative cost belongs to this exact spell or spell copy.
     SelfSpectacleEnters,
@@ -18254,6 +18261,10 @@ impl Card {
     #[doc(hidden)]
     pub fn uncounterable_stat_minimum(self) -> Option<(StatValue, u16)> {
         authored::extras(self).uncounterable_stat_minimum
+    }
+    #[doc(hidden)]
+    pub fn uncounterable_if_cast_with_revealed_or_controlled_subtype(self) -> bool {
+        authored::extras(self).uncounterable_if_cast_with_revealed_or_controlled_subtype
     }
     #[doc(hidden)]
     pub fn exhaust_mask(self) -> u64 {

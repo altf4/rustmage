@@ -359,6 +359,12 @@ impl Game {
                     .as_deref()
                     .is_some_and(|ids| ids.contains(&victim.id))
                     && !source.card.cannot_be_countered_at_x(victim.x)
+                    && !(source
+                        .card
+                        .uncounterable_if_cast_with_revealed_or_controlled_subtype()
+                        && victim
+                            .cast
+                            .is_some_and(CastInfo::revealed_or_controlled_subtype))
                     && !source
                         .card
                         .uncounterable_stat_minimum()

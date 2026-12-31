@@ -292,7 +292,8 @@ check_record!(
         attacking_entry_creature, skipped, reveal_hand, exile_free_until_end, public_origin,
         played_land, life_paid, early_entry_choice, entry_replacement_selected, offspring_paid,
         cast_payment, phyrexian_life, evoked, spectacle, surged, cast_for_impending, linked_cast_exile,
-        cast_event, convokers, cast_added_creature_types, cast_origin, warp_controller,
+        cast_event, cast_with_revealed_or_controlled_subtype, convokers,
+        cast_added_creature_types, cast_origin, warp_controller,
         blitz_paid, dash_paid, kicker_count, bargained, x, evidence_collected, counters
     ]
 );

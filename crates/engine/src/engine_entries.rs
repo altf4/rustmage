@@ -135,6 +135,8 @@ pub(super) struct EntryMove {
     pub cast_for_impending: bool,
     pub linked_cast_exile: legality_work::Rows<ObjectRef>,
     pub cast_event: Option<Box<CastPaymentEvent>>,
+    /// Subtype history of an actual cast, or a paid reveal copied from one.
+    pub cast_with_revealed_or_controlled_subtype: bool,
     pub convokers: Option<SharedVec<ObjectRef>>,
     /// Additive type effect following the exact spell into the prospective entry.
     pub cast_added_creature_types: &'static [&'static str],
@@ -860,6 +862,7 @@ impl EntryMove {
             cast_for_impending: false,
             linked_cast_exile: Default::default(),
             cast_event: None,
+            cast_with_revealed_or_controlled_subtype: false,
             convokers: None,
             cast_added_creature_types: &[],
             cast_origin: None,
@@ -2191,6 +2194,15 @@ impl Game {
                         .and_then(|movement| movement.cast_event.as_deref())
                         .and_then(|cast| cast.web_slinging_return_mana_value)
                         .unwrap_or(0),
+                    EntryCounterAmount::IfCastWithRevealedOrControlledSubtype(amount) => {
+                        if movement
+                            .is_some_and(|entry| entry.cast_with_revealed_or_controlled_subtype)
+                        {
+                            u64::from(amount)
+                        } else {
+                            0
+                        }
+                    }
                     EntryCounterAmount::StatIfKicked(_)
                         if movement.is_none_or(|m| m.kicker_count == 0) =>
                     {
@@ -2568,6 +2580,8 @@ impl Game {
                 ghost_results.push((event.after, source));
             }
             event.cast_event = movement.cast_event;
+            event.cast_with_revealed_or_controlled_subtype =
+                movement.cast_with_revealed_or_controlled_subtype;
             event.convokers = movement.convokers;
             if event.moved && event.destination == Zone::Battlefield && movement.sneak_paid {
                 self.record_sneak_entry(event.after);

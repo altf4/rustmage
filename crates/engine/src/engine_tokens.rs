@@ -345,6 +345,7 @@ impl Game {
                     returned_hand_observers: None,
                     battlefield_departure_observers: None,
                     was_cast: false,
+                    cast_with_revealed_or_controlled_subtype: false,
                     cast_origin: None,
                     evoked: false,
                     spectacle: false,

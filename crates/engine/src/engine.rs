@@ -1581,6 +1581,10 @@ pub struct CastInfo {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CastInfo {
+    pub(super) fn revealed_or_controlled_subtype(self) -> bool {
+        self.beheld == Some(true) || self.controlled_subtype_at_cast
+    }
+
     pub(super) fn choose_kicker(&mut self, slots: u8, independent: bool) {
         self.kicker = Some(slots != 0);
         self.kicker_slots = independent.then_some(slots);
@@ -3927,6 +3931,7 @@ pub struct ZoneChange {
     /// The replacement that moved this object also revealed its identity.
     pub(super) revealed_by_move: bool,
     pub(super) cast_event: Option<Box<CastPaymentEvent>>,
+    pub(super) cast_with_revealed_or_controlled_subtype: bool,
     pub(super) convokers: Option<SharedVec<ObjectRef>>,
     /// CR122.6a: intrinsic entry counters are put on by the incoming controller.
     pub(super) entry_counter_player: Option<Player>,
@@ -14870,6 +14875,7 @@ impl Game {
                 returned_hand_observers: None,
                 battlefield_departure_observers: None,
                 was_cast: false,
+                cast_with_revealed_or_controlled_subtype: false,
                 cast_origin: None,
                 evoked: false,
                 spectacle: false,
@@ -14937,6 +14943,7 @@ impl Game {
                 returned_hand_observers: None,
                 battlefield_departure_observers: None,
                 was_cast: false,
+                cast_with_revealed_or_controlled_subtype: false,
                 cast_origin: None,
                 evoked: false,
                 spectacle: false,
@@ -14977,6 +14984,7 @@ impl Game {
                 returned_hand_observers: None,
                 battlefield_departure_observers: None,
                 was_cast: false,
+                cast_with_revealed_or_controlled_subtype: false,
                 cast_origin: None,
                 evoked: false,
                 spectacle: false,
@@ -15782,6 +15790,7 @@ impl Game {
             returned_hand_observers,
             battlefield_departure_observers,
             was_cast: false,
+            cast_with_revealed_or_controlled_subtype: false,
             cast_origin: None,
             evoked: false,
             spectacle: false,
