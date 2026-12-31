@@ -2141,6 +2141,7 @@ impl Game {
                     | TriggerCondition::DayNightChanged
                     | TriggerCondition::AtStep { .. }
                     | TriggerCondition::FirstInvestigateThisTurn
+                    | TriggerCondition::BecomesRenowned { .. }
                     | TriggerCondition::AtStepWithLinkedExile { .. } => false,
                     TriggerCondition::Enters {
                         relation,

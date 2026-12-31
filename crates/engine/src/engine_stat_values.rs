@@ -2082,6 +2082,8 @@ impl Game {
             | AmountValue::TargetCreaturePower
             | AmountValue::EnteringCreaturePower
             | AmountValue::EnteringCreatureToughness
+            | AmountValue::RevealedCreaturePower
+            | AmountValue::RevealedCreatureToughness
             | AmountValue::SacrificedToughness
             | AmountValue::SourcePower
             | AmountValue::SourceToughness
