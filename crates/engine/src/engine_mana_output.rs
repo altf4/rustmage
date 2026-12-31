@@ -265,6 +265,10 @@ impl ManaOutput {
             Some(ManaOutputChoice::Allocation(mana)) => {
                 if let ManaProduction::Split(split) = domain {
                     split.contains(mana) && emit(mana)
+                } else if let ManaProduction::Combination { mask, amount } = domain {
+                    source_counter_cost::CounterMana::new(mask, [u32::MAX; 6])
+                        .contains(amount, mana)
+                        && emit(mana)
                 } else {
                     domain.visit(|m| m == mana && emit(m))
                 }
@@ -496,8 +500,15 @@ impl Game {
 
     /// One domain for the observation and checked raw/index actions. Only an
     /// owned paid activation has an enclosing payment promise to preserve.
-    pub(super) fn visit_effect_mana_choices(&self, mut emit: impl FnMut(Mana) -> bool) -> bool {
-        let Pending::EffectMana { production, .. } = self.state.pending else {
+    pub(super) fn visit_effect_mana_choices(
+        &self,
+        proposed: Option<&Action>,
+        mut emit: impl FnMut(Mana) -> bool,
+    ) -> bool {
+        let Pending::EffectMana {
+            production, player, ..
+        } = self.state.pending
+        else {
             return false;
         };
         if matches!(production, ManaProduction::Split(_)) {
@@ -513,6 +524,31 @@ impl Game {
         // A foreign choice can already have stranded the parent. CR605 requires
         // finishing this captured child before the existing rollback/replay.
         let escaping = self.mana_output_escaping();
+        if let ManaProduction::Combination { mask, amount } = production
+            && owned
+            && !self.mana_tap_bonus_active()
+        {
+            let receipt = self.mana_split_tap_receipt();
+            let domain = source_counter_cost::CounterMana::new(
+                mask,
+                receipt.unreplaced_capacity(self.mana_split_capacity(player)),
+            );
+            let requested = match proposed {
+                Some(Action::ChooseMana { production }) => Some(*production),
+                _ => None,
+            };
+            let preferred = self.mana_output_parent_goal().map_or([0; 6], |goal| {
+                let pool = self.state.players[goal.actor.index()].mana;
+                std::array::from_fn(|i| {
+                    receipt
+                        .unreplaced_required(u128::from(goal.required[i].saturating_sub(pool[i])))
+                        as u32
+                })
+            });
+            return domain.visit(amount, requested, preferred, |mana| {
+                (escaping || self.mana_output_choice_fundable(mana)) && emit(mana)
+            });
+        }
         production.visit(|mana| {
             if self.mana_tap_bonus_active() {
                 return (escaping || self.tap_bonus_choice_fundable(mana)) && emit(mana);
@@ -580,6 +616,20 @@ impl Game {
         let Some(mut output) = self.mana_output(&item, production) else {
             return false;
         };
+        if let ManaProduction::Combination { mask, amount: 0 } = output.recipe
+            && let Some((kind, _)) = output
+                .instance
+                .definition
+                .activation(output.instance.ability)
+                .variable_counter_mana()
+        {
+            let amount = u32::try_from(counters.get(kind)).capacity("selected mana amount");
+            output.recipe = if amount == 0 {
+                ManaProduction::Fixed([0; 6])
+            } else {
+                ManaProduction::Combination { mask, amount }
+            };
+        }
         if self.state.announcing.is_none() {
             output.resume = Some(Box::new(self.state.pending.clone()));
         }

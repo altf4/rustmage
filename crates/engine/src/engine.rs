@@ -1114,7 +1114,10 @@ struct IncarnationHistory {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl IncarnationHistory {
-    const EMPTY: Self = Self { flags: 0, delved_keywords: Keywords::NONE };
+    const EMPTY: Self = Self {
+        flags: 0,
+        delved_keywords: Keywords::NONE,
+    };
     const DEALT_DAMAGE: u8 = 1;
     const DEALT_COMBAT_DAMAGE: u8 = 1 << 1;
     const RENOWNED: u8 = 1 << 2;
@@ -7961,9 +7964,9 @@ impl Game {
                 }
             }
             Pending::EffectMana { .. } => {
-                if self
-                    .visit_effect_mana_choices(|production| emit(Action::ChooseMana { production }))
-                {
+                if self.visit_effect_mana_choices(proposed, |production| {
+                    emit(Action::ChooseMana { production })
+                }) {
                     return true;
                 }
             }

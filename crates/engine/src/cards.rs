@@ -1974,6 +1974,8 @@ pub enum ManaUnit {
     Colored(ChoiceColor),
     /// Choose one color for the entire amount, shared by all recipients.
     AnyColor,
+    /// Divide the amount in any combination of the five colors.
+    Combination,
     /// Divide the amount in any proportion between these two colors.
     Split(ChoiceColor, ChoiceColor),
 }
@@ -1988,6 +1990,10 @@ impl ManaUnit {
             Self::Colorless => ManaProduction::colorless(single()),
             Self::Colored(color) => ManaProduction::colored(color, single()),
             Self::AnyColor => ManaProduction::any_color(single()),
+            Self::Combination => ManaProduction::Combination {
+                mask: colors::ALL,
+                amount: single(),
+            },
             Self::Split(..) if amount == 0 => return None,
             Self::Split(first, second) => ManaProduction::Split(ManaSplit {
                 first,
@@ -3096,7 +3102,9 @@ pub enum EffectChoiceKind {
     /// Each player saves any number of their creatures within this signed power budget.
     KeepCreaturesWithinTotalPower(i128),
     /// Preserve the affected seats even after a player elects to keep none.
-    KeepUpToCreaturesThenSacrificeOthers { affected: [bool; 2] },
+    KeepUpToCreaturesThenSacrificeOthers {
+        affected: [bool; 2],
+    },
     /// Each player chooses an opposing permanent relative to the resolving controller.
     ExileOpposingPermanentsByEachPlayer(u64),
     /// Choose up to one nonbasic land per controller for a simultaneous destruction.
@@ -6811,7 +6819,9 @@ pub enum Instruction {
     /// Create a tapped, attacking token copy and independently choose its defender.
     CreateTargetCopyTappedAttacking,
     /// Tapped and attacking copy with the named delayed exile trigger at end of combat.
-    CreateTargetCopyTappedAttackingUntilEndOfCombat { ability: u16 },
+    CreateTargetCopyTappedAttackingUntilEndOfCombat {
+        ability: u16,
+    },
     /// Add one copiable triggered ability to the target's recipe before token entry.
     CreateTargetCopyWithTrigger {
         ability: u16,
@@ -8250,7 +8260,10 @@ pub enum Instruction {
     /// All other permanents of those types are then sacrificed simultaneously.
     SacrificePermanentsExceptEachPlayersChoice(u16),
     /// Affected players may save zero through the limit, then sacrifice their other creatures.
-    SacrificeCreaturesExceptUpTo { players: PlayerSet, maximum: u16 },
+    SacrificeCreaturesExceptUpTo {
+        players: PlayerSet,
+        maximum: u16,
+    },
     /// Each player keeps a nonland of each available type. Optionally let the
     /// spell's controller choose for both players. Sacrifice the rest together.
     SacrificeNonlandsExceptTypeChoices {
@@ -11297,10 +11310,10 @@ impl Instruction {
         matches!(
             self,
             Self::EventObjectDamagesOtherCreaturesAndPlayers(_)
-            | Self::DamageByObject {
-                actor: DamageActor::Event(_) | DamageActor::EventPower,
-                ..
-            }
+                | Self::DamageByObject {
+                    actor: DamageActor::Event(_) | DamageActor::EventPower,
+                    ..
+                }
         )
     }
 
@@ -17836,7 +17849,20 @@ impl ActivatedAbility {
         if self.cost.loyalty.is_some() || self.puts_source_on_library_bottom() {
             return None;
         }
-        if self.variable_counter_mana().is_some() {
+        if let Some((_, mask)) = self.variable_counter_mana() {
+            // The quantity is declared later. Retain the restriction from the
+            // printed ability when freezing the initial activation.
+            if mask == colors::ALL
+                && let Instruction::AddManaScaled { quality, .. } = self.program[1]
+            {
+                return Some(ManaProduction::Tagged {
+                    production: &ManaProduction::Combination {
+                        mask: colors::ALL,
+                        amount: 0,
+                    },
+                    quality,
+                });
+            }
             return Some(ManaProduction::Fixed([0; 6]));
         }
         match self.mana_program() {
@@ -17859,7 +17885,7 @@ impl ActivatedAbility {
     /// The amount is supplied by the selected counter payment, rather than the
     /// number of counters left on the source when it produces mana.
     #[doc(hidden)]
-    pub fn variable_counter_mana(&self) -> Option<(CounterKind, usize)> {
+    pub fn variable_counter_mana(&self) -> Option<(CounterKind, u8)> {
         let [
             Instruction::SourceCounterCost { kind },
             Instruction::AddManaScaled {
@@ -17873,19 +17899,20 @@ impl ActivatedAbility {
             return None;
         };
         if kind != paid
-            || **quality != ManaQuality::ORDINARY
+            || (*unit != ManaUnit::Combination && **quality != ManaQuality::ORDINARY)
             || self.targets.has_targets()
             || !self.cost.tap
             || self.origin != ActivationOrigin::Battlefield
         {
             return None;
         }
-        let color = match unit {
-            ManaUnit::Colorless => 5,
-            ManaUnit::Colored(color) => color.index(),
+        let mask = match unit {
+            ManaUnit::Colorless => 1 << 5,
+            ManaUnit::Colored(color) => 1 << color.index(),
+            ManaUnit::Combination => colors::ALL,
             _ => return None,
         };
-        Some((*kind, color))
+        Some((*kind, mask))
     }
 }
 

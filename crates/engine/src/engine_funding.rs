@@ -2354,7 +2354,17 @@ impl<'g> FundingState<'g> {
                 if auto_tap::limits::active() && !auto_tap::deterministic_output(recipe) {
                     auto_tap::limits::hand_off();
                 }
-                let quality = mana_lots::quality_from_world(self, recipe, id).map(|q| {
+                // Counter outputs below are concrete allocations of the
+                // ability's tagged recipe. Keep its original spending limits.
+                let printed = if counters.is_empty() {
+                    recipe
+                } else {
+                    key.definition
+                        .activation(key.ability)
+                        .mana_production()
+                        .or_rollback("counter mana")
+                };
+                let quality = mana_lots::quality_from_world(self, printed, id).map(|q| {
                     if ability.is_some() {
                         q.with_definition(key.definition)
                     } else {
@@ -2566,8 +2576,12 @@ impl<'g> FundingState<'g> {
                 } else {
                     !printed
                 }) || proposed.is_some_and(|a| {
-                    !matches!(a, Action::ActivateMana{ability,..} if *ability == index)
-                        || !auto_tap::deterministic_output(recipe)
+                    if ability.variable_counter_mana().is_some() {
+                        !matches!(a, Action::ActivateMana{ability,..} | Action::AnnounceMana{ability,..} if *ability == index)
+                    } else {
+                        !matches!(a, Action::ActivateMana{ability,..} if *ability == index)
+                            || !auto_tap::deterministic_output(recipe)
+                    }
                 }) || active.is_empty()
                     && goal
                         .source
@@ -2601,29 +2615,49 @@ impl<'g> FundingState<'g> {
                     continue;
                 }
                 let grant = from_template.then_some((source, definition, origin));
-                if let Some((kind, color)) = ability.variable_counter_mana() {
+                if let Some((kind, mask)) = ability.variable_counter_mana() {
                     let receipt = mana_tap_bonus::capture(self, goal.actor, id, false)
                         .with_event_effects(self, goal.actor, Some(source));
-                    let capacity = receipt.unreplaced_capacity(
-                        self.mana
-                            .map(|amount| u128::from(u32::MAX).saturating_sub(amount) as u32),
-                    )[color];
-                    let maximum = self.counter_count(id, kind).min(u64::from(capacity)) as u32;
-                    let mut output_for = |amount: u32| {
-                        let mut production = [0; 6];
-                        production[color] = amount;
-                        offer(
-                            ManaProduction::Fixed(production),
-                            Some(index),
-                            key(index, grant),
-                            false,
-                            None,
-                            Counters::of(kind, u64::from(amount)),
-                        );
+                    let domain = source_counter_cost::CounterMana::new(
+                        mask,
+                        self.projected_mana_split_capacity(&receipt),
+                    );
+                    let maximum = domain.limit(self.counter_count(id, kind));
+                    let preferred = if mask.is_power_of_two() {
+                        [0; 6]
+                    } else {
+                        goal_specific = true;
+                        std::array::from_fn(|i| {
+                            receipt.unreplaced_required(
+                                u128::from(goal.required[i]).saturating_sub(self.mana[i]),
+                            ) as u32
+                        })
                     };
-                    if let Some(Action::ActivateMana {
-                        counter_payment, ..
-                    }) = proposed
+                    let requested = match proposed {
+                        Some(Action::ActivateMana { production, .. }) => Some(*production),
+                        _ => None,
+                    };
+                    let mut output_for = |amount: u32| {
+                        domain.visit(amount, requested, preferred, |production| {
+                            offer(
+                                ManaProduction::Fixed(production),
+                                Some(index),
+                                key(index, grant),
+                                false,
+                                None,
+                                Counters::of(kind, u64::from(amount)),
+                            );
+                            false
+                        });
+                    };
+                    if let Some(
+                        Action::ActivateMana {
+                            counter_payment, ..
+                        }
+                        | Action::AnnounceMana {
+                            counter_payment, ..
+                        },
+                    ) = proposed
                     {
                         let amount = counter_payment.get(kind);
                         if amount <= u64::from(maximum)
@@ -2645,7 +2679,15 @@ impl<'g> FundingState<'g> {
                         let amounts = [
                             maximum,
                             amount_for(goal.mana_total()).max(1),
-                            amount_for(u128::from(goal.required[color])).max(1),
+                            amount_for(
+                                goal.required
+                                    .iter()
+                                    .enumerate()
+                                    .filter(|(i, _)| mask & (1 << i) != 0)
+                                    .map(|(_, &n)| u128::from(n))
+                                    .sum(),
+                            )
+                            .max(1),
                             1,
                             0,
                         ];
@@ -8548,6 +8590,22 @@ impl FundingState<'_> {
                 }
                 return self.visit_projected_mana_split(split, &bonus, finish);
             }
+            if let ManaProduction::Combination { mask, amount } = output.recipe
+                && output.choice.is_none()
+            {
+                let domain = source_counter_cost::CounterMana::new(
+                    mask,
+                    self.projected_mana_split_capacity(&bonus),
+                );
+                let preferred = self.game.mana_output_parent_goal().map_or([0; 6], |goal| {
+                    std::array::from_fn(|i| {
+                        bonus.unreplaced_required(
+                            u128::from(goal.required[i]).saturating_sub(self.mana[i]),
+                        ) as u32
+                    })
+                });
+                return domain.visit(amount, selected, preferred, finish);
+            }
             output.visit(self, amount, finish)
         } else if let Some(production) = a.production {
             finish(production)
@@ -8707,7 +8765,7 @@ impl Game {
     ) -> Option<bool> {
         let a = self.state.announcing.as_ref()?;
         let key = a.item.mana_activation_key()?;
-        let (kind, color) = key
+        let (kind, _) = key
             .definition
             .activation(key.ability)
             .variable_counter_mana()?;
@@ -8724,17 +8782,12 @@ impl Game {
             return Some(false);
         }
         let proposed = if let Some(amount) = requested {
-            let Ok(units) = u32::try_from(amount) else {
-                return Some(false);
-            };
-            let mut production = [0; 6];
-            production[color] = units;
-            Some(Action::ActivateMana {
+            // Query the amount independently of the eventual allocation.
+            Some(Action::AnnounceMana {
                 card,
                 ability: key.ability,
-                payment: [0; 6],
                 counter_payment: Counters::of(kind, amount),
-                production,
+                production: [0; 6],
             })
         } else {
             None

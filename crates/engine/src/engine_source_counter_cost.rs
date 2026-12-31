@@ -1,5 +1,92 @@
 //! Real nonmana source quantities and untargeted resolution counter costs.
 use super::*;
+
+/// Allocation domain after reserving pool space for mana replacements. Fixed
+/// and flexible storage abilities share the same quantity and membership code.
+#[derive(Clone, Copy)]
+pub(super) struct CounterMana {
+    capacity: Mana,
+}
+
+impl CounterMana {
+    pub(super) fn new(mask: u8, available: Mana) -> Self {
+        Self {
+            capacity: std::array::from_fn(|i| {
+                if mask & (1 << i) == 0 {
+                    0
+                } else {
+                    available[i]
+                }
+            }),
+        }
+    }
+
+    pub(super) fn limit(self, counters: u64) -> u32 {
+        counters.min(u64::from(
+            self.capacity.into_iter().fold(0u32, u32::saturating_add),
+        )) as u32
+    }
+
+    pub(super) fn contains(self, amount: u32, output: Mana) -> bool {
+        output.iter().map(|&n| u64::from(n)).sum::<u64>() == u64::from(amount)
+            && output
+                .into_iter()
+                .zip(self.capacity)
+                .all(|(n, cap)| n <= cap)
+    }
+
+    /// Enumerate small choices exactly. Larger domains accept any exact raw
+    /// allocation. Supply bounded indexed choices covering each color and
+    /// the enclosing payment's unmet colored requirements before generic mana.
+    pub(super) fn visit(
+        self,
+        amount: u32,
+        requested: Option<Mana>,
+        preferred: Mana,
+        mut emit: impl FnMut(Mana) -> bool,
+    ) -> bool {
+        if let Some(output) = requested {
+            return self.contains(amount, output) && emit(output);
+        }
+        if amount <= 5 {
+            return crate::cards::visit_mana_splits(
+                self.capacity.map(u64::from),
+                u64::from(amount),
+                |m| emit(m.map(|n| n as u32)),
+            );
+        }
+        let mut seen = [[0; 6]; 12];
+        let mut count = 0;
+        for needs in [preferred, [0; 6]] {
+            for start in 0..6 {
+                if self.capacity[start] == 0 {
+                    continue;
+                }
+                let mut left = amount;
+                let mut output = [0; 6];
+                for plan in [needs, self.capacity] {
+                    for offset in 0..6 {
+                        let i = (start + offset) % 6;
+                        let units = left.min(plan[i]).min(self.capacity[i] - output[i]);
+                        output[i] += units;
+                        left -= units;
+                    }
+                }
+                if left == 0 && !seen[..count].contains(&output) {
+                    if emit(output) {
+                        return true;
+                    }
+                    seen[count] = output;
+                    count += 1;
+                }
+            }
+            if preferred == [0; 6] {
+                break;
+            }
+        }
+        false
+    }
+}
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl SpellView {
     pub(super) fn source_counter_mana_x(&self) -> Option<CounterKind> {
@@ -47,7 +134,7 @@ impl Game {
         proposed: Option<&Action>,
         mut visit: impl FnMut(Counters) -> bool,
     ) -> bool {
-        let Some((kind, color)) = ability.variable_counter_mana() else {
+        let Some((kind, mask)) = ability.variable_counter_mana() else {
             return self.visit_activation_counter_payments(
                 actor,
                 ability,
@@ -55,7 +142,9 @@ impl Game {
                 visit,
             );
         };
-        let maximum = self.variable_mana_counter_limit(actor, source, kind, color);
+        let maximum = self
+            .counter_mana_domain(actor, source, mask)
+            .limit(self.counter_count(source, kind));
         if let Some(Action::ActivateMana {
             counter_payment, ..
         }) = proposed
@@ -74,18 +163,17 @@ impl Game {
         }
     }
 
-    pub(super) fn variable_mana_counter_limit(
+    pub(super) fn counter_mana_domain(
         &self,
         actor: Player,
         source: CardId,
-        kind: CounterKind,
-        color: usize,
-    ) -> u32 {
+        mask: u8,
+    ) -> CounterMana {
         let pool = self.state.players[actor.index()].mana;
         let capacity = mana_tap_bonus::capture(self, actor, source, false)
             .with_event_effects(self, actor, Some(self.object_ref(source)))
-            .unreplaced_capacity(pool.map(|amount| u32::MAX - amount))[color];
-        self.counter_count(source, kind).min(u64::from(capacity)) as u32
+            .unreplaced_capacity(pool.map(|amount| u32::MAX - amount));
+        CounterMana::new(mask, capacity)
     }
 
     /// At most one amount per distinct eligible target mana value, even if the
@@ -170,13 +258,11 @@ impl Game {
             None => self.counter_count(source.id, kind),
         };
         let definition = source.card.activation(ability);
-        if let Some((_, color)) = definition.variable_counter_mana() {
-            maximum = u64::from(self.variable_mana_counter_limit(
-                a.item.controller,
-                source.id,
-                kind,
-                color,
-            ));
+        if let Some((_, mask)) = definition.variable_counter_mana() {
+            maximum = u64::from(
+                self.counter_mana_domain(a.item.controller, source.id, mask)
+                    .limit(maximum),
+            );
         }
         let mut minimum = if let Some((_, base)) = definition.counter_target_ceiling() {
             self.counter_target_minimum(&a.item, base)?
@@ -331,12 +417,19 @@ impl Game {
             _ => unreachable!("activated counter cost"),
         };
         let exact = legality_work::rows(definition.program).contains(&Instruction::TargetsExactlyX);
-        if let Some((_, color)) = definition.variable_counter_mana() {
+        if let Some((_, mask)) = definition.variable_counter_mana() {
+            let amount = u32::try_from(amount).capacity("selected mana amount");
             let mut production = [0; 6];
-            production[color] = u32::try_from(amount).capacity("selected mana amount");
+            if mask.is_power_of_two() {
+                production[mask.trailing_zeros() as usize] = amount;
+            }
             a.production = Some(production);
             if let Some(output) = a.mana_output.as_mut() {
-                output.recipe = ManaProduction::Fixed(production);
+                output.recipe = if amount == 0 || mask.is_power_of_two() {
+                    ManaProduction::Fixed(production)
+                } else {
+                    ManaProduction::Combination { mask, amount }
+                };
             }
         }
         if exact {

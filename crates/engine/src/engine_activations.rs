@@ -1187,16 +1187,27 @@ impl Game {
                             cost,
                         );
                         if rows.visit(cost.required, cost.generic, |payment| {
-                            if let Some((kind, color)) = variable_mana {
-                                let mut production = [0; 6];
-                                production[color] = counter_payment.get(kind) as u32;
-                                return emit(Action::ActivateMana {
-                                    card,
-                                    ability: index as u16,
-                                    payment,
-                                    counter_payment: counter_payment.clone(),
-                                    production,
-                                });
+                            if let Some((kind, mask)) = variable_mana {
+                                let requested = match proposed {
+                                    Some(Action::ActivateMana { production, .. }) => {
+                                        Some(*production)
+                                    }
+                                    _ => None,
+                                };
+                                return self.counter_mana_domain(actor, card, mask).visit(
+                                    counter_payment.get(kind) as u32,
+                                    requested,
+                                    [0; 6],
+                                    |production| {
+                                        emit(Action::ActivateMana {
+                                            card,
+                                            ability: index as u16,
+                                            payment,
+                                            counter_payment: counter_payment.clone(),
+                                            production,
+                                        })
+                                    },
+                                );
                             }
                             if let Some(production) = ability.mana_production() {
                                 return self.visit_activation_mana_outputs(

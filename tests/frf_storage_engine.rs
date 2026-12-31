@@ -1,0 +1,160 @@
+use crate::support::*;
+use rustmage_core::{
+    cards::{authored::CardRules, *},
+    engine::*,
+};
+const P: Player = Player::P0;
+const STORAGE: CounterKind = CounterKind::Storage;
+const LAND: CardRules = CardRules {
+    effect: Effect::Land,
+    activated: &[ActivatedAbility::tap(&[
+        Instruction::SourceCounterCost { kind: STORAGE },
+        Instruction::AddManaScaled {
+            players: PlayerSet::Controller,
+            unit: ManaUnit::Combination,
+            amount: AmountValue::PaidSourceCounterQuantity(STORAGE),
+            quality: &ManaQuality::restricted(ManaRestriction::SubtypeSpellOrActivation("Dragon")),
+        },
+    ])],
+    ..CardRules::EMPTY
+};
+fn game_with_land(n: u64) -> (Game, CardId) {
+    let mut g = scenario(P);
+    let land = put(&mut g, P, "Rogue's Passage", Zone::Battlefield);
+    g.state.players[0].mana = [0; 6];
+    if n > 0 {
+        g.add_counter(land, STORAGE, n);
+    }
+    (g, land)
+}
+fn tap(card: CardId, n: u64, production: Mana) -> Action {
+    Action::ActivateMana {
+        card,
+        ability: 0,
+        counter_payment: Counters::of(STORAGE, n),
+        payment: [0; 6],
+        production,
+    }
+}
+fn start(card: CardId) -> Action {
+    Action::AnnounceMana {
+        card,
+        ability: 0,
+        counter_payment: Counters::default(),
+        production: [0; 6],
+    }
+}
+
+#[test]
+fn storage_allocation_is_exact_and_restricted_on_both_spells_and_activations() {
+    let _fixture = fixture_rules::activate(&[(Card::from_name("Rogue's Passage").unwrap(), &LAND)]);
+    let (mut g, land) = game_with_land(3);
+    let mixed = [0, 1, 0, 1, 0, 0];
+    let mut zero = g.clone();
+    act(&mut zero, tap(land, 0, [0; 6]));
+    assert!(zero.object_view(land).tapped);
+    assert_eq!(zero.counter_count(land, STORAGE), 3);
+    assert_eq!(zero.state.players[0].mana, [0; 6]);
+    reject(&mut g, tap(land, 1, mixed));
+    reject(&mut g, tap(land, 2, [0, 1, 0, 0, 0, 1]));
+    reject(&mut g, tap(land, 4, [0, 2, 0, 2, 0, 0]));
+    let shock = put(&mut g, P, "Shock", Zone::Hand);
+    reject(&mut g, Action::AnnounceCast { card: shock });
+    act(&mut g, tap(land, 2, mixed));
+    assert!(g.object_view(land).tapped);
+    assert_eq!(g.state.players[0].mana, mixed);
+    assert_eq!(g.counter_count(land, STORAGE), 1);
+    reject(&mut g, Action::AnnounceCast { card: shock });
+    let dragon = put(&mut g, P, "Sprite Dragon", Zone::Hand);
+    let mut cast_game = g.clone();
+    announce(&mut cast_game, dragon, &[]);
+    settle(&mut cast_game);
+    assert!(cast_game.on_battlefield(dragon));
+    assert_eq!(cast_game.state.players[0].mana, [0; 6]);
+    let shivan = put(&mut g, P, "Shivan Dragon", Zone::Battlefield);
+    act(
+        &mut g,
+        Action::AnnounceActivate {
+            card: shivan,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    pay(&mut g);
+    settle(&mut g);
+    assert_eq!(stats(&g, shivan), (6, 5));
+    assert_eq!(g.state.players[0].mana, [0, 1, 0, 0, 0, 0]);
+}
+
+#[test]
+fn nested_storage_only_offers_splits_that_complete_the_enclosing_payment() {
+    let _fixture = fixture_rules::activate(&[(Card::from_name("Rogue's Passage").unwrap(), &LAND)]);
+    let (mut g, land) = game_with_land(3);
+    let dragon = put(&mut g, P, "Sprite Dragon", Zone::Hand);
+    act(&mut g, Action::AnnounceCast { card: dragon });
+    let mut direct = g.clone();
+    let mixed = [0, 1, 0, 1, 0, 0];
+    reject(&mut direct, tap(land, 2, [0, 0, 0, 2, 0, 0]));
+    act(&mut direct, tap(land, 2, mixed));
+    pay(&mut direct);
+    act(&mut g, start(land));
+    assert_eq!(g.source_counter_choice().unwrap().minimum, 2);
+    reject(&mut g, Action::ChooseSourceCounterAmount { amount: 1 });
+    act(&mut g, Action::ChooseSourceCounterAmount { amount: 2 });
+    if !g.object_view(land).tapped {
+        pay(&mut g);
+    }
+    reject(
+        &mut g,
+        Action::ChooseMana {
+            production: [0, 0, 0, 2, 0, 0],
+        },
+    );
+    assert_eq!(
+        g.legal_actions(),
+        vec![Action::ChooseMana { production: mixed }]
+    );
+    act(&mut g, Action::ChooseMana { production: mixed });
+    pay(&mut g);
+    for game in [&mut direct, &mut g] {
+        settle(game);
+        assert_eq!(game.counter_count(land, STORAGE), 1);
+        assert_eq!(game.state.players[0].mana, [0; 6]);
+        assert!(game.on_battlefield(dragon));
+    }
+}
+
+#[test]
+fn large_counter_payments_have_bounded_menus_and_arbitrary_checked_color_allocations() {
+    let _fixture = fixture_rules::activate(&[(Card::from_name("Rogue's Passage").unwrap(), &LAND)]);
+    let (mut g, land) = game_with_land(u64::from(u32::MAX));
+    assert!(g.legal_actions().len() < 40);
+    act(&mut g, start(land));
+    assert_eq!(
+        g.source_counter_choice().unwrap().maximum,
+        u64::from(u32::MAX)
+    );
+    act(
+        &mut g,
+        Action::ChooseSourceCounterAmount {
+            amount: 1_000_000_000,
+        },
+    );
+    if !g.object_view(land).tapped {
+        pay(&mut g);
+    }
+    assert!((5..=12).contains(&g.legal_actions().len()));
+    let mixed = [1, 2, 3, 4, 999_999_990, 0];
+    reject(
+        &mut g,
+        Action::ChooseMana {
+            production: [1, 2, 3, 4, 999_999_991, 0],
+        },
+    );
+    act(&mut g, Action::ChooseMana { production: mixed });
+    assert_eq!(g.state.players[0].mana, mixed);
+    assert_eq!(
+        g.counter_count(land, STORAGE),
+        u64::from(u32::MAX) - 1_000_000_000
+    );
+}

@@ -384,7 +384,7 @@ check_record!(
         spell_kinds_prohibited_this_turn,
         noncreature_prohibited_players_until_next_turn,
         own_spell_kinds_prohibited_next_turn, own_spell_kinds_prohibited_this_turn,
-        next_noncreature_artifact_affinity,
+        next_noncreature_artifact_affinity, next_hand_instant_sorcery_return,
         graveyard_spells_and_exile_cards, controlled_planeswalker_loyalty_twice
     ]
 );
