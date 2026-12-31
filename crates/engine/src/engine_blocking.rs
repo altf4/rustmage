@@ -203,7 +203,7 @@ impl StaticBlockRules {
             }
             if let Some(bearer) = object.attached_to
                 && game.active_rule_fragment(source, |fragment| {
-                    *fragment == AttachedCanBlockOnlyFlying
+                    matches!(fragment, AttachedCanBlockOnlyFlying)
                 })
             {
                 rules
