@@ -16,7 +16,13 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 }),
                 ..ActivationCost::ZERO
             },
-            &[Instruction::ReturnSourceToHand(TargetZone::Graveyard)],
+            &[
+                Instruction::If {
+                    guard: StepGuard::SourceInYourGraveyard,
+                    skip: 1,
+                },
+                Instruction::ReturnSourceToHand(TargetZone::Graveyard),
+            ],
         )
     }],
     ..CardRules::EMPTY

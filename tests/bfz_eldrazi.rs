@@ -267,6 +267,67 @@ fn behemoth_uses_two_eldrazi_scions_to_return_at_sorcery_speed() {
 }
 
 #[test]
+fn copied_behemoth_ability_leaves_it_in_the_owners_graveyard() {
+    let owner = Player::P0;
+    let opponent = owner.other();
+    let mut game = scenario(owner);
+    let behemoth = put(&mut game, owner, "Deathless Behemoth", Zone::Graveyard);
+    let first = put(&mut game, owner, "Universal Automaton", Zone::Battlefield);
+    let second = put(&mut game, owner, "Changeling Outcast", Zone::Battlefield);
+    let favor = put(&mut game, opponent, "Return the Favor", Zone::Hand);
+    let source = game.object_ref(behemoth);
+
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: behemoth,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    for card in [first, second] {
+        let object = game.object_ref(card);
+        act(&mut game, Action::ChooseAdditionalCost { object });
+    }
+    if game
+        .legal_actions()
+        .contains(&Action::FinishAdditionalCostGroup)
+    {
+        act(&mut game, Action::FinishAdditionalCostGroup);
+    }
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(&mut game);
+    }
+    let ability = game.state.stack.last().unwrap().id;
+
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::AnnounceCast { card: favor });
+    act(&mut game, Action::ChooseMode { mode: 0 });
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Stack(ability),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+    pass_pair(&mut game);
+    let copy = game.state.stack.last().unwrap();
+    assert!(copy.is_copy);
+    assert_eq!(copy.controller, opponent);
+
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(behemoth).zone, Zone::Graveyard);
+    assert_eq!(game.object_ref(behemoth), source);
+    assert_eq!(game.state.stack.last().unwrap().id, ability);
+
+    pass_pair(&mut game);
+    assert_eq!(game.object_view(behemoth).zone, Zone::Hand);
+}
+
+#[test]
 fn despoiler_gets_four_entry_counters_only_after_processing_two_cards() {
     let player = Player::P1;
     let mut game = scenario(player);

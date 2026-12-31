@@ -88,6 +88,7 @@
     }
   ],
   "rules_tests": [
-    "bfz_eldrazi::behemoth_uses_two_eldrazi_scions_to_return_at_sorcery_speed"
+    "bfz_eldrazi::behemoth_uses_two_eldrazi_scions_to_return_at_sorcery_speed",
+    "bfz_eldrazi::copied_behemoth_ability_leaves_it_in_the_owners_graveyard"
   ]
 }
