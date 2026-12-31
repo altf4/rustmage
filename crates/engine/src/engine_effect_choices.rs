@@ -68,6 +68,7 @@ pub(super) struct EffectChoice {
     pub source: ObjectRef,
     pub required: [u32; 2],
     pub selected: [legality_work::Rows<ObjectRef>; 2],
+    frozen_candidates: Option<Box<legality_work::Rows<ObjectRef>>>,
     pub skip_to: Option<usize>,
     pub greatest_value: [Option<i128>; 2],
     negative_power_totals: [i128; 2],
@@ -101,6 +102,7 @@ impl EffectChoice {
             filter: SacrificeFilter::ANY,
             required: [0; 2],
             selected: Default::default(),
+            frozen_candidates: None,
             skip_to: None,
             variable_discard: None,
             discarded: None,
@@ -131,6 +133,9 @@ impl EffectChoice {
                 .sum::<usize>()
                 + self.discarded.as_ref().map_or(0, |rows| rows.len()))
                 * std::mem::size_of::<ObjectRef>()
+            + self.frozen_candidates.as_ref().map_or(0, |rows| {
+                std::mem::size_of_val(&**rows) + rows.len() * std::mem::size_of::<ObjectRef>()
+            })
     }
 }
 /// Per-decision index of previous, exact incarnations. Candidates are
@@ -514,6 +519,7 @@ impl Game {
                     .as_deref()
                     .map_or(&[][..], |rows| rows.as_slice()),
             ),
+            _ if choice.frozen_candidates.is_some() => (0, &[][..]),
             _ => (self.state.objects.len(), &[][..]),
         };
         (0..arena_len)
@@ -522,6 +528,15 @@ impl Game {
             .filter(move |&object| {
                 self.indexed_effect_candidate(choice, player, object, true, &picks)
             })
+            .chain(
+                choice
+                    .frozen_candidates
+                    .iter()
+                    .flat_map(|rows| (0..rows.len()).filter_map(|index| rows.get(index).copied()))
+                    .filter(|&object| {
+                        self.on_battlefield(object.card) && self.object_ref(object.card) == object
+                    }),
+            )
     }
     pub(super) fn effect_choice_candidate(
         &self,
@@ -556,6 +571,13 @@ impl Game {
         enforce_sacrifice_prohibition: bool,
         picks: &EffectPicks<'_>,
     ) -> bool {
+        if let Some(candidates) = &choice.frozen_candidates {
+            return self.on_battlefield(object.card)
+                && self.object_ref(object.card) == object
+                && candidates
+                    .search_ordered_key(&object.card, |candidate| candidate.card)
+                    .is_ok_and(|index| candidates.get(index) == Some(&object));
+        }
         if matches!(
             choice.kind,
             EffectChoiceKind::KeepGraveyardCardsThenExileOthers
@@ -2111,6 +2133,62 @@ impl Game {
             false,
             None,
         )
+    }
+
+    pub(super) fn bolster(&mut self, item: &SpellView, amount: AmountValue) -> bool {
+        let amount = u64::try_from(self.item_amount(amount, item))
+            .capacity("bolster counter amount exhausted");
+        let candidates = ability_evaluation::during_visit(self, || {
+            let query = self.characteristic_query().with_stat_provider_index();
+            let mut minimum = i128::MAX;
+            let mut candidates = Vec::new();
+            for (index, object) in self.state.objects.iter().enumerate() {
+                if object.zone != Zone::Battlefield || object.controller != item.controller {
+                    continue;
+                }
+                let card = index as CardId;
+                if !query.is_creature(card) {
+                    continue;
+                }
+                let toughness = query.stats(card).toughness;
+                if toughness < minimum {
+                    minimum = toughness;
+                    candidates.clear();
+                }
+                if toughness == minimum {
+                    candidates.push(self.object_ref(card));
+                }
+            }
+            candidates
+        });
+        match candidates.as_slice() {
+            [] => false,
+            [recipient] => {
+                self.effect_counter(
+                    recipient.card,
+                    CounterKind::PlusOne,
+                    amount,
+                    replacements::ResumeMode::Program,
+                );
+                false
+            }
+            _ => {
+                let player = item.controller;
+                let mut choice = EffectChoice::for_item(
+                    item,
+                    EffectChoiceKind::CountersOnChosenPermanent {
+                        kind: CounterKind::PlusOne,
+                        amount,
+                    },
+                    1,
+                );
+                choice.required[player.index()] = 1;
+                choice.frozen_candidates = Some(Box::new(candidates.into()));
+                self.state.active_resolution_mut().choice = Some(Box::new(choice));
+                self.state.pending = Pending::EffectChoice { player };
+                true
+            }
+        }
     }
     pub(super) fn start_repeated_mixed_exile(
         &mut self,

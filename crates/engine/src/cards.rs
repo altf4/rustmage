@@ -10458,6 +10458,8 @@ pub enum Instruction {
         kind: CounterKind,
         amount: AmountValue,
     },
+    /// Put this many +1/+1 counters on one of your creatures with the least toughness.
+    Bolster(AmountValue),
     /// Simultaneously place one on each current attacking creature with this counter.
     PutCounterOnAttackersWithCounter(CounterKind),
     PutCountersThenScheduleEndStep {
@@ -11666,6 +11668,7 @@ impl Instruction {
             }
             | Self::PutCountersOnManifested { amount: value, .. }
             | Self::PutCounters { amount: value, .. }
+            | Self::Bolster(value)
             | Self::PutHandCreatureAttacking { maximum: value }
             | Self::PutHandFilteredUpTo { maximum: value, .. }
             | Self::PutHandLands { maximum: value, .. }

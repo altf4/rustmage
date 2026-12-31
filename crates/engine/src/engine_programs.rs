@@ -21107,6 +21107,11 @@ impl Game {
                         }
                     }
                 }
+                Instruction::Bolster(amount) => {
+                    if self.bolster(&item, amount) {
+                        return Ok(());
+                    }
+                }
                 Instruction::PutCounters { .. }
                 | Instruction::PutCountersThenScheduleEndStep { .. }
                 | Instruction::PutSavedCounters { .. }
