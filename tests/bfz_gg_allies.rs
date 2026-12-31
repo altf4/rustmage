@@ -1,0 +1,124 @@
+//! Green and multicolor Allies, Rally, and their spells.
+use crate::support::*;
+use rustmage_core::{cards::*, engine::*};
+
+fn passes(game: &mut Game) {
+    act(game, Action::Pass);
+    act(game, Action::Pass);
+}
+
+fn target(id: CardId) -> Action {
+    Action::ChooseTarget {
+        target: Target::Card(id),
+    }
+}
+
+#[test]
+fn munda_reveals_the_chosen_allies_and_keeps_top_and_bottom_orders_private() {
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let [first_ally, bear, second_ally, land] = [
+        "Tajuru Stalwart",
+        "Grizzly Bears",
+        "Zada's Commando",
+        "Mountain",
+    ]
+    .map(|name| put(&mut game, player, name, Zone::Library));
+    let original_order = game.state.players[player.index()].library.clone();
+    let munda = put(&mut game, player, "Munda, Ambush Leader", Zone::Hand);
+    cast(&mut game, munda, None);
+    passes(&mut game);
+    assert!(game.keywords(munda).contains(Keywords::HASTE));
+    passes(&mut game);
+
+    let mut decline = game.clone();
+    act(&mut decline, Action::ChooseOptional { accept: false });
+    assert_eq!(
+        decline.state.players[player.index()].library,
+        original_order
+    );
+    assert!(decline.observe(enemy).zone_reveals.is_empty());
+
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(
+        game.observe(player)
+            .library_selection
+            .unwrap()
+            .remaining
+            .len(),
+        4
+    );
+    assert!(game.observe(enemy).library_selection.is_none());
+    for card in [bear, land] {
+        reject(&mut game, Action::SelectLibrary { card });
+    }
+    for card in [second_ally, first_ally] {
+        act(&mut game, Action::SelectLibrary { card });
+    }
+    assert!(game.observe(enemy).zone_reveals.is_empty());
+    act(&mut game, Action::FinishLibrarySelection);
+    let visible = game.observe(enemy).zone_reveals;
+    assert_eq!(visible.len(), 2);
+    for id in [first_ally, second_ally] {
+        assert!(visible.iter().any(|entry| {
+            entry.owner == player
+                && entry.from == Zone::Library
+                && entry.card == game.object_view(id).card
+        }));
+    }
+    assert!(game.observe(enemy).library_selection.is_none());
+    for card in [land, bear] {
+        act(&mut game, Action::OrderLibraryBottom { card });
+    }
+    settle(&mut game);
+    let library = &game.state.players[player.index()].library;
+    assert_eq!(&library[..2], &[bear, land]);
+    assert_eq!(&library[library.len() - 2..], &[first_ally, second_ally]);
+    assert!(game.observe(enemy).known_library_top[player.index()].is_none());
+}
+
+#[test]
+fn march_enforces_eight_total_mana_value_and_returns_allies_as_one_batch() {
+    let player = Player::P1;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let spell = put(&mut game, player, "March from the Tomb", Zone::Hand);
+    let [beastmaster, commando, ninth, own_nonally, opposing_ally] = [
+        (player, "Tajuru Beastmaster"),
+        (player, "Zada's Commando"),
+        (player, "Cliffside Lookout"),
+        (player, "Grizzly Bears"),
+        (enemy, "Zada's Commando"),
+    ]
+    .map(|(owner, name)| put(&mut game, owner, name, Zone::Graveyard));
+    let bear = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    act(&mut game, Action::AnnounceCast { card: spell });
+
+    let mut zero = game.clone();
+    act(&mut zero, Action::FinishTargets);
+    pay(&mut zero);
+    settle(&mut zero);
+    assert_eq!(zero.object_view(beastmaster).zone, Zone::Graveyard);
+    assert_eq!(zero.object_view(commando).zone, Zone::Graveyard);
+
+    for id in [own_nonally, opposing_ally] {
+        reject(&mut game, target(id));
+    }
+    act(&mut game, target(beastmaster));
+    act(&mut game, target(commando));
+    reject(&mut game, target(ninth));
+    act(&mut game, Action::FinishTargets);
+    pay(&mut game);
+    passes(&mut game);
+    assert!(game.on_battlefield(beastmaster) && game.on_battlefield(commando));
+    assert_eq!(stats(&game, bear), (2, 2));
+    assert!(matches!(game.state.pending, Pending::OrderTriggers { .. }));
+    choose(&mut game, |action| {
+        matches!(action, Action::PutTrigger { .. })
+    });
+    assert_eq!(game.state.stack.len(), 2);
+    settle(&mut game);
+    assert_eq!(stats(&game, bear), (4, 4));
+    assert_eq!(game.object_view(ninth).zone, Zone::Graveyard);
+}

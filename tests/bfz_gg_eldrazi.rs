@@ -60,3 +60,50 @@ fn sire_exiles_from_the_land_entrant_after_that_land_changes_control() {
         assert_eq!(game.object_view(id).zone, Zone::Hand);
     }
 }
+
+#[test]
+fn sire_triggers_once_per_land_in_an_opposing_batch_and_ignores_own_lands() {
+    let opponent = Player::P1;
+    let player = opponent.other();
+    let mut game = scenario(opponent);
+    put(&mut game, player, "Sire of Stagnation", Zone::Battlefield);
+    let route = put(&mut game, opponent, "Migration Path", Zone::Hand);
+    let basics = ["Mountain", "Swamp"].map(|name| put(&mut game, opponent, name, Zone::Library));
+    let draw = ["Plains", "Forest", "Island", "Mountain"]
+        .map(|name| put(&mut game, player, name, Zone::Library));
+    cast(&mut game, route, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    for card in basics {
+        act(&mut game, Action::ChooseSearch { card });
+    }
+    act(&mut game, Action::FinishSearch);
+    choose(&mut game, |action| {
+        matches!(action, Action::PutTrigger { .. })
+    });
+    assert_eq!(game.state.stack.len(), 2);
+    let exiled: Vec<_> = game.state.players[opponent.index()]
+        .library
+        .iter()
+        .rev()
+        .take(4)
+        .copied()
+        .collect();
+    settle(&mut game);
+    for id in exiled {
+        assert_eq!(game.object_view(id).zone, Zone::Exile);
+    }
+    for id in draw {
+        assert_eq!(game.object_view(id).zone, Zone::Hand);
+    }
+    for id in basics {
+        assert!(game.object_view(id).tapped);
+    }
+
+    let mut own = scenario(player);
+    put(&mut own, player, "Sire of Stagnation", Zone::Battlefield);
+    let land = put(&mut own, player, "Island", Zone::Hand);
+    act(&mut own, Action::PlayLand { card: land });
+    assert!(own.state.stack.is_empty());
+    assert_eq!(own.state.players[player.index()].cards_drawn_this_turn, 0);
+}
