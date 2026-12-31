@@ -1,7 +1,10 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::{
-    cards::{CastRelation, CountFilter, StatValue},
+    cards::{
+        Card, CastRelation, CountFilter, Effect, Instruction, StatValue, TargetPlan,
+        authored::CardRules, fixture_rules,
+    },
     engine::*,
 };
 
@@ -138,4 +141,88 @@ fn an_exiled_face_down_spell_uses_its_cast_face_to_check_protection_and_funding(
     assert_eq!(game.state.players[player.index()].mana, [0; 6]);
     settle(&mut game);
     assert_eq!(game.object_view(eligible).zone, Zone::Graveyard);
+}
+
+const PROCESS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::MayProcessExiled { amount: 1, skip: 1 },
+            Instruction::gain_life(5),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn process_exile_with_replacement(
+    name: &str,
+    face_down: bool,
+    replacement: Option<&str>,
+    destination: Zone,
+) {
+    let processor = Card::from_name("Divination").unwrap();
+    let _rules = fixture_rules::activate(&[(processor, &PROCESS)]);
+    let player = Player::P0;
+    let owner = player.other();
+    let mut game = scenario(player);
+    if let Some(name) = replacement {
+        put(&mut game, owner, name, Zone::Battlefield);
+    }
+    let processor = spawn(&mut game, player, processor, Zone::Hand);
+    let card = put(&mut game, owner, name, Zone::Exile);
+    let exiled = game.object_ref(card);
+    if face_down {
+        game.remember_face_down_exile(exiled, 0, None);
+    }
+    cast(&mut game, processor, None);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+
+    let view = game.observe(player);
+    let choice = view.processor_choice.unwrap();
+    let action = if face_down {
+        assert!(choice.cards.is_empty());
+        assert_eq!(choice.piles.len(), 1);
+        assert_eq!(choice.piles[0].remaining, 1);
+        assert!(view.objects.iter().all(|o| o.reference != exiled));
+        Action::ProcessExiledPile {
+            pile: choice.piles[0].pile,
+        }
+    } else {
+        assert_eq!(choice.cards, [exiled]);
+        assert!(choice.piles.is_empty());
+        Action::ProcessExiledCard { object: exiled }
+    };
+    let index = view.actions.iter().position(|a| *a == action).unwrap();
+    let mut branch = game.clone();
+    branch.apply_index(player, view.revision, index).unwrap();
+    act(&mut game, action);
+    assert_eq!(game.snapshot(), branch.snapshot());
+    let moved = game.object_view(card);
+    assert_eq!((moved.zone, moved.owner), (destination, owner));
+    assert_ne!(moved.reference, exiled);
+    assert!(!game.exiled_face_down(moved.reference));
+    assert_eq!(game.observe(player).players[player.index()].life, 25);
+}
+
+#[test]
+fn processing_a_face_down_colossus_suppresses_its_own_replacement() {
+    for (face_down, replacement, destination) in [
+        (true, None, Zone::Graveyard),
+        (false, None, Zone::Library),
+        (true, Some("Rest in Peace"), Zone::Exile),
+    ] {
+        process_exile_with_replacement("Darksteel Colossus", face_down, replacement, destination);
+    }
+}
+
+#[test]
+fn processing_face_down_cards_does_not_match_printed_types_or_cycling() {
+    for (card, provider) in [
+        ("Negate", "Dryad Militant"),
+        ("Cast Out", "Abandoned Sarcophagus"),
+    ] {
+        process_exile_with_replacement(card, true, Some(provider), Zone::Graveyard);
+        process_exile_with_replacement(card, false, Some(provider), Zone::Exile);
+    }
 }

@@ -1266,19 +1266,24 @@ impl FundingState<'_> {
                 destination == Zone::Exile && self.graveyard_exile_prohibited(r.card);
             return vec![((!prevented && !cannot_exile).then_some(destination), None)];
         }
-        let own = o.card.zone_replacement();
-        let own_available = o.zone != Zone::Battlefield || self.printed_abilities_available(r.card);
-        let shuffle = own_available && own == Some(ZoneReplacementRule::RevealShuffleSelf);
-        let exile_self = own_available
-            && (own == Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard)
-                || o.zone == Zone::Battlefield
-                    && matches!(
-                        own,
-                        Some(
-                            ZoneReplacementRule::ExileSelfCreatureDeath
-                                | ZoneReplacementRule::ExileSelfDeathWithCounters { .. }
-                        )
-                    ));
+        let hidden = o.zone == Zone::Exile && self.game.exiled_face_down(*r);
+        let own = if hidden {
+            None
+        } else {
+            o.card
+                .zone_replacement()
+                .filter(|_| o.zone != Zone::Battlefield || self.printed_abilities_available(r.card))
+        };
+        let shuffle = own == Some(ZoneReplacementRule::RevealShuffleSelf);
+        let exile_self = own == Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard)
+            || o.zone == Zone::Battlefield
+                && matches!(
+                    own,
+                    Some(
+                        ZoneReplacementRule::ExileSelfCreatureDeath
+                            | ZoneReplacementRule::ExileSelfDeathWithCounters { .. }
+                    )
+                );
         let providers = if o.zone == Zone::Hand {
             legality_work::rows(
                 discard_providers.get_or_init(|| zone_replacements::hand_graveyard_providers(self)),
@@ -1299,7 +1304,7 @@ impl FundingState<'_> {
                         (o.is_card() || o.is_token()) && p.controller == o.owner
                     }
                     Some(ZoneReplacementRule::ExileControllerGraveyardCyclingCards) => {
-                        o.is_card() && p.controller == o.owner
+                        !hidden && o.is_card() && p.controller == o.owner
                             && zone_replacements::has_available_cycling(self, r.card)
                     }
                     Some(
@@ -1327,7 +1332,7 @@ impl FundingState<'_> {
                             && p.controller != o.controller
                     }
                     Some(ZoneReplacementRule::ExileInstantSorceryCards) => {
-                        kinds & 12 != 0 && o.is_card()
+                        !hidden && kinds & 12 != 0 && o.is_card()
                     }
                     _ => false,
                 }
