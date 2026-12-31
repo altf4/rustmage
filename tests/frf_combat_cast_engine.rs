@@ -460,3 +460,67 @@ fn multicolored_spell_target_uses_effective_stack_colors_at_both_checks() {
     settle(&mut game);
     assert_eq!(game.state.players[0].life, 21);
 }
+
+#[test]
+fn hinata_can_fund_three_optional_targets_despite_one_shared_siege_tax() {
+    const SIEGE: CardRules = CardRules {
+        effect: Effect::Permanent,
+        extras: &CardExtras {
+            entry_choice: Some(EntryChoiceKind::NamedModes(&["Khans", "Dragons"])),
+            ..CardExtras::EMPTY
+        },
+        static_groups: &[StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[
+                StaticAbilityFragment::EntryMode(1),
+                StaticAbilityFragment::OpponentSpellTargetingControllerOrPermanentTax(2),
+            ],
+        }],
+        ..CardRules::EMPTY
+    };
+    // The provider is itself one of the only three possible enchantment targets.
+    let provider = Card::from_name("Glorious Anthem").unwrap();
+    let _fixture = fixture_rules::activate(&[(provider, &SIEGE)]);
+    let mut game = scenario(P);
+    put(&mut game, P, "Hinata, Dawn-Crowned", Zone::Battlefield);
+    let siege = spawn(&mut game, Q, provider, Zone::Battlefield);
+    game.set_entry_value(game.object_ref(siege), EntryChoiceValue::NamedMode(1));
+    let a = put(&mut game, Q, "Doubling Season", Zone::Battlefield);
+    let b = put(&mut game, Q, "Doubling Season", Zone::Battlefield);
+    let card = put(&mut game, P, "Barrier Breach", Zone::Hand);
+    let begin = Action::AnnounceCast { card };
+    game.state.players[0].mana = [0, 0, 0, 0, 1, 0];
+    reject(&mut game, begin.clone());
+    // Zero through two targets all cost more than 1G. The complete set costs
+    // 2G plus the one-time 2, reduced by 3 distinct targets to exactly 1G.
+    game.state.players[0].mana[5] = 1;
+    let slot = game
+        .legal_actions()
+        .iter()
+        .position(|a| a == &begin)
+        .unwrap();
+    let mut indexed = game.clone();
+    indexed.apply_index(P, indexed.revision(), slot).unwrap();
+    act(&mut game, begin);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    for order in [[siege, a, b], [a, b, siege]] {
+        let mut branch = game.clone();
+        for id in order {
+            reject(&mut branch, Action::FinishTargets);
+            act(
+                &mut branch,
+                Action::ChooseTarget {
+                    target: Target::Card(id),
+                },
+            );
+        }
+        pay(&mut branch);
+        assert_eq!(branch.state.players[0].mana, [0; 6]);
+        settle(&mut branch);
+        assert_eq!(branch.object_view(card).zone, Zone::Graveyard);
+        for id in order {
+            assert_eq!(branch.object_view(id).zone, Zone::Exile);
+        }
+    }
+}
