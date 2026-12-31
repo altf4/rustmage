@@ -212,3 +212,116 @@ fn scour_exiles_a_permanent_including_a_land() {
     assert_eq!(game.object_view(land).zone, Zone::Exile);
     assert_eq!(game.object_view(other_land).zone, Zone::Graveyard);
 }
+
+#[test]
+fn sower_can_take_new_and_preexisting_lands_that_the_target_opponent_owns() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let sower = put(&mut game, player, "Oblivion Sower", Zone::Hand);
+    let existing = put(&mut game, opponent, "Mountain", Zone::Exile);
+    let hidden = put(&mut game, opponent, "Swamp", Zone::Exile);
+    let hidden = game.object_ref(hidden);
+    game.remember_face_down_exile(hidden, 0, None);
+    let owned = put(&mut game, player, "Mountain", Zone::Exile);
+    let new_land = put(&mut game, opponent, "Island", Zone::Library);
+    let creature = put(&mut game, opponent, "Grizzly Bears", Zone::Library);
+    let count = game.state.players[opponent.index()].library.len();
+
+    cast(&mut game, sower, None);
+    pass_pair(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(player),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(opponent),
+        },
+    );
+    pass_pair(&mut game);
+    assert_eq!(
+        game.state.players[opponent.index()].library.len(),
+        count - 4
+    );
+    assert_eq!(game.object_view(creature).zone, Zone::Exile);
+    assert_eq!(game.object_view(sower).zone, Zone::Stack);
+    for object in [hidden, game.object_ref(owned), game.object_ref(creature)] {
+        reject(&mut game, Action::SelectMilled { object });
+    }
+    let mut zero = game.clone();
+    act(&mut zero, Action::FinishMilledSelection);
+    assert_eq!(zero.object_view(new_land).zone, Zone::Exile);
+
+    for id in [new_land, existing] {
+        let object = game.object_ref(id);
+        act(&mut game, Action::SelectMilled { object });
+    }
+    act(&mut game, Action::FinishMilledSelection);
+    for id in [new_land, existing] {
+        let land = game.object_view(id);
+        assert_eq!(
+            (land.zone, land.owner, land.controller),
+            (Zone::Battlefield, opponent, player)
+        );
+    }
+    settle(&mut game);
+    assert_eq!(stats(&game, sower), (5, 8));
+}
+
+#[test]
+fn ulamog_cast_trigger_keeps_distinct_targets_and_attack_exiles_twenty_cards() {
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let ulamog = put(
+        &mut game,
+        player,
+        "Ulamog, the Ceaseless Hunger",
+        Zone::Hand,
+    );
+    let land = put(&mut game, opponent, "Swamp", Zone::Battlefield);
+    let creature = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    for _ in 0..20 {
+        put(&mut game, opponent, "Plains", Zone::Library);
+    }
+    cast(&mut game, ulamog, None);
+    pass_pair(&mut game);
+    let choose_land = Action::ChooseTarget {
+        target: Target::Card(land),
+    };
+    act(&mut game, choose_land.clone());
+    reject(&mut game, choose_land);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(creature),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    let mut partial = game.clone();
+    partial.move_object(land, Zone::Graveyard);
+    settle(&mut partial);
+    assert_eq!(partial.object_view(land).zone, Zone::Graveyard);
+    assert_eq!(partial.object_view(creature).zone, Zone::Exile);
+    settle(&mut game);
+    assert_eq!(game.object_view(land).zone, Zone::Exile);
+    assert_eq!(game.object_view(creature).zone, Zone::Exile);
+    assert!(game.keywords(ulamog).contains(Keywords::INDESTRUCTIBLE));
+    assert_eq!(stats(&game, ulamog), (10, 10));
+    game.state.objects[ulamog as usize].summoning_sick = false;
+    let library = game.state.players[opponent.index()].library.len();
+    let life = game.state.players[opponent.index()].life;
+    attack(&mut game, ulamog);
+    pass_pair(&mut game);
+    assert_eq!(
+        game.state.players[opponent.index()].library.len(),
+        library - 20
+    );
+    assert_eq!(game.state.players[opponent.index()].life, life);
+}

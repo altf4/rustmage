@@ -98,3 +98,41 @@ fn pathway_arrows_grants_the_bearer_an_ability_and_taps_only_a_colorless_creatur
         assert_eq!((after.tapped, after.damage), (tapped, damage));
     }
 }
+
+#[test]
+fn slab_hammer_returns_a_controlled_land_and_modifies_the_original_wearer() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let hammer = put(&mut game, player, "Slab Hammer", Zone::Battlefield);
+    let bearer = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let borrowed_land = put(&mut game, opponent, "Forest", Zone::Battlefield);
+    game.record_control(game.object_ref(borrowed_land), player, None);
+    let opponent_land = put(&mut game, opponent, "Forest", Zone::Battlefield);
+    equip(&mut game, hammer, bearer);
+    assert_eq!(stats(&game, bearer), (2, 2));
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+    act(&mut game, Action::Attack { card: bearer });
+    act(&mut game, Action::FinishAttackers);
+    game.move_object(hammer, Zone::Graveyard);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+
+    let mut decline = game.clone();
+    act(&mut decline, Action::DeclineResolutionMana);
+    assert!(decline.on_battlefield(borrowed_land));
+    assert_eq!(stats(&decline, bearer), (2, 2));
+
+    let cost = |game: &Game, card| Action::ChooseAdditionalCost {
+        object: game.object_ref(card),
+    };
+    let illegal = cost(&game, opponent_land);
+    reject(&mut game, illegal);
+    let legal = cost(&game, borrowed_land);
+    act(&mut game, legal);
+    act(&mut game, Action::PayResolutionMana { payment: [0; 6] });
+    let returned = game.object_view(borrowed_land);
+    assert_eq!((returned.zone, returned.owner), (Zone::Hand, opponent));
+    assert_eq!(stats(&game, bearer), (4, 4));
+}
