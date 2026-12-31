@@ -17164,7 +17164,10 @@ impl Game {
                 Instruction::ExileBattlefieldSourceReturn {
                     transformed,
                     under_owner,
-                } => self.exile_battlefield_source_return(&item, transformed, under_owner),
+                } => self.exile_battlefield_source_return(&item, transformed, under_owner, None),
+                Instruction::ExileBattlefieldSourceReturnToOwner(state) => {
+                    self.exile_battlefield_source_return(&item, false, true, Some(state))
+                }
                 Instruction::ExileBattlefieldSourceReturnToOpponent => {
                     self.blink_source_under_opponent(&item);
                 }

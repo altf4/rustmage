@@ -5716,6 +5716,8 @@ pub enum Instruction {
         transformed: bool,
         under_owner: bool,
     },
+    /// Return the exact exiled source to its owner with the specified entry status.
+    ExileBattlefieldSourceReturnToOwner(SourceReturnState),
     /// Exile the exact battlefield source and return it under the ability controller's opponent.
     ExileBattlefieldSourceReturnToOpponent,
     /// Return the exact physical source from its owner's graveyard back face up.
@@ -13167,6 +13169,14 @@ pub enum Subject {
     Source,
     Targets,
     Attached,
+}
+
+/// How an exact exiled battlefield source returns to its owner.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SourceReturnState {
+    Tapped,
+    FaceDown,
 }
 
 /// A counter replacement applied during the face-up status change.
