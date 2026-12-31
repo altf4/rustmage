@@ -105,6 +105,16 @@ An omitted suggestion alone does not make a move illegal. Raw validation
 checks the actual proposal and can decline it if that check is too costly.
 A complex mana source still needs its own activation before declaration.
 
+For storage mana, use `AnnounceMana` to choose the counter payment before
+the colors. The `source_counter_choice` domain bounds the payment. If the
+ability allows several colors, `mana_combination` gives the exact total and
+the remaining capacity in each of the six mana columns. Send `ChooseMana`
+with an allocation whose sum matches the total. Each column must fit its
+capacity. A guided choice also has to leave the enclosing payment fundable.
+`Game::mana_combination_production_legal` checks both requirements.
+For more than five units the indexed menu offers representative splits.
+The decision maker may submit any legal split directly.
+
 [The shared allowance](../crates/engine/src/engine_legality_work.rs)
 covers a top-level query and all its nested checks. It starts with 262,144
 units plus 8,192 per object, stack entry and mana lot. Mana payment windows
