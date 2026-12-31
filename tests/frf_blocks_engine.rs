@@ -126,7 +126,6 @@ fn payment_uses_defenders_resources_and_refusal_restarts_the_whole_proposal() {
     force(&mut g, P);
     declare(&mut g, &[attacker]);
     g.state.players[Q.index()].mana = [0; 6];
-    reject(&mut g, block(payer, attacker));
     g.state.players[P.index()].mana = [0; 6];
     let land = put(&mut g, Q, "Forest", Zone::Battlefield);
     let start = g.snapshot();
@@ -172,6 +171,65 @@ fn payment_uses_defenders_resources_and_refusal_restarts_the_whole_proposal() {
     assert!(g.object_view(land).tapped);
     assert_eq!(g.state.players[Q.index()].mana, [0; 6]);
     assert_eq!(g.state.players[P.index()].mana, [0; 6]);
+}
+
+#[test]
+fn proposing_a_taxed_block_cannot_probe_private_mana_sources() {
+    const GREEN: Mana = [0, 0, 0, 0, 1, 0];
+    const FUEL: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        activated: &[ActivatedAbility {
+            origin: ActivationOrigin::Hand,
+            ..ActivatedAbility::untargeted(
+                ActivationCost {
+                    exile_self: true,
+                    ..ActivationCost::ZERO
+                },
+                &[Instruction::AddMana(ManaProduction::Fixed(GREEN))],
+            )
+        }],
+        ..CardRules::EMPTY
+    };
+    let taxed = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::Shock, &CHOOSE),
+        (taxed, &TAXED),
+        (Card::GrizzlyBears, &FUEL),
+    ]);
+    let mut g = scenario(P);
+    let attacker = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+    let payer = spawn(&mut g, Q, taxed, Zone::Battlefield);
+    force(&mut g, P);
+    declare(&mut g, &[attacker]);
+    g.state.players[Q.index()].mana = [0; 6];
+    let mut funded = g.clone();
+    let fuel = spawn(&mut funded, Q, Card::GrizzlyBears, Zone::Hand);
+    put(&mut g, Q, "Island", Zone::Hand);
+    let view = |game: &Game| serde_json::to_value(game.observe(P)).unwrap();
+    let before = g.snapshot();
+    for action in [block(payer, attacker), Action::FinishBlockers] {
+        assert_eq!(view(&g), view(&funded));
+        assert_eq!(g.legal_actions(), funded.legal_actions());
+        branch(&mut g, action.clone());
+        branch(&mut funded, action);
+    }
+    assert_eq!(g.actor(), Some(Q));
+    assert_eq!(view(&g), view(&funded));
+    let activate = Action::ActivateMana {
+        card: fuel,
+        ability: 0,
+        counter_payment: Counters::default(),
+        payment: [0; 6],
+        production: GREEN,
+    };
+    reject(&mut g, activate.clone());
+    reject(&mut g, Action::PayBlockCost { payment: GREEN });
+    branch(&mut g, Action::AbortBlockPayment);
+    assert_eq!(g.snapshot(), before);
+    branch(&mut funded, activate);
+    branch(&mut funded, Action::PayBlockCost { payment: GREEN });
+    assert_eq!(funded.state.blocks.as_slice(), &[(payer, attacker)]);
+    assert_eq!(funded.object_view(fuel).zone, Zone::Exile);
 }
 
 #[test]

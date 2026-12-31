@@ -9424,7 +9424,10 @@ impl Game {
                 let selected_cost = self.block_declaration_tax(&taxes);
                 let mut funding = linear::IdMap::default();
                 let mut fundable = |cost: u32| {
-                    if cost == 0 {
+                    // An external chooser proposes blocks. Funding can depend
+                    // on a private hand ability, so only the defender's later
+                    // payment menu may distinguish refusal from inability.
+                    if cost == 0 || actor != defender {
                         return true;
                     }
                     let key = u128::from(cost);

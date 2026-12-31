@@ -26,7 +26,8 @@ pub(super) fn exercise(audit: &mut Audit) {
     t.announce("Hill Giant");
     t.act(Action::BeginDelve);
     t.first(K::CastCosts);
-    t.pick(|a| matches!(a, Action::ChooseDelver { .. }));
+    let object = t.game().object_ref(t.id("Vampire Nighthawk"));
+    t.act(Action::ChooseDelver { object });
     t.pay();
     t.pass();
     assert_eq!(
