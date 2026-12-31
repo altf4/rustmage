@@ -345,6 +345,8 @@ pub(super) struct Announcement {
     pub origin_counter_cost: Option<u16>,
     /// Immutable definition supplying mandatory costs for the chosen origin route.
     pub origin_additional_cost: Option<Card>,
+    /// Fee locked for the chosen self-graveyard permission before paying costs.
+    pub origin_graveyard_generic_increase: u32,
     pub counter_payment: Counters,
     /// Zero until a payment announcement becomes an observable decision.
     pub attempt_id: u64,
@@ -854,6 +856,7 @@ impl Announcement {
             .generic
             .checked_add(self.behold_decline_generic())?
             .checked_add(self.exile_play_surcharge())?
+            .checked_add(self.origin_graveyard_generic_increase)?
             .checked_add(self.fixed_waterbend_addition())?;
         Some(cost)
     }
@@ -5899,6 +5902,7 @@ impl Game {
             zero_cast_provider: None,
             origin_counter_cost: None,
             origin_additional_cost: None,
+            origin_graveyard_generic_increase: 0,
             origin_alternative_cost: self.origin_alternative_cost_for(&item),
             resolution_cast_x_symbols: self.resolution_cast_x_symbols(&item),
             resolution_madness_card: self.resolution_madness_card(&item),
@@ -6072,6 +6076,8 @@ impl Game {
         let mut announcement =
             self.payment_announcement(item, counters, production, origin_counter_cost);
         configure(&mut announcement);
+        announcement.origin_graveyard_generic_increase =
+            self.graveyard_cast_increase(&announcement.item, announcement.origin_additional_cost);
         self.mark_emerge_announcement(&announcement.item);
         announcement.maximum_timing_x = self.announcement_timing_maximum_x(&announcement);
         if matches!(
@@ -6158,6 +6164,7 @@ impl Game {
             zero_cast_provider: None,
             origin_counter_cost,
             origin_additional_cost: None,
+            origin_graveyard_generic_increase: 0,
             origin_alternative_cost: self.origin_alternative_cost_for(&item),
             resolution_cast_x_symbols: self.resolution_cast_x_symbols(&item),
             resolution_madness_card: self.resolution_madness_card(&item),

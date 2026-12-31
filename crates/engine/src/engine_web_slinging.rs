@@ -389,7 +389,7 @@ impl Game {
             if face == CastFace::Normal && object.zone == Zone::Graveyard && object.owner == actor {
                 for (eligible, origin) in [
                     (
-                        object.card.self_graveyard_cast_cost().is_some(),
+                        object.card.has_self_graveyard_additional_cost(),
                         PaidCastOrigin::GraveyardAdditional,
                     ),
                     (

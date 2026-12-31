@@ -1,6 +1,7 @@
 //! Exact linked exile and self-graveyard casting proofs for Dragons of Tarkir.
 use crate::support::*;
-use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
+use rustmage_core::cards::authored::{CardExtras, CardRules};
+use rustmage_core::{cards::*, engine::*};
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;
@@ -193,4 +194,146 @@ fn one_trove_does_not_spend_a_second_troves_spell_use() {
     fork_action(&mut game, second_action);
     pay(&mut game);
     assert_eq!(game.observe(P).source_play_uses.len(), 2);
+}
+
+const EXECUTIONER: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    extras: CardExtras {
+        self_graveyard_generic_increase: Some(StatValue::Count(CountFilter {
+            other: true,
+            ..CountFilter::in_your_graveyard(CREATURE_KIND)
+        })),
+        ..CardExtras::EMPTY
+    },
+    ..CardRules::EMPTY
+};
+
+const DISCOUNT: CardRules = CardRules {
+    effect: Effect::Permanent,
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CostReduction(SpellReduction {
+            source_only: false,
+            filter: CastFilter::Any,
+            amount: SpellReductionAmount::Fixed(1),
+            turn: CostTurn::Any,
+            guard: StepGuard::Always,
+        })],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn only_the_cards_own_graveyard_permission_charges_for_other_creature_cards() {
+    let card = Card::GrizzlyBears;
+    let discount = Card::from_name("Mind Stone").unwrap();
+    let _rules = fixture_rules::activate(&[(card, &EXECUTIONER), (discount, &DISCOUNT)]);
+    let mut game = scenario(P);
+    let spell = spawn(&mut game, P, card, Zone::Graveyard);
+    let second = spawn(&mut game, P, card, Zone::Graveyard);
+    put(&mut game, P, "Hill Giant", Zone::Graveyard);
+    put(&mut game, P, "Opt", Zone::Graveyard);
+    put(&mut game, Q, "Hill Giant", Zone::Graveyard);
+    let hand = spawn(&mut game, P, card, Zone::Hand);
+    let own = Action::AnnounceGraveyardAdditionalCosts { card: spell };
+    let ordinary = Action::AnnounceCast { card: spell };
+    let paid_mana = |game: &Game| game.state.stack.last().unwrap().cast.unwrap().payment;
+
+    game.state.players[P.index()].mana = [0, 0, 0, 0, 1, 1];
+    reject(&mut game, own.clone());
+    reject(&mut game, ordinary.clone());
+
+    let mut from_hand = game.clone();
+    cast(&mut from_hand, hand, None);
+    assert_eq!(paid_mana(&from_hand), [0, 0, 0, 0, 1, 1]);
+
+    let mut granted = game.clone();
+    granted.grant_graveyard_permission(P, game.object_ref(spell), GraveyardCastKind::Cast);
+    reject(&mut granted, own.clone());
+    fork_action(&mut granted, ordinary);
+    pay(&mut granted);
+    assert_eq!(paid_mana(&granted), [0, 0, 0, 0, 1, 1]);
+
+    let mut one_other = game.clone();
+    one_other.move_object(second, Zone::Exile);
+    one_other.state.players[P.index()].mana[5] = 2;
+    act(&mut one_other, own.clone());
+    pay(&mut one_other);
+    assert_eq!(paid_mana(&one_other), [0, 0, 0, 0, 1, 2]);
+
+    game.state.players[P.index()].mana[5] = 2;
+    reject(&mut game, own.clone());
+    spawn(&mut game, P, discount, Zone::Battlefield);
+    fork_action(&mut game, own);
+    let payment = game
+        .legal_actions()
+        .into_iter()
+        .find(|action| matches!(action, Action::PayCosts { .. }))
+        .unwrap();
+    fork_action(&mut game, payment);
+    assert_eq!(paid_mana(&game), [0, 0, 0, 0, 1, 2]);
+    let item = game.state.stack.last().unwrap();
+    assert_eq!(item.mana_value(), 2);
+    assert_eq!(
+        item.cast.unwrap().method,
+        CastMethod::GraveyardAdditionalCosts
+    );
+    assert!(!item.cast.unwrap().exile_on_graveyard);
+}
+
+#[test]
+fn the_graveyard_surcharge_stays_locked_when_a_mana_payment_adds_a_creature() {
+    let card = Card::GrizzlyBears;
+    let _rules = fixture_rules::activate(&[(card, &EXECUTIONER)]);
+    let mut game = scenario(P);
+    let spell = spawn(&mut game, P, card, Zone::Graveyard);
+    spawn(&mut game, P, card, Zone::Graveyard);
+    let altar = put(&mut game, P, "Ashnod's Altar", Zone::Battlefield);
+    let donor = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    let donor_before = game.object_ref(donor);
+    game.state.players[P.index()].mana = [0, 0, 0, 0, 1, 0];
+
+    act(
+        &mut game,
+        Action::AnnounceGraveyardAdditionalCosts { card: spell },
+    );
+    let mut cancelled = game.clone();
+    cancelled.finish_cast_rollback(false);
+    assert_eq!(cancelled.object_view(spell).zone, Zone::Graveyard);
+    assert_eq!(cancelled.object_view(donor).reference, donor_before);
+
+    act(
+        &mut game,
+        Action::AnnounceMana {
+            card: altar,
+            ability: 0,
+            production: [0, 0, 0, 0, 0, 2],
+            counter_payment: Counters::default(),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseAdditionalCost {
+            object: donor_before,
+        },
+    );
+    if game.state.announcing.as_ref().is_some_and(|announcement| {
+        announcement
+            .item
+            .source
+            .is_some_and(|source| source.id == altar)
+    }) {
+        pay(&mut game);
+    }
+    assert_eq!(game.object_view(donor).zone, Zone::Graveyard);
+    let payment = game
+        .legal_actions()
+        .into_iter()
+        .find(|action| matches!(action, Action::PayCosts { .. }))
+        .unwrap();
+    fork_action(&mut game, payment);
+    let cast = game.state.stack.last().unwrap().cast.unwrap();
+    assert_eq!(cast.payment, [0, 0, 0, 0, 1, 2]);
+    assert_eq!(game.state.players[P.index()].mana, [0; 6]);
 }

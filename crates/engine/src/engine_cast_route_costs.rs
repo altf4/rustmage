@@ -7,6 +7,8 @@ pub(super) trait GraveyardCastCosts {
     fn self_graveyard_alternative_mana(self) -> Option<ManaCost>;
     fn guarded_graveyard_alternative(self) -> Option<crate::cards::GuardedGraveyardAlternative>;
     fn self_graveyard_cast_cost(self) -> Option<(u32, AdditionalCost)>;
+    fn self_graveyard_generic_increase(self) -> Option<StatValue>;
+    fn has_self_graveyard_additional_cost(self) -> bool;
 }
 
 impl GraveyardCastCosts for Card {
@@ -22,6 +24,17 @@ impl GraveyardCastCosts for Card {
         crate::cards::authored::rules(self)?
             .extras
             .guarded_graveyard_alternative
+    }
+
+    fn has_self_graveyard_additional_cost(self) -> bool {
+        self.self_graveyard_cast_cost().is_some()
+            || self.self_graveyard_generic_increase().is_some()
+    }
+
+    fn self_graveyard_generic_increase(self) -> Option<StatValue> {
+        crate::cards::authored::rules(self)?
+            .extras
+            .self_graveyard_generic_increase
     }
 
     fn self_graveyard_cast_cost(self) -> Option<(u32, AdditionalCost)> {
@@ -57,6 +70,35 @@ impl Announcement {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    /// Sample the fee from the exact permission selected by this proposal.
+    pub(super) fn graveyard_cast_increase(
+        &self,
+        item: &SpellView,
+        origin_additional_cost: Option<Card>,
+    ) -> u32 {
+        let (Some(cast), Some(source)) = (item.cast, item.source) else {
+            return 0;
+        };
+        if cast.origin != Zone::Graveyard
+            || (cast.method != CastMethod::GraveyardAdditionalCosts
+                && origin_additional_cost.is_none())
+        {
+            return 0;
+        }
+        let definition = origin_additional_cost
+            .or(cast.physical_card)
+            .unwrap_or(source.card);
+        definition
+            .self_graveyard_generic_increase()
+            .map_or(0, |amount| {
+                u32::try_from(
+                    self.stat_value(amount, source.object, item.controller)
+                        .max(0),
+                )
+                .capacity("graveyard cast generic increase exhausted")
+            })
+    }
+
     pub(super) fn self_graveyard_cost_route_available(
         &self,
         player: Player,
@@ -67,7 +109,7 @@ impl Game {
         object.zone == Zone::Graveyard
             && object.owner == player
             && object.is_card()
-            && (object.card.self_graveyard_cast_cost().is_some()
+            && (object.card.has_self_graveyard_additional_cost()
                 || object.card.self_graveyard_alternative_mana().is_some())
             && self.permitted_cast_available(
                 player,

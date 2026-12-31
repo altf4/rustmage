@@ -801,6 +801,8 @@ pub struct CardExtras {
     pub mana_alternative_replaces_additional: bool,
     /// Alternative mana cost of the source's own graveyard permission.
     pub self_graveyard_alternative_mana: Option<ManaCost>,
+    /// Additional generic mana to cast this card through its own graveyard permission.
+    pub self_graveyard_generic_increase: Option<StatValue>,
     pub guarded_graveyard_alternative: Option<GuardedGraveyardAlternative>,
     /// Mandatory alternative to the printed nonmana additional cost, independent of the spell's mana base.
     pub additional_mana_alternative: Option<ManaCost>,
@@ -1022,6 +1024,7 @@ impl CardExtras {
         cost_alternative_guard: None,
         mana_alternative_replaces_additional: false,
         self_graveyard_alternative_mana: None,
+        self_graveyard_generic_increase: None,
         guarded_graveyard_alternative: None,
         additional_mana_alternative: None,
         kicked_targets: None,

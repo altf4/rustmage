@@ -1267,7 +1267,7 @@ impl Game {
         if object.zone != Zone::Graveyard || object.owner != actor || !object.is_card() {
             return false;
         }
-        if object.card.self_graveyard_cast_cost().is_none()
+        if !object.card.has_self_graveyard_additional_cost()
             || object.card.self_graveyard_alternative_mana().is_some()
         {
             return false;
@@ -1371,7 +1371,7 @@ impl Game {
                 || object.owner != actor
                 || !object.is_card()
                 || (intrinsic_alternative.is_none()
-                    && object.card.self_graveyard_cast_cost().is_none())
+                    && !object.card.has_self_graveyard_additional_cost())
                 || object
                     .card
                     .guarded_graveyard_alternative()
@@ -1769,6 +1769,8 @@ impl Game {
         {
             return false;
         }
+        let origin_graveyard_generic_increase =
+            self.graveyard_cast_increase(&item, origin_additional_cost);
         // A variable printed alternative may have fewer X symbols than
         // the normal cost. Test its own funded domain on the proposal below.
         if scalar_x
@@ -1788,6 +1790,7 @@ impl Game {
             && origin_life_cost.is_none()
             && warp.is_none()
             && exile_play_surcharge == 0
+            && origin_graveyard_generic_increase == 0
             && linked_exile_paid.is_none()
             && paid_graveyard.is_none()
             && library_top.is_none()
@@ -1820,6 +1823,7 @@ impl Game {
                 .map(Box::new),
             origin_counter_cost,
             origin_additional_cost,
+            origin_graveyard_generic_increase,
             origin_alternative_cost: granted_warp
                 .or(mana_base)
                 .or_else(|| self.origin_alternative_cost_for(&item)),
