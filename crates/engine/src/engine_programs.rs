@@ -5673,12 +5673,12 @@ impl Game {
             })
             .map(|id| self.object_view(id))
             .collect();
-        let mut seen = Vec::new();
+        // The declaration already contains each blocker once, even if it
+        // covers several attackers. Avoid rescanning its earlier members.
+        if sources.is_empty() {
+            return;
+        }
         for &blocker in declared {
-            if seen.contains(&blocker) {
-                continue;
-            }
-            seen.push(blocker);
             if !self.on_battlefield(blocker)
                 || !self.is_creature(blocker)
                 || self.state.objects[blocker as usize].controller != actor
@@ -15678,6 +15678,11 @@ impl Game {
                 }
                 Instruction::RequireAllAttacksUntilNextTurn => {
                     self.require_all_attacks_until_next_turn(item.controller);
+                }
+                Instruction::RequireAndChooseOpposingBlocksThisTurn => {
+                    let count = &mut self.state.combat_rules.get_or_insert_with(Default::default)
+                        .opposing_block_choices[item.controller.other().index()];
+                    *count = count.checked_add(1).capacity("block requirements exhausted");
                 }
                 Instruction::RequirePlayersAttacksThisTurn(players) => {
                     self.require_players_attacks_this_turn(&item, players);

@@ -950,6 +950,16 @@ fn scan(root: &Path) -> BTreeSet<String> {
         ),
         (
             "engine_block_requirements.rs",
+            "free_required_block_available",
+            "from_pairs",
+        ),
+        (
+            "engine_effect_choices.rs",
+            "ordered_permanent_candidate",
+            "contains",
+        ),
+        (
+            "engine_block_requirements.rs",
             "submitted_block_score",
             "table",
         ),

@@ -155,9 +155,26 @@ fn add_block(
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(in crate::engine) fn block_declaration_chooser(&self) -> Player {
+        let defender = self.state.active.other();
+        if self.opposing_block_choices(defender) > 0 {
+            defender.other()
+        } else {
+            defender
+        }
+    }
+
+    fn opposing_block_choices(&self, defender: Player) -> usize {
+        self.state
+            .combat_rules
+            .as_ref()
+            .map_or(0, |rules| rules.opposing_block_choices[defender.index()])
+    }
+
     fn any_block_requirement(&self) -> bool {
         self.state.combat_rules.as_ref().is_some_and(|rules| {
-            !rules.must_be_blocked.is_empty()
+            rules.opposing_block_choices[self.state.active.other().index()] != 0
+                || !rules.must_be_blocked.is_empty()
                 || !rules.all_blockers_required.is_empty()
                 || !rules.creature_requirements.is_empty()
         }) || self
@@ -356,25 +373,33 @@ impl Game {
             return 0;
         }
         let query = std::cell::OnceCell::new();
-        object
-            .card
-            .static_ability_groups()
-            .iter()
-            .enumerate()
-            .filter(|(index, group)| {
-                group.fragments.iter().any(|fragment| {
-                    matches!(
-                        (attacking, fragment),
-                        (false, StaticAbilityFragment::BlocksEachCombat)
-                            | (true, StaticAbilityFragment::MustBeBlockedByAll)
-                    )
-                }) && checks.applies(|| {
-                    query
-                        .get_or_init(|| self.characteristic_query())
-                        .continuous_group_available(self.object_ref(id), *index, group)
+        // A requirement applies once to each blocker, including a late entrant
+        // or one with no printed abilities. Multiple activations add weight.
+        let global = if attacking {
+            0
+        } else {
+            self.opposing_block_choices(object.controller)
+        };
+        global
+            + object
+                .card
+                .static_ability_groups()
+                .iter()
+                .enumerate()
+                .filter(|(index, group)| {
+                    group.fragments.iter().any(|fragment| {
+                        matches!(
+                            (attacking, fragment),
+                            (false, StaticAbilityFragment::BlocksEachCombat)
+                                | (true, StaticAbilityFragment::MustBeBlockedByAll)
+                        )
+                    }) && checks.applies(|| {
+                        query
+                            .get_or_init(|| self.characteristic_query())
+                            .continuous_group_available(self.object_ref(id), *index, group)
+                    })
                 })
-            })
-            .count()
+                .count()
     }
 
     fn blocker_requirement_weight(&self, blocker: CardId, checks: &mut StaticChecks) -> usize {
@@ -934,6 +959,73 @@ impl Game {
         score
     }
 
+    /// When a large combat exceeds the weighted table, an additional free
+    /// block still witnesses a strictly better declaration. Check only unused
+    /// blockers, so a complete prefix cannot hide the next required creature.
+    /// Both eligibility checks and pair checks have input-independent bounds.
+    fn free_required_block_available(&self, taxes: &combat_restrictions::BlockTaxes) -> bool {
+        let chosen = &self.state.selected_blocks;
+        let selected = BlockSelections::from_pairs(chosen);
+        legality_work::relation_reads(chosen.len());
+        let mut started = linear::IdSet::default();
+        for &(_, attacker) in chosen {
+            started.insert(attacker);
+        }
+        // Give possible animation effects the same separate search budget
+        // as the optimizer. Untapped lands cannot crowd out later creatures.
+        let mut extra = 0;
+        let available: Vec<_> = legality_work::rows(&self.state.objects)
+            .iter()
+            .enumerate()
+            .filter_map(|(index, object)| {
+                let id = index as CardId;
+                (object.zone == Zone::Battlefield
+                    && object.controller != self.state.active
+                    && !object.tapped
+                    && selected.used(id) == 0
+                    && taxes.for_blocker(id) == 0
+                    && self.combat_candidate(id, 1, false, &mut extra))
+                .then_some(id)
+            })
+            .take(MAX_BLOCKERS)
+            .filter(|&id| self.can_be_blocker(id))
+            .collect();
+        if available.is_empty() {
+            return false;
+        }
+        let mut remaining = MAX_PAIRS;
+        for attack in self.state.attackers.iter().take(MAX_PAIRS) {
+            let one = self.attacker_at_most_one_blocker(attack.card);
+            let started = started.contains(attack.card);
+            let minimum = if started {
+                1
+            } else {
+                self.minimum_blockers(attack.card)
+            };
+            if one && (started || minimum > 1) {
+                continue;
+            }
+            let mut eligible = 0;
+            for &blocker in &available {
+                if remaining == 0 {
+                    return false;
+                }
+                remaining -= 1;
+                if self.can_block_eligible_pair(blocker, attack.card) {
+                    eligible += 1;
+                    if eligible >= minimum
+                        && (!chosen.is_empty()
+                            || eligible > 1 && !one
+                            || !self.combat_requires_company(blocker))
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        false
+    }
+
     pub(in crate::engine) fn block_requirements_complete(
         &self,
         taxes: &combat_restrictions::BlockTaxes,
@@ -952,7 +1044,13 @@ impl Game {
             selected,
             additional: &[],
         });
-        let known = self.block_score(&[], allowed).possible.unwrap_or(0);
-        known == 0 || self.submitted_block_score(&self.state.selected_blocks) >= known
+        let maximum = self.block_score(&[], allowed);
+        let known = maximum.possible.unwrap_or(0);
+        if known != 0 && self.submitted_block_score(&self.state.selected_blocks) < known {
+            return false;
+        }
+        maximum.complete
+            || self.opposing_block_choices(self.state.active.other()) == 0
+            || !self.free_required_block_available(taxes)
     }
 }

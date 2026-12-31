@@ -10800,6 +10800,8 @@ pub enum Instruction {
     RequireOpposingAttacksUntilNextTurn,
     /// Creatures controlled by the specified players must attack each combat this turn if able.
     RequirePlayersAttacksThisTurn(PlayerSet),
+    /// Opposing creatures must block if able. You choose their declarations this turn.
+    RequireAndChooseOpposingBlocksThisTurn,
     /// Charge this much for each attacker at the resolving controller or their planeswalkers
     /// until that player's next actual turn.
     TaxAttacksAgainstControllerUntilNextTurn(u32),

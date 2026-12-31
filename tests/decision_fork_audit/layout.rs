@@ -420,6 +420,35 @@ check_record!(
     ]
 );
 
+// Each requirement and each declaration is rebuilt by resolving spells and
+// submitting combat choices. None holds random state or an owned checkpoint.
+check_record!(
+    combat_allocations::CombatRulesState,
+    switch [],
+    replay [
+        after_combat, in_inserted_upkeep, land_creature_attackers_only, after_main,
+        inserted_phases, end_steps, turn_callbacks, attack_without_defender,
+        begin_combat_this_turn, scheduled_combat_triggers, unfilled_blocks, extra_blocks,
+        must_be_blocked, all_blockers_required, creature_requirements, blocker_power_limits,
+        blocker_power_ceilings, blocker_color_prohibitions, blocker_subtype_prohibitions,
+        blocker_keyword_requirements, blocker_restrictions, controlled_creatures_unblockable,
+        sneak_entries, must_attack_this_combat, cannot_block_this_combat, must_attack_next_combat,
+        planeswalker_attack_requirements, require_all_attack_until_next_turn,
+        require_opposing_attack_until_next_turn, require_attack_until_cleanup,
+        opposing_block_choices, attack_taxes_until_next_turn, player_attack_prohibitions,
+        cannot_attack_this_turn, cannot_block_this_turn, blocker_power_ceiling_by_controller_this_turn,
+        nonflying_cannot_block_this_turn, blocker_colors_prohibited_this_turn,
+        monocolored_cannot_block_this_turn, greater_toughness_cannot_block_this_turn,
+        blocker_subtypes_prohibited_this_turn, blocker_keywords_prohibited_this_turn,
+        damaged_players, player_damage_this_turn
+    ]
+);
+check_record!(
+    IncarnationHistory,
+    switch [],
+    replay [flags, delved_keywords]
+);
+
 check_record!(
     Object,
     switch [],

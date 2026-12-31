@@ -4805,6 +4805,9 @@ pub struct Observation {
     /// All-creature attack requirements by affected controller, through cleanup.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub require_attack_until_cleanup: Option<[usize; 2]>,
+    /// Turn-duration requirements per defending seat. Its opponent chooses the blocks.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub opposing_block_choices: Option<[usize; 2]>,
     /// Per-attacker generic costs by defender seat, expiring on each defender's next turn.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub attack_taxes_until_next_turn: Option<[u32; 2]>,
@@ -6074,7 +6077,7 @@ impl Game {
                     .last()
                     .map_or(self.state.active, |choice| choice.source.controller),
             ),
-            Pending::Blockers => Some(self.state.active.other()),
+            Pending::Blockers => Some(self.block_declaration_chooser()),
             Pending::Terminal => None,
         }
     }
@@ -9425,6 +9428,8 @@ impl Game {
                 }
             }
             Pending::Blockers => {
+                // The defending player alone can opt into paying for their blockers.
+                let defender = self.state.active.other();
                 let taxes = self.block_taxes();
                 let selected_cost = self.block_declaration_tax(&taxes);
                 let mut funding = linear::IdMap::default();
@@ -9436,7 +9441,7 @@ impl Game {
                     if let Some(&result) = funding.get(key) {
                         return result;
                     }
-                    let result = self.combat_tax_fundable(actor, cost);
+                    let result = self.combat_tax_fundable(defender, cost);
                     *funding.entry(key) = result;
                     result
                 };
@@ -12604,11 +12609,12 @@ impl Game {
             Action::Block { blocker, attacker } => self.record_block(blocker, attacker),
             Action::CancelBlockDeclaration => self.clear_block_declaration(),
             Action::FinishBlockers => {
+                let defender = self.state.active.other();
                 let generic = self.block_declaration_tax(&self.block_taxes());
                 if generic == 0 {
-                    self.finish_block_declaration(actor);
+                    self.finish_block_declaration(defender);
                 } else {
-                    self.begin_combat_rollback(actor);
+                    self.begin_combat_rollback(defender);
                     let blocks = self
                         .state
                         .selected_blocks
@@ -12617,7 +12623,7 @@ impl Game {
                             (self.object_ref(blocker), self.object_ref(attacker))
                         })
                         .collect();
-                    self.start_combat_payment(actor, generic, CombatDeclaration::Block(blocks));
+                    self.start_combat_payment(defender, generic, CombatDeclaration::Block(blocks));
                 }
             }
             Action::ChooseDamageAsUnblocked { accept, .. } => {
@@ -16386,6 +16392,7 @@ impl Game {
             rules.player_attack_prohibitions = [0; 2];
             rules.cannot_attack_this_turn = [false; 2];
             rules.require_attack_until_cleanup = [0; 2];
+            rules.opposing_block_choices = [0; 2];
             rules.cannot_block_this_turn = [false; 2];
             rules.blocker_power_ceiling_by_controller_this_turn = [None; 2];
             rules.nonflying_cannot_block_this_turn = false;
@@ -18183,6 +18190,9 @@ impl Game {
             require_opposing_attack_until_next_turn: s.combat_rules.as_ref().and_then(|rules| {
                 (rules.require_opposing_attack_until_next_turn != [0; 2])
                     .then_some(rules.require_opposing_attack_until_next_turn)
+            }),
+            opposing_block_choices: s.combat_rules.as_ref().and_then(|rules| {
+                (rules.opposing_block_choices != [0; 2]).then_some(rules.opposing_block_choices)
             }),
             require_attack_until_cleanup: s.combat_rules.as_ref().and_then(|rules| {
                 (rules.require_attack_until_cleanup != [0; 2])
