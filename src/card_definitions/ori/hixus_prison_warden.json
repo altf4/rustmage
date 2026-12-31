@@ -76,5 +76,9 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "47a973bb13f662895e7af6ebc96138ad82aa59592ea72fbebe5e1589f659a6e7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::hixus_exiles_the_actual_combat_damage_source_and_returns_it_to_its_owner",
+    "ori_hixus_engine::the_exile_event_binds_each_exact_combat_dealer_and_returns_cards_to_their_owners"
+  ]
 }

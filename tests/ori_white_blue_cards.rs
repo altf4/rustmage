@@ -1150,3 +1150,24 @@ fn kytheon_transforms_after_three_declarations_and_gideon_uses_each_loyalty_abil
     );
     act(&mut game, Action::FinishAttackers);
 }
+
+#[test]
+fn hixus_exiles_the_actual_combat_damage_source_and_returns_it_to_its_owner() {
+    let mut game = scenario(Q);
+    let hixus = put(&mut game, P, "Hixus, Prison Warden", Zone::Hand);
+    let attacker = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    start_attacks(&mut game, Q, &[attacker]);
+    act(&mut game, Action::Pass);
+    game.state.players[P.index()].mana = [8; 6];
+    cast(&mut game, hixus, None);
+    settle(&mut game);
+    passes(&mut game);
+    act(&mut game, Action::FinishBlockers);
+    passes(&mut game);
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].life, STARTING_LIFE - 2);
+    assert_eq!(game.object_view(attacker).zone, Zone::Exile);
+    game.move_object(hixus, Zone::Exile);
+    assert!(game.on_battlefield(attacker));
+    assert_eq!(game.object_view(attacker).controller, Q);
+}
