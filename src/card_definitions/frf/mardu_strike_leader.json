@@ -1,0 +1,70 @@
+{
+  "name": "Mardu Strike Leader",
+  "catalogue_id": 19098,
+  "oracle_id": "9be8e04f-f87f-4477-93f3-c546e9b346f0",
+  "facts_sha256": "b60027e9ce550df98936708158a2997a23bb5e5ec1e5f903996de4a04a6b92e5",
+  "physical_metadata_sha256": "d7f287222a00033131b7769dc4818ed0de6336d5a17c609f7cc9177452c40973",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MarduStrikeLeader.java",
+  "java_sha256": "1edbd2e0418240d445439d2ffab246f7217de729bb987e79bd23fbc780178824",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/common/AttacksTriggeredAbility.java",
+      "sha256": "b1c0703d44571516618d87d74855690f965709f078391ae7cdb7709ce9871cc3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DashAbility.java",
+      "sha256": "eaaf4405c7e3ca02973d12a990dfb06fa82c6d1084c7c0a8cde74b3f9316f8e2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/MarduStrikeLeaderWarriorToken.java",
+      "sha256": "f175c057b3bf890a34b43e3af58f6068c71eb688f90330dbbe6a76150b2724a4"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-fate-reforged-2014-12-29",
+  "scryfall_reference": {
+    "scryfall_id": "c93fd5f0-fb62-42cc-8c7d-c0368e191c4b",
+    "set": "frf",
+    "collector_number": "75",
+    "uri": "https://scryfall.com/card/frf/75/mardu-strike-leader?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c93fd5f0-fb62-42cc-8c7d-c0368e191c4b",
+    "type_line": "Creature — Human Warrior",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Afrf+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
+    "oracle_text_sha256": "24bbaccd73e6d5a8b0a53670c17c93aef9a8a051635615f403f62d2783f004bc"
+  },
+  "complete": false
+}

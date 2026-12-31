@@ -1,0 +1,55 @@
+{
+  "name": "Mardu Scout",
+  "catalogue_id": 19096,
+  "oracle_id": "c18ab011-c5e0-4174-b623-d89e4d745ce6",
+  "facts_sha256": "34cc69955876a0ec242beb345e80975f913a513230fc0c9e43c12384c9e532c0",
+  "physical_metadata_sha256": "8cf55b773637d2e65a0a4e08f0930a909ee4f5671b4b493c418185f114f15af9",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/m/MarduScout.java",
+  "java_sha256": "ad90337b20832fff21df27f6d6bee79a1693451c39af4d82fe82f3f687091572",
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/keyword/DashAbility.java",
+      "sha256": "eaaf4405c7e3ca02973d12a990dfb06fa82c6d1084c7c0a8cde74b3f9316f8e2"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ],
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/mechanics-fate-reforged-2014-12-29",
+  "scryfall_reference": {
+    "scryfall_id": "0e7891b8-ba69-4c5b-a29f-ee7bcf2374f0",
+    "set": "frf",
+    "collector_number": "108",
+    "uri": "https://scryfall.com/card/frf/108/mardu-scout?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/0e7891b8-ba69-4c5b-a29f-ee7bcf2374f0",
+    "type_line": "Creature — Goblin Scout",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Afrf+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
+    "oracle_text_sha256": "6d0e188fc4eef3f13aa8427cadfe025a124ad7938be97875c3a91703f4e52a7a"
+  },
+  "complete": false
+}

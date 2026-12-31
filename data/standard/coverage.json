@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "catalogue_version": "b600d3ef25929402826ae948231459f2fc93e24e80bef1b9e386d62646be8945",
+  "catalogue_version": "d95a7a23233a3b1ecfef7d65a0c59efeecd6a9eff590d2e1c05db8ff7dd51be2",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
   "implemented_total": 17733,
-  "token_definitions": 470,
+  "token_definitions": 471,
   "emblem_definitions": 64,
   "adventure_definitions": 116,
   "omen_definitions": 13,
@@ -142046,6 +142046,870 @@
       "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/zurgo_bellstriker.rs",
       "set": "dtk"
+    },
+    {
+      "name": "Abzan Advantage",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/abzan_advantage.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Abzan Beastmaster",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/abzan_beastmaster.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Abzan Kin-Guard",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/abzan_kin_guard.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Abzan Skycaptain",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/abzan_skycaptain.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Alesha's Vanguard",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/alesha_s_vanguard.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Alesha, Who Smiles at Death",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/alesha_who_smiles_at_death.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Arashin War Beast",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/arashin_war_beast.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Arcbond",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/arcbond.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Archfiend of Depravity",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/archfiend_of_depravity.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Atarka, World Render",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/atarka_world_render.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Battle Brawler",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/battle_brawler.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Battlefront Krushok",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/battlefront_krushok.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Bloodfire Enforcers",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/bloodfire_enforcers.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Break Through the Line",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/break_through_the_line.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Brutal Hordechief",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/brutal_hordechief.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Cached Defenses",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/cached_defenses.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Channel Harm",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/channel_harm.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Citadel Siege",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/citadel_siege.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Cloudform",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/cloudform.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Crucible of the Spirit Dragon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/crucible_of_the_spirit_dragon.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Crux of Fate",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/crux_of_fate.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Daghatar the Adamant",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/daghatar_the_adamant.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Dark Deal",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/dark_deal.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Destructor Dragon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/destructor_dragon.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Diplomacy of the Wastes",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/diplomacy_of_the_wastes.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Dragonrage",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/dragonrage.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Dragonscale General",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/dragonscale_general.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Dromoka, the Eternal",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/dromoka_the_eternal.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Elite Scaleguard",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/elite_scaleguard.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Fascination",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/fascination.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Fearsome Awakening",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/fearsome_awakening.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Fierce Invocation",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/fierce_invocation.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Flamerush Rider",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/flamerush_rider.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Formless Nurturing",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/formless_nurturing.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Friendly Fire",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/friendly_fire.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Frontier Siege",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/frontier_siege.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Frost Walker",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/frost_walker.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Fruit of the First Tree",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/fruit_of_the_first_tree.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Ghastly Conscription",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/ghastly_conscription.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Goblin Boom Keg",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/goblin_boom_keg.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Goblin Heelcutter",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/goblin_heelcutter.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Grave Strength",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/grave_strength.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Grim Contest",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/grim_contest.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Hero's Blade",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/hero_s_blade.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Hewed Stone Retainers",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/hewed_stone_retainers.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Honor's Reward",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/honor_s_reward.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Humble Defector",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/humble_defector.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Hungering Yeti",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/hungering_yeti.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Jeskai Barricade",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/jeskai_barricade.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Jeskai Infiltrator",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/jeskai_infiltrator.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Kolaghan, the Storm's Fury",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/kolaghan_the_storm_s_fury.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Lightform",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/lightform.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Map the Wastes",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/map_the_wastes.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Marang River Prowler",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/marang_river_prowler.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Mardu Scout",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/mardu_scout.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Mardu Shadowspear",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/mardu_shadowspear.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Mardu Strike Leader",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/mardu_strike_leader.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Mardu Woe-Reaper",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/mardu_woe_reaper.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Mastery of the Unseen",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/mastery_of_the_unseen.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Merciless Executioner",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/merciless_executioner.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Mindscour Dragon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/mindscour_dragon.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Mistfire Adept",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/mistfire_adept.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Mob Rule",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/mob_rule.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Monastery Siege",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/monastery_siege.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Neutralizing Blast",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/neutralizing_blast.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Noxious Dragon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/noxious_dragon.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Ojutai, Soul of Winter",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/ojutai_soul_of_winter.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Orc Sureshot",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/orc_sureshot.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Outpost Siege",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/outpost_siege.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Palace Siege",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/palace_siege.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Pilgrim of the Fires",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/pilgrim_of_the_fires.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Qarsi High Priest",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/qarsi_high_priest.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Rageform",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/rageform.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Rally the Ancestors",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/rally_the_ancestors.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Reality Shift",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/reality_shift.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Rite of Undoing",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/rite_of_undoing.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Ruthless Instincts",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/ruthless_instincts.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Sage's Reverie",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/sage_s_reverie.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Sage-Eye Avengers",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/sage_eye_avengers.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Sandsteppe Mastodon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/sandsteppe_mastodon.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Scroll of the Masters",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/scroll_of_the_masters.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Shaman of the Great Hunt",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/shaman_of_the_great_hunt.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Shamanic Revelation",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/shamanic_revelation.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Shifting Loyalties",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/shifting_loyalties.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Shockmaw Dragon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/shockmaw_dragon.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Shu Yun, the Silent Tempest",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/shu_yun_the_silent_tempest.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Sibsig Muckdraggers",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/sibsig_muckdraggers.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Silumgar, the Drifting Death",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/silumgar_the_drifting_death.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Soulfire Grand Master",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/soulfire_grand_master.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Soulflayer",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/soulflayer.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Sudden Reclamation",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/sudden_reclamation.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Supplant Form",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/supplant_form.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Tasigur, the Golden Fang",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/tasigur_the_golden_fang.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Temporal Trespass",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/temporal_trespass.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Temur Sabertooth",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/temur_sabertooth.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Temur War Shaman",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/temur_war_shaman.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Torrent Elemental",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/torrent_elemental.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Ugin's Construct",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/ugin_s_construct.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Vaultbreaker",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/vaultbreaker.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Warden of the First Tree",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/warden_of_the_first_tree.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Wardscale Dragon",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/wardscale_dragon.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Whisk Away",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/whisk_away.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Whisperwood Elemental",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/whisperwood_elemental.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Wild Slash",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/wild_slash.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Wildcall",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/wildcall.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Winds of Qal Sisma",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/winds_of_qal_sisma.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Write into Being",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/write_into_being.rs",
+      "set": "frf"
+    },
+    {
+      "name": "Yasova Dragonclaw",
+      "standard_legal": false,
+      "implemented": false,
+      "implementation": null,
+      "definition": "src/card_definitions/frf/yasova_dragonclaw.rs",
+      "set": "frf"
     }
   ]
 }
