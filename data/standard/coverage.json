@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "catalogue_version": "0ea7d7e75776688dfba989c92114760bd5c6cdf1e0b52fd4b0158bdc3f8350f5",
+  "catalogue_version": "dfac1a6d671e8e9bbfb36b833c76cfa065d37df20006d339bf185444c4089cac",
   "standard_legal_cards": 5459,
   "implemented_standard_cards": 5459,
-  "implemented_total": 17566,
+  "implemented_total": 17658,
   "token_definitions": 470,
   "emblem_definitions": 64,
   "adventure_definitions": 116,
@@ -140786,8 +140786,8 @@
     {
       "name": "Atarka Monument",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/atarka_monument.rs",
       "set": "dtk"
     },
@@ -140986,16 +140986,16 @@
     {
       "name": "Deathmist Raptor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/deathmist_raptor.rs",
       "set": "dtk"
     },
     {
       "name": "Den Protector",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/den_protector.rs",
       "set": "dtk"
     },
@@ -141018,8 +141018,8 @@
     {
       "name": "Display of Dominance",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/display_of_dominance.rs",
       "set": "dtk"
     },
@@ -141034,8 +141034,8 @@
     {
       "name": "Dragon Hunter",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/dragon_hunter.rs",
       "set": "dtk"
     },
@@ -141058,16 +141058,16 @@
     {
       "name": "Dragon-Scarred Bear",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/dragon_scarred_bear.rs",
       "set": "dtk"
     },
     {
       "name": "Dragonloft Idol",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/dragonloft_idol.rs",
       "set": "dtk"
     },
@@ -141114,24 +141114,24 @@
     {
       "name": "Dragonlord's Prerogative",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/dragonlord_s_prerogative.rs",
       "set": "dtk"
     },
     {
       "name": "Dromoka Captain",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/dromoka_captain.rs",
       "set": "dtk"
     },
     {
       "name": "Dromoka Monument",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/dromoka_monument.rs",
       "set": "dtk"
     },
@@ -141146,24 +141146,24 @@
     {
       "name": "Dromoka's Gift",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/dromoka_s_gift.rs",
       "set": "dtk"
     },
     {
       "name": "Echoes of the Kin Tree",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/echoes_of_the_kin_tree.rs",
       "set": "dtk"
     },
     {
       "name": "Encase in Ice",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/encase_in_ice.rs",
       "set": "dtk"
     },
@@ -141178,16 +141178,16 @@
     {
       "name": "Enduring Victory",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/enduring_victory.rs",
       "set": "dtk"
     },
     {
       "name": "Explosive Vegetation",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/explosive_vegetation.rs",
       "set": "dtk"
     },
@@ -141226,48 +141226,48 @@
     {
       "name": "Gate Smasher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/gate_smasher.rs",
       "set": "dtk"
     },
     {
       "name": "Gleam of Authority",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/gleam_of_authority.rs",
       "set": "dtk"
     },
     {
       "name": "Graceblade Artisan",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/graceblade_artisan.rs",
       "set": "dtk"
     },
     {
       "name": "Great Teacher's Decree",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/great_teacher_s_decree.rs",
       "set": "dtk"
     },
     {
       "name": "Guardian Shield-Bearer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/guardian_shield_bearer.rs",
       "set": "dtk"
     },
     {
       "name": "Gudul Lurker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/gudul_lurker.rs",
       "set": "dtk"
     },
@@ -141290,8 +141290,8 @@
     {
       "name": "Haven of the Spirit Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/haven_of_the_spirit_dragon.rs",
       "set": "dtk"
     },
@@ -141306,72 +141306,72 @@
     {
       "name": "Herdchaser Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/herdchaser_dragon.rs",
       "set": "dtk"
     },
     {
       "name": "Hidden Dragonslayer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/hidden_dragonslayer.rs",
       "set": "dtk"
     },
     {
       "name": "Icefall Regent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/icefall_regent.rs",
       "set": "dtk"
     },
     {
       "name": "Illusory Gains",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/illusory_gains.rs",
       "set": "dtk"
     },
     {
       "name": "Ire Shaman",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/ire_shaman.rs",
       "set": "dtk"
     },
     {
       "name": "Kolaghan Forerunners",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/kolaghan_forerunners.rs",
       "set": "dtk"
     },
     {
       "name": "Kolaghan Monument",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/kolaghan_monument.rs",
       "set": "dtk"
     },
     {
       "name": "Kolaghan Skirmisher",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/kolaghan_skirmisher.rs",
       "set": "dtk"
     },
     {
       "name": "Kolaghan Stormsinger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/kolaghan_stormsinger.rs",
       "set": "dtk"
     },
@@ -141386,48 +141386,48 @@
     {
       "name": "Learn from the Past",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/learn_from_the_past.rs",
       "set": "dtk"
     },
     {
       "name": "Lightning Berserker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/lightning_berserker.rs",
       "set": "dtk"
     },
     {
       "name": "Living Lore",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/living_lore.rs",
       "set": "dtk"
     },
     {
       "name": "Lurking Arynx",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/lurking_arynx.rs",
       "set": "dtk"
     },
     {
       "name": "Marang River Skeleton",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/marang_river_skeleton.rs",
       "set": "dtk"
     },
     {
       "name": "Marsh Hulk",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/marsh_hulk.rs",
       "set": "dtk"
     },
@@ -141442,32 +141442,32 @@
     {
       "name": "Mirror Mockery",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/mirror_mockery.rs",
       "set": "dtk"
     },
     {
       "name": "Misthoof Kirin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/misthoof_kirin.rs",
       "set": "dtk"
     },
     {
       "name": "Monastery Loremaster",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/monastery_loremaster.rs",
       "set": "dtk"
     },
     {
       "name": "Myth Realized",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/myth_realized.rs",
       "set": "dtk"
     },
@@ -141490,32 +141490,32 @@
     {
       "name": "Obscuring Aether",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/obscuring_aether.rs",
       "set": "dtk"
     },
     {
       "name": "Ojutai Exemplars",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/ojutai_exemplars.rs",
       "set": "dtk"
     },
     {
       "name": "Ojutai Interceptor",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/ojutai_interceptor.rs",
       "set": "dtk"
     },
     {
       "name": "Ojutai Monument",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/ojutai_monument.rs",
       "set": "dtk"
     },
@@ -141530,32 +141530,32 @@
     {
       "name": "Orator of Ojutai",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/orator_of_ojutai.rs",
       "set": "dtk"
     },
     {
       "name": "Pinion Feast",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/pinion_feast.rs",
       "set": "dtk"
     },
     {
       "name": "Pitiless Horde",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/pitiless_horde.rs",
       "set": "dtk"
     },
     {
       "name": "Press the Advantage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/press_the_advantage.rs",
       "set": "dtk"
     },
@@ -141570,16 +141570,16 @@
     {
       "name": "Profaner of the Dead",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/profaner_of_the_dead.rs",
       "set": "dtk"
     },
     {
       "name": "Profound Journey",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/profound_journey.rs",
       "set": "dtk"
     },
@@ -141594,16 +141594,16 @@
     {
       "name": "Qarsi Deceiver",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/qarsi_deceiver.rs",
       "set": "dtk"
     },
     {
       "name": "Radiant Purge",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/radiant_purge.rs",
       "set": "dtk"
     },
@@ -141618,8 +141618,8 @@
     {
       "name": "Reckless Imp",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/reckless_imp.rs",
       "set": "dtk"
     },
@@ -141634,8 +141634,8 @@
     {
       "name": "Revealing Wind",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/revealing_wind.rs",
       "set": "dtk"
     },
@@ -141666,40 +141666,40 @@
     {
       "name": "Salt Road Ambushers",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/salt_road_ambushers.rs",
       "set": "dtk"
     },
     {
       "name": "Salt Road Quartermasters",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/salt_road_quartermasters.rs",
       "set": "dtk"
     },
     {
       "name": "Sandcrafter Mage",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/sandcrafter_mage.rs",
       "set": "dtk"
     },
     {
       "name": "Sandsteppe Scavenger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/sandsteppe_scavenger.rs",
       "set": "dtk"
     },
     {
       "name": "Sandstorm Charger",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/sandstorm_charger.rs",
       "set": "dtk"
     },
@@ -141722,40 +141722,40 @@
     {
       "name": "Scale Blessing",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/scale_blessing.rs",
       "set": "dtk"
     },
     {
       "name": "Scaleguard Sentinels",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/scaleguard_sentinels.rs",
       "set": "dtk"
     },
     {
       "name": "Screamreach Brawler",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/screamreach_brawler.rs",
       "set": "dtk"
     },
     {
       "name": "Secure the Wastes",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/secure_the_wastes.rs",
       "set": "dtk"
     },
     {
       "name": "Segmented Krotiq",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/segmented_krotiq.rs",
       "set": "dtk"
     },
@@ -141770,32 +141770,32 @@
     {
       "name": "Servant of the Scale",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/servant_of_the_scale.rs",
       "set": "dtk"
     },
     {
       "name": "Shaman of Forgotten Ways",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/shaman_of_forgotten_ways.rs",
       "set": "dtk"
     },
     {
       "name": "Shieldhide Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/shieldhide_dragon.rs",
       "set": "dtk"
     },
     {
       "name": "Shorecrasher Elemental",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/shorecrasher_elemental.rs",
       "set": "dtk"
     },
@@ -141810,56 +141810,56 @@
     {
       "name": "Sight Beyond Sight",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/sight_beyond_sight.rs",
       "set": "dtk"
     },
     {
       "name": "Sight of the Scalelords",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/sight_of_the_scalelords.rs",
       "set": "dtk"
     },
     {
       "name": "Silkwrap",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/silkwrap.rs",
       "set": "dtk"
     },
     {
       "name": "Silumgar Assassin",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/silumgar_assassin.rs",
       "set": "dtk"
     },
     {
       "name": "Silumgar Monument",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/silumgar_monument.rs",
       "set": "dtk"
     },
     {
       "name": "Silumgar Sorcerer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/silumgar_sorcerer.rs",
       "set": "dtk"
     },
     {
       "name": "Silumgar Spell-Eater",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/silumgar_spell_eater.rs",
       "set": "dtk"
     },
@@ -141874,88 +141874,88 @@
     {
       "name": "Silumgar's Scorn",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/silumgar_s_scorn.rs",
       "set": "dtk"
     },
     {
       "name": "Skywise Teachings",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/skywise_teachings.rs",
       "set": "dtk"
     },
     {
       "name": "Sprinting Warbrute",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/sprinting_warbrute.rs",
       "set": "dtk"
     },
     {
       "name": "Stormcrag Elemental",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/stormcrag_elemental.rs",
       "set": "dtk"
     },
     {
       "name": "Stormrider Rig",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/stormrider_rig.rs",
       "set": "dtk"
     },
     {
       "name": "Stormwing Dragon",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/stormwing_dragon.rs",
       "set": "dtk"
     },
     {
       "name": "Stratus Dancer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/stratus_dancer.rs",
       "set": "dtk"
     },
     {
       "name": "Strongarm Monk",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/strongarm_monk.rs",
       "set": "dtk"
     },
     {
       "name": "Sunbringer's Touch",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/sunbringer_s_touch.rs",
       "set": "dtk"
     },
     {
       "name": "Sunscorch Regent",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/sunscorch_regent.rs",
       "set": "dtk"
     },
     {
       "name": "Surge of Righteousness",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/surge_of_righteousness.rs",
       "set": "dtk"
     },
@@ -141970,8 +141970,8 @@
     {
       "name": "Tapestry of the Ages",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/tapestry_of_the_ages.rs",
       "set": "dtk"
     },
@@ -142010,8 +142010,8 @@
     {
       "name": "Void Squall",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/void_squall.rs",
       "set": "dtk"
     },
@@ -142026,24 +142026,24 @@
     {
       "name": "Warbringer",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/warbringer.rs",
       "set": "dtk"
     },
     {
       "name": "Youthful Scholar",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/youthful_scholar.rs",
       "set": "dtk"
     },
     {
       "name": "Zurgo Bellstriker",
       "standard_legal": false,
-      "implemented": false,
-      "implementation": null,
+      "implemented": true,
+      "implementation": "typed_rust",
       "definition": "src/card_definitions/dtk/zurgo_bellstriker.rs",
       "set": "dtk"
     }

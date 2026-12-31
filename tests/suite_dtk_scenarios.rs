@@ -28,3 +28,8 @@ mod dtk_same_name_cast_engine;
 mod dtk_source_returns;
 mod dtk_turn_up_observers;
 mod dtk_warkite_engine;
+
+mod dtk_black_red_cards;
+mod dtk_green_gold_cards;
+mod dtk_remaining_cards;
+mod dtk_white_blue_cards;
