@@ -514,7 +514,6 @@ fn paid_attackers_must_jointly_reassign_exact_walkers_at_the_same_total_price() 
         reject(&mut crossed, Action::FinishAttackers);
 
         switch_requirements(&mut game);
-        reject(&mut game, attack(left, second));
         act(&mut game, attack(left, first));
         act(&mut game, attack(right, second));
         act(&mut game, Action::FinishAttackers);
@@ -601,4 +600,107 @@ fn a_free_block_can_leave_an_independent_requirement_to_a_fundable_paid_blocker(
         game.state.blocks.as_slice(),
         &[(free, ordinary), (paid, required)]
     );
+}
+
+#[test]
+fn a_paid_declaration_can_drop_an_optional_tax_to_make_a_better_attack_payable() {
+    const OPTIONAL: CardRules = CardRules {
+        static_groups: &[StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::SourceCombatDeclarationTax(2)],
+        }],
+        ..BEHEMOTH
+    };
+    let optional_def = Card::from_name("Bear Cub").unwrap();
+    let elves_def = Card::from_name("Llanowar Elves").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (Card::GrizzlyBears, &BEHEMOTH),
+        (optional_def, &OPTIONAL),
+        (elves_def, &MUST_ATTACK),
+    ]);
+    let mut game = scenario(P);
+    let required = spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield);
+    let optional = spawn(&mut game, P, optional_def, Zone::Battlefield);
+    let elves = spawn(&mut game, P, elves_def, Zone::Battlefield);
+    let forests = [
+        put(&mut game, P, "Forest", Zone::Battlefield),
+        put(&mut game, P, "Forest", Zone::Battlefield),
+        put(&mut game, P, "Forest", Zone::Battlefield),
+    ];
+    game.state.players[P.index()].mana = [0; 6];
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+
+    let mut all_free = game.clone();
+    act(&mut all_free, Action::Attack { card: elves });
+    act(&mut all_free, Action::FinishAttackers);
+    assert!(all_free.observe(P).attack_payment.is_none());
+
+    act(&mut game, Action::Attack { card: required });
+    let mut overpaid = game.clone();
+    act(&mut overpaid, Action::Attack { card: optional });
+    reject(&mut overpaid, Action::FinishAttackers);
+
+    act(&mut game, Action::Attack { card: elves });
+    act(&mut game, Action::FinishAttackers);
+    assert_eq!(game.observe(P).attack_payment.unwrap().generic, 2);
+    for card in forests[..2].iter().copied() {
+        act(&mut game, Action::TapMana { card });
+    }
+    act(
+        &mut game,
+        Action::PayAttackCost {
+            payment: [0, 0, 0, 0, 2, 0],
+        },
+    );
+    assert_eq!(game.state.attackers.len(), 2);
+    assert_eq!(game.state.attackers[0].card, required);
+    assert_eq!(game.state.attackers[1].card, elves);
+}
+
+#[test]
+fn paid_destination_swaps_still_search_when_all_omissions_exceed_the_bound() {
+    let definition = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[(definition, &BEHEMOTH)]);
+    let mut game = scenario(P);
+    let creatures = [(); 4].map(|()| spawn(&mut game, P, definition, Zone::Battlefield));
+    let walker = put(
+        &mut game,
+        Q,
+        "Liliana, Dreadhorde General",
+        Zone::Battlefield,
+    );
+    game.add_counter(walker, CounterKind::Loyalty, 5);
+    put(&mut game, Q, "Tomik, Orzhov Lawmage", Zone::Battlefield);
+    let defender = game.object_ref(walker);
+    game.state.players[P.index()].mana = [0, 0, 0, 0, 0, 8];
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+
+    act(
+        &mut game,
+        Action::AttackPlaneswalker {
+            card: creatures[0],
+            defender,
+        },
+    );
+    for &card in &creatures[1..] {
+        act(&mut game, Action::Attack { card });
+    }
+    // Four paid participants each have two routes. The sixteen fixed-member
+    // assignments still fit even though adding omissions would yield 81.
+    let attacker = game.object_ref(creatures[1]);
+    let turn = game.state.turn;
+    game.state
+        .combat_rules
+        .get_or_insert_with(Default::default)
+        .planeswalker_attack_requirements
+        .push(PlaneswalkerAttackRequirementView {
+            attacker,
+            defender,
+            next_controller_turn: Some(turn),
+            first_declaration_reached: true,
+        });
+    reject(&mut game, Action::FinishAttackers);
 }

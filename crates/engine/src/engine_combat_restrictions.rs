@@ -114,12 +114,19 @@ struct SpecificAttackInventory {
 struct AttackRouteChoices {
     card: CardId,
     routes: Vec<(CombatDefender, bool)>,
-    required: bool,
+    already_paying: bool,
+}
+
+impl AttackRouteChoices {
+    fn option_count(&self, allow_paid_omission: bool) -> usize {
+        self.routes.len() + usize::from(allow_paid_omission || !self.already_paying)
+    }
 }
 
 fn funded_attack_combination(
     choices: &[AttackRouteChoices],
     combinations: usize,
+    allow_paid_omission: bool,
     selected: &mut Vec<Attacker>,
     improves: &dyn Fn(&[Attacker]) -> bool,
 ) -> bool {
@@ -129,7 +136,7 @@ fn funded_attack_combination(
         selected.truncate(fixed);
         let mut legal = true;
         for choice in choices {
-            let options = choice.routes.len() + usize::from(!choice.required);
+            let options = choice.option_count(allow_paid_omission);
             let index = combination % options;
             combination /= options;
             let Some(&(defender, limited)) = choice.routes.get(index) else {
@@ -1847,9 +1854,11 @@ impl Game {
             return false;
         }
         let (player_cost, walker_cost) = self.attack_controller_taxes(actor.other());
-        // The matcher can compare all routes of an intrinsically taxed
-        // attacker only when the destination adds no independent tax.
-        if player_cost == 0
+        // This is an upper bound on a complete, destination-tax-free
+        // inventory. Chosen attackers are eligible, so the matcher can
+        // include or leave them out independently of funding.
+        if inventory.complete
+            && player_cost == 0
             && walker_cost == 0
             && maximum(chosen).is_none_or(|best| best <= submitted_score)
         {
@@ -1900,7 +1909,8 @@ impl Game {
         legality_work::product(inventory.attackers.len(), routes.len());
         let mut probes = 0;
         let mut grouped = Vec::new();
-        let mut combinations = 1usize;
+        let mut retaining_paid = 1usize;
+        let mut allowing_omissions = 1usize;
         for &card in &inventory.attackers {
             let position = positions[card as usize];
             let source_price = self.source_declaration_tax(card);
@@ -1920,7 +1930,7 @@ impl Game {
                 {
                     continue;
                 }
-                if combinations <= COMBATANTS {
+                if retaining_paid <= COMBATANTS {
                     options.push((route, limited));
                 }
                 let occupied_by_another = limited
@@ -1953,24 +1963,38 @@ impl Game {
                 }
             }
             if !options.is_empty() {
-                combinations =
-                    combinations.saturating_mul(options.len() + usize::from(!already_paying));
-                grouped.push(AttackRouteChoices {
+                let choice = AttackRouteChoices {
                     card,
                     routes: options,
-                    required: already_paying,
-                });
+                    already_paying,
+                };
+                retaining_paid = retaining_paid.saturating_mul(choice.option_count(false));
+                allowing_omissions = allowing_omissions.saturating_mul(choice.option_count(true));
+                grouped.push(choice);
             }
         }
-        if combinations <= COMBATANTS {
-            // Preserve which combatants were voluntarily paid, and permit
-            // joint destination changes within the submitted total price.
+        if retaining_paid <= COMBATANTS {
+            // Dropping a voluntarily priced attacker can free mana for a
+            // better declaration. If adding omissions exceeds the bound,
+            // still search every previously supported destination change.
+            let allow_paid_omission = allowing_omissions <= COMBATANTS;
+            let combinations = if allow_paid_omission {
+                allowing_omissions
+            } else {
+                retaining_paid
+            };
             let mut regrouped = linear::IdSet::default();
             for choice in &grouped {
                 regrouped.insert(choice.card);
             }
             alternative.retain(|attack| !regrouped.contains(attack.card));
-            return !funded_attack_combination(&grouped, combinations, &mut alternative, &improves);
+            return !funded_attack_combination(
+                &grouped,
+                combinations,
+                allow_paid_omission,
+                &mut alternative,
+                &improves,
+            );
         }
         true
     }
