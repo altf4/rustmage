@@ -8240,6 +8240,12 @@ impl Game {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
     pub(super) fn combat_tax_fundable(&self, player: Player, generic: u32) -> bool {
+        if generic == 0
+            && self.enlist_contributors().next().is_none()
+            && self.chosen_attack_exertions().next().is_none()
+        {
+            return true;
+        }
         self.choice_hint(|| {
             let goal = FundingGoal {
                 reserve: None,

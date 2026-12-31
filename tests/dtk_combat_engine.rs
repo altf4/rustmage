@@ -339,3 +339,121 @@ fn a_source_tax_does_not_hide_a_free_blockers_lure_requirement() {
         assert!(game.observe(Q).block_payment.is_none());
     }
 }
+
+const MUST_ATTACK: CardRules = CardRules {
+    effect: Effect::Creature(1, 1),
+    static_groups: &[StaticAbilityGroup {
+        line: 1,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::AttacksEachCombat],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn a_paid_declaration_need_not_add_an_attacker_that_consumes_its_funding() {
+    let behemoth_def = Card::from_name("Bear Cub").unwrap();
+    let elves_def = Card::from_name("Llanowar Elves").unwrap();
+    let _rules = fixture_rules::activate(&[(behemoth_def, &BEHEMOTH), (elves_def, &MUST_ATTACK)]);
+    for global in [false, true] {
+        let mut game = scenario(P);
+        let behemoth = spawn(&mut game, P, behemoth_def, Zone::Battlefield);
+        let elves = spawn(&mut game, P, elves_def, Zone::Battlefield);
+        let forest = put(&mut game, P, "Forest", Zone::Battlefield);
+        game.state.players[P.index()].mana = [0; 6];
+        game.state.step = Step::Attackers;
+        game.state.pending = Pending::Attackers;
+        if global {
+            game.state
+                .combat_rules
+                .get_or_insert_with(Default::default)
+                .require_attack_until_cleanup[P.index()] = 1;
+        }
+        act(&mut game, Action::Attack { card: behemoth });
+        reject(&mut game, Action::Attack { card: elves });
+
+        let mut funded_addition = game.clone();
+        put(&mut funded_addition, P, "Forest", Zone::Battlefield);
+        reject(&mut funded_addition, Action::FinishAttackers);
+        act(&mut funded_addition, Action::Attack { card: elves });
+        act(&mut funded_addition, Action::FinishAttackers);
+
+        let mut free_alternative = game.clone();
+        free_alternative.move_object(forest, Zone::Exile);
+        spawn(&mut free_alternative, P, elves_def, Zone::Battlefield);
+        reject(&mut free_alternative, Action::FinishAttackers);
+
+        act(&mut game, Action::FinishAttackers);
+        assert_eq!(game.observe(P).attack_payment.unwrap().generic, 2);
+        act(&mut game, Action::TapMana { card: forest });
+        choose(
+            &mut game,
+            |action| matches!(action, Action::TapMana { card } | Action::ActivateMana { card, .. } if *card == elves),
+        );
+        act(
+            &mut game,
+            Action::PayAttackCost {
+                payment: [0, 0, 0, 0, 2, 0],
+            },
+        );
+        assert_eq!(game.state.attackers.len(), 1);
+        assert_eq!(game.state.attackers[0].card, behemoth);
+    }
+}
+
+#[test]
+fn a_free_attacker_needing_company_can_choose_the_fundable_taxed_companion() {
+    const COMPANY: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        static_groups: &[StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::CantAttackAlone],
+        }],
+        ..CardRules::EMPTY
+    };
+    let behemoth_def = Card::from_name("Bear Cub").unwrap();
+    let elves_def = Card::from_name("Llanowar Elves").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (behemoth_def, &BEHEMOTH),
+        (elves_def, &BEHEMOTH),
+        (Card::HillGiant, &COMPANY),
+    ]);
+    let mut game = scenario(P);
+    let company = spawn(&mut game, P, Card::HillGiant, Zone::Battlefield);
+    let mana_behemoth = spawn(&mut game, P, elves_def, Zone::Battlefield);
+    let plain_behemoth = spawn(&mut game, P, behemoth_def, Zone::Battlefield);
+    put(&mut game, P, "Forest", Zone::Battlefield);
+    game.state.players[P.index()].mana = [0; 6];
+    game.state.step = Step::Attackers;
+    game.state.pending = Pending::Attackers;
+
+    act(&mut game, Action::Attack { card: company });
+    reject(
+        &mut game,
+        Action::Attack {
+            card: mana_behemoth,
+        },
+    );
+    act(
+        &mut game,
+        Action::Attack {
+            card: plain_behemoth,
+        },
+    );
+    act(&mut game, Action::FinishAttackers);
+    assert_eq!(game.observe(P).attack_payment.unwrap().generic, 2);
+}
+
+#[test]
+fn a_zero_price_declaration_without_chosen_combat_costs_builds_no_funding_arena() {
+    let mut game = scenario(P);
+    for _ in 0..128 {
+        put(&mut game, P, "Forest", Zone::Battlefield);
+    }
+    Game::limit_next_legality_check(0);
+    assert_eq!(
+        game.check_work(|| game.combat_tax_fundable(P, 0)),
+        Some(true)
+    );
+}

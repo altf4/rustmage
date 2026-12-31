@@ -92,6 +92,41 @@ struct SpecificAttackInventory {
     complete: bool,
 }
 
+struct FreeAttackChoices {
+    card: CardId,
+    routes: Vec<(CombatDefender, bool)>,
+}
+
+fn funded_attack_combination(
+    remaining: &[FreeAttackChoices],
+    selected: &mut Vec<Attacker>,
+    improves: &dyn Fn(&[Attacker]) -> bool,
+) -> bool {
+    let Some((choice, rest)) = remaining.split_first() else {
+        return improves(selected);
+    };
+    for &(defender, limited) in &choice.routes {
+        if limited
+            && legality_work::rows(selected)
+                .iter()
+                .any(|attack| attack.defender == Some(defender))
+        {
+            continue;
+        }
+        selected.push(Attacker {
+            card: choice.card,
+            defender: Some(defender),
+            blocked: false,
+        });
+        let found = funded_attack_combination(rest, selected, improves);
+        selected.pop();
+        if found {
+            return true;
+        }
+    }
+    funded_attack_combination(rest, selected, improves)
+}
+
 fn push_attack_candidate<T>(candidates: &mut Vec<T>, candidate: T, overflowed: &mut bool) {
     if candidates.len() == COMBATANTS {
         *overflowed = true;
@@ -1468,7 +1503,8 @@ impl Game {
             .active_planeswalker_attack_requirements()
             .next()
             .is_some();
-        if !specific && !self.bounded_attack_assignment(actor) {
+        let taxed_company = !company && self.has_source_declaration_tax(actor);
+        if !specific && !taxed_company && !self.bounded_attack_assignment(actor) {
             // Switching this creature to an untaxed, legal attack on
             // the player costs no other creature a defender slot.
             let player = CombatDefender::Player(actor.other());
@@ -1503,8 +1539,8 @@ impl Game {
                 });
         }
         let taxed = self.has_attack_tax_provider();
-        let inventory = (specific || source_tax && !company)
-            .then(|| self.specific_attack_inventory(actor, &[]));
+        let inventory =
+            (specific || taxed_company).then(|| self.specific_attack_inventory(actor, &[]));
         if inventory.as_ref().is_some_and(|rows| !rows.complete) {
             // The bounded alternatives cannot disprove an extension of
             // this partial declaration. Finish still checks its full score,
@@ -1652,8 +1688,9 @@ impl Game {
             };
             chosen.push(other);
         }
-        declarable_score(&chosen, false) == declarable_score(&chosen, true)
-            && (!taxed || self.attackers_fundable(actor, &chosen))
+        (!taxed || self.attackers_fundable(actor, &chosen))
+            && (declarable_score(&chosen, false) == declarable_score(&chosen, true)
+                || source_tax && self.paid_source_attack_requirements_complete(actor, &chosen))
     }
 
     // Above the assignment bound, use the same bounded class inventory
@@ -1742,6 +1779,146 @@ impl Game {
         false
     }
 
+    fn paid_source_attack_requirements_complete(&self, actor: Player, chosen: &[Attacker]) -> bool {
+        let defender_requirements = self.defender_attack_requirements(actor);
+        let score = |attacks: &[Attacker]| {
+            self.attack_requirement_score(actor, attacks)
+                + defender_requirements * usize::from(Self::attacks_player_or_planeswalker(attacks))
+        };
+        let submitted_score = score(chosen);
+        let company = self.has_combat_company_rule(actor);
+        let inventory = self.specific_attack_inventory(actor, &[]);
+        let maximum = |selected| {
+            self.maximum_attack_requirements(
+                actor,
+                selected,
+                false,
+                company,
+                defender_requirements,
+                Some(&inventory),
+            )
+        };
+        if maximum(&[]).is_some_and(|best| best > submitted_score) {
+            return false;
+        }
+        if maximum(chosen).is_none_or(|best| best <= submitted_score) {
+            return true;
+        }
+
+        // An assignment that retains a voluntarily paid attack is only an
+        // improvement if its additional attackers leave that payment possible.
+        let (player_cost, walker_cost) = self.attack_controller_taxes(actor.other());
+        let payer_ceiling = self.projected_attack_tax();
+        let improves = |attacks: &[Attacker]| {
+            score(attacks) > submitted_score
+                && self.attack_declaration_has_company(attacks)
+                && self.after_attacker_taps(attacks, |preview| {
+                    let cost = preview.selected_attack_tax();
+                    cost <= payer_ceiling && preview.combat_tax_fundable(actor, cost)
+                })
+        };
+        let mut alternative = legality_work::rows(chosen).to_vec();
+        let mut positions = legality_work::table(None, self.state.objects.len());
+        for (position, attack) in chosen.iter().enumerate() {
+            positions[attack.card as usize] = Some(position);
+        }
+        let player = CombatDefender::Player(actor.other());
+        let routes = (player_cost == 0)
+            .then_some(player)
+            .into_iter()
+            .chain(
+                inventory
+                    .battles
+                    .iter()
+                    .copied()
+                    .map(CombatDefender::Battle),
+            )
+            .chain(
+                inventory
+                    .walkers
+                    .iter()
+                    .filter(|_| walker_cost == 0)
+                    .map(|&(walker, _)| CombatDefender::Planeswalker(walker)),
+            )
+            .collect::<Vec<_>>();
+        legality_work::product(inventory.attackers.len(), routes.len());
+        let mut probes = 0;
+        let mut grouped = Vec::new();
+        let mut combinations = 1usize;
+        for &card in &inventory.attackers {
+            let position = positions[card as usize];
+            let source_price = self.source_declaration_tax(card);
+            if position.is_none() && source_price != 0 || !self.can_declare_attacker(actor, card) {
+                continue;
+            }
+            let mut free_routes = Vec::new();
+            for &route in &routes {
+                if !self.can_attack_defender(card, route) {
+                    continue;
+                }
+                if source_price == 0 && combinations <= COMBATANTS {
+                    let limited = matches!(route, CombatDefender::Planeswalker(walker) if self.planeswalker_attack_limited(walker));
+                    free_routes.push((route, limited));
+                }
+                if position.is_some_and(|index| chosen[index].defender == Some(route))
+                    || matches!(route, CombatDefender::Planeswalker(walker) if !self.attack_slot_free(walker, Some(card)))
+                    || probes == COMBATANTS
+                {
+                    continue;
+                }
+                probes += 1;
+                let attack = Attacker {
+                    card,
+                    defender: Some(route),
+                    blocked: false,
+                };
+                if let Some(index) = position {
+                    alternative[index] = attack;
+                } else {
+                    alternative.push(attack);
+                }
+                if improves(&alternative) {
+                    return false;
+                }
+                if let Some(index) = position {
+                    alternative[index] = chosen[index].clone();
+                } else {
+                    alternative.pop();
+                }
+            }
+            if !free_routes.is_empty() {
+                // One extra branch leaves the creature out of combat.
+                combinations = combinations.saturating_mul(free_routes.len() + 1);
+                grouped.push(FreeAttackChoices {
+                    card,
+                    routes: free_routes,
+                });
+            }
+        }
+        if combinations <= COMBATANTS {
+            // On small coupled declarations try joint changes to the free
+            // routes, including leaving mana producers back. Keep every
+            // exact previously submitted paid route fixed.
+            alternative.retain(|attack| {
+                self.source_declaration_tax(attack.card) != 0
+                    || match attack.defender {
+                        Some(CombatDefender::Player(_)) => player_cost != 0,
+                        Some(CombatDefender::Planeswalker(_)) => walker_cost != 0,
+                        _ => false,
+                    }
+            });
+            let fixed = linear::IdSet::cards(
+                &alternative
+                    .iter()
+                    .map(|attack| attack.card)
+                    .collect::<Vec<_>>(),
+            );
+            grouped.retain(|choice| !fixed.contains(u128::from(choice.card)));
+            return !funded_attack_combination(&grouped, &mut alternative, &improves);
+        }
+        true
+    }
+
     pub(super) fn attack_declaration_complete(&self, actor: Player) -> bool {
         let chosen = &self.state.selected_attackers;
         // Pair legality, uniqueness and defender capacity were checked as
@@ -1754,6 +1931,12 @@ impl Game {
             if std::mem::replace(&mut selected[a.card as usize], true) {
                 return false;
             }
+        }
+        if legality_work::rows(chosen)
+            .iter()
+            .any(|attack| self.source_declaration_tax(attack.card) != 0)
+        {
+            return self.paid_source_attack_requirements_complete(actor, chosen);
         }
         let specific = self
             .active_planeswalker_attack_requirements()
