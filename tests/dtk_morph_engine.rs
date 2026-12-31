@@ -486,13 +486,13 @@ fn a_concealed_double_faced_component_blocks_turning_down_without_a_reveal() {
 fn a_merged_token_anchor_keeps_its_own_face_structure() {
     use rustmage_core::engine::copies::CopyFaces;
 
-    let jace = Card::from_name("Jace, Vryn's Prodigy").unwrap();
+    let horror = Card::from_name("Thing in the Ice").unwrap();
     let top = Card::from_name("Grizzly Bears").unwrap();
     let _fixture = fixture_rules::activate(&[(top, &MUTATOR)]);
     let player = Player::P0;
     for double_faced in [true, false] {
         let mut game = scenario(player);
-        let mut recipe = CopyRecipe::new(jace);
+        let mut recipe = CopyRecipe::new(horror);
         if !double_faced {
             recipe = recipe.with_faces(CopyFaces::Single);
         }
