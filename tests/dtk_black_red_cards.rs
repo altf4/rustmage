@@ -251,21 +251,15 @@ fn ire_shaman_grants_this_turn_play_for_the_exact_exiled_card() {
     let object = morph(&mut game, shaman);
     turn_up(&mut game, object, ManaCost::RED);
     settle(&mut game);
-    let exiled = game.object_ref(top);
     assert_eq!(game.object_view(top).zone, Zone::Exile);
+    let play = Action::PlayLand { card: top };
     let mut expired = game.clone();
-    choose(&mut game, |action| {
-        matches!(
-            action, Action::PlayExileAllowanceLand { object, .. } if *object == exiled
-        )
-    });
+    act(&mut game, play.clone());
     assert!(game.on_battlefield(top));
     pass_until(&mut expired, |game| {
         game.state.turn > 4 && game.state.step == Step::Main1
     });
-    assert!(!expired.legal_actions().iter().any(|action| matches!(
-        action, Action::PlayExileAllowanceLand { object, .. } if *object == exiled
-    )));
+    reject(&mut expired, play);
     assert_eq!(expired.object_view(top).zone, Zone::Exile);
 }
 
@@ -880,7 +874,7 @@ fn dragon_reveal_or_control_qualifies_roar_and_invocation_independently() {
     for (control, reveal) in [(false, false), (true, false), (false, true)] {
         let mut game = scenario(P);
         let roar = put(&mut game, P, "Draconic Roar", Zone::Hand);
-        let invocation = put(&mut game, P, "Foul Tongue Invocation", Zone::Hand);
+        let invocation = put(&mut game, P, "Foul-Tongue Invocation", Zone::Hand);
         let victim = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
         let other = put(&mut game, Q, "Walking Corpse", Zone::Battlefield);
         let standing = control.then(|| put(&mut game, P, "Shivan Dragon", Zone::Battlefield));
