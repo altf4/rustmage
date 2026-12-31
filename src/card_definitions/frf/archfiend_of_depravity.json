@@ -103,6 +103,7 @@
   },
   "complete": true,
   "rules_tests": [
-    "frf_black_red_cards::archfiend_lets_only_the_opponent_keep_up_to_two_at_their_end_step"
+    "frf_black_red_cards::archfiend_lets_only_the_opponent_keep_up_to_two_at_their_end_step",
+    "frf_black_red_cards::copied_archfiend_still_makes_the_active_player_choose_and_sacrifice"
   ]
 }

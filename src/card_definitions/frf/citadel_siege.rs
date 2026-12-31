@@ -15,7 +15,10 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 step: TriggerStep::BeginCombat,
                 relation: CastRelation::Opponent,
             },
-            targets: one(TargetRule::OPPOSING_CREATURE),
+            targets: one(TargetRule::permanent(
+                CREATURE_KIND,
+                TargetRelation::ActivePlayer,
+            )),
             program: &[Instruction::Tap(Subject::Targets)],
         },
     ],

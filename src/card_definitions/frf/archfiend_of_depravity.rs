@@ -7,7 +7,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             relation: CastRelation::Opponent,
         },
         &[Instruction::SacrificeCreaturesExceptUpTo {
-            players: PlayerSet::Opponent,
+            players: PlayerSet::Active,
             maximum: 2,
         }],
     )],

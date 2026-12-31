@@ -113,6 +113,7 @@
   },
   "complete": true,
   "rules_tests": [
-    "frf_white_blue_cards::citadel_siege_modes_trigger_only_in_the_right_combat_and_recheck_control"
+    "frf_white_blue_cards::citadel_siege_modes_trigger_only_in_the_right_combat_and_recheck_control",
+    "frf_black_red_cards::copied_citadel_siege_dragons_can_retarget_only_the_active_players_creatures"
   ]
 }
