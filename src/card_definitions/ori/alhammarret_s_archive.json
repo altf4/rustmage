@@ -61,5 +61,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "08617e6709c5c54822dbbc1c1840e0abd944542d4b6269f6a7013bcc02158542"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::archive_doubles_life_and_draws_after_the_first_draw_step_card"
+  ]
 }

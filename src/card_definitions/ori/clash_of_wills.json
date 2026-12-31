@@ -51,5 +51,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "9443fb4884208c8b62783e8fe5e3ad126c4c2513593aadf00ffdd79e571391ea"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::clash_of_wills_uses_chosen_x_and_accepts_opposing_payment"
+  ]
 }

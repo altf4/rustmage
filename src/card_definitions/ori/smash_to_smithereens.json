@@ -76,5 +76,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "f70a633c2f46de39bfaf05c2e5ab14a9eb3b3a2752b43ab72bd74f5063a39f26"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::smash_to_smithereens_damages_the_legal_artifacts_controller_even_if_it_survives"
+  ]
 }

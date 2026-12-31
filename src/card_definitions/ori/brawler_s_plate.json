@@ -66,5 +66,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "08844c8c2aa6b4aca107bffe3e4b21fe2a127e2c72ce4a3d2555b481a4dbb81c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::equipment_costs_and_layers_follow_its_exact_recipient_and_controller"
+  ]
 }

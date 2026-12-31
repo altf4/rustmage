@@ -111,5 +111,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "661b527b667603dcb6b97e807a8e059232344331c533eb18127832d143712674"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::hangarback_pays_double_x_and_uses_only_its_last_plus_one_counters"
+  ]
 }

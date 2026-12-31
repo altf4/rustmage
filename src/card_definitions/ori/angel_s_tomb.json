@@ -81,5 +81,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "87882cde6b1626e8c0566a87136b395790c53bef7041f2b8c55c91a65894462c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::angels_tomb_optionally_changes_its_exact_form_until_cleanup"
+  ]
 }

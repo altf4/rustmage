@@ -106,5 +106,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "5f82b280fde698c42dea38ea038ec57503c702c5bd571602e8a41999f2982967"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::cruel_revival_resolves_both_target_groups_independently"
+  ]
 }

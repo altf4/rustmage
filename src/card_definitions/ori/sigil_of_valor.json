@@ -81,5 +81,9 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "af6b4ffc4b473ef8503551d2b99dd28d37f417d4ab43c05046931722d11dc501"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::sigil_of_valor_samples_live_others_and_keeps_the_original_attacker",
+    "ori_artifact_engine::attacking_equipment_samples_other_creatures_relative_to_the_original_bearer"
+  ]
 }

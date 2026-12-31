@@ -71,5 +71,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "1d6cd6a89d171c50165f250badf0a3545ebe8d48e9bbf73156009d85f44a7210"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::avaricious_dragon_draws_on_own_draw_step_and_discards_at_own_end_step"
+  ]
 }

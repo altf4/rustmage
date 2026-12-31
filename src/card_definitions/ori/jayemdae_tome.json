@@ -66,5 +66,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "51c0939dabf4b68689a710d657bd5ba0f2a539579b5e3bdc5d8e240da40ab1a3"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::jayemdae_tome_uses_four_mana_and_tap_before_drawing"
+  ]
 }

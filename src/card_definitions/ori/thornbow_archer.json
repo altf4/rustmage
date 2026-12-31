@@ -81,5 +81,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "3fdf114bb2cbe62486cef05309aaad8dc0ee1e900c138ba75733b9ef15c5b75c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::thornbow_archer_checks_whether_its_opponent_controls_an_elf_at_resolution"
+  ]
 }

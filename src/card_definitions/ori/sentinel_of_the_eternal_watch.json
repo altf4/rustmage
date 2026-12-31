@@ -91,5 +91,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "b40cb584510e2584e477f60f845e2aeedc6fe5c8d09f2d231d8344d3509748b1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::eternal_watch_taps_the_active_opponents_creature_before_attackers"
+  ]
 }

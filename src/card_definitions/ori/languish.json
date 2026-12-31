@@ -46,5 +46,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "8bd703ee131ee1f20da8e1335aa9360f3dd03ee11412f0a1b1e29ee5da349db7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::languish_affects_the_resolving_creature_cohort_for_both_players"
+  ]
 }

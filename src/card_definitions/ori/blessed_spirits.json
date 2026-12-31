@@ -71,5 +71,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "28bb5854bae12c28122e49552c9ec18b6a877efb12f3ee3741485330f29ac369"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::blessed_spirits_counts_enchantment_casts_even_when_countered"
+  ]
 }

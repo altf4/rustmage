@@ -81,5 +81,10 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "900805fc47b669cbeefebb5f3853f3831d660524eba9e148fc77ec517ad4bd15"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::kytheons_irregulars_pay_two_white_without_tapping_the_source",
+    "ori_artifacts_lands_cards::six_renown_printings_mark_after_real_player_combat_damage",
+    "ori_renown_engine::renown_checks_actual_player_combat_damage_and_marks_the_source_only_once"
+  ]
 }

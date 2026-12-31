@@ -101,5 +101,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "2c9e9dcd080f2994868e12fac62dc338a8001dcfabdc86fbaf507c884f41f56e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::throwing_knife_targets_before_resolution_then_pays_with_the_original_equipment"
+  ]
 }

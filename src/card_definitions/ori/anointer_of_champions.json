@@ -81,5 +81,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "c52cb4e3006bf4ed7072efb6fd85e47b16d6b95a6d72bb44bfc80e4f39f4513d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::anointer_only_targets_an_attacker_and_grows_it"
+  ]
 }

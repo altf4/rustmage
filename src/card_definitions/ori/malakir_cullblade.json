@@ -66,5 +66,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "7831c9dd90a1cb235280e512f8ddd5615770196b395194dc9cbd99fdc4a85173"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::cullblade_counts_opposing_deaths_and_murder_investigation_uses_last_power"
+  ]
 }

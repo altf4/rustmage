@@ -91,5 +91,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "195d446d071d57c5533f8d56991543bbecb68255036fb75042a702735fbfabce"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::aegis_angel_grants_indestructible_to_another_permanent_until_control_breaks"
+  ]
 }

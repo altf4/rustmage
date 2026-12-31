@@ -101,5 +101,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "184d000fc091f3f71c02d2bae8e64090925b92964df47576706ec106eb36352d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::sword_of_the_animist_offers_exact_tapped_basic_lands_on_attack"
+  ]
 }

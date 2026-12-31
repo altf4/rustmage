@@ -101,5 +101,10 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "db89c57c95ed57ce284f4f78429ae463314eb54dc78681410e0a7334be129cd9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::mage_ring_network_combines_paid_storage_with_variable_immediate_mana",
+    "ori_artifact_engine::a_variable_counter_mana_activation_pays_only_the_chosen_exact_amount",
+    "ori_storage_mana_forks"
+  ]
 }

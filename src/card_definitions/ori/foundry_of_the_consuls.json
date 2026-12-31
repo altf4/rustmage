@@ -81,5 +81,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "1ea857660e6f8da9b605ef4a14d52e2cef83f57ea177d8d463304f1e6992f5d5"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::foundry_sacrifices_during_payment_before_two_thopters_resolve"
+  ]
 }

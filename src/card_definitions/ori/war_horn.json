@@ -56,5 +56,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "d7ee6171e14cb6e585d92941a46684b009521e07425a8ee3ff1f23d70bf635c7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::ramroller_and_war_horn_use_other_artifacts_and_current_attackers"
+  ]
 }

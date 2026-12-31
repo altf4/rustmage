@@ -91,5 +91,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "82f34059cd373bfe1297e22aeb74ec143fca26ba802cc89d0999c56219e60907"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::call_of_the_full_moon_checks_actual_spells_in_the_preceding_turn"
+  ]
 }

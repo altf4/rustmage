@@ -51,5 +51,9 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "ba871c3f2155ebe1365568f57a1ad341427a5fbda594d5340d2a65c3894698bc"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::six_renown_printings_mark_after_real_player_combat_damage",
+    "ori_renown_engine::renown_checks_actual_player_combat_damage_and_marks_the_source_only_once"
+  ]
 }

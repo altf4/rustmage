@@ -106,5 +106,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "0c1a6ff2434cae9bb8ca9c90666655421e55d62011d36505327c5bb61f624716"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::mage_ring_responder_needs_paid_untap_and_shoots_the_defenders_creature"
+  ]
 }

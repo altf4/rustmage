@@ -81,5 +81,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "a99d7de1c43a867b9f409561ab1fe212517cee904fdca750f035e5ca04c402a7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_artifacts_lands_cards::seismic_elemental_checks_flying_when_each_late_block_is_declared"
+  ]
 }
