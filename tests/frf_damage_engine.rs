@@ -148,3 +148,145 @@ fn only_actual_damage_counts_once_per_batch_and_the_watch_expires() {
         2
     );
 }
+
+const INDESTRUCTIBLE: CardRules = CardRules {
+    effect: Effect::Creature(2, 2),
+    keywords: Keywords::INDESTRUCTIBLE,
+    ..CardRules::EMPTY
+};
+const PREVENT_TURN: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::PreventPlayerDamageThisTurn],
+    ),
+    ..CardRules::EMPTY
+};
+
+fn paired_watches(
+    first: &'static CardRules,
+    other_shield: &'static CardRules,
+) -> (fixture_rules::Guard, Game, CardId, CardId) {
+    let rules = fixture_rules::activate(&[
+        (Card::Divination, &WATCH),
+        (Card::GrizzlyBears, first),
+        (Card::HillGiant, &INDESTRUCTIBLE),
+        (Card::from_name("Opt").unwrap(), &PREVENT_TURN),
+        (Card::from_name("Negate").unwrap(), other_shield),
+    ]);
+    let mut game = scenario(P);
+    let a = spawn(&mut game, P, Card::GrizzlyBears, Zone::Battlefield);
+    let b = spawn(&mut game, Q, Card::HillGiant, Zone::Battlefield);
+    watch(&mut game, a);
+    watch(&mut game, b);
+    let shield = put(&mut game, P, "Opt", Zone::Hand);
+    cast(&mut game, shield, None);
+    settle(&mut game);
+    act(&mut game, Action::Pass);
+    let shield = put(&mut game, Q, "Negate", Zone::Hand);
+    cast(&mut game, shield, None);
+    settle(&mut game);
+    let shock = spawn(&mut game, P, Card::Shock, Zone::Hand);
+    cast(&mut game, shock, Some(Target::Card(a)));
+    (rules, game, a, b)
+}
+
+#[test]
+fn two_damage_watches_with_no_escape_draw_on_raw_and_restored_indexed_branches() {
+    let (_rules, mut game, a, b) = paired_watches(&INDESTRUCTIBLE, &PREVENT_TURN);
+    for _ in 0..16 {
+        if game.outcome().is_some() {
+            break;
+        }
+        branch(&mut game, Action::Pass);
+    }
+    assert_eq!(game.outcome(), Some(Outcome::Draw));
+    assert_eq!(game.state.pending, Pending::Terminal);
+    assert!(game.legal_actions().is_empty());
+    assert!(game.object_view(a).damage >= 4);
+    assert!(game.object_view(b).damage >= 2);
+    for player in &game.state.players {
+        assert_eq!(player.life, 20);
+    }
+}
+
+#[test]
+fn two_damage_watches_consume_finite_prevention_then_kill_the_unprotected_player() {
+    const FINITE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::PreventNextDamageToController(
+                AmountValue::Fixed(12),
+            )],
+        ),
+        ..CardRules::EMPTY
+    };
+    let (_rules, mut game, _, _) = paired_watches(&INDESTRUCTIBLE, &FINITE);
+    passes(&mut game); // initial hit
+    for _ in 0..6 {
+        passes(&mut game);
+        assert_eq!(game.outcome(), None);
+        assert_eq!(game.state.players[Q.index()].life, 20);
+    }
+    passes(&mut game);
+    assert_eq!(game.state.players[Q.index()].life, 18);
+    settle(&mut game);
+    assert_eq!(game.outcome(), Some(Outcome::Winner(P)));
+    assert_eq!(game.state.players[P.index()].life, 20);
+}
+
+#[test]
+fn the_nonactive_player_can_interrupt_repeated_damage_after_passing_multiple_times() {
+    let (_rules, mut game, a, b) = paired_watches(&INDESTRUCTIBLE, &PREVENT_TURN);
+    let escape = put(&mut game, Q, "Unsummon", Zone::Hand);
+    for _ in 0..9 {
+        passes(&mut game);
+        assert_eq!(game.outcome(), None);
+    }
+    act(&mut game, Action::Pass);
+    cast(&mut game, escape, Some(Target::Card(a)));
+    settle(&mut game);
+    assert_eq!(game.outcome(), None);
+    assert_eq!(game.state.objects[a as usize].zone, Zone::Hand);
+    // The remaining trigger uses the departed source, then the chain ends.
+    assert_eq!(game.object_view(b).damage, 10);
+}
+
+#[test]
+fn an_activation_that_unlocks_after_more_damage_prevents_a_premature_draw() {
+    const ESCAPE: CardRules = CardRules {
+        activated: &[ActivatedAbility {
+            guard: ActivationGuard::at_least(
+                StatValue::NoncombatDamageDealtByColorThisTurn(ChoiceColor::Green),
+                12,
+            ),
+            ..ActivatedAbility::tap(&[Instruction::ReturnSourceToHand(TargetZone::Battlefield)])
+        }],
+        ..INDESTRUCTIBLE
+    };
+    let (_rules, mut game, a, _) = paired_watches(&ESCAPE, &PREVENT_TURN);
+    let escape =
+        |action: &Action| matches!(action, Action::Activate { card, ability: 0, .. } if *card == a);
+    for _ in 0..12 {
+        assert!(!game.legal_actions().iter().any(escape));
+        passes(&mut game);
+        assert_eq!(game.outcome(), None);
+    }
+    choose(&mut game, escape);
+    settle(&mut game);
+    assert_eq!(game.outcome(), None);
+    assert_eq!(game.state.objects[a as usize].zone, Zone::Hand);
+}
+
+#[test]
+fn a_mortal_watch_dies_and_fires_one_last_time_without_restarting_the_chain() {
+    const MORTAL: CardRules = CardRules {
+        effect: Effect::Creature(2, 5),
+        ..CardRules::EMPTY
+    };
+    let (_rules, mut game, a, b) = paired_watches(&MORTAL, &PREVENT_TURN);
+    settle(&mut game);
+    assert_eq!(game.outcome(), None);
+    assert_eq!(game.state.objects[a as usize].zone, Zone::Graveyard);
+    assert_eq!(game.object_view(b).damage, 6);
+    assert!(game.state.stack.is_empty());
+}
