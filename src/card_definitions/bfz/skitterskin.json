@@ -19,7 +19,7 @@
     "oracle_text_sha256": "8d743f0d135e2267a572f3b12d6a1328525260fa13f2faa92e34c39636e11b9f"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -101,5 +101,8 @@
       "path": "Mage/src/main/java/mage/filter/predicate/mageobject/ColorlessPredicate.java",
       "sha256": "558f338455e60452895d28d907ab7fc09eaca27affb8986c92bbfa0a7150e768"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_black_interactions::skitterskin_can_regenerate_only_if_it_has_another_colorless_creature_when_activated"
   ]
 }

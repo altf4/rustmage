@@ -19,7 +19,7 @@
     "oracle_text_sha256": "9d338059b97e66754ce8cffdecd3ba1c53e3b54ec89fb665a926dd58d2144bcf"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -71,5 +71,8 @@
       "path": "Mage/src/main/java/mage/constants/SubType.java",
       "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_black_interactions::black_life_gain_triggers_keep_their_printed_amounts_targets_and_duration"
   ]
 }

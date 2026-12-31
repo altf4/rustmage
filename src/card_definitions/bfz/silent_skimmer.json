@@ -19,7 +19,7 @@
     "oracle_text_sha256": "726f6cc8f5b617cacf1f7179ceaf6e4c874ded1d8853feb0e4dbb1848955f157"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -66,5 +66,8 @@
       "path": "Mage/src/main/java/mage/constants/SubType.java",
       "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_black_interactions::silent_skimmer_makes_the_defending_player_lose_life_even_when_attacking_a_planeswalker"
   ]
 }

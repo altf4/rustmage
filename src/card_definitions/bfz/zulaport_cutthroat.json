@@ -19,7 +19,7 @@
     "oracle_text_sha256": "6f53b8def8027bea15a33e3bf3bbc092054b9ff348cf7ba34e79322d815f5f6b"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -76,5 +76,8 @@
       "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
       "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_black_interactions::zulaport_cutthroat_counts_itself_and_other_own_creatures_that_die_together"
   ]
 }
