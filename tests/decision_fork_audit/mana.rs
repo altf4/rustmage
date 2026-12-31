@@ -20,7 +20,7 @@ fn opposing_odd_mana_values_replay_a_sparse_x_choice() {
     assert_eq!(trial.kind(), K::X);
     assert!(trial.game().observe(P1).x_choice.is_none());
     let x = |value| Action::ChooseX { value };
-    trial.raw(x(1), x(2));
+    trial.reject(x(2));
     trial.act(x(3));
     trial.pay();
     trial.pass();

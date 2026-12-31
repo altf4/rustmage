@@ -44,7 +44,7 @@ fn exiled_lands_replay_selects_public_cards_from_the_target_players_full_exile()
     let older = select("Mountain");
     let fresh = select("Plains");
     let hidden = select("Wastes");
-    trial.raw(older.clone(), hidden);
+    trial.reject(hidden);
     trial.reject(select("Shock"));
     trial.act(older);
     trial.act(fresh);

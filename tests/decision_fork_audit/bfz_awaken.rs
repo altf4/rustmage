@@ -24,7 +24,9 @@ pub(super) fn exercise(audit: &mut Audit) {
     t.reject(Action::ChooseTarget {
         target: Target::Card(creature),
     });
-    t.target_card("Island");
+    t.act(Action::ChooseTarget {
+        target: Target::Card(land),
+    });
     if t.game().legal_actions().contains(&Action::FinishTargets) {
         t.act(Action::FinishTargets);
     }
