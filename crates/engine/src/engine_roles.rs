@@ -76,6 +76,7 @@ pub(super) struct RoleState {
     pub opposing_noncreature_tax_until_next_turn: [u64; 2],
     /// Indexed by the controller whose next turn ends the prohibitions.
     pub prohibited_opponent_cast_values: Option<Box<[legality_work::Rows<u64>; 2]>>,
+    pub opponent_spell_targeting_colors_this_turn: [u8; 2],
     /// Each named spell restriction expires with its resolving controller's next turn.
     pub prohibited_opponent_cast_names: Option<SharedVec<(Player, crate::CardName)>>,
     /// The target's owner and the player ending this effect may be the same.

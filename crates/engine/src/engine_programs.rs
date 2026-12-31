@@ -1284,8 +1284,14 @@ impl Game {
         amount: i128,
         from_white_spell: bool,
     ) {
+        if let Some(first) = self.gain_life_unobserved(player, amount) {
+            self.observe_life_gain(player, amount, first, from_white_spell);
+        }
+    }
+
+    pub(super) fn gain_life_unobserved(&mut self, player: Player, amount: i128) -> Option<bool> {
         if amount <= 0 {
-            return;
+            return None;
         }
         let state = &mut self.state.players[player.index()];
         state.life = state
@@ -1300,7 +1306,16 @@ impl Game {
             .life_gain_events_this_turn
             .checked_add(1)
             .capacity("life gain event count exhausted");
-        let first = state.life_gain_events_this_turn == 1;
+        Some(state.life_gain_events_this_turn == 1)
+    }
+
+    pub(super) fn observe_life_gain(
+        &mut self,
+        player: Player,
+        amount: i128,
+        first: bool,
+        from_white_spell: bool,
+    ) {
         let sources = self.indexed_trigger_sources(&self.state.life_sources);
         for (source, grant) in sources {
             if source.controller != player {
@@ -8962,6 +8977,9 @@ impl Game {
                 Instruction::PreventNextDamageFromTarget => {
                     self.shield_next_target_damage(&item, None);
                 }
+                Instruction::PreventDamageFromTargetSpellThisTurn => {
+                    self.shield_target_spell_damage_this_turn(&item);
+                }
                 Instruction::PreventNextTargetCombatDamageToPlayersForTokens(token) => {
                     self.shield_next_target_damage(&item, Some(token));
                 }
@@ -15267,6 +15285,12 @@ impl Game {
                         self.state.players[player.index()].cannot_gain_life_until_cleanup = true;
                     }
                 }
+                Instruction::ProhibitOpponentSpellTargetsByColorThisTurn(colors) => {
+                    self.state
+                        .roles
+                        .get_or_insert_with(Default::default)
+                        .opponent_spell_targeting_colors_this_turn[item.controller.index()] |= colors;
+                }
                 Instruction::AdditionalCombat | Instruction::AdditionalLandCreatureCombat => {
                     self.add_combat(instruction == Instruction::AdditionalLandCreatureCombat);
                 }
@@ -19672,6 +19696,16 @@ impl Game {
                             self.set_player_life(player, total);
                         }
                     }
+                }
+                Instruction::SetEachPlayersLifeToCount(filter) => {
+                    let source = item.source.ok_or("life reset source")?.object;
+                    let totals = ability_evaluation::during_visit(self, || {
+                        let world = self.characteristic_query();
+                        [Player::P0, Player::P1].map(|player| {
+                            self.count_filter_in_world(&world, filter, source, player)
+                        })
+                    });
+                    self.set_life_totals_simultaneously(totals);
                 }
                 Instruction::GainLifeIfControlsAny { filters, amount } => {
                     if self.controls_any_permanent_matching(item.controller, filters) {

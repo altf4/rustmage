@@ -1739,6 +1739,7 @@ impl Announcement {
 struct TargetPool {
     greatest_power: OnceCell<IdSet>,
     source_arrivals: OnceCell<IdSet>,
+    spell_targeting_colors: OnceCell<u8>,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -4185,6 +4186,25 @@ impl Game {
                 .get(id as usize)
                 .map(|_| world.object(id))
         };
+        if let Target::Card(id) = target
+            && let Some(spell) = qualification.filter(|source| source.spell.is_some())
+            && let Some(roles) = &self.state.roles
+        {
+            let protected = controller.other();
+            let colors = roles.opponent_spell_targeting_colors_this_turn[protected.index()];
+            if colors != 0
+                && lookup(id).is_some_and(|object| {
+                    object.zone == Zone::Battlefield && object.controller == protected
+                })
+                && *candidate.pool.spell_targeting_colors.get_or_init(|| {
+                    self.target_source_qualities(world, controller, source, Some(spell))
+                        .map_or(0, |(source_colors, _)| source_colors)
+                }) & colors
+                    != 0
+            {
+                return false;
+            }
+        }
         if let Target::Card(id) = target
             && lookup(id).is_some_and(|object| {
                 object.zone == Zone::Battlefield

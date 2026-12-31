@@ -16350,6 +16350,7 @@ impl Game {
         self.expire_phase_in_holds_at_cleanup();
         if let Some(roles) = &mut self.state.roles {
             roles.power_toughness_switches = None;
+            roles.opponent_spell_targeting_colors_this_turn = [0; 2];
             roles.damage_life_floors.clear();
             roles.token_doublers.clear();
             roles.token_redirections.clear();

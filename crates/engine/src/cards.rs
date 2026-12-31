@@ -6939,6 +6939,8 @@ pub enum Instruction {
     },
     /// Prevent the exact target's next damage event this turn, including simultaneous hits.
     PreventNextDamageFromTarget,
+    /// Prevent damage dealt by the exact spell in the selected target group through cleanup.
+    PreventDamageFromTargetSpellThisTurn,
     PreventNextChosenSourceDamage {
         ability: u16,
     },
@@ -7530,6 +7532,8 @@ pub enum Instruction {
     DamageCannotBePreventedThisTurn,
     /// The selected players cannot gain life until this turn’s cleanup.
     ProhibitLifeGainThisTurn(PlayerSet),
+    /// Opposing spells of these colors cannot target the resolving player's permanents this turn.
+    ProhibitOpponentSpellTargetsByColorThisTurn(u8),
     /// Compute every affected player's loss before applying any of them.
     LoseLifeFraction {
         players: PlayerSet,
@@ -7540,6 +7544,8 @@ pub enum Instruction {
         players: PlayerSet,
         value: ResolvedStatValue,
     },
+    /// Each player's total becomes the count described relative to that player.
+    SetEachPlayersLifeToCount(CountFilter),
     /// Exchange with the targeted player, optionally drawing the controller's actual loss.
     ExchangeLifeTotalsWithTarget {
         draw_controller_loss: bool,

@@ -836,6 +836,37 @@ impl Game {
         }) else {
             return;
         };
+        self.install_target_source_shield(item, target, combat_token, false);
+    }
+
+    pub(super) fn shield_target_spell_damage_this_turn(&mut self, item: &SpellView) {
+        let group = self.state.active_resolution().target_group;
+        let spell = item.targets.iter().find_map(|bound| {
+            if bound.group == group
+                && let Target::Stack(id) = bound.target
+            {
+                self.state.stack.iter().find_map(|spell| {
+                    (spell.id == id && spell.kind == StackKind::Spell)
+                        .then_some(spell.source)
+                        .flatten()
+                        .map(|source| source.object)
+                })
+            } else {
+                None
+            }
+        });
+        if let Some(spell) = spell {
+            self.install_target_source_shield(item, spell, None, true);
+        }
+    }
+
+    fn install_target_source_shield(
+        &mut self,
+        item: &SpellView,
+        target: ObjectRef,
+        combat_token: Option<Card>,
+        through_end_of_turn: bool,
+    ) {
         let roles = self.state.roles.get_or_insert_with(Default::default);
         let id = roles.next_acquisition();
         let state = roles.source_prevention.get_or_insert_with(Default::default);
@@ -851,7 +882,7 @@ impl Game {
                 limit: None,
                 required_color: None,
                 all_recipients: combat_token.is_none(),
-                through_end_of_turn: false,
+                through_end_of_turn,
             },
             item: item.clone(),
             ability: None,
