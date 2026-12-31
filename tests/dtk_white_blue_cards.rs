@@ -358,8 +358,9 @@ fn cast_face_down(game: &mut Game, name: &str) -> ObjectRef {
     let card = put(game, P, name, Zone::Hand);
     act(game, Action::AnnounceMorph { card });
     pay(game);
+    let public = game.observe(Q).face_down_spells[0].object.card;
     settle(game);
-    game.object_ref(card)
+    game.object_ref(public)
 }
 
 fn turn_up(game: &mut Game, object: ObjectRef, generic: u32, colors: &[ChoiceColor]) {
