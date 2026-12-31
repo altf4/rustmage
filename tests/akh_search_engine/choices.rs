@@ -384,10 +384,11 @@ fn creature_card_names_use_oracle_faces_and_pick_any_number_without_a_hand_refun
     assert_eq!(absent.hand_count(victim), 2);
     checked(&mut game, name("Bear Cub"));
     assert!(game.observe(victim).effect_choice.is_none());
+    let noncreature = game.object_ref(noncreature);
     reject(
         &mut game,
         Action::SelectResolutionExile {
-            object: game.object_ref(noncreature),
+            object: noncreature,
         },
     );
     for card in [hand, graveyard] {
