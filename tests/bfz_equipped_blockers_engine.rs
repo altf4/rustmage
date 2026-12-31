@@ -36,6 +36,8 @@ fn equipment_triggers_for_one_or_more_colorless_blockers_and_retains_its_bearer(
     let player = Player::P0;
     let enemy = player.other();
     let mut game = scenario(player);
+    let plains = put(&mut game, player, "Plains", Zone::Battlefield);
+    let island = put(&mut game, player, "Island", Zone::Battlefield);
     let blade = spawn(&mut game, player, equipment, Zone::Hand);
     let bearer = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
     let warrior = put(&mut game, player, "Kargan Intimidator", Zone::Battlefield);
@@ -64,8 +66,9 @@ fn equipment_triggers_for_one_or_more_colorless_blockers_and_retains_its_bearer(
     settle(&mut game);
     assert_eq!(stats(&game, bearer), (3, 3));
 
-    game.state.step = Step::Attackers;
-    game.state.pending = Pending::Attackers;
+    pass_pair(&mut game);
+    pass_pair(&mut game);
+    assert_eq!(game.state.pending, Pending::Attackers);
     for card in [bearer, warrior] {
         act(&mut game, Action::Attack { card });
     }
@@ -80,6 +83,7 @@ fn equipment_triggers_for_one_or_more_colorless_blockers_and_retains_its_bearer(
     game.restore(&declared_attackers).unwrap();
 
     // A printed colorless creature that became blue is not a qualifying blocker.
+    act(&mut game, Action::TapMana { card: island });
     cast(&mut game, change_color, Some(Target::Card(colorless)));
     settle(&mut game);
     pass_pair(&mut game);
@@ -94,6 +98,7 @@ fn equipment_triggers_for_one_or_more_colorless_blockers_and_retains_its_bearer(
     act(&mut game, Action::FinishBlockers);
     assert_eq!(game.state.stack.len(), 1);
     assert!(!game.keywords(bearer).contains(Keywords::DEATHTOUCH));
+    act(&mut game, Action::TapMana { card: plains });
     cast(&mut game, reattach, Some(Target::Card(warrior)));
     pass_pair(&mut game);
     let equipment = Some(game.object_ref(blade));
