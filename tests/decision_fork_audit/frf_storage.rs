@@ -30,7 +30,11 @@ const STORAGE: CardRules = CardRules {
 pub(super) fn exercise(audit: &mut Audit) {
     let mut trial = Deal::new(&["Rogue's Passage", "Sprite Dragon"])
         .rules("Rogue's Passage", &STORAGE)
-        .start(audit);
+        .begin(audit);
+    // Decline the helper mana source so the storage split itself must pay UR.
+    trial.until(K::OpeningHand);
+    trial.act(Action::FinishOpeningHand);
+    trial.open();
     trial.land("Rogue's Passage");
     let land = trial.id("Rogue's Passage");
     trial.activate("Rogue's Passage", 0);
