@@ -694,3 +694,275 @@ fn two_hybrid_glyphs_do_not_qualify_and_an_empty_library_does_not_draw() {
     assert_eq!(empty.outcome(), None);
     assert_eq!(game.object_view(two).zone, Zone::Hand);
 }
+
+const REVEAL_ALLIES_TO_TOP: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::may_if(OptionalCondition::LibraryNotEmpty, 1),
+            Instruction::SelectLibrary(LibrarySelectionEffect {
+                spec: LibrarySelectionSpec {
+                    count: LibrarySelectionCount::All,
+                    filter: LibrarySelectionFilter::Subtype("Ally"),
+                    optional: true,
+                    reveal: true,
+                    remainder: LibraryRemainder::BottomAny,
+                },
+                look: LibraryLook::Fixed(4),
+                destination: LibraryPickDestination::Top,
+                public: false,
+                maximum_mana_value: None,
+            }),
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+const REVEAL_BASIC_TO_TOP: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[Instruction::SelectLibrary(LibrarySelectionEffect {
+            spec: LibrarySelectionSpec {
+                count: LibrarySelectionCount::Fixed(1),
+                filter: LibrarySelectionFilter::BasicLand,
+                optional: true,
+                reveal: true,
+                remainder: LibraryRemainder::BottomAny,
+            },
+            look: LibraryLook::Fixed(5),
+            destination: LibraryPickDestination::Top,
+            public: false,
+            maximum_mana_value: None,
+        })],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn selected_library_reveals_keep_both_orders_private_and_restore_independently() {
+    let _rules = fixture_rules::activate(&[(named("Opt"), &REVEAL_ALLIES_TO_TOP)]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let bear = put(&mut game, player, "Grizzly Bears", Zone::Library);
+    let first = put(&mut game, player, "Tajuru Stalwart", Zone::Library);
+    let second = put(&mut game, player, "Zada's Commando", Zone::Library);
+    let land = put(&mut game, player, "Mountain", Zone::Library);
+    let original_order = game.state.players[player.index()].library.clone();
+
+    start(&mut game, player);
+    assert!(game.observe(opponent).library_selection.is_none());
+    let mut declined = game.clone();
+    act(&mut declined, Action::ChooseOptional { accept: false });
+    assert_eq!(
+        declined.state.players[player.index()].library,
+        original_order
+    );
+    assert!(declined.observe(opponent).zone_reveals.is_empty());
+
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert!(game.observe(opponent).library_selection.is_none());
+    reject(&mut game, Action::SelectLibrary { card: land });
+    let checkpoint = game.snapshot();
+    let mut reversed = game.clone();
+    let mut indexed = game.clone();
+    act(&mut game, Action::SelectLibrary { card: first });
+    let first_index = indexed
+        .legal_action_space()
+        .choices
+        .iter()
+        .position(|action| *action == Action::SelectLibrary { card: first })
+        .unwrap();
+    indexed
+        .apply_index(player, indexed.revision(), first_index)
+        .unwrap();
+    assert_eq!(indexed.snapshot(), game.snapshot());
+    assert!(game.observe(opponent).zone_reveals.is_empty());
+
+    act(&mut game, Action::SelectLibrary { card: second });
+    act(&mut reversed, Action::SelectLibrary { card: second });
+    act(&mut reversed, Action::SelectLibrary { card: first });
+    act(&mut game, Action::FinishLibrarySelection);
+    act(&mut reversed, Action::FinishLibrarySelection);
+    let revealed = game.observe(opponent).zone_reveals;
+    assert_eq!(revealed, reversed.observe(opponent).zone_reveals);
+    assert_eq!(revealed.len(), 2);
+    for reference in [first, second] {
+        assert!(revealed.iter().any(|event| {
+            event.owner == player
+                && event.from == Zone::Library
+                && event.card == game.object_view(reference).card
+        }));
+    }
+    assert!(game.observe(opponent).library_selection.is_none());
+
+    act(&mut game, Action::OrderLibraryBottom { card: land });
+    act(&mut reversed, Action::OrderLibraryBottom { card: bear });
+    assert!(game.observe(opponent).library_selection.is_none());
+    act(&mut game, Action::OrderLibraryBottom { card: bear });
+    act(&mut reversed, Action::OrderLibraryBottom { card: land });
+    for (branch, top, bottom) in [(&game, first, bear), (&reversed, second, land)] {
+        let library = &branch.state.players[player.index()].library;
+        assert_eq!(library.last(), Some(&top));
+        assert_eq!(library.first(), Some(&bottom));
+        assert!(branch.observe(opponent).known_library_top[player.index()].is_none());
+    }
+
+    game.restore(&checkpoint).unwrap();
+    act(&mut game, Action::FinishLibrarySelection);
+    assert!(game.observe(opponent).zone_reveals.is_empty());
+    for card in [second, first, bear, land] {
+        act(&mut game, Action::OrderLibraryBottom { card });
+    }
+    assert_eq!(game.state.players[player.index()].library[0], land);
+    assert_eq!(
+        declined.state.players[player.index()].library,
+        original_order
+    );
+}
+
+#[test]
+fn revealing_one_selected_basic_makes_only_that_library_top_public() {
+    let _rules = fixture_rules::activate(&[(named("Opt"), &REVEAL_BASIC_TO_TOP)]);
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let basic = put(&mut game, player, "Swamp", Zone::Library);
+    let nonbasic = put(&mut game, player, "Hallowed Fountain", Zone::Library);
+    let other = put(&mut game, player, "Grizzly Bears", Zone::Library);
+    start(&mut game, player);
+    let looked = game.observe(player).library_selection.unwrap();
+    assert_eq!(looked.remaining.len(), 5);
+    assert!(game.observe(opponent).library_selection.is_none());
+    reject(&mut game, Action::SelectLibrary { card: other });
+    reject(&mut game, Action::SelectLibrary { card: nonbasic });
+    act(&mut game, Action::SelectLibrary { card: basic });
+    act(&mut game, Action::FinishLibrarySelection);
+    let revealed = game.observe(opponent).zone_reveals;
+    assert_eq!(revealed.len(), 1);
+    assert_eq!(revealed[0].card, Card::Swamp);
+    for choice in looked.remaining.iter().filter(|object| object.id != basic) {
+        act(&mut game, Action::OrderLibraryBottom { card: choice.id });
+    }
+    let top = game.observe(opponent).known_library_top[player.index()].unwrap();
+    assert_eq!(top.card, Card::Swamp);
+    assert_eq!(
+        game.state.players[player.index()].library.last(),
+        Some(&basic)
+    );
+}
+
+const SEARCHED_KINDS: u16 = CREATURE_KIND | INSTANT_KIND | SORCERY_KIND;
+const SEARCH_PAID_COLORS: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::NONE,
+        &[
+            Instruction::SearchKindsAtMostManaValue {
+                kinds: SEARCHED_KINDS,
+                maximum: AmountValue::ColorsSpent,
+                destination: SearchDestination::ExileAndRemember,
+                reveal: false,
+            },
+            Instruction::CastRememberedExileFree,
+        ],
+    ),
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn paid_colors_bound_a_private_creature_instant_or_sorcery_search_before_a_free_cast() {
+    let _rules = fixture_rules::activate(&[(named("Foresee"), &SEARCH_PAID_COLORS)]);
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let creature = put(&mut game, player, "Grizzly Bears", Zone::Library);
+    let instant = put(&mut game, player, "Shock", Zone::Library);
+    let sorcery = put(&mut game, player, "Rampant Growth", Zone::Library);
+    let expensive = put(&mut game, player, "Divination", Zone::Library);
+    let enchantment = put(&mut game, player, "Pacifism", Zone::Library);
+    let land = put(&mut game, player, "Island", Zone::Library);
+    let payment = [0, 2, 0, 0, 1, 1];
+    game.state.players[player.index()].mana = payment;
+    let source = put(&mut game, player, "Foresee", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: source });
+    act(&mut game, Action::PayCosts { payment });
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+
+    let own = game.observe(player).search_choice.unwrap();
+    assert_eq!(
+        own.filter,
+        SearchFilter::KindsManaValue {
+            kinds: SEARCHED_KINDS,
+            minimum: 0,
+            maximum: 2,
+        }
+    );
+    assert!(game.observe(opponent).search_choice.is_none());
+    for card in [creature, instant, sorcery] {
+        assert!(
+            game.legal_actions()
+                .contains(&Action::ChooseSearch { card })
+        );
+    }
+    for card in [expensive, enchantment, land] {
+        reject(&mut game, Action::ChooseSearch { card });
+    }
+    let checkpoint = game.snapshot();
+    let old_rng = game.state.rng;
+
+    let mut missed = game.clone();
+    act(&mut missed, Action::FinishSearch);
+    assert_ne!(missed.state.rng, old_rng);
+    assert!(missed.observe(player).resolution_free_casts.is_none());
+    assert_eq!(missed.object_view(instant).zone, Zone::Library);
+
+    act(&mut game, Action::ChooseSearch { card: instant });
+    act(&mut game, Action::FinishSearch);
+    assert_ne!(game.state.rng, old_rng);
+    assert_eq!(game.object_view(instant).zone, Zone::Exile);
+    assert!(
+        game.observe(opponent)
+            .objects
+            .iter()
+            .any(|object| object.id == instant)
+    );
+    let free = Action::CastExiledDuringResolution {
+        object: game.object_ref(instant),
+        face: CastFace::Normal,
+    };
+    let mut decline = game.clone();
+    act(&mut decline, Action::FinishResolutionCasts);
+    assert_eq!(decline.object_view(instant).zone, Zone::Exile);
+    reject(&mut decline, free.clone());
+
+    let mut indexed = game.clone();
+    let index = indexed
+        .legal_action_space()
+        .choices
+        .iter()
+        .position(|action| action == &free)
+        .unwrap();
+    indexed
+        .apply_index(player, indexed.revision(), index)
+        .unwrap();
+    act(&mut game, free);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(opponent),
+        },
+    );
+    act(&mut game, Action::PayCosts { payment: [0; 6] });
+    settle(&mut game);
+    assert_eq!(game.state.players[opponent.index()].life, 18);
+
+    game.restore(&checkpoint).unwrap();
+    act(&mut game, Action::ChooseSearch { card: creature });
+    act(&mut game, Action::FinishSearch);
+    let choice = game.observe(player).resolution_free_casts.unwrap();
+    assert_eq!(choice.remaining.len(), 1);
+    assert_eq!(choice.remaining[0].card, creature);
+    assert_eq!(game.object_view(instant).zone, Zone::Library);
+}

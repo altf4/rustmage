@@ -46,6 +46,7 @@ pub(super) fn is_library_only_search(instruction: Instruction) -> bool {
             | Instruction::SearchSharingSourceColor { .. }
             | Instruction::SearchCreatureExactManaValueWithoutShuffle(_)
             | Instruction::SearchCreatureManaValue { .. }
+            | Instruction::SearchKindsAtMostManaValue { .. }
             | Instruction::SearchColorsAtMostManaValue { .. }
             | Instruction::SearchCreatureWithMoreColorsThanSacrificed(_)
             | Instruction::SearchCreatureWithTargetName(_)

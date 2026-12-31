@@ -15983,6 +15983,7 @@ impl Game {
                     return Ok(());
                 }
                 Instruction::SearchCreatureManaValue { .. }
+                | Instruction::SearchKindsAtMostManaValue { .. }
                 | Instruction::SearchColorsAtMostManaValue { .. }
                 | Instruction::SearchCreatureBelowDepartureManaValueTapped
                 | Instruction::SearchCreatureBelowCastManaValue
@@ -16052,17 +16053,28 @@ impl Game {
                         Instruction::SearchCreatureManaValue {
                             maximum,
                             destination,
+                        }
+                        | Instruction::SearchKindsAtMostManaValue {
+                            maximum,
+                            destination,
+                            ..
                         } => {
+                            let (kinds, reveal) = match instruction {
+                                Instruction::SearchKindsAtMostManaValue { kinds, reveal, .. } => {
+                                    (kinds, reveal)
+                                }
+                                _ => (crate::cards::CREATURE_KIND, true),
+                            };
                             let maximum =
                                 u64::try_from(self.item_amount(maximum, &item)).unwrap_or(u64::MAX);
                             (
                                 crate::SearchFilter::KindsManaValue {
-                                    kinds: 1,
+                                    kinds,
                                     minimum: 0,
                                     maximum,
                                 },
                                 destination,
-                                true,
+                                reveal,
                             )
                         }
                         Instruction::SearchColorsAtMostManaValue { colors, maximum } => {

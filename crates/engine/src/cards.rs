@@ -2310,6 +2310,7 @@ pub enum LibrarySelectionFilter {
     Permanent,
     /// A permanent card without the land type, even if it has another permanent type.
     NonlandPermanent,
+    BasicLand,
     ManaValueAtMost(u64),
     ManaValueAtLeast(u64),
     Kinds(u16),
@@ -9237,6 +9238,13 @@ pub enum Instruction {
         maximum: AmountValue,
         destination: SearchDestination,
     },
+    /// Search for one card with any of these kinds under a resolution-time mana value ceiling.
+    SearchKindsAtMostManaValue {
+        kinds: u16,
+        maximum: AmountValue,
+        destination: SearchDestination,
+        reveal: bool,
+    },
     /// Search for one card with a matching color and a resolution-time mana value ceiling.
     SearchColorsAtMostManaValue {
         colors: u8,
@@ -11571,6 +11579,7 @@ impl Instruction {
             | Self::SearchColorsAtMostManaValue { maximum: value, .. }
             | Self::SearchCreatureExactManaValueWithoutShuffle(value)
             | Self::SearchCreatureManaValue { maximum: value, .. }
+            | Self::SearchKindsAtMostManaValue { maximum: value, .. }
             | Self::SearchScaled { maximum: value, .. }
             | Self::SelectTopLandOrCreatureAtMost(value)
             | Self::ChangeForm {

@@ -476,3 +476,46 @@ fn opponent_selects_revealed_hand_card(audit: &mut Audit) {
     assert_eq!(t.game().object_view(exiled).zone, Zone::Exile);
     assert_eq!(t.game().counter_count(exiled, CounterKind::Silver), 1);
 }
+
+#[test]
+fn private_top_pick_reveals_selected_card_before_private_bottom_order() {
+    const SELECT: CardRules = spell(&[SelectLibrary(LibrarySelectionEffect {
+        spec: LibrarySelectionSpec {
+            count: LibrarySelectionCount::Fixed(1),
+            filter: LibrarySelectionFilter::BasicLand,
+            optional: true,
+            reveal: true,
+            remainder: LibraryRemainder::BottomAny,
+        },
+        look: LibraryLook::Fixed(3),
+        destination: LibraryPickDestination::Top,
+        public: false,
+        maximum_mana_value: None,
+    })]);
+    let mut audit = Audit::default();
+    {
+        let mut trial = Deal::new(&["Opt"])
+            .rules("Opt", &SELECT)
+            .top(&["Bear Cub", "Swamp", "Shock"])
+            .start(&mut audit);
+        trial.resolve("Opt");
+        let looked = trial.game().library_selection_view(P0).unwrap();
+        assert!(trial.game().library_selection_view(P1).is_none());
+        let swamp = looked.remaining[1].id;
+        assert_eq!(looked.remaining[1].card, Card::Swamp);
+        trial.act(Action::SelectLibrary { card: swamp });
+        trial.act(Action::FinishLibrarySelection);
+        let reveals = trial.game().observe(P1).zone_reveals;
+        assert_eq!(reveals.len(), 1);
+        assert_eq!(reveals[0].card, Card::Swamp);
+        assert!(trial.game().library_selection_view(P1).is_none());
+        for index in [0, 2] {
+            trial.act(Action::OrderLibraryBottom {
+                card: looked.remaining[index].id,
+            });
+        }
+        let top = trial.game().observe(P1).known_library_top[P0.index()].unwrap();
+        assert_eq!(top.card, Card::Swamp);
+    }
+    audit.check(&[K::EffectLibrarySelection]);
+}
