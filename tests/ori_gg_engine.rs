@@ -251,3 +251,99 @@ fn creature_stats_come_from_the_exact_public_card_after_scry_before_drawing() {
         }
     }
 }
+
+#[test]
+fn the_revealed_land_batch_untaps_only_actual_entrants_with_two_graveyard_spells() {
+    const REVEAL_LANDS: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::RevealTopLandsToBattlefieldTapped(AmountValue::ChosenX),
+                Instruction::If {
+                    guard: StepGuard::at_least(
+                        StatValue::Count(CountFilter::in_your_graveyard(
+                            INSTANT_KIND | SORCERY_KIND,
+                        )),
+                        2,
+                    ),
+                    skip: 1,
+                },
+                Instruction::UntapRememberedMovedPermanents,
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    struct ResetEntryReplacement;
+    impl Drop for ResetEntryReplacement {
+        fn drop(&mut self) {
+            zone_replacements::TEST_REDIRECT_ENTRY_TO_EXILE.with(|slot| slot.set(None));
+        }
+    }
+    let spell = Card::from_name("Silver Scrutiny").unwrap();
+    let _rules = fixture_rules::activate(&[(spell, &REVEAL_LANDS)]);
+    let player = Player::P1;
+    for (spell_mastery, x, redirect) in [
+        (false, 4, false),
+        (true, 4, false),
+        (true, 4, true),
+        (true, 0, false),
+    ] {
+        let mut game = scenario(player);
+        let existing = put(&mut game, player, "Island", Zone::Battlefield);
+        game.state.objects[existing as usize].tapped = true;
+        put(&mut game, player, "Shock", Zone::Graveyard);
+        put(&mut game, player.other(), "Shock", Zone::Graveyard);
+        put(&mut game, player, "Hill Giant", Zone::Graveyard);
+        if spell_mastery {
+            put(&mut game, player, "Divination", Zone::Graveyard);
+        }
+
+        let unlooked = put(&mut game, player, "Swamp", Zone::Library);
+        let first_land = put(&mut game, player, "Forest", Zone::Library);
+        let first_spell = put(&mut game, player, "Ornithopter", Zone::Library);
+        let second_land = put(&mut game, player, "Mountain", Zone::Library);
+        let second_spell = put(&mut game, player, "Giant Growth", Zone::Library);
+        let source = spawn(&mut game, player, spell, Zone::Hand);
+        act(&mut game, Action::AnnounceCast { card: source });
+        act(&mut game, Action::ChooseX { value: x });
+        pay(&mut game);
+        let _reset = ResetEntryReplacement;
+        if redirect {
+            zone_replacements::TEST_REDIRECT_ENTRY_TO_EXILE
+                .with(|slot| slot.set(Some(game.object_ref(second_land))));
+        }
+        settle(&mut game);
+
+        assert!(game.object_view(existing).tapped);
+        assert_eq!(game.object_view(source).zone, Zone::Graveyard);
+        let public = game.observe(player.other());
+        let library = &game.state.players[player.index()].library;
+        if x == 0 {
+            assert!(public.zone_reveals.is_empty());
+            assert_eq!(
+                library.as_slice(),
+                &[unlooked, first_land, first_spell, second_land, second_spell]
+            );
+            continue;
+        }
+
+        assert_eq!(public.zone_reveals.len(), 4);
+        assert_eq!(game.object_view(first_land).zone, Zone::Battlefield);
+        assert_eq!(game.object_view(first_land).tapped, !spell_mastery);
+        assert_eq!(
+            game.object_view(second_land).zone,
+            if redirect {
+                Zone::Exile
+            } else {
+                Zone::Battlefield
+            }
+        );
+        if !redirect {
+            assert_eq!(game.object_view(second_land).tapped, !spell_mastery);
+        }
+        assert_eq!(library.last(), Some(&unlooked));
+        assert_eq!(library.len(), 3);
+        assert!(library.contains(&first_spell));
+        assert!(library.contains(&second_spell));
+    }
+}

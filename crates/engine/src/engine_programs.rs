@@ -101,7 +101,7 @@ pub(super) struct ResolutionFacts {
     /// Exact source, recipient and lethal threshold for this resolution's tracked damage.
     pub excess: Option<Box<combat_allocations::ExcessDamage>>,
     pub creature_destruction_power: Option<Box<CreatureDestructionPower>>,
-    pub revealed_library_batch: Option<SharedVec<ObjectRef>>,
+    pub revealed_library_batch: Option<library_top::RevealedLibraryRemainder>,
     pub revealed_creature_stats: Option<Stats>,
     pub revealed_library_life: Option<Box<library_life::RevealedLibraryLife>>,
     pub remembered_controller_counts: [u64; 2],
@@ -16843,6 +16843,26 @@ impl Game {
                 }
                 Instruction::RevealEachTopForNonlandPermanents => {
                     self.reveal_top_for_nonland_permanents()
+                }
+                Instruction::RevealTopLandsToBattlefieldTapped(amount) => {
+                    self.reveal_top_lands_to_battlefield_tapped(
+                        item.controller,
+                        self.item_amount(amount, &item),
+                    );
+                }
+                Instruction::UntapRememberedMovedPermanents => {
+                    let ids = self
+                        .state
+                        .active_resolution()
+                        .milled
+                        .iter()
+                        .filter(|object| {
+                            self.on_battlefield(object.card)
+                                && self.object_ref(object.card) == **object
+                        })
+                        .map(|object| object.card)
+                        .collect::<Vec<_>>();
+                    self.untap_objects(&ids, untap_rules::UntapCause::Effect);
                 }
                 Instruction::LookTopMayRevealForManaThenHand {
                     minimum_colored_symbols,

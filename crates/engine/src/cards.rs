@@ -5588,6 +5588,10 @@ pub enum Instruction {
     /// Each player reveals one card per nonland permanent they control. Deploy
     /// the revealed permanents together, then move the remainder to the graveyard.
     RevealEachTopForNonlandPermanents,
+    /// Reveal a library prefix, put all lands in tapped, then bottom the nonlands in random order.
+    RevealTopLandsToBattlefieldTapped(AmountValue),
+    /// Untap the exact live permanents put onto the battlefield by the remembered zone move.
+    UntapRememberedMovedPermanents,
     /// Privately look at the exact top card. An eligible reveal supplies mana
     /// in its colors before putting that card into hand.
     LookTopMayRevealForManaThenHand {

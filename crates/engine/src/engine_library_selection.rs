@@ -2429,22 +2429,25 @@ impl Game {
                     f.bottom = std::mem::take(&mut f.remaining);
                     self.state.rng.shuffle(&mut f.bottom);
                 }
-                // A reveal identifies the old top, while a random bottom order
-                // hides the exact positions of the objects moved there.
-                if self.state.players[owner.index()].library.len() > 1
-                    && self
-                        .public_library_top(owner)
-                        .is_some_and(|top| f.bottom.contains(&top))
-                {
-                    self.forget_library_top(owner);
-                }
-                self.place_library_bottom(owner, &f.bottom);
+                self.bottom_library_remainder(owner, &f.bottom);
                 if f.public && f.spec.count == LibrarySelectionCount::DistinctTwoColorPairs {
                     self.remember_revealed_library_singleton(owner, &f.bottom);
                 }
             }
         }
     }
+    pub(super) fn bottom_library_remainder(&mut self, owner: Player, order: &[ObjectRef]) {
+        // The old top's face can be public while its new position stays hidden.
+        if self.state.players[owner.index()].library.len() > 1
+            && self
+                .public_library_top(owner)
+                .is_some_and(|top| order.contains(&top))
+        {
+            self.forget_library_top(owner);
+        }
+        self.place_library_bottom(owner, order);
+    }
+
     pub(super) fn place_library_bottom(&mut self, owner: Player, order: &[ObjectRef]) {
         let mut selected = linear::IdSet::default();
         for object in order {

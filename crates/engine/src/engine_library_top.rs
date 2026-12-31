@@ -5,6 +5,24 @@ use crate::cards::{CastFilter, LibrarySelectionFilter, StaticAbilityFragment};
 pub use rustmage_actions::LibraryTopCastPermission;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) enum RevealedLibraryRemainder {
+    Graveyard(SharedVec<ObjectRef>),
+    BottomRandom {
+        owner: Player,
+        cards: SharedVec<ObjectRef>,
+    },
+}
+
+impl RevealedLibraryRemainder {
+    pub(super) fn cards(&self) -> &[ObjectRef] {
+        match self {
+            Self::Graveyard(cards) | Self::BottomRandom { cards, .. } => cards.as_slice(),
+        }
+    }
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn reveals_library_top(fragment: &StaticAbilityFragment) -> bool {
     matches!(fragment, StaticAbilityFragment::RevealLibraryTop)
 }
@@ -951,14 +969,56 @@ impl Game {
                 .active_resolution_mut()
                 .facts
                 .get_or_insert_with(Default::default)
-                .revealed_library_batch = Some(revealed.into());
+                .revealed_library_batch =
+                Some(RevealedLibraryRemainder::Graveyard(revealed.into()));
         }
         if !moves.is_empty() {
             self.stage_entries(moves, None);
         }
     }
+    pub(super) fn reveal_top_lands_to_battlefield_tapped(&mut self, owner: Player, count: u128) {
+        let count = usize::try_from(count).unwrap_or(usize::MAX);
+        let ids: Vec<_> = self.state.players[owner.index()]
+            .library
+            .iter()
+            .rev()
+            .copied()
+            .filter(|&id| self.state.objects[id as usize].is_card())
+            .take(count)
+            .collect();
+        let mut moves = Vec::new();
+        let mut remainder = Vec::new();
+        for id in ids {
+            let card = self.state.objects[id as usize].card;
+            self.record_zone_reveal(card, owner, Zone::Library);
+            if card.is_land() {
+                let mut movement = self.entry_move(id, Zone::Battlefield, true);
+                movement.public_origin = true;
+                movement.reveal_hand = true;
+                moves.push(movement);
+            } else {
+                remainder.push(self.object_ref(id));
+            }
+        }
+
+        let resolution = self.state.active_resolution_mut();
+        resolution.milled.clear();
+        if !remainder.is_empty() {
+            resolution
+                .facts
+                .get_or_insert_with(Default::default)
+                .revealed_library_batch = Some(RevealedLibraryRemainder::BottomRandom {
+                owner,
+                cards: remainder.into(),
+            });
+        }
+        if !moves.is_empty() {
+            self.stage_entries_remembering_objects(moves, Zone::Battlefield, None);
+        }
+    }
+
     pub(super) fn finish_revealed_library_batch(&mut self) -> bool {
-        let Some(revealed) = self
+        let Some(remainder) = self
             .state
             .resolving
             .as_mut()
@@ -968,6 +1028,24 @@ impl Game {
             .and_then(|facts| facts.revealed_library_batch.take())
         else {
             return false;
+        };
+        let revealed = match remainder {
+            RevealedLibraryRemainder::Graveyard(revealed) => revealed,
+            RevealedLibraryRemainder::BottomRandom { owner, cards } => {
+                let mut cards: Vec<_> = cards
+                    .iter()
+                    .copied()
+                    .filter(|object| {
+                        let card = &self.state.objects[object.card as usize];
+                        card.zone == Zone::Library
+                            && card.owner == owner
+                            && self.object_ref(object.card) == *object
+                    })
+                    .collect();
+                self.state.rng.shuffle(&mut cards);
+                self.bottom_library_remainder(owner, &cards);
+                return true;
+            }
         };
         // Evaluate the remainder after entry: an Aura with no legal attachment
         // still in its library belongs to the second move (CR 303.4g).

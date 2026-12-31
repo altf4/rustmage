@@ -17525,7 +17525,7 @@ impl Game {
                                 .as_ref()?
                                 .revealed_library_batch
                                 .as_ref()
-                                .map(|rows| rows.as_slice())
+                                .map(library_top::RevealedLibraryRemainder::cards)
                         })
                 })
                 .into_iter()
@@ -19568,10 +19568,13 @@ impl Game {
                                     .revealed_library_life
                                     .as_ref()
                                     .map_or(0, |frame| frame.bytes())
-                                + facts.revealed_library_batch.as_ref().map_or(0, |rows| {
-                                    std::mem::size_of::<Vec<ObjectRef>>()
-                                        + std::mem::size_of_val(rows.as_slice())
-                                })
+                                + facts
+                                    .revealed_library_batch
+                                    .as_ref()
+                                    .map_or(0, |remainder| {
+                                        std::mem::size_of::<Vec<ObjectRef>>()
+                                            + std::mem::size_of_val(remainder.cards())
+                                    })
                         })
                         + resolution.power_difference.as_ref().map_or(0, |effect| {
                             std::mem::size_of::<effect_choices::PowerDifferenceView>()
