@@ -275,7 +275,10 @@ impl Game {
         }
         let current_life = self.state.players[player.index()].life;
         let damage_floors = self.state.roles.as_ref().filter(|roles| {
-            damage_result && current_life > 0 && !roles.damage_life_floors.is_empty()
+            damage_result
+                && plan.lost > 0
+                && current_life > 0
+                && !roles.damage_life_floors.is_empty()
         });
         if self.state.static_sources.is_empty() && damage_floors.is_none() {
             return plan;
