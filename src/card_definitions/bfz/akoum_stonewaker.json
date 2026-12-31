@@ -19,7 +19,7 @@
     "oracle_text_sha256": "df4ae2e160d6341fbf6965e050c9e6710abce2a922bd5fe1538af6152a96f899"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -91,5 +91,8 @@
       "path": "Mage/src/main/java/mage/game/permanent/token/Elemental31TrampleHasteToken.java",
       "sha256": "eb09442e3fe97cf129497ccc2bf0c5a5a71d6efafbda18b5320ab357d24e3646"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_red_interactions::stonewaker_creates_an_elemental_that_exiles_at_the_next_players_end_step"
   ]
 }

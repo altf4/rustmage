@@ -19,7 +19,7 @@
     "oracle_text_sha256": "054bb42eac098f030a83d4f7a2ad4d7d6a5dd97d70ff20bba31cb0ad0d943da3"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -126,5 +126,8 @@
       "path": "Mage/src/main/java/mage/util/TargetAddress.java",
       "sha256": "0492f3f9680601c406047a7ffd0c6c744a02e7c8f70338d2abcdaf3daaf68864"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_red_interactions::zada_copies_a_spell_its_controller_cast_for_each_other_creature_in_the_chosen_order"
   ]
 }

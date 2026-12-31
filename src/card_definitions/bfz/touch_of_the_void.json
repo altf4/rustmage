@@ -19,7 +19,7 @@
     "oracle_text_sha256": "ae77dbb4bc686663349c25ecd92fcba648b3380b6b3aa6512f8176978d3992ba"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -71,5 +71,8 @@
       "path": "Mage/src/main/java/mage/watchers/common/DamagedByWatcher.java",
       "sha256": "4db43ae2d24bfe548ad8de56a48ed124fd37601f6e6c247a02f748da4bd22fd1"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_spells::touch_of_the_void_exiles_a_creature_it_damaged_this_turn_and_can_hit_a_player"
   ]
 }

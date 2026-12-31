@@ -150,3 +150,39 @@ fn grip_of_desolation_can_target_one_creature_land_twice_or_resolve_on_one_remai
     assert_eq!(root.object_view(other_land).zone, Zone::Exile);
     assert!(root.on_battlefield(land));
 }
+
+#[test]
+fn touch_of_the_void_exiles_a_creature_it_damaged_this_turn_and_can_hit_a_player() {
+    let p = Player::P1;
+    let q = p.other();
+    let mut root = scenario(p);
+    let touch = put(&mut root, p, "Touch of the Void", Zone::Hand);
+    let creature = put(&mut root, q, "Colossal Dreadmaw", Zone::Battlefield);
+    let destroy = put(&mut root, p, "Murder", Zone::Hand);
+    let mut player = root.clone();
+    cast(&mut player, touch, Some(Target::Player(q)));
+    settle(&mut player);
+    assert_eq!(player.state.players[q.index()].life, 17);
+    for prevented in [false, true] {
+        let mut game = root.clone();
+        if prevented {
+            game.add_counter(creature, CounterKind::Shield, 1);
+        }
+        cast(&mut game, touch, Some(Target::Card(creature)));
+        settle(&mut game);
+        assert_eq!(
+            game.object_view(creature).damage,
+            if prevented { 0 } else { 3 }
+        );
+        cast(&mut game, destroy, Some(Target::Card(creature)));
+        settle(&mut game);
+        assert_eq!(
+            game.object_view(creature).zone,
+            if prevented {
+                Zone::Graveyard
+            } else {
+                Zone::Exile
+            }
+        );
+    }
+}

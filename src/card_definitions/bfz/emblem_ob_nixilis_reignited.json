@@ -19,7 +19,7 @@
     "oracle_text_sha256": "25985d2ff7996f73b57493e1d5a9f374e4ece2c5df4ca7d133f383e1a0a52cca"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -56,5 +56,8 @@
       "path": "Mage/src/main/java/mage/game/events/GameEvent.java",
       "sha256": "3df463d33eff295607e700578e547cef896cf183e1dba3c41131a353f53cb7dc"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_black_interactions::ob_nixilis_pays_all_three_loyalty_costs_and_its_emblem_watches_both_players_draw"
   ]
 }

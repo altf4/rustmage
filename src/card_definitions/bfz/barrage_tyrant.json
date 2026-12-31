@@ -19,7 +19,7 @@
     "oracle_text_sha256": "0899bedeb8bffe99a91ecf9a52b5f7350372dbd530de1f6daa96bf0fc910652d"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -116,5 +116,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetControlledCreaturePermanent.java",
       "sha256": "7e4049282d7c129ce96024a1b6dc9a5b9eb0c79192307b3f53e791dc90fb719e"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_red_interactions::barrage_tyrant_sacrifices_another_live_colorless_creature_and_uses_its_power"
   ]
 }

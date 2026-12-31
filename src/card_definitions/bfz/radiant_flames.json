@@ -19,7 +19,7 @@
     "oracle_text_sha256": "e3b3b9ae632f80461bef4ec357f012f94b366e23377aa6d5ac854fd71a799350"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -56,5 +56,8 @@
       "path": "Mage/src/main/java/mage/filter/common/FilterCreaturePermanent.java",
       "sha256": "ebef79caab4f0b7d08462e2b0d78b942871d82dfe547d22ba9851b4a744c6952"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_spells::converge_counts_distinct_paid_colors_for_radiant_flames_and_painful_truths"
   ]
 }

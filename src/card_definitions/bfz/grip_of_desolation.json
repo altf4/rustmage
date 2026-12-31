@@ -19,7 +19,7 @@
     "oracle_text_sha256": "803376de5ffca95b41b9e78e5950a9d6b408de0d178b4cb0c149824442903f0c"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -66,5 +66,8 @@
       "path": "Mage/src/main/java/mage/target/targetpointer/SecondTargetPointer.java",
       "sha256": "135cc53e0202fad251c5902855c6001ba5de1d05fb4dd4341c7f8a17ecec4ef2"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_spells::grip_of_desolation_can_target_one_creature_land_twice_or_resolve_on_one_remaining_target"
   ]
 }
