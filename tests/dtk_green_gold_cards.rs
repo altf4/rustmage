@@ -767,10 +767,18 @@ fn silumgar_controls_a_planeswalker_until_silumgar_changes_controllers() {
         game.keywords(dragon)
             .contains(Keywords::FLYING.union(Keywords::DEATHTOUCH))
     );
-    let source = game.object_ref(dragon);
-    game.change_controller(source, Q);
+    let steal = put(&mut game, Q, "Turn Against", Zone::Hand);
+    act(&mut game, Action::Pass);
+    cast(&mut game, steal, Some(Target::Card(dragon)));
+    settle(&mut game);
+    assert_eq!(game.object_view(dragon).controller, Q);
     assert_eq!(game.object_view(walker).controller, Q);
-    game.change_controller(source, P);
+
+    let reclaim = put(&mut game, P, "Turn Against", Zone::Hand);
+    fund(&mut game, P);
+    cast(&mut game, reclaim, Some(Target::Card(dragon)));
+    settle(&mut game);
+    assert_eq!(game.object_view(dragon).controller, P);
     assert_eq!(game.object_view(walker).controller, Q);
 }
 
