@@ -1038,6 +1038,7 @@ pub enum TargetPredicate {
     /// Require a tapped permanent only for its initial spell target selection.
     TappedAsCastTarget,
     FaceDown,
+    FaceUp,
     /// The exact battlefield object has the suspected designation.
     Suspected,
     Damaged,
@@ -3016,6 +3017,9 @@ pub enum EffectChoiceKind {
     ReturnDifferentNamedPermanents,
     /// Choose any number of cards in your graveyard with pairwise different mana values.
     ReturnDistinctManaValuesToHand,
+    /// Return one card per type, as far as possible, in a single movement.
+    /// A card with multiple types can fill only one slot.
+    ReturnGraveyardTypesToHand(u16),
     /// Choose one instant or sorcery card in the chooser’s graveyard.
     GrantChosenGraveyardSpellCast,
     /// Copy a chosen subset of matching controlled permanents with different names in one batch.
@@ -3985,9 +3989,9 @@ impl EffectChoiceKind {
             | Self::ReturnControllerGraveyardToHandRememberManaValue(_) => {
                 Self::ReturnGraveyardToHand { kinds: 0 }
             }
-            Self::ReturnManifestGraveyardToHand | Self::ReturnDistinctManaValuesToHand => {
-                Self::ReturnGraveyardToHand { kinds: 0 }
-            }
+            Self::ReturnManifestGraveyardToHand
+            | Self::ReturnDistinctManaValuesToHand
+            | Self::ReturnGraveyardTypesToHand(_) => Self::ReturnGraveyardToHand { kinds: 0 },
             Self::FilteredCost {
                 action: CostAction::Sacrifice,
                 ..
@@ -9186,6 +9190,12 @@ pub enum Instruction {
     Fight {
         source: u16,
         recipient: u16,
+    },
+    /// Each of two targeted creatures deals its current toughness to the other.
+    /// This simultaneous noncombat damage does not cause a fight.
+    ExchangeToughnessDamage {
+        first: u16,
+        second: u16,
     },
     /// Track excess dealt by the first creature during this fight.
     FightForExcess {
@@ -15083,6 +15093,7 @@ pub enum StepGuard {
     ControlsCreaturesWithAndWithoutSubtype(&'static str),
     AnyPlayerControlsNoCreatures,
     ControlsGreatestCreaturePower,
+    ControlsGreatestCreatureToughness,
     /// A creature this player controls has current power above its current base power.
     ControlsCreatureWithPowerAboveBase,
     OwnSourceAndNamedCreature(Card),
@@ -15980,6 +15991,8 @@ pub enum TriggerCondition {
     /// One occurrence per simultaneous batch in which this exact source
     /// dealt positive damage to one or more creatures.
     SourceDealtDamageToOneOrMoreCreatures,
+    /// Once per simultaneous combat damage event, regardless of blocker count.
+    SourceDealtCombatDamageToOneOrMoreBlockers,
     /// One event per exact planeswalker this source deals actual damage to.
     SourceDealtDamageToPlaneswalker,
     SourceDealtCombatDamage,
@@ -16302,6 +16315,9 @@ pub enum TriggerCondition {
     PermanentYouControlTurnedFaceUp,
     AnyPermanentTurnedFaceUp,
     SelfOrControlledCreatureTurnedFaceUp,
+    /// Includes the source. The turned-up permanent must be a creature
+    /// immediately after the event and again when the trigger resolves.
+    ControlledPermanentTurnedFaceUpIfCreature,
     /// Another controlled creature turned face up. It must be a creature at the
     /// status change and when this trigger resolves.
     OtherControlledCreatureTurnedFaceUp,

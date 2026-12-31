@@ -169,16 +169,16 @@ pub(super) trait CharacteristicWorld {
             .distinct_controlled_creature_powers(controller)
     }
 
-    fn controls_greatest_creature_power(&self, player: Player) -> bool {
+    fn controls_greatest_creature_stat(&self, player: Player, stat: fn(Stats) -> i128) -> bool {
         let query = characteristic_query::CharacteristicQuery::in_world(self);
         let mut greatest: [Option<i128>; 2] = [None; 2];
         for id in 0..self.game().state.objects.len() {
             let id = id as CardId;
             let object = self.object(id);
             if object.zone == Zone::Battlefield && self.kinds(id) & 1 != 0 {
-                let power = query.stats(id).power;
+                let value = stat(query.stats(id));
                 let best = &mut greatest[object.controller.index()];
-                *best = Some(best.map_or(power, |previous| previous.max(power)));
+                *best = Some(best.map_or(value, |previous| previous.max(value)));
             }
         }
         let own = greatest[player.index()];

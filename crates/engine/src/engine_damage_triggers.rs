@@ -7,6 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 struct SourceDamageHits {
     total: u128,
     creatures: BTreeSet<ObjectRef>,
+    combat_damage_to_blocker: bool,
     planeswalkers: BTreeMap<ObjectRef, u128>,
 }
 
@@ -15,6 +16,7 @@ fn creature_damage_condition(condition: TriggerCondition) -> bool {
         condition,
         TriggerCondition::SourceDealtDamageToCreature { .. }
             | TriggerCondition::SourceDealtDamageToOneOrMoreCreatures
+            | TriggerCondition::SourceDealtCombatDamageToOneOrMoreBlockers
     )
 }
 
@@ -269,6 +271,7 @@ impl Game {
             return;
         }
         let mut hits = BTreeMap::<ObjectRef, SourceDamageHits>::new();
+        let blockers = std::cell::OnceCell::new();
         for event in events {
             let reference = event.source.reference;
             if event.amount <= 0
@@ -307,6 +310,11 @@ impl Game {
                 let kinds = self.current_kinds(id);
                 if wants_creatures && kinds & 1 != 0 {
                     hit.creatures.insert(self.object_ref(id));
+                    if event.combat {
+                        hit.combat_damage_to_blocker |= blockers
+                            .get_or_init(|| linear::IdSet::cards(&self.state.blocking))
+                            .contains(id);
+                    }
                 }
                 if wants_planeswalkers && kinds & PLANESWALKER_KIND != 0 {
                     let amount = hit.planeswalkers.entry(self.object_ref(id)).or_default();
@@ -345,6 +353,11 @@ impl Game {
                                 self.state.pending_trigger_mut().refer_objects([recipient]);
                             }
                         }
+                    }
+                    TriggerCondition::SourceDealtCombatDamageToOneOrMoreBlockers
+                        if hit.combat_damage_to_blocker =>
+                    {
+                        self.queue_trigger_from(&source, index, grant.map(Box::new));
                     }
                     TriggerCondition::SourceDealtDamageToOneOrMoreCreatures
                         if !hit.creatures.is_empty()

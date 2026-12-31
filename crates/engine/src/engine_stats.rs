@@ -67,6 +67,7 @@ impl Game {
                 && matches!(
                     ability.condition.event(),
                     TriggerCondition::PermanentYouControlTurnedFaceUp
+                        | TriggerCondition::ControlledPermanentTurnedFaceUpIfCreature
                         | TriggerCondition::OtherControlledCreatureTurnedFaceUp
                         | TriggerCondition::AnyPermanentTurnedFaceUp
                         | TriggerCondition::YouTurnPermanentFaceUp
@@ -520,6 +521,7 @@ impl Game {
                     | TriggerCondition::SourceDealtDamageAtLeast(_)
                     | TriggerCondition::SourceDealtDamageToCreature { .. }
                     | TriggerCondition::SourceDealtDamageToOneOrMoreCreatures
+                    | TriggerCondition::SourceDealtCombatDamageToOneOrMoreBlockers
                     | TriggerCondition::SourceDealtDamageToPlaneswalker
                     | TriggerCondition::SourceDealtCombatDamage
                     | TriggerCondition::SourceDealtCombatDamageToCreature

@@ -2275,6 +2275,7 @@ impl Game {
             | EffectChoiceKind::ExileFromHandGraveyardOrControlledPermanent
             | EffectChoiceKind::ReturnDifferentNamedPermanents
             | EffectChoiceKind::ReturnDistinctManaValuesToHand
+            | EffectChoiceKind::ReturnGraveyardTypesToHand(_)
             | EffectChoiceKind::CopyDifferentNamedPermanents
             | EffectChoiceKind::ExileControlledUntilSourceLeaves { .. }
             | EffectChoiceKind::DestroyNonbasicLandsForEachPlayer

@@ -5008,8 +5008,10 @@ impl Game {
                             || (object.zone == Zone::Battlefield && object.tapped)
                     }
 
-                    TargetPredicate::FaceDown => {
-                        object.zone == Zone::Battlefield && self.is_face_down(world.reference(id))
+                    TargetPredicate::FaceDown | TargetPredicate::FaceUp => {
+                        object.zone == Zone::Battlefield
+                            && self.is_face_down(world.reference(id))
+                                == (*predicate == TargetPredicate::FaceDown)
                     }
                     TargetPredicate::Damaged => object.damaged_this_turn,
                     TargetPredicate::DealtDamage => object.dealt_damage_this_turn(),

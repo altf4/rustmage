@@ -1909,6 +1909,7 @@ impl Game {
                     | TriggerCondition::PermanentYouControlTurnedFaceUp
                     | TriggerCondition::AnyPermanentTurnedFaceUp
                     | TriggerCondition::SelfOrControlledCreatureTurnedFaceUp
+                    | TriggerCondition::ControlledPermanentTurnedFaceUpIfCreature
                     | TriggerCondition::OtherControlledCreatureTurnedFaceUp
                     | TriggerCondition::YouTurnPermanentFaceUp
                     | TriggerCondition::YouManifestDread
@@ -1957,6 +1958,7 @@ impl Game {
                     | TriggerCondition::SourceDealtDamageAtLeast(_)
                     | TriggerCondition::SourceDealtDamageToCreature { .. }
                     | TriggerCondition::SourceDealtDamageToOneOrMoreCreatures
+                    | TriggerCondition::SourceDealtCombatDamageToOneOrMoreBlockers
                     | TriggerCondition::SourceDealtDamageToPlaneswalker
                     | TriggerCondition::SourceDealtCombatDamage
                     | TriggerCondition::SourceDealtCombatDamageToCreature
@@ -7593,6 +7595,7 @@ impl Game {
             if !matches!(
                 instruction,
                 Instruction::Fight { .. }
+                    | Instruction::ExchangeToughnessDamage { .. }
                     | Instruction::MoveTargets { all_groups: true, .. }
                     | Instruction::ReturnGraveyardTargetAndShrink { .. }
                     | Instruction::ExileTargetUntilSecondTargetLeaves
@@ -16071,6 +16074,9 @@ impl Game {
                     if let Some(id) = id {
                         self.sacrifice_batch(&[(item.controller, id)]);
                     }
+                }
+                Instruction::ExchangeToughnessDamage { first, second } => {
+                    self.exchange_toughness_damage(&item, first, second);
                 }
                 Instruction::Fight { source, recipient } => {
                     self.fight_targets(&item, source, recipient);

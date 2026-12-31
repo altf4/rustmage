@@ -1252,6 +1252,12 @@ impl Game {
                 && self.graveyard_return_kind_matches(object, 1)
                 && current == Some(self.object_mana_value(object.card));
         }
+        if let EffectChoiceKind::ReturnGraveyardTypesToHand(slots) = choice.kind {
+            return o.owner == player
+                && self.graveyard_return_kind_matches(object, slots)
+                && !picks.contains(object)
+                && self.fits_distinct_types(&choice.selected[player.index()], object, slots);
+        }
         if choice.kind == EffectChoiceKind::ReturnDistinctManaValuesToHand {
             return o.owner == player
                 && o.zone == Zone::Graveyard
@@ -1803,15 +1809,8 @@ impl Game {
             if o.zone != Zone::Battlefield || kinds & slots == 0 {
                 return false;
             }
-            if !choice.selected[player.index()].is_empty() {
-                let masks: Vec<_> = choice.selected[player.index()]
-                    .iter()
-                    .map(|card| self.current_kinds(card.card) & slots)
-                    .chain(std::iter::once(kinds & slots))
-                    .collect();
-                if !card_type_assignment::distinct_type_assignment(&masks) {
-                    return false;
-                }
+            if !self.fits_distinct_types(&choice.selected[player.index()], object, slots) {
+                return false;
             }
         }
         if matches!(choice.kind, EffectChoiceKind::SacrificeMatchingCardTypes(mask) if kinds & mask == 0)
@@ -2676,6 +2675,20 @@ impl Game {
         self.graveyard_return_kind_matches(object, 1)
             && self.state.objects[object.card as usize].owner == controller
             && !CharacteristicWorld::legendary(self, object.card)
+    }
+
+    // Reassign multi-type picks when a later card needs their first matching slot.
+    // Callers have already checked the new object's zone, identity and types.
+    fn fits_distinct_types(&self, selected: &[ObjectRef], object: ObjectRef, slots: u16) -> bool {
+        if selected.is_empty() {
+            return true;
+        }
+        let masks: Vec<_> = selected
+            .iter()
+            .chain(std::iter::once(&object))
+            .map(|card| self.current_kinds(card.card) & slots)
+            .collect();
+        card_type_assignment::distinct_type_assignment(&masks)
     }
 
     fn graveyard_return_kind_matches(&self, object: ObjectRef, kinds: u16) -> bool {
@@ -3637,7 +3650,9 @@ impl Game {
                 choice.required[player.index()] = amount.min(groups.count_ones());
                 continue;
             }
-            if let EffectChoiceKind::SacrificeDistinctCardTypes(slots) = kind {
+            if let EffectChoiceKind::SacrificeDistinctCardTypes(slots)
+            | EffectChoiceKind::ReturnGraveyardTypesToHand(slots) = kind
+            {
                 let masks: Vec<_> = self
                     .effect_candidates(&choice, player)
                     .map(|object| self.current_kinds(object.card) & slots)

@@ -665,14 +665,16 @@ impl Game {
         ) {
             return false;
         }
-        if condition.event() == TriggerCondition::OtherControlledCreatureTurnedFaceUp
-            && !item.event_object.as_ref().is_some_and(|event| {
-                let object = event.object;
-                self.on_battlefield(object.card)
-                    && self.object_ref(object.card) == object
-                    && self.is_creature(object.card)
-            })
-        {
+        if matches!(
+            condition.event(),
+            TriggerCondition::OtherControlledCreatureTurnedFaceUp
+                | TriggerCondition::ControlledPermanentTurnedFaceUpIfCreature
+        ) && !item.event_object.as_ref().is_some_and(|event| {
+            let object = event.object;
+            self.on_battlefield(object.card)
+                && self.object_ref(object.card) == object
+                && self.is_creature(object.card)
+        }) {
             return false;
         }
         if condition.event() == TriggerCondition::CreatureDiesWithPowerGreaterThanSource
@@ -1089,7 +1091,10 @@ impl Game {
             StepGuard::CardExiledThisTurn => self.state.cards_exiled_this_turn,
             StepGuard::FaceDownCreatureEnteredThisTurn => p.turn_facts.face_down_creature_entered,
             StepGuard::ControlsGreatestCreaturePower => {
-                world.controls_greatest_creature_power(player)
+                world.controls_greatest_creature_stat(player, |stats| stats.power)
+            }
+            StepGuard::ControlsGreatestCreatureToughness => {
+                world.controls_greatest_creature_stat(player, |stats| stats.toughness)
             }
             StepGuard::ControlsCreatureWithPowerAboveBase => {
                 let query = characteristic_query::CharacteristicQuery::in_world(world);
