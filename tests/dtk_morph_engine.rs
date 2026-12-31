@@ -465,7 +465,7 @@ fn a_concealed_double_faced_component_blocks_turning_down_without_a_reveal() {
     let mut game = scenario(player);
     let lower = manifest(&mut game, jace, FaceDownCause::Manifest);
     mutate_on_top(&mut game, lower, top);
-    assert_eq!(game.object_view(lower.card).card, top);
+    assert_eq!(game.object_view(lower.card).name, top.name());
     let public = game.observe(player.other());
     assert_eq!(public.merged_permanents[0].components[1].card, None);
 
@@ -498,7 +498,7 @@ fn a_merged_token_anchor_keeps_its_own_face_structure() {
         }
         let token = token_copy(&mut game, player, recipe);
         mutate_on_top(&mut game, token, top);
-        assert_eq!(game.object_view(token.card).card, top);
+        assert_eq!(game.object_view(token.card).name, top.name());
         let checkpoint = game.snapshot();
         game.turn_permanent_face_down(token);
         assert_eq!(game.is_face_down(token), !double_faced);

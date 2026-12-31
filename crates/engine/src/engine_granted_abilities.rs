@@ -324,6 +324,7 @@ impl Game {
                             | TriggerCondition::PermanentYouControlTurnedFaceUp
                             | TriggerCondition::AnyPermanentTurnedFaceUp
                             | TriggerCondition::SelfOrControlledCreatureTurnedFaceUp
+                            | TriggerCondition::OtherControlledCreatureTurnedFaceUp
                             | TriggerCondition::YouTurnPermanentFaceUp
                             | TriggerCondition::FaceDownPermanentEntersOrTurnsUpYou
                             | TriggerCondition::YouManifestDread
