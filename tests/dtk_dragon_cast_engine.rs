@@ -80,8 +80,15 @@ fn cast_qualified(game: &mut Game, spell: CardId, reveal: Option<CardId>) {
         assert!(game.observe(opponent).behold_cost.is_none());
         assert!(!game.observe(opponent).known_hand.contains(&object));
         let action = Action::ChooseBeholdCost { object };
-        check_partial_menu(game, &action);
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|row| *row == action)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(owner, game.revision(), index).unwrap();
         act(game, action);
+        assert_eq!(game.snapshot(), indexed.snapshot());
         assert!(game.observe(opponent).known_hand.contains(&object));
         assert_eq!(game.object_view(id).zone, Zone::Hand);
     }

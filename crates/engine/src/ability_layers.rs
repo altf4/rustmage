@@ -1535,6 +1535,8 @@ pub enum StaticAbilityFragment {
     ForbiddenBlocker(&'static [TargetPredicate]),
     /// This permanent can block only attacking creatures with flying.
     CanBlockOnlyFlying,
+    /// This permanent can block attackers of the specified subtype as though it had reach.
+    CanBlockSubtypeAsThoughReach(&'static str),
     /// This attachment restricts its bearer to blocking attacking creatures with flying.
     AttachedCanBlockOnlyFlying,
     /// Controlled creatures meeting either live stat bound cannot be blocked.

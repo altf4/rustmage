@@ -1886,6 +1886,7 @@ impl Game {
             StatValue::Parity { .. }
             | StatValue::Not(_)
             | StatValue::AtLeast { .. }
+            | StatValue::Exactly { .. }
             | StatValue::GroupsOf { .. }
             | StatValue::Sum(_) => unreachable!(),
         }

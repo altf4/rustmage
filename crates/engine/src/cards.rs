@@ -12592,6 +12592,10 @@ pub enum StatValue {
         value: &'static StatValue,
         minimum: u16,
     },
+    Exactly {
+        value: &'static StatValue,
+        expected: u16,
+    },
     SpellsCastThisTurn,
     OpponentSpellsCastThisTurn,
     /// Actual nonempty modal choices made by this player during the current turn.

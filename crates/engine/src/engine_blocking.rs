@@ -596,6 +596,15 @@ impl Game {
                 && !self
                     .keywords(blocker)
                     .intersects(Keywords::FLYING.union(Keywords::REACH))
+                && !b.card.static_fragments().any(|fragment| {
+                    let StaticAbilityFragment::CanBlockSubtypeAsThoughReach(subtype) = *fragment
+                    else {
+                        return false;
+                    };
+                    self.continuous_fragment_available(blocker, |candidate| {
+                        std::ptr::eq(candidate, fragment)
+                    }) && self.has_subtype(attacker, subtype)
+                })
         {
             return false;
         }
