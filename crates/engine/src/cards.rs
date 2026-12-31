@@ -7561,6 +7561,8 @@ pub enum Instruction {
     },
     /// Each exact target must attack in its controller's next combat if able.
     RequireTargetsAttackNextControllerCombat,
+    /// Each exact target must attack this source during its controller's next turn if able.
+    RequireTargetsAttackSourcePlaneswalkerNextTurn,
     /// The exact targets must attack a player if able until your next turn.
     RequireTargetsAttackPlayerUntilNextTurn,
     /// The exact targets cannot be blocked by creatures with this power or greater this turn.

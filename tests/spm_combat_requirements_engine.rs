@@ -370,3 +370,234 @@ fn cannot_block_effect_is_owned_ends_at_cleanup_and_does_not_follow_a_blink() {
     assert_eq!(raw.state.active, opponent);
     assert!(block_locks(&raw, opponent).is_empty());
 }
+
+const EXACT_DEFENDER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    activated: &[ActivatedAbility::loyalty(
+        2,
+        TargetPlan::up_to(1, TargetRule::OPPOSING_CREATURE),
+        &[Instruction::RequireTargetsAttackSourcePlaneswalkerNextTurn],
+    )],
+    ..CardRules::EMPTY
+};
+
+fn require_exact_defender(game: &mut Game, source: ObjectRef, target: Option<CardId>) {
+    act(
+        game,
+        Action::AnnounceActivate {
+            card: source.card,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    if let Some(card) = target {
+        act(
+            game,
+            Action::ChooseTarget {
+                target: Target::Card(card),
+            },
+        );
+    }
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(game, Action::FinishTargets);
+    }
+    if matches!(game.state.pending, Pending::PayCosts { .. }) {
+        pay(game);
+    }
+    settle(game);
+}
+
+fn advance_to_attackers_for(game: &mut Game, player: Player) {
+    for _ in 0..4 {
+        advance_to(game, Pending::Attackers);
+        if game.actor() == Some(player) {
+            return;
+        }
+        finish_combat_choice(game);
+    }
+    panic!("expected {player:?} to begin declaring attackers");
+}
+
+#[test]
+fn exact_walker_requirement_overrides_free_alternatives_without_compelling_a_tax() {
+    let _rules = fixture_rules::activate(&[(card("Liliana, Dreadhorde General"), &EXACT_DEFENDER)]);
+    let owner = Player::P0;
+    let attacker = owner.other();
+    let mut game = scenario(owner);
+    let source = walker(&mut game, owner);
+    let other = put(&mut game, owner, "Elspeth, Storm Slayer", Zone::Battlefield);
+    game.add_counter(other, CounterKind::Loyalty, 5);
+    let other = game.object_ref(other);
+    let creature = put(&mut game, attacker, "Bear Cub", Zone::Battlefield);
+    let unrelated = put(&mut game, attacker, "Grizzly Bears", Zone::Battlefield);
+
+    let mut declined = game.clone();
+    require_exact_defender(&mut declined, source, None);
+    advance_to_attackers_for(&mut declined, attacker);
+    assert!(
+        declined
+            .observe(attacker)
+            .planeswalker_attack_requirements
+            .is_empty()
+    );
+    finish_combat_choice(&mut declined);
+
+    require_exact_defender(&mut game, source, Some(creature));
+    let owned = game.snapshot();
+    let player = Action::Attack { card: creature };
+    let different_walker = Action::AttackPlaneswalker {
+        card: creature,
+        defender: other,
+    };
+    let required_walker = Action::AttackPlaneswalker {
+        card: creature,
+        defender: source,
+    };
+    for mode in ["unchanged", "blink", "tax", "large"] {
+        game.restore(&owned).unwrap();
+        match mode {
+            "blink" => {
+                game.move_object(source.card, Zone::Exile);
+                game.move_object(source.card, Zone::Battlefield);
+                game.add_counter(source.card, CounterKind::Loyalty, 6);
+                assert_ne!(game.object_ref(source.card), source);
+            }
+            "tax" => game.tax_attacks_until_next_turn(owner, 2),
+            "large" => {
+                for _ in 0..65 {
+                    put(&mut game, attacker, "Forest", Zone::Battlefield);
+                }
+            }
+            _ => {}
+        }
+        advance_to_attackers_for(&mut game, attacker);
+        if matches!(mode, "blink" | "tax") {
+            finish_combat_choice(&mut game);
+            continue;
+        }
+        reject(&mut game, Action::FinishAttackers);
+        reject(&mut game, player.clone());
+        reject(&mut game, different_walker.clone());
+        assert!(
+            game.legal_actions()
+                .contains(&Action::Attack { card: unrelated })
+        );
+        let choice = game.snapshot();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|a| a == &required_walker)
+            .unwrap();
+        let mut raw = game.clone();
+        let mut indexed = game.clone();
+        indexed
+            .apply_index(attacker, game.revision(), index)
+            .unwrap();
+        act(&mut raw, required_walker.clone());
+        assert_eq!(raw.snapshot(), indexed.snapshot());
+        finish_combat_choice(&mut raw);
+        assert_eq!(
+            raw.state.attackers[0].defender,
+            Some(CombatDefender::Planeswalker(source))
+        );
+        indexed.restore(&choice).unwrap();
+        act(&mut indexed, required_walker.clone());
+        finish_combat_choice(&mut indexed);
+        assert_eq!(raw.snapshot(), indexed.snapshot());
+    }
+}
+
+#[test]
+fn exact_walker_requirement_follows_control_before_the_first_declaration() {
+    let _rules = fixture_rules::activate(&[(card("Liliana, Dreadhorde General"), &EXACT_DEFENDER)]);
+    let original = Player::P0;
+    let mut game = scenario(original);
+    let source = walker(&mut game, original);
+    let creature = put(&mut game, original.other(), "Bear Cub", Zone::Battlefield);
+    let creature_ref = game.object_ref(creature);
+    require_exact_defender(&mut game, source, Some(creature));
+
+    advance_to_attackers_for(&mut game, original);
+    finish_combat_choice(&mut game);
+    for _ in 0..72 {
+        if game.state.active == original.other() && game.state.step == Step::BeginCombat {
+            break;
+        }
+        act(&mut game, Action::Pass);
+    }
+    assert_eq!(game.state.active, original.other());
+    assert_eq!(game.state.step, Step::BeginCombat);
+    game.record_control(creature_ref, original, None);
+    game.record_control(source, original.other(), None);
+    advance_to_attackers_for(&mut game, original.other());
+    finish_combat_choice(&mut game);
+
+    advance_to_attackers_for(&mut game, original);
+    reject(&mut game, Action::FinishAttackers);
+    act(
+        &mut game,
+        Action::AttackPlaneswalker {
+            card: creature,
+            defender: source,
+        },
+    );
+    finish_combat_choice(&mut game);
+    advance_to_attackers_for(&mut game, original);
+    assert!(
+        game.observe(original)
+            .planeswalker_attack_requirements
+            .is_empty()
+    );
+    finish_combat_choice(&mut game);
+}
+
+#[test]
+fn exact_walker_requirements_reserve_the_right_capacity_one_defenders() {
+    const LIMIT: CardRules = CardRules {
+        effect: Effect::Permanent,
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::ControlledPlaneswalkerAttackLimit],
+        }],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (card("Liliana, Dreadhorde General"), &EXACT_DEFENDER),
+        (card("Elspeth, Storm Slayer"), &EXACT_DEFENDER),
+        (card("Swiftfoot Boots"), &LIMIT),
+    ]);
+    let owner = Player::P0;
+    let opponent = owner.other();
+    let mut game = scenario(owner);
+    let first = walker(&mut game, owner);
+    let second = put(&mut game, owner, "Elspeth, Storm Slayer", Zone::Battlefield);
+    game.add_counter(second, CounterKind::Loyalty, 5);
+    let second = game.object_ref(second);
+    put(&mut game, owner, "Swiftfoot Boots", Zone::Battlefield);
+    let left = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let right = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    let optional = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    require_exact_defender(&mut game, first, Some(left));
+    require_exact_defender(&mut game, second, Some(right));
+    advance_to_attackers_for(&mut game, opponent);
+
+    let attack = |card, defender| Action::AttackPlaneswalker { card, defender };
+    reject(&mut game, attack(left, second));
+    reject(&mut game, attack(optional, first));
+    reject(&mut game, attack(optional, second));
+    act(&mut game, Action::Attack { card: optional });
+    act(&mut game, attack(right, second));
+    reject(&mut game, Action::FinishAttackers);
+    act(&mut game, attack(left, first));
+    finish_combat_choice(&mut game);
+    let defenders: Vec<_> = game.state.attackers.iter().map(|a| a.defender).collect();
+    assert_eq!(
+        defenders,
+        vec![
+            Some(CombatDefender::Player(owner)),
+            Some(CombatDefender::Planeswalker(second)),
+            Some(CombatDefender::Planeswalker(first)),
+        ]
+    );
+}

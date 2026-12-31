@@ -15172,6 +15172,9 @@ impl Game {
                 Instruction::RequireTargetsAttackNextControllerCombat => {
                     self.require_targets_attack_next_combat(&item);
                 }
+                Instruction::RequireTargetsAttackSourcePlaneswalkerNextTurn => {
+                    self.require_targets_attack_source_next_turn(&item);
+                }
                 Instruction::RequireAllAttacksUntilNextTurn => {
                     self.require_all_attacks_until_next_turn(item.controller);
                 }

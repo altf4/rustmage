@@ -533,7 +533,7 @@ pub mod combat_allocations;
 pub use combat_allocations::{
     BlockerColorProhibitionView, BlockerKeywordRequirementView, BlockerPowerLimitView,
     BlockerRestrictionView, BlockerSubtypeProhibitionView, CombatDamagePlayerView,
-    PlayerCombatDamageView,
+    PlaneswalkerAttackRequirementView, PlayerCombatDamageView,
 };
 #[doc(hidden)]
 #[path = "engine_combat_schedule.rs"]
@@ -4680,6 +4680,8 @@ pub struct Observation {
     pub cannot_block_this_combat: Vec<ObjectRef>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub must_attack_next_combat: Vec<ObjectRef>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub planeswalker_attack_requirements: Vec<PlaneswalkerAttackRequirementView>,
     /// Resolving-controller counts, expiring at each controller's next turn.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub require_all_attack_until_next_turn: Option<[usize; 2]>,
@@ -16033,6 +16035,7 @@ impl Game {
                 self.give_priority();
             }
             Step::BeginCombat => {
+                self.latch_planeswalker_attack_requirements();
                 self.state.step = Step::Attackers;
                 self.state.pending = Pending::Attackers;
             }
@@ -16115,6 +16118,7 @@ impl Game {
     }
 
     fn finish_cleanup(&mut self) {
+        self.expire_planeswalker_attack_requirements();
         let control_watch = self.freeze_control_watch();
         // CR 514.2: decide which abilities apply before damage removal and the
         // expiration of until-end-of-turn effects happen simultaneously.
@@ -17895,6 +17899,17 @@ impl Game {
                     })
                     .collect()
             }),
+            planeswalker_attack_requirements: s.combat_rules.as_ref().map_or_else(
+                Vec::new,
+                |rules| {
+                    rules
+                        .planeswalker_attack_requirements
+                        .iter()
+                        .copied()
+                        .filter(|&row| self.attack_requirement_pair_exists(row))
+                        .collect()
+                },
+            ),
             require_all_attack_until_next_turn: s.combat_rules.as_ref().and_then(|rules| {
                 (rules.require_all_attack_until_next_turn != [0; 2])
                     .then_some(rules.require_all_attack_until_next_turn)

@@ -64,6 +64,12 @@ check_record!(
     ]
 );
 
+check_record!(
+    PlaneswalkerAttackRequirementView,
+    switch [],
+    replay [attacker, defender, next_controller_turn, first_declaration_reached]
+);
+
 // Replaying the grant fixes its donor and initial controller, and replaying
 // subsequent control, departure or phasing events expires it irreversibly.
 check_record!(
