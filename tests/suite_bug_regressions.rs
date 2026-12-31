@@ -5,6 +5,7 @@ mod support;
 #[path = "bug_regressions/benchmark.rs"]
 mod benchmark;
 mod bfz_awaken_engine;
+mod bfz_converge_counters_engine;
 mod bug_hunt_activation_targets;
 mod bug_hunt_airbend;
 mod bug_hunt_archaic_draw;

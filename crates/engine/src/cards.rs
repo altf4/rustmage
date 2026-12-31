@@ -871,6 +871,7 @@ pub enum LiveTargetPredicate {
     Blocking,
     /// This exact permanent was declared as an attacker or blocker during this turn.
     AttackedOrBlockedThisTurn,
+    PowerAtMost(AmountValue),
     ToughnessAtLeast(i32),
     ToughnessAtMost(AmountValue),
     /// The permanent has at least one of these live card types.
@@ -11468,7 +11469,9 @@ impl Instruction {
             | Self::IfAmountParity { value, .. }
             | Self::IfTargetManaValueAtMost { maximum: value, .. }
             | Self::IfLiveTarget {
-                predicate: LiveTargetPredicate::ToughnessAtMost(value),
+                predicate:
+                    LiveTargetPredicate::PowerAtMost(value)
+                    | LiveTargetPredicate::ToughnessAtMost(value),
                 ..
             }
             | Self::LookLibraryTopPlayFreeElseHand(value)
@@ -13622,11 +13625,13 @@ pub enum CounterKind {
     Doom,
     Unity,
     Velocity,
+    Crystal,
+    Isolation,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl CounterKind {
     /// Stable allocation order for mixed counter costs; existing kinds stay first.
-    pub const ALL: [Self; 117] = [
+    pub const ALL: [Self; 119] = [
         Self::PlusOne,
         Self::MinusOne,
         Self::Stun,
@@ -13744,6 +13749,8 @@ impl CounterKind {
         Self::Doom,
         Self::Unity,
         Self::Velocity,
+        Self::Crystal,
+        Self::Isolation,
     ];
     #[doc(hidden)]
     pub const fn history_bit(self) -> u128 {
@@ -13866,6 +13873,8 @@ impl CounterKind {
                 | Self::Doom
                 | Self::Unity
                 | Self::Velocity
+                | Self::Crystal
+                | Self::Isolation
         )
     }
 }

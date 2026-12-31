@@ -9563,6 +9563,11 @@ impl Game {
                             crate::cards::LiveTargetPredicate::KindsWithSubtype { kinds, subtype } => {
                                 self.current_kinds(id) & kinds != 0 && self.has_subtype(id, subtype)
                             }
+                            crate::cards::LiveTargetPredicate::PowerAtMost(maximum) => {
+                                self.is_creature(id)
+                                    && self.stats(id).power.max(0) as u128
+                                        <= self.item_amount(maximum, &item)
+                            }
                             crate::cards::LiveTargetPredicate::ToughnessAtLeast(minimum) => {
                                 self.is_creature(id)
                                     && self.stats(id).toughness >= i128::from(minimum)

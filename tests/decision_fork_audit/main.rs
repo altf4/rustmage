@@ -33,6 +33,7 @@ mod akh_search;
 mod announcements;
 mod batches;
 mod bfz_awaken;
+mod bfz_isolation;
 mod combat;
 mod components;
 mod counters;
@@ -100,6 +101,13 @@ fn bfz_awaken_replay() {
     let mut audit = Audit::default();
     bfz_awaken::exercise(&mut audit);
     audit.check(&[K::Targets, K::PayCosts]);
+}
+
+#[test]
+fn bfz_isolation_targets_replay() {
+    let mut audit = Audit::default();
+    bfz_isolation::exercise(&mut audit);
+    audit.check(&[K::X, K::Targets, K::PayCosts]);
 }
 
 #[test]
