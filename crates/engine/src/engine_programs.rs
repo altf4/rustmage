@@ -2232,8 +2232,13 @@ impl Game {
                         matches!(
                             instruction,
                             Instruction::DamagePlayers(PlayerSet::EventPlayer, _)
+                                | Instruction::ExileTopLibrary {
+                                    players: PlayerSet::EventPlayer,
+                                    ..
+                                }
                         )
                     }) {
+                        // The entrant's controller survives any later control change or copy.
                         self.state.pending_trigger_mut().event_player = Some(entered.controller);
                     }
                     if matches!(
