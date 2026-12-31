@@ -8,5 +8,9 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             unpaid_skip: 0,
         }],
     ),
+    extras: &CardExtras {
+        x_symbols: 1,
+        ..CardExtras::EMPTY
+    },
     ..CardRules::EMPTY
 };

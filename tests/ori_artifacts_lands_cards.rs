@@ -279,13 +279,13 @@ fn clash_of_wills_uses_chosen_x_and_accepts_opposing_payment() {
         game.state.players[Q.index()].mana = [0, 0, 0, 0, 0, if paid { 2 } else { 1 }];
         act(&mut game, Action::Pass);
         act(&mut game, Action::AnnounceCast { card: counter });
+        act(&mut game, Action::ChooseX { value: 2 });
         act(
             &mut game,
             Action::ChooseTarget {
                 target: Target::Spell(opponent_spell),
             },
         );
-        act(&mut game, Action::ChooseX { value: 2 });
         pay(&mut game);
         passes(&mut game);
         if paid {
@@ -875,35 +875,18 @@ fn throwing_knife_targets_before_resolution_then_pays_with_the_original_equipmen
     start_attack(&mut game, attacker);
     act(&mut game, Action::FinishAttackers);
     target(&mut game, victim);
+    let mut departed = game.clone();
+    departed.move_object(knife, Zone::Exile);
+    settle(&mut departed);
+    assert!(departed.on_battlefield(victim));
     passes(&mut game);
     let mut declined = game.clone();
-    if declined
-        .legal_actions()
-        .iter()
-        .any(|action| matches!(action, Action::ChooseOptional { .. }))
-    {
-        act(&mut declined, Action::ChooseOptional { accept: false });
-    } else {
-        choose(&mut declined, |action| {
-            matches!(action, Action::DeclineEffectPayment)
-        });
-    }
+    act(&mut declined, Action::DeclineEffectPayment);
     settle(&mut declined);
     assert!(declined.on_battlefield(victim) && declined.on_battlefield(knife));
 
-    if game
-        .legal_actions()
-        .iter()
-        .any(|action| matches!(action, Action::ChooseOptional { .. }))
-    {
-        act(&mut game, Action::ChooseOptional { accept: true });
-    }
-    if game.state.pending != Pending::Priority {
-        choose(
-            &mut game,
-            |action| matches!(action, Action::ChooseEffectObject { object } if object.card == knife),
-        );
-    }
+    let object = game.object_ref(knife);
+    act(&mut game, Action::Sacrifice { object });
     settle(&mut game);
     assert_eq!(
         (game.object_view(knife).zone, game.object_view(victim).zone),
