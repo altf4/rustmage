@@ -111,5 +111,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "d21765e5bfc478c4088abe25e8a44def49a0b35001e7bb9961a3b254cb851bba"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_remaining_cards::dragonloft_idol_uses_the_live_presence_of_a_controlled_dragon_once"
+  ]
 }

@@ -66,5 +66,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "a611ff66b35f49c6c451d91265ccc584f6df361b7e8daf1f75a8b4302bd0b077"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_remaining_cards::tapestry_needs_an_actual_noncreature_cast_and_pays_to_tap_for_one_card"
+  ]
 }

@@ -146,5 +146,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "cf0e315bcb3b0e244aae55e572030d9fad01a3ff486c63122a61ba21ad0b07e8"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_remaining_cards::haven_keeps_its_dragon_mana_restricted_and_recovers_either_owned_type"
+  ]
 }

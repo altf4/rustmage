@@ -81,5 +81,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "d5d059b050dbf02b5713b7aa8d6e2c710c640a6ecccbdcdbc585c3ad1a9b123e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_remaining_cards::each_monument_produces_its_two_colors_and_temporarily_becomes_its_dragon"
+  ]
 }

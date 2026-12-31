@@ -91,5 +91,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "682cd971fed6f57bd3883b8633368cef933e0fd248c410bd4cfe8ffe572cd885"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_remaining_cards::gate_smasher_equips_for_three_and_only_stays_on_a_large_creature"
+  ]
 }
