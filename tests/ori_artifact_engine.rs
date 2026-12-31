@@ -39,6 +39,7 @@ fn player_ward_prevents_creature_damage_from_either_side_but_only_to_its_control
         Zone::Battlefield,
     );
 
+    game.add_counter(walker, CounterKind::Loyalty, 4);
     act(&mut game, Action::AnnounceCast { card: spell });
     reject(
         &mut game,
