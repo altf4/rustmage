@@ -662,10 +662,7 @@ fn the_enchantment_animation_reads_live_types_and_survives_later_ability_removal
 
 #[test]
 fn enchantment_animation_counts_each_board_once_and_uses_projected_control() {
-    use rustmage_core::engine::{
-        ability_world::CharacteristicWorld as _,
-        funding::{FundingGoal, FundingState},
-    };
+    use rustmage_core::engine::funding::{FundingGoal, FundingState};
 
     let source = Card::from_name("Leyline of Hope").unwrap();
     let _rules = fixture_rules::activate(&[(source, &ENCHANTMENT_ANIMATOR)]);
@@ -715,7 +712,10 @@ fn enchantment_animation_counts_each_board_once_and_uses_projected_control() {
             assert!(
                 recipients
                     .iter()
-                    .all(|&id| projected.kinds(id) == ENCHANTMENT_KIND)
+                    .all(
+                        |&id| ability_world::CharacteristicWorld::kinds(&projected, id)
+                            == ENCHANTMENT_KIND
+                    )
             );
         });
         assert_eq!(Game::take_enchantment_threshold_rows(), 0);
