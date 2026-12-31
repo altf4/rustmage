@@ -1,4 +1,5 @@
 //! Owned pre-entry attachment/life choices; no object moves until the batch is ready.
+use super::ability_world::CharacteristicWorld;
 use super::entry_tap::{EntryTapEffect, EntryTapEvent, EntryTapKind};
 use super::*;
 use crate::cards::{AnimationSpec, ReplacementSpec, StaticAbilityFragment};
@@ -557,14 +558,17 @@ impl EntryMove {
             self.skipped = true;
         }
     }
-    pub(super) fn is_uncast_card_entry<W: ability_world::CharacteristicWorld + ?Sized>(
+    pub(super) fn is_uncast_entry<W: ability_world::CharacteristicWorld + ?Sized>(
         &self,
         world: &W,
+        include_tokens: bool,
     ) -> bool {
+        let entrant = world.object(self.before.id);
         self.destination == Zone::Battlefield
             && !self.skipped
             && world.reference(self.before.id) == self.before.reference
-            && world.object(self.before.id).is_card()
+            && (entrant.is_card()
+                || include_tokens && (entrant.is_token() || entrant.is_spell_copy()))
             && self
                 .cast_event
                 .as_ref()
@@ -1490,8 +1494,12 @@ impl Game {
             tap_next: 0,
             riot: None,
         };
+        let include_tokens = self.uncast_creature_token_entry_exile_source().is_some();
         if !next_entry_copies::rows(self).is_empty()
-            || (batch.moves.iter().any(|m| m.is_uncast_card_entry(self))
+            || (batch
+                .moves
+                .iter()
+                .any(|m| m.is_uncast_entry(self, include_tokens))
                 && ability_world::CharacteristicWorld::exiles_uncast_creature_entries(self))
             || batch.moves.iter().any(|m| {
                 entry_copies::needs_copy(self, m)
@@ -1853,7 +1861,11 @@ impl Game {
         let Some(batch) = &self.state.entry_batch else {
             return;
         };
-        if !batch.moves.iter().any(|m| m.is_uncast_card_entry(self))
+        let include_tokens = self.uncast_creature_token_entry_exile_source().is_some();
+        if !batch
+            .moves
+            .iter()
+            .any(|m| m.is_uncast_entry(self, include_tokens))
             || !ability_world::CharacteristicWorld::exiles_uncast_creature_entries(self)
         {
             return;
@@ -1863,7 +1875,7 @@ impl Game {
             .iter()
             .enumerate()
             .filter(|(_, movement)| {
-                movement.is_uncast_card_entry(self)
+                movement.is_uncast_entry(self, include_tokens)
                     && !entry_devour::needs_devour(movement)
                     && self.uncast_entry_is_projected_creature(movement)
             })
@@ -2399,8 +2411,7 @@ impl Game {
                     ..ZoneObservers::default()
                 },
             );
-            event.token_created =
-                movement.token_creation && event.moved && event.destination == Zone::Battlefield;
+            event.token_created = movement.token_creation && event.moved;
             if let Some(origin) = movement.face_down.and_then(|face| face.obscured_origin) {
                 self.finish_hidden_card_identity(
                     origin,

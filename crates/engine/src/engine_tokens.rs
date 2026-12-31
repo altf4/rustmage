@@ -1,4 +1,5 @@
 //! Fixed token creation batches and snapshot-owned reusable object slots.
+use super::ability_world::CharacteristicWorld;
 use super::*;
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -85,6 +86,7 @@ impl Game {
     /// pre-entry transaction as physical cards and copy/sized tokens.
     pub(super) fn fixed_token_entries_required(&self, groups: &[TokenGroupView]) -> bool {
         !next_entry_copies::rows(self).is_empty()
+            || self.uncast_creature_token_entry_exile_source().is_some()
             || groups.iter().any(|group| {
                 let card = group.token;
                 group.amount != 0

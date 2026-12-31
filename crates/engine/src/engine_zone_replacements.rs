@@ -1625,7 +1625,9 @@ impl Game {
         #[cfg(not(feature = "test-support"))]
         let test_replacement = None;
         let exile_uncast_entry = || {
-            self.state.objects[before.id as usize].is_card()
+            let include_tokens = self.uncast_creature_token_entry_exile_source().is_some();
+            let entrant = &self.state.objects[before.id as usize];
+            (entrant.is_card() || include_tokens && (entrant.is_token() || entrant.is_spell_copy()))
                 && self.exiles_uncast_creature_entries()
                 && self.uncast_entry_is_projected_creature(&entries::EntryMove::from_view(
                     before.clone(),

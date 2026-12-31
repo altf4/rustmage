@@ -10072,6 +10072,8 @@ pub enum Instruction {
     ControlledLandsEnterTappedUntilCleanup,
     /// Exile nontoken creature entrants that were not cast, through cleanup.
     ExileUncastCreatureEntriesUntilCleanup,
+    /// Exile uncast creature entrants through cleanup, including tokens.
+    ExileUncastCreatureEntriesIncludingTokensUntilCleanup,
     ChooseManaValueParityDestroyOthers,
     ChooseManaValueParityDestroyCreatures,
     ChooseManaValueParityExileCreatures,

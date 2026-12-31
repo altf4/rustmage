@@ -1626,7 +1626,7 @@ impl Game {
         // post-event views once instead of rescanning the arena per newcomer.
         let sources: Vec<_> = if events
             .iter()
-            .any(|e| e.moved && e.destination == Zone::Battlefield)
+            .any(|e| e.token_created || e.moved && e.destination == Zone::Battlefield)
         {
             self.state
                 .objects

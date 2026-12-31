@@ -28,6 +28,93 @@ const DEVOURER: CardRules = CardRules {
 };
 
 #[test]
+fn inclusive_entry_exile_replaces_tokens_without_erasing_creation_or_real_casts() {
+    const REPLACE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::ExileUncastCreatureEntriesIncludingTokensUntilCleanup],
+        ),
+        ..CardRules::EMPTY
+    };
+    const CREATE: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[Instruction::create_tokens(Card(5318), 1)],
+        ),
+        ..CardRules::EMPTY
+    };
+    const OBSERVER: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        triggers: &[TriggeredAbility::untargeted(
+            TriggerCondition::YouCreateTokenWithSubtype("Soldier"),
+            &[Instruction::gain_life(1)],
+        )],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::from_name("Opt").unwrap(), &REPLACE),
+        (Card::from_name("Raise the Alarm").unwrap(), &CREATE),
+        (Card::HillGiant, &OBSERVER),
+    ]);
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    put(&mut game, player, "Impact Tremors", Zone::Battlefield);
+    let replacement = put(&mut game, player, "Opt", Zone::Hand);
+    cast(&mut game, replacement, None);
+    let source = game.object_ref(replacement);
+    settle(&mut game);
+    for viewer in [player, enemy] {
+        assert_eq!(
+            game.observe(viewer).uncast_creature_token_entry_exile,
+            Some(source)
+        );
+        let entrant = put(&mut game, viewer, "Bear Cub", Zone::Graveyard);
+        game.move_object(entrant, Zone::Battlefield);
+        assert_eq!(game.object_view(entrant).zone, Zone::Exile);
+    }
+
+    let own_creation = put(&mut game, player, "Raise the Alarm", Zone::Hand);
+    let opposing_creation = put(&mut game, enemy, "Raise the Alarm", Zone::Hand);
+    cast(&mut game, own_creation, None);
+    act(&mut game, Action::Pass);
+    cast(&mut game, opposing_creation, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[player.index()].life, STARTING_LIFE + 1);
+    assert_eq!(game.state.players[enemy.index()].life, STARTING_LIFE);
+    let has_creature_token = |game: &Game| {
+        game.observe(player).objects.iter().any(|object| {
+            object.zone == Zone::Battlefield && object.is_token() && object.is_creature()
+        })
+    };
+    assert!(!has_creature_token(&game));
+
+    let actual = put(&mut game, player, "Thraben Inspector", Zone::Hand);
+    let duplicate = put(&mut game, player, "Double Major", Zone::Hand);
+    cast(&mut game, actual, None);
+    if game.actor() != Some(player) {
+        act(&mut game, Action::Pass);
+    }
+    cast(&mut game, duplicate, Some(Target::Spell(actual)));
+    settle(&mut game);
+    assert_eq!(game.object_view(actual).zone, Zone::Battlefield);
+    assert!(game.state.objects[actual as usize].entered_from_cast_spell);
+    assert!(!has_creature_token(&game));
+    assert!(game.observe(player).objects.iter().any(|object| {
+        object.zone == Zone::Battlefield && object.is_token() && object.has_subtype("Clue")
+    }));
+    assert_eq!(game.state.players[enemy.index()].life, STARTING_LIFE - 1);
+
+    game.finish_cleanup();
+    assert!(
+        game.observe(enemy)
+            .uncast_creature_token_entry_exile
+            .is_none()
+    );
+}
+
+#[test]
 fn priest_observes_projected_entries_from_the_prebatch_battlefield() {
     let _rules = fixture_rules::activate(&[(Card::HillGiant, &PRIEST)]);
     let player = Player::P0;

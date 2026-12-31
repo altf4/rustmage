@@ -1567,12 +1567,11 @@ impl Game {
                 }
             }
         }
-        if event.destination != Zone::Battlefield {
+        if event.destination != Zone::Battlefield && !event.token_created {
             return;
         }
         // All entries in a simultaneous batch see the same post-event sources.
         let entered = self.object_view(event.after.card);
-        let mut name_is_unique = None;
         if event.token_created {
             // A token's creator is its owner. An entry replacement can give a different
             // player control, and a permanent spell copy becoming a token wasn't created.
@@ -1591,9 +1590,10 @@ impl Game {
                 }
             }
         }
-        if entry_rules.suppresses_entrant(&entered) {
+        if event.destination != Zone::Battlefield || entry_rules.suppresses_entrant(&entered) {
             return;
         }
+        let mut name_is_unique = None;
         self.queue_exile_landfall_returns(&entered);
         let first_entry_trigger = self.state.pending_triggers.len();
         self.temporary_entry_triggers(event, &entered, entry_rules);
@@ -8759,6 +8759,14 @@ impl Game {
                         .roles
                         .get_or_insert_default()
                         .uncast_creature_entry_exile
+                        .get_or_insert(source);
+                }
+                Instruction::ExileUncastCreatureEntriesIncludingTokensUntilCleanup => {
+                    let source = item.source.ok_or("entry replacement source")?.object;
+                    self.state
+                        .roles
+                        .get_or_insert_default()
+                        .uncast_creature_token_entry_exile
                         .get_or_insert(source);
                 }
                 Instruction::PutOwnGraveyardTargetsOnTop => {

@@ -1431,11 +1431,16 @@ pub(super) trait CharacteristicWorld {
     fn exiles_uncast_creature_entries(&self) -> bool {
         self.uncast_creature_entry_exile_source().is_some()
     }
+    fn uncast_creature_token_entry_exile_source(&self) -> Option<ObjectRef> {
+        self.roles()
+            .and_then(|rules| rules.uncast_creature_token_entry_exile)
+    }
     fn uncast_creature_entry_exile_source(&self) -> Option<ObjectRef> {
-        if let Some(source) = self
-            .roles()
-            .and_then(|rules| rules.uncast_creature_entry_exile)
-        {
+        if let Some(source) = self.roles().and_then(|rules| {
+            rules
+                .uncast_creature_entry_exile
+                .or(rules.uncast_creature_token_entry_exile)
+        }) {
             return Some(source);
         }
         let query = characteristic_query::CharacteristicQuery::in_world(self);
