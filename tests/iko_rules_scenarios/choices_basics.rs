@@ -88,7 +88,10 @@ fn keeping_permanents_by_type_allows_a_land_to_fill_an_artifact_slot() {
     resolve(&mut game);
 
     assert_eq!(
-        game.observe(player.other()).effect_choice.unwrap().candidates,
+        game.observe(player.other())
+            .effect_choice
+            .unwrap()
+            .candidates,
         [game.object_ref(land), game.object_ref(artifact)]
     );
     let illegal = pick(&game, creature);

@@ -209,7 +209,7 @@ fn equipment_costs_and_layers_follow_its_exact_recipient_and_controller() {
         let equipment = put(&mut game, P, name, Zone::Battlefield);
         let bear = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
         let opposing = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
-        let enchantment = put(&mut game, P, "Fertile Ground", Zone::Battlefield);
+        let enchantment = put(&mut game, P, "Phyrexian Arena", Zone::Battlefield);
         game.state.players[P.index()].mana = [0, 0, 0, 0, 0, mana - 1];
         reject(&mut game, activation(equipment, 0));
         game.state.players[P.index()].mana[5] += 1;
