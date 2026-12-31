@@ -71,5 +71,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "60b520d966bf016c3ac16a5c6600d0b8383b51eb82c72f164264748176da6618"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::dark_petition_finds_any_card_and_adds_black_mana_only_at_mastery"
+  ]
 }

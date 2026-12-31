@@ -86,5 +86,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "07a2a8e092698e67ec806ec54765d1c37e78ca607c911d29b2ffd49aed9a48d9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::shadows_scries_for_any_creature_and_only_activates_with_four_creature_cards"
+  ]
 }

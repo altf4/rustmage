@@ -101,5 +101,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "4f936e1bd3d4d31cea17270cab63807595a8f7a6819fc2c35de25c01c5e57e33"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::despoiler_only_exiles_other_creature_cards_and_cannot_block_after_returning"
+  ]
 }

@@ -76,5 +76,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "5512707756ca954169f6e3c141f7d34151bcaa2999cd364598b03539da8deb4e"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::nightmare_and_revenant_apply_their_distinct_characteristic_definitions_in_all_zones"
+  ]
 }

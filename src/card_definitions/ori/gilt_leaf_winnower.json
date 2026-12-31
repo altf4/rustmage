@@ -101,5 +101,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "3cc02fc6b609e9f9ae0e70f402d8d551fb0c1b38337423fe979fea004df8eadf"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::winnower_rejects_elves_and_equal_stats_even_if_equality_arises_in_response"
+  ]
 }

@@ -96,5 +96,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "401c1191cce28fbaea281fc19453d5f940d03387b655fff2089a8fb25c0b7217"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::piledriver_counts_only_other_attacking_goblins_and_blue_cannot_block_it"
+  ]
 }

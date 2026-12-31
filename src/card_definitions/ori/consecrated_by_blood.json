@@ -111,5 +111,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "b2673c65a3fcf586ac0b93d3917f402bf423552be9134e223b1c56488c8880a2"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::consecrated_creature_can_sacrifice_two_others_and_regenerate_once"
+  ]
 }

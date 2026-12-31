@@ -141,5 +141,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "7787e37c493c54884fc209c927459dc8352cd8ff4a0531e981cd86581cfbc68d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::gnarlroot_mana_only_funds_an_elf_and_its_other_ability_targets_an_attacking_elf"
+  ]
 }

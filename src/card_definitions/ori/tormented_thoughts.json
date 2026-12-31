@@ -91,5 +91,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "98418c66c126f119615c021ba77e5d22f4ee2b080a895bf6a3dc054844ab8fea"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::tormented_thoughts_uses_paid_sacrifice_power_including_a_temporary_pump"
+  ]
 }

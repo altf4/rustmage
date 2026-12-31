@@ -71,5 +71,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "627a0c66d1c48a468f1e54fb14e201a8b8b2ab75cd8d5ea0b7d0802e1d6ef649"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::nightsnare_reveals_and_offers_one_nonland_or_two_opponent_chosen_discards"
+  ]
 }

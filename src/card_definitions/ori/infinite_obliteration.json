@@ -76,5 +76,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "1a6e14ebc4684c65a00c6c70deb97150d908e8a49605571b9c7b13af89be6e72"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::infinite_obliteration_can_leave_a_match_in_the_library_without_refunding_hand"
+  ]
 }
