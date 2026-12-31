@@ -4416,14 +4416,14 @@ pub struct SourceCounterPaymentView {
     pub amount: u64,
     pub paid: bool,
 }
-/// A counter payment ranges from zero through maximum unless the target's
-/// mana value restricts it to the listed values.
+/// Bounds and any discrete values for a source counter payment. Large mana
+/// payments can also depend on the suspended spell or ability's funding.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct SourceCounterChoiceView {
     pub source: ObjectRef,
     pub kind: CounterKind,
-    /// First payable quantity when a target's mana value sets a lower bound.
+    /// Lower bound after the current target and cost requirements.
     pub minimum: u64,
     pub maximum: u64,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -6241,8 +6241,7 @@ impl Game {
                         self.player_counter_removal_domain()
                             .is_some_and(|domain| domain.contains(counters))
                     } else if let Action::ChooseSourceCounterAmount { amount } = &action {
-                        self.source_counter_choice()
-                            .is_some_and(|domain| domain.contains(*amount))
+                        self.source_counter_amount_legal(*amount)
                     } else if let Action::ChoosePlayerCounterAmount { amount } = &action {
                         self.player_counter_choice()
                             .is_some_and(|domain| *amount <= domain.maximum)
@@ -9422,6 +9421,12 @@ impl Game {
                                 return true;
                             }
                         }
+                    } else if let Some(done) = self
+                        .visit_fundable_mana_counter_amounts(None, &mut |amount| {
+                            emit(Action::ChooseSourceCounterAmount { amount })
+                        })
+                    {
+                        return done;
                     } else {
                         for amount in [
                             domain.minimum,

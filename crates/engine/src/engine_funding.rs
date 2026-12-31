@@ -8601,18 +8601,69 @@ impl Game {
     }
     pub(super) fn mana_output_parent_goal(&self) -> Option<FundingGoal> {
         let a = self.state.announcing.as_ref()?;
-        let output = a.mana_output.as_ref()?;
         self.state
             .mana_announcement_stack
             .as_deref()
             .and_then(|frames| frames.last())
             .map(|frame| self.funding_goal(&frame.announcement))
             .or_else(|| {
-                output
+                a.mana_output
+                    .as_ref()?
                     .resume
                     .as_deref()
                     .and_then(|pending| self.guided_mana_goal(pending))
             })
+    }
+
+    pub(super) fn visit_fundable_mana_counter_amounts(
+        &self,
+        requested: Option<u64>,
+        emit: &mut dyn FnMut(u64) -> bool,
+    ) -> Option<bool> {
+        let a = self.state.announcing.as_ref()?;
+        let key = a.item.mana_activation_key()?;
+        let (kind, color) = key
+            .definition
+            .activation(key.ability)
+            .variable_counter_mana()?;
+        let goal = self.mana_output_parent_goal()?;
+        let mut world = self.paid_mana_parent_world(a);
+        // This projection completes the current child while preserving every
+        // other open announcement's reservations.
+        let mut active = self.active_mana_activation_keys();
+        active.retain(|candidate| *candidate != key);
+        world.active_mana_keys = Some(active.into());
+        let card = key.source.card;
+        let resource = world.resource_by_id[card as usize];
+        if resource >= world.resources.len() {
+            return Some(false);
+        }
+        let proposed = if let Some(amount) = requested {
+            let Ok(units) = u32::try_from(amount) else {
+                return Some(false);
+            };
+            let mut production = [0; 6];
+            production[color] = units;
+            Some(Action::ActivateMana {
+                card,
+                ability: key.ability,
+                payment: [0; 6],
+                counter_payment: Counters::of(kind, amount),
+                production,
+            })
+        } else {
+            None
+        };
+        Some(
+            world
+                .mana_moves_for(&goal, Some(resource), proposed.as_ref())
+                .iter()
+                .filter(|step| step.ability == Some(key.ability))
+                .any(|step| {
+                    world.visit_applied(step, &mut |next| next.paid_mana_parent_fundable(a))
+                        && emit(step.counters.get(kind))
+                }),
+        )
     }
 
     pub(super) fn mana_output_choice_fundable(&self, production: Mana) -> bool {

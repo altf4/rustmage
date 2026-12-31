@@ -160,7 +160,7 @@ impl Game {
         let StackKind::ActivatedAbility { ability } = a.item.kind else {
             return None;
         };
-        let values = source
+        let mut values = source
             .card
             .activation(ability)
             .loyalty_target_value_base()
@@ -178,7 +178,7 @@ impl Game {
                 color,
             ));
         }
-        let minimum = if let Some((_, base)) = definition.counter_target_ceiling() {
+        let mut minimum = if let Some((_, base)) = definition.counter_target_ceiling() {
             self.counter_target_minimum(&a.item, base)?
         } else {
             0
@@ -192,6 +192,26 @@ impl Game {
             });
             maximum = maximum.min(targets);
         }
+        if definition.variable_counter_mana().is_some() && maximum <= 64 {
+            let mut fundable = Vec::new();
+            if self
+                .visit_fundable_mana_counter_amounts(None, &mut |amount| {
+                    if amount <= maximum {
+                        fundable.push(amount);
+                    }
+                    false
+                })
+                .is_some()
+            {
+                fundable.sort_unstable();
+                fundable.dedup();
+                minimum = *fundable.first()?;
+                maximum = *fundable.last()?;
+                if maximum - minimum + 1 != fundable.len() as u64 {
+                    values = Some(fundable);
+                }
+            }
+        }
         if maximum < minimum {
             return None;
         }
@@ -201,6 +221,17 @@ impl Game {
             minimum,
             maximum,
             values,
+        })
+    }
+
+    pub(super) fn source_counter_amount_legal(&self, amount: u64) -> bool {
+        self.source_counter_choice().is_some_and(|domain| {
+            domain.contains(amount)
+                && (domain.maximum <= 64
+                    || domain.values.is_some()
+                    || self
+                        .visit_fundable_mana_counter_amounts(Some(amount), &mut |_| true)
+                        .unwrap_or(true))
         })
     }
     fn counter_transfer_choice(&self) -> Option<(SourceCounterChoiceView, ObjectRef, Player)> {

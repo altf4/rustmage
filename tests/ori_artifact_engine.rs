@@ -194,6 +194,8 @@ fn a_variable_counter_mana_activation_pays_only_the_chosen_exact_amount() {
 
     let spell = put(&mut game, player, "Matter Reshaper", Zone::Hand);
     act(&mut game, Action::AnnounceCast { card: spell });
+    reject(&mut game, direct(0, 0));
+    reject(&mut game, direct(1, 1));
     let snapshot = game.snapshot();
     let announce = announce_storage(source);
     let address = game
@@ -208,9 +210,11 @@ fn a_variable_counter_mana_activation_pays_only_the_chosen_exact_amount() {
     act(&mut game, announce);
     assert!(indexed.snapshot() == game.snapshot());
     let domain = game.source_counter_choice().unwrap();
+    reject(&mut game, Action::ChooseSourceCounterAmount { amount: 0 });
+    reject(&mut game, Action::ChooseSourceCounterAmount { amount: 1 });
     assert_eq!(
         (domain.source, domain.kind, domain.minimum, domain.maximum),
-        (game.object_ref(source), CounterKind::Storage, 0, 3)
+        (game.object_ref(source), CounterKind::Storage, 3, 3)
     );
     act(&mut game, Action::ChooseSourceCounterAmount { amount: 3 });
     finish_storage_payment(&mut game, source);
