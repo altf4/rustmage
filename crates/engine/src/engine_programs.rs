@@ -9284,7 +9284,13 @@ impl Game {
                 Instruction::PutSourceInLibrary { origin, position } => {
                     self.put_source_at_library_position(&item, origin, position);
                 }
-                Instruction::TakeCreaturesUntilEndTurn => self.take_creatures(&item),
+                Instruction::TakeCreaturesUntilEndTurn => self.take_creatures(&item, None),
+                Instruction::TakeCreaturesWithPowerAtLeastUntilEndTurn(minimum) => {
+                    self.take_creatures(&item, Some(i128::from(minimum)..=i128::MAX))
+                }
+                Instruction::TakeCreaturesWithPowerAtMostUntilEndTurn(maximum) => {
+                    self.take_creatures(&item, Some(i128::MIN..=i128::from(maximum)))
+                }
                 Instruction::ChooseManaValueParityDestroyOthers
                 | Instruction::ChooseManaValueParityDestroyCreatures
                 | Instruction::ChooseManaValueParityExileCreatures => {
@@ -14704,6 +14710,7 @@ impl Game {
                     }
                 }
                 Instruction::CreateTargetCopyTappedAttacking
+                | Instruction::CreateTargetCopyTappedAttackingUntilEndOfCombat { .. }
                 | Instruction::CreateTargetCopyTappedAttackingDoubleForSubtypes(_) => {
                     if let Some(recipe) = self.recipe_for_subject(&item, Subject::Targets) {
                         self.stage_tapped_attacking_copy(
@@ -14721,7 +14728,11 @@ impl Game {
                                 1
                             },
                             None,
-                            temporary_tokens::TokenCleanup::None,
+                            match instruction {
+                                Instruction::CreateTargetCopyTappedAttackingUntilEndOfCombat { ability } =>
+                                    temporary_tokens::TokenCleanup::EndCombatExile { ability },
+                                _ => temporary_tokens::TokenCleanup::None,
+                            },
                         );
                     }
                 }
@@ -19289,6 +19300,13 @@ impl Game {
                         self.draw_many(player, amount);
                     }
                 }
+                Instruction::DrawForRememberedControllersMinus(offset) => {
+                    let counts = self.take_remembered_controller_counts();
+                    for player in [self.state.active, self.state.active.other()] {
+                        let draws = counts[player.index()].saturating_sub(u64::from(offset));
+                        self.draw_many(player, u128::from(draws));
+                    }
+                }
                 Instruction::DrawHalfLibraryRoundedUp(set) => {
                     for player in self.program_players(set, &item) {
                         let amount = self.library_card_count(player).div_ceil(2) as u128;
@@ -20791,6 +20809,7 @@ impl Game {
                     );
                 }
                 Instruction::GrantControlledCreatureActivationUntilEndOfTurn(ability)
+                | Instruction::GrantAttackingCreatureActivationUntilEndOfTurn(ability)
                 | Instruction::GrantControlledColorlessCreatureActivationUntilEndOfTurn(ability)
                 | Instruction::GrantControlledCreatureActivationUntilNextTurn(ability) => {
                     self.grant_controlled_permanent_activation(
@@ -20802,7 +20821,14 @@ impl Game {
                             Instruction::GrantControlledColorlessCreatureActivationUntilEndOfTurn(_)
                         )
                         .then_some(crate::cards::ColorCount::Exactly(0)),
-                        true,
+                        if matches!(
+                            instruction,
+                            Instruction::GrantAttackingCreatureActivationUntilEndOfTurn(_)
+                        ) {
+                            self_granted::Recipients::AttackingCreatures
+                        } else {
+                            self_granted::Recipients::Creatures
+                        },
                         matches!(
                             instruction,
                             Instruction::GrantControlledCreatureActivationUntilNextTurn(_)
@@ -20818,7 +20844,7 @@ impl Game {
                         ability,
                         Some(subtype),
                         None,
-                        true,
+                        self_granted::Recipients::Creatures,
                         false,
                     );
                 }
@@ -20831,7 +20857,7 @@ impl Game {
                         ability,
                         Some(subtype),
                         None,
-                        false,
+                        self_granted::Recipients::Permanents,
                         false,
                     );
                 }

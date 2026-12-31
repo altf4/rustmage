@@ -294,7 +294,7 @@ impl Game {
             state.bases.push(ControlBase { object, controller });
         }
     }
-    fn ensure_control_bases(&mut self, objects: impl IntoIterator<Item = ObjectRef>) {
+    pub(super) fn ensure_control_bases(&mut self, objects: impl IntoIterator<Item = ObjectRef>) {
         let mut objects = objects.into_iter();
         let Some(first) = objects.next() else {
             return;

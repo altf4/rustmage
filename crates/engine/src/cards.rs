@@ -6804,6 +6804,8 @@ pub enum Instruction {
     CreateAttackingSourceCopyWithCounters(CounterKind),
     /// Create a tapped, attacking token copy and independently choose its defender.
     CreateTargetCopyTappedAttacking,
+    /// Tapped and attacking copy with the named delayed exile trigger at end of combat.
+    CreateTargetCopyTappedAttackingUntilEndOfCombat { ability: u16 },
     /// Add one copiable triggered ability to the target's recipe before token entry.
     CreateTargetCopyWithTrigger {
         ability: u16,
@@ -10145,6 +10147,8 @@ pub enum Instruction {
     GrantTargetActivationWhileSourceControlled(u16),
     /// Give each creature currently controlled by the resolving player this hidden activation template until cleanup.
     GrantControlledCreatureActivationUntilEndOfTurn(u16),
+    /// Sample only attacking creatures you control on resolution.
+    GrantAttackingCreatureActivationUntilEndOfTurn(u16),
     /// Grant a template to the current colorless creatures you control until cleanup.
     GrantControlledColorlessCreatureActivationUntilEndOfTurn(u16),
     /// Give exact current controlled creatures a template until the resolving player's next turn.
@@ -10373,6 +10377,9 @@ pub enum Instruction {
     ChooseManaValueParityDestroyCreatures,
     ChooseManaValueParityExileCreatures,
     TakeCreaturesUntilEndTurn,
+    /// Freeze each recipient before changing control, untapping and granting haste.
+    TakeCreaturesWithPowerAtLeastUntilEndTurn(i32),
+    TakeCreaturesWithPowerAtMostUntilEndTurn(i32),
     /// Shuffle even when the exact source permanent has left (CR701.24c).
     ShuffleSourceIntoOwnerLibrary,
     /// Shuffle the exact source death's surviving cards into their owner's library.
@@ -10839,6 +10846,8 @@ pub enum Instruction {
     DrawPowerOfTwoChosenX(PlayerSet),
     /// Each affected player draws half their current library size, rounded up.
     DrawHalfLibraryRoundedUp(PlayerSet),
+    /// Each player draws their remembered count less the indicated number, floored at zero.
+    DrawForRememberedControllersMinus(u16),
     Draw(PlayerSet, AmountValue),
     /// Reveal the controller's exact unreplaced draw and remove loyalty from
     /// the unchanged source equal to the revealed card's mana value.
