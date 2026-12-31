@@ -6414,6 +6414,7 @@ impl Game {
             self.clear_zone_reveals();
             self.prepare_symbol_allocations(actor, &action);
             self.prepare_library_visibility(&action);
+            let finishing_blocks = matches!(action, Action::FinishBlockers);
             self.apply_legal(actor, action)?;
             // Resolution is atomic with respect to SBAs and priority, even when
             // a program is suspended for an optional effect or discard choice.
@@ -6441,6 +6442,14 @@ impl Game {
                 // A cost can return a permanent whose trigger needs targets. Settle
                 // the payment before priority can reuse the announcement slot.
                 self.finish_cast_mana_action();
+                // The chooser cannot learn whether the defender has a private
+                // mana source. Always hand over the proposal, even if the
+                // defender can only decline. Later mana actions settle normally.
+                if finishing_blocks
+                    && matches!(self.state.pending, Pending::BlockPayment { player } if player != actor)
+                {
+                    break;
+                }
                 if self.settle_cast_rollback() {
                     break;
                 }
