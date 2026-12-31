@@ -80,6 +80,45 @@ fn each_monument_produces_its_two_colors_and_temporarily_becomes_its_dragon() {
         assert_eq!((dragon.power, dragon.toughness), (4, 4));
         assert!(dragon.has_subtype("Dragon"));
         assert!(dragon.keywords.contains(Keywords::FLYING));
+
+        let changeling = put(&mut game, P, "Amoeboid Changeling", Zone::Battlefield);
+        act(&mut game, activation(changeling, 0));
+        select_target(&mut game, source);
+        if matches!(game.state.pending, Pending::PayCosts { .. }) {
+            pay(&mut game);
+        }
+        settle(&mut game);
+        assert!(game.object_view(source).has_subtype("Goblin"), "{name}");
+
+        game.state.players[P.index()].mana = payment;
+        act(&mut game, activation(source, 2));
+        act(&mut game, Action::PayCosts { payment });
+        settle(&mut game);
+        let dragon = game.object_view(source);
+        assert_eq!(dragon.kinds, ARTIFACT_KIND | CREATURE_KIND);
+        assert!(dragon.has_subtype("Dragon"), "{name}");
+        assert!(!dragon.has_subtype("Goblin"), "{name}");
+
+        let mut enchanted = game.clone();
+        let timestamp = enchanted.next_role_timestamp();
+        enchanted
+            .state
+            .roles
+            .get_or_insert_default()
+            .animations
+            .push(characteristic_layers::enchantment_noncreature_form(
+                reference, timestamp,
+            ));
+        assert_eq!(enchanted.object_view(source).kinds, ENCHANTMENT_KIND);
+        enchanted.state.players[P.index()].mana = payment;
+        act(&mut enchanted, activation(source, 2));
+        act(&mut enchanted, Action::PayCosts { payment });
+        settle(&mut enchanted);
+        assert_eq!(
+            enchanted.object_view(source).kinds,
+            ARTIFACT_KIND | CREATURE_KIND | ENCHANTMENT_KIND,
+            "{name}"
+        );
         game.finish_cleanup();
         assert_eq!(game.object_view(source).kinds, ARTIFACT_KIND);
         assert!(!game.object_view(source).keywords.contains(Keywords::FLYING));

@@ -12,7 +12,8 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 subject: Subject::Source,
                 mode: AnimationTypeMode::AddCreature,
                 spec: &AnimationSpec {
-                    creature_types: AnimationCreatureTypes::Additional(&["Dragon"]),
+                    artifact: true,
+                    creature_types: AnimationCreatureTypes::Named(&["Dragon"]),
                     base: Some((4, 4)),
                     keywords: Keywords::FLYING,
                     ..AnimationSpec::UNTIL_END_OF_TURN

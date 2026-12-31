@@ -757,13 +757,11 @@ impl Mechanics for Tarkir {
             if card.name() == "Atarka's Command"
                 && missing(COMMAND)
                 && creatures(before, before.viewer).next().is_some()
-            {
-                if let Some(mode) = actions
+                && let Some(mode) = actions
                     .iter()
                     .position(|action| matches!(action, Action::ChooseMode { mode: 4 }))
-                {
-                    return Some(mode);
-                }
+            {
+                return Some(mode);
             }
             if card
                 .reveal_hand_subtype_or_pay()

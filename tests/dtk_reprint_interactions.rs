@@ -1,9 +1,39 @@
 //! Reused Dragons of Tarkir printings exercised through their canonical definitions.
 use crate::support::*;
-use rustmage_core::{cards::Counters, engine::*};
+use rustmage_core::{
+    cards::{CounterKind, Counters, Keywords},
+    engine::*,
+};
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;
+
+#[test]
+fn inspiring_call_counts_only_its_controllers_creatures_with_plus_one_counters() {
+    let mut game = scenario(P);
+    let first = put(&mut game, P, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    let bare = put(&mut game, P, "Grizzly Bears", Zone::Battlefield);
+    let hostile = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
+    let artifact = put(&mut game, P, "Mind Stone", Zone::Battlefield);
+    for (card, amount) in [(first, 3), (second, 1), (hostile, 2), (artifact, 1)] {
+        game.add_counter(card, CounterKind::PlusOne, amount);
+    }
+    game.add_counter(bare, CounterKind::Stun, 1);
+    let call = put(&mut game, P, "Inspiring Call", Zone::Hand);
+    cast(&mut game, call, None);
+    settle(&mut game);
+    assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 2);
+    for card in [first, second] {
+        assert!(game.keywords(card).contains(Keywords::INDESTRUCTIBLE));
+    }
+    for card in [bare, hostile, artifact] {
+        assert!(!game.keywords(card).contains(Keywords::INDESTRUCTIBLE));
+    }
+    game.finish_cleanup();
+    assert!(!game.keywords(first).contains(Keywords::INDESTRUCTIBLE));
+    assert!(!game.keywords(second).contains(Keywords::INDESTRUCTIBLE));
+}
 
 fn offers_cast(game: &Game, id: CardId) -> bool {
     game.legal_actions().iter().any(|action| {

@@ -670,6 +670,35 @@ const _: fn(&return_links::ExileContinuation) = |continuation| match continuatio
     },
 };
 
+// Paid turn-up retains the chosen route, exact hidden recipe, and event
+// continuation while a counter replacement decision is in flight.
+check_record!(
+    manifest::ManifestState,
+    switch [],
+    replay [
+        permanents, spells, masked_copy_recipes, choices, payment, deaths,
+        last_event, last_face_up, temporary_opposing_look, face_up_completion,
+        graveyard_turn_up_sources
+    ]
+);
+check_record!(
+    manifest::FaceUpPaymentView,
+    switch [],
+    replay [object, controller, cost, x, x_symbols, method]
+);
+check_record!(
+    manifest::FaceUpCompletion,
+    switch [],
+    replay [object, player, x, was_creature]
+);
+const _: fn(manifest::FaceUpMethod) = |method| match method {
+    manifest::FaceUpMethod::ManifestMana
+    | manifest::FaceUpMethod::CloakMana
+    | manifest::FaceUpMethod::Disguise
+    | manifest::FaceUpMethod::Morph
+    | manifest::FaceUpMethod::Megamorph => (),
+};
+
 check_record!(search::LibrarySearchWindow, switch [], replay [owner, cards]);
 
 check_record!(
