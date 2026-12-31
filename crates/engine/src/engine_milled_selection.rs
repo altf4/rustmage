@@ -382,19 +382,20 @@ impl Game {
             .map(|object| object.card)
             .collect();
         if destination == Zone::Battlefield {
-            let moves = ids
-                .into_iter()
-                .map(|id| {
-                    let mut incoming = self.entry_move(id, destination, false);
-                    incoming.controller = player;
-                    if let Some((item, _)) = &haste_and_return {
-                        let source = item.source.or_rollback("milled return has a source");
-                        incoming.keywords_after = Some((source.object, Keywords::HASTE));
-                        incoming.keywords_after_permanent = true;
-                    }
-                    incoming
-                })
-                .collect();
+            let moves = ability_evaluation::during_visit(self, || {
+                ids.into_iter()
+                    .map(|id| {
+                        let mut incoming = self.entry_move(id, destination, false);
+                        incoming.controller = player;
+                        if let Some((item, _)) = &haste_and_return {
+                            let source = item.source.or_rollback("milled return has a source");
+                            incoming.keywords_after = Some((source.object, Keywords::HASTE));
+                            incoming.keywords_after_permanent = true;
+                        }
+                        incoming
+                    })
+                    .collect()
+            });
             // Existing entry continuation handles mandatory Aura attachment and
             // retains an impossible Aura in its previous public zone, except
             // an Aura on the stack goes to its owner's graveyard (CR303.4g).
