@@ -2285,7 +2285,7 @@ fn regeneration_group_shields_other_current_creatures_once_and_ignores_hexproof(
         let another = put(&mut game, caster, "Hill Giant", Zone::Battlefield);
         let foe = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
         let ref_another = game.object_ref(another);
-        game.grant_keyword_effects(&[another], ref_another, Keywords::SHROUD);
+        game.grant_keyword_effects(&[another], ref_another, Keywords::HEXPROOF);
         put(&mut game, caster, "Shock", Zone::Graveyard);
         if mastery {
             put(&mut game, caster, "Divination", Zone::Graveyard);

@@ -555,12 +555,21 @@ fn damage_threshold_uses_settled_hits_across_control_changes_but_not_zone_change
             preventable: true,
         }));
         assert_eq!(game.object_view(creature).damage, i128::from(!prevented));
+        let settled_amount = 1 + u128::from(!prevented);
+        assert_eq!(
+            game.damage_dealt_this_turn(dealer.reference),
+            settled_amount
+        );
         game.move_object(creature, Zone::Graveyard);
         if blinked {
             game.move_object(source, Zone::Exile);
             game.move_object(source, Zone::Battlefield);
         }
         let current = game.object_ref(source);
+        assert_eq!(
+            game.damage_dealt_this_turn(current),
+            if blinked { 0 } else { settled_amount }
+        );
         game.state.objects[source as usize].controller = player;
         game.state.objects[source as usize].summoning_sick = false;
         activate(&mut game, source);
@@ -580,7 +589,9 @@ fn damage_threshold_uses_settled_hits_across_control_changes_but_not_zone_change
         act(&mut game, Action::Pass);
         assert_eq!(
             matches!(game.state.pending, Pending::EntryValue { .. }),
-            transforms
+            transforms,
+            "prevented={prevented} blinked={blinked} retained amount={}",
+            game.damage_dealt_this_turn(current)
         );
         if !transforms {
             settle(&mut game);

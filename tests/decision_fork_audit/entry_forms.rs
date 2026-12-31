@@ -37,6 +37,13 @@ const EXCLUDE_GREEN: CardRules = CardRules {
     },
     ..CardRules::EMPTY
 };
+const CREATURE: CardRules = CardRules {
+    extras: &CardExtras {
+        entry_choice: Some(E::CreatureCardName),
+        ..CardExtras::EMPTY
+    },
+    ..NONBASIC
+};
 const LAND: CardRules = CardRules {
     extras: &CardExtras {
         entry_choice: Some(E::LandCardName),
@@ -76,6 +83,7 @@ entry_cases! {
     CardName() => "Pithing Needle",
     NonlandCardName() => "Skyseer's Chariot",
     NonbasicCardName() => "Bear Cub" with NONBASIC,
+    CreatureCardName() => "Bear Cub" with CREATURE,
     ArtifactCardName() => "Bear Cub" with ARTIFACT,
     NonartifactNonlandCardName() => "Bear Cub" with NONARTIFACT_NONLAND,
     CardNameAfterOpponentHand() => "Sorcerous Spyglass",
@@ -140,6 +148,7 @@ fn check(audit: &mut Audit, deal: Deal, name: &str, expected: &str) {
         | E::NonbasicCardName
         | E::NonartifactNonlandCardName
         | E::CardNameAfterOpponentHand => V::CardName(CardName::from_name("Shock").unwrap()),
+        E::CreatureCardName => V::CardName(CardName::from_name("Grizzly Bears").unwrap()),
         E::LandCardName => V::CardName(CardName::from_name("Forest").unwrap()),
         E::ArtifactCardName => V::CardName(CardName::from_name("Mind Stone").unwrap()),
         E::NoncreatureCardTypeAfterOpponentHand => V::CardType(NoncreatureCardType::Instant),
