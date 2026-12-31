@@ -373,3 +373,40 @@ fn a_late_ground_attacker_still_needs_every_free_blocker_after_many_fliers() {
     branch(&mut g, Action::FinishBlockers);
     assert_eq!(g.state.blocks.len(), blockers.len());
 }
+
+#[test]
+fn occupied_single_block_slots_do_not_hide_the_last_open_attacker() {
+    let _rules = fixture_rules::activate(&[(Card::Shock, &CHOOSE)]);
+    for count in [65, 129] {
+        let mut g = scenario(P);
+        let attackers: Vec<_> = (0..count)
+            .map(|_| {
+                let id = put(&mut g, P, "Hill Giant", Zone::Battlefield);
+                g.state.objects[id as usize].gained_keywords = Keywords::MAX_ONE_BLOCKER;
+                id
+            })
+            .collect();
+        let blockers: Vec<_> = (0..count)
+            .map(|_| put(&mut g, Q, "Bear Cub", Zone::Battlefield))
+            .collect();
+        force(&mut g, P);
+        declare(&mut g, &attackers);
+        let last = count - 1;
+        for i in 0..last {
+            g.record_block(blockers[i], attackers[i]);
+        }
+        Game::take_block_pair_checks();
+        reject(&mut g, Action::FinishBlockers);
+        assert!(Game::take_block_pair_checks() <= 4 * 192);
+        reject(&mut g, block(blockers[last], attackers[0]));
+        branch(&mut g, block(blockers[last], attackers[last]));
+        // All slots are now occupied. An extra free blocker is unable to block.
+        let mut full = g.clone();
+        let extra = put(&mut full, Q, "Bear Cub", Zone::Battlefield);
+        reject(&mut full, block(extra, attackers[last]));
+        branch(&mut full, Action::FinishBlockers);
+        branch(&mut g, Action::FinishBlockers);
+        assert_eq!(g.state.blocks.len(), count);
+        assert_eq!(full.state.blocks, g.state.blocks);
+    }
+}
