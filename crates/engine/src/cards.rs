@@ -8948,6 +8948,8 @@ pub enum Instruction {
     },
     /// Attach the resolving Equipment to an exact, previously determined permanent.
     AttachSourceTo(AttachmentRecipient),
+    /// Move this Aura to the exact non-targeted recipient if it can enchant it.
+    AttachSourceAuraTo(AttachmentRecipient),
     AttachTargetEquipmentToEntering,
     /// The Equipment is targeted. Its intended bearer is the exact ability source.
     AttachTargetEquipmentToSource,

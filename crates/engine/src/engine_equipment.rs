@@ -505,6 +505,10 @@ impl Game {
         else {
             return;
         };
+        self.move_exact_source_aura(source, bearer);
+    }
+
+    pub(super) fn move_exact_source_aura(&mut self, source: ObjectRef, bearer: ObjectRef) {
         if source != bearer
             && self.on_battlefield(source.card)
             && self.object_ref(source.card) == source

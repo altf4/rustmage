@@ -13526,7 +13526,8 @@ impl Game {
                         }
                     }
                 }
-                Instruction::AttachSourceTo(recipient) => {
+                Instruction::AttachSourceTo(recipient)
+                | Instruction::AttachSourceAuraTo(recipient) => {
                     use crate::cards::AttachmentRecipient;
                     let target = match recipient {
                         AttachmentRecipient::Entering => item.entering_object,
@@ -13541,7 +13542,11 @@ impl Game {
                             .and_then(|objects| objects.first().copied()),
                     };
                     if let (Some(source), Some(target)) = (item.source, target) {
-                        self.attach_equipment(source.object, target);
+                        if matches!(instruction, Instruction::AttachSourceAuraTo(_)) {
+                            self.move_exact_source_aura(source.object, target);
+                        } else {
+                            self.attach_equipment(source.object, target);
+                        }
                     }
                 }
                 Instruction::AttachEnteringEquipmentToTarget => {
