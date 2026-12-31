@@ -525,6 +525,12 @@ check_record!(
 );
 
 check_record!(
+    stack_copies::Retarget,
+    switch [],
+    replay [item, template, remaining, victim, required_target, keywords]
+);
+
+check_record!(
     programs::RememberedDamage,
     switch [],
     replay [permanents, record, missing_colors, players, amount]

@@ -8327,6 +8327,11 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::ChangeOneStackTargetToSource => {
+                    if self.change_one_stack_target_to_source(&item) {
+                        return Ok(());
+                    }
+                }
                 Instruction::IfThisAbilityResolutionNumber { number, skip } => {
                     if self.ability_resolution_number(&item) != number {
                         self.state.resolving.as_mut().ok_or("active resolution")?.pc += skip;

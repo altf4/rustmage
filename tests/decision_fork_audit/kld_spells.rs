@@ -60,3 +60,64 @@ fn kld_spell_and_damage_source_continuations_are_owned() {
     }
     audit.check(&[K::Retarget, K::DamageSource]);
 }
+
+#[test]
+fn a_forced_single_retarget_has_a_public_exact_recipient_and_replays_once() {
+    const RETARGET: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        keywords: Keywords::FLASH,
+        triggers: &[TriggeredAbility {
+            condition: TriggerCondition::SelfEnters,
+            targets: TargetPlan::Single(TargetSpec::one(TargetRule::Union(&[
+                TargetRule::SPELL,
+                TargetRule::ABILITY,
+            ]))),
+            program: &[Instruction::ChangeOneStackTargetToSource],
+        }],
+        ..CardRules::EMPTY
+    };
+    let mut audit = Audit::default();
+    for accept in [false, true] {
+        let mut trial = Deal::new(&["Shock", "Grizzly Bears", "Merfolk Trickster"])
+            .rules("Merfolk Trickster", &RETARGET)
+            .start(&mut audit);
+        trial.resolve("Grizzly Bears");
+        trial.cast("Shock", Some(trial.target("Grizzly Bears")));
+        let spell = trial.id("Shock");
+        trial.resolve("Merfolk Trickster");
+        trial.act(Action::ChooseTarget {
+            target: Target::Spell(spell),
+        });
+        trial.pass();
+        assert_eq!(trial.kind(), K::Retarget);
+        let source = trial.id("Merfolk Trickster");
+        let recipient = trial.game().object_ref(source);
+        for viewer in [P0, P1] {
+            let retarget = trial.game().observe(viewer).retarget.unwrap();
+            assert_eq!(retarget.required_target, Some(recipient));
+        }
+        trial.act(if accept {
+            Action::SetStackTarget {
+                index: 0,
+                target: Target::Card(source),
+            }
+        } else {
+            Action::FinishStackTargets
+        });
+        assert_eq!(trial.kind(), K::Priority);
+        trial.pass();
+        assert_eq!(
+            trial.game().object_view(source).damage,
+            if accept { 2 } else { 0 }
+        );
+        assert_eq!(
+            trial.game().object_view(trial.id("Grizzly Bears")).zone,
+            if accept {
+                Zone::Battlefield
+            } else {
+                Zone::Graveyard
+            }
+        );
+    }
+    audit.check(&[K::Retarget]);
+}

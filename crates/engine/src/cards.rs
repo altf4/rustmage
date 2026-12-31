@@ -6432,6 +6432,8 @@ pub enum Instruction {
     },
     CopyCasualtySpell,
     ChangeSingleStackTarget,
+    /// May change exactly one target of the selected spell or ability to this source.
+    ChangeOneStackTargetToSource,
     /// Copy the exact triggered ability captured by an observer.
     CopyRelatedTriggeredAbility,
     /// Optionally choose new targets for the exact spell captured by this cast trigger.
