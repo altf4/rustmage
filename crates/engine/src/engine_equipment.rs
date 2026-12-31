@@ -1,6 +1,6 @@
 //! Exact-incarnation attachment links and continuous Equipment bonuses.
 use super::*;
-use crate::cards::TriggeredAbility;
+use crate::cards::{StaticAbilityFragment, TriggeredAbility};
 
 /// Phasing preserves the source's latest attachment, including a move since the trigger.
 pub(super) fn current_or_last_attachment(
