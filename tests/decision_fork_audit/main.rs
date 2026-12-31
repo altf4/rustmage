@@ -499,6 +499,7 @@ fn ori_storage_mana_forks() {
 
 mod dtk_bolster;
 mod dtk_dash;
+mod dtk_departed_source_library;
 mod dtk_entry_link;
 mod dtk_morph;
 mod dtk_turn_up_observers;
@@ -536,6 +537,13 @@ fn dtk_turn_up_observers_replay() {
     let mut audit = Audit::default();
     dtk_turn_up_observers::exercise(&mut audit);
     audit.check(&[K::EffectChoice]);
+}
+
+#[test]
+fn dtk_departed_source_library_replay() {
+    let mut audit = Audit::default();
+    dtk_departed_source_library::exercise(&mut audit);
+    audit.check(&[K::EffectOptional, K::TargetLibrary]);
 }
 
 #[test]

@@ -6,6 +6,7 @@ mod dtk_attachment_token_emblem_engine;
 mod dtk_bolster_engine;
 mod dtk_combat_engine;
 mod dtk_dash_engine;
+mod dtk_departed_source_library_engine;
 mod dtk_dragon_cast_engine;
 mod dtk_entry_link_engine;
 mod dtk_face_down_combat_engine;
