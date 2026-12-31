@@ -19,7 +19,7 @@
     "oracle_text_sha256": "b44e9a4339a0cc6d31b707c797e26567550aaec53e67892ce0952cd26d17ef49"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -56,5 +56,9 @@
       "path": "Mage/src/main/java/mage/constants/SubType.java",
       "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_spells::colorless_cast_triggers_use_the_spells_actual_color_and_resolve_before_it",
+    "bfz_br_spells::vestige_of_emrakul_tramples_the_remaining_damage_through_a_blocker"
   ]
 }

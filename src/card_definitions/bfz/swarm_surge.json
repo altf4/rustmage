@@ -19,7 +19,7 @@
     "oracle_text_sha256": "a4ec30d8dd9df953ce57b2bd914011e6846086eb2e3fe28c11a7cd6d91b60a32"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -76,5 +76,8 @@
       "path": "Mage/src/main/java/mage/filter/predicate/mageobject/ColorlessPredicate.java",
       "sha256": "558f338455e60452895d28d907ab7fc09eaca27affb8986c92bbfa0a7150e768"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_spells::swarm_surge_pumps_all_own_creatures_but_only_colorless_ones_gain_first_strike"
   ]
 }

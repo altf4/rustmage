@@ -19,7 +19,7 @@
     "oracle_text_sha256": "cf4cf5257d87cb89277cdc4175f129a74a76008fb0529c7fbf380b041481a363"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -71,5 +71,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
       "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
     }
+  ],
+  "rules_tests": [
+    "bfz_br_spells::complete_disregard_rechecks_the_target_creatures_live_power"
   ]
 }

@@ -1,6 +1,6 @@
 //! Distinct target, mana receipt, and named search behavior on BFZ spells.
 use crate::support::*;
-use rustmage_core::engine::*;
+use rustmage_core::{cards::*, engine::*};
 
 fn passes(game: &mut Game) {
     act(game, Action::Pass);
@@ -185,4 +185,180 @@ fn touch_of_the_void_exiles_a_creature_it_damaged_this_turn_and_can_hit_a_player
             }
         );
     }
+}
+
+#[test]
+fn colorless_cast_triggers_use_the_spells_actual_color_and_resolve_before_it() {
+    let p = Player::P1;
+    let q = p.other();
+    for name in ["Kozilek's Sentinel", "Molten Nursery", "Nettle Drone"] {
+        let mut game = scenario(p);
+        let source = put(&mut game, p, name, Zone::Battlefield);
+        let activation = Action::AnnounceActivate {
+            card: source,
+            ability: 0,
+            counter_payment: Counters::default(),
+        };
+        if name == "Nettle Drone" {
+            game.state.objects[source as usize].summoning_sick = true;
+            reject(&mut game, activation.clone());
+            game.state.objects[source as usize].summoning_sick = false;
+            act(&mut game, activation);
+            if matches!(game.state.pending, Pending::PayCosts { .. }) {
+                pay(&mut game);
+            }
+            settle(&mut game);
+            assert_eq!(game.state.players[q.index()].damage_received_this_turn, 1);
+            assert!(game.object_view(source).tapped);
+        }
+        let colored = put(&mut game, p, "Bear Cub", Zone::Hand);
+        cast(&mut game, colored, None);
+        assert_eq!(game.state.stack.len(), 1, "{name}");
+        settle(&mut game);
+
+        let vestige = put(&mut game, p, "Vestige of Emrakul", Zone::Hand);
+        game.state.players[p.index()].mana = [0, 0, 0, 1, 0, 3];
+        cast(&mut game, vestige, None);
+        if name == "Molten Nursery" {
+            act(
+                &mut game,
+                Action::ChooseTarget {
+                    target: Target::Player(q),
+                },
+            );
+        }
+        assert_eq!(game.object_view(vestige).colors, 0);
+        assert_eq!(game.state.players[p.index()].mana, [0; 6]);
+        assert_eq!(game.state.stack.len(), 2, "{name}");
+        passes(&mut game);
+        assert_eq!(game.object_view(vestige).zone, Zone::Stack);
+        match name {
+            "Kozilek's Sentinel" => assert_eq!(stats(&game, source), (2, 4)),
+            "Molten Nursery" => {
+                assert_eq!(game.state.players[q.index()].damage_received_this_turn, 1)
+            }
+            "Nettle Drone" => assert!(!game.object_view(source).tapped),
+            _ => unreachable!(),
+        }
+        settle(&mut game);
+        assert_eq!(stats(&game, vestige), (3, 4));
+        assert_eq!(game.object_view(vestige).colors, 0);
+    }
+}
+
+#[test]
+fn vestige_of_emrakul_tramples_the_remaining_damage_through_a_blocker() {
+    let p = Player::P0;
+    let q = p.other();
+    let mut game = scenario(p);
+    let vestige = put(&mut game, p, "Vestige of Emrakul", Zone::Battlefield);
+    let blocker = put(&mut game, q, "Bear Cub", Zone::Battlefield);
+    assert!(game.keywords(vestige).contains(Keywords::TRAMPLE));
+    game.begin_step(Step::BeginCombat);
+    game.prepare_triggers();
+    passes(&mut game);
+    act(&mut game, Action::Attack { card: vestige });
+    act(&mut game, Action::FinishAttackers);
+    passes(&mut game);
+    act(
+        &mut game,
+        Action::Block {
+            blocker,
+            attacker: vestige,
+        },
+    );
+    act(&mut game, Action::FinishBlockers);
+    passes(&mut game);
+    if matches!(game.state.pending, Pending::Damage) {
+        choose(
+            &mut game,
+            |action| matches!(action, Action::AssignDamage { target: Target::Card(card), amount: 2 } if *card == blocker),
+        );
+    }
+    assert_eq!(game.state.players[q.index()].life, 19);
+    assert_eq!(game.object_view(blocker).zone, Zone::Graveyard);
+}
+
+#[test]
+fn swarm_surge_pumps_all_own_creatures_but_only_colorless_ones_gain_first_strike() {
+    let p = Player::P1;
+    let q = p.other();
+    let mut game = scenario(p);
+    let spell = put(&mut game, p, "Swarm Surge", Zone::Hand);
+    let colored = put(&mut game, p, "Bear Cub", Zone::Battlefield);
+    let colorless = put(&mut game, p, "Culling Drone", Zone::Battlefield);
+    let enemy = put(&mut game, q, "Ornithopter", Zone::Battlefield);
+    cast(&mut game, spell, None);
+    settle(&mut game);
+    assert_eq!(stats(&game, colored), (4, 2));
+    assert_eq!(stats(&game, colorless), (4, 2));
+    assert!(!game.keywords(colored).contains(Keywords::FIRST_STRIKE));
+    assert!(game.keywords(colorless).contains(Keywords::FIRST_STRIKE));
+    assert!(!game.keywords(enemy).contains(Keywords::FIRST_STRIKE));
+    assert_eq!(stats(&game, enemy), (0, 2));
+    let late = put(&mut game, p, "Ornithopter", Zone::Battlefield);
+    assert_eq!(stats(&game, late), (0, 2));
+    assert!(!game.keywords(late).contains(Keywords::FIRST_STRIKE));
+    game.finish_cleanup();
+    assert_eq!(stats(&game, colorless), (2, 2));
+    assert!(!game.keywords(colorless).contains(Keywords::FIRST_STRIKE));
+}
+
+#[test]
+fn complete_disregard_rechecks_the_target_creatures_live_power() {
+    let p = Player::P1;
+    let q = p.other();
+    let mut root = scenario(p);
+    let spell = put(&mut root, p, "Complete Disregard", Zone::Hand);
+    let giant = put(&mut root, q, "Hill Giant", Zone::Battlefield);
+    let huge = put(&mut root, q, "Colossal Dreadmaw", Zone::Battlefield);
+    act(&mut root, Action::AnnounceCast { card: spell });
+    reject(
+        &mut root,
+        Action::ChooseTarget {
+            target: Target::Card(huge),
+        },
+    );
+    act(
+        &mut root,
+        Action::ChooseTarget {
+            target: Target::Card(giant),
+        },
+    );
+    pay(&mut root);
+    assert_eq!(root.object_view(spell).colors, 0);
+    let mut pumped = root.clone();
+    act(&mut pumped, Action::Pass);
+    let growth = put(&mut pumped, q, "Giant Growth", Zone::Hand);
+    cast(&mut pumped, growth, Some(Target::Card(giant)));
+    settle(&mut pumped);
+    assert_eq!(stats(&pumped, giant), (6, 6));
+    assert!(pumped.on_battlefield(giant));
+    settle(&mut root);
+    assert_eq!(root.object_view(giant).zone, Zone::Exile);
+}
+
+#[test]
+fn turn_against_steals_and_untaps_an_attacker_at_instant_speed_then_returns_it() {
+    let p = Player::P1;
+    let q = p.other();
+    let mut game = scenario(q);
+    let attacker = put(&mut game, q, "Hill Giant", Zone::Battlefield);
+    let spell = put(&mut game, p, "Turn Against", Zone::Hand);
+    game.begin_step(Step::BeginCombat);
+    game.prepare_triggers();
+    passes(&mut game);
+    act(&mut game, Action::Attack { card: attacker });
+    act(&mut game, Action::FinishAttackers);
+    act(&mut game, Action::Pass);
+    assert!(game.object_view(attacker).tapped);
+    cast(&mut game, spell, Some(Target::Card(attacker)));
+    settle(&mut game);
+    assert_eq!(game.object_view(attacker).controller, p);
+    assert!(!game.object_view(attacker).tapped);
+    assert!(game.keywords(attacker).contains(Keywords::HASTE));
+    assert!(game.state.attackers.is_empty());
+    game.finish_cleanup();
+    assert_eq!(game.object_view(attacker).controller, q);
+    assert!(!game.keywords(attacker).contains(Keywords::HASTE));
 }
