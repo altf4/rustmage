@@ -131,5 +131,10 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "ddbd9c3f5704b2031192b4cceb51676dc0d30b50112ca0258860faef46630c5d"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": [
+    "dtk_white_blue_cards::shorecrasher_resolves_the_stat_choice_then_returns_face_down",
+    "dtk_source_returns::source_blinks_return_to_owner_tapped_or_plain_face_down",
+    "dtk_morph_engine::equal_cost_manifest_and_megamorph_routes_fork_and_restore"
+  ]
 }

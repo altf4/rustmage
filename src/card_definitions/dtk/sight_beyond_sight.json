@@ -51,5 +51,9 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "48a8972b58f3dc7d2431c8ed14da9cc94f890b5db6621b987b38a129207bb383"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": [
+    "dtk_white_blue_cards::sight_beyond_sight_privately_selects_one_of_two_and_rebounds",
+    "dtk_narset_rebound_engine::rebound_waits_for_the_first_actual_instant_or_sorcery_cast_from_own_hand"
+  ]
 }

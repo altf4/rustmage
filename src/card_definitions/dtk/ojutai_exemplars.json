@@ -106,5 +106,9 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "241a6c7f896a24459ec810af7da8b5b770b6d3874018e0998a8eb66a41367602"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": [
+    "dtk_white_blue_cards::exemplars_can_target_grant_keywords_or_return_its_exact_incarnation",
+    "dtk_source_returns::source_blinks_return_to_owner_tapped_or_plain_face_down"
+  ]
 }

@@ -51,5 +51,9 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "051d60a5900dd9344d708df37f93b71b60de916df38aef051d683810cff47514"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": [
+    "dtk_white_blue_cards::great_teachers_decree_and_void_squall_resolve_their_effects_and_rebound",
+    "dtk_narset_rebound_engine::rebound_waits_for_the_first_actual_instant_or_sorcery_cast_from_own_hand"
+  ]
 }

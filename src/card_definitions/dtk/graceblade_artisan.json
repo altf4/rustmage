@@ -71,5 +71,9 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "9670dfbfcaffb738f92c660fb0614971bebb578eae96f925c55a99ec3c52af8f"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": [
+    "dtk_white_blue_cards::gleam_and_graceblade_distinguish_bearer_auras_and_other_controlled_counters",
+    "dtk_attachment_stats_engine::aura_only_bonus_counts_attached_auras_of_both_players_and_ignores_equipment"
+  ]
 }

@@ -86,5 +86,9 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "110fa29e7ea671c4763a0fac4efc13c1fbe10bb86b6beb410567e56faccfdb41"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": [
+    "dtk_white_blue_cards::silumgar_sorcerer_flashes_in_and_exploits_to_counter_a_creature_spell",
+    "dtk_exploit_engine::exploit_has_no_payoff_without_a_sacrifice_and_can_record_its_own_source"
+  ]
 }

@@ -76,5 +76,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "ce7b82269b73c6df70ba72fdbef5a6b144abe5adf69b961effd1a9bf7efe3a1e"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": [
+    "dtk_white_blue_cards::strongarm_sunscorch_and_youthful_scholar_trigger_on_their_distinct_events"
+  ]
 }

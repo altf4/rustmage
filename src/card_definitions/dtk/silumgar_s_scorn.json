@@ -76,5 +76,9 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "3f5d7736a5039ddb593d09b41dbbe5077a549e2c70912623e2ad1e5155d9e8d0"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": [
+    "dtk_white_blue_cards::dragonlords_prerogative_and_silumgars_scorn_read_the_cast_witness",
+    "dtk_dragon_cast_engine::subtype_bonus_samples_the_caster_at_cast_and_copies_only_the_paid_reveal"
+  ]
 }

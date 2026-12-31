@@ -91,5 +91,9 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "45bfa875a07d144814774831d137cae8585e903fd49133265188c3823c026f23"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": [
+    "dtk_white_blue_cards::profaner_bounces_strictly_smaller_opposing_creatures_using_the_exploited_toughness",
+    "dtk_exploit_engine::exploit_uses_exact_departure_toughness_after_exile_and_returns_the_strictly_smaller_cohort"
+  ]
 }

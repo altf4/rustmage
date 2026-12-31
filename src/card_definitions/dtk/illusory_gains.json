@@ -96,5 +96,9 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "4abe0c3731cb10174dea3f313bf3bbc3971d05aedc6926e2ac3247cbe3d065c5"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": [
+    "dtk_white_blue_cards::illusory_gains_takes_a_hexproof_entrant_without_targeting",
+    "dtk_aura_transfer_engine::aura_moves_to_exact_untargeted_entrant_without_releasing_a_legal_bearer_on_failure"
+  ]
 }

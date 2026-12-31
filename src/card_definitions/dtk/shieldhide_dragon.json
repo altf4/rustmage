@@ -91,5 +91,10 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "ec7a00ceb5b60aa5942b9bbc956625e7be52eb728fbb1d19928b070222e968c6"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": [
+    "dtk_white_blue_cards::white_megamorph_triggers_use_live_enemy_power_and_other_controlled_dragons",
+    "dtk_morph_engine::equal_cost_manifest_and_megamorph_routes_fork_and_restore",
+    "dtk_turn_up_observers::another_creature_turn_up_rechecks_kind_and_incarnation"
+  ]
 }

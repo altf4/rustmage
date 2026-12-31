@@ -96,5 +96,9 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "d16d8b3a5d52b3bf6bba59bccba0832b1aa9c353e46d25569c37714d748c1a3d"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": [
+    "dtk_white_blue_cards::myth_realized_gains_and_reads_live_lore_after_animating",
+    "dtk_lore_animation_engine::lore_animation_is_live_and_refreshes_its_shared_timestamp"
+  ]
 }

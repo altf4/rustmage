@@ -81,5 +81,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "77f0d1ed171df6b475b97869b1dbabba572d735238d1210542fe26742507e919"
   },
-  "complete": true
+  "complete": true,
+  "rules_tests": [
+    "dtk_white_blue_cards::combat_removal_distinguishes_surge_colors_and_enduring_bolster"
+  ]
 }
