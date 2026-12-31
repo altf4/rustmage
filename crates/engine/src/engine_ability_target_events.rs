@@ -3,6 +3,11 @@ use super::{ability_world::CharacteristicWorld, *};
 use crate::cards::{CREATURE_KIND, CreatureType, INSTANT_OR_SORCERY};
 use std::{cell::OnceCell, collections::BTreeMap};
 
+#[cfg(feature = "test-support")]
+thread_local! {
+    static ACTIVATION_TARGET_SOURCE_VIEWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Default)]
 pub(super) struct PreviousTargetAcquisitions {
@@ -458,6 +463,18 @@ impl Game {
         }
     }
 
+    #[cfg(feature = "test-support")]
+    pub fn take_activation_target_source_views() -> usize {
+        ACTIVATION_TARGET_SOURCE_VIEWS.replace(0)
+    }
+
+    fn activation_target_source_view(&self, id: CardId) -> ObjectView {
+        legality_work::relation_reads(1);
+        #[cfg(feature = "test-support")]
+        ACTIVATION_TARGET_SOURCE_VIEWS.set(ACTIVATION_TARGET_SOURCE_VIEWS.get().saturating_add(1));
+        self.object_view(id)
+    }
+
     pub(super) fn controlled_ability_target_acquired(
         &mut self,
         item: &SpellView,
@@ -510,7 +527,7 @@ impl Game {
                         || land
                             .is_some_and(|(_, land_controller, _)| controller == land_controller))
             })
-            .map(|&id| self.object_view(id))
+            .map(|&id| self.activation_target_source_view(id))
             .collect();
         for source in sources {
             for (index, ability) in source.trigger_templates() {

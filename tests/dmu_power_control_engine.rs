@@ -381,3 +381,65 @@ fn an_attack_trigger_uses_signed_departure_power_and_the_frozen_defender() {
         assert!(game.can_be_blocker(equal));
     }
 }
+
+#[test]
+fn many_friendly_ability_targets_do_not_project_unrelated_opposing_target_observers() {
+    const ACTIVATOR: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        activated: &[ActivatedAbility::battlefield(
+            ActivationCost::mana(ManaCost {
+                generic: 1,
+                colored: [0; 6],
+            }),
+            TargetPlan::up_to(24, TargetRule::CREATURE),
+            &[],
+        )],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &TARGET_OBSERVER),
+        (Card::GrizzlyBears, &ACTIVATOR),
+    ]);
+    let player = Player::P0;
+    for width in [8, 24] {
+        let mut game = scenario(player);
+        let activator = spawn(&mut game, player, Card::GrizzlyBears, Zone::Battlefield);
+        for _ in 0..width {
+            spawn(&mut game, player, Card::HillGiant, Zone::Battlefield);
+        }
+        let creatures: Vec<_> = (0..width)
+            .map(|_| put(&mut game, player, "Bear Cub", Zone::Battlefield))
+            .collect();
+        act(
+            &mut game,
+            Action::AnnounceActivate {
+                card: activator,
+                ability: 0,
+                counter_payment: Counters::default(),
+            },
+        );
+        for &id in &creatures {
+            act(&mut game, target(id));
+        }
+        if matches!(game.state.pending, Pending::Targets { .. }) {
+            act(&mut game, Action::FinishTargets);
+        }
+        let (index, payment) = game
+            .legal_actions()
+            .into_iter()
+            .enumerate()
+            .find(|(_, action)| matches!(action, Action::PayCosts { .. }))
+            .unwrap();
+        let mut indexed = game.clone();
+        Game::take_activation_target_source_views();
+        act(&mut game, payment);
+        assert_eq!(Game::take_activation_target_source_views(), 0);
+        indexed
+            .apply_index(player, indexed.revision(), index)
+            .unwrap();
+        assert_eq!(Game::take_activation_target_source_views(), 0);
+        assert!(indexed.snapshot() == game.snapshot());
+        assert_eq!(game.state.stack.len(), 1);
+        assert_eq!(game.state.stack[0].targets.len(), width);
+    }
+}
