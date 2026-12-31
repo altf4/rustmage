@@ -1924,16 +1924,65 @@ impl Game {
         // A target already named in a group cannot replace a different slot
         // of that group. Separate groups keep their independent target rules.
         let mut bound_groups = linear::IdSet::default();
+        let mut first_bound_group = u16::MAX;
+        let mut retained_exclusions = Vec::new();
         let plan = self.target_spec(&r.item);
-        let mut relational = false;
+        let mut other_relations = false;
         for bound in legality_work::rows(&r.item.targets) {
-            if bound.target == target && bound.object == Some(source) {
+            let is_source = bound.target == target && bound.object == Some(source);
+            if is_source {
                 bound_groups.insert(u128::from(bound.group));
+                first_bound_group = first_bound_group.min(bound.group);
             }
-            relational |= plan
-                .group(bound.group)
-                .is_some_and(|spec| spec.rule.group_constraint().is_some());
+            let Some(spec) = plan.group(bound.group) else {
+                continue;
+            };
+            match spec.rule.group_constraint() {
+                Some(
+                    TargetGroupConstraint::OtherThanGroup(_)
+                    | TargetGroupConstraint::OptionalOtherThanEarlierGroups,
+                ) if is_source => retained_exclusions.push((bound.group, spec.rule)),
+                None
+                | Some(
+                    TargetGroupConstraint::OtherThanGroup(_)
+                    | TargetGroupConstraint::OptionalOtherThanEarlierGroups,
+                ) => {}
+                Some(_) => other_relations = true,
+            }
         }
+
+        let excludes_source = |group, rule: TargetRule| match rule.group_constraint() {
+            Some(TargetGroupConstraint::OtherThanGroup(other)) => {
+                other != group && bound_groups.contains(u128::from(other))
+            }
+            Some(TargetGroupConstraint::OptionalOtherThanEarlierGroups) => {
+                first_bound_group < group
+            }
+            _ => false,
+        };
+        let mut excluded_groups = linear::IdSet::default();
+        let mut excluded_before = 0;
+        if !other_relations {
+            // Removing the old binding can only relax these exclusions.
+            // Adding the new binding can only invalidate a retained
+            // occurrence of this same exact object that was already legal.
+            for &(group, rule) in legality_work::rows(&retained_exclusions) {
+                if excludes_source(group, rule) || !self.item_target_matches(&r.item, rule, target)
+                {
+                    continue;
+                }
+                match rule.group_constraint() {
+                    Some(TargetGroupConstraint::OtherThanGroup(other)) => {
+                        excluded_groups.insert(u128::from(other));
+                    }
+                    Some(TargetGroupConstraint::OptionalOtherThanEarlierGroups) => {
+                        excluded_before = excluded_before.max(group);
+                    }
+                    _ => unreachable!("target exclusion"),
+                }
+            }
+        }
+
         let mut cached = None;
         for index in range {
             let group = r.item.targets[index].group;
@@ -1944,8 +1993,12 @@ impl Game {
                 continue;
             };
             if cached.is_none_or(|(previous, _)| previous != group) {
-                let legal =
-                    self.visit_retarget_candidates(&r.item, spec.rule, Some(target), |_| true);
+                let group_allowed = other_relations
+                    || (group >= excluded_before
+                        && !excluded_groups.contains(u128::from(group))
+                        && !excludes_source(group, spec.rule));
+                let legal = group_allowed
+                    && self.visit_retarget_candidates(&r.item, spec.rule, Some(target), |_| true);
                 cached = Some((group, legal));
             }
             if cached.is_some_and(|(_, legal)| !legal)
@@ -1953,7 +2006,7 @@ impl Game {
             {
                 continue;
             }
-            if relational {
+            if other_relations {
                 let mut trial = r.clone();
                 let new = BoundTarget {
                     target,
