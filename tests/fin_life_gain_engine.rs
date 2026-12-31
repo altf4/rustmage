@@ -2,6 +2,7 @@
 use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::CardRules;
+use rustmage_core::engine::ability_world::CharacteristicWorld as _;
 use rustmage_core::{cards::*, engine::*};
 
 const DOUBLE: CardRules = CardRules {
