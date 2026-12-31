@@ -447,6 +447,8 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             | Action::ChooseJace { .. }
             | Action::SelectGraveyardReturn { .. }
             | Action::ChooseEffectObject { .. }
+            | Action::ProcessExiledCard { .. }
+            | Action::ProcessExiledPile { .. }
             | Action::AnnounceSourceGrant { .. }
             | Action::SelectLand { .. }
             | Action::SelectResolutionExile { .. } => 50,
@@ -455,7 +457,7 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             Action::FinishGraveyardReturn
             | Action::FinishLandSelection
             | Action::FinishEffectChoice => -1,
-            Action::DeclineHandEntry | Action::FinishHandSelection => -1,
+            Action::DeclineHandEntry | Action::FinishHandSelection | Action::DeclineProcessing => -1,
             Action::BottomHandCard { .. } => 10,
             Action::ChooseBlight { pay } => i128::from(*pay) * 40,
             Action::PayBlight { .. } | Action::Blight { .. } => 50,
