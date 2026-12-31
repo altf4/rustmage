@@ -3316,11 +3316,10 @@ impl Game {
                         _ => true,
                     }
                 {
-                    if self.apply_random_entry_value(index) {
-                        continue;
+                    if self.offer_entry_value(index) {
+                        return true;
                     }
-                    self.state.pending = Pending::EntryValue { player: owner };
-                    return true;
+                    continue;
                 }
                 if movement.life_paid.is_none()
                     && matches!(movement.intrinsic_entry_tapped(), EntryTapped::PayLife(_))

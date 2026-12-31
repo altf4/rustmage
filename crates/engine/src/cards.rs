@@ -1679,6 +1679,8 @@ pub enum EntryChoiceKind {
     NonbasicCardName,
     NonbasicLandCardName,
     CardNameAfterOpponentHand,
+    /// Publicly reveal the opposing hand and choose a nonland name found there.
+    NonlandNameFromRevealedOpponentHand,
     NoncreatureCardTypeAfterOpponentHand,
     NonlandNoncreatureCardType,
     AnyCardType,
@@ -1756,7 +1758,10 @@ impl EntryChoiceKind {
         if self == Self::NonartifactNonlandCardName {
             return matches!(value, EntryChoiceValue::CardName(name) if !name.is_artifact() && !name.is_land());
         }
-        if self == Self::NonlandCardName {
+        if matches!(
+            self,
+            Self::NonlandCardName | Self::NonlandNameFromRevealedOpponentHand
+        ) {
             return matches!(value, EntryChoiceValue::CardName(name) if !name.is_land());
         }
         if self == Self::NonbasicCardName {

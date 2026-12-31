@@ -33,6 +33,7 @@ pub enum EntryReplacementEffectKind {
     Reveal,
     PayLife,
     LookAtOpponentHand,
+    RevealOpponentHand,
     Value,
     Exile,
 }
@@ -525,18 +526,10 @@ impl Game {
         }
         loop {
             if let Some(index) = self.early_entry_value_index() {
-                if self.apply_random_entry_value(index) {
-                    continue;
+                if self.offer_entry_value(index) {
+                    return true;
                 }
-                let player = self
-                    .state
-                    .entry_batch
-                    .as_ref()
-                    .or_rollback("entry batch")
-                    .moves[index]
-                    .controller;
-                self.state.pending = Pending::EntryValue { player };
-                return true;
+                continue;
             }
             let batch = self.state.entry_batch.as_ref().or_rollback("entry batch");
             let selected = batch.moves.iter().any(|m| m.entry_replacement_selected);
@@ -612,7 +605,9 @@ impl Game {
         movement.early_entry_choice = Some(EarlyEntryChoice::Selected);
         if matches!(
             kind,
-            EntryReplacementEffectKind::LookAtOpponentHand | EntryReplacementEffectKind::Value
+            EntryReplacementEffectKind::LookAtOpponentHand
+                | EntryReplacementEffectKind::RevealOpponentHand
+                | EntryReplacementEffectKind::Value
         ) {
             return;
         }

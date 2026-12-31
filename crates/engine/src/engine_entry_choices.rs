@@ -268,7 +268,7 @@ impl Game {
             self.state.entry_values = None;
         }
     }
-    pub(super) fn apply_random_entry_value(&mut self, index: usize) -> bool {
+    fn apply_random_entry_value(&mut self, index: usize) -> bool {
         let Some(EntryChoiceKind::RandomNumberRange { minimum, maximum }) = self
             .state
             .entry_batch
@@ -282,6 +282,69 @@ impl Game {
         let value = sample_entry_number(&mut self.state.rng, minimum, maximum);
         self.choose_entry_value(value);
         true
+    }
+
+    pub(super) fn offer_entry_value(&mut self, index: usize) -> bool {
+        if self.apply_random_entry_value(index) {
+            return false;
+        }
+        let movement = &self
+            .state
+            .entry_batch
+            .as_ref()
+            .or_rollback("entry batch")
+            .moves[index];
+        let player = movement.controller;
+        if movement.intrinsic_entry_choice()
+            == Some(EntryChoiceKind::NonlandNameFromRevealedOpponentHand)
+        {
+            let hand = self.exact_hand(player.other());
+            self.remember_public_hand_batch(&hand);
+            if self.revealed_nonland_entry_names(player).next().is_none() {
+                self.state
+                    .entry_batch
+                    .as_mut()
+                    .or_rollback("entry batch")
+                    .moves[index]
+                    .early_entry_choice = Some(entry_tap::EarlyEntryChoice::ValueFinished);
+                return false;
+            }
+        }
+        self.state.pending = Pending::EntryValue { player };
+        true
+    }
+
+    fn revealed_nonland_entry_names(
+        &self,
+        controller: Player,
+    ) -> impl Iterator<Item = crate::CardName> + '_ {
+        let mut seen = std::collections::HashSet::new();
+        self.state
+            .known_hand
+            .iter()
+            .copied()
+            .flat_map(move |object| {
+                let card = &self.state.objects[object.card as usize];
+                if card.zone != Zone::Hand
+                    || card.owner != controller.other()
+                    || card.generation != object.generation
+                    || !card.is_card()
+                {
+                    return [None, None];
+                }
+                if let Some(halves) = card
+                    .card
+                    .split_faces()
+                    .or_else(|| card.card.room().map(|room| room.halves))
+                {
+                    return halves.map(Some);
+                }
+                [Some(card.card.front_face()), None]
+            })
+            .flatten()
+            .filter(|card| !card.is_land())
+            .filter_map(|card| crate::CardName::from_name(card.name()))
+            .filter(move |&name| seen.insert(name))
     }
 
     pub(super) fn is_attachment_copy_donor(&self, object: ObjectRef) -> bool {
@@ -380,6 +443,17 @@ impl Game {
             }
             EntryChoiceKind::CardName | EntryChoiceKind::CardNameAfterOpponentHand => {
                 crate::CardName::all().any(|name| emit(EntryChoiceValue::CardName(name)))
+            }
+            EntryChoiceKind::NonlandNameFromRevealedOpponentHand => {
+                let mut names = self.revealed_nonland_entry_names(movement.controller);
+                if let Some(&Action::ChooseEntryValue {
+                    value: EntryChoiceValue::CardName(name),
+                }) = proposed
+                {
+                    return names.any(|revealed| name == revealed)
+                        && emit(EntryChoiceValue::CardName(name));
+                }
+                names.any(|name| emit(EntryChoiceValue::CardName(name)))
             }
             EntryChoiceKind::AnyCardType => crate::cards::CardTypeChoice::all()
                 .any(|kind| emit(EntryChoiceValue::AnyCardType(kind))),
@@ -611,21 +685,22 @@ impl Game {
             object: movement.before.reference,
             card: movement.before.card,
             kind,
-            opponent_hand: (self.shares_information(viewer, movement.controller)
+            opponent_hand: ((self.shares_information(viewer, movement.controller)
                 && kind.looks_at_opponent_hand())
-            .then(|| {
-                self.state
-                    .objects
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, o)| {
-                        o.zone == Zone::Hand
-                            && o.is_card()
-                            && o.owner == movement.controller.other()
-                    })
-                    .map(|(id, _)| self.object_view(id as CardId))
-                    .collect()
-            }),
+                || kind == EntryChoiceKind::NonlandNameFromRevealedOpponentHand)
+                .then(|| {
+                    self.state
+                        .objects
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, o)| {
+                            o.zone == Zone::Hand
+                                && o.is_card()
+                                && o.owner == movement.controller.other()
+                        })
+                        .map(|(id, _)| self.object_view(id as CardId))
+                        .collect()
+                }),
             selected: batch
                 .moves
                 .iter()
