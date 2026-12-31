@@ -6148,6 +6148,7 @@ impl Game {
                             || source.card.entry_copy().is_some()
                             || !next_entry_copies::rows(self).is_empty()
                             || source.card.entry_exile_counters().is_some()
+                            || source.card.entry_processor().is_some()
                             || source.card.devour().is_some()
                             || ability_world::CharacteristicWorld::exiles_uncast_creature_entries(
                                 self,
@@ -7525,6 +7526,11 @@ impl Game {
                 }
                 Instruction::SearchTargetPlayerForRememberedExileName => {
                     if self.search_target_player_for_remembered_exile_name(&item) {
+                        return Ok(());
+                    }
+                }
+                Instruction::MayProcessExiled { amount, skip } => {
+                    if self.offer_resolution_processing(item.controller, amount, skip) {
                         return Ok(());
                     }
                 }

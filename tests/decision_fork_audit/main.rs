@@ -35,6 +35,7 @@ mod batches;
 mod bfz_awaken;
 mod bfz_isolation;
 mod bfz_prevention;
+mod bfz_processor;
 mod combat;
 mod components;
 mod counters;
@@ -213,6 +214,7 @@ macro_rules! families {
     }
 }
 families! {
+    bfz_processor: [ProcessExile],
     hands: [HandCardChoice],
     kld_counter_payment: [PlayerCounterAmount],
     kld_turn: [UntapStepSelection],

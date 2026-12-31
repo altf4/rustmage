@@ -1498,6 +1498,7 @@ impl Game {
                     || entry_exiles::needs_exile(m)
                     || entry_devour::needs_devour(m)
                     || entry_choices::needs_early_object_choice(m)
+                    || processor::entry_spec(m).is_some()
             })
         {
             self.state.entry_batch = Some(Box::new(batch));
@@ -1919,6 +1920,7 @@ impl Game {
             movement.counters = movement.abilityless_entry_counters();
             Self::add_entry_copy_counters(movement);
             entry_choices::add_entry_return_counter(movement);
+            processor::add_entry_counters(movement);
             return;
         }
         movement.counters = self.pre_entry_counters_with_payment(
@@ -1946,6 +1948,7 @@ impl Game {
             .counters
             .add(CounterKind::PlusOne, entry_devour::entry_counters(movement));
         entry_choices::add_entry_return_counter(movement);
+        processor::add_entry_counters(movement);
         self.apply_cast_entry_counters(movement);
         if movement.destination == Zone::Battlefield && movement.cast_origin.is_some() {
             for &(kind, amount) in movement.before.card.cast_entry_counters() {
@@ -3195,6 +3198,10 @@ impl Game {
                 batch.resume = Some(self.state.pending.clone());
             }
             if batch.copying {
+                if self.entry_processing_pending() {
+                    return true;
+                }
+                let batch = self.state.entry_batch.as_mut().or_rollback("entry batch");
                 batch.offer = None;
                 if self.advance_entry_copies() {
                     return true;
@@ -3233,6 +3240,9 @@ impl Game {
                         return true;
                     }
                     self.replace_uncast_creature_entries();
+                }
+                if self.advance_entry_processing() {
+                    return true;
                 }
                 let mut batch = *self.state.entry_batch.take().or_rollback("entry batch");
                 // Devour can immediately return a card that was also scheduled

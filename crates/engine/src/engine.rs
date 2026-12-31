@@ -669,6 +669,10 @@ pub type BlockPaymentView = AttackPaymentView;
 #[path = "engine_effect_choices.rs"]
 pub mod effect_choices;
 #[doc(hidden)]
+#[path = "engine_processor.rs"]
+pub mod processor;
+pub use processor::{ProcessorChoiceView, ProcessorPileView};
+#[doc(hidden)]
 #[path = "engine_exile.rs"]
 pub mod exile;
 #[doc(hidden)]
@@ -3171,6 +3175,10 @@ enum Pending {
     EntryDevour {
         player: Player,
     },
+    ProcessExile {
+        player: Player,
+        selection: Box<processor::Selection>,
+    },
     EntryRiot {
         player: Player,
     },
@@ -3369,6 +3377,7 @@ impl Pending {
         match self {
             Self::UntapStepChoice(choice) => choice.owned_bytes(),
             Self::UntapStepSelection(choice) => choice.owned_bytes(),
+            Self::ProcessExile { selection, .. } => selection.owned_bytes(),
             Self::AdjustTargetCounters { .. } => {
                 std::mem::size_of::<live_counters::CounterAdjustments>()
             }
@@ -5048,6 +5057,8 @@ pub struct Observation {
     pub search_destination_choice: Option<SearchDestinationChoiceView>,
     pub effect_choice: Option<EffectChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub processor_choice: Option<ProcessorChoiceView>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub chosen_card_name: Option<crate::CardName>,
     pub entry_value: Option<entry_choices::EntryChoiceView>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -5873,6 +5884,7 @@ impl Game {
             | Pending::EntryCopy { player }
             | Pending::EntryExile { player }
             | Pending::EntryDevour { player }
+            | Pending::ProcessExile { player, .. }
             | Pending::EntryRiot { player }
             | Pending::LandCardName { player }
             | Pending::CardName { player, .. }
@@ -7069,6 +7081,12 @@ impl Game {
                         return true;
                     }
                 }
+            }
+            Pending::ProcessExile {
+                player,
+                ref selection,
+            } => {
+                return self.visit_processor_choices(player, selection, &mut emit);
             }
             Pending::EntryDevour { .. } => {
                 if emit(Action::FinishEntryDevour) {
@@ -10300,6 +10318,13 @@ impl Game {
             Action::FinishEntryExile => self.finish_entry_exile(),
             Action::ChooseEntryDevour { object } => self.choose_entry_devour(object),
             Action::FinishEntryDevour => self.finish_entry_devour(),
+            Action::ProcessExiledCard { object } => {
+                self.choose_processor_payment(Some(processor::Pick::Card(object)));
+            }
+            Action::ProcessExiledPile { pile } => {
+                self.choose_processor_payment(Some(processor::Pick::Pile(pile)));
+            }
+            Action::DeclineProcessing => self.choose_processor_payment(None),
             Action::ChooseEntryRiot { counter } => self.choose_entry_riot(counter),
             Action::ChooseEntryLife { pay } => self.choose_entry_life(pay),
             Action::ChooseEntryBehold { object } => self.choose_entry_behold(object),
@@ -18222,6 +18247,7 @@ impl Game {
                 Pending::EntryCopy { .. } => "entry_copy",
                 Pending::EntryExile { .. } => "entry_exile",
                 Pending::EntryDevour { .. } => "entry_devour",
+                Pending::ProcessExile { .. } => "process_exile",
                 Pending::EntryRiot { .. } if self.entry_riot_view(viewer).is_none() => {
                     "entry_choice"
                 }
@@ -18394,6 +18420,7 @@ impl Game {
                 _ => None,
             },
             effect_choice: self.effect_choice_view(viewer),
+            processor_choice: self.processor_choice_view(viewer),
             chosen_card_name: self
                 .state
                 .resolving

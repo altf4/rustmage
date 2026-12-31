@@ -34,6 +34,7 @@ pub enum EntryReplacementEffectKind {
     PayLife,
     LookAtOpponentHand,
     Value,
+    Processor,
     Exile,
 }
 
@@ -602,6 +603,10 @@ impl Game {
             movement.devour_preparation.get_or_insert_default();
             return;
         }
+        if kind == EntryReplacementEffectKind::Processor {
+            self.start_entry_processing(index);
+            return;
+        }
         movement.early_entry_choice = Some(EarlyEntryChoice::Selected);
         if matches!(
             kind,
@@ -621,6 +626,7 @@ impl Game {
             ObservableEntryEffect::Reveal(reveal) => event.reveal = Some(reveal),
             ObservableEntryEffect::PayLife(cost) => event.payment = Some(cost),
             ObservableEntryEffect::Value(_) => unreachable!("entry value choice"),
+            ObservableEntryEffect::Processor(_) => unreachable!("processor entry choice"),
         }
         batch.tap_events.push(event);
     }

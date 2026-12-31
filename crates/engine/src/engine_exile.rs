@@ -2123,6 +2123,7 @@ impl Game {
             }
             self.grant_face_down_exile_play(event.after, &[item.controller], true);
         }
+        self.group_face_down_exile_arrivals(&events);
         self.finish_zone_events(&events, &[]);
     }
     pub(super) fn exile_libraries_face_down(
@@ -2148,6 +2149,7 @@ impl Game {
                 self.remember_face_down_exile(event.after, 0, None);
             }
         }
+        self.group_face_down_exile_arrivals(&events);
         self.finish_zone_events(&events, &[]);
     }
 
@@ -2212,6 +2214,7 @@ impl Game {
                 permission.requires_subtype = Some(subtype);
             }
         }
+        self.group_face_down_exile_arrivals(&events);
         self.finish_zone_events(&events, &[]);
     }
 }

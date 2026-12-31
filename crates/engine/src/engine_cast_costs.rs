@@ -423,6 +423,7 @@ impl Announcement {
         }
         if self.additional_cost().is_some_and(|s| {
             s.kind == EffectChoiceKind::ReturnTappedCreature
+                || s.kind == EffectChoiceKind::ProcessExiled
                 || s.kind.uses_target_mana_value()
                 || s.kind == EffectChoiceKind::CollectEvidenceForTargetManaValue
                 || matches!(
@@ -868,7 +869,9 @@ impl Game {
                         .as_ref()
                         .is_some_and(|selection| selection.complete());
                 self.state.announcing = Some(a);
-                if selected {
+                if spec.kind == EffectChoiceKind::ProcessExiled {
+                    self.start_additional_processing(p);
+                } else if selected {
                     self.state.pending = Pending::PayCosts { player: p };
                     self.finish_announcement();
                 } else if evidence::threshold(spec).is_some() {
@@ -952,6 +955,17 @@ impl Game {
         if self.state.entry_batch.is_none() && self.state.replacements.is_none() {
             self.finish_announcement();
         }
+    }
+
+    pub(super) fn finish_additional_processing(&mut self) {
+        let a = self.state.active_announcement_mut();
+        let costs = a.cast_costs.as_mut().or_rollback("declared costs");
+        let active = costs.active.take().or_rollback("active processor cost");
+        let row = &mut costs.clauses[usize::from(active)];
+        assert_eq!(row.clause, CastCostClause::Additional);
+        row.paid = true;
+        a.additional_paid = true;
+        self.finish_after_departure_cost();
     }
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]

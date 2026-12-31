@@ -2150,6 +2150,7 @@ impl Game {
                     }
                 }
             }
+            self.group_face_down_exiles(exiled.iter().copied());
             self.state.active_resolution_mut().remembered_objects =
                 (!exiled.is_empty()).then(|| exiled.into());
         }
@@ -2170,6 +2171,7 @@ impl Game {
                     );
                 }
             }
+            self.group_face_down_exile_arrivals(&events);
         }
         if f.destination == LibraryPickDestination::Hideaway {
             let events = self.move_objects_raw(&ids, Zone::Exile);

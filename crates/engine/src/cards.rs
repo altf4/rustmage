@@ -3017,6 +3017,8 @@ pub enum EffectChoiceKind {
     MoveFaceUpExileToGraveyard {
         owner: Player,
     },
+    /// Move one opposing card from exile to its owner's graveyard as a cost.
+    ProcessExiled,
     MoveExiledAdventureToGraveyard {
         owner: Player,
     },
@@ -4105,6 +4107,10 @@ pub struct AdditionalCost {
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl AdditionalCost {
+    pub const PROCESS_EXILED: Self = Self {
+        kind: EffectChoiceKind::ProcessExiled,
+        filter: SacrificeFilter::ANY,
+    };
     pub const DISCARD: Self = Self {
         kind: EffectChoiceKind::Discard,
         filter: SacrificeFilter::ANY,
@@ -4940,6 +4946,15 @@ pub struct EntryExileCountersSpec {
     pub per_card: u16,
 }
 
+/// Optional processor payment as this enters, followed by fixed entry counters.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct EntryProcessorSpec {
+    pub amount: u16,
+    pub kind: CounterKind,
+    pub counters: u16,
+}
+
 /// CR702.82: sacrifice any number of controlled permanents of these kinds as this enters.
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -5730,6 +5745,11 @@ pub enum Instruction {
     ExileTargetNamedCardsCreateHandExileTokens(Card),
     /// Exile the exact target, then search its controller's zones by its prior rules name.
     ExileTargetAndSearchItsController,
+    /// Optionally move exactly this many opposing cards from exile to their owners' graveyards.
+    MayProcessExiled {
+        amount: u16,
+        skip: usize,
+    },
     /// Counter the target spell, then search its controller's zones using its stack name.
     /// The player draws for the cards actually exiled from their hand.
     CounterSpellThenSearchItsController,
@@ -18404,6 +18424,10 @@ impl Card {
     #[doc(hidden)]
     pub fn entry_exile_counters(self) -> Option<EntryExileCountersSpec> {
         authored::rules(self).and_then(|rules| rules.extras.entry_exile_counters)
+    }
+    #[doc(hidden)]
+    pub fn entry_processor(self) -> Option<EntryProcessorSpec> {
+        authored::rules(self).and_then(|rules| rules.extras.entry_processor)
     }
     #[doc(hidden)]
     pub fn devour(self) -> Option<DevourSpec> {

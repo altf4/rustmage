@@ -2422,6 +2422,7 @@ impl Game {
             | EffectChoiceKind::ReturnToHandCountingOtherSubtype(_)
             | EffectChoiceKind::MoveFaceUpExileToGraveyard { .. }
             | EffectChoiceKind::MoveExiledAdventureToGraveyard { .. }
+            | EffectChoiceKind::ProcessExiled
             | EffectChoiceKind::OrderOwnGraveyardTargetsOnTop
             | EffectChoiceKind::DamageChosenPermanent(_)
             | EffectChoiceKind::MoveOwnedGraveyardCard { .. }

@@ -2352,8 +2352,12 @@ impl FundingState<'_> {
                     4
                 }
                 CastCostClause::Additional
-                    if c.additional
-                        .is_some_and(|a| matches!(a.kind, EffectChoiceKind::UntapCreatures(_))) =>
+                    if c.additional.is_some_and(|a| {
+                        matches!(
+                            a.kind,
+                            EffectChoiceKind::UntapCreatures(_) | EffectChoiceKind::ProcessExiled
+                        )
+                    }) =>
                 {
                     4
                 }
@@ -3000,6 +3004,17 @@ impl FundingState<'_> {
         let Some(mut spec) = c.additional else {
             return true;
         };
+        if spec.kind == EffectChoiceKind::ProcessExiled {
+            // Pay the opaque exile selection after other costs. Funding needs
+            // only public zone membership and ownership, never a hidden face.
+            return remaining.is_empty()
+                && (0..self.game.state.objects.len()).any(|id| {
+                    let object = self.object(id as CardId);
+                    object.zone == Zone::Exile
+                        && object.owner == c.actor.other()
+                        && object.is_card()
+                });
+        }
         if let EffectChoiceKind::UntapCreatures(amount) = spec.kind {
             // This activation cost is chosen last, after mana and the printed
             // source tap. Its entries are independent since all untap together.
@@ -4569,6 +4584,7 @@ impl Game {
                         | EffectChoiceKind::ChooseControlledOrWarpedCreature
                         | EffectChoiceKind::ChooseControlledOrRevealCreature
                         | EffectChoiceKind::RevealCreatureCard
+                        | EffectChoiceKind::ProcessExiled
                 )
             });
         let ordered_additional = ordered_material_mana

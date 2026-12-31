@@ -151,6 +151,9 @@ check_record!(
 
 check_record!(miracle::DrawLook, switch [], replay [player, cards]);
 
+// Public pile choices are replayed before random cards are sampled at payment.
+check_record!(processor::Selection, switch [], replay [amount, picked, continuation]);
+
 check_record!(
     programs::LibraryChoice,
     switch [],

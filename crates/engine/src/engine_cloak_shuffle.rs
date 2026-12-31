@@ -48,6 +48,7 @@ impl Game {
         for &object in &cohort {
             self.remember_face_down_exile(object, 0, None);
         }
+        self.group_face_down_exiles(cohort.iter().copied());
         self.state.active_resolution_mut().remembered_objects =
             (!cohort.is_empty()).then(|| cohort.into());
         self.finish_zone_events(&events, &sources);
