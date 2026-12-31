@@ -521,7 +521,7 @@ impl Game {
                     continue;
                 }
                 let keywords = query.keywords(id);
-                for &(keyword, fee) in &taxes {
+                for &(keyword, fee) in legality_work::rows(&taxes) {
                     if keywords.contains(keyword) {
                         source_increase = source_increase.saturating_add(fee);
                         charge(id, fee);
