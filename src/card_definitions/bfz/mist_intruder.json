@@ -19,7 +19,10 @@
     "oracle_text_sha256": "fdbbdd5d62abf87508376d494efa37de141292ef03203941bd6d29e9aa64105c"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_eldrazi::ingest_is_limited_to_player_combat_damage_and_tracks_the_damaged_library"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",

@@ -19,7 +19,10 @@
     "oracle_text_sha256": "03378069c69f717567c95a84cb3810c44bad18a76b59099f0754409faa5cdda2"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_eldrazi::colorless_lords_exclude_themselves_colored_creatures_and_opponents"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",

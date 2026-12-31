@@ -19,7 +19,10 @@
     "oracle_text_sha256": "493985085d7af6ffc9124f3ffaf4347d23a9725179f7a391f136a53a9c2a6440"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_eldrazi::horribly_awry_uses_the_four_mana_value_boundary_and_exiles_on_success"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",

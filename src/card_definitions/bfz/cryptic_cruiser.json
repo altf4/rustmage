@@ -19,7 +19,10 @@
     "oracle_text_sha256": "73b94dd9c5813d2a2e569d5330fa8b4ccc9e8c1f6a5bacc5cf9a97468d85baf1"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_eldrazi::processor_activated_costs_move_the_chosen_card_before_tap_or_loot"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",

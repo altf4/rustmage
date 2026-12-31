@@ -19,7 +19,11 @@
     "oracle_text_sha256": "391553069936148cec6189c3e879204356ca765a250516cd0c78cff290c1e307"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_eldrazi::ingest_is_limited_to_player_combat_damage_and_tracks_the_damaged_library",
+    "bfz_wu_eldrazi::salvage_drone_optional_death_ability_draws_before_discarding"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
