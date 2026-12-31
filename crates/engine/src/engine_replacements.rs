@@ -4070,42 +4070,7 @@ impl Game {
                 }
             }
             ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind) => {
-                let rules = ability_evaluation::damage_prohibitions(self);
-                if batch.events.len() > 1 {
-                    batch.index_counter_prevention(self);
-                    // The selected effect covers all the current hits to this recipient.
-                    // finish_damage_replacement accounts for the current hit separately.
-                    self.prevent_recipient_damage(batch, batch.next + 1, rules);
-                }
-                let event = &mut batch.events[batch.next];
-                if rules.allows_prevention(event) {
-                    event.amount = 0;
-                }
-                // Future hits redirected here can still be prevented, but do
-                // not cause a second removal in the same simultaneous event.
-                let first = batch
-                    .redirect_recipients
-                    .as_mut()
-                    .and_then(|recipients| recipients.counter_prevention.as_mut())
-                    .is_none_or(|index| {
-                        !std::mem::replace(
-                            index
-                                .applied
-                                .entry(printed_key((choice.source, choice.ability))),
-                            true,
-                        )
-                    });
-                if first {
-                    batch
-                        .prevention_triggers
-                        .get_or_insert_with(Default::default)
-                        .push(DamagePreventionReceipt {
-                            effect: choice,
-                            amount: 1,
-                            removal: Some(kind),
-                            packet: None,
-                        });
-                }
+                self.prevent_damage_removing_one_counter(choice, kind, batch);
             }
             spec @ (ReplacementSpec::PreventSelfDamageRemovingCounters { kind, .. }
             | ReplacementSpec::PreventSelfDamageAndRemoveCounterIfPresent(kind)
@@ -4158,6 +4123,52 @@ impl Game {
             | ReplacementSpec::PreventAllDamageToSelf
             | ReplacementSpec::PreventChosenNameDamageToControllerOrPermanent => event.amount = 0,
             _ => unreachable!(),
+        }
+    }
+
+    /// Prevent this recipient's simultaneous hits and defer the counter removal.
+    /// This changes the batch only, so immutable damage queries remain cached.
+    fn prevent_damage_removing_one_counter(
+        &self,
+        choice: ReplacementEffectView,
+        kind: CounterKind,
+        batch: &mut DamageBatch,
+    ) {
+        let rules = ability_evaluation::damage_prohibitions(self);
+        if batch.events.len() > 1 {
+            batch.index_counter_prevention(self);
+            // The selected effect covers all the current hits to this recipient.
+            // finish_damage_replacement accounts for the current hit separately.
+            self.prevent_recipient_damage(batch, batch.next + 1, rules);
+        }
+        let event = &mut batch.events[batch.next];
+        if rules.allows_prevention(event) {
+            event.amount = 0;
+        }
+        // Future hits redirected here can still be prevented, but do
+        // not cause a second removal in the same simultaneous event.
+        let first = batch
+            .redirect_recipients
+            .as_mut()
+            .and_then(|recipients| recipients.counter_prevention.as_mut())
+            .is_none_or(|index| {
+                !std::mem::replace(
+                    index
+                        .applied
+                        .entry(printed_key((choice.source, choice.ability))),
+                    true,
+                )
+            });
+        if first {
+            batch
+                .prevention_triggers
+                .get_or_insert_with(Default::default)
+                .push(DamagePreventionReceipt {
+                    effect: choice,
+                    amount: 1,
+                    removal: Some(kind),
+                    packet: None,
+                });
         }
     }
 
@@ -6489,8 +6500,8 @@ impl Game {
         });
     }
     /// Evaluate consecutive hits in the same immutable provider world until
-    /// a choice or a game mutation requires ending that borrow. Doubling the
-    /// amount alone only updates the batch, leaving the game unchanged.
+    /// a choice or a game mutation requires ending that borrow. Some effects
+    /// update only the batch and can share this evaluation pass.
     fn advance_damage_hits(
         &self,
         batch: &mut DamageBatch,
@@ -6515,14 +6526,17 @@ impl Game {
                     batch.resume_hit(history);
                     batch.order = DamageOrder::Undecided;
                 }
-                ([choice @ DamageReplacement::Printed(effect)], [])
-                    if matches!(
-                        effect.spec(),
+                ([choice @ DamageReplacement::Printed(effect)], []) => {
+                    match effect.spec() {
                         ReplacementSpec::DoubleDamageToController
-                            | ReplacementSpec::DoubleDamageToSelf
-                    ) =>
-                {
-                    Self::double_damage(&mut batch.events[batch.next]);
+                        | ReplacementSpec::DoubleDamageToSelf => {
+                            Self::double_damage(&mut batch.events[batch.next]);
+                        }
+                        ReplacementSpec::PreventSelfDamageAndRemoveOneCounter(kind) => {
+                            self.prevent_damage_removing_one_counter(*effect, kind, batch);
+                        }
+                        _ => return DamageStep::Replace(*choice),
+                    }
                     self.finish_damage_replacement(*choice, batch, event);
                 }
                 ([choice], []) => return DamageStep::Replace(*choice),
