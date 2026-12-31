@@ -19,7 +19,10 @@
     "oracle_text_sha256": "fd0a69d4644ba5d8f58830678f157e99128541d5cb520a503b4ce188f2f25ac6"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_rally_landfall::kor_entanglers_targets_only_opposing_creatures_for_each_friendly_rally"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",

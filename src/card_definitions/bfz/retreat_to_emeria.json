@@ -19,7 +19,10 @@
     "oracle_text_sha256": "fceab5156480e9fd678814089c2ba85bc436e11197fd4914e48406a5c7b2b927"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_rally_landfall::retreats_offer_their_own_modes_before_targets_and_resolution"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",

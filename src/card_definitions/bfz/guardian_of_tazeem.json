@@ -19,7 +19,10 @@
     "oracle_text_sha256": "641b56579172c7b12a9f13c64d9ea3c621207e54ff6e2051762155e4cc5d959f"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_rally_landfall::guardian_taps_for_any_land_but_skips_untap_for_a_departed_island"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",

@@ -19,7 +19,10 @@
     "oracle_text_sha256": "26829664009898af73e748744529f2e4ac5d3ca31657bfd128b0383bbb575642"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_rally_landfall::emeria_shepherd_can_decline_hand_return_or_use_a_nonbasic_plains"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",

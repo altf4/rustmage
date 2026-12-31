@@ -19,7 +19,10 @@
     "oracle_text_sha256": "52646f8585de5942fe6dfde8ef93a8d958820e3b06529404ba420adc73572ec2"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_rally_landfall::angel_of_renewal_counts_live_friendly_creatures_including_itself"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",

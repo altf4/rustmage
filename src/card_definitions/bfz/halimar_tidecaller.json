@@ -19,7 +19,10 @@
     "oracle_text_sha256": "48738c5cdca43794a2d063dee43cc2d0b2b1041d428ebc682d6d9173ff129d2a"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_rally_landfall::tidecaller_returns_printed_awaken_and_gives_only_friendly_land_creatures_flying"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
