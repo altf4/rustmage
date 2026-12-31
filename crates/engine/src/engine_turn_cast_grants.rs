@@ -26,6 +26,8 @@ pub struct PlayerCastGrantsView {
     #[serde(skip_serializing_if = "is_false")]
     pub free_hand_cast: bool,
     pub next_spell_uncounterable: bool,
+    #[serde(skip_serializing_if = "is_false")]
+    pub next_hand_instant_sorcery_return: bool,
     /// Spells currently controlled by this player cannot be countered.
     #[serde(skip_serializing_if = "is_false")]
     pub controlled_spells_uncounterable: bool,
@@ -186,6 +188,13 @@ impl Game {
         self.player_turn_cast_grants_mut(player)
             .ordinary
             .free_hand_cast = true;
+    }
+
+    pub(super) fn grant_next_hand_spell_return(&mut self, player: Player) {
+        // Multiple active grants all apply to the same next cast.
+        self.player_turn_cast_grants_mut(player)
+            .ordinary
+            .next_hand_instant_sorcery_return = true;
     }
 
     pub(super) fn grant_next_spell_uncounterable(&mut self, player: Player) {
@@ -571,6 +580,7 @@ impl Game {
         card: Card,
         kinds: u16,
         subtypes: GrantedSubtypes,
+        own_hand_spell: Option<usize>,
     ) {
         if let Some(rows) = self.state.turn_cast_grants.as_mut() {
             rows[player.index()]
@@ -580,6 +590,18 @@ impl Game {
             row.next_spell_generic_reduction = 0;
             if kinds & (4 | 8) != 0 {
                 row.next_instant_sorcery_generic_reduction = 0;
+                if row.next_hand_instant_sorcery_return
+                    && let Some(index) = own_hand_spell
+                {
+                    row.next_hand_instant_sorcery_return = false;
+                    self.state.stack[index]
+                        .cast
+                        .as_mut()
+                        .or_rollback("committed hand spell")
+                        .return_to_hand_on_resolution = true;
+                    // Rebound, adventure and omen may offer competing replacements.
+                    self.state.zone_rules.get_or_insert_default();
+                }
             }
             if Self::turn_free_creature_matches(card) {
                 row.next_red_or_green_creature_free = 0;

@@ -1029,6 +1029,7 @@ impl Game {
             cast.exile_on_graveyard = false;
             cast.permission_enters_tapped = false;
             cast.bottom_on_graveyard = false;
+            cast.return_to_hand_on_resolution = false;
             cast.spend_any_mana = false;
             cast.treasure_mana_only = false;
             cast.color_payment_source = None;

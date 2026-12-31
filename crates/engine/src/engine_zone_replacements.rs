@@ -366,6 +366,7 @@ pub(super) struct FrozenRules {
     pub meld_exiler: Option<Player>,
     pub dream: Option<DreamExileView>,
     pub rebound: Option<Player>,
+    pub return_to_hand: bool,
     pub resolution_returns: Vec<u64>,
     pub plot: bool,
     pub resolution_face: Option<(Player, CastFace)>,
@@ -1269,6 +1270,7 @@ impl Game {
             meld_exiler: None,
             dream: self.dream_resolution_mark(before.reference),
             rebound: None,
+            return_to_hand: false,
             resolution_returns: Vec::new(),
             plot: false,
             resolution_face: None,
@@ -1335,6 +1337,7 @@ impl Game {
                 // All other effects collapse to a single exile option.
                 rules.dream.is_some()
                     || rules.rebound.is_some()
+                    || rules.return_to_hand
                     || !rules.resolution_returns.is_empty()
                     || rules.plot
                     || rules.resolution_face.is_some()
@@ -1672,6 +1675,9 @@ impl Game {
         if rules.rebound.is_some() {
             choices.push(ZoneReplacementKind::Rebound);
         }
+        if rules.return_to_hand {
+            choices.push(ZoneReplacementKind::ReturnToHandOnResolution);
+        }
         choices.extend(
             rules
                 .resolution_returns
@@ -1880,6 +1886,13 @@ impl Game {
             destination: match effect {
                 ZoneReplacementKind::Prevent | ZoneReplacementKind::DeclineDiscardToLibraryTop => {
                     Zone::Graveyard
+                }
+                ZoneReplacementKind::ReturnToHandOnResolution => {
+                    if exile_on_exit {
+                        Zone::Exile
+                    } else {
+                        Zone::Hand
+                    }
                 }
                 ZoneReplacementKind::RevealDiscardToLibraryTop => Zone::Library,
                 ZoneReplacementKind::Shuffle

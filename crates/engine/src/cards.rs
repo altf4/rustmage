@@ -8422,6 +8422,9 @@ pub enum Instruction {
     NextEnchantmentCreatureEntryCounters(u16),
     /// The controller’s next committed spell cast this turn cannot be countered.
     GrantNextSpellUncounterable,
+    /// The next instant or sorcery cast from your hand this turn goes to
+    /// its owner's hand instead of the graveyard as it resolves.
+    ReturnNextHandInstantSorceryOnResolution,
     /// Spells currently controlled by this player cannot be countered until cleanup.
     GrantControlledSpellsUncounterableThisTurn,
     GrantSpellsCastUncounterableThisTurn {

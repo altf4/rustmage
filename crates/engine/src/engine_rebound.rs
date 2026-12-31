@@ -34,7 +34,7 @@ impl Game {
                 || source.card.keywords().contains(Keywords::REBOUND))
     }
 
-    pub(super) fn finish_spell_with_resolution_exile(&mut self, item: &SpellView) -> bool {
+    pub(super) fn finish_spell_with_resolution_replacements(&mut self, item: &SpellView) -> bool {
         let Some(source) = item.source else {
             return false;
         };
@@ -53,6 +53,10 @@ impl Game {
             && !item.is_copy
             && self.spell_has_rebound(item))
         .then_some(item.controller);
+        let return_to_hand = !item.is_copy
+            && item
+                .cast
+                .is_some_and(|cast| cast.return_to_hand_on_resolution);
         let dream = self.mark_dream_spell_resolving(item);
         let resolution_returns = self.spell_resolution_return_ids(source.object);
         let face = item.cast.map_or(CastFace::Normal, |cast| cast.face);
@@ -61,6 +65,7 @@ impl Game {
             || matches!(face, CastFace::Adventure | CastFace::Omen)
                 && self.stack_graveyard_exile(source.object);
         if rebound.is_none()
+            && !return_to_hand
             && !dream
             && resolution_returns.is_empty()
             && !plot
@@ -79,11 +84,15 @@ impl Game {
             None,
             |rules| {
                 rules.rebound = rebound;
+                rules.return_to_hand = return_to_hand;
                 rules.resolution_returns = resolution_returns;
                 rules.plot = plot;
                 rules.resolution_face = Some((item.controller, face));
             },
         );
+        if event.moved && event.destination == Zone::Hand {
+            self.remember_public_hand(event.after);
+        }
         self.finish_zone_events(std::slice::from_ref(&event), &[]);
         true
     }

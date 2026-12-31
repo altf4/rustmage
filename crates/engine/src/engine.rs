@@ -1477,6 +1477,9 @@ pub struct CastInfo {
     pub permission_enters_tapped: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub bottom_on_graveyard: bool,
+    /// Bound at successful cast, independent of subsequent control changes.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub return_to_hand_on_resolution: bool,
     /// Player who cast this exact spell; stack control changes do not alter history.
     pub caster: Player,
     /// Historical cast fact retained by this packet; copies are never cast.

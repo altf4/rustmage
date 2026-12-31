@@ -5736,6 +5736,7 @@ impl Game {
                 exile_on_graveyard: self.exile_cast_modifiers(actor, card).exile_on_graveyard,
                 permission_enters_tapped: false,
                 bottom_on_graveyard: false,
+                return_to_hand_on_resolution: false,
                 caster: actor,
                 first_spell_cast_this_game: false,
                 cast_ordinal: 0,

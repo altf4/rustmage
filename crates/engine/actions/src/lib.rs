@@ -460,6 +460,8 @@ pub enum ZoneReplacementKind {
     RevealShuffle,
     DreamExile,
     Rebound,
+    /// Replace this spell's move to the graveyard as it resolves with a return to hand.
+    ReturnToHandOnResolution,
     ExileOnResolutionReturn {
         trigger: u64,
     },

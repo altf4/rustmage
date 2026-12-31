@@ -3669,7 +3669,13 @@ impl Game {
         );
         let spell_subtypes =
             spell_source.map_or_else(GrantedSubtypes::default, |id| self.granted_subtypes(id));
-        self.consume_turn_cast_grants(caster, card, cast_kinds, spell_subtypes);
+        self.consume_turn_cast_grants(
+            caster,
+            card,
+            cast_kinds,
+            spell_subtypes,
+            stack.filter(|_| origin == Some((Zone::Hand, true))),
+        );
         let payment = stack.and_then(|index| self.state.stack[index].cast);
         let spell_traits = SpellCastTraits {
             source: spell_source,
@@ -7565,7 +7571,7 @@ impl Game {
                         .zone
                         == Zone::Stack
                 {
-                    if self.finish_spell_with_resolution_exile(&item) {
+                    if self.finish_spell_with_resolution_replacements(&item) {
                         // The selected resolution replacement already completed its exact move.
                     } else if item.cast.is_some_and(|c| c.face == CastFace::Adventure) {
                         self.finish_adventure(&item);
@@ -19805,6 +19811,9 @@ impl Game {
                 }
                 Instruction::GrantSubtypeCastAsThoughFlashThisTurn(subtype) => {
                     self.grant_subtype_cast_as_though_flash_this_turn(item.controller, subtype);
+                }
+                Instruction::ReturnNextHandInstantSorceryOnResolution => {
+                    self.grant_next_hand_spell_return(item.controller);
                 }
                 Instruction::GrantNextSpellUncounterable => {
                     self.grant_next_spell_uncounterable(item.controller)
