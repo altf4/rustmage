@@ -1,101 +1,180 @@
 //! Weighted combat assignment for requirements naming an exact planeswalker.
 use super::*;
+use std::cmp::Reverse;
+use std::collections::{BTreeMap, BinaryHeap};
 
-pub(super) struct SpecificAttackMatching {
-    // Low bit records a player/planeswalker attack. The high bits count
-    // attackers, capped at two because company restrictions need a partner.
-    scores: Vec<[Option<usize>; 6]>,
-    single: Option<usize>,
-    company: bool,
-    against_player_or_walker: usize,
+#[derive(Clone, Copy)]
+struct Route {
+    to: usize,
+    reverse: usize,
+    capacity: usize,
+    cost: i128,
 }
 
-impl SpecificAttackMatching {
-    pub(super) fn new(
-        slots: usize,
-        fixed: &[Attacker],
-        score: usize,
-        company: bool,
-        has_company: bool,
-        against_player_or_walker: usize,
-    ) -> Self {
-        let qualifies = Game::attacks_player_or_planeswalker(fixed);
-        let mut scores = legality_work::table([None; 6], 1 << slots);
-        scores[0][fixed.len().min(2) * 2 + usize::from(qualifies)] = Some(score);
-        let single = if has_company && fixed.len() <= 1 {
-            Some(score + against_player_or_walker * usize::from(qualifies))
-        } else {
-            None
-        };
+struct AttackAssignments {
+    edges: Vec<Vec<Route>>,
+    potential: Vec<i128>,
+}
+
+impl AttackAssignments {
+    fn new(nodes: usize) -> Self {
         Self {
-            scores,
-            single,
-            company,
-            against_player_or_walker,
+            edges: legality_work::table(Vec::new(), nodes),
+            potential: legality_work::table(0, nodes),
         }
     }
 
-    pub(super) fn consider(
-        &mut self,
-        attack_alone: bool,
-        battle: Option<usize>,
-        player_or_walker: Option<usize>,
-        limited: &[Option<usize>],
-    ) {
-        if attack_alone {
-            self.single = self
-                .single
-                .max(battle)
-                .max(player_or_walker.map(|score| score + self.against_player_or_walker))
-                .max(
-                    limited
-                        .iter()
-                        .flatten()
-                        .max()
-                        .map(|score| score + self.against_player_or_walker),
-                );
-        }
-        for mask in (0..self.scores.len()).rev() {
-            // Snapshot this row, so an unrestricted route cannot reuse the
-            // same attacker even though it writes to the current mask.
-            for (state, score) in self.scores[mask].into_iter().enumerate() {
-                let Some(score) = score else { continue };
-                let next = ((state / 2 + 1).min(2) * 2) | (state & 1);
-                if let Some(weight) = battle {
-                    self.scores[mask][next] = self.scores[mask][next].max(Some(score + weight));
-                }
-                if let Some(weight) = player_or_walker {
-                    self.scores[mask][next | 1] =
-                        self.scores[mask][next | 1].max(Some(score + weight));
-                }
-                for (slot, &weight) in limited.iter().enumerate() {
-                    if let Some(weight) = weight
-                        && mask & (1 << slot) == 0
-                    {
-                        let occupied = mask | (1 << slot);
-                        self.scores[occupied][next | 1] =
-                            self.scores[occupied][next | 1].max(Some(score + weight));
-                    }
-                }
+    fn add(&mut self, from: usize, to: usize, capacity: usize, score: usize) {
+        let outgoing = self.edges[from].len();
+        let incoming = self.edges[to].len();
+        self.edges[from].push(Route {
+            to,
+            reverse: incoming,
+            capacity,
+            cost: -(score as i128),
+        });
+        self.edges[to].push(Route {
+            to: from,
+            reverse: outgoing,
+            capacity: 0,
+            cost: score as i128,
+        });
+    }
+
+    fn initialize_distances(&mut self) {
+        // All initially usable edges point forward through the route graph.
+        // One topological pass handles their negative costs before Dijkstra.
+        for (from, routes) in self.edges.iter().enumerate() {
+            legality_work::relation_reads(routes.len());
+            for route in routes.iter().filter(|route| route.capacity != 0) {
+                self.potential[route.to] =
+                    self.potential[route.to].min(self.potential[from] + route.cost);
             }
         }
     }
 
-    pub(super) fn best(self) -> Option<usize> {
-        let bonus = self.against_player_or_walker;
-        let minimum_state = if self.company { 4 } else { 0 };
-        self.scores
-            .into_iter()
-            .flat_map(|scores| {
-                scores
-                    .into_iter()
-                    .enumerate()
-                    .skip(minimum_state)
-                    .filter_map(move |(state, score)| score.map(|s| s + bonus * (state & 1)))
-            })
-            .max()
-            .max(self.single)
+    fn augment(&mut self, destination: usize) -> Option<i128> {
+        let mut distances = legality_work::table(i128::MAX, self.edges.len());
+        let mut previous = legality_work::table(None, self.edges.len());
+        distances[0] = 0;
+        let mut queue = BinaryHeap::from([Reverse((0, 0))]);
+        while let Some(Reverse((distance, from))) = queue.pop() {
+            if distance != distances[from] {
+                continue;
+            }
+            legality_work::relation_reads(self.edges[from].len());
+            for (index, route) in self.edges[from].iter().enumerate() {
+                if route.capacity == 0 {
+                    continue;
+                }
+                let reduced = route.cost + self.potential[from] - self.potential[route.to];
+                debug_assert!(reduced >= 0);
+                let next = distance + reduced;
+                if next < distances[route.to] {
+                    distances[route.to] = next;
+                    previous[route.to] = Some((from, index));
+                    queue.push(Reverse((next, route.to)));
+                }
+            }
+        }
+        if distances[destination] == i128::MAX {
+            return None;
+        }
+        let delta = distances[destination] + self.potential[destination] - self.potential[0];
+        for (potential, distance) in self.potential.iter_mut().zip(distances) {
+            if distance != i128::MAX {
+                *potential += distance;
+            }
+        }
+        let mut to = destination;
+        while let Some((from, index)) = previous[to] {
+            let reverse = self.edges[from][index].reverse;
+            self.edges[from][index].capacity -= 1;
+            self.edges[to][reverse].capacity += 1;
+            to = from;
+        }
+        Some(-delta)
     }
+}
+
+pub(super) struct SpecificAttackRoutes {
+    pub battle: Option<usize>,
+    pub independent: Option<usize>,
+    pub shared: Vec<(ObjectRef, usize)>,
+    pub alone: bool,
+}
+
+pub(super) fn maximum_specific_attack_matching(
+    attackers: Vec<SpecificAttackRoutes>,
+    fixed_count: usize,
+    fixed_score: usize,
+    minimum_count: usize,
+    fixed_can_finish: bool,
+    qualifying_bonus: usize,
+) -> Option<usize> {
+    let mut slots = BTreeMap::new();
+    let mut best = fixed_can_finish.then_some(fixed_score);
+    for attacker in &attackers {
+        for &(walker, _) in &attacker.shared {
+            let slot = slots.len();
+            slots.entry(walker).or_insert(slot);
+        }
+        if attacker.alone {
+            best = best
+                .max(attacker.battle)
+                .max(attacker.independent.map(|score| score + qualifying_bonus))
+                .max(
+                    attacker
+                        .shared
+                        .iter()
+                        .map(|&(_, score)| score + qualifying_bonus)
+                        .max(),
+                );
+        }
+    }
+    let first_slot = 1 + attackers.len();
+    let qualifying = first_slot + slots.len();
+    let destination = qualifying + 1;
+    let mut assignments = AttackAssignments::new(destination + 1);
+    for (index, attacker) in attackers.into_iter().enumerate() {
+        let node = index + 1;
+        assignments.add(0, node, 1, 0);
+        if let Some(score) = attacker.battle {
+            assignments.add(node, destination, 1, score);
+        }
+        if let Some(score) = attacker.independent {
+            assignments.add(node, qualifying, 1, score);
+        }
+        for (walker, score) in attacker.shared {
+            assignments.add(node, first_slot + slots[&walker], 1, score);
+        }
+    }
+    for slot in first_slot..qualifying {
+        assignments.add(slot, qualifying, 1, 0);
+    }
+    // All player and planeswalker routes share one extra score for the
+    // first qualifying attack, independent of their per-attacker scores.
+    if qualifying_bonus != 0 {
+        assignments.add(qualifying, destination, 1, qualifying_bonus);
+    }
+    assignments.add(qualifying, destination, first_slot - 1, 0);
+    assignments.initialize_distances();
+    let mut score = fixed_score as i128;
+    let mut count = fixed_count;
+    while let Some(delta) = assignments.augment(destination) {
+        score += delta;
+        count += 1;
+        if count >= minimum_count {
+            let score = usize::try_from(score).capacity("attack requirement score exhausted");
+            best = best.max(Some(score));
+            // Successive augmentations have nonincreasing score gains.
+            // Once company is satisfied, later nonpositive gains cannot win.
+            if delta <= 0 {
+                break;
+            }
+        }
+    }
+    best
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -122,49 +201,5 @@ impl Game {
         self.active_planeswalker_attack_requirements()
             .filter(|row| row.attacker == attacker && row.defender == defender)
             .count()
-    }
-
-    // Above the normal assignment bound, look for an improvement that uses
-    // an unoccupied exact route and leaves all other selections fixed.
-    pub(super) fn can_improve_exact_attack(
-        &self,
-        actor: Player,
-        card: CardId,
-        selected: Option<CombatDefender>,
-    ) -> bool {
-        let attacker = self.object_ref(card);
-        let player = CombatDefender::Player(actor.other());
-        let (player_tax, walker_tax) = self.attack_controller_taxes(actor.other());
-        let player_score =
-            self.player_attack_preference(actor) + self.player_attack_requirement_count(card);
-        let selected_score = match selected {
-            Some(CombatDefender::Planeswalker(walker)) => {
-                self.specific_defender_attack_score(card, walker)
-            }
-            Some(CombatDefender::Player(_)) => player_score,
-            _ => 0,
-        };
-        if selected.is_some()
-            && selected != Some(player)
-            && player_tax == 0
-            && self.can_attack_defender(card, player)
-            && player_score > selected_score
-        {
-            return true;
-        }
-        walker_tax == 0
-            && self.active_planeswalker_attack_requirements().any(|row| {
-                let walker = row.defender;
-                let route = CombatDefender::Planeswalker(walker);
-                row.attacker == attacker
-                    && selected != Some(route)
-                    && self.on_battlefield(walker.card)
-                    && self.object_ref(walker.card) == walker
-                    && self.state.objects[walker.card as usize].controller == actor.other()
-                    && self.current_kinds(walker.card) & 64 != 0
-                    && self.attack_slot_free(walker, Some(card))
-                    && self.can_attack_defender(card, route)
-                    && self.specific_defender_attack_score(card, walker) > selected_score
-            })
     }
 }
