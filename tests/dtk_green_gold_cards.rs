@@ -13,10 +13,22 @@ fn counters(game: &Game, card: CardId) -> u64 {
     game.counter_count(card, CounterKind::PlusOne)
 }
 
+fn announced_public_object(game: &Game) -> CardId {
+    game.state
+        .announcing
+        .as_ref()
+        .unwrap()
+        .item
+        .source
+        .unwrap()
+        .id
+}
+
 fn morph(game: &mut Game, name: &str, generic: u32) -> ObjectRef {
     game.state.players[P.index()].mana = [8; 6];
     let card = put(game, P, name, Zone::Hand);
     act(game, Action::AnnounceMorph { card });
+    let card = announced_public_object(game);
     act(
         game,
         Action::PayCosts {
@@ -313,7 +325,21 @@ fn quartermasters_pay_a_counter_and_servant_transfers_its_death_snapshot() {
     cast(&mut game, servant, None);
     settle(&mut game);
     assert_eq!(stats(&game, servant), (1, 1));
-    activate(&mut game, quartermasters, 0, Some(Target::Card(servant)));
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: quartermasters,
+            ability: 0,
+            counter_payment: Counters::of(CounterKind::PlusOne, 1),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(servant),
+        },
+    );
+    pay(&mut game);
     assert_eq!(counters(&game, quartermasters), 1);
     assert_eq!(counters(&game, servant), 1);
     settle(&mut game);
@@ -436,6 +462,7 @@ fn sight_snapshots_toughness_and_press_preserves_its_remaining_target() {
     let opponent = put(&mut game, Q, "Aegis Turtle", Zone::Battlefield);
     put(&mut game, P, "Sight of the Scalelords", Zone::Battlefield);
     game.begin_step(Step::BeginCombat);
+    game.prepare_triggers();
     settle(&mut game);
     assert_eq!(stats(&game, first), (8, 8));
     assert!(game.keywords(first).contains(Keywords::VIGILANCE));
@@ -519,11 +546,13 @@ fn revealing_wind_privately_views_attackers_but_not_bench_and_fogs_either_choice
     let mut game = scenario(Q);
     let attacker = put(&mut game, Q, "Den Protector", Zone::Hand);
     let bench = put(&mut game, Q, "Segmented Krotiq", Zone::Hand);
-    for card in [attacker, bench] {
+    let [attacker, bench] = [attacker, bench].map(|card| {
         act(&mut game, Action::AnnounceMorph { card });
+        let public = announced_public_object(&game);
         pay(&mut game);
         settle(&mut game);
-    }
+        public
+    });
     let forest = put(&mut game, P, "Forest", Zone::Battlefield);
     let island = put(&mut game, P, "Island", Zone::Battlefield);
     let plains = put(&mut game, P, "Plains", Zone::Battlefield);
