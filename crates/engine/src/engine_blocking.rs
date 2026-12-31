@@ -836,7 +836,7 @@ impl Game {
     pub(super) fn blocks_complete(&self, taxes: &BlockTaxes) -> bool {
         self.open_slots().next().is_none()
             && !self.sole_blocker_needs_company()
-            && self.block_requirements_complete_with(taxes)
+            && self.block_requirements_complete(taxes)
     }
 
     pub(super) fn can_restart_blocks(&self, taxes: &BlockTaxes) -> bool {
@@ -844,7 +844,7 @@ impl Game {
             && (taxes.any()
                 || self.open_slots().next().is_some()
                 || self.sole_blocker_needs_company()
-                || !self.block_requirements_complete_with(taxes))
+                || !self.block_requirements_complete(taxes))
     }
 }
 
@@ -856,7 +856,9 @@ impl Game {
         available: &[BlockCandidate],
         selected: &BlockSelections,
     ) -> Option<usize> {
-        let other = available.iter().filter(|candidate| candidate.id != blocker);
+        let other = legality_work::rows(available)
+            .iter()
+            .filter(|candidate| candidate.id != blocker);
         let lower_bound = other.clone().map(|candidate| candidate.cost).min()?;
         let mut best = None;
         let mut queries = 0;
@@ -897,6 +899,7 @@ impl Game {
                     && self.can_block_pair(candidate.id, attack.card)
                 {
                     let mut price = candidate.cost;
+                    legality_work::charge(needed);
                     for slot in &mut cheapest[..needed] {
                         if price < *slot {
                             std::mem::swap(slot, &mut price);
@@ -908,7 +911,7 @@ impl Game {
                 }
             }
             if cheapest[needed - 1] != usize::MAX {
-                let cost = cheapest[..needed]
+                let cost = legality_work::rows(&cheapest[..needed])
                     .iter()
                     .copied()
                     .try_fold(0usize, usize::checked_add)
@@ -929,6 +932,7 @@ impl Game {
         selected: &BlockSelections,
         taxes: &BlockTaxes,
         selected_cost: u32,
+        fundable: &mut dyn FnMut(u32) -> bool,
     ) -> Option<u32> {
         let is_new = selected.used(blocker) == 0;
         let selected_count = selected.distinct_count() + usize::from(is_new);
@@ -948,7 +952,7 @@ impl Game {
             selected_count == 1 && needs.is_empty() && self.combat_requires_company(blocker);
         if needs.is_empty() && !company {
             return self
-                .block_requirements_preserved(blocker, attacker, taxes)
+                .block_requirements_preserved(blocker, attacker, taxes, selected_cost, fundable)
                 .then_some(selected_cost);
         }
         legality_work::charge(self.state.objects.len());
@@ -987,7 +991,7 @@ impl Game {
                     && self.can_block_pair(id, target)
             })?
         };
-        self.block_requirements_preserved(blocker, attacker, taxes)
+        self.block_requirements_preserved(blocker, attacker, taxes, selected_cost, fundable)
             .then(|| {
                 selected_cost
                     .checked_add(u32::try_from(extra).capacity("block tax exhausted"))

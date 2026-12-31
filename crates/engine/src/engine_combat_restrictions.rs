@@ -62,7 +62,7 @@ impl CombatPayment {
 /// potential blocker. A creature can block several attackers for one charge.
 pub(super) struct BlockTaxes {
     pub uniform: u32,
-    by_blocker: linear::IdMap<u32>,
+    by_blocker: linear::IdMap<(CardId, u32)>,
 }
 
 impl BlockTaxes {
@@ -76,8 +76,18 @@ impl BlockTaxes {
 
     pub(super) fn for_blocker(&self, id: CardId) -> u32 {
         self.uniform
-            .checked_add(self.by_blocker.get(u128::from(id)).copied().unwrap_or(0))
+            .checked_add(
+                self.by_blocker
+                    .get(u128::from(id))
+                    .map_or(0, |&(_, cost)| cost),
+            )
             .capacity("block tax exhausted")
+    }
+
+    pub(super) fn source_blockers(&self) -> impl Iterator<Item = CardId> + '_ {
+        legality_work::rows(self.by_blocker.values())
+            .iter()
+            .map(|&(id, _)| id)
     }
 }
 
@@ -344,7 +354,7 @@ impl Game {
                 && !object.tapped
                 && let amount @ 1.. = self.source_declaration_tax(id)
             {
-                *by_blocker.entry(u128::from(id)) = amount;
+                *by_blocker.entry(u128::from(id)) = (id, amount);
             }
         }
         BlockTaxes {

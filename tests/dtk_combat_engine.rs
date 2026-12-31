@@ -310,7 +310,7 @@ fn a_source_tax_does_not_hide_a_free_blockers_lure_requirement() {
     };
     let behemoth_card = Card::from_name("Bear Cub").unwrap();
     let _rules = fixture_rules::activate(&[(behemoth_card, &BEHEMOTH), (Card::GoblinPiker, &LURE)]);
-    for tapped in [false, true] {
+    for (tapped, available) in [(false, 0), (false, 2), (true, 2)] {
         let mut game = scenario(P);
         let lure = spawn(&mut game, P, Card::GoblinPiker, Zone::Battlefield);
         let ordinary = put(&mut game, P, "Hill Giant", Zone::Battlefield);
@@ -318,7 +318,7 @@ fn a_source_tax_does_not_hide_a_free_blockers_lure_requirement() {
         let irrelevant = spawn(&mut game, Q, behemoth_card, Zone::Battlefield);
         game.state.objects[irrelevant as usize].tapped = tapped;
         declare_attackers(&mut game, &[lure, ordinary]);
-        game.state.players[Q.index()].mana = [0; 6];
+        game.state.players[Q.index()].mana = [0, 0, 0, 0, 0, available];
 
         reject(
             &mut game,
@@ -534,4 +534,71 @@ fn paid_attackers_must_jointly_reassign_exact_walkers_at_the_same_total_price() 
             Some(CombatDefender::Planeswalker(second))
         );
     }
+}
+
+#[test]
+fn a_free_block_can_leave_an_independent_requirement_to_a_fundable_paid_blocker() {
+    const MUST_BE_BLOCKED: CardRules = CardRules {
+        effect: Effect::Creature(2, 2),
+        static_groups: &[StaticAbilityGroup {
+            line: 1,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::MustBeBlocked],
+        }],
+        ..CardRules::EMPTY
+    };
+    let definition = Card::from_name("Bear Cub").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (definition, &BEHEMOTH),
+        (Card::GoblinPiker, &MUST_BE_BLOCKED),
+    ]);
+    let mut game = scenario(P);
+    let required = spawn(&mut game, P, Card::GoblinPiker, Zone::Battlefield);
+    let ordinary = put(&mut game, P, "Hill Giant", Zone::Battlefield);
+    let free = put(&mut game, Q, "Grizzly Bears", Zone::Battlefield);
+    let paid = spawn(&mut game, Q, definition, Zone::Battlefield);
+    declare_attackers(&mut game, &[required, ordinary]);
+
+    let unrelated_block = Action::Block {
+        blocker: free,
+        attacker: ordinary,
+    };
+    game.state.players[Q.index()].mana = [0, 0, 0, 0, 0, 1];
+    reject(&mut game, unrelated_block.clone());
+    game.state.players[Q.index()].mana[5] = 2;
+    let mut tapped = game.clone();
+    tapped.state.objects[paid as usize].tapped = true;
+    reject(&mut tapped, unrelated_block.clone());
+
+    let before = game.snapshot();
+    let index = game
+        .legal_actions()
+        .iter()
+        .position(|action| action == &unrelated_block)
+        .unwrap();
+    let mut indexed = scenario(P);
+    indexed.restore(&before).unwrap();
+    indexed.apply_index(Q, indexed.revision(), index).unwrap();
+    act(&mut game, unrelated_block);
+    assert_eq!(game.snapshot(), indexed.snapshot());
+    reject(&mut game, Action::FinishBlockers);
+    act(
+        &mut game,
+        Action::Block {
+            blocker: paid,
+            attacker: required,
+        },
+    );
+    act(&mut game, Action::FinishBlockers);
+    assert_eq!(game.observe(Q).block_payment.unwrap().generic, 2);
+    act(
+        &mut game,
+        Action::PayBlockCost {
+            payment: [0, 0, 0, 0, 0, 2],
+        },
+    );
+    assert_eq!(
+        game.state.blocks.as_slice(),
+        &[(free, ordinary), (paid, required)]
+    );
 }

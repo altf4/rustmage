@@ -181,6 +181,7 @@ impl Game {
                                     &selected,
                                     taxes,
                                     selected_cost,
+                                    fundable,
                                 )
                                 .is_some_and(&mut *fundable);
                     }
