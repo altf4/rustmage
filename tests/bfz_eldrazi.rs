@@ -295,6 +295,97 @@ fn despoiler_gets_four_entry_counters_only_after_processing_two_cards() {
 }
 
 #[test]
+fn blight_herder_and_ruin_processor_use_their_printed_payment_sizes_and_rewards() {
+    let player = Player::P0;
+    let opponent = player.other();
+    for (name, amount, life, tokens, size) in [
+        ("Blight Herder", 2, 20, 3, (4, 5)),
+        ("Ruin Processor", 1, 25, 0, (7, 8)),
+    ] {
+        let mut game = scenario(player);
+        let processor = put(&mut game, player, name, Zone::Hand);
+        let exiles = ["Plains", "Island"].map(|name| put(&mut game, opponent, name, Zone::Exile));
+        let own = put(&mut game, player, "Mountain", Zone::Exile);
+        cast(&mut game, processor, None);
+        pass_pair(&mut game);
+        let choice = game.observe(player).processor_choice.unwrap();
+        assert_eq!(choice.remaining, amount);
+        assert!(choice.optional);
+        let mut declined = game.clone();
+        act(&mut declined, Action::DeclineProcessing);
+        settle(&mut declined);
+        assert_eq!(declined.state.players[player.index()].life, 20);
+        assert_eq!(declined.controlled_token_ids(player).count(), 0);
+        assert_eq!(declined.object_view(exiles[0]).zone, Zone::Exile);
+        let wrong = game.object_ref(own);
+        reject(&mut game, Action::ProcessExiledCard { object: wrong });
+        for &id in &exiles[..amount] {
+            let object = game.object_ref(id);
+            act(&mut game, Action::ProcessExiledCard { object });
+        }
+        assert_eq!(game.object_view(processor).zone, Zone::Stack);
+        for &id in &exiles[..amount] {
+            assert_eq!(game.object_view(id).zone, Zone::Graveyard);
+        }
+        assert_eq!(game.state.players[player.index()].life, life);
+        let scions = game.controlled_token_ids(player).collect::<Vec<_>>();
+        assert_eq!(scions.len(), tokens);
+        for id in scions {
+            let token = game.object_view(id);
+            assert!(token.has_subtype("Eldrazi") && token.has_subtype("Scion"));
+            assert_eq!((token.power, token.toughness, token.colors), (1, 1, 0));
+        }
+        settle(&mut game);
+        assert_eq!(stats(&game, processor), size);
+    }
+}
+
+#[test]
+fn void_winnower_rejects_even_spells_and_blockers_including_zero() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut spells = scenario(opponent);
+    let winnower = put(&mut spells, player, "Void Winnower", Zone::Battlefield);
+    let even = put(&mut spells, opponent, "Grizzly Bears", Zone::Hand);
+    let zero = put(&mut spells, opponent, "Ornithopter", Zone::Hand);
+    let odd = put(&mut spells, opponent, "Circuit Mender", Zone::Hand);
+    for card in [even, zero] {
+        reject(&mut spells, Action::AnnounceCast { card });
+    }
+    let mut gone = spells.clone();
+    gone.move_object(winnower, Zone::Exile);
+    assert!(
+        gone.legal_actions()
+            .contains(&Action::AnnounceCast { card: even })
+    );
+    assert!(
+        gone.legal_actions()
+            .contains(&Action::AnnounceCast { card: zero })
+    );
+    cast(&mut spells, odd, None);
+    settle(&mut spells);
+    assert!(spells.on_battlefield(odd));
+
+    let mut combat = scenario(player);
+    let winnower = put(&mut combat, player, "Void Winnower", Zone::Battlefield);
+    let zero = put(&mut combat, opponent, "Ornithopter", Zone::Battlefield);
+    let even = put(&mut combat, opponent, "Grizzly Bears", Zone::Battlefield);
+    let odd = put(&mut combat, opponent, "Circuit Mender", Zone::Battlefield);
+    assert_eq!(stats(&combat, winnower), (11, 9));
+    attack(&mut combat, winnower);
+    pass_pair(&mut combat);
+    let block = |blocker| Action::Block {
+        blocker,
+        attacker: winnower,
+    };
+    for blocker in [even, zero] {
+        reject(&mut combat, block(blocker));
+    }
+    act(&mut combat, block(odd));
+    act(&mut combat, Action::FinishBlockers);
+}
+
+#[test]
 fn sower_can_take_new_and_preexisting_lands_that_the_target_opponent_owns() {
     let player = Player::P0;
     let opponent = player.other();
