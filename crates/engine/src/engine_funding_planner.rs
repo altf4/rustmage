@@ -86,6 +86,7 @@ pub mod auto_tap {
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub struct Search<'a, 'g> {
     pub(super) world: &'a FundingState<'g>,
+    pub(super) modes: Option<&'a OnceCell<Vec<FundingMove>>>,
     pub(super) goal: &'a FundingGoal,
     pub(super) evidence: Option<u64>,
     pub(super) completion: &'a mut dyn FnMut(&FundingState<'g>) -> bool,

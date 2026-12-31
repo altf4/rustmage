@@ -1851,20 +1851,22 @@ pub(super) trait CharacteristicWorld {
     }
 
     fn has_ability_removal(&self) -> bool {
-        self.has_ability_removal_except_chosen_land_types()
-            || self.static_sources().iter().any(|&id| {
-                self.object(id).zone == Zone::Battlefield
-                    && self.object(id).card.static_fragments().any(|fragment| {
-                        matches!(
-                            fragment,
-                            crate::cards::StaticAbilityFragment::ChosenBasicLandType
+        ability_evaluation::has_ability_removal(self, || {
+            self.has_ability_removal_except_chosen_land_types()
+                || self.static_sources().iter().any(|&id| {
+                    self.object(id).zone == Zone::Battlefield
+                        && self.object(id).card.static_fragments().any(|fragment| {
+                            matches!(
+                                fragment,
+                                crate::cards::StaticAbilityFragment::ChosenBasicLandType
+                            )
+                        })
+                        && matches!(
+                            self.entry_value(self.reference(id)),
+                            Some(EntryChoiceValue::BasicLandType(_))
                         )
-                    })
-                    && matches!(
-                        self.entry_value(self.reference(id)),
-                        Some(EntryChoiceValue::BasicLandType(_))
-                    )
-            })
+                })
+        })
     }
 
     /// A land's own entry choice lasts for its incarnation. A query that

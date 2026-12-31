@@ -60,9 +60,18 @@ impl SourceClasses {
             && state.attack_enlist.is_none()
             && (neutral
                 || (providers.len() <= MAX_GRANTS
-                    && providers
-                        .iter()
-                        .all(|&id| world.object(id).attached_to.is_some())));
+                    && providers.iter().all(|&id| {
+                        // Choosing a basic type changes only the provider. Keep
+                        // its own modes distinct, and never extend the bounded
+                        // source prefix by grouping additional basic lands.
+                        if world.object(id).attached_to.is_some() {
+                            return true;
+                        }
+                        let mut fragments = world.definition(id).static_fragments();
+                        world.resources.len() <= MAX_CLASSES
+                            && matches!(fragments.next(), Some(F::ChosenBasicLandType))
+                            && fragments.next().is_none()
+                    })));
         let independent = basic
             && neutral
             && state.zone_rules.is_none()
