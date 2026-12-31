@@ -247,3 +247,61 @@ fn each_affordable_storage_quantity_appears_once_before_choosing_its_colors() {
     pay(&mut g);
     assert_eq!(g.counter_count(land, STORAGE), 8);
 }
+
+#[test]
+fn a_partial_colored_payment_can_reserve_nonadjacent_symbols_for_basic_lands() {
+    let _fixture = fixture_rules::activate(&[(Card::from_name("Rogue's Passage").unwrap(), &LAND)]);
+    for storage_first in [true, false] {
+        let (mut g, land) = game_with_land(6);
+        put(&mut g, P, "Maskwood Nexus", Zone::Battlefield);
+        let basics = ["Plains", "Plains", "Swamp", "Swamp"]
+            .map(|name| put(&mut g, P, name, Zone::Battlefield));
+        let dragon = put(&mut g, P, "Progenitus", Zone::Hand);
+        act(&mut g, Action::AnnounceCast { card: dragon });
+        for storage in [storage_first, !storage_first] {
+            if storage {
+                act(&mut g, start(land));
+                act(&mut g, Action::ChooseSourceCounterAmount { amount: 6 });
+                if !g.object_view(land).tapped {
+                    pay(&mut g);
+                }
+                let allocation = Action::ChooseMana {
+                    production: [0, 2, 0, 2, 2, 0],
+                };
+                assert!(g.legal_actions().contains(&allocation));
+                act(&mut g, allocation);
+            } else {
+                for basic in basics {
+                    choose(
+                        &mut g,
+                        |a| matches!(a,Action::ActivateMana{card,..} if *card==basic),
+                    );
+                }
+            }
+        }
+        pay(&mut g);
+        settle(&mut g);
+        assert!(g.on_battlefield(dragon));
+        assert_eq!(g.state.players[0].mana, [0; 6]);
+    }
+}
+
+#[test]
+fn total_storage_output_can_exceed_one_pool_column() {
+    let _fixture = fixture_rules::activate(&[(Card::from_name("Rogue's Passage").unwrap(), &LAND)]);
+    let amount = u64::from(u32::MAX) + 1;
+    let (mut g, land) = game_with_land(amount);
+    let mixed = [u32::MAX, 1, 0, 0, 0, 0];
+    let mut direct = g.clone();
+    act(&mut direct, tap(land, amount, mixed));
+    assert_eq!(direct.state.players[0].mana, mixed);
+    act(&mut g, start(land));
+    assert_eq!(g.source_counter_choice().unwrap().maximum, amount);
+    act(&mut g, Action::ChooseSourceCounterAmount { amount });
+    if !g.object_view(land).tapped {
+        pay(&mut g);
+    }
+    act(&mut g, Action::ChooseMana { production: mixed });
+    assert_eq!(g.state.players[0].mana, mixed);
+    assert_eq!(g.counter_count(land, STORAGE), 0);
+}
