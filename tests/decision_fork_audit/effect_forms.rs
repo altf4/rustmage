@@ -56,6 +56,13 @@ fn keep_a_land_in_a_permanent_type_slot(audit: &mut Audit) {
     t.act(Action::ChooseEffectObject {
         object: creature_ref,
     });
+    let leyline = t.game().object_ref(t.id(STARTER));
+    assert_eq!(t.kind(), K::EffectChoice);
+    assert_eq!(
+        t.game().observe(P1).effect_choice.unwrap().candidates,
+        [leyline]
+    );
+    t.act(Action::ChooseEffectObject { object: leyline });
     assert_eq!(t.game().object_view(artifact).zone, Zone::Graveyard);
     assert_eq!(t.game().object_view(land).zone, Zone::Battlefield);
     assert_eq!(t.game().object_view(creature).zone, Zone::Battlefield);

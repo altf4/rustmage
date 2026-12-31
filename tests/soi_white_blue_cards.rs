@@ -1,7 +1,7 @@
 //! Played Shadows over Innistrad white and blue card scenarios.
 use crate::support::*;
 use rustmage as _;
-use rustmage_core::cards::authored::CardRules;
+use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
 
 const P: Player = Player::P0;
@@ -713,8 +713,14 @@ fn mass_return_uses_chosen_x_for_every_nonland_without_targeting() {
     const RETURN: CardRules = CardRules {
         effect: Effect::Spell(
             TargetPlan::NONE,
-            &[Instruction::ReturnNonlandsAtMostManaValue(AmountValue::ChosenX)],
+            &[Instruction::ReturnNonlandsAtMostManaValue(
+                AmountValue::ChosenX,
+            )],
         ),
+        extras: &CardExtras {
+            x_symbols: 1,
+            ..CardExtras::EMPTY
+        },
         ..CardRules::EMPTY
     };
     let definition = Card::from_name("Entrancing Melody").unwrap();
