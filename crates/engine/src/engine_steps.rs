@@ -653,6 +653,16 @@ impl Game {
         ) {
             return false;
         }
+        if condition.event() == TriggerCondition::OtherControlledCreatureTurnedFaceUp
+            && !item.event_object.as_ref().is_some_and(|event| {
+                let object = event.object;
+                self.on_battlefield(object.card)
+                    && self.object_ref(object.card) == object
+                    && self.is_creature(object.card)
+            })
+        {
+            return false;
+        }
         if condition.event() == TriggerCondition::CreatureDiesWithPowerGreaterThanSource
             && self.item_amount(AmountValue::DeathPowerAboveSource, item) == 0
         {

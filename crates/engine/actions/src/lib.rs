@@ -1206,4 +1206,5 @@ define_actions! {
     AnnounceSourceGraveyardMorph { card: CardId, source: ObjectRef, play_kind: SourcePlayKind },
     BeginMorphFaceUp { object: ObjectRef, cost: ManaCost },
     AttemptHiddenLinkedMorph { source: ObjectRef, marker: u64 },
+    ChooseGraveyardSourceReturn { face_down: bool },
 }

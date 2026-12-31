@@ -7479,6 +7479,11 @@ impl Game {
                     .choice
                     .as_ref()
                     .or_rollback("pending choice");
+                if choice.kind == EffectChoiceKind::ReturnGraveyardSourceFaceUpOrDown {
+                    return emit(Action::ChooseGraveyardSourceReturn { face_down: false })
+                        || emit(Action::ChooseGraveyardSourceReturn { face_down: true })
+                        || emit(Action::FinishEffectChoice);
+                }
                 if choice.kind == EffectChoiceKind::OrderExiledTypeReplacements {
                     return self
                         .exiled_type_candidates(player)
@@ -12797,6 +12802,10 @@ impl Game {
             | Action::SelectLand { object }
             | Action::SelectResolutionExile { object }
             | Action::BottomHandCard { object } => self.choose_effect_object(actor, object),
+            Action::ChooseGraveyardSourceReturn { face_down } => {
+                self.finish_graveyard_source_return(Some(face_down));
+                self.try_run_program().map_err(Error::InvalidState)?;
+            }
             Action::FinishEffectChoice => {
                 let choice = self
                     .state
@@ -12834,6 +12843,9 @@ impl Game {
                     }
                     EffectChoiceKind::ReturnDifferentNamedPermanents => {
                         self.finish_graveyard_return_selection();
+                    }
+                    EffectChoiceKind::ReturnGraveyardSourceFaceUpOrDown => {
+                        self.finish_graveyard_source_return(None);
                     }
                     EffectChoiceKind::ExileControlledPermanentsRemember
                     | EffectChoiceKind::ExileOwnedControlledPermanentsRemember

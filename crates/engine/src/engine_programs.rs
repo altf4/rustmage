@@ -1893,6 +1893,7 @@ impl Game {
                     | TriggerCondition::PermanentYouControlTurnedFaceUp
                     | TriggerCondition::AnyPermanentTurnedFaceUp
                     | TriggerCondition::SelfOrControlledCreatureTurnedFaceUp
+                    | TriggerCondition::OtherControlledCreatureTurnedFaceUp
                     | TriggerCondition::YouTurnPermanentFaceUp
                     | TriggerCondition::YouManifestDread
                     | TriggerCondition::YouForetell
@@ -9509,6 +9510,11 @@ impl Game {
                 }
                 Instruction::ReturnDepartedPermanentFaceDown => {
                     self.return_departed_permanent_face_down(&item);
+                }
+                Instruction::MayReturnGraveyardSourceFaceUpOrDown => {
+                    if self.start_graveyard_source_return(&item) {
+                        return Ok(());
+                    }
                 }
                 Instruction::MayTurnControlledCreatureFaceUp => {
                     if self.start_effect_choice(

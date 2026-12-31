@@ -66,6 +66,18 @@ impl Game {
             ability.condition.origin() == Some(TargetZone::Graveyard)
                 && matches!(
                     ability.condition.event(),
+                    TriggerCondition::PermanentYouControlTurnedFaceUp
+                        | TriggerCondition::OtherControlledCreatureTurnedFaceUp
+                        | TriggerCondition::AnyPermanentTurnedFaceUp
+                        | TriggerCondition::YouTurnPermanentFaceUp
+                )
+        }) {
+            self.register_graveyard_turn_up_source(id);
+        }
+        if triggers.iter().any(|ability| {
+            ability.condition.origin() == Some(TargetZone::Graveyard)
+                && matches!(
+                    ability.condition.event(),
                     TriggerCondition::SpellCast { .. }
                         | TriggerCondition::InstantSorceryCastOrCopied(_)
                         | TriggerCondition::SpellCastOrLandPlayed
@@ -179,6 +191,7 @@ impl Game {
     /// Ceasing a token/card copy is not a zone change, but must release its
     /// graveyard observer indexes before the reusable object slot is occupied.
     pub(super) fn unregister_graveyard_sources(&mut self, id: CardId) {
+        self.unregister_graveyard_turn_up_source(id);
         self.forget_ability_target_source(id);
         if self.state.cast_sources.contains(&id) {
             self.state.cast_sources.retain(|&source| source != id);

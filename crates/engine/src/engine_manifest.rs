@@ -233,7 +233,18 @@ pub(super) struct ManifestState {
     pub last_face_up: Option<ObjectRef>,
     pub temporary_opposing_look: [bool; 2],
     /// A face-up event whose counter replacements have not finished yet.
-    pub face_up_completion: Option<(ObjectRef, Player, u32)>,
+    pub face_up_completion: Option<FaceUpCompletion>,
+    /// Only exact graveyard incarnations with a printed turn-up trigger.
+    pub graveyard_turn_up_sources: legality_work::Rows<ObjectRef>,
+}
+
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct FaceUpCompletion {
+    pub object: ObjectRef,
+    pub player: Player,
+    pub x: u32,
+    pub was_creature: bool,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl ManifestState {
@@ -245,6 +256,7 @@ impl ManifestState {
         std::mem::size_of::<Self>()
             + (self.permanents.len() + self.spells.len()) * std::mem::size_of::<FaceDownPermanent>()
             + std::mem::size_of_val(self.masked_copy_recipes.as_slice())
+            + std::mem::size_of_val(self.graveyard_turn_up_sources.as_slice())
             + self.last_event.as_ref().map_or(0, |event| {
                 std::mem::size_of::<ManifestDreadEvent>()
                     + event.graveyard_cards.len() * std::mem::size_of::<ObjectRef>()
@@ -846,6 +858,12 @@ impl Game {
         if physical.kind_mask() & (4 | 8) != 0 {
             return false;
         }
+        let turn = FaceUpCompletion {
+            object,
+            player,
+            x,
+            was_creature: self.is_creature(object.card),
+        };
         // Evaluate the resulting copy and layer state without exposing a half
         // completed face-up transition to an affected player's choice.
         let mut prospective = self.clone();
@@ -890,7 +908,7 @@ impl Game {
                 .manifest
                 .as_mut()
                 .or_rollback("manifest")
-                .face_up_completion = Some((object, player, x));
+                .face_up_completion = Some(turn);
             let mode = if self.state.resolving.is_some() {
                 replacements::ResumeMode::Program
             } else {
@@ -899,7 +917,7 @@ impl Game {
             self.stage_counter_placements(vec![placement], mode);
         } else {
             self.materialize_face_up(object);
-            self.queue_face_up_triggers(object, player, x);
+            self.queue_face_up_triggers(turn);
         }
         true
     }
@@ -979,7 +997,7 @@ impl Game {
     }
 
     pub(super) fn finish_face_up_counter_replacement(&mut self) {
-        let Some((object, player, x)) = self
+        let Some(turn) = self
             .state
             .manifest
             .as_mut()
@@ -987,9 +1005,32 @@ impl Game {
         else {
             return;
         };
-        self.queue_face_up_triggers(object, player, x);
+        self.queue_face_up_triggers(turn);
     }
-    fn queue_face_up_triggers(&mut self, object: ObjectRef, player: Player, x: u32) {
+
+    pub(super) fn register_graveyard_turn_up_source(&mut self, id: CardId) {
+        let object = self.object_ref(id);
+        let state = self.state.manifest.get_or_insert_with(Default::default);
+        if !state.graveyard_turn_up_sources.contains(&object) {
+            state.graveyard_turn_up_sources.push(object);
+        }
+    }
+
+    pub(super) fn unregister_graveyard_turn_up_source(&mut self, id: CardId) {
+        if let Some(state) = &mut self.state.manifest {
+            state
+                .graveyard_turn_up_sources
+                .retain(|object| object.card != id);
+        }
+    }
+
+    fn queue_face_up_triggers(&mut self, turn: FaceUpCompletion) {
+        let FaceUpCompletion {
+            object,
+            player,
+            x,
+            was_creature,
+        } = turn;
         let Some(turned) = self.state.objects.get(object.card as usize) else {
             return;
         };
@@ -1001,11 +1042,9 @@ impl Game {
         self.state.players[player.index()]
             .turn_facts
             .face_down_entry_or_turn_up = true;
-        self.state
-            .manifest
-            .get_or_insert_with(Default::default)
-            .last_face_up = Some(object);
-        let ids: Vec<_> = self
+        let state = self.state.manifest.get_or_insert_with(Default::default);
+        state.last_face_up = Some(object);
+        let mut ids: Vec<_> = self
             .state
             .objects
             .iter()
@@ -1013,6 +1052,18 @@ impl Game {
             .filter(|(_, source)| source.zone == Zone::Battlefield)
             .map(|(id, _)| id as CardId)
             .collect();
+        if let Some(state) = &self.state.manifest {
+            ids.extend(
+                state
+                    .graveyard_turn_up_sources
+                    .iter()
+                    .filter_map(|&source| {
+                        (self.state.objects[source.card as usize].zone == Zone::Graveyard
+                            && self.object_ref(source.card) == source)
+                            .then_some(source.card)
+                    }),
+            );
+        }
         for (source, grant) in self.indexed_trigger_sources(&ids) {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
                 let matched = match ability.condition.event() {
@@ -1026,6 +1077,12 @@ impl Game {
                     }
                     TriggerCondition::SelfOrControlledCreatureTurnedFaceUp => {
                         source.reference == object || (creature && source.controller == controller)
+                    }
+                    TriggerCondition::OtherControlledCreatureTurnedFaceUp => {
+                        source.reference != object
+                            && source.controller == controller
+                            && was_creature
+                            && creature
                     }
                     TriggerCondition::AnyPermanentTurnedFaceUp => true,
                     TriggerCondition::PermanentYouControlTurnedFaceUp

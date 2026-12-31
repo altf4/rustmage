@@ -446,6 +446,7 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             | Action::ChooseArmy { .. }
             | Action::ChooseJace { .. }
             | Action::SelectGraveyardReturn { .. }
+            | Action::ChooseGraveyardSourceReturn { .. }
             | Action::ChooseEffectObject { .. }
             | Action::ProcessExiledCard { .. }
             | Action::ProcessExiledPile { .. }

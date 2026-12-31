@@ -173,6 +173,57 @@ impl EffectPicks<'_> {
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 impl Game {
+    pub(super) fn start_graveyard_source_return(&mut self, item: &SpellView) -> bool {
+        let Some(source) = item.source.map(|source| source.object) else {
+            return false;
+        };
+        if self.state.objects[source.card as usize].owner != item.controller
+            || self
+                .source_return_entry(source, Zone::Graveyard, false, None)
+                .is_none()
+        {
+            return false;
+        }
+        let choice = EffectChoice::new(
+            source,
+            EffectChoiceKind::ReturnGraveyardSourceFaceUpOrDown,
+            1,
+        );
+        self.state.active_resolution_mut().choice = Some(Box::new(choice));
+        self.state.pending = Pending::EffectChoice {
+            player: item.controller,
+        };
+        true
+    }
+
+    pub(super) fn finish_graveyard_source_return(&mut self, face_down: Option<bool>) {
+        let resolution = self.state.active_resolution_mut();
+        let choice = resolution
+            .choice
+            .take()
+            .or_rollback("graveyard source return choice");
+        let source = choice.source;
+        let owner = resolution.item.controller;
+        let Some(face_down) = face_down else {
+            return;
+        };
+        let current = &self.state.objects[source.card as usize];
+        if current.zone != Zone::Graveyard
+            || current.owner != owner
+            || self.object_ref(source.card) != source
+        {
+            return;
+        }
+        let entry = if face_down {
+            self.face_down_entry(source, owner, manifest::FaceDownCause::OtherEffect, true)
+        } else {
+            self.source_return_entry(source, Zone::Graveyard, false, None)
+        };
+        if let Some(entry) = entry {
+            self.stage_entries(vec![entry], None);
+        }
+    }
+
     pub(super) fn finish_power_difference_boost(&mut self) {
         let Some(effect) = self
             .state
@@ -6607,6 +6658,8 @@ impl Game {
         let candidates = self.choice_hint(|| {
             if choice.kind == EffectChoiceKind::OrderExiledTypeReplacements {
                 self.exiled_type_candidates(actor).collect()
+            } else if choice.kind == EffectChoiceKind::ReturnGraveyardSourceFaceUpOrDown {
+                vec![choice.source]
             } else {
                 self.effect_candidates(choice, actor)
                     .filter(|object| {
@@ -6645,6 +6698,7 @@ impl Game {
                 || matches!(
                     choice.kind,
                     EffectChoiceKind::ReturnUpToGraveyardToHand { .. }
+                        | EffectChoiceKind::ReturnGraveyardSourceFaceUpOrDown
                         | EffectChoiceKind::HandCreatures { .. }
                         | EffectChoiceKind::SaddleRider(SaddleRiderEffect::BlinkSourceAndUpToOne)
                 ),

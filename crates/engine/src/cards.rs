@@ -3018,6 +3018,8 @@ pub enum EffectChoiceKind {
     TransformAnyControlledWithSubtypes(&'static [&'static str]),
     CloakFromHand,
     TurnControlledCreatureFaceUp,
+    /// Choose how to return the exact resolving source from its owner's graveyard.
+    ReturnGraveyardSourceFaceUpOrDown,
     TransformPermanent(TransformationFilter),
     AttemptTransformPermanent(TransformationFilter),
     OrderTransformations(TransformationFilter),
@@ -7933,6 +7935,8 @@ pub enum Instruction {
     TurnSourceFaceUpOrExile,
     /// Return the actual permanent card that entered a graveyard in this event.
     ReturnDepartedPermanentFaceDown,
+    /// The resolving trigger may return its exact graveyard source face up or face down.
+    MayReturnGraveyardSourceFaceUpOrDown,
     TurnEntryResultFaceUp,
     MayTurnControlledCreatureFaceUp,
     LookAtOpposingFaceDownCreaturesUntilEndOfTurn,
@@ -16172,6 +16176,9 @@ pub enum TriggerCondition {
     PermanentYouControlTurnedFaceUp,
     AnyPermanentTurnedFaceUp,
     SelfOrControlledCreatureTurnedFaceUp,
+    /// Another controlled creature turned face up. It must be a creature at the
+    /// status change and when this trigger resolves.
+    OtherControlledCreatureTurnedFaceUp,
     YouTurnPermanentFaceUp,
     FaceDownPermanentEntersOrTurnsUpYou,
     YouManifestDread,
