@@ -2857,6 +2857,7 @@ pub enum CostMatch {
     OtherKinds(u16),
     /// A live color, including when the cost object is multicolored.
     Color(ChoiceColor),
+    ColorCount(ColorCount),
     WithoutSubtype(&'static str),
     Token,
     TokenWithSubtype(&'static str),
@@ -2870,6 +2871,7 @@ pub enum CostMatch {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub enum CostAction {
     Sacrifice,
+    SacrificePermanents(u16),
     Discard,
     ReturnToHand,
     TapPermanents(u16),
@@ -3939,6 +3941,10 @@ impl EffectChoiceKind {
                 ..
             } => Self::Sacrifice,
             Self::FilteredCost {
+                action: CostAction::SacrificePermanents(count),
+                ..
+            } => Self::SacrificePermanents(u32::from(count)),
+            Self::FilteredCost {
                 action: CostAction::Discard,
                 ..
             } => Self::Discard,
@@ -4010,6 +4016,7 @@ impl EffectChoiceKind {
                     CostMatch::AllKinds(mask) => kinds & mask == *mask,
                     CostMatch::OtherKinds(mask) => !is_source && kinds & mask != 0,
                     CostMatch::Color(color) => colors() & (1 << color.index()) != 0,
+                    CostMatch::ColorCount(count) => count.matches(colors()),
                     CostMatch::WithoutSubtype(name) => !subtypes.has(card, name),
                     CostMatch::Token => token,
                     CostMatch::TokenWithSubtype(name) => token && subtypes.has(card, name),
@@ -10008,6 +10015,10 @@ pub enum Instruction {
     ExileBattlefieldUntilSourceLeaves {
         filters: &'static [BattlefieldFilter],
     },
+    /// Use current power to select an untargeted batch of creatures.
+    ExileCreaturesUntilSourceLeaves {
+        minimum_power: i32,
+    },
     /// Count only linked cards actually moved to a graveyard, then create tokens.
     LinkedExileToGraveyardTokens {
         token: Card,
@@ -12184,6 +12195,7 @@ pub enum StatValue {
     ControlledCreatureKeywordCount(Keywords),
     /// The same count excluding this exact source incarnation.
     OtherControlledCreatureKeywordCount(Keywords),
+    ControlledColorlessCreatures,
     /// Colorless creatures you control excluding this exact object.
     OtherControlledColorlessCreatures,
     /// Current controlled creatures meeting the power threshold.

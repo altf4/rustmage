@@ -4,6 +4,52 @@ use rustmage_core::cards::authored::CardRules;
 use rustmage_core::{cards::*, engine::*};
 
 const GREEN_TWO: Mana = [0, 0, 0, 0, 2, 0];
+
+const COLORLESS_POWER: CardRules = CardRules {
+    effect: Effect::Creature(0, 5),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Cda,
+        fragments: &[StaticAbilityFragment::DynamicStats(DynamicStats {
+            power: Some(StatExpr {
+                value: StatValue::ControlledColorlessCreatures,
+                multiplier: 1,
+                offset: 0,
+            }),
+            toughness: None,
+        })],
+    }],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn colorless_creature_power_counts_the_source_only_when_it_qualifies() {
+    let creature = Card::from_name("Ornithopter").unwrap();
+    let _rules = fixture_rules::activate(&[(creature, &COLORLESS_POWER)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, creature, Zone::Hand);
+    put(&mut game, player, "Manalith", Zone::Battlefield);
+    put(
+        &mut game,
+        player.other(),
+        "Phyrexian Walker",
+        Zone::Battlefield,
+    );
+    assert_eq!(stats(&game, source).0, 0);
+    put(&mut game, player, "Phyrexian Walker", Zone::Battlefield);
+    assert_eq!(stats(&game, source).0, 1);
+    game.move_object(source, Zone::Battlefield);
+    assert_eq!(stats(&game, source).0, 2);
+
+    let color = put(&mut game, player, "Cerulean Wisps", Zone::Hand);
+    cast(&mut game, color, Some(Target::Card(source)));
+    settle(&mut game);
+    assert_eq!(stats(&game, source).0, 1);
+    game.finish_cleanup();
+    assert_eq!(stats(&game, source).0, 2);
+}
+
 const ABILITY: ActivatedAbility = ActivatedAbility {
     origin: ActivationOrigin::Battlefield,
     guard: ActivationGuard::Always,

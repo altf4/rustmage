@@ -18510,7 +18510,14 @@ impl Game {
                     self.exile_target_and_matching_nonlands_until_source_leaves(&item);
                 }
                 Instruction::ExileBattlefieldUntilSourceLeaves { filters } => {
-                    self.exile_battlefield_until_source_leaves(&item, filters)
+                    self.exile_battlefield_until_source_leaves(&item, filters, None)
+                }
+                Instruction::ExileCreaturesUntilSourceLeaves { minimum_power } => {
+                    self.exile_battlefield_until_source_leaves(
+                        &item,
+                        &[BattlefieldFilter::CREATURE],
+                        Some(minimum_power),
+                    );
                 }
                 Instruction::ExileSourceAndMatchingBattlefieldAndGraveyards { kinds, maximum } => {
                     let maximum = self.item_amount(maximum, &item);

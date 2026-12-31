@@ -3,6 +3,52 @@ use crate::support::*;
 use rustmage as _;
 use rustmage_core::cards::authored::{CardExtras, CardRules};
 use rustmage_core::{cards::*, engine::*};
+
+const EXILE_HIGH_POWER: CardRules = CardRules {
+    effect: Effect::Permanent,
+    triggers: &[TriggeredAbility::enters(&[
+        Instruction::ExileCreaturesUntilSourceLeaves { minimum_power: 5 },
+    ])],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn creature_exile_until_source_leaves_uses_current_power_without_targeting() {
+    let artifact = Card::from_name("Manalith").unwrap();
+    let _rules = fixture_rules::activate(&[(artifact, &EXILE_HIGH_POWER)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, artifact, Zone::Hand);
+    let at_cutoff = put(&mut game, player, "Baneslayer Angel", Zone::Battlefield);
+    let above_cutoff = put(
+        &mut game,
+        player.other(),
+        "Colossal Dreadmaw",
+        Zone::Battlefield,
+    );
+    let below_cutoff = put(&mut game, player.other(), "Hill Giant", Zone::Battlefield);
+    cast(&mut game, source, None);
+    pass_pair(&mut game);
+    assert_eq!(game.state.stack.len(), 1);
+
+    let mut source_left = game.clone();
+    source_left.move_object(source, Zone::Graveyard);
+    settle(&mut source_left);
+    assert!(source_left.on_battlefield(at_cutoff));
+    assert!(source_left.on_battlefield(above_cutoff));
+
+    settle(&mut game);
+    assert_eq!(game.object_view(at_cutoff).zone, Zone::Exile);
+    assert_eq!(game.object_view(above_cutoff).zone, Zone::Exile);
+    assert!(game.on_battlefield(below_cutoff));
+    game.move_object(source, Zone::Graveyard);
+    settle(&mut game);
+    for (id, player) in [(at_cutoff, player), (above_cutoff, player.other())] {
+        assert!(game.on_battlefield(id));
+        assert_eq!(game.object_view(id).controller, player);
+    }
+}
+
 const ABILITY: ActivatedAbility = ActivatedAbility {
     origin: ActivationOrigin::Battlefield,
     guard: ActivationGuard::Always,
