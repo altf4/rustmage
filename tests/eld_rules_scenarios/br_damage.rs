@@ -159,14 +159,23 @@ fn champion_prevents_simultaneous_damage_only_from_sources_whose_damage_can_be_p
     let bypass = Card::from_name("Bear Cub").unwrap();
     let _rules = fixture_rules::activate(&[(bypass, &BYPASS)]);
     let mut game = scenario(P0);
+    let earlier = put(&mut game, P0, "Undergrowth Champion", Zone::Battlefield);
+    game.add_counter(earlier, CounterKind::PlusOne, 1);
     let champion = put(&mut game, P1, "Undergrowth Champion", Zone::Battlefield);
     game.add_counter(champion, CounterKind::PlusOne, 1);
     game.add_counter(champion, CounterKind::Shield, 1);
     let legal = put(&mut game, P1, "Grizzly Bears", Zone::Battlefield);
     let unpreventable = spawn(&mut game, P0, bypass, Zone::Battlefield);
-    let hits = [(legal, 2), (unpreventable, 1)].map(|(dealer, amount)| DamageEvent {
+    // The active player's hit resolves first and builds the slot index before
+    // the defending player orders the two different prevention classes.
+    let hits = [
+        (legal, earlier, 2),
+        (legal, champion, 2),
+        (unpreventable, champion, 1),
+    ]
+    .map(|(dealer, recipient, amount)| DamageEvent {
         source: game.damage_source(dealer),
-        target: Target::Card(champion),
+        target: Target::Card(recipient),
         amount,
         combat: true,
         preventable: true,
@@ -174,7 +183,7 @@ fn champion_prevents_simultaneous_damage_only_from_sources_whose_damage_can_be_p
     game.apply_damage_batch(&hits);
     game.advance_replacements(false);
     let source = game.object_ref(champion);
-    for index in [0, 1] {
+    for index in [1, 2] {
         let mut ordered = game.clone();
         act(&mut ordered, Action::ChooseDamageEvent { index });
         act(
@@ -182,6 +191,8 @@ fn champion_prevents_simultaneous_damage_only_from_sources_whose_damage_can_be_p
             Action::ChooseReplacement { source, ability: 0 },
         );
         assert_eq!(ordered.state.pending, Pending::Priority);
+        assert_eq!(ordered.object_view(earlier).damage, 0);
+        assert_eq!(ordered.counter_count(earlier, CounterKind::PlusOne), 0);
         assert_eq!(ordered.object_view(champion).damage, 1);
         // Both effects' extra counter removals still apply to unpreventable damage.
         assert_eq!(ordered.counter_count(champion, CounterKind::PlusOne), 0);
