@@ -11591,6 +11591,9 @@ impl Game {
                 Instruction::ReturnBattlefieldCountOpposingControllers(filters) => {
                     self.return_battlefield_group(&item, filters, false, None, true);
                 }
+                Instruction::ReturnNonlandsAtMostManaValue(amount) => {
+                    self.return_nonlands_at_most_mana_value(&item, amount);
+                }
                 Instruction::AffectBattlefieldGroup {
                     group,
                     predicates,

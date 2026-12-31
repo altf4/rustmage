@@ -8123,6 +8123,8 @@ pub enum Instruction {
     /// Return the group simultaneously, saving the number of opposing controllers
     /// whose permanents actually moved to hand as MovedCount.
     ReturnBattlefieldCountOpposingControllers(&'static [BattlefieldFilter]),
+    /// Return all nonlands at or below a sampled mana value in one batch.
+    ReturnNonlandsAtMostManaValue(AmountValue),
     /// Damage the other live creatures of the current or last-known target controller.
     DamageOtherCreaturesOfTargetController {
         group: u16,
@@ -11413,6 +11415,7 @@ impl Instruction {
             | Self::DestroyManaValueExactly { amount: value, .. }
             | Self::DestroyNonlandsAtMostManaValue(value)
             | Self::DestroyTargetsAtMostManaValue(value)
+            | Self::ReturnNonlandsAtMostManaValue(value)
             | Self::Discard {
                 amount: DiscardAmount::Cards(value),
                 ..
