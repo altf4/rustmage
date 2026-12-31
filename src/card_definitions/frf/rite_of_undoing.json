@@ -73,6 +73,7 @@
   },
   "complete": true,
   "rules_tests": [
-    "frf_white_blue_cards::rite_of_undoing_delves_for_four_and_checks_each_nonland_independently"
+    "frf_white_blue_cards::rite_of_undoing_delves_for_four_and_checks_each_nonland_independently",
+    "frf_white_blue_cards::rite_of_undoing_returns_the_aura_and_blanked_creature_together"
   ]
 }

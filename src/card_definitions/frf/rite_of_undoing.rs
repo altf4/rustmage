@@ -10,11 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 ..ObjectTarget::OPPONENTS
             })),
         ]),
-        &[
-            Instruction::RETURN_TO_HAND,
-            Instruction::SelectGroup(1),
-            Instruction::RETURN_TO_HAND,
-        ],
+        &[Instruction::all_targets(TargetMove::Hand)],
     ),
     extras: &CardExtras {
         has_delve: true,
