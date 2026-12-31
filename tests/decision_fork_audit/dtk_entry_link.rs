@@ -60,6 +60,9 @@ pub(super) fn exercise(audit: &mut Audit) {
     t.act(Action::ChooseEntryExile { object: linked });
     let source = t.game().object_ref(t.id("Hill Giant"));
     let exiled = t.game().object_ref(linked.card);
+    let links = t.game().observe(P1).linked_exile;
+    assert_eq!(links.len(), 1);
+    assert_eq!((links[0].source, links[0].exiled), (source, exiled));
     assert_eq!(t.game().object_view(source.card).power, 3);
 
     t.until(K::Attackers);

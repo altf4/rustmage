@@ -97,6 +97,12 @@ fn mandatory_public_entry_exile_links_only_the_live_successful_card() {
     let source = game.object_ref(lore);
     assert_eq!(game.object_view(sorcery).zone, Zone::Exile);
     assert_eq!(game.object_view(instant).zone, Zone::Graveyard);
+    let links = game.observe(other).linked_exile;
+    assert_eq!(links.len(), 1);
+    assert_eq!(
+        (links[0].source, links[0].exiled),
+        (source, game.object_ref(sorcery))
+    );
     assert_eq!(stats(&game, lore), (3, 3));
 
     let mut taken = game.clone();
