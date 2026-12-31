@@ -165,7 +165,7 @@ fn guardian_taps_for_any_land_but_skips_untap_for_a_departed_island() {
         settle(&mut game);
         assert!(game.object_view(theirs).tapped);
         assert_eq!(game.object_view(land).zone, Zone::Hand);
-        game.begin_turn();
+        game.finish_cleanup();
         assert_eq!(game.object_view(theirs).tapped, skip);
     }
 }

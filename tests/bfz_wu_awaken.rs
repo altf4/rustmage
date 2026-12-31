@@ -154,7 +154,7 @@ fn awaken_draw_and_extra_turn_require_the_only_target_to_survive() {
             );
         } else {
             assert_eq!(ordinary.object_view(spell).zone, Zone::Exile);
-            ordinary.begin_turn();
+            ordinary.finish_cleanup();
             assert_eq!(ordinary.state.active, PLAYER);
         }
         assert_eq!(ordinary.object_view(land).kinds, LAND_KIND);
@@ -170,7 +170,7 @@ fn awaken_draw_and_extra_turn_require_the_only_target_to_survive() {
             invalid.state.players[PLAYER.index()].cards_drawn_this_turn,
             0
         );
-        invalid.begin_turn();
+        invalid.finish_cleanup();
         assert_eq!(invalid.state.active, OTHER);
 
         settle(&mut game);
@@ -179,7 +179,7 @@ fn awaken_draw_and_extra_turn_require_the_only_target_to_survive() {
             assert_eq!(game.state.players[PLAYER.index()].cards_drawn_this_turn, 2);
         } else {
             assert_eq!(game.object_view(spell).zone, Zone::Exile);
-            game.begin_turn();
+            game.finish_cleanup();
             assert_eq!(game.state.active, PLAYER);
             awakened(&game, land, counters);
         }
@@ -195,7 +195,7 @@ fn planar_outburst_spares_land_creatures_and_awakens_after_the_sweep() {
     let outburst = put(&mut game, PLAYER, "Planar Outburst", Zone::Hand);
     let ally = put(&mut game, PLAYER, "Grizzly Bears", Zone::Battlefield);
     let foe = put(&mut game, OTHER, "Grizzly Bears", Zone::Battlefield);
-    let survivor = put(&mut game, OTHER, "Darksteel Myr", Zone::Battlefield);
+    let survivor = put(&mut game, OTHER, "Darksteel Colossus", Zone::Battlefield);
     awaken(
         &mut game,
         discovery,
@@ -236,10 +236,10 @@ fn rush_of_ice_skips_one_untap_even_if_the_target_is_already_tapped() {
     );
     settle(&mut game);
     awakened(&game, land, 3);
-    game.begin_turn();
+    game.finish_cleanup();
     assert!(game.object_view(victim).tapped);
-    game.begin_turn();
-    game.begin_turn();
+    game.finish_cleanup();
+    game.finish_cleanup();
     assert!(!game.object_view(victim).tapped);
 }
 

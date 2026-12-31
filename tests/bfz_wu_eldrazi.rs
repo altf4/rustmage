@@ -134,10 +134,10 @@ fn adverse_conditions_resolves_with_zero_targets_and_only_affects_surviving_targ
     settle(&mut game);
     scions(&game, 1);
     assert!(game.object_view(second).tapped);
-    game.begin_turn();
+    game.finish_cleanup();
     assert!(game.object_view(second).tapped);
-    game.begin_turn();
-    game.begin_turn();
+    game.finish_cleanup();
+    game.finish_cleanup();
     assert!(!game.object_view(second).tapped);
 }
 
