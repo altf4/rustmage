@@ -527,8 +527,22 @@ fn indexed_ability_observers_keep_both_legacy_packet_orders_and_primary_objects(
         (0, second, vec![ability]),
         (1, observer, vec![ability, DamageSourceRef::Object(second)]),
     ];
-    assert_eq!(game.state.pending_triggers.len(), expected.len());
-    for (packet, (slot, primary, related)) in game.state.pending_triggers.iter().zip(expected) {
+    assert_eq!(game.state.pending, Pending::OrderTriggers { player });
+    let packets = &game.state.ordering_triggers;
+    assert_eq!(packets.len(), expected.len());
+    let menu: Vec<_> = game
+        .legal_actions()
+        .into_iter()
+        .filter_map(|action| match action {
+            Action::PutTrigger { id } => Some(id),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        menu,
+        packets.iter().map(|packet| packet.id).collect::<Vec<_>>()
+    );
+    for (packet, (slot, primary, related)) in packets.iter().zip(expected) {
         let event = packet.event_object.as_ref().unwrap();
         assert_eq!(packet.kind, StackKind::TriggeredAbility { ability: slot });
         assert_eq!(packet.source.unwrap().object, observer);
