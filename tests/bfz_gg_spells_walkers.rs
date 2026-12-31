@@ -388,6 +388,40 @@ fn sylvan_scrying_selects_nonbasic_land_and_reveals_the_card_taken_to_hand() {
 }
 
 #[test]
+fn selecting_both_brutal_expulsion_modes_grants_two_riku_choices() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let riku = put(&mut game, player, "Riku of Many Paths", Zone::Battlefield);
+    let expulsion = put(&mut game, player, "Brutal Expulsion", Zone::Hand);
+    let bounced = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    let damaged = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+
+    act(&mut game, Action::AnnounceCast { card: expulsion });
+    act(&mut game, Action::ChooseMode { mode: 2 });
+    act(&mut game, target(bounced));
+    act(&mut game, target(damaged));
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pay(&mut game);
+
+    // Grow Riku and create a Bird with its two-mode cast trigger.
+    act(&mut game, Action::ChooseMode { mode: 6 });
+    settle(&mut game);
+    assert_eq!(game.counter_count(riku, CounterKind::PlusOne), 1);
+    assert!(game.keywords(riku).contains(Keywords::TRAMPLE));
+    assert_eq!(
+        game.controlled_token_ids(player)
+            .filter(|id| game.has_subtype(*id, "Bird"))
+            .count(),
+        1
+    );
+    assert_eq!(game.object_view(bounced).zone, Zone::Hand);
+    assert_eq!(game.object_view(damaged).zone, Zone::Exile);
+}
+
+#[test]
 fn brutal_expulsion_returns_an_uncounterable_spell_and_exiles_even_after_prevented_damage() {
     let player = Player::P0;
     let enemy = player.other();

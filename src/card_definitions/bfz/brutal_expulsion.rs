@@ -27,6 +27,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             ],
         },
     ]),
+    mode_counts: Some(&[1, 1, 2]),
     extras: &CardExtras {
         devoid: true,
         ..CardExtras::EMPTY

@@ -98,6 +98,7 @@
     }
   ],
   "rules_tests": [
-    "bfz_gg_spells_walkers::brutal_expulsion_returns_an_uncounterable_spell_and_exiles_even_after_prevented_damage"
+    "bfz_gg_spells_walkers::brutal_expulsion_returns_an_uncounterable_spell_and_exiles_even_after_prevented_damage",
+    "bfz_gg_spells_walkers::selecting_both_brutal_expulsion_modes_grants_two_riku_choices"
   ]
 }

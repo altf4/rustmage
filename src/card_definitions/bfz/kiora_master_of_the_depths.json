@@ -138,6 +138,7 @@
     }
   ],
   "rules_tests": [
+    "bfz_gg_spells_walkers::kiora_untaps_optional_groups_and_reveals_four_for_creatures_and_lands",
     "bfz_gg_spells_walkers::kioras_emblem_gives_each_of_the_three_octopuses_its_own_optional_fight"
   ]
 }
