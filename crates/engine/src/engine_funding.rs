@@ -8788,17 +8788,13 @@ impl Game {
         if resource >= world.resources.len() {
             return Some(false);
         }
-        let proposed = if let Some(amount) = requested {
-            // Query the amount independently of the eventual allocation.
-            Some(Action::AnnounceMana {
-                card,
-                ability: key.ability,
-                counter_payment: Counters::of(kind, amount),
-                production: [0; 6],
-            })
-        } else {
-            None
-        };
+        // Query the amount independently of the eventual allocation.
+        let proposed = requested.map(|amount| Action::AnnounceMana {
+            card,
+            ability: key.ability,
+            counter_payment: Counters::of(kind, amount),
+            production: [0; 6],
+        });
         // Candidate allocations for the same counter payment are contiguous.
         // Expose each quantity only once, after finding a valid allocation.
         let mut proven = None;
