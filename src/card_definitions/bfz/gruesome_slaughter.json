@@ -19,7 +19,7 @@
     "oracle_text_sha256": "44719ef3b755e72ee16404024f792da2ff13ee687b31c6d558d11c412e8545aa"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -96,5 +96,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
       "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
     }
+  ],
+  "rules_tests": [
+    "bfz_eldrazi::gruesome_slaughter_grants_a_tap_ability_only_to_its_colorless_cohort"
   ]
 }

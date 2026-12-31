@@ -19,7 +19,7 @@
     "oracle_text_sha256": "41739076a677c2724d07f34d40a3ba97488f49e2e702ab369dce9345f96c641a"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -146,5 +146,8 @@
       "path": "Mage/src/main/java/mage/watchers/Watcher.java",
       "sha256": "9f13c8d5e69444bab89de1c7fd22feb9370606b56bb89fd6816f98439415868f"
     }
+  ],
+  "rules_tests": [
+    "bfz_eldrazi::conduit_tutors_only_large_colorless_creatures_and_reduces_the_first_creature"
   ]
 }

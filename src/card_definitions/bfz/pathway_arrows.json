@@ -19,7 +19,7 @@
     "oracle_text_sha256": "37eef4cec182296c78f5d11dbb417fbc2278e80d5af3d1e4c7e782c8eb7fde54"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -116,5 +116,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
       "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
     }
+  ],
+  "rules_tests": [
+    "bfz_artifacts::pathway_arrows_grants_the_bearer_an_ability_and_taps_only_a_colorless_creature_hit"
   ]
 }

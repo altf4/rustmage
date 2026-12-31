@@ -19,7 +19,7 @@
     "oracle_text_sha256": "453d26ae556b41ea61deacb0d721614236bb0d4557574733182493783cab8370"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -101,5 +101,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetControlledPermanent.java",
       "sha256": "a3c23d23924140312c07b798cd975b7c1bd3b5fad30eed623d5b75f375b923e9"
     }
+  ],
+  "rules_tests": [
+    "bfz_eldrazi::bane_exiles_two_permanents_that_the_defender_controls_and_chooses"
   ]
 }

@@ -19,7 +19,7 @@
     "oracle_text_sha256": "7317bc67b3abad9d1b732a0edfcbca52a928c0e214889cf0a65a072048158603"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -121,5 +121,8 @@
       "path": "Mage/src/main/java/mage/game/permanent/Permanent.java",
       "sha256": "ae9259afa26bffad5163ced5f8b655c2bab0e44106eb320dd43afa5fdc6499cf"
     }
+  ],
+  "rules_tests": [
+    "bfz_artifacts::hedron_blade_adds_stats_and_triggers_once_for_multiple_colorless_blockers"
   ]
 }

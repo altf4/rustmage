@@ -19,7 +19,7 @@
     "oracle_text_sha256": "26ca7d85322b4c9d037b3791f53a522ea24cf06d6803903e3681bb288c902e44"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -101,5 +101,8 @@
       "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanent.java",
       "sha256": "be43af93538e7f5e57ca39f418aa0888d40b8b4d2692ba1db84daed07ea9574f"
     }
+  ],
+  "rules_tests": [
+    "bfz_eldrazi::titans_presence_reveals_a_colorless_creature_and_checks_power_again_at_resolution"
   ]
 }

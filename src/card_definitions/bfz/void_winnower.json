@@ -19,7 +19,7 @@
     "oracle_text_sha256": "624c6520d82268898dfbf34947fe9bc28cb9628d37c2bee3f2427dfc7ff12a39"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
@@ -101,5 +101,8 @@
       "path": "Mage/src/main/java/mage/game/stack/Spell.java",
       "sha256": "7613dc12a6650f28f30cddca34bc409021108489792961eb4a7a7bcf9e747099"
     }
+  ],
+  "rules_tests": [
+    "bfz_eldrazi::void_winnower_rejects_even_spells_and_blockers_including_zero"
   ]
 }
