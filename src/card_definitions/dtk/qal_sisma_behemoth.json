@@ -71,5 +71,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "b0df89e9daf9f956d84e77d57ea22b131294c69ce781604102331dc3bf8f2e17"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::qal_sisma_charges_the_declaring_player_to_attack_or_block"
+  ]
 }

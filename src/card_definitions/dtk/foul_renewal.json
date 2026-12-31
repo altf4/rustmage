@@ -106,5 +106,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "6a1e1e27d6cd8e4c66d7ed83c85899d13b40b4c24ec7103c26465ab9c532fb9d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::foul_renewal_and_volcanic_vision_use_their_exact_returned_cards"
+  ]
 }

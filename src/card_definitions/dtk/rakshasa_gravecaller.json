@@ -66,5 +66,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "330aeb7973a28dd693e6d3a0826e4804aff538be3e3e380f884652159bb3fd71"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::exploit_pays_only_for_an_actual_victim_and_resolves_a_distinct_black_payoff"
+  ]
 }

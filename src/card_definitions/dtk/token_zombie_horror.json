@@ -36,5 +36,8 @@
     "response_sha256": "a01aff056f6e96bd7e2155b4b9e823df0d77f4db1ed1cbbc703a8eea767da581",
     "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::zombie_horror_factory_uses_its_battlefield_creation_size"
+  ]
 }

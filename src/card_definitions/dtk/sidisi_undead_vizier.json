@@ -81,5 +81,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "4d29ce712ead0e05dc48a5336c30bfa915ec2fc1055a338b97991586f09e64c7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::sidisi_can_self_exploit_and_choose_whether_to_search_privately"
+  ]
 }

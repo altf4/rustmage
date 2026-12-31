@@ -106,5 +106,8 @@
     "response_sha256": "c02d8bcd9274c04b45eb220e73b5e7708c17d864183cbaa23aa9bb943d216cae",
     "oracle_text_sha256": "dcf5c9dfb3cfe4b53f0ae1252ccdbffdbfdd6f0cb0a7be5a6b854030078b1efa"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_black_red_cards::trove_plays_a_linked_land_and_only_one_linked_spell_from_the_same_incarnation"
+  ]
 }
