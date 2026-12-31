@@ -1,5 +1,5 @@
-//! Manual fixed-output mana activations which select one permanent subtype
-//! as a sacrifice after payment has opened. The allocator cannot select it.
+//! Manual fixed-output mana activations which select a sacrifice after
+//! payment has opened. The allocator cannot select it.
 use super::*;
 
 // Whole-world checks have a constant allowance independent of the number of
@@ -16,7 +16,7 @@ fn selected_sacrifice(
         return None;
     };
     (spec.kind == EffectChoiceKind::Sacrifice
-        && (spec.filter == SacrificeFilter::CREATURE || spec.filter.subtype.is_some())
+        && (spec.filter == SacrificeFilter::CREATURE || spec.filter.has_subtype_requirements())
         && spec.filter.keywords == Keywords::NONE
         && ability.origin == ActivationOrigin::Battlefield
         && ability.guard == ActivationGuard::Always
@@ -48,9 +48,7 @@ impl FundingState<'_> {
             && candidate.controller == self.actor
             && (!filter.source_only || source == object)
             && (!filter.other || source != object)
-            && filter
-                .subtype
-                .is_none_or(|subtype| self.subtypes(object.card).has(candidate.card, subtype))
+            && self.matches_sacrifice_subtypes(object.card, candidate.card, filter)
             && filter.matches_kinds_and_token(
                 CharacteristicWorld::kinds(self, object.card),
                 candidate.is_token(),

@@ -733,7 +733,7 @@ impl FundingState<'_> {
         spec.kind == EffectChoiceKind::ExileControlledOrGraveyard
             && spec.filter.other
             && spec.filter.keywords == Keywords::NONE
-            && spec.filter.subtype.is_none()
+            && !spec.filter.has_subtype_requirements()
             && c.clauses.iter().filter(|row| !row.paid).all(|row| {
                 matches!(
                     row.clause,
@@ -1266,19 +1266,24 @@ impl FundingState<'_> {
                 destination == Zone::Exile && self.graveyard_exile_prohibited(r.card);
             return vec![((!prevented && !cannot_exile).then_some(destination), None)];
         }
-        let own = o.card.zone_replacement();
-        let own_available = o.zone != Zone::Battlefield || self.printed_abilities_available(r.card);
-        let shuffle = own_available && own == Some(ZoneReplacementRule::RevealShuffleSelf);
-        let exile_self = own_available
-            && (own == Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard)
-                || o.zone == Zone::Battlefield
-                    && matches!(
-                        own,
-                        Some(
-                            ZoneReplacementRule::ExileSelfCreatureDeath
-                                | ZoneReplacementRule::ExileSelfDeathWithCounters { .. }
-                        )
-                    ));
+        let hidden = o.zone == Zone::Exile && self.game.exiled_face_down(*r);
+        let own = if hidden {
+            None
+        } else {
+            o.card
+                .zone_replacement()
+                .filter(|_| o.zone != Zone::Battlefield || self.printed_abilities_available(r.card))
+        };
+        let shuffle = own == Some(ZoneReplacementRule::RevealShuffleSelf);
+        let exile_self = own == Some(ZoneReplacementRule::ExileSelfInsteadOfGraveyard)
+            || o.zone == Zone::Battlefield
+                && matches!(
+                    own,
+                    Some(
+                        ZoneReplacementRule::ExileSelfCreatureDeath
+                            | ZoneReplacementRule::ExileSelfDeathWithCounters { .. }
+                    )
+                );
         let providers = if o.zone == Zone::Hand {
             legality_work::rows(
                 discard_providers.get_or_init(|| zone_replacements::hand_graveyard_providers(self)),
@@ -1299,7 +1304,7 @@ impl FundingState<'_> {
                         (o.is_card() || o.is_token()) && p.controller == o.owner
                     }
                     Some(ZoneReplacementRule::ExileControllerGraveyardCyclingCards) => {
-                        o.is_card() && p.controller == o.owner
+                        !hidden && o.is_card() && p.controller == o.owner
                             && zone_replacements::has_available_cycling(self, r.card)
                     }
                     Some(
@@ -1327,7 +1332,7 @@ impl FundingState<'_> {
                             && p.controller != o.controller
                     }
                     Some(ZoneReplacementRule::ExileInstantSorceryCards) => {
-                        kinds & 12 != 0 && o.is_card()
+                        !hidden && kinds & 12 != 0 && o.is_card()
                     }
                     _ => false,
                 }
@@ -2352,8 +2357,12 @@ impl FundingState<'_> {
                     4
                 }
                 CastCostClause::Additional
-                    if c.additional
-                        .is_some_and(|a| matches!(a.kind, EffectChoiceKind::UntapCreatures(_))) =>
+                    if c.additional.is_some_and(|a| {
+                        matches!(
+                            a.kind,
+                            EffectChoiceKind::UntapCreatures(_) | EffectChoiceKind::ProcessExiled
+                        )
+                    }) =>
                 {
                     4
                 }
@@ -3000,6 +3009,17 @@ impl FundingState<'_> {
         let Some(mut spec) = c.additional else {
             return true;
         };
+        if spec.kind == EffectChoiceKind::ProcessExiled {
+            // Pay the opaque exile selection after other costs. Funding needs
+            // only public zone membership and ownership, never a hidden face.
+            return remaining.is_empty()
+                && (0..self.game.state.objects.len()).any(|id| {
+                    let object = self.object(id as CardId);
+                    object.zone == Zone::Exile
+                        && object.owner == c.actor.other()
+                        && object.is_card()
+                });
+        }
         if let EffectChoiceKind::UntapCreatures(amount) = spec.kind {
             // This activation cost is chosen last, after mana and the printed
             // source tap. Its entries are independent since all untap together.
@@ -4563,12 +4583,13 @@ impl Game {
         let ordered_material_mana = printed_discard.is_some()
             || additional.is_some_and(|s| {
                 matches!(
-                    s.kind,
+                    s.kind.payment_kind(),
                     EffectChoiceKind::BeholdMany(_)
                         | EffectChoiceKind::BeholdAndExile
                         | EffectChoiceKind::ChooseControlledOrWarpedCreature
                         | EffectChoiceKind::ChooseControlledOrRevealCreature
                         | EffectChoiceKind::RevealCreatureCard
+                        | EffectChoiceKind::ProcessExiled
                 )
             });
         let ordered_additional = ordered_material_mana

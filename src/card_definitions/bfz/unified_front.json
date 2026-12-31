@@ -1,0 +1,68 @@
+{
+  "name": "Unified Front",
+  "catalogue_id": 18680,
+  "oracle_id": "1f514b02-7827-4087-a6b7-bd6a3f520a64",
+  "facts_sha256": "40dab1bb6ae2ee64f0ea0014b53bd33249f828029b2e8a72017c5bb726733137",
+  "physical_metadata_sha256": "639fc054a1ac57a872485b4c14bea737dee23e498fe19b4d34250c64be32665b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/u/UnifiedFront.java",
+  "java_sha256": "130682d7c2b900b16f1a13d1e8fa72361fd376c7b241477694ad950a2b34e0c0",
+  "scryfall_reference": {
+    "scryfall_id": "53472387-6909-462e-8183-02fd1d45126e",
+    "set": "bfz",
+    "collector_number": "53",
+    "uri": "https://scryfall.com/card/bfz/53/unified-front?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/53472387-6909-462e-8183-02fd1d45126e",
+    "type_line": "Sorcery",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "85e7d28ab50a0bf37cc0f1ea9b1ed69a6f56988499dd64bf90863143474e541b",
+    "oracle_text_sha256": "8993215c0cda0f140024b6acb60ce011cc1ea3746b74ac944aac9ebc02e67dcd"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_spells_and_combat::unified_front_ignores_colorless_spending_and_creates_one_rally_event_per_ally"
+  ],
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/dynamicvalue/common/ColorsOfManaSpentToCastCount.java",
+      "sha256": "92b55d92985654d437785d464387ae3c981b4a2542a0f9780c8710b3b7819f8b"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/Effect.java",
+      "sha256": "92f49363848fa1b18215e3a0d516923e10d917638a38e5bbad73f274f6a1e917"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/CreateTokenEffect.java",
+      "sha256": "3e8f27f61963a5e18ee548f257aebd310e6fd141c1a5798beb9f8c53f838ece3"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/AbilityWord.java",
+      "sha256": "d71138cdcee404732e2f78b64762f4c82dcc64d44324db381a40d113b08562a5"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/game/permanent/token/KorAllyToken.java",
+      "sha256": "fa7446baef02ef251b4f0125c7fee46f71cb138fab5c8f66addcbfe37463d3fb"
+    }
+  ]
+}

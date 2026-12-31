@@ -360,6 +360,7 @@ impl Game {
                     }
                 }
             }
+            self.group_face_down_exile_arrivals(&events);
         }
         self.remember_linked_exile_events(item, &events);
         events

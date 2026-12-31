@@ -151,6 +151,9 @@ check_record!(
 
 check_record!(miracle::DrawLook, switch [], replay [player, cards]);
 
+// Public pile choices are replayed before random cards are sampled at payment.
+check_record!(processor::Selection, switch [], replay [amount, picked, continuation]);
+
 check_record!(
     programs::LibraryChoice,
     switch [],
@@ -598,6 +601,7 @@ const _: fn(&effect_choices::ExileNameSearch) = |search| match search {
         owner: _,
         name: _,
         remember_exiles: _,
+        draw_for_hand: _,
     }
     | effect_choices::ExileNameSearch::RegisteredMatch {
         owner: _,
@@ -719,7 +723,13 @@ check_record!(
 check_record!(
     replacements::DamageRedirectionRecipients,
     switch [],
-    replay [by_player, by_target]
+    replay [by_player, by_target, counter_prevention]
+);
+
+check_record!(
+    replacements::CounterPreventionIndex,
+    switch [],
+    replay [positions, applied]
 );
 
 check_record!(

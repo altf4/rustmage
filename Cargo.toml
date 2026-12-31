@@ -651,3 +651,11 @@ path = "tests/suite_ogw_scenarios.rs"
 [[test]]
 name = "ogw_complete_games"
 path = "tests/ogw_complete_games.rs"
+
+[[test]]
+name = "bfz_scenarios"
+path = "tests/suite_bfz_scenarios.rs"
+
+[[test]]
+name = "bfz_complete_games"
+path = "tests/bfz_complete_games.rs"

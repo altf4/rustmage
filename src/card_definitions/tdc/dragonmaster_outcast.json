@@ -8,5 +8,8 @@
     "revision": "e287b66bab60272ac7c043510fc0051a87a6b68a",
     "definition_sha256": "da74ff6751d8ad2a5233b2275fedb9105582d04b847d4f387f4387b8844430da"
   },
-  "physical_metadata_sha256": "5246fa33504d38fb5d2c8b88a0669d309ae72dfe0989bf69e4c89bdc972a4bae"
+  "physical_metadata_sha256": "5246fa33504d38fb5d2c8b88a0669d309ae72dfe0989bf69e4c89bdc972a4bae",
+  "rules_tests": [
+    "bfz_br_red_interactions::dragonmaster_outcast_checks_six_lands_twice_before_creating_a_flying_five_five"
+  ]
 }

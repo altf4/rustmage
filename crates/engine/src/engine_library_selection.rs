@@ -257,6 +257,9 @@ impl Game {
                 LibrarySelectionFilter::NonlandPermanent => {
                     crate::cards::nonland_permanent(self.current_kinds(id))
                 }
+                LibrarySelectionFilter::BasicLand => {
+                    self.current_kinds(id) & crate::cards::LAND_KIND != 0 && c.is_basic_land()
+                }
                 LibrarySelectionFilter::ManaValueAtMost(maximum) => {
                     self.object_mana_value(id) <= maximum
                 }
@@ -1699,6 +1702,27 @@ impl Game {
         }
         let f = self
             .state
+            .active_resolution()
+            .selection
+            .as_ref()
+            .or_rollback("selection");
+        if f.destination == LibraryPickDestination::Top && f.spec.reveal && !f.public && !f.ordering
+        {
+            let owner = f.owner;
+            // Ordering the chosen and unchosen library cards is private (CR 401.4).
+            // Reveal the chosen identities without publishing their selection order.
+            let mut revealed = f
+                .selected
+                .iter()
+                .map(|object| self.state.objects[object.card as usize].card)
+                .collect::<Vec<_>>();
+            revealed.sort_unstable();
+            for card in revealed {
+                self.record_zone_reveal(card, owner, Zone::Library);
+            }
+        }
+        let f = self
+            .state
             .resolving
             .as_mut()
             .or_rollback("active resolution")
@@ -1956,6 +1980,7 @@ impl Game {
         let chooser = self.state.active_resolution().item.controller;
         let remembers_hand = f.completion.tracks_hand_selection();
         let private_top_pick = !f.public && f.destination == LibraryPickDestination::Top;
+        let revealed_top_pick = f.spec.reveal && f.selected.len() == 1;
         let preserves_looked_top = private_top_pick
             && ((f.selected.is_empty() && f.spec.remainder == LibraryRemainder::Keep)
                 || self.library_card_count(owner) == 1);
@@ -2150,6 +2175,7 @@ impl Game {
                     }
                 }
             }
+            self.group_face_down_exiles(exiled.iter().copied());
             self.state.active_resolution_mut().remembered_objects =
                 (!exiled.is_empty()).then(|| exiled.into());
         }
@@ -2170,6 +2196,7 @@ impl Game {
                     );
                 }
             }
+            self.group_face_down_exile_arrivals(&events);
         }
         if f.destination == LibraryPickDestination::Hideaway {
             let events = self.move_objects_raw(&ids, Zone::Exile);
@@ -2308,7 +2335,11 @@ impl Game {
             && self.top_library_card(owner) == Some(top.card)
             && self.object_ref(top.card) == top
         {
-            self.remember_private_library_top(owner, chooser, top);
+            if revealed_top_pick {
+                self.remember_library_top(owner, top);
+            } else {
+                self.remember_private_library_top(owner, chooser, top);
+            }
         }
     }
     fn library_selected_to_hand(&mut self, frame: &LibrarySelection) {

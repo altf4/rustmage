@@ -49,6 +49,105 @@ fn activate(card: CardId, ability: u16) -> Action {
     }
 }
 
+const FILTERED_SACRIFICES: CardRules = CardRules {
+    effect: Effect::Creature(1, 4),
+    activated: &[
+        ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::FilteredCost {
+                        action: CostAction::Sacrifice,
+                        any: &[CostMatch::ColorCount(ColorCount::Exactly(0))],
+                    },
+                    filter: SacrificeFilter::OTHER_CREATURE,
+                }),
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::gain_life(1)],
+        ),
+        ActivatedAbility::untargeted(
+            ActivationCost {
+                additional: Some(AdditionalCost {
+                    kind: EffectChoiceKind::FilteredCost {
+                        action: CostAction::SacrificePermanents(2),
+                        any: &[CostMatch::Subtype("Scion")],
+                    },
+                    filter: SacrificeFilter {
+                        subtype: Some("Eldrazi"),
+                        ..SacrificeFilter::ANY
+                    },
+                }),
+                ..ActivationCost::ZERO
+            },
+            &[Instruction::gain_life(2)],
+        ),
+    ],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn filtered_sacrifices_require_live_color_and_the_full_subtype_intersection() {
+    let body = Card::from_name("Ornithopter").unwrap();
+    let _rules = fixture_rules::activate(&[(body, &FILTERED_SACRIFICES)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let source = spawn(&mut game, player, body, Zone::Battlefield);
+    let colored = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let alien = put(&mut game, player, "Eldrazi Devastator", Zone::Battlefield);
+    let scion = spawn(
+        &mut game,
+        player,
+        Card::from_catalogue_id(15990),
+        Zone::Battlefield,
+    );
+    reject(&mut game, activate(source, 1));
+    let changeling = put(&mut game, player, "Littjara Kinseekers", Zone::Battlefield);
+    for (mode, chosen, invalid) in [
+        (0, &[alien][..], &[source, colored][..]),
+        (1, &[scion, changeling][..], &[alien, colored][..]),
+    ] {
+        let mut branch = game.clone();
+        act(&mut branch, activate(source, mode));
+        if branch.legal_actions().contains(&Action::BeginOrderedCosts) {
+            act(&mut branch, Action::BeginOrderedCosts);
+        }
+        if matches!(branch.state.pending, Pending::CastCosts { .. }) {
+            choose(&mut branch, |action| {
+                matches!(action, Action::ChooseCastCost { .. })
+            });
+        }
+        for &id in invalid {
+            let object = branch.object_ref(id);
+            reject(&mut branch, Action::ChooseAdditionalCost { object });
+        }
+        for &id in chosen {
+            let object = branch.object_ref(id);
+            let choice = Action::ChooseAdditionalCost { object };
+            let mut indexed = branch.clone();
+            apply_indexed(&mut indexed, &choice);
+            act(&mut branch, choice);
+            assert_eq!(branch.snapshot(), indexed.snapshot());
+        }
+        if branch
+            .legal_actions()
+            .contains(&Action::FinishAdditionalCostGroup)
+        {
+            act(&mut branch, Action::FinishAdditionalCostGroup);
+        }
+        if matches!(branch.state.pending, Pending::PayCosts { .. }) {
+            pay(&mut branch);
+        }
+        settle(&mut branch);
+        assert_eq!(
+            branch.state.players[player.index()].life,
+            21 + i128::from(mode)
+        );
+        for &id in chosen {
+            assert!(!branch.on_battlefield(id));
+        }
+    }
+}
+
 fn apply_indexed(game: &mut Game, action: &Action) {
     let index = game
         .legal_actions()

@@ -1,0 +1,53 @@
+{
+  "name": "Expedition Envoy",
+  "catalogue_id": 18568,
+  "oracle_id": "8bc7c769-33e0-4482-95fc-b344b772e174",
+  "facts_sha256": "9c022177ebaee8f16f00cec70ab2b5426f47dad1d4e838b08485ae6ef4c95388",
+  "physical_metadata_sha256": "1cb3da23e6431fd82b605c5b6ea96cbb5b9af86d42c62090e36519159ceb4a81",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/e/ExpeditionEnvoy.java",
+  "java_sha256": "66206907c8774f1b20dae330e74c1668921e5a80f7095db712743e18dace5dbb",
+  "scryfall_reference": {
+    "scryfall_id": "41193ef1-1619-4448-9905-26b05079c79a",
+    "set": "bfz",
+    "collector_number": "24",
+    "uri": "https://scryfall.com/card/bfz/24/expedition-envoy?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/41193ef1-1619-4448-9905-26b05079c79a",
+    "type_line": "Creature — Human Scout Ally",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "85e7d28ab50a0bf37cc0f1ea9b1ed69a6f56988499dd64bf90863143474e541b",
+    "oracle_text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_rally_landfall::each_rally_source_sees_itself_and_friendly_allies_but_not_opponents"
+  ],
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/MageInt.java",
+      "sha256": "db2532ca3078df78c1348df6edbbedfe24f51a5694fe5f8a0e2e8dba7015b140"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/SubType.java",
+      "sha256": "be30aa51ffe000d8bfffe5038b5df426d285a78fdc07061029c9d8d7a01892d2"
+    }
+  ]
+}

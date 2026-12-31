@@ -1,0 +1,58 @@
+{
+  "name": "Roil's Retribution",
+  "catalogue_id": 18639,
+  "oracle_id": "38e43d06-33f1-4672-b0be-b0ea8bf36291",
+  "facts_sha256": "c9731e42602747e350ef4fd2d4bc92cec5ad10dd15f3b8b5a3f7e14373aadcc4",
+  "physical_metadata_sha256": "92ee3dddd0c5f25dc27ee336815ef70f13fd216ecab903fb09714858ac883f0b",
+  "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+  "java_source": "Mage.Sets/src/mage/cards/r/RoilsRetribution.java",
+  "java_sha256": "f24f3415e544523dac0e5e76a390acf03a23e5ca659a9ffb18bb8c1eae1d7c65",
+  "scryfall_reference": {
+    "scryfall_id": "c0de575e-d955-48da-8fc8-05d7398bd261",
+    "set": "bfz",
+    "collector_number": "45",
+    "uri": "https://scryfall.com/card/bfz/45/roils-retribution?utm_source=api",
+    "card_api": "https://api.scryfall.com/cards/c0de575e-d955-48da-8fc8-05d7398bd261",
+    "type_line": "Instant",
+    "source_page": "https://api.scryfall.com/cards/search?q=set%3Abfz+lang%3Aen+game%3Apaper&unique=prints&order=set&include_variations=true",
+    "response_sha256": "85e7d28ab50a0bf37cc0f1ea9b1ed69a6f56988499dd64bf90863143474e541b",
+    "oracle_text_sha256": "9a097d32cbf1f43d32b914cfa353e4a6ce5b29eff7bc19df47153626b3d393f3"
+  },
+  "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_spells_and_combat::roils_retribution_divides_five_between_attacker_and_blocker"
+  ],
+  "xmage_dependencies": [
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/abilities/effects/common/DamageMultiEffect.java",
+      "sha256": "8abe9d89813203699d21532058cc5a3ffb2fc4cd247dc3cd960a076863a96818"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardImpl.java",
+      "sha256": "7901ebec3da385c68e1ccf207feb95d1a19e14febb3419fccf1a13098c082d54"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/cards/CardSetInfo.java",
+      "sha256": "b3521fc116a6d640c607f4b276415d3f0dd838bbddb831afef8a3fdc272a31af"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/constants/CardType.java",
+      "sha256": "91ac0d97c24ca1d348db19c44402567797a1929d2075dfe9fb837d62be2e1f45"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/filter/StaticFilters.java",
+      "sha256": "c37c0bf0ea99fe000c8262cedbb3375bd188ca48267e45eafd0eee2a34d3b105"
+    },
+    {
+      "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
+      "path": "Mage/src/main/java/mage/target/common/TargetCreaturePermanentAmount.java",
+      "sha256": "39059e7727fb6a2d73dd37bf6e148419181fa315f60da40642d94c49adff7fb0"
+    }
+  ]
+}
