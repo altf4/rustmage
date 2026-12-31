@@ -1,9 +1,9 @@
 {
   "name": "Somberwald Alpha",
-  "catalogue_id": 18818,
+  "catalogue_id": 18833,
   "oracle_id": "11b12954-dd1b-4c50-8433-15d8c1a15e29",
   "facts_sha256": "fd4a094e94c9cd0f34a178d0bbfdebcd358dda49243d9bf5b3bf825408de18de",
-  "physical_metadata_sha256": "480ec2b14da85f3eb916d5605559b877f42e888ce04bd3630c9ac7b2df29b0be",
+  "physical_metadata_sha256": "6cc46f81473067f4a70e3d0de24935d04786ac53b80389fef1ece365c3b2d31a",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SomberwaldAlpha.java",
   "java_sha256": "06958032c32fbef8a47200ea93748e99480645d0bcd2c61d2fa9f46977b34b25",

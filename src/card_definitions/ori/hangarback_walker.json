@@ -1,9 +1,9 @@
 {
   "name": "Hangarback Walker",
-  "catalogue_id": 18754,
+  "catalogue_id": 18769,
   "oracle_id": "dde55256-5259-44e7-a267-fca45a7f0d04",
   "facts_sha256": "1e70d4dbc7eb6550de14cd45386008fa1e89e4527e3392b439fbba5dc675488b",
-  "physical_metadata_sha256": "87ced0de9ffece36a9e8a5ef183997e69d47bbb1747b50566382980e8f44d459",
+  "physical_metadata_sha256": "6fc9b9cdde74380c570421b71d09525754e80f25a6b10c872a1d90a929fd0754",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HangarbackWalker.java",
   "java_sha256": "3078704701b67ebd53e1a506334b472aeeca344e1eab1b7d19452723f03950d8",

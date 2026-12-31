@@ -1,9 +1,9 @@
 {
   "name": "Kothophed, Soul Hoarder",
-  "catalogue_id": 18769,
+  "catalogue_id": 18784,
   "oracle_id": "85e1791f-f9a0-4e82-baf6-33cff2dcf60b",
   "facts_sha256": "201059e3fb9944e3697c19c8fd8e5e9f1e37f153c677de11b7951820c36590e3",
-  "physical_metadata_sha256": "616b3c01abe9e1a4533a1ccc7c824b3232fa6f3a5bbf5a31ecd693fdaa0a079f",
+  "physical_metadata_sha256": "2a2494bb9fd4c29571757f0b21d7321b5a258eb8eb1c5a76a19413fc875077f5",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KothophedSoulHoarder.java",
   "java_sha256": "9654692c3551bff5b21d8985cba0afd86efea4132db093323dfba78d3631ba18",

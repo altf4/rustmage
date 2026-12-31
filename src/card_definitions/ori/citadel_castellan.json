@@ -1,9 +1,9 @@
 {
   "name": "Citadel Castellan",
-  "catalogue_id": 18720,
+  "catalogue_id": 18735,
   "oracle_id": "b9e93832-93b7-409d-91aa-13757225824d",
   "facts_sha256": "c976c256c15fa788b47e6bbf530a29edac94bd9298e3ac3a6267260c68581b97",
-  "physical_metadata_sha256": "1e828447523b3074d9777955f40ecf6369ff623f9381f5300dbf20f519620d05",
+  "physical_metadata_sha256": "bc87a97b8481f3d37df26b8b51612687c5d706e7205721d0b4ac2aaaa0d3fec1",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CitadelCastellan.java",
   "java_sha256": "4089663cfc407f989002ac2e8b17e72399a33ef0fa07dc8384e1432487922344",

@@ -1,9 +1,9 @@
 {
   "name": "Jace, Telepath Unbound",
-  "catalogue_id": 18765,
+  "catalogue_id": 18780,
   "oracle_id": null,
   "facts_sha256": null,
-  "physical_metadata_sha256": "3af229510c54bb086f475b4bdbfa4b707dc8f117bceb38dd3f32dca09d0eda94",
+  "physical_metadata_sha256": "bf4286fb30d1635c01865f4f948a3114a4955358a3bcba871e752d6f9567c8be",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JaceVrynsProdigy.java",
   "java_sha256": "244f656113a75978b87cb21c0823892daf2db84c9d6a8958e5bc1f59390de63a",

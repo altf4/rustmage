@@ -1,9 +1,9 @@
 {
   "name": "Honored Hierarch",
-  "catalogue_id": 18758,
+  "catalogue_id": 18773,
   "oracle_id": "ae42fa8a-b0f6-43dc-a4c6-e2531890ca3a",
   "facts_sha256": "5cec3610aa5c54911bd9e789ea106d68f6eb754afdbc1b19308848bc0c1850f7",
-  "physical_metadata_sha256": "b1118e3f80dc7f4cf3f9bb284df9cccdbf82c146a2ffb1babf09f10148fbf4ca",
+  "physical_metadata_sha256": "fc4a3664f67754be593677aef084b4ee8444dad17f9e0926aa100ea3630d8ae8",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HonoredHierarch.java",
   "java_sha256": "3e485bb4a1a8f563168a6bf55adbdd6ca601096dd77e007b108d2527027ed72f",

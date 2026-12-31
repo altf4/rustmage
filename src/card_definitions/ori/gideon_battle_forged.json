@@ -1,9 +1,9 @@
 {
   "name": "Gideon, Battle-Forged",
-  "catalogue_id": 18773,
+  "catalogue_id": 18788,
   "oracle_id": null,
   "facts_sha256": null,
-  "physical_metadata_sha256": "3197327e13d20cb9792e3349e792bc5014b5b33e71f2f9ae04d8850ef09cbed1",
+  "physical_metadata_sha256": "c0c4f2eb4815f213db9d52727771762f1f4a0b0cdf40001e6899210a51f73090",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KytheonHeroOfAkros.java",
   "java_sha256": "1f0ddb75ac1946eeb9cba67352a6cd522e2dadc31f1ef3cf7bcb20666bdbe22e",

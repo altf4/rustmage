@@ -1,9 +1,9 @@
 {
   "name": "Valeron Wardens",
-  "catalogue_id": 18844,
+  "catalogue_id": 18859,
   "oracle_id": "d1202573-2105-4d4d-ae7d-7164974b6d89",
   "facts_sha256": "422bdf725f391694c4f3fcd4af5927a9b1f6ed307c9d7fb6a24c43c5e4e66dd7",
-  "physical_metadata_sha256": "c907bea9c7e9f48cd68ca28b9c10ed752987fd20e603c7e879abc9b20f16414b",
+  "physical_metadata_sha256": "69590dbeb5e0e707ea4ece94037f03ca40cb2ccdf1076c704c4b529da65a7757",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/ValeronWardens.java",
   "java_sha256": "04979dee09543f53a1472e5cb69c9c5b98bce107ca3b76726fc3464c51df5d0f",

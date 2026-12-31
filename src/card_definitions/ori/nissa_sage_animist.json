@@ -1,9 +1,9 @@
 {
   "name": "Nissa, Sage Animist",
-  "catalogue_id": 18793,
+  "catalogue_id": 18808,
   "oracle_id": null,
   "facts_sha256": null,
-  "physical_metadata_sha256": "90db8ac73e92cd2995a7a1893028fa76bd072f48987956e6527d7ff7d2921b26",
+  "physical_metadata_sha256": "ce0e2d60db123efb94601b8d9fdd1de8c03a2cf35b73fd6d6698591e0260896a",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NissaVastwoodSeer.java",
   "java_sha256": "d7a91867b69214ffbb7773929c5425677e5eb45d3a60a63570a0d85a525856ba",

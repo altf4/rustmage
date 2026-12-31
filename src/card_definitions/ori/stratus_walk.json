@@ -1,9 +1,9 @@
 {
   "name": "Stratus Walk",
-  "catalogue_id": 18823,
+  "catalogue_id": 18838,
   "oracle_id": "eda37caa-d676-460a-804b-3ba9d8a8d044",
   "facts_sha256": "9c570311c5a055a05116b359bc590dc0ca175119b4c228daf6aa510a12f26954",
-  "physical_metadata_sha256": "f4cd1cddf3826207d00809c5a9fa941820c9076df64c8b9967df18f211bad371",
+  "physical_metadata_sha256": "33bb2ff729967f80145ca880e7ddf0122bd909ce7a3474f9a27a5a17bad55397",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StratusWalk.java",
   "java_sha256": "14313a1ed98e6fbf64f1b0466e8a1e0cc13d30651d4ace80352eec022b14c4b7",

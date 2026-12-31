@@ -1,9 +1,9 @@
 {
   "name": "Liliana, Defiant Necromancer",
-  "catalogue_id": 18776,
+  "catalogue_id": 18791,
   "oracle_id": null,
   "facts_sha256": null,
-  "physical_metadata_sha256": "ad5462885f6d86c78839989df5361f62d9ef81052a432d2bf371cdde9a456c4f",
+  "physical_metadata_sha256": "1693b29e7a8d472e33608872cf8240b87f23563a539630455ec729d517100fed",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/LilianaHereticalHealer.java",
   "java_sha256": "6b6daa9350963f861fe35c6be39834aa90a2bf6a485f510c218feafd8c68e697",

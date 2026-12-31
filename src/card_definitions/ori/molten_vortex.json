@@ -1,9 +1,9 @@
 {
   "name": "Molten Vortex",
-  "catalogue_id": 18785,
+  "catalogue_id": 18800,
   "oracle_id": "da5ee877-143e-4f53-ad20-1bc527a8fff8",
   "facts_sha256": "7bb1e2d22f440754c6e7bae9d70d3bc767e6e61bfe5472a03bd03ea1a5f8b1be",
-  "physical_metadata_sha256": "da503b607b031a4b05d381a5ffd0a359cbe9e5cc24530db43c08362efe998d8b",
+  "physical_metadata_sha256": "4d885eef27b1cb5468f90ef25fc18ca4eed990de37076a35fef4bcd73c53f459",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MoltenVortex.java",
   "java_sha256": "4e516b2e94e94a80ac063e7812dee2b28b74b460e071ff1ea018da3c2d6dd660",

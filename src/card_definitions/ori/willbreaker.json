@@ -1,9 +1,9 @@
 {
   "name": "Willbreaker",
-  "catalogue_id": 18849,
+  "catalogue_id": 18864,
   "oracle_id": "7c365041-806f-42d6-a2ff-40e20dd8e9f0",
   "facts_sha256": "10b2192ca35e0400cf1b6a428590f54ea3c520f9eb45aaa4bb8e4837b20b2c2c",
-  "physical_metadata_sha256": "7eb9c54aaaa6d95b3d963ade47db4bc08e68546663c33bff4a9bd6a217513f05",
+  "physical_metadata_sha256": "aa9096cc9701302b67fc18c10d3822cf8011ff2d1d76ae1b3ab37cf10df31b20",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/Willbreaker.java",
   "java_sha256": "ae88a09e1be53edc9f7bea5c4df0b84e0b1c8d35815518b8adcc7d10296289ec",

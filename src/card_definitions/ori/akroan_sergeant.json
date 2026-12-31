@@ -1,9 +1,9 @@
 {
   "name": "Akroan Sergeant",
-  "catalogue_id": 18701,
+  "catalogue_id": 18716,
   "oracle_id": "8a206c6f-4f6f-4c31-9dab-d73a57db989c",
   "facts_sha256": "7d9056e426b8a7c2ed027da64cbef6b72f2eebb5a7c5a9e8e368be411b3e7e33",
-  "physical_metadata_sha256": "55117f2e6e284cdc7dcb23a32425c16af4cad4399d9c3d9a318a62b2271c9b5b",
+  "physical_metadata_sha256": "1deb552850a308ee248ae709195fb9ef0114ceec10e062bcaab6d76ff26c377e",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AkroanSergeant.java",
   "java_sha256": "9654c42b31c32239024f92228f4abc31765eef2be97aeb2e91ea0fc844eb5819",

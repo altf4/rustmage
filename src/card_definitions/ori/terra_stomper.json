@@ -1,9 +1,9 @@
 {
   "name": "Terra Stomper",
-  "catalogue_id": 18829,
+  "catalogue_id": 18844,
   "oracle_id": "d688baac-0574-4d88-b7eb-a7384c298ef5",
   "facts_sha256": "87022ac02e1f02a85419d5c3b34c3ffa0d78f7884db192629d777dcf33d7600c",
-  "physical_metadata_sha256": "6e12be60e99c7bdce6a020d419ff5b2d9eb29d4a8bea60c26b6f4572357a2028",
+  "physical_metadata_sha256": "3b91370d5c17f681029afb7a25c4998082dd570f2980901f6fcd2b59cf7413cc",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TerraStomper.java",
   "java_sha256": "9ebcbf03eec50540726dbddd1b63ebc4aa8f380655db8104e06272b639a8e378",

@@ -1,9 +1,9 @@
 {
   "name": "Reclusive Artificer",
-  "catalogue_id": 18805,
+  "catalogue_id": 18820,
   "oracle_id": "de2c7724-647c-4ca2-be4d-f0e348a59262",
   "facts_sha256": "99e8dbec10e465818f42912aafd8781c143e299aba74d595189e985b095e799c",
-  "physical_metadata_sha256": "f253034fe39ceaa4fa4ea8cf76ffe14c8e9530133de0b0a85e5517b31bf8d1da",
+  "physical_metadata_sha256": "798f13585684accaea00f7dd352a96041aeaed5a9766b56f5ec65fc020694d87",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/ReclusiveArtificer.java",
   "java_sha256": "5f2f796fd9c9929dd710b85ed2af99635b6a89cae15d8428f68d7bdc835cbdf2",

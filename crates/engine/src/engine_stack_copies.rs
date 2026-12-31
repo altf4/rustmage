@@ -455,6 +455,17 @@ impl Game {
             TargetRule::ColorlessSpell => {
                 item.kind == StackKind::Spell && spell_colors() == Some(0)
             }
+            TargetRule::SpellManaValueAtMostControlledSubtype(subtype) => {
+                item.kind == StackKind::Spell
+                    && item.source.is_some_and(|spell| {
+                        let filter = crate::cards::CountFilter {
+                            subtype: Some(subtype),
+                            ..crate::cards::CountFilter::controlled(0)
+                        };
+                        i128::from(item.mana_value())
+                            <= self.count_filter_in_world(world, filter, spell.object, controller)
+                    })
+            }
             TargetRule::SpellCharacteristics {
                 colors,
                 min_mana,
@@ -1362,6 +1373,16 @@ impl Game {
             .find(|spell| spell.id == event.spell.id)
             .unwrap_or(&event.spell);
         (!template.source?.card.spell_cannot_be_copied()).then_some(template)
+    }
+
+    pub(super) fn copy_resolving_spell(&mut self, spell: SpellView, controller: Player) -> bool {
+        self.copy_event_amount(
+            &CopyEvent { spell, amount: 1 },
+            1,
+            controller,
+            true,
+            CapturedSpellModification::None,
+        )
     }
 
     pub(super) fn copy_captured_spell(
@@ -2567,9 +2588,14 @@ impl Game {
                     && (r.victim.is_none() || self.visit_retarget_actions(None, |_| true))
             };
             if needs_targets {
-                self.state.pending = Pending::Retarget {
-                    player: self.state.active_resolution().item.controller,
+                // The player copying a spell chooses its new targets. An effect
+                // changing an existing spell's targets keeps its own chooser.
+                let player = if r.victim.is_some() {
+                    self.state.active_resolution().item.controller
+                } else {
+                    r.item.controller
                 };
+                self.state.pending = Pending::Retarget { player };
                 return true;
             }
             // A mandatory retarget with no alternatives leaves its target unchanged.

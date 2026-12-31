@@ -39,6 +39,7 @@ fn stack_only_target_rule(mut rule: TargetRule) -> bool {
             | TargetRule::SpellTargetsPermanent { .. }
             | TargetRule::SpellTypes { .. }
             | TargetRule::ColorlessSpell
+            | TargetRule::SpellManaValueAtMostControlledSubtype(_)
             | TargetRule::SpellCharacteristics { .. } => return true,
             TargetRule::Filtered { base, .. }
             | TargetRule::Grouped { base, .. }
@@ -4851,7 +4852,9 @@ impl Game {
                     TargetPredicate::Blocked => ability_evaluation::attacker(self, id)
                         .is_some_and(|attacker| attacker.blocked),
                     TargetPredicate::Blocking => ability_evaluation::blocking(self, id),
-                    TargetPredicate::CombatOpponentOfSource => {
+                    relation @ (TargetPredicate::CombatOpponentOfSource
+                    | TargetPredicate::BlockedBySource) => {
+                        let either = relation == TargetPredicate::CombatOpponentOfSource;
                         let reference = world.reference(id);
                         if reference != self.object_ref(id)
                             || object.zone != Zone::Battlefield
@@ -4865,8 +4868,13 @@ impl Game {
                         {
                             source_object.controller
                                 == self.state.objects[source.card as usize].controller
-                                && (ability_evaluation::blocking_source(self, id, source.card)
-                                    || ability_evaluation::blocking_source(self, source.card, id))
+                                && (ability_evaluation::blocking_source(self, source.card, id)
+                                    || (either
+                                        && ability_evaluation::blocking_source(
+                                            self,
+                                            id,
+                                            source.card,
+                                        )))
                                 && world.kinds(source.card) & PermanentType::Creature.mask() != 0
                         } else {
                             qualification
@@ -4882,23 +4890,12 @@ impl Game {
                                 })
                                 .is_some_and(|opponent| {
                                     if opponent.blocking {
-                                        ability_evaluation::blocking(self, id)
+                                        either && ability_evaluation::blocking(self, id)
                                     } else {
                                         ability_evaluation::attacker(self, id).is_some()
                                     }
                                 })
                         }
-                    }
-                    TargetPredicate::BlockedBySource => {
-                        ability_evaluation::blocking_source(self, source.card, id)
-                            && world.reference(id) == self.object_ref(id)
-                            && world.reference(source.card) == source
-                            && object.zone == Zone::Battlefield
-                            && world.object(source.card).zone == Zone::Battlefield
-                            && world.kinds(source.card) & 1 != 0
-                            && object.controller == self.state.objects[id as usize].controller
-                            && world.object(source.card).controller
-                                == self.state.objects[source.card as usize].controller
                     }
                     TargetPredicate::BlockingSource => {
                         ability_evaluation::blocking_source(self, id, source.card)
@@ -6017,10 +6014,12 @@ impl Game {
             .source
             .or_rollback("payment announcement has object source");
         self.reveal_hand_activation_source(&item);
-        if item
-            .cast
-            .is_some_and(|cast| matches!(cast.face, CastFace::Back | CastFace::Prototype))
-        {
+        if item.cast.is_some_and(|cast| {
+            matches!(
+                cast.face,
+                CastFace::Back | CastFace::Prototype | CastFace::Bestow
+            )
+        }) {
             self.state.objects[source.id as usize].card = source.card;
         }
         // A copied card becomes a genuine token when its permanent spell resolves.

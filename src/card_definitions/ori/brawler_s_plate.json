@@ -1,9 +1,9 @@
 {
   "name": "Brawler's Plate",
-  "catalogue_id": 18714,
+  "catalogue_id": 18729,
   "oracle_id": "9249adf2-8607-424f-a73b-fcddaf124af9",
   "facts_sha256": "78b7a41a8a21fdd14a9b5dc0db693ee5e04beac239278ec7762a53fae78742e6",
-  "physical_metadata_sha256": "37aa8a7aef179aeb4c637ce675cef6a9a633cbc7b96b4fd0f85456489112cc8a",
+  "physical_metadata_sha256": "af3463e956fe0cebd1eca2aa2e86ddc4648528a6ceeada1dd75fff551d75c648",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BrawlersPlate.java",
   "java_sha256": "7bb790acbce248bb70b51a413abd02b90b99c4a7010492af1d6758c8069ec10e",

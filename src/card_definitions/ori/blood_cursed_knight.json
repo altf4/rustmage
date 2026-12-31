@@ -1,9 +1,9 @@
 {
   "name": "Blood-Cursed Knight",
-  "catalogue_id": 18712,
+  "catalogue_id": 18727,
   "oracle_id": "fdf51294-6270-4c94-a2a9-8df37dfcaa0d",
   "facts_sha256": "5b197d1f74affc717fd180dbbb4a32dc19c7f2b1353ee59dc3a4251e2ee6a962",
-  "physical_metadata_sha256": "e0b2115f7f9d7526825f82c6809d1e644be61107e6a7a4b4ff166880bae72deb",
+  "physical_metadata_sha256": "d83ca12f122e36c57768768987991b2c9eb58d488c3bdc1a7f1f6d5af0bb86a7",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BloodCursedKnight.java",
   "java_sha256": "4037e8f9d289125ed60ab4f1301c4547ec72d2c1cdc9c91fb1760ba360646d52",

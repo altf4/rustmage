@@ -1,9 +1,9 @@
 {
   "name": "Displacement Wave",
-  "catalogue_id": 18730,
+  "catalogue_id": 18745,
   "oracle_id": "2b3fc609-7b19-441a-ab7e-58ccd70d955b",
   "facts_sha256": "748b1b2ba17cf425691a4fffcdf0c62c81eb441c27ad4c4d69169323849349a2",
-  "physical_metadata_sha256": "ad87dfd54997fc70ae781fd4663b9483e16a22a563bcaa3210d6b9bc20ecea87",
+  "physical_metadata_sha256": "efe11d0791d7f67eb9953d7044d7da506665897307bc2a8e4265748cbf4b8ced",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DisplacementWave.java",
   "java_sha256": "f3a9a678fce6907e7619ca3eaee3801780d91d5d67073a617cc32d37786a09e3",

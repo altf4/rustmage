@@ -22,7 +22,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::DamageOpponentsRecordPlayers(AmountValue::Fixed(6)),
                 Instruction::CreateEmblems {
                     players: PlayerSet::RecordedDamagePlayers,
-                    factory: Card::from_catalogue_id(18857),
+                    factory: Card::from_catalogue_id(18872),
                 },
             ],
         ),

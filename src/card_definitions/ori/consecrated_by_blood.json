@@ -1,9 +1,9 @@
 {
   "name": "Consecrated by Blood",
-  "catalogue_id": 18722,
+  "catalogue_id": 18737,
   "oracle_id": "270508aa-b2e7-4066-be2f-4308cffe2b94",
   "facts_sha256": "7c8bf7f62072709c83b6e9589cbea4b9107e29f6a7924b55a61e7105ba17dccc",
-  "physical_metadata_sha256": "ea85ea46dc8f69cfd11cf53b56a8aaf2c4688b6fb193c1f5f47e7a4287997eb0",
+  "physical_metadata_sha256": "fea414d942f184f918f43f2a8e09861ccc8b28b3848618a56eeac50c7b33a489",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ConsecratedByBlood.java",
   "java_sha256": "1fc9838681843a0852b0869af584c20df1d28b9648fa8bca5dc7d32e06d4e005",

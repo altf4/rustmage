@@ -10,7 +10,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             -2,
             TargetPlan::NONE,
             &[Instruction::create_tokens(
-                Card::from_catalogue_id(18853),
+                Card::from_catalogue_id(18868),
                 1,
             )],
         ),

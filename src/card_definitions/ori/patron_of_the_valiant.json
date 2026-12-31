@@ -1,9 +1,9 @@
 {
   "name": "Patron of the Valiant",
-  "catalogue_id": 18796,
+  "catalogue_id": 18811,
   "oracle_id": "4d36ea21-e8cb-442d-ba3f-c399289ac208",
   "facts_sha256": "d46915602730d59b13b252f7eaa0e6c7fca2560a76ee7617bfaf988bb048cbbd",
-  "physical_metadata_sha256": "6326bd3d4beb5f08ab51784a7c6156d18ee6f66d7da9f0b15d454817abfb8815",
+  "physical_metadata_sha256": "2d06681923483d42c804beabd9c039cfbb180daac3de9e9ebf26a3b89e1bfb7a",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PatronOfTheValiant.java",
   "java_sha256": "79caff3f3dd3e8e0f8a85bc3543492b5dcf661b06fc281924337f0e9a7238311",

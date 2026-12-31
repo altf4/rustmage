@@ -1,9 +1,9 @@
 {
   "name": "Clash of Wills",
-  "catalogue_id": 18721,
+  "catalogue_id": 18736,
   "oracle_id": "56aec5bd-a8e8-403f-b339-0fc817426428",
   "facts_sha256": "45f28b89d64f368b591e366405df7b57b69afe48538299b89d00cccb746e18dc",
-  "physical_metadata_sha256": "8771c50450ec13be3ed1893b9a7d527770498c8d203ce89cd67babeb05b630be",
+  "physical_metadata_sha256": "8a56792f4e0701c6a520b5326ac1fd55fd0128b79f4590cb2d2250d04a81ed0b",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ClashOfWills.java",
   "java_sha256": "39347050dfe8a986084209904c870972c23a9fd33217be7a1b8b01f25bdd115f",

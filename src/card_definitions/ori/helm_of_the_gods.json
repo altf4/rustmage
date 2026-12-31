@@ -1,9 +1,9 @@
 {
   "name": "Helm of the Gods",
-  "catalogue_id": 18755,
+  "catalogue_id": 18770,
   "oracle_id": "52804094-47b9-40b9-999d-7c050d220e63",
   "facts_sha256": "131c5d1a26fa1944da2f71acdf6e017e2d477c8587317a3e0f9d618f8eef903d",
-  "physical_metadata_sha256": "765b98de31cd37f30dffcfb540fcd6e97309de0d47933e1f3e89f12af5aecbc7",
+  "physical_metadata_sha256": "2c9a89b6b3691d4025f055b69e1d22f6775435fe26268d56cb876859a59ff19d",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HelmOfTheGods.java",
   "java_sha256": "649745b40f5f30e96910d90f764c80bc878bd32a8a64b27aa12c55d86d8488ff",

@@ -1,9 +1,9 @@
 {
   "name": "Disciple of the Ring",
-  "catalogue_id": 18729,
+  "catalogue_id": 18744,
   "oracle_id": "f06209e6-475e-47e0-b84c-3ec1215633a9",
   "facts_sha256": "2a4986e6748706337431c87144e26e15d9cd96241516ff4589187a28233656dc",
-  "physical_metadata_sha256": "dabca369f423f1de038448cbbe529bbb5a9c1bee3d1502cf78d29b86c81fc898",
+  "physical_metadata_sha256": "0b29f613cb6ef1c7492fbebbcfceaa3305a62677a022764930da3779a6e0bdf1",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DiscipleOfTheRing.java",
   "java_sha256": "1d4e3ef57744ca818475d02a1d46e655966699ea9fc522303309a69900bfa646",

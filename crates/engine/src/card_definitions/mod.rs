@@ -621,6 +621,11 @@ pub struct CardExtras {
     pub prototype: Option<Card>,
     /// Underlying physical card of this single-faced prototype inset.
     pub prototype_parent: Option<Card>,
+    /// Aura spell characteristics and the fixed portion of the bestow cost.
+    /// Its X symbols are the same as the printed spell's.
+    pub bestow: Option<(Card, ManaCost)>,
+    /// Physical enchantment creature underlying a bestowed spell definition.
+    pub bestow_parent: Option<Card>,
     pub life_x_cost: bool,
     pub spell_cannot_be_copied: bool,
     /// Capture the caster's modified-creature count at the completed cast event.
@@ -885,6 +890,8 @@ impl CardExtras {
         aftermath: false,
         prototype: None,
         prototype_parent: None,
+        bestow: None,
+        bestow_parent: None,
         life_x_cost: false,
         spell_cannot_be_copied: false,
         record_modified_creatures_at_cast: false,

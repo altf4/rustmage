@@ -1,9 +1,9 @@
 {
   "name": "Calculated Dismissal",
-  "catalogue_id": 18715,
+  "catalogue_id": 18730,
   "oracle_id": "d8e63065-9ebc-419d-b7af-5867fd81edff",
   "facts_sha256": "6f69c8271024fa0065da5e5670b394637bb36d7c97a600c25baba9fd1d76802b",
-  "physical_metadata_sha256": "40e033f0f9eaa113c3dd8676c6d943506cb67980060ad12c0042087bc1cb2fe1",
+  "physical_metadata_sha256": "7e29fb0469d2936f912432ac713aedbafb523c33e3a7fa357f01d38bfd967714",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CalculatedDismissal.java",
   "java_sha256": "e45609c8ee07bcf6ff3c4179a188168d233067c04982f8497bac4d24bae2a48a",

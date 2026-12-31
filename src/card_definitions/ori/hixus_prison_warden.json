@@ -1,9 +1,9 @@
 {
   "name": "Hixus, Prison Warden",
-  "catalogue_id": 18757,
+  "catalogue_id": 18772,
   "oracle_id": "02bff648-fbad-4d61-ab09-93993a5fda58",
   "facts_sha256": "aa23d02b49e74678cf4b3552e3e0dcb7d011345d4f6b1083255be65518dbfbb1",
-  "physical_metadata_sha256": "2fefa4958d2815566f1dafdf5074694ae6003cf37707831140e4141b97924f51",
+  "physical_metadata_sha256": "8552f03ced68e06cf1c7c55e789e52ab036ee6a12375506e6adcb6a71f70a237",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HixusPrisonWarden.java",
   "java_sha256": "b3536124a5826a55cfbcacfc14e6f087394b5c2a229ed8bbe7cc6b6da3c41b8a",

@@ -1,9 +1,9 @@
 {
   "name": "Kytheon's Tactics",
-  "catalogue_id": 18771,
+  "catalogue_id": 18786,
   "oracle_id": "8ecbbf14-68c3-4378-9fce-383f9d901bfa",
   "facts_sha256": "2f95d714bb67fddf38b61e053ce7583748dc222dbaff123a565fb0f8b8ea146f",
-  "physical_metadata_sha256": "a7bf5daa5191ce68de5d4333826304c86c2596ce14aaa0b72c2044b453c3b72d",
+  "physical_metadata_sha256": "9060a062d8b0d34806e0c5048a04f626eac98ccce4cf3e92dc14528a14a4de97",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KytheonsTactics.java",
   "java_sha256": "f7c5557ef0dcfcc3dfba3758c3b9c7d72904b436bdd6e335607f6c5f3beb7098",

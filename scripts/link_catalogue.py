@@ -33,7 +33,7 @@ def validate_simple_mana_components(metadata, records):
     """Check fixed printed components, skipping hybrid and other special symbols."""
     checked = 0
     for card in metadata['cards']:
-        if card['category'] not in ('physical', 'back_face', 'room_face', 'split_face', 'prototype_face') or not records[card['index']]['complete']:
+        if card['category'] not in ('physical', 'back_face', 'room_face', 'split_face', 'prototype_face', 'bestow_face') or not records[card['index']]['complete']:
             continue
         card = dict(card, **card.get('front_face', {}))
         cost = card['mana_cost']
@@ -112,6 +112,7 @@ def load(root=ROOT):
     if records.keys()!=by_id.keys():raise ValueError('missing card definitions: '+str(sorted(by_id.keys()-records.keys())))
     split_faces = defaultdict(list)
     prototypes = {}
+    bestowed = {}
     aliases = dict(metadata.get('aliases', ()))
     for card in metadata['cards']:
         if 'front_face' in card:
@@ -124,6 +125,22 @@ def load(root=ROOT):
                 if back['face_parent'] != card['index'] or any(back[key] != oracle['card_faces'][1][key] for key in ['name','mana_cost','type_line']): raise ValueError('back face facts changed')
         record = records[card['index']]
         face_pin = record.get('oracle_face')
+        if card['category'] == 'bestow_face':
+            oracle_id = card['oracle_id']
+            parent = by_oracle.get(oracle_id)
+            if (parent is None or parent['category'] != 'physical'
+                    or 'Bestow' not in parent['oracle_keywords']
+                    or card['standard_legal'] or face_pin
+                    or aliases.get(card['name']) != parent['index']
+                    or any(key in card for key in ('front_face', 'back_face', 'face_parent'))
+                    or card['type_line'] != 'Enchantment — Aura' or card['kind'] != 32
+                    or any(card[key] != parent[key] for key in
+                           ('name', 'set', 'mana_cost', 'legendary', 'facts_sha256'))
+                    or metadata['colors'][card['index']] != metadata['colors'][parent['index']]
+                    or record['complete'] != records[parent['index']]['complete']
+                    or oracle_id in bestowed):
+                raise ValueError('invalid bestow spell: ' + card['name'])
+            bestowed[oracle_id] = card['index']
         if card['category'] == 'prototype_face':
             oracle_id = card['oracle_id']
             parent = by_oracle.get(oracle_id)
@@ -161,6 +178,9 @@ def load(root=ROOT):
             if split and any(card[key] != face[key] for key in ('name', 'mana_cost', 'type_line')):
                 raise ValueError('split face facts changed: ' + card['name'])
     for oracle_id, card in by_oracle.items():
+        if ('Bestow' in card['oracle_keywords'] and records[card['index']]['complete']
+                and oracle_id not in bestowed):
+            raise ValueError('missing bestow spell: ' + card['name'])
         if (facts[oracle_id]['layout'] == 'prototype' and records[card['index']]['complete']
                 and oracle_id not in prototypes):
             raise ValueError('missing prototype inset: ' + card['name'])
@@ -172,6 +192,10 @@ def load(root=ROOT):
     validate_simple_mana_components(metadata, records)
     fingerprint.extend((root/'crates/engine/src/card_definitions/mod.rs').read_bytes())
     return metadata,records,hashlib.sha256(fingerprint).hexdigest()
+
+def bestow_identity(card):
+    return '@bestow/' + re.sub(r'[^a-z0-9]+', '-', card['name'].lower()).strip('-')
+
 def validate_synthetic_aliases(metadata):
     aliases = dict(metadata['aliases'])
     if len(aliases) != len(metadata['aliases']) or metadata['aliases'] != sorted(metadata['aliases']):
@@ -185,6 +209,8 @@ def validate_synthetic_aliases(metadata):
                       if card['category'] == 'emblem')
     identities.extend(('@prototype/' + card['name'], card['index']) for card in metadata['cards']
                       if card['category'] == 'prototype_face')
+    identities.extend((bestow_identity(card), card['index']) for card in metadata['cards']
+                      if card['category'] == 'bestow_face')
     for identity, index in identities:
         if aliases.get(identity) != index:
             raise ValueError('missing or incorrect synthetic factory alias: ' + identity)
@@ -218,6 +244,8 @@ def render(metadata,records,version):
     lines.extend(f"{c['index']} => Some({quote(c['name'])})," for c in cards if 'front_face' in c)
     lines.extend(f"{c['index']} => Some({quote('@prototype/' + c['name'])}),"
                  for c in cards if c['category'] == 'prototype_face')
+    lines.extend(f"{c['index']} => Some({quote(bestow_identity(c))}),"
+                 for c in cards if c['category'] == 'bestow_face')
     lines.append('_ => None, } }')
     lines+= ['#[rustfmt::skip]' ,f'pub(super) static NAME_INDEX: [(&str,u16); {len(metadata["aliases"])}] = [']
     lines.extend(f'    ({quote(name)}, {index}),'for name,index in metadata['aliases']);lines.append('];')

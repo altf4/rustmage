@@ -1,9 +1,9 @@
 {
   "name": "Embermaw Hellion",
-  "catalogue_id": 18732,
+  "catalogue_id": 18747,
   "oracle_id": "01c39670-3677-49df-a4f6-e5062e0909d5",
   "facts_sha256": "39a698a63a7c09457377c3c64f807fa4c706774c9a169c9cc88163279aa5f11f",
-  "physical_metadata_sha256": "4f0a584d8a0d4e80635f14bcabc91b444ba63025ad002fb76794d4ae7ba88560",
+  "physical_metadata_sha256": "efa9838be4504726a2b806353c8de768391fda3a1603e5b20b5ef1530a739c96",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EmbermawHellion.java",
   "java_sha256": "ed73784c090d13c26fdfc6f4e6e57057c165dee4631e2281f04acd0e225ad0aa",

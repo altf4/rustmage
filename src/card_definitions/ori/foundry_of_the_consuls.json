@@ -1,9 +1,9 @@
 {
   "name": "Foundry of the Consuls",
-  "catalogue_id": 18741,
+  "catalogue_id": 18756,
   "oracle_id": "0498ea14-53d9-4655-a616-0ff3cf73de4e",
   "facts_sha256": "9c44a04e6ea2faede0192f21286e628b0bb84aaa1dec9c4f9c7750bcd3d9b662",
-  "physical_metadata_sha256": "1b4436fe37cc7e39ecb67e27c2c8ada93f9f2e9004127ec7da87087db5221a1d",
+  "physical_metadata_sha256": "ca224b018e565f1efe378217becb9b321fc07886b19f0481089a794e5a37fc15",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FoundryOfTheConsuls.java",
   "java_sha256": "321efe7b2b0bfb8d0b8781f8bcfdf9148f913e4c477413ae556336bca623c442",

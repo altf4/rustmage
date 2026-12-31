@@ -1,9 +1,9 @@
 {
   "name": "Ravaging Blaze",
-  "catalogue_id": 18804,
+  "catalogue_id": 18819,
   "oracle_id": "a41760a2-d359-4581-b8d3-c1b572ac15c2",
   "facts_sha256": "5f50ee896aa1d1172914f79780c2c283ef121c2599b6e644c7b9edf13c801d93",
-  "physical_metadata_sha256": "2795ee0524fb6e1343584d7742a1404936acf47e17c75fab9280064f7a31aba1",
+  "physical_metadata_sha256": "bb2dbcd42d6992aa725f67638dba72bcb04efc2c78d29b0774a4d50a3f8c0863",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RavagingBlaze.java",
   "java_sha256": "1af487b9428656b7da3d8b4044262f0bb107eceba5fe3f73c4d9bde0f50ab256",

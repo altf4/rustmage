@@ -1,9 +1,9 @@
 {
   "name": "Gideon's Phalanx",
-  "catalogue_id": 18745,
+  "catalogue_id": 18760,
   "oracle_id": "f9489831-a9a2-47ab-abae-2f389c9fae2c",
   "facts_sha256": "bfa512233e49e8d8edbeee75cc887db28b4cf063b2485b55101a48beca3f7685",
-  "physical_metadata_sha256": "5bd59e630de71f6c859081d64509bbf56ca9b1d06facedc446c03a3cdfe884b7",
+  "physical_metadata_sha256": "7a8979dee303c7642fb6690f7053f57ac273ef6bbd8f1ab9c7174f57a53b323d",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GideonsPhalanx.java",
   "java_sha256": "898b059a183af5d9395e1c75e6c4f953ebfba3822c5f6f8e4ce49c6d8ba5e457",

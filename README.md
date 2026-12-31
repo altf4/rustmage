@@ -249,7 +249,7 @@ Tabletop snapshot through **2026-10-15**.
 
 `██████████░░░░░░░░░░`
 
-**12,401 / 22,711 unique Modern-legal cards implemented · 55%**
+**12,407 / 22,711 unique Modern-legal cards implemented · 55%**
 
 `███████████░░░░░░░░░`
 
@@ -257,15 +257,18 @@ Tabletop snapshot through **2026-10-15**.
 
 ## Pauper tracker
 
-**9,024 / 10,986 unique Pauper-legal cards implemented · 82.1%**
+**9,036 / 10,986 unique Pauper-legal cards implemented · 82.3%**
 
 `████████████████░░░░`
 
-The XMage dependency review identified 4,854 candidates. The first batch
-covered 961 of them. The next 3,872 have typed Rust definitions and
-[scenario tests](tests/pauper_scenarios/main.rs), bringing that group to
-4,833 of 4,854. The [remaining 21 candidates](docs/pauper-remaining.csv)
-need additional engine support.
+All 112 distinct cards in the eight [Spellbench Pauper decks](tests/pauper_scenarios/spellbench.txt)
+are supported. The [game tests](tests/pauper_scenarios/games.rs) play each deck
+from both starting positions and replay the same decisions.
+
+Of the 4,854 candidates in the XMage dependency review, 4,834 have
+implementations and [scenario tests](tests/pauper_scenarios/main.rs).
+The [remaining 20 candidates](docs/pauper-remaining.csv) need additional
+engine support.
 
 Two interactions still need engine work.
 

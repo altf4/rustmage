@@ -1,9 +1,9 @@
 {
   "name": "Outland Colossus",
-  "catalogue_id": 18795,
+  "catalogue_id": 18810,
   "oracle_id": "5b034e04-70e5-4783-8ac8-04d8e5a9f961",
   "facts_sha256": "b25ed8d538fa8197484775ee08137d3f5d14383fe4c30bc2c38d52b3ec4effa0",
-  "physical_metadata_sha256": "140fb1299cd4c20d2e171ce4ecdf4037ce94a5c2359c0aeb144e771f1a5409fa",
+  "physical_metadata_sha256": "68edf516645117c1c71eadcd2d0b96b4053f46b1063579a340a04288423759cd",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OutlandColossus.java",
   "java_sha256": "4e4354b1aa751c33f609b0ac57271ff77564ef4628059db297bf5d427fe8d616",

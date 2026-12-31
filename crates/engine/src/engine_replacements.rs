@@ -319,6 +319,7 @@ pub enum CreatureDamageShieldScope {
     CombatToPermanent(ObjectRef),
     CreatureSources,
     NonhumanSources,
+    SourcesWithColor(u8),
     AllCreatures,
     CombatWithoutKeyword(Keywords),
     CombatWithoutColor(u8),
@@ -3705,6 +3706,10 @@ impl Game {
                             DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
                         ),
                         CreatureDamageShieldScope::NonhumanSources => unreachable!("non-Human shields have their own candidate list"),
+                        CreatureDamageShieldScope::SourcesWithColor(color) => (
+                            event.source.facts.colors & color != 0,
+                            DamagePreventionKind::CreatureSourcesThisTurn(shield.id),
+                        ),
                         CreatureDamageShieldScope::CombatWithoutKeyword(keyword) => (
                             event.combat && creature_source && !event.source.keywords.contains(keyword),
                             DamagePreventionKind::CreatureSourcesThisTurn(shield.id),

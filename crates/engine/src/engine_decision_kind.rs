@@ -170,7 +170,7 @@ decision_kinds! {
     OrderTriggers(player),
     EffectOptional(player, skip_to),
     TokenChoice(player, tokens),
-    ResolutionCardType(player),
+    ResolutionCardType(player, choices),
     ResolutionColor(player),
     ResolutionColors(player),
     ResolutionBasicLandType(player, replace),

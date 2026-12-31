@@ -1,9 +1,9 @@
 {
   "name": "Herald of the Pantheon",
-  "catalogue_id": 18756,
+  "catalogue_id": 18771,
   "oracle_id": "9ef24a79-fade-4c38-b63c-22983206b4ad",
   "facts_sha256": "38ca62d848d4899f495958db35634f142c6c42cab8f5eda7c2d98aa704b77091",
-  "physical_metadata_sha256": "85cb6d83cba91eb8dd9c294c2a39e4be814752acdbe1813f5b5a53519cc1357f",
+  "physical_metadata_sha256": "f16417b26cd61f9ce9755faf9db6f761fe1d3982b29a239f170898a8849f1893",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/h/HeraldOfThePantheon.java",
   "java_sha256": "30e659c2fd75042b875613900b13fa53e36aed4a752dd8297766b5ab4c39fe72",

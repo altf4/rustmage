@@ -1,9 +1,9 @@
 {
   "name": "Nissa's Revelation",
-  "catalogue_id": 18791,
+  "catalogue_id": 18806,
   "oracle_id": "ba9cd7bc-846f-4b5c-a1dc-9763a60dafc9",
   "facts_sha256": "5206417da5fb482ddf510eaec4c4867a9f809e5297ed84a14da5330e30876d2b",
-  "physical_metadata_sha256": "6ad32b177f96476cb578e9a12d8b0639a4a4a1d6472df57af55dc9af6b56ff2b",
+  "physical_metadata_sha256": "84ad4f11046fd480d83a389ef75b75e211d2a1d28301ee69f551d28f7dd9790e",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NissasRevelation.java",
   "java_sha256": "2420eeb82613360187e607e7ed2af5c56402e883e6c742c1111d7f07ce4d3113",

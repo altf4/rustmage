@@ -1,9 +1,9 @@
 {
   "name": "Ghirapur Aether Grid",
-  "catalogue_id": 18744,
+  "catalogue_id": 18759,
   "oracle_id": "05d75b10-4f20-4083-af27-f85c6e207fd0",
   "facts_sha256": "1db6f6300ebbc8838b93f24b93eb3f594a131e0ea2936729cbc67ac75b6741ec",
-  "physical_metadata_sha256": "fe45241f605e8b5a834d342947edc02740a9536fcd6aa7c664cd3acecaf70851",
+  "physical_metadata_sha256": "d9a81fb4bf2f969758d961af59254f9a83bacacc43b5c357d0ca4f03a7698b05",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GhirapurAetherGrid.java",
   "java_sha256": "b7d7cdfab5f8df40a108421fb3e8f433ecac83c7468e18eeaf837a57deb602d2",

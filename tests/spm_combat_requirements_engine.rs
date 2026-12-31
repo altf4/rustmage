@@ -775,6 +775,71 @@ fn selected_attackers_do_not_hide_a_remaining_exact_walker_requirement() {
 }
 
 #[test]
+fn a_controller_goad_ties_an_exact_walker_requirement_on_an_oversized_board() {
+    const GOAD: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::CREATURE)),
+            &[Instruction::GoadTargets],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (card("Liliana, Dreadhorde General"), &EXACT_DEFENDER),
+        (card("Opt"), &GOAD),
+    ]);
+    let owner = Player::P0;
+    let attacker = owner.other();
+    let mut game = scenario(owner);
+    let defender = walker(&mut game, owner);
+    let required = put(&mut game, attacker, "Bear Cub", Zone::Battlefield);
+    for _ in 0..64 {
+        put(&mut game, attacker, "Grizzly Bears", Zone::Battlefield);
+    }
+    let island = put(&mut game, attacker, "Island", Zone::Battlefield);
+    let goad = put(&mut game, attacker, "Opt", Zone::Hand);
+    require_exact_defender(&mut game, defender, Some(required));
+    for _ in 0..32 {
+        if game.state.active == attacker && game.state.step == Step::Main1 {
+            break;
+        }
+        let action = match game.state.pending {
+            Pending::Priority => Action::Pass,
+            Pending::Attackers => Action::FinishAttackers,
+            Pending::Blockers => Action::FinishBlockers,
+            ref pending => panic!("unexpected decision before the goad: {pending:?}"),
+        };
+        act(&mut game, action);
+    }
+    assert_eq!(
+        (game.state.active, game.state.step),
+        (attacker, Step::Main1)
+    );
+    act(&mut game, Action::TapMana { card: island });
+    cast(&mut game, goad, Some(Target::Card(required)));
+    settle(&mut game);
+    advance_to_attackers_for(&mut game, attacker);
+
+    // Goad requires any attack and prefers the opposing player. Each route
+    // fulfills that first requirement and exactly one destination requirement.
+    reject(&mut game, Action::FinishAttackers);
+    let mut by_walker = game.clone();
+    act(
+        &mut by_walker,
+        Action::AttackPlaneswalker {
+            card: required,
+            defender,
+        },
+    );
+    finish_combat_choice(&mut by_walker);
+    act(&mut game, Action::Attack { card: required });
+    finish_combat_choice(&mut game);
+    assert_eq!(
+        game.state.attackers[0].defender,
+        Some(CombatDefender::Player(owner))
+    );
+}
+
+#[test]
 fn partial_taxed_attack_requires_company_when_the_extended_attack_can_be_funded() {
     const MANA_COMPANY: CardRules = CardRules {
         activated: &[ActivatedAbility::tap(&[Instruction::AddMana(

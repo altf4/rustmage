@@ -1,9 +1,9 @@
 {
   "name": "Alhammarret's Archive",
-  "catalogue_id": 18702,
+  "catalogue_id": 18717,
   "oracle_id": "d5c4d36c-54b3-4149-906b-a57a670260fc",
   "facts_sha256": "47cc988ff23f04bd8f3cbcfaeea7565dc256478d7e1fc6f78d3bfb8ba8d617ac",
-  "physical_metadata_sha256": "f9368c0ab30f1659f2ed2d46ec1d4850b65b42180a4490683eb3060b6a132498",
+  "physical_metadata_sha256": "78f75f0b1f537afedac8596c2c8174a221fc81d9070b38a95062736a94634643",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AlhammarretsArchive.java",
   "java_sha256": "120a98211bc7549cba9c8f30520a675aa4169744f9f55bda60286de7808db187",

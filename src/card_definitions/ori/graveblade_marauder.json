@@ -1,9 +1,9 @@
 {
   "name": "Graveblade Marauder",
-  "catalogue_id": 18752,
+  "catalogue_id": 18767,
   "oracle_id": "33f29fcb-c9ea-4d81-afa2-5c9575b4d58e",
   "facts_sha256": "4f37f730274da97f046f3c33d0362e32e0854ea20654cae6781bbc35b90847ba",
-  "physical_metadata_sha256": "b665d6b5cc1b9a8d587b8878b9116532b09c81da3a7ec127f9d8c8b0fde8943b",
+  "physical_metadata_sha256": "40faea717864a5ad6ca7ad8183be100f112ba56059ec8eeb4c08181cbc95a34b",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GravebladeMarauder.java",
   "java_sha256": "1402fbf57917307d598c81172a2eaba61c0c896461409c367140a7bf578aca4b",

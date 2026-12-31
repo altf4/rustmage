@@ -1,9 +1,9 @@
 {
   "name": "Enshrouding Mist",
-  "catalogue_id": 18733,
+  "catalogue_id": 18748,
   "oracle_id": "e513c05c-14c0-4d2e-a5b3-e4f29cb4c1a2",
   "facts_sha256": "1e9da42ff616b35d9bcbd8b56c2bc28f51dea5c44605d95cff358218966494ce",
-  "physical_metadata_sha256": "6d1a35596f5cb1ebd6f1073095fa7b24f163297639dde32c8e613f63bec7944b",
+  "physical_metadata_sha256": "f31cdee61f3e8f7e7e77b7643c36b69568af5bf5f764ada7088c8ae85bec7bd7",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EnshroudingMist.java",
   "java_sha256": "c4e8829db1a5c124c8b21a51d163b758292ab9eee4e56013e480246d8fa91ad7",

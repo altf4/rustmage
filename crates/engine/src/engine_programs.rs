@@ -3537,6 +3537,21 @@ impl Game {
             .and_then(|i| self.state.stack[i].source.map(|source| source.card))
             .unwrap_or(card);
         if let Some(index) = stack {
+            // A hand reveal is a cost, not part of the spell's resolution.
+            // Publish it once payment succeeds, even if the spell is countered.
+            if let Some(cost) = self.state.stack[index]
+                .cast
+                .and_then(|cast| cast.printed_mana_alternative)
+                && card.static_fragments().any(|fragment| {
+                    matches!(
+                        fragment,
+                        crate::cards::StaticAbilityFragment::SelfAlternativeRevealHand { mana, .. }
+                            if *mana == cost
+                    )
+                })
+            {
+                self.remember_public_hand_batch(&self.exact_hand(caster));
+            }
             if card.records_modified_creatures_at_cast() {
                 let source = self.state.stack[index]
                     .source
@@ -6063,7 +6078,12 @@ impl Game {
                 return;
             }
             item.cast.as_mut().or_rollback("cast record").method = CastMethod::Normal;
-        } else if was_targeted && item.targets.is_empty() {
+        } else if was_targeted && item.targets.is_empty()
+            // A bestowed Aura with an illegal target resolves as the
+            // enchantment creature, retaining the announced value of X.
+            && !(item.kind == StackKind::Spell
+                && item.source.is_some_and(|source| source.card.bestow_parent().is_some()))
+        {
             if item.kind == StackKind::Spell {
                 if item.cast.is_some_and(|c| {
                     matches!(
@@ -6116,12 +6136,30 @@ impl Game {
                             self.state.objects[source.id as usize].card = source.card;
                         }
                         self.record_resolved_spell_name(&item);
-                        let target = item.targets[0];
                         let mut movement =
                             self.entry_move(source.id, Zone::Battlefield, enters_tapped);
-                        match target.target {
-                            Target::Player(player) => movement.player_attachment = Some(player),
-                            _ => movement.attachment = target.object,
+                        if let Some(creature) = source.card.bestow_parent() {
+                            // Bestow changes types, not copiable values. Preserve
+                            // the spell for last-known information, then apply
+                            // the Aura form on top of the creature's printed face.
+                            movement.project_printed_face(creature);
+                            if let Some(mut recipe) = self.copy_recipe(source.object) {
+                                recipe.definition = creature;
+                                self.set_copy_recipe(source.object, recipe);
+                                movement.before.copy_recipe = Some(recipe);
+                            }
+                            if let Some(target) = item.targets.first().and_then(|t| t.object) {
+                                movement.attachment = Some(target);
+                                movement.enchantment_return = true;
+                                movement.returned_aura =
+                                    Some((creature, returned_auras::Spec::Bestow));
+                            }
+                        } else {
+                            let target = item.targets[0];
+                            match target.target {
+                                Target::Player(player) => movement.player_attachment = Some(player),
+                                _ => movement.attachment = target.object,
+                            }
                         }
                         movement.cast_event = item.actual_cast_event().map(Box::new);
                         movement.x = item.x.unwrap_or(0);
@@ -6372,8 +6410,11 @@ impl Game {
                         players: PlayerSet::TargetController,
                         ..
                     }
+                    | Instruction::CopyResolvingSpell(
+                        PlayerSet::TargetOrController | PlayerSet::TargetController
+                    )
                     | Instruction::MayPayCosts {
-                        payer: PlayerSet::TargetController,
+                        payer: PlayerSet::TargetController | PlayerSet::TargetOrController,
                         ..
                     }
                     | Instruction::DrawTargetControllerIfNotAttacking
@@ -6381,7 +6422,7 @@ impl Game {
                     | Instruction::DrawIfTargetLegendaryKind(_)
                     | Instruction::LoseLifeTargetCardManaValue(_)
                     | Instruction::May {
-                        player: PlayerSet::TargetController,
+                        player: PlayerSet::TargetController | PlayerSet::TargetOrController,
                         ..
                     }
                     | Instruction::SearchFor {
@@ -6869,6 +6910,20 @@ impl Game {
                         self.state.objects[source.id as usize].attached_to_player
                     } else {
                         item.source_attached_player
+                    }
+                }),
+                None,
+            ],
+            PlayerSet::TargetOrController => [
+                self.state.resolving.as_ref().and_then(|r| {
+                    let target = item.targets.iter().find(|b| b.group == r.target_group)?;
+                    match target.target {
+                        Target::Player(player) => Some(player),
+                        _ => r
+                            .target_facts()
+                            .iter()
+                            .find(|f| f.group == r.target_group)
+                            .map(|f| f.controller),
                     }
                 }),
                 None,
@@ -7468,6 +7523,7 @@ impl Game {
                     | Instruction::MakeTargetsTreasure
                     | Instruction::BlinkFollowingPublicMove { all_groups: true }
                     | Instruction::DestroyTargetsThenSourceCountersIfOwnCreature { .. }
+                    | Instruction::CopyResolvingSpell(_)
                     | Instruction::CopyTargetSpell { .. }
                     | Instruction::CopyTargetAbility { .. }
                     | Instruction::CopyTargetSpellOrAbility { .. }
@@ -8305,6 +8361,14 @@ impl Game {
                 }
                 Instruction::ResolveSuspendCast => {
                     if self.resolve_suspend_cast(&item) {
+                        return Ok(());
+                    }
+                }
+                Instruction::CopyResolvingSpell(player) => {
+                    let controller = self.program_players(player, &item).next();
+                    if let Some(controller) = controller
+                        && self.copy_resolving_spell(item, controller)
+                    {
                         return Ok(());
                     }
                 }
@@ -10477,6 +10541,13 @@ impl Game {
                             );
                         }
                     }
+                }
+                Instruction::PreventChosenColorSourceDamageThisTurn => {
+                    let color = self.resolution_chosen_color().ok_or("damage shield color")?;
+                    self.prevent_creature_damage_this_turn(
+                        &item,
+                        CreatureDamageShieldScope::SourcesWithColor(1 << color.index()),
+                    );
                 }
                 Instruction::PreventNonhumanSourceDamageThisTurn => self
                     .prevent_creature_damage_this_turn(
@@ -12944,11 +13015,6 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::RevealTargetHandMayExileLinked => {
-                    if self.start_optional_revealed_hand_link(&item) {
-                        return Ok(());
-                    }
-                }
                 Instruction::CreateSizedTokensForLinkedExileOwners { token } => {
                     self.create_sized_tokens_for_linked_exile_owners(&item, token);
                 }
@@ -12982,8 +13048,20 @@ impl Game {
                         return Ok(());
                     }
                 }
-                Instruction::RevealTargetHandExileLinked => {
-                    if self.start_revealed_hand_exile_linked(&item) {
+                Instruction::RevealTargetHandExileLinked
+                | Instruction::RevealTargetHandExileLinkedForReturn
+                | Instruction::RevealTargetHandMayExileLinked => {
+                    use hand_choices::HandChoiceKind;
+                    let kind = match instruction {
+                        Instruction::RevealTargetHandMayExileLinked => {
+                            HandChoiceKind::ExileRevealedLinkedOptional
+                        }
+                        Instruction::RevealTargetHandExileLinkedForReturn => {
+                            HandChoiceKind::ExileRevealedLinkedForReturn
+                        }
+                        _ => HandChoiceKind::ExileRevealedLinked,
+                    };
+                    if self.start_revealed_hand_link(&item, kind) {
                         return Ok(());
                     }
                 }
@@ -13681,7 +13759,11 @@ impl Game {
                 Instruction::DestroyCreaturesWithPowerAtMost(maximum) => {
                     self.destroy_creatures_by_stats(|stats| stats.power <= i128::from(maximum));
                 }
-                Instruction::ChooseCardType => {
+                choice @ (Instruction::ChooseCardType | Instruction::ChooseCardTypeFrom(_)) => {
+                    let choices = match choice {
+                        Instruction::ChooseCardTypeFrom(types) => Some(types),
+                        _ => None,
+                    };
                     if let Some(facts) = self
                         .state
                         .resolving
@@ -13694,6 +13776,7 @@ impl Game {
                     }
                     self.state.pending = Pending::ResolutionCardType {
                         player: item.controller,
+                        choices,
                     };
                     return Ok(());
                 }
@@ -15209,6 +15292,14 @@ impl Game {
                         self.add_extra_turn(player, false);
                     }
                 }
+                Instruction::TakeInitiative(undercity) => {
+                    self.take_initiative(item.controller, undercity);
+                }
+                Instruction::ResolveInitiative => {
+                    if self.resolve_initiative(item.kind) {
+                        return Ok(());
+                    }
+                }
                 Instruction::VentureIntoDungeon(choices) => {
                     if self.start_venture(item.controller, choices) {
                         return Ok(());
@@ -15296,6 +15387,9 @@ impl Game {
                     }
                 }
                 Instruction::RequireBlocks(filter) => self.require_blocks(&item, filter),
+                Instruction::GoadTargets => {
+                    self.resolve_source_linked_effect(&item, SourceLinkedEffectKind::Goad);
+                }
                 Instruction::RequireTargetsAttackPlayerUntilNextTurn => {
                     self.resolve_source_linked_effect(
                         &item,
@@ -16993,12 +17087,18 @@ impl Game {
                 }
                 Instruction::RevealNamedTopToHandOthersToGraveyard(amount) => {
                     if let Some(name) = resolution.chosen_card_name {
-                        self.reveal_named_top_to_hand_others_to_graveyard(
+                        self.reveal_top_to_hand_others_to_graveyard(
                             item.controller,
-                            name,
                             amount,
+                            |game, id| name.matches(game.object_name(id)),
                         );
                     }
+                }
+                Instruction::RevealTopToHandOthersToGraveyard { amount, filter } => {
+                    let chosen_type = self.source_chosen_creature_type(&item);
+                    self.reveal_top_to_hand_others_to_graveyard(item.controller, amount, |game, id| {
+                        game.library_selection_matches(filter, id, chosen_type)
+                    });
                 }
                 Instruction::RevealTopDrawIfArtifact => {
                     self.reveal_top_draw_if(&item, |game, id, _| game.current_kinds(id) & 16 != 0);
@@ -17456,21 +17556,27 @@ impl Game {
                     self.reveal_until_creature_set_source_base_until_next_turn(&item, multiplier);
                 }
                 Instruction::RevealUntilLandToGraveyard(players) => {
+                    let mut moves = Vec::new();
                     for player in self.program_players(players, &item).collect::<Vec<_>>() {
-                        let library = &self.state.players[player.index()].library;
-                        let cards: Vec<_> = library
-                            .iter()
-                            .rev()
-                            .copied()
-                            .filter(|&id| self.state.objects[id as usize].is_card())
-                            .collect();
-                        let amount = cards
-                            .iter()
-                            .position(|&id| self.state.objects[id as usize].card.is_land())
-                            .map_or(cards.len(), |n| n + 1);
-                        let ids = cards.into_iter().take(amount).collect::<Vec<_>>();
-                        let events = self.move_objects_raw(&ids, Zone::Graveyard);
-                        self.finish_zone_events(&events, &[]);
+                        let mut prefix = Vec::new();
+                        for &id in self.state.players[player.index()].library.iter().rev() {
+                            legality_work::charge(1);
+                            if self.state.objects[id as usize].is_card() {
+                                prefix.push(id);
+                                if self.current_kinds(id) & crate::cards::LAND_KIND != 0 {
+                                    break;
+                                }
+                            }
+                        }
+                        for id in prefix {
+                            self.record_zone_reveal(self.state.objects[id as usize].card, player, Zone::Library);
+                            let mut movement = self.entry_move(id, Zone::Graveyard, false);
+                            movement.public_origin = true;
+                            moves.push(movement);
+                        }
+                    }
+                    if !moves.is_empty() {
+                        self.stage_entries(moves, None);
                     }
                 }
                 Instruction::ReduceMaximumHandSize(amount) => {

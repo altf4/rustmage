@@ -1,9 +1,9 @@
 {
   "name": "Gaea's Revenge",
-  "catalogue_id": 18742,
+  "catalogue_id": 18757,
   "oracle_id": "26f6cc1e-d85e-45a3-a1ed-7f09d7cfc7df",
   "facts_sha256": "20cb8bd3495f53b94e4c231f7cfdd0ebdc89f340ba96b15c6f794cdba5d0f9d4",
-  "physical_metadata_sha256": "f91706dd9d044482203aafcf764962931c963574f26d0cb993b36a077e5024f9",
+  "physical_metadata_sha256": "610cef61c1abfb5a2c428914fdbade6ab70dd9ba1c1333b915909317f18daf0f",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GaeasRevenge.java",
   "java_sha256": "d1f1dbb6be828971d6f9aa197a8cc45e53a09138dd7556a69a15e139a970a390",

@@ -1,9 +1,9 @@
 {
   "name": "Tormented Thoughts",
-  "catalogue_id": 18838,
+  "catalogue_id": 18853,
   "oracle_id": "18aee20d-ab73-4fdb-a65c-101beae5fcf5",
   "facts_sha256": "3032ba55cc44bb2da73cda84e31534aa3cf4a5d985513492cc2f9afe65b7ad71",
-  "physical_metadata_sha256": "d42877d543033126420cf3e970f6d1549af1862168ef6e9b826b3ca179616d54",
+  "physical_metadata_sha256": "151bc14670df2a4080a7609dc945a0eadc02992ab497e10b61f05491bc1ef2d1",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TormentedThoughts.java",
   "java_sha256": "af1ad7d58ebd882fe71dc3d1868a3274f3d7c281f32d2186657a9532880fb436",

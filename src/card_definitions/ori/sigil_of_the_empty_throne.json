@@ -1,9 +1,9 @@
 {
   "name": "Sigil of the Empty Throne",
-  "catalogue_id": 18816,
+  "catalogue_id": 18831,
   "oracle_id": "3b9b5b22-5a7d-4e37-a870-ca0f0efa4f36",
   "facts_sha256": "9b1e7fbf0ee240070eb36600df9a47b576a7f1d3761c201924398be88f3ea427",
-  "physical_metadata_sha256": "f98df0ef546fd2f1fe99d9d99b4b25d48b10f1f12713b2ef7a42162a54218c2f",
+  "physical_metadata_sha256": "8dca0c448b52c57a3ee6240840fc7a8002da7cb87e1eec87c8757b28c61b783c",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SigilOfTheEmptyThrone.java",
   "java_sha256": "f040bb81c18048169255d5734f865847803ca9f4c92e1abbfc303f26e9804bcd",

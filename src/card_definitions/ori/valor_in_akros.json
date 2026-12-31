@@ -1,9 +1,9 @@
 {
   "name": "Valor in Akros",
-  "catalogue_id": 18845,
+  "catalogue_id": 18860,
   "oracle_id": "56a60fcb-f9b7-438f-9221-eaca8fb2649b",
   "facts_sha256": "474350584424ef573da0f23cc2fc1a579ee987a3f279009a8b7f0b0a8388099d",
-  "physical_metadata_sha256": "635583e8a833fa914bdec47c8a909324b870679de6ffae3925ab2ef790703012",
+  "physical_metadata_sha256": "f3d1bb999b88d79d9446f3d15763c401f12079b8fda287f8f64ea2f1943f48d1",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/v/ValorInAkros.java",
   "java_sha256": "c9a8c09a20f64385847af618ccd3aa610a5e931fd47da7bcbf4e175bfbd723fc",

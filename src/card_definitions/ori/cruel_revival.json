@@ -1,9 +1,9 @@
 {
   "name": "Cruel Revival",
-  "catalogue_id": 18724,
+  "catalogue_id": 18739,
   "oracle_id": "836d074a-8888-42a0-8dce-11ffce00d2f5",
   "facts_sha256": "97a41ace54be55ba6f8913fc6ce6578d21abdefbc775b6a381b2c06bc2f3be31",
-  "physical_metadata_sha256": "7a9ffda9d44f44ca5adb068601c9561083d04cae9f3f20ade960caf16e1a3865",
+  "physical_metadata_sha256": "22d5ee923606bdd361e819931e4aa98c07e3493c4b1773006d455886a376577b",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CruelRevival.java",
   "java_sha256": "6a5021c0b57b21a4dd644e159f6fa1117de8be452bedc9629983e49a8c122859",

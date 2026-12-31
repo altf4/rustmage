@@ -1,9 +1,9 @@
 {
   "name": "Despoiler of Souls",
-  "catalogue_id": 18728,
+  "catalogue_id": 18743,
   "oracle_id": "cabb0cf3-124a-4f5f-9ca7-2d45a72159ca",
   "facts_sha256": "c51215599dee3fd0d3db67a1285ba76622fecac697d81da262e03cb8aa6ce6c7",
-  "physical_metadata_sha256": "8861efa072b6cc792b326639eda395047b90613f9235a0202b36f754069c7cb9",
+  "physical_metadata_sha256": "51731ccc3fd8838638d3fc010ab9f27fdc02035a0fb5857490ce122b5d9b3914",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DespoilerOfSouls.java",
   "java_sha256": "2d7a62ba19e0021543b34c4d2036f8385593d5cda657edf9c13d6526f3125c8a",

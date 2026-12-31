@@ -17,7 +17,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
         ActivatedAbility::loyalty(
             -9,
             TargetPlan::NONE,
-            &[Instruction::CreateEmblem(Card::from_catalogue_id(18855))],
+            &[Instruction::CreateEmblem(Card::from_catalogue_id(18870))],
         ),
     ],
     extras: &CardExtras {

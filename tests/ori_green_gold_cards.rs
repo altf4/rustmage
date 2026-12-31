@@ -798,7 +798,7 @@ fn sage_animist_reveals_makes_legendary_ashaya_and_permanently_animates_lands() 
     }
 
     let mut token = game.clone();
-    let factory = Card::from_catalogue_id(18853);
+    let factory = Card::from_catalogue_id(18868);
     let prior = spawn(&mut token, player, factory, Zone::Battlefield);
     let prior_ref = token.object_ref(prior);
     activate_ability(&mut token, nissa, 1);
@@ -879,7 +879,7 @@ fn zendikars_roil_creates_one_exact_elemental_for_each_land_in_a_batch() {
     assert_eq!(tokens.len(), 2);
     for card in tokens {
         let token = game.object_view(card);
-        assert_eq!(token.card, Card::from_catalogue_id(18854));
+        assert_eq!(token.card, Card::from_catalogue_id(18869));
         assert_eq!(token.colors, colors::GREEN);
         assert!(token.has_subtype("Elemental") && !token.is_legendary());
         assert_eq!(stats(&game, card), (2, 2));

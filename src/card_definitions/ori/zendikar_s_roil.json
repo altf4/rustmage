@@ -1,9 +1,9 @@
 {
   "name": "Zendikar's Roil",
-  "catalogue_id": 18852,
+  "catalogue_id": 18867,
   "oracle_id": "a842cc2b-52eb-4dc5-86c6-6575c2ed913d",
   "facts_sha256": "76cdd59c0688468cc0059796926b9f709ca881b7699dd44cd03ea1ff33e31ca8",
-  "physical_metadata_sha256": "635432241f883e11495abbced7acbd20ce6cfa5e13066d1320988065009bbbbb",
+  "physical_metadata_sha256": "8a0bf559f7521bfde49726f3df0d7c82fbf20cd9bd4443139543cf442e1ee5f1",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/z/ZendikarsRoil.java",
   "java_sha256": "b06241ce5ccbbeee5e1a360ffb91c04c25466bdb807ede5db7898bc327b71cad",

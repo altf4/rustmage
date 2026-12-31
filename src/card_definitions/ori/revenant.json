@@ -1,9 +1,9 @@
 {
   "name": "Revenant",
-  "catalogue_id": 18807,
+  "catalogue_id": 18822,
   "oracle_id": "05fc62d3-9b3c-409a-a623-9f81f395a5a0",
   "facts_sha256": "dc2c4cd0efc2758905e3a8cecf68ccefef73e8da27b7e93e9826c522d6f12284",
-  "physical_metadata_sha256": "d2480b52964052770679094d49f6f5a260b0773615046a8a5836ea69a7e7ee08",
+  "physical_metadata_sha256": "2a4f7b1310899e95cb020671c1e5e620751cb03036d9cfb33782cd12c5466a87",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/Revenant.java",
   "java_sha256": "359587a8e97440faa4f632f85279628e9788d19b302ec6f431c29049260e9dd4",

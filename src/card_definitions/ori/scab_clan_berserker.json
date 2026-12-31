@@ -1,9 +1,9 @@
 {
   "name": "Scab-Clan Berserker",
-  "catalogue_id": 18809,
+  "catalogue_id": 18824,
   "oracle_id": "d4f659ba-c277-47a2-8b95-ce81ddac34fb",
   "facts_sha256": "31384bc0205d61b3dbaf41380e84ed083d9736e350d2320b279edeeef13d3c56",
-  "physical_metadata_sha256": "d401bcfb0b991c4d07a3ef453447525b943ebf0d01832bca25715fb20d600f94",
+  "physical_metadata_sha256": "091d4f6b8c8d98f61394f6e510c6fecf940e80cb474703e8e67d3c4a212ca2d1",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ScabClanBerserker.java",
   "java_sha256": "15927d24714fd9cdd659a8809991cc7e5f8abecd42d348f8680b36edb07b1c19",

@@ -16,7 +16,6 @@ Night Soil,3165fe8f-52d7-40f7-bb14-8f4300a564e6,Exile two creature cards from on
 Petalmane Baku,f73f8eca-55fe-418f-a244-29ef82cfc47c,Spend a chosen number of ki counters to produce that much mana of a single chosen color.,Mage.Sets/src/mage/cards/p/PetalmaneBaku.java
 Rusted Relic,57b22bc3-23e8-4632-b10a-495fac5c77c7,"Apply and remove the artifact creature type, Golem subtype and base stats as artifact count changes.",Mage.Sets/src/mage/cards/r/RustedRelic.java
 Shadowborn Apostle,595a15f0-77f3-4544-8acc-10630e12cc14,Pay a cost by sacrificing exactly six creatures with the specified name.,Mage.Sets/src/mage/cards/s/ShadowbornApostle.java
-Tinder Wall,dd2f698c-b3b4-4dc8-9950-9be03ca7dc9e,Remember which attacker the source blocked when the source was sacrificed to pay the cost.,Mage.Sets/src/mage/cards/t/TinderWall.java
 Urborg Panther,0678beaf-564c-4e98-b45f-a544925683a1,Remember the blocker after sacrificing the source and support a cost requiring multiple named creatures.,Mage.Sets/src/mage/cards/u/UrborgPanther.java
 Wall of Corpses,16a7895a-ca23-4112-a91f-4b1528e75cea,Remember which attacker the source blocked when the source was sacrificed to pay the cost.,Mage.Sets/src/mage/cards/w/WallOfCorpses.java
 Wizard's Rockets,755153b5-81b8-4ebc-b6f8-9296654fcaa4,Use the declared X for both the mana payment and the total output distributed among colors.,Mage.Sets/src/mage/cards/w/WizardsRockets.java

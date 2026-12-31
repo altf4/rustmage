@@ -1,9 +1,9 @@
 {
   "name": "Erebos's Titan",
-  "catalogue_id": 18735,
+  "catalogue_id": 18750,
   "oracle_id": "1341b64e-1f8f-4613-abea-a337cd0169de",
   "facts_sha256": "765c340354b477029c7b821f4e563dd6b24a7ae72688224ae296c0d28bacdddd",
-  "physical_metadata_sha256": "e1f8f9f46ef16792e40733a8b66471f4c8e8a3b2541aca74e91ef8c605c54966",
+  "physical_metadata_sha256": "853f2db0414f550b02c0faa32dce37a1d42eec8e4ee1c86cd58e8ee3ccde5b63",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ErebossTitan.java",
   "java_sha256": "c9585c7eb6e6e40a0fac96b65ad3d512fa15bdc4866f4692f83676bf516abdb0",

@@ -1,9 +1,9 @@
 {
   "name": "Dark Petition",
-  "catalogue_id": 18726,
+  "catalogue_id": 18741,
   "oracle_id": "79acdb37-8d52-4bc8-a7be-a7e92b6166e5",
   "facts_sha256": "8f0ccf3e09e0dd40840d76dfce66b81a7a058401d3b257d037631f86dc63e2a7",
-  "physical_metadata_sha256": "76044254849a16d785b51e6e058067a55782e7952312a5fc95dbde2abb0df8ca",
+  "physical_metadata_sha256": "b04f748adc91e3a2e6efbdadb5f3a8ea7366d1ff3177dd9c183f1889fbfc44e5",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DarkPetition.java",
   "java_sha256": "c8df92bedac809038275ccdbab2d5b2f7297bfff742226223bd55c99c7ff29f8",

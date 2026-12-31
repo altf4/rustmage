@@ -1,9 +1,9 @@
 {
   "name": "Acolyte of the Inferno",
-  "catalogue_id": 18699,
+  "catalogue_id": 18714,
   "oracle_id": "35bf67e0-8141-4664-b762-2c613353e1eb",
   "facts_sha256": "9ea764d3c7375d26074ae7357e1d6b113cbc06c33e79c39f6be9e8be386c2ee2",
-  "physical_metadata_sha256": "0db9925f64cb334ad06f9431ea125759bb9a63adfae2753aa3b347242b8a1e6f",
+  "physical_metadata_sha256": "3b6593eb06ea54349d71a5941ed0a193de6ed0e6ae44d4061c105f2a0b530215",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AcolyteOfTheInferno.java",
   "java_sha256": "2cf4024363ccfe3236f1b48275e6de74a0b0292f8d3567d0e0b2ea2c2680f9fd",

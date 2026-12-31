@@ -1,9 +1,9 @@
 {
   "name": "Avaricious Dragon",
-  "catalogue_id": 18708,
+  "catalogue_id": 18723,
   "oracle_id": "9be9d534-470d-463a-ba2f-9817a6723692",
   "facts_sha256": "44d63073643f9a278cafc67a14ab18f1f4e3a4f855b55565fca5067c8f0d2e2c",
-  "physical_metadata_sha256": "801b595303bfa7c2d7329b0c4f5d53576ba766899e92add4f6e2ee873b594c9c",
+  "physical_metadata_sha256": "4fbd3808791717e5a4a9b073fe7f7f651475ea5bfa78b91b8117713d5a77280a",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AvariciousDragon.java",
   "java_sha256": "bfcb3b66dc9fc727ae1852457d8e461c75a64e1219d5e2b3a3e0ba2dc7732ec4",

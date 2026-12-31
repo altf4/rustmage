@@ -5,6 +5,14 @@ use crate::cards::{BATTLE_KIND, CREATURE_KIND, PLANESWALKER_KIND};
 #[path = "engine_attack_defender_requirements.rs"]
 mod defender_requirements;
 use defender_requirements::{SpecificAttackRoutes, maximum_specific_attack_matching};
+
+fn requires_attack_against_player(row: &SourceLinkedEffectView, actor: Player) -> bool {
+    // Only a goad by this creature's current controller prefers the sole
+    // opposing player to a planeswalker or battle.
+    row.kind == SourceLinkedEffectKind::AttackPlayerUntilNextTurn
+        || row.kind == SourceLinkedEffectKind::Goad && row.controller == actor
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum CombatDeclaration {
@@ -405,7 +413,7 @@ impl Game {
         self.attached_controller_attack_requirements(actor) != 0
             || self.state.roles.as_ref().is_some_and(|roles| {
                 roles.source_linked_effects.iter().any(|row| {
-                    row.kind == SourceLinkedEffectKind::AttackPlayerUntilNextTurn
+                    requires_attack_against_player(row, actor)
                         && source_linked_effects::active(self, row)
                 })
             })
@@ -456,7 +464,7 @@ impl Game {
                 .source_linked_effects
                 .iter()
                 .filter(|row| {
-                    row.kind == SourceLinkedEffectKind::AttackPlayerUntilNextTurn
+                    requires_attack_against_player(row, self.state.objects[id as usize].controller)
                         && row.recipient == recipient
                         && source_linked_effects::active(self, row)
                 })
@@ -495,6 +503,18 @@ impl Game {
                 )
                 .min(LIMIT)
         });
+        // Each distinct goader also requires an attack on any legal defender.
+        let goads = self.state.roles.as_ref().map_or(0, |roles| {
+            roles
+                .source_linked_effects
+                .iter()
+                .filter(|row| {
+                    row.kind == SourceLinkedEffectKind::Goad && row.recipient == recipient
+                })
+                .take(LIMIT - this_combat)
+                .count()
+        });
+        let this_combat = this_combat + goads;
         if this_combat == LIMIT {
             return this_combat;
         }
@@ -668,7 +688,11 @@ impl Game {
         }
         if let Some(roles) = &self.state.roles {
             for row in &roles.source_linked_effects {
-                if row.kind == SourceLinkedEffectKind::AttackPlayerUntilNextTurn {
+                if matches!(
+                    row.kind,
+                    SourceLinkedEffectKind::AttackPlayerUntilNextTurn
+                        | SourceLinkedEffectKind::Goad
+                ) {
                     let r = row.recipient;
                     named[r.card as usize] |= self.object_ref(r.card) == r;
                 }
@@ -892,7 +916,7 @@ impl Game {
             && let Some(roles) = &self.state.roles
         {
             for row in &roles.source_linked_effects {
-                if row.kind == SourceLinkedEffectKind::AttackPlayerUntilNextTurn
+                if requires_attack_against_player(row, actor)
                     && positions[row.recipient.card as usize].is_some_and(|index| {
                         matches!(chosen[index].defender, Some(CombatDefender::Player(_)))
                     })

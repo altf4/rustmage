@@ -1,9 +1,9 @@
 {
   "name": "Day's Undoing",
-  "catalogue_id": 18727,
+  "catalogue_id": 18742,
   "oracle_id": "810a6cf5-e9f4-48e1-8e06-3e0af85633ce",
   "facts_sha256": "b8809a201daa485a5a1d71847be1a20a88e4cfb332736914f3d1de4731fef57c",
-  "physical_metadata_sha256": "8b4e941755e4d46529595ebecf5fb01cf529b6766b47f55d4f4db129f7c68902",
+  "physical_metadata_sha256": "6ae390d0703a891bad5e22df8986f9bc1b928098e12146b562aa456fb68d9620",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DaysUndoing.java",
   "java_sha256": "90985e5ab9f947a8f38e0378c62139936178ce4d4ba899fcadfa8097a92ba2e7",

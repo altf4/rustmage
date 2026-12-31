@@ -1,9 +1,9 @@
 {
   "name": "Murder Investigation",
-  "catalogue_id": 18786,
+  "catalogue_id": 18801,
   "oracle_id": "42ca56c5-a9c4-4a2c-ae05-bce47aa6e16c",
   "facts_sha256": "520aef059c5054c023228803f4dcdb58befd55296481567347deeb2dded9ba6d",
-  "physical_metadata_sha256": "f313b729b44279a55c4cf8edc487e2307fd3655a5c4413ad6a67e2175a9b3d9a",
+  "physical_metadata_sha256": "55c900a4803784faa76c78ebd91a97b1f902510346945a8a44aeab6b4700e0b0",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MurderInvestigation.java",
   "java_sha256": "bf958a461583eb5e7602a2dc49ab4553a2c8027ecb403ff1213582e3e813b8a8",

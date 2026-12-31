@@ -36,7 +36,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
             TargetPlan::NONE,
             &[Instruction::CreateEmblems {
                 players: PlayerSet::Controller,
-                factory: Card::from_catalogue_id(18856),
+                factory: Card::from_catalogue_id(18871),
             }],
         ),
     ],

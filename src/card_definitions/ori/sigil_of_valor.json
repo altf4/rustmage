@@ -1,9 +1,9 @@
 {
   "name": "Sigil of Valor",
-  "catalogue_id": 18815,
+  "catalogue_id": 18830,
   "oracle_id": "b9447f25-f285-4b62-8976-4a49363dfdd7",
   "facts_sha256": "e8e9db21761e31ab4b90e883cdd070fe8a2e23f20c2f89181a2c2f2d130e6460",
-  "physical_metadata_sha256": "714df225d1fc8efcb6ab6d6799e09026abf956d36f646790389966b804c357d9",
+  "physical_metadata_sha256": "4eadb7f079b4ae6d68092e954bf90e2bdb51b57c7c6027e4af4476fed3490c13",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SigilOfValor.java",
   "java_sha256": "aa73e1c81274721e112d5dfe153e1341e24e77b13aec9a69f06d4094a278994c",

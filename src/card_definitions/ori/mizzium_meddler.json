@@ -1,9 +1,9 @@
 {
   "name": "Mizzium Meddler",
-  "catalogue_id": 18784,
+  "catalogue_id": 18799,
   "oracle_id": "48a909b6-e6ee-4148-8b50-b35f11bc065f",
   "facts_sha256": "6f5ebd48914caf8910807d45cde6d384c86d437467ae212432d442a68bac9407",
-  "physical_metadata_sha256": "0cc56547491c9c86edd10105ab626bd777639e2d4484bdffc699e607718cb7d9",
+  "physical_metadata_sha256": "299b240ba639752cdb4351bf4611feaf0997d81683f357627294a9d7e9bf7357",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MizziumMeddler.java",
   "java_sha256": "0d29297754e1a2419d9f9c568abb74efabec6f7dc74cbbb4e071c8dc8b79feda",

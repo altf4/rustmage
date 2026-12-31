@@ -1,9 +1,9 @@
 {
   "name": "Grasp of the Hieromancer",
-  "catalogue_id": 18751,
+  "catalogue_id": 18766,
   "oracle_id": "51310af7-796d-4cf0-871e-5055765ffcdd",
   "facts_sha256": "4329af04dd316ef25a00062b0ae076da49b9bd2a1bf8cd8c811058f13abc5acf",
-  "physical_metadata_sha256": "32e4bffb8c8e4d8361a21e1c72a34696f6057fb48a6e5ec6d1693034ff75b5d3",
+  "physical_metadata_sha256": "6fd6a521bd35f8afabc31a6be64f1ca18a320b11456f206168cea4516c9f870e",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GraspOfTheHieromancer.java",
   "java_sha256": "eb42cacdb92450144bc29e2dd077efcab1110651f04587e2339b9edf2ae55ed6",

@@ -1,9 +1,9 @@
 {
   "name": "War Horn",
-  "catalogue_id": 18846,
+  "catalogue_id": 18861,
   "oracle_id": "99bc739e-c745-47d8-8401-2f34b6becd85",
   "facts_sha256": "92f75880bfc317b7c29de31342bc9cd9826af451e76e3e964592ab1cb9cf6f46",
-  "physical_metadata_sha256": "689a8b01214842d527642334af5f484add7675725141758450d3364044763aaf",
+  "physical_metadata_sha256": "5221a189c0fb33576a1829eeb734d284599c0d2179037d07224eb1b54b0fc6b7",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WarHorn.java",
   "java_sha256": "2b23e5398a06d460db3b0028b9f09d5d735ed812d791cee797d740fe9f533a67",

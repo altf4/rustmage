@@ -1,9 +1,9 @@
 {
   "name": "Pharika's Disciple",
-  "catalogue_id": 18797,
+  "catalogue_id": 18812,
   "oracle_id": "d7798312-657c-4f4a-9e2d-906284caf50f",
   "facts_sha256": "b2749b379b9c860e272f52590ff6d85c6dc503c6475d88d1f01aca53532d1f03",
-  "physical_metadata_sha256": "17a0476e3c595ebb96c5fcce5ef2918af6c1ce04fccd5e59ce6c273eb7595cc2",
+  "physical_metadata_sha256": "6ce2786b5b8d3ae3e943c6559357ec539e0d8a4caa44b24d8ae34b562511ebe1",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PharikasDisciple.java",
   "java_sha256": "a87eb6a8a14a251d591a0659125095f4663a5daf671614eaaed03b3da4e510f7",

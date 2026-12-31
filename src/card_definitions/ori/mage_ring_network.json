@@ -1,9 +1,9 @@
 {
   "name": "Mage-Ring Network",
-  "catalogue_id": 18778,
+  "catalogue_id": 18793,
   "oracle_id": "136596a0-b179-40be-b42d-c0b992621c95",
   "facts_sha256": "614f5bead651a37b149d87b2461acffddfbd7f707099b2667a1ad8a8f248b1c0",
-  "physical_metadata_sha256": "80d6ac8ebea2e2a7c18c84a4766cf0122d76da2910a536bcb26246d9a137410a",
+  "physical_metadata_sha256": "a6b6dd782d06404451efc04e070ea6d44675e486e075d3e6f9314a1602377579",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MageRingNetwork.java",
   "java_sha256": "36525d3427b5a72230d32bb8535e07dd030c7ecadb3228786425ca7cfb27cb21",

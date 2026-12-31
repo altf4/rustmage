@@ -1,9 +1,9 @@
 {
   "name": "@emblem/ori-liliana-defiant-necromancer",
-  "catalogue_id": 18856,
+  "catalogue_id": 18871,
   "oracle_id": null,
   "facts_sha256": null,
-  "physical_metadata_sha256": "b49a5c84118a96172e12e5562e5e7dffc52aa7b50bc0f28592f4e993c0e967df",
+  "physical_metadata_sha256": "f8ec1296c12e961be01246144623a47212a8559d87a3f7e363983f8396273ec8",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/LilianaDefiantNecromancerEmblem.java",
   "java_sha256": "b700d71ef8e07d81614b9bca4445c0f9ea6f96c8637ec2c3f59d2e52c9ffb7ee",

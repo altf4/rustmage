@@ -1,9 +1,9 @@
 {
   "name": "Soulblade Djinn",
-  "catalogue_id": 18819,
+  "catalogue_id": 18834,
   "oracle_id": "a598e6ce-21ee-49c1-989e-ee864208262f",
   "facts_sha256": "cfa3067774e33da485792f1f600007fbef2b8495c8d372b3341c846d385eb39e",
-  "physical_metadata_sha256": "f04b3e6e404b78aa9871ab1bc5f336a2410afa608c4cf631aafeb5466886ab13",
+  "physical_metadata_sha256": "de8937926fe7e17570d148dd6ee13c6c205d03055c0d6672459db208f05b3bd0",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SoulbladeDjinn.java",
   "java_sha256": "fa60dd0341f0fb0d3451510873c5b01f110773270583c412d87a76e436487386",
