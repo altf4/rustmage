@@ -1670,6 +1670,7 @@ pub enum EntryChoiceKind {
     NonlandCardName,
     NonartifactNonlandCardName,
     ArtifactCardName,
+    CreatureCardName,
     NonbasicCardName,
     NonbasicLandCardName,
     CardNameAfterOpponentHand,
@@ -1743,6 +1744,9 @@ impl EntryChoiceKind {
         }
         if self == Self::ArtifactCardName {
             return matches!(value, EntryChoiceValue::CardName(name) if name.is_artifact());
+        }
+        if self == Self::CreatureCardName {
+            return matches!(value, EntryChoiceValue::CardName(name) if name.is_creature());
         }
         if self == Self::NonartifactNonlandCardName {
             return matches!(value, EntryChoiceValue::CardName(name) if !name.is_artifact() && !name.is_land());
@@ -5707,6 +5711,7 @@ pub enum Instruction {
     },
     ChooseNonbasicCardName,
     ChooseArtifactCardName,
+    ChooseCreatureCardName,
     ChooseNonartifactNonlandCardName,
     ExileTargetNamedCards {
         maximum: u16,

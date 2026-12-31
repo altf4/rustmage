@@ -322,6 +322,10 @@ impl Game {
                 return crate::CardName::artifacts()
                     .any(|name| emit(EntryChoiceValue::CardName(name)));
             }
+            if kind == EntryChoiceKind::CreatureCardName {
+                return crate::CardName::creatures()
+                    .any(|name| emit(EntryChoiceValue::CardName(name)));
+            }
             return crate::CardName::all()
                 .map(EntryChoiceValue::CardName)
                 .filter(|&value| kind.matches(value))
@@ -367,6 +371,12 @@ impl Game {
                     return EntryChoiceKind::ArtifactCardName.matches(value) && emit(value);
                 }
                 crate::CardName::artifacts().any(|name| emit(EntryChoiceValue::CardName(name)))
+            }
+            EntryChoiceKind::CreatureCardName => {
+                if let Some(&Action::ChooseEntryValue { value }) = proposed {
+                    return EntryChoiceKind::CreatureCardName.matches(value) && emit(value);
+                }
+                crate::CardName::creatures().any(|name| emit(EntryChoiceValue::CardName(name)))
             }
             EntryChoiceKind::CardName | EntryChoiceKind::CardNameAfterOpponentHand => {
                 crate::CardName::all().any(|name| emit(EntryChoiceValue::CardName(name)))

@@ -7515,6 +7515,7 @@ impl Game {
                 Instruction::ChooseCardName { .. }
                 | Instruction::ChooseNonbasicCardName
                 | Instruction::ChooseArtifactCardName
+                | Instruction::ChooseCreatureCardName
                 | Instruction::ChooseNonartifactNonlandCardName => {
                     let kind = match instruction {
                         Instruction::ChooseCardName { nonland: false } => EntryChoiceKind::CardName,
@@ -7522,6 +7523,7 @@ impl Game {
                             EntryChoiceKind::NonlandCardName
                         }
                         Instruction::ChooseArtifactCardName => EntryChoiceKind::ArtifactCardName,
+                        Instruction::ChooseCreatureCardName => EntryChoiceKind::CreatureCardName,
                         Instruction::ChooseNonartifactNonlandCardName => {
                             EntryChoiceKind::NonartifactNonlandCardName
                         }

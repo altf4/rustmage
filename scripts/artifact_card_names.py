@@ -10,29 +10,34 @@ except ImportError:
     import land_card_names
 
 ROOT = Path(__file__).resolve().parents[1]
-FACTS = 'artifact-card-name-facts.json'
 
 
 def render(root=ROOT):
+    return render_kind(root, 'Artifact')
+
+
+def render_kind(root, kind):
+    label = kind.lower()
+    facts = f'{label}-card-name-facts.json'
     data = root / 'data'
-    record = json.loads((data / 'artifact-card-names-source.json').read_text())
+    record = json.loads((data / f'{label}-card-names-source.json').read_text())
     standard = json.loads((data / 'standard/cards.json').read_text())
     if record['schema'] != 1:
-        raise ValueError('unknown artifact-name provenance version')
+        raise ValueError(f'unknown {label}-name provenance version')
     for field, filename in (
-        ('facts_sha256', FACTS),
+        ('facts_sha256', facts),
         ('selectable_names_sha256', 'card-names.txt'),
         ('interchangeable_names_sha256', 'interchangeable-card-names.tsv'),
     ):
         if record[field] != land_card_names.sha(data / filename):
-            raise ValueError('stale artifact-name input: ' + filename)
+            raise ValueError(f'stale {label}-name input: {filename}')
     if record['standard_cards_sha256'] != standard['cards_sha256']:
-        raise ValueError('stale Standard artifact-name supplement')
-    names = land_card_names.derive_kind(root, FACTS, {'Artifact'})
+        raise ValueError(f'stale Standard {label}-name supplement')
+    names = land_card_names.derive_kind(root, facts, {kind})
     packed = ''.join(name + '\n' for name in names)
     if (len(names) != record['name_count']
             or hashlib.sha256(packed.encode()).hexdigest() != record['packed_sha256']):
-        raise ValueError('artifact names differ from the pinned Oracle face metadata')
+        raise ValueError(f'{label} names differ from the pinned Oracle face metadata')
     return packed
 
 
