@@ -198,7 +198,7 @@ fn one_trove_does_not_spend_a_second_troves_spell_use() {
 
 const EXECUTIONER: CardRules = CardRules {
     effect: Effect::Creature(2, 2),
-    extras: CardExtras {
+    extras: &CardExtras {
         self_graveyard_generic_increase: Some(StatValue::Count(CountFilter {
             other: true,
             ..CountFilter::in_your_graveyard(CREATURE_KIND)
