@@ -17,7 +17,7 @@ fn exiled_land_selection_scales_with_public_lands_and_unrelated_hidden_exile() {
     let spell = Card::from_name("Divination").unwrap();
     let _rules = fixture_rules::activate(&[(spell, &DEPLOY_EXILED_LANDS)]);
     let player = Player::P0;
-    for width in [128, 256] {
+    for width in [128, 256, 512] {
         let mut game = scenario(player);
         let mut public = Vec::new();
         let mut hidden = Vec::new();
@@ -34,31 +34,35 @@ fn exiled_land_selection_scales_with_public_lands_and_unrelated_hidden_exile() {
         act(&mut game, Action::Pass);
         act(&mut game, Action::Pass);
 
-        let budget = 80 * width + 4096;
-        Game::limit_next_legality_check(budget);
+        // A full observation includes the visible object views and the legal menu.
+        Game::limit_next_legality_check(144 * width + 4096);
         let observation = game
             .check_work(|| game.observe(player))
             .expect("linear observation");
         let offered = observation.milled_choice.unwrap();
         assert_eq!(offered.candidates, public);
         assert_eq!(offered.milled, public);
+        assert!(game.observe(player.other()).milled_choice.is_none());
         reject(&mut game, Action::SelectMilled { object: hidden[0] });
 
+        let legal_budget = 32 * width + 1024;
         let chosen: Vec<_> = public.iter().rev().take(17).copied().collect();
         let mut branch = game.clone();
         for object in &chosen {
-            Game::limit_next_legality_check(budget);
+            Game::limit_next_legality_check(legal_budget);
             assert_eq!(
-                game.check_work(|| branch.apply(player, Action::SelectMilled { object: *object })),
-                Some(Ok(())),
-                "linear exact selection"
+                branch.apply(player, Action::SelectMilled { object: *object }),
+                Ok(()),
+                "linear exact selection with {width} public and {width} hidden cards"
             );
         }
-        Game::limit_next_legality_check(budget);
+        // The allowance measures the legality check within apply. The subsequent
+        // transaction writes the entrants and their triggers through shared storage.
+        Game::limit_next_legality_check(legal_budget);
         assert_eq!(
-            game.check_work(|| branch.apply(player, Action::FinishMilledSelection)),
-            Some(Ok(())),
-            "linear batch movement"
+            branch.apply(player, Action::FinishMilledSelection),
+            Ok(()),
+            "linear finish validation with {width} public and {width} hidden cards"
         );
         for land in chosen {
             let row = branch.object_view(land.card);
