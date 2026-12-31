@@ -24,7 +24,7 @@ pub(in crate::cards) const RULES: CardRules = CardRules {
                 Instruction::animate(
                     Subject::Source,
                     &AnimationSpec {
-                        creature_types: AnimationCreatureTypes::Named(&["Human", "Soldier"]),
+                        creature_types: AnimationCreatureTypes::Additional(&["Human", "Soldier"]),
                         base: Some((4, 4)),
                         keywords: Keywords::INDESTRUCTIBLE,
                         ..AnimationSpec::UNTIL_END_OF_TURN

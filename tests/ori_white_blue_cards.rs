@@ -1146,6 +1146,15 @@ fn kytheon_transforms_after_three_declarations_and_gideon_uses_each_loyalty_abil
     assert!(!untap.keywords(a).contains(Keywords::INDESTRUCTIBLE));
 
     let mut animation = game.clone();
+    animation.change_object_form(
+        animation.object_ref(kytheon),
+        AnimationSpec {
+            creature_types: AnimationCreatureTypes::Named(&["Frog"]),
+            base: Some((1, 1)),
+            ..AnimationSpec::UNTIL_END_OF_TURN
+        },
+        AnimationTypeMode::AddCreature,
+    );
     loyalty(&mut animation, kytheon, 2, None);
     let view = animation.object_view(kytheon);
     assert_eq!(
@@ -1153,7 +1162,9 @@ fn kytheon_transforms_after_three_declarations_and_gideon_uses_each_loyalty_abil
         PLANESWALKER_KIND | CREATURE_KIND
     );
     assert_eq!((view.power, view.toughness), (4, 4));
-    assert!(view.has_subtype("Human") && view.has_subtype("Soldier"));
+    for subtype in ["Frog", "Human", "Soldier"] {
+        assert!(view.has_subtype(subtype));
+    }
     assert!(view.keywords.contains(Keywords::INDESTRUCTIBLE));
     animation.state.players[P.index()].mana = [8; 6];
     cast(&mut animation, shock, Some(Target::Card(kytheon)));
