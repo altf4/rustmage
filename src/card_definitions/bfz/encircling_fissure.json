@@ -19,7 +19,10 @@
     "oracle_text_sha256": "63e29b783e2a30bd0f55824cf9c883c96e24ede2a8a05b0502a49c87072f3162"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_awaken::encircling_fissure_prevents_the_target_opponents_combat_damage"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",

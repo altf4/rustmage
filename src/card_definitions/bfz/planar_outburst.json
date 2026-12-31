@@ -19,7 +19,10 @@
     "oracle_text_sha256": "210fc33f4dadf9c018f11534044a9e5c48d9a584b838550b3f67426d1ec21589"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_awaken::planar_outburst_spares_land_creatures_and_awakens_after_the_sweep"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",

@@ -19,7 +19,10 @@
     "oracle_text_sha256": "7517d82d9a1363637818cb655b2b242f807c2168438996aa7decd679ea06988e"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_awaken::awaken_draw_and_extra_turn_require_the_only_target_to_survive"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",

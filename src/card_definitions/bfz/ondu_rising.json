@@ -19,7 +19,10 @@
     "oracle_text_sha256": "f9cb21cf69ac20ab8ad6bfac1af3102cb0085d7999cc6f398c30211f9b050003"
   },
   "official_rules_source": "https://magic.wizards.com/en/news/feature/battle-for-zendikar-mechanics",
-  "complete": false,
+  "complete": true,
+  "rules_tests": [
+    "bfz_wu_awaken::ondu_rising_grants_lifelink_separately_to_each_declared_attacker"
+  ],
   "xmage_dependencies": [
     {
       "revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
