@@ -9,6 +9,15 @@ fn passes(game: &mut Game) {
     act(game, Action::Pass);
 }
 
+fn finish_library_if_offered(game: &mut Game) {
+    if game
+        .legal_actions()
+        .contains(&Action::FinishLibrarySelection)
+    {
+        act(game, Action::FinishLibrarySelection);
+    }
+}
+
 fn counters(game: &Game, card: CardId) -> u64 {
     game.counter_count(card, CounterKind::PlusOne)
 }
@@ -716,6 +725,7 @@ fn ojutai_loses_hexproof_on_attack_and_privately_takes_one_of_three() {
     assert!(before.library_selection.is_none());
     assert!(!before.objects.iter().any(|row| secret.contains(&row.id)));
     act(&mut game, Action::SelectLibrary { card: secret[1] });
+    finish_library_if_offered(&mut game);
     for card in [secret[2], secret[0]] {
         if game
             .legal_actions()
@@ -743,6 +753,7 @@ fn ojutai_loses_hexproof_on_attack_and_privately_takes_one_of_three() {
 fn silumgar_controls_a_planeswalker_until_silumgar_changes_controllers() {
     let mut game = scenario(P);
     let walker = put(&mut game, Q, "Gideon, Ally of Zendikar", Zone::Battlefield);
+    game.add_counter(walker, CounterKind::Loyalty, 4);
     let dragon = cast_creature(&mut game, "Dragonlord Silumgar");
     act(
         &mut game,
@@ -1033,6 +1044,7 @@ fn ojutais_and_silumgars_commands_use_the_bestow_spells_effective_type() {
         }
         act(&mut game, Action::Pass);
         let walker = put(&mut game, Q, "Gideon, Ally of Zendikar", Zone::Battlefield);
+        game.add_counter(walker, CounterKind::Loyalty, 4);
         let mut other = game.clone();
         act(
             &mut other,
@@ -1112,12 +1124,15 @@ fn narset_draws_selectively_grants_one_hand_spell_rebound_and_creates_its_cast_b
     passes(&mut gain);
     assert!(gain.observe(Q).library_selection.is_none());
     act(&mut gain, Action::SelectLibrary { card: top });
+    finish_library_if_offered(&mut gain);
     settle(&mut gain);
     assert_eq!(gain.object_view(top).zone, Zone::Hand);
     assert_eq!(gain.counter_count(narset, CounterKind::Loyalty), 7);
     let mut ineligible = game.clone();
     let land = put(&mut ineligible, P, "Island", Zone::Library);
     activate(&mut ineligible, narset, 0, None);
+    passes(&mut ineligible);
+    finish_library_if_offered(&mut ineligible);
     settle(&mut ineligible);
     assert_eq!(ineligible.top_library_card(P), Some(land));
 
