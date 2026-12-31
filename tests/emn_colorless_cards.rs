@@ -1,6 +1,9 @@
 use crate::support::*;
 use rustmage::PaidCastOrigin;
-use rustmage_core::{cards::*, engine::*};
+use rustmage_core::{
+    cards::{authored::CardRules, *},
+    engine::*,
+};
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;
