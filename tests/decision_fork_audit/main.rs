@@ -33,6 +33,7 @@ mod akh_search;
 mod announcements;
 mod batches;
 mod bfz_awaken;
+mod bfz_exile_lands;
 mod bfz_isolation;
 mod bfz_prevention;
 mod bfz_processor;

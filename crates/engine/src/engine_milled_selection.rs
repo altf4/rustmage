@@ -172,6 +172,37 @@ impl Game {
         let player = self.state.active_resolution().item.controller;
         self.start_milled_selection_for(player, spec)
     }
+    pub(super) fn choose_exiled_lands_for_battlefield(
+        &mut self,
+        owner: Player,
+        controller: Player,
+    ) -> bool {
+        let eligible = ability_evaluation::during_visit(self, || {
+            legality_work::rows(&self.state.objects)
+                .iter()
+                .enumerate()
+                .filter_map(|(index, card)| {
+                    let id = index as CardId;
+                    let object = self.object_ref(id);
+                    (card.zone == Zone::Exile
+                        && card.owner == owner
+                        && self.public_milled_object(object)
+                        && self.matches_recovery_filter(MilledFilter::Land, id))
+                    .then_some(object)
+                })
+                .collect()
+        });
+        self.state.active_resolution_mut().milled = eligible;
+        self.start_milled_selection_for_chooser(
+            owner,
+            controller,
+            MilledSelectionSpec {
+                filter: MilledFilter::Land,
+                count: MilledCount::AnyNumber,
+                destination: MilledDestination::Battlefield,
+            },
+        )
+    }
     pub(super) fn start_milled_selection_for(
         &mut self,
         player: Player,
@@ -191,7 +222,9 @@ impl Game {
         ) {
             self.state.active_resolution_mut().moved_count = Some(0);
         }
-        let eligible: Vec<_> = self.recovery_candidates(owner, spec.filter).collect();
+        let eligible: Vec<_> = ability_evaluation::during_visit(self, || {
+            self.recovery_candidates(owner, spec.filter).collect()
+        });
         if eligible.is_empty()
             && !matches!(
                 spec.destination,

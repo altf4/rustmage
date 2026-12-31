@@ -9626,6 +9626,9 @@ pub enum Instruction {
     /// Exile the opponent's top X cards; this ability's controller chooses one
     /// opponent-owned land among those exact results to play while exiled.
     ExileOpponentTopChooseLandPlayWhileExiled(AmountValue),
+    /// Choose any number of face-up exiled land cards owned by the selected
+    /// player and put those exact cards onto the battlefield under your control.
+    PutTargetPlayersExiledLandsOntoBattlefield,
     /// Each legal targeted player searches privately for one card, then shuffles
     /// their library and puts the selected card on top without revealing it.
     EachTargetedPlayerSearchesToTop,

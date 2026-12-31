@@ -16984,6 +16984,13 @@ impl Game {
                         return Ok(());
                     }
                 }
+                Instruction::PutTargetPlayersExiledLandsOntoBattlefield => {
+                    if let Some(owner) = self.program_players(PlayerSet::Targeted, &item).next()
+                        && self.choose_exiled_lands_for_battlefield(owner, item.controller)
+                    {
+                        return Ok(());
+                    }
+                }
                 Instruction::RandomLinkedExileToBattlefield => {
                     self.random_linked_exile_to_battlefield(&item)
                 }
