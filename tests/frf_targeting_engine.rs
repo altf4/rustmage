@@ -301,3 +301,41 @@ fn repeated_aura_modifiers_and_controller_taxes_share_one_inventory_per_query() 
         assert_eq!(game.per_target_adjustments(P, &recipients, None), (0, 0));
     }
 }
+
+#[test]
+fn entry_modes_do_not_multiply_color_and_exact_permanent_bonus_work() {
+    let provider = Card::from_name("Candy Trail").unwrap();
+    let _rules = fixture_rules::activate(&[(provider, &PROTECT)]);
+    let mut game = scenario(P);
+    let mut bears = Vec::new();
+    for _ in 0..128 {
+        let mode = spawn(&mut game, Q, provider, Zone::Battlefield);
+        game.set_entry_value(game.object_ref(mode), EntryChoiceValue::NamedMode(1));
+        bears.push(put(&mut game, Q, "Bear Cub", Zone::Battlefield));
+    }
+    let banner = put(&mut game, Q, "Heraldic Banner", Zone::Battlefield);
+    game.set_entry_value(
+        game.object_ref(banner),
+        EntryChoiceValue::Color(ChoiceColor::Green),
+    );
+    let pitlord = put(&mut game, Q, "Tyrannical Pitlord", Zone::Battlefield);
+    let chosen = bears[0];
+    game.set_entry_value(
+        game.object_ref(pitlord),
+        EntryChoiceValue::Object(game.object_ref(chosen)),
+    );
+
+    let query = game.characteristic_query();
+    Game::limit_next_legality_check(100 * game.state.objects.len());
+    game.check_work(|| {
+        for id in bears {
+            let stats = query.stats(id);
+            let bonus = if id == chosen { 3 } else { 0 };
+            assert_eq!((stats.power, stats.toughness), (3 + bonus, 2 + bonus));
+        }
+    })
+    .expect("only the two actual stat providers apply");
+    game.move_object(chosen, Zone::Exile);
+    game.move_object(chosen, Zone::Battlefield);
+    assert_eq!(stats(&game, chosen), (3, 2));
+}

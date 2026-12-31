@@ -199,6 +199,7 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     source_terms: RefCell<linear::IdMap<Vec<(StatValue, i128)>>>,
     read_stat_sources: std::cell::Cell<bool>,
     stat_providers: OnceCell<Option<StatProviderIndex>>,
+    chosen_stat_sources: OnceCell<Box<[entry_choices::ChoiceRow]>>,
     contributor_providers: Option<std::rc::Rc<ContributorProviders>>,
     live_stat_index: OnceCell<LiveStatIndex>,
     attachment_index: OnceCell<Box<linear::IdMap<Vec<CardId>>>>,
@@ -242,6 +243,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             source_terms: Default::default(),
             read_stat_sources: std::cell::Cell::new(false),
             stat_providers: OnceCell::new(),
+            chosen_stat_sources: OnceCell::new(),
             contributor_providers: None,
             live_stat_index: OnceCell::new(),
             attachment_index: OnceCell::new(),
@@ -317,6 +319,33 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
                 && *self
                     .nonland_sacrifice_cost_prohibited
                     .get_or_init(|| life_loss::nonland_sacrifice_cost_prohibited(self))
+    }
+
+    /// The same borrowed world owns each entry choice and its copy origin.
+    /// Exclude unrelated modes before walking any creature's bonuses. Keep
+    /// the surviving choices in entry order for signed stat arithmetic.
+    pub(super) fn chosen_stat_sources(&self) -> &[entry_choices::ChoiceRow] {
+        let rows = self.chosen_stat_sources.get_or_init(|| {
+            self.entry_values()
+                .iter()
+                .copied()
+                .filter(|row| {
+                    let source = self.object(row.object.card);
+                    source.generation == row.object.generation
+                        && (source.zone == Zone::Battlefield
+                            || source.zone == Zone::Command && source.card.is_emblem())
+                        && source.card.static_fragments().any(|fragment| {
+                            matches!(
+                                fragment,
+                                StaticAbilityFragment::ChosenModifier(_)
+                                    | StaticAbilityFragment::EntryChosenPermanentBonus(_)
+                            )
+                        })
+                        && self.ability_origin(row.object.card) == row.origin
+                })
+                .collect()
+        });
+        legality_work::rows(rows)
     }
 
     /// For a whole-board stat query, visit source and attachment modifiers
