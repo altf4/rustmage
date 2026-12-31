@@ -152,12 +152,14 @@ fn tied_bolster_freezes_the_amount_and_resumes_after_counter_replacement() {
         reject(&mut game, wrong);
     }
     let selected = choose_recipient(&game, first);
-    let (_, menu) = check_partial_menu(&game, &selected);
+    let last = choose_recipient(&game, second);
+    check_partial_menu(&game, &selected);
     assert_eq!(
-        menu.into_iter()
+        game.legal_actions()
+            .into_iter()
             .filter(|action| matches!(action, Action::ChooseEffectObject { .. }))
             .collect::<Vec<_>>(),
-        [selected.clone(), choose_recipient(&game, second)]
+        [selected.clone(), last]
     );
     act(&mut game, selected);
     assert!(game.observe(player).replacement_choice.is_some());

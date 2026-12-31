@@ -1,6 +1,12 @@
 //! Dragons of Tarkir Dash and cast-route proofs before the set is linked.
 use crate::support::*;
-use rustmage_core::{cards::authored::CardRules, cards::*, engine::*};
+use rustmage_core::{
+    cards::{
+        authored::{CardExtras, CardRules},
+        *,
+    },
+    engine::*,
+};
 
 const P: Player = Player::P0;
 const Q: Player = Player::P1;

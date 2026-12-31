@@ -498,12 +498,28 @@ fn ori_storage_mana_forks() {
 }
 
 mod dtk_bolster;
+mod dtk_dash;
+mod dtk_morph;
 
 #[test]
 fn dtk_bolster_replay() {
     let mut audit = Audit::default();
     dtk_bolster::exercise(&mut audit);
     audit.check(&[K::EffectChoice]);
+}
+
+#[test]
+fn dtk_dash_replay() {
+    let mut audit = Audit::default();
+    dtk_dash::exercise(&mut audit);
+    audit.check(&[K::PayCosts, K::OrderTriggers]);
+}
+
+#[test]
+fn dtk_morph_replay() {
+    let mut audit = Audit::default();
+    dtk_morph::exercise(&mut audit);
+    audit.check(&[K::FaceUpPayment]);
 }
 
 #[test]

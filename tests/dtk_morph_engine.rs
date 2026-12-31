@@ -70,10 +70,7 @@ const AETHER: CardRules = CardRules {
         })],
     }],
     activated: &[ActivatedAbility {
-        cost: ActivationCost {
-            mana: MEGAMORPH_COST,
-            ..ActivationCost::ZERO
-        },
+        cost: ActivationCost::mana(MEGAMORPH_COST),
         exhaust: false,
         guard: ActivationGuard::Always,
         origin: ActivationOrigin::Battlefield,
@@ -327,9 +324,7 @@ fn aether_discounts_each_face_down_cast_and_turns_in_place() {
 
     let source = game.object_ref(aether);
     game.state.objects[aether as usize].tapped = true;
-    game.state.objects[aether as usize]
-        .counters
-        .add(CounterKind::PlusOne, 1);
+    game.set_counters(aether, Counters::of(CounterKind::PlusOne, 1));
     game.state.players[player.index()].mana = [0, 0, 0, 0, 1, 1];
     choose(
         &mut game,
