@@ -41,19 +41,28 @@ const ENTRY: CardRules = CardRules {
 };
 
 pub(super) fn exercise(audit: &mut Audit) {
-    blind_pile(audit);
+    blind_pile(audit, false);
+    blind_pile(audit, true);
     announced_costs(audit);
     entry_cost(audit);
 }
 
-fn blind_pile(audit: &mut Audit) {
-    let mut t = Deal::new(&["Opt", "Divination"])
+fn blind_pile(audit: &mut Audit, reexile: bool) {
+    let mut t = Deal::new(&["Opt", "Divination", "Rest in Peace"])
         .other_top(&["Plains", "Swamp", "Mountain", "Forest", "Island"])
         .rules("Opt", &HIDDEN)
         .rules("Divination", &PROCESS_TWO)
         .start(audit);
+    if reexile {
+        t.resolve("Rest in Peace");
+        t.pass();
+    }
     let hidden = t.game().state.players[P1.index()].library.clone();
     t.resolve("Opt");
+    let old_exiles: Vec<_> = hidden
+        .iter()
+        .map(|&card| t.game().object_ref(card))
+        .collect();
     t.resolve("Divination");
     assert_eq!(t.kind(), K::ProcessExile);
     let choose = t.game().observe(P0).processor_choice.unwrap();
@@ -84,16 +93,26 @@ fn blind_pile(audit: &mut Audit) {
     assert_eq!(second.remaining, 1);
     assert_eq!(second.piles[0].remaining, 4);
     t.act(pick);
-    let final_view = t.game().observe(P0);
-    assert_eq!(final_view.players[P0.index()].life, 25);
-    assert_eq!(
-        final_view
+    for viewer in [P0, P1] {
+        let final_view = t.game().observe(viewer);
+        assert_eq!(final_view.players[P0.index()].life, 25);
+        let visible = final_view
             .objects
             .iter()
-            .filter(|o| o.zone == Zone::Graveyard && o.owner == P1)
-            .count(),
-        2
-    );
+            .filter(|o| old_exiles.iter().any(|old| old.card == o.id))
+            .collect::<Vec<_>>();
+        assert_eq!(visible.len(), 2);
+        let destination = if reexile {
+            Zone::Exile
+        } else {
+            Zone::Graveyard
+        };
+        for object in visible {
+            assert_eq!(object.zone, destination);
+            assert!(!old_exiles.contains(&object.reference));
+            assert!(!t.game().exiled_face_down(object.reference));
+        }
+    }
 }
 
 fn finish_mana_cost(t: &mut Trial<'_>) {
@@ -123,13 +142,15 @@ fn announced_costs(audit: &mut Audit) {
     assert_eq!(choice.cards.len(), 2);
     let card = choice.cards[0];
     t.act(Action::ProcessExiledCard { object: card });
-    assert_eq!(t.game().object_ref(card.card), card);
+    let reexiled = t.game().object_ref(card.card);
+    assert_ne!(reexiled, card);
     assert_eq!(t.game().object_view(card.card).zone, Zone::Exile);
     t.pass();
     assert_eq!(t.game().observe(P0).players[P0.index()].life, 23);
     t.announce_ability("Grizzly Bears", 0);
     finish_mana_cost(&mut t);
-    t.act(Action::ProcessExiledCard { object: card });
+    t.reject(Action::ProcessExiledCard { object: card });
+    t.act(Action::ProcessExiledCard { object: reexiled });
     t.pass();
     assert_eq!(t.game().observe(P0).players[P0.index()].life, 25);
 }
