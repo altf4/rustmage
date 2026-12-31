@@ -59,6 +59,7 @@ fn target(card: CardId) -> Action {
     }
 }
 
+#[track_caller]
 fn pass_pair(game: &mut Game) {
     act(game, Action::Pass);
     act(game, Action::Pass);
@@ -117,7 +118,9 @@ fn the_resolving_player_can_redirect_only_one_occurrence_to_the_live_source() {
         let mut prevented = game.clone();
         if blink {
             prevented.move_object(source, Zone::Hand);
-            prevented.move_object(source, Zone::Battlefield);
+            // Preserve the fresh incarnation without putting its own entry
+            // trigger above the stale trigger this branch is testing.
+            prevented.move_object_raw(source, Zone::Battlefield);
         } else {
             prevented.state.objects[source as usize].gained_keywords = Keywords::HEXPROOF;
         }
