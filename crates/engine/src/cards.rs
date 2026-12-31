@@ -15563,6 +15563,10 @@ pub enum TriggerCondition {
     /// nonland card name chosen as this exact permanent entered.
     OpponentCastsOrActivatesChosenName,
     OpponentCastsChosenName,
+    /// An opponent commits a spell of these types sharing a name with a card in their graveyard.
+    OpponentCastsMatchingOwnGraveyardName {
+        kinds: u16,
+    },
     EnchantedPlayerCastsChosenName,
     EnchantedPlayerCastsNonfirstOrCopiesSpell,
     /// A committed exhaust activation, including mana abilities.

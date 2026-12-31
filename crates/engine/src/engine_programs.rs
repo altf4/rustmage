@@ -1850,6 +1850,7 @@ impl Game {
                     | TriggerCondition::InstantSorceryCastOrCopied(_)
                     | TriggerCondition::OpponentCastsOrActivatesChosenName
                     | TriggerCondition::OpponentCastsChosenName
+                    | TriggerCondition::OpponentCastsMatchingOwnGraveyardName { .. }
                     | TriggerCondition::ExhaustAbilityActivated
                     | TriggerCondition::DelayedExhaustAbilityActivated
                     | TriggerCondition::DelayedInstantSorceryOrLoyalty
@@ -3516,6 +3517,28 @@ impl Game {
         stats.power == number || stats.toughness == number
     }
 
+    fn cast_shares_name_with_casters_graveyard(&self, event: &CastPaymentEvent) -> bool {
+        if self
+            .state
+            .manifest
+            .as_ref()
+            .is_some_and(|state| state.spells.iter().any(|row| row.object == event.object))
+        {
+            return false;
+        }
+        let name = self
+            .copy_recipe(event.object)
+            .and_then(|recipe| recipe.overrides?.name)
+            .unwrap_or_else(|| event.card.name());
+        !name.is_empty()
+            && self.state.objects.iter().enumerate().any(|(id, object)| {
+                object.zone == Zone::Graveyard
+                    && object.owner == event.controller
+                    && object.is_card()
+                    && crate::card_names::same_name(name, self.object_name(id as CardId))
+            })
+    }
+
     pub(super) fn record_cast(&mut self, caster: Player, card: Card, stack: Option<usize>) {
         // CR 601.2i: only a completed cast changes the game's historical fact.
         // Store it on the exact spell before later casts or resolution can occur.
@@ -3717,12 +3740,27 @@ impl Game {
                 .capacity("creature spell count exhausted");
         }
         let cast_event = stack.and_then(|i| self.state.stack[i].actual_cast_event());
+        let name_in_casters_graveyard = std::cell::OnceCell::new();
         for (source, grant, exact_ability) in self.spell_trigger_sources(caster, false) {
             for (index, ability) in source.trigger_templates_from(grant.as_ref()) {
                 if exact_ability.is_some_and(|exact| index != exact) {
                     continue;
                 }
                 let condition = ability.condition.event();
+                if let TriggerCondition::OpponentCastsMatchingOwnGraveyardName { kinds } = condition
+                {
+                    if source.controller != caster
+                        && cast_kinds & kinds != 0
+                        && ability.condition.matches_play_origin(origin)
+                        && let Some(event) = cast_event
+                        && *name_in_casters_graveyard
+                            .get_or_init(|| self.cast_shares_name_with_casters_graveyard(&event))
+                        && self.queue_trigger_from(&source, index, grant.map(Box::new))
+                    {
+                        self.state.pending_trigger_mut().cast_event = Some(Box::new(event));
+                    }
+                    continue;
+                }
                 if let TriggerCondition::InstantSorceryCastOrCopied(relation) = condition {
                     if cast_kinds & (4 | 8) != 0
                         && relation.matches(source.controller, caster)

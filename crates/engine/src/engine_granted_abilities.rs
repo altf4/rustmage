@@ -271,6 +271,7 @@ impl Game {
                             | TriggerCondition::EnchantedPlayerCastsNonfirstOrCopiesSpell
                             | TriggerCondition::OpponentCastsOrActivatesChosenName
                             | TriggerCondition::OpponentCastsChosenName
+                            | TriggerCondition::OpponentCastsMatchingOwnGraveyardName { .. }
                             | TriggerCondition::ModalSpellCastByYou
                             | TriggerCondition::FaceDilemma(_)
                             | TriggerCondition::FirstSpellKindOrOtherCreatureType { .. }
