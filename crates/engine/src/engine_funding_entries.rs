@@ -668,7 +668,9 @@ impl FundingState<'_> {
             };
             projection.roles.forget_delved_keywords(m.before.reference);
             if m.destination == Zone::Battlefield && m.delved_keywords != Keywords::NONE {
-                projection.roles.record_delved_keywords(source, m.delved_keywords);
+                projection
+                    .roles
+                    .record_delved_keywords(source, m.delved_keywords);
             }
             if m.uses_next_enchantment_creature_counters && m.destination == Zone::Battlefield {
                 projection.roles.next_enchantment_creature_entry_counters[m.controller.index()] = 0;

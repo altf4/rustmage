@@ -68,8 +68,9 @@ impl Game {
     }
     pub(super) fn casting_prohibited_for(&self, actor: Player) -> bool {
         use crate::cards::StaticAbilityFragment::{
-            ControllerOwnTurnSpellCastLimit, OpponentSorceryTimingOnly,
-            OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast, SpellCastLimit,
+            AttackingSourceProhibitsDefenderCasting, ControllerOwnTurnSpellCastLimit,
+            OpponentSorceryTimingOnly, OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast,
+            SpellCastLimit,
         };
 
         if self.state.casting_prohibited
@@ -79,34 +80,36 @@ impl Game {
         }
         let attacked = self.attacked_player_or_planeswalker_controllers(actor);
         let cast_count = self.state.players[actor.index()].spells_cast_this_turn;
-        self.nonmana_actions_prohibited() || self.state.static_sources.iter().any(|&id| {
-            let object = &self.state.objects[id as usize];
-            if object.zone != Zone::Battlefield {
-                return false;
-            }
-            self.active_rule_fragment(id, |fragment| match *fragment {
-                SpellCastLimit(maximum) => cast_count >= maximum,
-                ControllerOwnTurnSpellCastLimit(maximum) => {
-                    actor == object.controller
-                        && (actor != self.state.active || cast_count >= maximum)
+        self.nonmana_actions_prohibited()
+            || self.state.static_sources.iter().any(|&id| {
+                let object = &self.state.objects[id as usize];
+                if object.zone != Zone::Battlefield {
+                    return false;
                 }
-                crate::cards::StaticAbilityFragment::AttackingSourceProhibitsDefenderCasting => {
-                    ability_evaluation::attacker(self, id).is_some_and(|attacker| {
-                        self.defending_player_for_attack(attacker.defender) == actor
-                    })
-                }
-                OpponentSorceryTimingOnly => {
-                    actor != object.controller && !self.has_true_sorcery_timing(actor)
-                }
-                OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast => {
-                    actor != object.controller && attacked & (1 << object.controller.index()) != 0
-                }
-                _ => false,
-            }) || (object.controller != actor
-                && object.controller == self.state.active
-                && object.card.static_cast_restriction() & 1 != 0
-                && self.printed_abilities_available(id))
-        })
+                self.active_rule_fragment(id, |fragment| match *fragment {
+                    SpellCastLimit(maximum) => cast_count >= maximum,
+                    ControllerOwnTurnSpellCastLimit(maximum) => {
+                        actor == object.controller
+                            && (actor != self.state.active || cast_count >= maximum)
+                    }
+                    AttackingSourceProhibitsDefenderCasting => {
+                        ability_evaluation::attacker(self, id).is_some_and(|attacker| {
+                            self.defending_player_for_attack(attacker.defender) == actor
+                        })
+                    }
+                    OpponentSorceryTimingOnly => {
+                        actor != object.controller && !self.has_true_sorcery_timing(actor)
+                    }
+                    OpponentsWhoAttackedControllerOrPlaneswalkerCannotCast => {
+                        actor != object.controller
+                            && attacked & (1 << object.controller.index()) != 0
+                    }
+                    _ => false,
+                }) || (object.controller != actor
+                    && object.controller == self.state.active
+                    && object.card.static_cast_restriction() & 1 != 0
+                    && self.printed_abilities_available(id))
+            })
     }
     pub(super) fn spell_creature_type_limit_allows(
         &self,

@@ -1034,7 +1034,9 @@ pub(super) trait CharacteristicWorld {
                         // normally by layer six. A copied permanent has its own history.
                         StaticAbilityFragment::DelvedCreatureKeywords(mask) => self
                             .roles()
-                            .map_or(Keywords::NONE, |roles| roles.delved_keywords(self.reference(id)))
+                            .map_or(Keywords::NONE, |roles| {
+                                roles.delved_keywords(self.reference(id))
+                            })
                             .intersection(*mask),
                         _ => continue,
                     };
