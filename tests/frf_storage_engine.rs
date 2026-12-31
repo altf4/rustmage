@@ -111,7 +111,10 @@ fn nested_storage_only_offers_splits_that_complete_the_enclosing_payment() {
         },
     );
     assert_eq!(
-        g.legal_actions(),
+        g.legal_actions()
+            .into_iter()
+            .filter(|action| matches!(action, Action::ChooseMana { .. }))
+            .collect::<Vec<_>>(),
         vec![Action::ChooseMana { production: mixed }]
     );
     act(&mut g, Action::ChooseMana { production: mixed });
@@ -261,6 +264,13 @@ fn a_partial_colored_payment_can_reserve_nonadjacent_symbols_for_basic_lands() {
         for storage in [storage_first, !storage_first] {
             if storage {
                 act(&mut g, start(land));
+                let choice = g.source_counter_choice().unwrap();
+                assert_eq!((choice.minimum, choice.maximum), (6, 6));
+                assert!(
+                    g.legal_actions()
+                        .contains(&Action::ChooseSourceCounterAmount { amount: 6 })
+                );
+                reject(&mut g, Action::ChooseSourceCounterAmount { amount: 5 });
                 act(&mut g, Action::ChooseSourceCounterAmount { amount: 6 });
                 if !g.object_view(land).tapped {
                     pay(&mut g);

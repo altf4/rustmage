@@ -236,9 +236,9 @@ impl Game {
     }
     /// A compact u64 domain for either an announcement or a resolving transfer.
     pub fn source_counter_choice(&self) -> Option<SourceCounterChoiceView> {
-        self.choice_hint(|| self.read_source_counter_choice())
+        self.choice_hint(|| self.read_source_counter_choice(true))
     }
-    fn read_source_counter_choice(&self) -> Option<SourceCounterChoiceView> {
+    fn read_source_counter_choice(&self, list_fundable: bool) -> Option<SourceCounterChoiceView> {
         if !matches!(self.state.pending, Pending::SourceCounterAmount { .. }) {
             return None;
         }
@@ -286,7 +286,7 @@ impl Game {
             });
             maximum = maximum.min(targets);
         }
-        if definition.variable_counter_mana().is_some() && maximum <= 64 {
+        if list_fundable && definition.variable_counter_mana().is_some() && maximum <= 64 {
             let mut fundable = 0u128;
             if self
                 .visit_fundable_mana_counter_amounts(None, &mut |amount| {
@@ -324,13 +324,15 @@ impl Game {
     }
 
     pub(super) fn source_counter_amount_legal(&self, amount: u64) -> bool {
-        self.source_counter_choice().is_some_and(|domain| {
-            domain.contains(amount)
-                && (domain.maximum <= 64
-                    || domain.values.is_some()
-                    || self
-                        .visit_fundable_mana_counter_amounts(Some(amount), &mut |_| true)
-                        .unwrap_or(true))
+        // A raw proposal needs one witness, even for a small enumerable domain.
+        self.choice_hint(|| {
+            self.read_source_counter_choice(false)
+                .is_some_and(|domain| {
+                    domain.contains(amount)
+                        && self
+                            .visit_fundable_mana_counter_amounts(Some(amount), &mut |_| true)
+                            .unwrap_or(true)
+                })
         })
     }
     fn counter_transfer_choice(&self) -> Option<(SourceCounterChoiceView, ObjectRef, Player)> {
@@ -398,10 +400,14 @@ impl Game {
             self.run_program();
             return;
         }
+        // Membership is already checked. Do not rebuild the payment menu
+        // to recover the printed counter kind during execution.
         let kind = self
-            .source_counter_choice()
-            .or_rollback("source counter choice")
-            .kind;
+            .state
+            .active_announcement()
+            .item
+            .source_counter_cost()
+            .or_rollback("source counter choice");
         let a = self.state.active_announcement_mut();
         a.counter_payment = Counters::of(kind, amount);
         let loyalty_ability = matches!(a.item.kind, StackKind::ActivatedAbility { ability }
