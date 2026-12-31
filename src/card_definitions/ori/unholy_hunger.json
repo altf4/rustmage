@@ -66,5 +66,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "cb3335a1949d6bdb7ba5ff62d23a6b8f27615e0a1ad61ec4c60cb7b4a0d7e864"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::removal_mastery_distinguishes_damage_amount_controller_damage_and_life_gain"
+  ]
 }

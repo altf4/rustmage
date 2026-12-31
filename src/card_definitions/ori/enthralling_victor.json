@@ -116,5 +116,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "e9125b6ab3725a9b902b6f48346d360e12e48db189094c4688cb82cc2a1285d6"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::enthralling_victor_untaps_its_legal_target_and_returns_control_in_cleanup"
+  ]
 }

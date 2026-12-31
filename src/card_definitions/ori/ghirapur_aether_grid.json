@@ -76,5 +76,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "2155b6e23b8f0ee6a8b8da2661c7cad5382d8d933e8dd5ee92c88331cc3ba4e5"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::pia_and_grid_use_exact_artifact_sacrifice_and_tap_costs"
+  ]
 }

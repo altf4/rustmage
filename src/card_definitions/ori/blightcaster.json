@@ -81,5 +81,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "5834062b2f2f3ced6086d60113d16795b7631991d5dc1637df20d6585909f80a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::blightcaster_offers_an_optional_debuff_before_an_enchantment_resolves"
+  ]
 }

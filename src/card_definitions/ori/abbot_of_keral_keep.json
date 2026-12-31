@@ -51,5 +51,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "97d47423a9a9f4db12a2537b22f7541c1c05b78f11cfc232537d2a3908f2a07a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::abbot_keeps_its_exact_exile_permission_after_departure_and_triggers_prowess"
+  ]
 }

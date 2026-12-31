@@ -590,3 +590,275 @@ fn black_spell_mastery_regenerates_other_creatures_and_adds_counters_during_entr
         }
     }
 }
+
+#[test]
+fn abbot_keeps_its_exact_exile_permission_after_departure_and_triggers_prowess() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let abbot = put(&mut game, player, "Abbot of Keral Keep", Zone::Hand);
+    let top = put(&mut game, player, "Mountain", Zone::Library);
+    let unrelated = put(&mut game, player, "Mountain", Zone::Exile);
+    cast(&mut game, abbot, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(top).zone, Zone::Exile);
+    let burn = put(&mut game, player, "Shock", Zone::Hand);
+    cast(&mut game, burn, Some(Target::Player(player.other())));
+    settle(&mut game);
+    assert_eq!(
+        (
+            game.object_view(abbot).power,
+            game.object_view(abbot).toughness
+        ),
+        (3, 2)
+    );
+    game.move_object(abbot, Zone::Graveyard);
+    reject(&mut game, Action::PlayLand { card: unrelated });
+    let mut expired = game.clone();
+    expired.finish_cleanup();
+    assert!(expired.observe(player).exile_permissions.is_empty());
+    act(&mut game, Action::PlayLand { card: top });
+    assert_eq!(game.object_view(top).zone, Zone::Battlefield);
+}
+
+#[test]
+fn blightcaster_offers_an_optional_debuff_before_an_enchantment_resolves() {
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let foe = put(&mut game, player.other(), "Bear Cub", Zone::Battlefield);
+    put(&mut game, player, "Blightcaster", Zone::Battlefield);
+    let enchantment = put(&mut game, player, "Glorious Anthem", Zone::Hand);
+    cast(&mut game, enchantment, None);
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(foe),
+        },
+    );
+    if game.legal_actions().contains(&Action::FinishTargets) {
+        act(&mut game, Action::FinishTargets);
+    }
+    pass(&mut game);
+    pass(&mut game);
+    for accept in [false, true] {
+        let mut branch = game.clone();
+        act(&mut branch, Action::ChooseOptional { accept });
+        assert_eq!(branch.object_view(enchantment).zone, Zone::Stack);
+        settle(&mut branch);
+        assert_eq!(
+            branch.object_view(foe).zone,
+            if accept {
+                Zone::Graveyard
+            } else {
+                Zone::Battlefield
+            }
+        );
+    }
+}
+
+fn choose_cost(game: &mut Game, id: CardId) {
+    let object = game.object_ref(id);
+    act(game, Action::ChooseAdditionalCost { object });
+}
+
+#[test]
+fn insight_and_vortex_pay_a_land_discard_in_their_own_announcement() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let insight = put(&mut game, player, "Magmatic Insight", Zone::Hand);
+    let nonland = put(&mut game, player, "Grizzly Bears", Zone::Hand);
+    reject(&mut game, Action::AnnounceCast { card: insight });
+    let land = put(&mut game, player, "Mountain", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: insight });
+    let object = game.object_ref(nonland);
+    reject(&mut game, Action::ChooseAdditionalCost { object });
+    choose_cost(&mut game, land);
+    finish_activation(&mut game);
+    assert_eq!(game.object_view(land).zone, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(game.hand_count(player), 3);
+
+    let vortex = put(&mut game, player, "Molten Vortex", Zone::Battlefield);
+    let land = put(&mut game, player, "Island", Zone::Hand);
+    activate(&mut game, vortex, 0, Some(Target::Player(opponent)));
+    let object = game.object_ref(nonland);
+    reject(&mut game, Action::ChooseAdditionalCost { object });
+    choose_cost(&mut game, land);
+    finish_activation(&mut game);
+    assert_eq!(game.object_view(land).zone, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(life(&game, opponent), 18);
+}
+
+#[test]
+fn pia_and_grid_use_exact_artifact_sacrifice_and_tap_costs() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let pia = put(&mut game, player, "Pia and Kiran Nalaar", Zone::Hand);
+    let grid = put(&mut game, player, "Ghirapur Aether Grid", Zone::Battlefield);
+    let gift = put(&mut game, player, "Mind Stone", Zone::Battlefield);
+    let other = put(&mut game, opponent, "Mind Stone", Zone::Battlefield);
+    cast(&mut game, pia, None);
+    settle(&mut game);
+    let tokens: Vec<_> = game.controlled_token_ids(player).collect();
+    assert_eq!(tokens.len(), 2);
+    for &token in &tokens {
+        let view = game.object_view(token);
+        assert_eq!((view.power, view.toughness, view.colors), (1, 1, 0));
+        assert!(game.keywords(token).contains(Keywords::FLYING));
+        assert_eq!(
+            game.current_kinds(token) & (ARTIFACT_KIND | CREATURE_KIND),
+            ARTIFACT_KIND | CREATURE_KIND
+        );
+    }
+    activate(&mut game, grid, 0, Some(Target::Player(opponent)));
+    for wrong in [other, pia] {
+        let object = game.object_ref(wrong);
+        reject(&mut game, Action::ChooseAdditionalCost { object });
+    }
+    choose_cost(&mut game, tokens[0]);
+    let object = game.object_ref(tokens[0]);
+    reject(&mut game, Action::ChooseAdditionalCost { object });
+    choose_cost(&mut game, tokens[1]);
+    finish_activation(&mut game);
+    assert!(tokens.iter().all(|&token| game.object_view(token).tapped));
+    settle(&mut game);
+    assert_eq!(life(&game, opponent), 19);
+
+    activate(&mut game, pia, 0, Some(Target::Player(opponent)));
+    choose_cost(&mut game, gift);
+    finish_activation(&mut game);
+    assert_eq!(game.object_view(gift).zone, Zone::Graveyard);
+    settle(&mut game);
+    assert_eq!(life(&game, opponent), 17);
+}
+
+#[test]
+fn removal_mastery_distinguishes_damage_amount_controller_damage_and_life_gain() {
+    let player = Player::P0;
+    let opponent = player.other();
+    for mastery in [false, true] {
+        for name in ["Fiery Impulse", "Ravaging Blaze", "Unholy Hunger"] {
+            let mut game = scenario(player);
+            put(&mut game, player, "Shock", Zone::Graveyard);
+            if mastery {
+                put(&mut game, player, "Divination", Zone::Graveyard);
+            }
+            let spell = put(&mut game, player, name, Zone::Hand);
+            let threat = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+            if name == "Ravaging Blaze" {
+                act(&mut game, Action::AnnounceCast { card: spell });
+                act(&mut game, Action::ChooseX { value: 2 });
+                act(
+                    &mut game,
+                    Action::ChooseTarget {
+                        target: Target::Card(threat),
+                    },
+                );
+                pay(&mut game);
+            } else {
+                cast(&mut game, spell, Some(Target::Card(threat)));
+            }
+            settle(&mut game);
+            if name == "Unholy Hunger" {
+                assert_eq!(game.object_view(threat).zone, Zone::Graveyard);
+                assert_eq!(life(&game, player), if mastery { 22 } else { 20 });
+            } else if name == "Fiery Impulse" {
+                assert_eq!(
+                    game.object_view(threat).zone,
+                    if mastery {
+                        Zone::Graveyard
+                    } else {
+                        Zone::Battlefield
+                    }
+                );
+                if !mastery {
+                    assert_eq!(game.object_view(threat).damage, 2);
+                }
+            } else {
+                assert_eq!(game.object_view(threat).damage, 2);
+                assert_eq!(life(&game, opponent), if mastery { 18 } else { 20 });
+            }
+        }
+    }
+}
+
+#[test]
+fn enthralling_victor_untaps_its_legal_target_and_returns_control_in_cleanup() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let victor = put(&mut game, player, "Enthralling Victor", Zone::Hand);
+    let target = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    game.state.objects[target as usize].tapped = true;
+    let wrong = put(&mut game, opponent, "Hill Giant", Zone::Battlefield);
+    cast(&mut game, victor, None);
+    pass(&mut game);
+    pass(&mut game);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(wrong),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(target),
+        },
+    );
+    finish_activation(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(target).controller, player);
+    assert!(!game.object_view(target).tapped);
+    assert!(game.keywords(target).contains(Keywords::HASTE));
+    game.finish_cleanup();
+    assert_eq!(game.object_view(target).controller, opponent);
+    assert!(!game.keywords(target).contains(Keywords::HASTE));
+}
+
+#[test]
+fn embermaw_adds_one_to_another_friendly_red_source_and_keeps_trample() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let hellion = put(&mut game, player, "Embermaw Hellion", Zone::Battlefield);
+    assert!(game.keywords(hellion).contains(Keywords::TRAMPLE));
+    let shock = put(&mut game, player, "Shock", Zone::Hand);
+    cast(&mut game, shock, Some(Target::Player(opponent)));
+    settle(&mut game);
+    assert_eq!(life(&game, opponent), 17);
+    declare(&mut game, hellion);
+    act(&mut game, Action::FinishBlockers);
+    until(&mut game, |game| game.state.step == Step::EndCombat);
+    assert_eq!(life(&game, opponent), 13);
+}
+
+#[test]
+fn priest_creates_its_flying_demon_and_only_its_controller_loses_life_on_upkeep() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let priest = put(&mut game, player, "Priest of the Blood Rite", Zone::Hand);
+    cast(&mut game, priest, None);
+    settle(&mut game);
+    let token = game.controlled_token_ids(player).next().unwrap();
+    let demon = game.object_view(token);
+    assert_eq!((demon.power, demon.toughness, demon.colors), (5, 5, 4));
+    assert!(game.has_subtype(token, "Demon"));
+    assert!(game.keywords(token).contains(Keywords::FLYING));
+    for active in [opponent, player] {
+        game.state.active = active;
+        game.begin_step(Step::Upkeep);
+        game.prepare_triggers();
+        settle(&mut game);
+        assert_eq!(life(&game, player), if active == player { 18 } else { 20 });
+        assert_eq!(life(&game, opponent), 20);
+    }
+    game.move_object(priest, Zone::Graveyard);
+    game.begin_step(Step::Upkeep);
+    game.prepare_triggers();
+    assert!(game.state.stack.is_empty());
+    assert!(game.on_battlefield(token));
+}

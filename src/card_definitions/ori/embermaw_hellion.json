@@ -106,5 +106,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "44e288093ff3ace3751d97c3e67f45a162da07d492bdb1baba1e340915b4fd6f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::embermaw_adds_one_to_another_friendly_red_source_and_keeps_trample"
+  ]
 }

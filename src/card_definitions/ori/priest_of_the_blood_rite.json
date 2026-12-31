@@ -71,5 +71,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "f2a536d126004df1697c07566a783832bcacc39c1ced38022b76ab4acc1f4e5a"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::priest_creates_its_flying_demon_and_only_its_controller_loses_life_on_upkeep"
+  ]
 }

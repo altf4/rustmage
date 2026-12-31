@@ -56,5 +56,8 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "d09a0e95459c564b53cfcb4dfbca5dbad3b8e08b75f5520cab9cb59cb7807546"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_black_red_cards::insight_and_vortex_pay_a_land_discard_in_their_own_announcement"
+  ]
 }
