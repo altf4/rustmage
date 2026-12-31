@@ -1598,6 +1598,7 @@ impl Game {
         self.queue_manifest_deaths(events);
         self.battlefield_departure_batch_triggers(events);
         self.creature_death_turn_callbacks(events);
+        self.creatures_damaged_by_delayed_subjects_died(events);
         self.self_library_graveyard_triggers(events);
         self.card_arrivals_in_graveyard(events);
         self.creatures_exiled_batch_triggers(events);

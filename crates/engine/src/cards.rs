@@ -2905,6 +2905,8 @@ pub enum DelayedTargetEvent {
     ControlLostWhileAttached,
     /// Each batch in which this exact permanent actually deals positive damage.
     DealsDamage,
+    /// This turn, a creature that took actual damage from the watched exact dealer dies.
+    CreatureDamagedBySubjectDies,
 }
 
 /// Physical fronts and the single combined face for a meld instruction.
