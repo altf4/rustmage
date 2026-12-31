@@ -210,14 +210,11 @@ fn salvage_drone_optional_death_ability_draws_before_discarding() {
 }
 
 fn discard(game: &mut Game, card: CardId) {
-    let object = game.object_ref(card);
     assert_eq!(game.object_view(card).zone, Zone::Hand);
-    assert!(game.observe(OTHER).actions.is_empty());
-    choose(game, |action| {
-        matches!(action,
-        Action::ChooseHandCard { object: Some(found) } | Action::ChooseEffectObject { object: found }
-        if *found == object)
-    });
+    let opponent = game.observe(OTHER);
+    assert!(opponent.actions.is_empty());
+    assert!(opponent.objects.iter().all(|object| object.id != card));
+    act(game, Action::Discard { card });
 }
 
 #[test]

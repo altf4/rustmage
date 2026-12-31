@@ -275,12 +275,19 @@ fn prism_array_spends_crystal_counters_and_all_five_colors_separately() {
         },
     );
     passes(&mut game);
-    assert_eq!(
-        game.observe(P).library_selection.unwrap().candidates.len(),
-        3
-    );
-    assert!(game.observe(Q).library_selection.is_none());
-    act(&mut game, Action::FinishLibrarySelection);
+    let scry = game.observe(P).library_choice.unwrap();
+    assert!(!scry.surveil);
+    assert_eq!(scry.remaining.len(), 3);
+    assert!(game.observe(Q).library_choice.is_none());
+    for card in scry.remaining {
+        act(
+            &mut game,
+            Action::ArrangeLibrary {
+                card: card.id,
+                destination: LibraryDestination::Top,
+            },
+        );
+    }
     settle(&mut game);
 }
 

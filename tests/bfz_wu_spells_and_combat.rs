@@ -160,22 +160,32 @@ fn ugins_insight_uses_the_greatest_current_friendly_permanent_before_drawing() {
     cast(&mut game, spell, None);
     let mut four = game.clone();
     passes(&mut four);
-    assert_eq!(
-        four.observe(P).library_selection.unwrap().candidates.len(),
-        4
-    );
+    assert_eq!(four.observe(P).library_choice.unwrap().remaining.len(), 4);
 
     act(&mut game, Action::Pass);
     cast(&mut game, response, Some(Target::Card(maximum)));
     passes(&mut game);
     passes(&mut game);
-    assert!(game.observe(Q).library_selection.is_none());
+    assert!(game.observe(Q).library_choice.is_none());
+    let scry = game.observe(P).library_choice.unwrap();
+    assert!(!scry.surveil);
     assert_eq!(
-        game.observe(P).library_selection.unwrap().candidates.len(),
-        2
+        scry.remaining
+            .iter()
+            .map(|card| card.id)
+            .collect::<Vec<_>>(),
+        [top[2], top[1]]
     );
     assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 0);
-    act(&mut game, Action::FinishLibrarySelection);
+    for card in scry.remaining {
+        act(
+            &mut game,
+            Action::ArrangeLibrary {
+                card: card.id,
+                destination: LibraryDestination::Top,
+            },
+        );
+    }
     settle(&mut game);
     assert_eq!(game.state.players[P.index()].cards_drawn_this_turn, 3);
     assert!(
@@ -200,9 +210,28 @@ fn windrider_patrol_scries_privately_only_for_combat_damage_to_a_player() {
     }
     damage(&mut game, patrol, Target::Player(Q), true);
     passes(&mut game);
-    assert!(game.observe(Q).library_selection.is_none());
-    let view = game.observe(P).library_selection.unwrap();
-    assert_eq!(view.candidates.len(), 2);
-    act(&mut game, Action::FinishLibrarySelection);
+    assert!(game.observe(Q).library_choice.is_none());
+    let scry = game.observe(P).library_choice.unwrap();
+    assert!(!scry.surveil);
+    let [bottom, top] = scry.remaining.as_slice() else {
+        panic!("expected to scry two")
+    };
+    for (card, destination) in [
+        (bottom, LibraryDestination::Bottom),
+        (top, LibraryDestination::Top),
+    ] {
+        act(
+            &mut game,
+            Action::ArrangeLibrary {
+                card: card.id,
+                destination,
+            },
+        );
+    }
     settle(&mut game);
+    assert_eq!(game.top_library_card(P), Some(top.id));
+    assert_eq!(
+        game.state.players[P.index()].library.first(),
+        Some(&bottom.id)
+    );
 }

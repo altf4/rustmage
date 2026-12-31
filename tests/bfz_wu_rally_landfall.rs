@@ -262,11 +262,22 @@ fn retreats_offer_their_own_modes_before_targets_and_resolution() {
     assert!(tap.object_view(creature).tapped);
     act(&mut game, Action::ChooseMode { mode: 1 });
     pass_pair(&mut game);
-    assert!(
-        game.legal_actions()
-            .contains(&Action::FinishLibrarySelection)
+    let scry = game.observe(PLAYER).library_choice.unwrap();
+    let top = game.top_library_card(PLAYER).unwrap();
+    assert_eq!(scry.remaining.len(), 1);
+    assert_eq!(scry.remaining[0].id, top);
+    assert!(game.observe(OTHER).library_choice.is_none());
+    act(
+        &mut game,
+        Action::ArrangeLibrary {
+            card: top,
+            destination: LibraryDestination::Bottom,
+        },
     );
-    act(&mut game, Action::FinishLibrarySelection);
     settle(&mut game);
+    assert_eq!(
+        game.state.players[PLAYER.index()].library.first(),
+        Some(&top)
+    );
     assert!(!game.object_view(creature).tapped);
 }
