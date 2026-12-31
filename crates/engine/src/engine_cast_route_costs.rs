@@ -215,7 +215,7 @@ impl Game {
             }
         }
         for (face, definition) in
-            CastFace::choices(object.card).map(|face| (face, face.definition(object.card)))
+            CastFace::paid_choices(object.card).map(|face| (face, face.definition(object.card)))
         {
             let Some(definition) = definition.filter(|d| !d.is_land()) else {
                 continue;

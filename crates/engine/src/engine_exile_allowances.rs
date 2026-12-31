@@ -359,7 +359,7 @@ impl Game {
                     return true;
                 }
             }
-            for face in CastFace::choices(physical) {
+            for face in CastFace::paid_choices(physical) {
                 let Some(receipt) = Self::exile_allowance_cast_receipt(grant, physical, face)
                 else {
                     continue;

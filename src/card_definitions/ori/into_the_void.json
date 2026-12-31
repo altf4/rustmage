@@ -1,9 +1,9 @@
 {
   "name": "Into the Void",
-  "catalogue_id": 18761,
+  "catalogue_id": 18776,
   "oracle_id": "4d5a970b-dd36-4871-a2aa-36ba21917cdf",
   "facts_sha256": "ded514f58867589c7caa68a7009eb19f9f29f39ba9f3c430ab8102b05ee6853b",
-  "physical_metadata_sha256": "05898c6accbbef32c4599f912a8a65af039354568382b903caf30f0cd0b6f51a",
+  "physical_metadata_sha256": "cbc0889b027db6f3f69cf764640c89f566df0fad786006ccf60e223e933d2842",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IntoTheVoid.java",
   "java_sha256": "fe7517e755c6934a17644c1c3e51ca5bb9db8cdc7b4b49c54b001ee0b6ab1e14",

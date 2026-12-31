@@ -1,9 +1,9 @@
 {
   "name": "Bounding Krasis",
-  "catalogue_id": 18713,
+  "catalogue_id": 18728,
   "oracle_id": "c6736bac-314b-48af-8722-c16a0d66affa",
   "facts_sha256": "373a7dbfac06156a7a777b9500d1979932fdd643f1be1b66ce93695993fd875d",
-  "physical_metadata_sha256": "6408f18e73acb41f8895efbcee1a10249298b3558f074a5bf8b61eeb07a0205a",
+  "physical_metadata_sha256": "fa21533069e139c52acb60c164d330408a0b1ff45f0bab1386c548a2da5de271",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BoundingKrasis.java",
   "java_sha256": "b16ff79d98ece31bc4f3024ece9bec980af0ad3e361067fdd340784848ddc465",

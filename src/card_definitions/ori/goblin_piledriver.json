@@ -1,9 +1,9 @@
 {
   "name": "Goblin Piledriver",
-  "catalogue_id": 18749,
+  "catalogue_id": 18764,
   "oracle_id": "4d74d12b-1ffb-482f-8bac-635a8d4d32e9",
   "facts_sha256": "05894636468c6b8ca28d407696d9601aff0cf2fdebfa6e4638bf3f7de25c1464",
-  "physical_metadata_sha256": "29c0bfefaa8cc6036be26f8e2aeeb3cd27495791b4cb69291706d552a2cb8060",
+  "physical_metadata_sha256": "7bd86daf1c81747e1645fcd2bd061f623fd0ba8814c47f9b7125a79f01e9204f",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoblinPiledriver.java",
   "java_sha256": "ad014fb043354159fed68f431c5c83278200e00323a270cd7c4b931136253598",

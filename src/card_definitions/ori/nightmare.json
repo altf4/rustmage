@@ -1,9 +1,9 @@
 {
   "name": "Nightmare",
-  "catalogue_id": 18788,
+  "catalogue_id": 18803,
   "oracle_id": "375932e6-1b3e-48dc-8154-9b664c3add34",
   "facts_sha256": "dc42f932ab1a4fed1e00975a38239808edc8b7667dd2625b13012e3f5aff78a6",
-  "physical_metadata_sha256": "bc6dedcd321f7258894e0f77949e05e6f4b99254247c31fb0293818404351d5d",
+  "physical_metadata_sha256": "7cca50a6ab3e24d74a49e9585abcb6e380feb11dcafe5cc98a94998eeeda0404",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/Nightmare.java",
   "java_sha256": "fb16111ead772f7720fdfdae2ea6a024b9357bdb0e507ca79c2f20aea5765159",

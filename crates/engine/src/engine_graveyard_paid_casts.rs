@@ -409,7 +409,7 @@ impl Game {
                     return true;
                 }
             }
-            for face in CastFace::choices(state.card) {
+            for face in CastFace::paid_choices(state.card) {
                 let Some(definition) = face.definition(state.card) else {
                     continue;
                 };

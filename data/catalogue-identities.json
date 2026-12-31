@@ -2,7 +2,7 @@
   "schema": 1,
   "baseline_revision": "e287b66bab60272ac7c043510fc0051a87a6b68a",
   "source_catalogue_sha256": "fc523880211a2f576ec8f37f6eab5a392cb02bfc8ca2bb488ebb352922e26914",
-  "physical_count": 17547,
+  "physical_count": 17559,
   "token_base": 5236,
   "emblem_base": 5333,
   "colors": [
@@ -18704,6 +18704,21 @@
     0,
     0,
     0,
+    16,
+    4,
+    8,
+    16,
+    4,
+    16,
+    1,
+    4,
+    2,
+    16,
+    16,
+    0,
+    0,
+    4,
+    16,
     8,
     8,
     1,
@@ -19043,6 +19058,10 @@
       5411
     ],
     [
+      "@bestow/nyxborn-hydra",
+      18712
+    ],
+    [
       "@dungeon/afr-dungeon-of-the-mad-mage",
       8693
     ],
@@ -19260,15 +19279,15 @@
     ],
     [
       "@emblem/ori-chandra-roaring-flame",
-      18857
+      18872
     ],
     [
       "@emblem/ori-jace-telepath-unbound",
-      18855
+      18870
     ],
     [
       "@emblem/ori-liliana-defiant-necromancer",
-      18856
+      18871
     ],
     [
       "@emblem/rix-huatli-radiant-champion",
@@ -20089,6 +20108,10 @@
     [
       "@token/cf02fa6b398266a5c94335e8",
       5313
+    ],
+    [
+      "@token/clb-skeleton-menace",
+      18711
     ],
     [
       "@token/construct_artifact_scaling",
@@ -20920,11 +20943,11 @@
     ],
     [
       "@token/ori-ashaya-the-awoken-world",
-      18853
+      18868
     ],
     [
       "@token/ori-zendikars-roil-elemental",
-      18854
+      18869
     ],
     [
       "@token/otj-blue-bird",
@@ -21632,7 +21655,7 @@
     ],
     [
       "Abbot of Keral Keep",
-      18698
+      18713
     ],
     [
       "Aberrant Manawurm",
@@ -21896,7 +21919,7 @@
     ],
     [
       "Acolyte of the Inferno",
-      18699
+      18714
     ],
     [
       "Acorn Harvest",
@@ -22080,7 +22103,7 @@
     ],
     [
       "Aegis Angel",
-      18700
+      18715
     ],
     [
       "Aegis Automaton",
@@ -22792,7 +22815,7 @@
     ],
     [
       "Akroan Sergeant",
-      18701
+      18716
     ],
     [
       "Akroan Skyguard",
@@ -22912,11 +22935,11 @@
     ],
     [
       "Alhammarret's Archive",
-      18702
+      18717
     ],
     [
       "Alhammarret, High Arbiter",
-      18703
+      18718
     ],
     [
       "Aliban's Tower",
@@ -23368,7 +23391,7 @@
     ],
     [
       "Anchor to the Aether",
-      18704
+      18719
     ],
     [
       "Anchovy & Banana Pizza",
@@ -23504,7 +23527,7 @@
     ],
     [
       "Angel's Tomb",
-      18705
+      18720
     ],
     [
       "Angelfire Crusader",
@@ -23652,7 +23675,7 @@
     ],
     [
       "Animist's Awakening",
-      18706
+      18721
     ],
     [
       "Animist's Might",
@@ -23728,7 +23751,7 @@
     ],
     [
       "Anointer of Champions",
-      18707
+      18722
     ],
     [
       "Anointer of Valor",
@@ -25324,7 +25347,7 @@
     ],
     [
       "Avaricious Dragon",
-      18708
+      18723
     ],
     [
       "Avatar Aang",
@@ -25493,6 +25516,10 @@
     [
       "Avenging Druid",
       16638
+    ],
+    [
+      "Avenging Hunter",
+      18698
     ],
     [
       "Avian Changeling",
@@ -25993,6 +26020,10 @@
     [
       "Balthier and Fran",
       316
+    ],
+    [
+      "Balustrade Spy",
+      18699
     ],
     [
       "Balustrade Wurm",
@@ -27692,7 +27723,7 @@
     ],
     [
       "Blazing Hellhound",
-      18709
+      18724
     ],
     [
       "Blazing Hope",
@@ -27752,7 +27783,7 @@
     ],
     [
       "Blessed Spirits",
-      18710
+      18725
     ],
     [
       "Blessed Wine",
@@ -27808,7 +27839,7 @@
     ],
     [
       "Blightcaster",
-      18711
+      18726
     ],
     [
       "Blighted Bat",
@@ -28076,7 +28107,7 @@
     ],
     [
       "Blood-Cursed Knight",
-      18712
+      18727
     ],
     [
       "Blood-Toll Harpy",
@@ -29104,7 +29135,7 @@
     ],
     [
       "Bounding Krasis",
-      18713
+      18728
     ],
     [
       "Bounding Wolf",
@@ -29308,7 +29339,7 @@
     ],
     [
       "Brawler's Plate",
-      18714
+      18729
     ],
     [
       "Brazen Blademaster",
@@ -30352,7 +30383,7 @@
     ],
     [
       "Calculated Dismissal",
-      18715
+      18730
     ],
     [
       "Caldaia Strongarm",
@@ -30404,7 +30435,7 @@
     ],
     [
       "Call of the Full Moon",
-      18716
+      18731
     ],
     [
       "Call the Bloodline",
@@ -31583,6 +31614,10 @@
       15442
     ],
     [
+      "Chain Lightning",
+      18700
+    ],
+    [
       "Chain to Memory",
       10135
     ],
@@ -31728,7 +31763,7 @@
     ],
     [
       "Chandra's Ignition",
-      18717
+      18732
     ],
     [
       "Chandra's Incinerator",
@@ -31796,11 +31831,11 @@
     ],
     [
       "Chandra, Fire of Kaladesh",
-      18718
+      18733
     ],
     [
       "Chandra, Fire of Kaladesh // Chandra, Roaring Flame",
-      18718
+      18733
     ],
     [
       "Chandra, Flame's Catalyst",
@@ -31836,7 +31871,7 @@
     ],
     [
       "Chandra, Roaring Flame",
-      18719
+      18734
     ],
     [
       "Chandra, Spark Hunter",
@@ -32496,7 +32531,7 @@
     ],
     [
       "Citadel Castellan",
-      18720
+      18735
     ],
     [
       "Citadel Gate",
@@ -32648,7 +32683,7 @@
     ],
     [
       "Clash of Wills",
-      18721
+      18736
     ],
     [
       "Clash of the Eikons",
@@ -33768,7 +33803,7 @@
     ],
     [
       "Consecrated by Blood",
-      18722
+      18737
     ],
     [
       "Consider",
@@ -33820,7 +33855,7 @@
     ],
     [
       "Consul's Lieutenant",
-      18723
+      18738
     ],
     [
       "Consul's Shieldguard",
@@ -34864,7 +34899,7 @@
     ],
     [
       "Cruel Revival",
-      18724
+      18739
     ],
     [
       "Cruel Somnophage",
@@ -35668,7 +35703,7 @@
     ],
     [
       "Dark Dabbling",
-      18725
+      18740
     ],
     [
       "Dark Deed",
@@ -35720,7 +35755,7 @@
     ],
     [
       "Dark Petition",
-      18726
+      18741
     ],
     [
       "Dark Remedy",
@@ -35996,7 +36031,7 @@
     ],
     [
       "Day's Undoing",
-      18727
+      18742
     ],
     [
       "Daybreak Chaplain",
@@ -37192,7 +37227,7 @@
     ],
     [
       "Despoiler of Souls",
-      18728
+      18743
     ],
     [
       "Despondency",
@@ -37704,7 +37739,7 @@
     ],
     [
       "Disciple of the Ring",
-      18729
+      18744
     ],
     [
       "Disciple of the Sun",
@@ -37828,7 +37863,7 @@
     ],
     [
       "Displacement Wave",
-      18730
+      18745
     ],
     [
       "Displacer Beast",
@@ -40268,7 +40303,7 @@
     ],
     [
       "Elemental Bond",
-      18731
+      18746
     ],
     [
       "Elemental Expressionist",
@@ -40696,7 +40731,7 @@
     ],
     [
       "Embermaw Hellion",
-      18732
+      18747
     ],
     [
       "Embermouth Sentinel",
@@ -41172,7 +41207,7 @@
     ],
     [
       "Enshrouding Mist",
-      18733
+      18748
     ],
     [
       "Ensign Pavel Chekov",
@@ -41220,7 +41255,7 @@
     ],
     [
       "Enthralling Victor",
-      18734
+      18749
     ],
     [
       "Enthusiastic Mechanaut",
@@ -41376,7 +41411,7 @@
     ],
     [
       "Erebos's Titan",
-      18735
+      18750
     ],
     [
       "Erebos, Bleak-Hearted",
@@ -41868,7 +41903,7 @@
     ],
     [
       "Evolutionary Leap",
-      18736
+      18751
     ],
     [
       "Evolved Sleeper",
@@ -42216,7 +42251,7 @@
     ],
     [
       "Exquisite Firecraft",
-      18737
+      18752
     ],
     [
       "Exsanguinate",
@@ -43656,7 +43691,7 @@
     ],
     [
       "Fiery Impulse",
-      18738
+      18753
     ],
     [
       "Fiery Intervention",
@@ -44000,7 +44035,7 @@
     ],
     [
       "Firefiend Elemental",
-      18739
+      18754
     ],
     [
       "Firefist Adept",
@@ -44248,7 +44283,7 @@
     ],
     [
       "Flameshadow Conjuring",
-      18740
+      18755
     ],
     [
       "Flameshape",
@@ -45212,7 +45247,7 @@
     ],
     [
       "Foundry of the Consuls",
-      18741
+      18756
     ],
     [
       "Fountain of Ichor",
@@ -45920,7 +45955,7 @@
     ],
     [
       "Gaea's Revenge",
-      18742
+      18757
     ],
     [
       "Gaea's Skyfolk",
@@ -46292,7 +46327,7 @@
     ],
     [
       "Gather the Pack",
-      18743
+      18758
     ],
     [
       "Gather the Townsfolk",
@@ -46692,7 +46727,7 @@
     ],
     [
       "Ghirapur Aether Grid",
-      18744
+      18759
     ],
     [
       "Ghirapur Gearcrafter",
@@ -47004,7 +47039,7 @@
     ],
     [
       "Gideon's Phalanx",
-      18745
+      18760
     ],
     [
       "Gideon's Reproach",
@@ -47028,7 +47063,7 @@
     ],
     [
       "Gideon, Battle-Forged",
-      18773
+      18788
     ],
     [
       "Gideon, Martial Paragon",
@@ -47156,7 +47191,7 @@
     ],
     [
       "Gilt-Leaf Winnower",
-      18746
+      18761
     ],
     [
       "Gilt-Leaf's Embrace",
@@ -47740,7 +47775,7 @@
     ],
     [
       "Gnarlroot Trapper",
-      18747
+      18762
     ],
     [
       "Gnarlwood Dryad",
@@ -47992,7 +48027,7 @@
     ],
     [
       "Goblin Glory Chaser",
-      18748
+      18763
     ],
     [
       "Goblin Grenade",
@@ -48068,7 +48103,7 @@
     ],
     [
       "Goblin Piledriver",
-      18749
+      18764
     ],
     [
       "Goblin Plate Mail",
@@ -48272,7 +48307,7 @@
     ],
     [
       "Gold-Forged Sentinel",
-      18750
+      18765
     ],
     [
       "Gold-Forged Thopteryx",
@@ -48736,7 +48771,7 @@
     ],
     [
       "Grasp of the Hieromancer",
-      18751
+      18766
     ],
     [
       "Grasping Current",
@@ -48812,7 +48847,7 @@
     ],
     [
       "Graveblade Marauder",
-      18752
+      18767
     ],
     [
       "Gravebreaker Lamia",
@@ -50072,7 +50107,7 @@
     ],
     [
       "Hallowed Moonlight",
-      18753
+      18768
     ],
     [
       "Hallowed Respite",
@@ -50180,7 +50215,7 @@
     ],
     [
       "Hangarback Walker",
-      18754
+      18769
     ],
     [
       "Hanged Executioner",
@@ -51056,7 +51091,7 @@
     ],
     [
       "Helm of the Gods",
-      18755
+      18770
     ],
     [
       "Helm of the Host",
@@ -51148,7 +51183,7 @@
     ],
     [
       "Herald of the Pantheon",
-      18756
+      18771
     ],
     [
       "Herald of the Sun",
@@ -51644,7 +51679,7 @@
     ],
     [
       "Hixus, Prison Warden",
-      18757
+      18772
     ],
     [
       "Hoar Shade",
@@ -51880,7 +51915,7 @@
     ],
     [
       "Honored Hierarch",
-      18758
+      18773
     ],
     [
       "Honored Hydra",
@@ -52584,7 +52619,7 @@
     ],
     [
       "Hydrolash",
-      18759
+      18774
     ],
     [
       "Hydromorph Guardian",
@@ -53492,7 +53527,7 @@
     ],
     [
       "Infinite Obliteration",
-      18760
+      18775
     ],
     [
       "Infinity Formula",
@@ -53968,7 +54003,7 @@
     ],
     [
       "Into the Void",
-      18761
+      18776
     ],
     [
       "Intrepid Adversary",
@@ -54528,7 +54563,7 @@
     ],
     [
       "Iroas's Champion",
-      18762
+      18777
     ],
     [
       "Iroh's Demonstration",
@@ -54888,7 +54923,7 @@
     ],
     [
       "Jace's Sanctum",
-      18763
+      18778
     ],
     [
       "Jace's Scrutiny",
@@ -54924,7 +54959,7 @@
     ],
     [
       "Jace, Telepath Unbound",
-      18765
+      18780
     ],
     [
       "Jace, Unraveler of Secrets",
@@ -54932,11 +54967,11 @@
     ],
     [
       "Jace, Vryn's Prodigy",
-      18764
+      18779
     ],
     [
       "Jace, Vryn's Prodigy // Jace, Telepath Unbound",
-      18764
+      18779
     ],
     [
       "Jace, Wielder of Mysteries",
@@ -55136,7 +55171,7 @@
     ],
     [
       "Jayemdae Tome",
-      18766
+      18781
     ],
     [
       "Jazal Goldmane",
@@ -57036,7 +57071,7 @@
     ],
     [
       "Knight of the Pilgrim's Road",
-      18767
+      18782
     ],
     [
       "Knight of the Skyward Eye",
@@ -57052,7 +57087,7 @@
     ],
     [
       "Knight of the White Orchid",
-      18768
+      18783
     ],
     [
       "Knight's Pledge",
@@ -57280,7 +57315,7 @@
     ],
     [
       "Kothophed, Soul Hoarder",
-      18769
+      18784
     ],
     [
       "Kotis, the Fangkeeper",
@@ -57652,19 +57687,19 @@
     ],
     [
       "Kytheon's Irregulars",
-      18770
+      18785
     ],
     [
       "Kytheon's Tactics",
-      18771
+      18786
     ],
     [
       "Kytheon, Hero of Akros",
-      18772
+      18787
     ],
     [
       "Kytheon, Hero of Akros // Gideon, Battle-Forged",
-      18772
+      18787
     ],
     [
       "Kíli the Resourceful",
@@ -57835,6 +57870,10 @@
       14659
     ],
     [
+      "Land Grant",
+      18701
+    ],
+    [
       "Land Leeches",
       12597
     ],
@@ -57852,7 +57891,7 @@
     ],
     [
       "Languish",
-      18774
+      18789
     ],
     [
       "Lantern Bearer",
@@ -58916,7 +58955,7 @@
     ],
     [
       "Liliana, Defiant Necromancer",
-      18776
+      18791
     ],
     [
       "Liliana, Dreadhorde General",
@@ -58924,11 +58963,11 @@
     ],
     [
       "Liliana, Heretical Healer",
-      18775
+      18790
     ],
     [
       "Liliana, Heretical Healer // Liliana, Defiant Necromancer",
-      18775
+      18790
     ],
     [
       "Liliana, Untouched by Death",
@@ -59152,7 +59191,7 @@
     ],
     [
       "Llanowar Empath",
-      18777
+      18792
     ],
     [
       "Llanowar Envoy",
@@ -59545,6 +59584,10 @@
     [
       "Lorescale Coatl",
       9794
+    ],
+    [
+      "Lorien Revealed",
+      14982
     ],
     [
       "Los Diablos Missile Base",
@@ -60188,11 +60231,11 @@
     ],
     [
       "Mage-Ring Network",
-      18778
+      18793
     ],
     [
       "Mage-Ring Responder",
-      18779
+      18794
     ],
     [
       "Magebane Lizard",
@@ -60300,7 +60343,7 @@
     ],
     [
       "Magmatic Insight",
-      18780
+      18795
     ],
     [
       "Magmatic Sinkhole",
@@ -60340,7 +60383,7 @@
     ],
     [
       "Mahamoti Djinn",
-      18781
+      18796
     ],
     [
       "Mai, Jaded Edge",
@@ -60464,7 +60507,7 @@
     ],
     [
       "Malakir Cullblade",
-      18782
+      18797
     ],
     [
       "Malakir Familiar",
@@ -60648,7 +60691,7 @@
     ],
     [
       "Managorger Hydra",
-      18783
+      18798
     ],
     [
       "Manakin",
@@ -61847,6 +61890,10 @@
       11930
     ],
     [
+      "Mesmeric Fiend",
+      18702
+    ],
+    [
       "Mesmeric Glare",
       10407
     ],
@@ -62820,7 +62867,7 @@
     ],
     [
       "Mizzium Meddler",
-      18784
+      18799
     ],
     [
       "Mizzium Tank",
@@ -63060,7 +63107,7 @@
     ],
     [
       "Molten Vortex",
-      18785
+      18800
     ],
     [
       "Molten-Core Maestro",
@@ -63840,7 +63887,7 @@
     ],
     [
       "Murder Investigation",
-      18786
+      18801
     ],
     [
       "Murderer's Axe",
@@ -64548,7 +64595,7 @@
     ],
     [
       "Necromantic Summons",
-      18787
+      18802
     ],
     [
       "Necromantic Thirst",
@@ -64996,7 +65043,7 @@
     ],
     [
       "Nightmare",
-      18788
+      18803
     ],
     [
       "Nightmare Shepherd",
@@ -65032,7 +65079,7 @@
     ],
     [
       "Nightsnare",
-      18789
+      18804
     ],
     [
       "Nightsquad Commando",
@@ -65224,7 +65271,7 @@
     ],
     [
       "Nissa's Pilgrimage",
-      18790
+      18805
     ],
     [
       "Nissa's Renewal",
@@ -65232,7 +65279,7 @@
     ],
     [
       "Nissa's Revelation",
-      18791
+      18806
     ],
     [
       "Nissa's Triumph",
@@ -65260,7 +65307,7 @@
     ],
     [
       "Nissa, Sage Animist",
-      18793
+      18808
     ],
     [
       "Nissa, Steward of Elements",
@@ -65268,11 +65315,11 @@
     ],
     [
       "Nissa, Vastwood Seer",
-      18792
+      18807
     ],
     [
       "Nissa, Vastwood Seer // Nissa, Sage Animist",
-      18792
+      18807
     ],
     [
       "Nissa, Vital Force",
@@ -65653,6 +65700,10 @@
     [
       "Nyxborn Courser",
       10118
+    ],
+    [
+      "Nyxborn Hydra",
+      18703
     ],
     [
       "Nyxborn Marauder",
@@ -66672,7 +66723,7 @@
     ],
     [
       "Orbs of Warding",
-      18794
+      18809
     ],
     [
       "Orchard Spirit",
@@ -67052,7 +67103,7 @@
     ],
     [
       "Outland Colossus",
-      18795
+      18810
     ],
     [
       "Outland Liberator",
@@ -67728,7 +67779,7 @@
     ],
     [
       "Patron of the Valiant",
-      18796
+      18811
     ],
     [
       "Pattern Buffer Preservation",
@@ -68216,7 +68267,7 @@
     ],
     [
       "Pharika's Disciple",
-      18797
+      18812
     ],
     [
       "Pharika's Libation",
@@ -68428,7 +68479,7 @@
     ],
     [
       "Pia and Kiran Nalaar",
-      18798
+      18813
     ],
     [
       "Pia's Revolution",
@@ -69220,7 +69271,7 @@
     ],
     [
       "Possessed Skaab",
-      18799
+      18814
     ],
     [
       "Possession Engine",
@@ -69552,7 +69603,7 @@
     ],
     [
       "Priest of the Blood Rite",
-      18800
+      18815
     ],
     [
       "Priest of the Haunted Edge",
@@ -69668,7 +69719,7 @@
     ],
     [
       "Prism Ring",
-      18801
+      18816
     ],
     [
       "Prismabasher",
@@ -69701,6 +69752,10 @@
     [
       "Prismatic Lens",
       12965
+    ],
+    [
+      "Prismatic Strands",
+      18704
     ],
     [
       "Prismatic Undercurrents",
@@ -70068,7 +70123,7 @@
     ],
     [
       "Psychic Rebuttal",
-      18802
+      18817
     ],
     [
       "Psychic Spear",
@@ -71384,7 +71439,7 @@
     ],
     [
       "Ramroller",
-      18803
+      18818
     ],
     [
       "Ramunap Excavator",
@@ -71624,7 +71679,7 @@
     ],
     [
       "Ravaging Blaze",
-      18804
+      18819
     ],
     [
       "Raven Eagle",
@@ -72136,7 +72191,7 @@
     ],
     [
       "Reclusive Artificer",
-      18805
+      18820
     ],
     [
       "Reclusive Taxidermist",
@@ -72359,6 +72414,10 @@
       17921
     ],
     [
+      "Refurbished Familiar",
+      18705
+    ],
+    [
       "Refuse",
       17504
     ],
@@ -72548,7 +72607,7 @@
     ],
     [
       "Relic Seeker",
-      18806
+      18821
     ],
     [
       "Relic Sloth",
@@ -73280,7 +73339,7 @@
     ],
     [
       "Revenant",
-      18807
+      18822
     ],
     [
       "Revenge",
@@ -73416,7 +73475,7 @@
     ],
     [
       "Rhox Maulers",
-      18808
+      18823
     ],
     [
       "Rhox Meditant",
@@ -76060,7 +76119,7 @@
     ],
     [
       "Scab-Clan Berserker",
-      18809
+      18824
     ],
     [
       "Scalding Cauldron",
@@ -77152,7 +77211,7 @@
     ],
     [
       "Seismic Elemental",
-      18810
+      18825
     ],
     [
       "Seismic Monstrosaur",
@@ -77360,7 +77419,7 @@
     ],
     [
       "Send to Sleep",
-      18811
+      18826
     ],
     [
       "Sengir Bats",
@@ -77404,7 +77463,7 @@
     ],
     [
       "Sentinel of the Eternal Watch",
-      18812
+      18827
     ],
     [
       "Sentinel of the Nameless City",
@@ -77816,7 +77875,7 @@
     ],
     [
       "Shadows of the Past",
-      18813
+      18828
     ],
     [
       "Shadows' Lair",
@@ -77884,7 +77943,7 @@
     ],
     [
       "Shaman of the Pack",
-      18814
+      18829
     ],
     [
       "Shamble Back",
@@ -78864,11 +78923,11 @@
     ],
     [
       "Sigil of Valor",
-      18815
+      18830
     ],
     [
       "Sigil of the Empty Throne",
-      18816
+      18831
     ],
     [
       "Sigil of the Nayan Gods",
@@ -80248,7 +80307,7 @@
     ],
     [
       "Smash to Smithereens",
-      18817
+      18832
     ],
     [
       "Smashing Spree",
@@ -80720,7 +80779,7 @@
     ],
     [
       "Somberwald Alpha",
-      18818
+      18833
     ],
     [
       "Somberwald Spider",
@@ -81024,7 +81083,7 @@
     ],
     [
       "Soulblade Djinn",
-      18819
+      18834
     ],
     [
       "Soulbright Seeker",
@@ -81479,6 +81538,10 @@
       4011
     ],
     [
+      "Spellstutter Sprite",
+      18706
+    ],
+    [
       "Spellweaver Eternal",
       17414
     ],
@@ -81548,7 +81611,7 @@
     ],
     [
       "Sphinx's Tutelage",
-      18820
+      18835
     ],
     [
       "Spicy Oatmeal Pizza",
@@ -82388,7 +82451,7 @@
     ],
     [
       "Stalwart Aven",
-      18821
+      18836
     ],
     [
       "Stalwart Shield-Bearers",
@@ -82476,7 +82539,7 @@
     ],
     [
       "Starfield of Nyx",
-      18822
+      18837
     ],
     [
       "Starfighter Pilot",
@@ -83500,7 +83563,7 @@
     ],
     [
       "Stratus Walk",
-      18823
+      18838
     ],
     [
       "Straw Soldiers",
@@ -84660,7 +84723,7 @@
     ],
     [
       "Swift Reckoning",
-      18824
+      18839
     ],
     [
       "Swift Response",
@@ -84748,7 +84811,7 @@
     ],
     [
       "Sword of the Animist",
-      18825
+      18840
     ],
     [
       "Sword of the Realms",
@@ -84816,7 +84879,7 @@
     ],
     [
       "Sylvan Messenger",
-      18826
+      18841
     ],
     [
       "Sylvan Might",
@@ -85076,7 +85139,7 @@
     ],
     [
       "Tainted Remedy",
-      18827
+      18842
     ],
     [
       "Tainted Treats",
@@ -85212,7 +85275,7 @@
     ],
     [
       "Talent of the Telepath",
-      18828
+      18843
     ],
     [
       "Tales of Master Seshiro",
@@ -86148,7 +86211,7 @@
     ],
     [
       "Terra Stomper",
-      18829
+      18844
     ],
     [
       "Terra, Magical Adept",
@@ -86832,7 +86895,7 @@
     ],
     [
       "The Great Aurora",
-      18830
+      18845
     ],
     [
       "The Great Goblin",
@@ -87580,7 +87643,7 @@
     ],
     [
       "Thopter Engineer",
-      18831
+      18846
     ],
     [
       "Thopter Fabricator",
@@ -87592,7 +87655,7 @@
     ],
     [
       "Thopter Spy Network",
-      18832
+      18847
     ],
     [
       "Thor Odinson",
@@ -87640,7 +87703,7 @@
     ],
     [
       "Thornbow Archer",
-      18833
+      18848
     ],
     [
       "Thorned Moloch",
@@ -88068,7 +88131,7 @@
     ],
     [
       "Throwing Knife",
-      18834
+      18849
     ],
     [
       "Thrull Surgeon",
@@ -88136,7 +88199,7 @@
     ],
     [
       "Thunderclap Wyvern",
-      18835
+      18850
     ],
     [
       "Thunderdrum Soloist",
@@ -88440,7 +88503,7 @@
     ],
     [
       "Timberpack Wolf",
-      18836
+      18851
     ],
     [
       "Timberwatch Elf",
@@ -88509,6 +88572,10 @@
     [
       "Tinder Farm",
       13525
+    ],
+    [
+      "Tinder Wall",
+      18707
     ],
     [
       "Tinker's Tote",
@@ -88848,7 +88915,7 @@
     ],
     [
       "Topan Freeblade",
-      18837
+      18852
     ],
     [
       "Toph, Hardheaded Teacher",
@@ -88976,7 +89043,7 @@
     ],
     [
       "Tormented Thoughts",
-      18838
+      18853
     ],
     [
       "Tormenting Voice",
@@ -89068,7 +89135,7 @@
     ],
     [
       "Touch of Moonglove",
-      18839
+      18854
     ],
     [
       "Touch of the Void",
@@ -89208,7 +89275,7 @@
     ],
     [
       "Tragic Arrogance",
-      18840
+      18855
     ],
     [
       "Tragic Banshee",
@@ -89779,6 +89846,10 @@
       4686
     ],
     [
+      "Troll of Khazad-dum",
+      13402
+    ],
+    [
       "Troll of Khazad-dûm",
       13402
     ],
@@ -90024,7 +90095,7 @@
     ],
     [
       "Turn to Frog",
-      18841
+      18856
     ],
     [
       "Turn to Mist",
@@ -90751,6 +90822,10 @@
       15917
     ],
     [
+      "Undercity",
+      18710
+    ],
+    [
       "Undercity Dire Rat",
       4762
     ],
@@ -90776,7 +90851,7 @@
     ],
     [
       "Undercity Troll",
-      18842
+      18857
     ],
     [
       "Undercity Upheaval",
@@ -91004,7 +91079,7 @@
     ],
     [
       "Unholy Hunger",
-      18843
+      18858
     ],
     [
       "Unholy Indenture",
@@ -91592,7 +91667,7 @@
     ],
     [
       "Valeron Wardens",
-      18844
+      18859
     ],
     [
       "Valgavoth's Faithful",
@@ -91700,7 +91775,7 @@
     ],
     [
       "Valor in Akros",
-      18845
+      18860
     ],
     [
       "Valor of the Worthy",
@@ -93968,7 +94043,7 @@
     ],
     [
       "War Horn",
-      18846
+      18861
     ],
     [
       "War Machine, Legacy of Iron",
@@ -93980,7 +94055,7 @@
     ],
     [
       "War Oracle",
-      18847
+      18862
     ],
     [
       "War Screecher",
@@ -94880,7 +94955,7 @@
     ],
     [
       "Whirler Rogue",
-      18848
+      18863
     ],
     [
       "Whirler Virtuoso",
@@ -95308,7 +95383,7 @@
     ],
     [
       "Willbreaker",
-      18849
+      18864
     ],
     [
       "Willow Elf",
@@ -95389,6 +95464,10 @@
     [
       "Winding Constrictor",
       17849
+    ],
+    [
+      "Winding Way",
+      18708
     ],
     [
       "Windreader Sphinx",
@@ -95868,7 +95947,7 @@
     ],
     [
       "Woodland Bellower",
-      18850
+      18865
     ],
     [
       "Woodland Cemetery",
@@ -96121,6 +96200,10 @@
     [
       "Wring Flesh",
       13815
+    ],
+    [
+      "Writhing Chrysalis",
+      18709
     ],
     [
       "Writhing Necromass",
@@ -96616,7 +96699,7 @@
     ],
     [
       "Zendikar Incarnate",
-      18851
+      18866
     ],
     [
       "Zendikar Resurgent",
@@ -96624,7 +96707,7 @@
     ],
     [
       "Zendikar's Roil",
-      18852
+      18867
     ],
     [
       "Zenith Chronicler",
@@ -99711,6 +99794,12 @@
       "name": "Elemental Token",
       "subtypes": "Elemental",
       "colors": 24
+    },
+    {
+      "factory_identity": "@token/clb-skeleton-menace",
+      "name": "Skeleton Token",
+      "subtypes": "Skeleton",
+      "colors": 4
     },
     {
       "factory_identity": "@token/ori-ashaya-the-awoken-world",
@@ -637147,6 +637236,442 @@
     {
       "index": 18698,
       "module": "card_18698",
+      "path": "pauper/avenging_hunter.rs",
+      "set": "clb",
+      "category": "physical",
+      "oracle_id": "e0aa5e3d-17c0-4ac7-9d76-9ce579d1eb2b",
+      "facts_sha256": "20b9f935b344dec9b0445e9e0c118446647cf6df70422e56078bcfe32e1a4e93",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Avenging Hunter",
+      "mana_cost": "{4}{G}",
+      "type_line": "Creature — Dragon Ranger",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 4,
+      "oracle_keywords": [
+        "Trample"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18699,
+      "module": "card_18699",
+      "path": "pauper/balustrade_spy.rs",
+      "set": "j25",
+      "category": "physical",
+      "oracle_id": "39b4a47a-df51-4bd9-9a20-43ac80a5d352",
+      "facts_sha256": "365c5f82d4803662cc7ba737ecf9a20321b205c9bdf5f150b8825232f86eae99",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Balustrade Spy",
+      "mana_cost": "{3}{B}",
+      "type_line": "Creature — Vampire Rogue",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Flying"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18700,
+      "module": "card_18700",
+      "path": "pauper/chain_lightning.rs",
+      "set": "dmr",
+      "category": "physical",
+      "oracle_id": "8785f42f-87b9-4a0a-89ce-ea423649ba9c",
+      "facts_sha256": "ff161a19fccf384592bbd7657c2dfe8117c92910e1104cec097c24b03680725c",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Chain Lightning",
+      "mana_cost": "{R}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18701,
+      "module": "card_18701",
+      "path": "pauper/land_grant.rs",
+      "set": "mmq",
+      "category": "physical",
+      "oracle_id": "e36f4649-934d-4e8a-bd5f-39f164ea6937",
+      "facts_sha256": "15611f0cd9ecd3f600c6b9736dda9ad908b0ce4eec99c029243a1ca00ec72ebf",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Land Grant",
+      "mana_cost": "{1}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18702,
+      "module": "card_18702",
+      "path": "pauper/mesmeric_fiend.rs",
+      "set": "a25",
+      "category": "physical",
+      "oracle_id": "fb46b300-8a39-40d2-8bc7-31b90c822e22",
+      "facts_sha256": "33bff9f5576eb52f5cb1c02c21aa9db1ff97b88eda720d3105ed4346d89c0364",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Mesmeric Fiend",
+      "mana_cost": "{1}{B}",
+      "type_line": "Creature — Nightmare Horror",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18703,
+      "module": "card_18703",
+      "path": "pauper/nyxborn_hydra.rs",
+      "set": "mh3",
+      "category": "physical",
+      "oracle_id": "4d1b655f-05b8-4b82-9cb9-67660f570a9b",
+      "facts_sha256": "1ee8d3509ddbcb2cb53a102e18b0d32deaabbc2de84727dc800c2e356db427c4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Nyxborn Hydra",
+      "mana_cost": "{X}{G}",
+      "type_line": "Enchantment Creature — Hydra",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Reach",
+        "Trample",
+        "Bestow"
+      ],
+      "kind": 33,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18704,
+      "module": "card_18704",
+      "path": "pauper/prismatic_strands.rs",
+      "set": "c19",
+      "category": "physical",
+      "oracle_id": "8e414ad6-ba19-44a1-a291-2e420734a6dd",
+      "facts_sha256": "66434859178a5f4fc593c2deef63d99f69162793022050c45f003445f3a456cd",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Prismatic Strands",
+      "mana_cost": "{2}{W}",
+      "type_line": "Instant",
+      "colored": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Flashback"
+      ],
+      "kind": 8,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18705,
+      "module": "card_18705",
+      "path": "pauper/refurbished_familiar.rs",
+      "set": "mh3",
+      "category": "physical",
+      "oracle_id": "009e1638-9055-4872-93e1-85841bce4648",
+      "facts_sha256": "632b1f962b32b8c05e0a182160245c8e877fa1107364211f412759aa3bf9526d",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Refurbished Familiar",
+      "mana_cost": "{3}{B}",
+      "type_line": "Artifact Creature — Zombie Rat",
+      "colored": [
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "generic": 3,
+      "oracle_keywords": [
+        "Flying",
+        "Affinity"
+      ],
+      "kind": 17,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18706,
+      "module": "card_18706",
+      "path": "pauper/spellstutter_sprite.rs",
+      "set": "mma",
+      "category": "physical",
+      "oracle_id": "32e60fb4-e841-4f82-9c83-5e63766e8e6f",
+      "facts_sha256": "d090f9d939261e6cd8c4184228d1b066fb8e6634562640783a30e72c7172c40b",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Spellstutter Sprite",
+      "mana_cost": "{1}{U}",
+      "type_line": "Creature — Faerie Wizard",
+      "colored": [
+        0,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [
+        "Flying",
+        "Flash"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18707,
+      "module": "card_18707",
+      "path": "pauper/tinder_wall.rs",
+      "set": "me2",
+      "category": "physical",
+      "oracle_id": "dd2f698c-b3b4-4dc8-9950-9be03ca7dc9e",
+      "facts_sha256": "2c4d4500ae9362a58530aee05def50711d6f044526cfa579e7ac443c44bbcdd3",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Tinder Wall",
+      "mana_cost": "{G}",
+      "type_line": "Creature — Plant Wall",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Defender"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18708,
+      "module": "card_18708",
+      "path": "pauper/winding_way.rs",
+      "set": "otc",
+      "category": "physical",
+      "oracle_id": "4e48e76c-8756-4378-a722-2e2929feb74f",
+      "facts_sha256": "80e4f430862f41488e8d392fb513a04b2c86806e6eecac21e0abb246de96f225",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Winding Way",
+      "mana_cost": "{1}{G}",
+      "type_line": "Sorcery",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 1,
+      "oracle_keywords": [],
+      "kind": 4,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18709,
+      "module": "card_18709",
+      "path": "pauper/writhing_chrysalis.rs",
+      "set": "mh3",
+      "category": "physical",
+      "oracle_id": "d27bebc9-348d-4b8e-816a-a4da66fb5618",
+      "facts_sha256": "6d63fca1bd09f86f0f025f6968cf2bff4e100958eb33bb2755ed1a332b2556cf",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Writhing Chrysalis",
+      "mana_cost": "{2}{R}{G}",
+      "type_line": "Creature — Eldrazi Drone",
+      "colored": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      "generic": 2,
+      "oracle_keywords": [
+        "Reach",
+        "Devoid"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18710,
+      "module": "card_18710",
+      "path": "synthetic/dungeon_clb_undercity.rs",
+      "set": "synthetic",
+      "category": "dungeon",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Undercity",
+      "mana_cost": "",
+      "type_line": "Dungeon — Undercity",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Goad",
+        "Treasure",
+        "Scry"
+      ],
+      "kind": 0,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18711,
+      "module": "card_18711",
+      "path": "synthetic/token_clb_skeleton_menace.rs",
+      "set": "synthetic",
+      "category": "token",
+      "oracle_id": null,
+      "facts_sha256": null,
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "@token/clb-skeleton-menace",
+      "mana_cost": "",
+      "type_line": "Creature — Skeleton",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Menace"
+      ],
+      "kind": 1,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18712,
+      "module": "card_18712",
+      "path": "synthetic/bestow_nyxborn_hydra.rs",
+      "set": "mh3",
+      "category": "bestow_face",
+      "oracle_id": "4d1b655f-05b8-4b82-9cb9-67660f570a9b",
+      "facts_sha256": "1ee8d3509ddbcb2cb53a102e18b0d32deaabbc2de84727dc800c2e356db427c4",
+      "standard_legal": false,
+      "mana_color": null,
+      "name": "Nyxborn Hydra",
+      "mana_cost": "{X}{G}",
+      "type_line": "Enchantment — Aura",
+      "colored": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "generic": 0,
+      "oracle_keywords": [
+        "Reach",
+        "Trample",
+        "Bestow"
+      ],
+      "kind": 32,
+      "legendary": false,
+      "basic": false
+    },
+    {
+      "index": 18713,
+      "module": "card_18713",
       "path": "ori/abbot_of_keral_keep.rs",
       "set": "ori",
       "category": "physical",
@@ -637174,8 +637699,8 @@
       "basic": false
     },
     {
-      "index": 18699,
-      "module": "card_18699",
+      "index": 18714,
+      "module": "card_18714",
       "path": "ori/acolyte_of_the_inferno.rs",
       "set": "ori",
       "category": "physical",
@@ -637203,8 +637728,8 @@
       "basic": false
     },
     {
-      "index": 18700,
-      "module": "card_18700",
+      "index": 18715,
+      "module": "card_18715",
       "path": "ori/aegis_angel.rs",
       "set": "ori",
       "category": "physical",
@@ -637232,8 +637757,8 @@
       "basic": false
     },
     {
-      "index": 18701,
-      "module": "card_18701",
+      "index": 18716,
+      "module": "card_18716",
       "path": "ori/akroan_sergeant.rs",
       "set": "ori",
       "category": "physical",
@@ -637262,8 +637787,8 @@
       "basic": false
     },
     {
-      "index": 18702,
-      "module": "card_18702",
+      "index": 18717,
+      "module": "card_18717",
       "path": "ori/alhammarret_s_archive.rs",
       "set": "ori",
       "category": "physical",
@@ -637289,8 +637814,8 @@
       "basic": false
     },
     {
-      "index": 18703,
-      "module": "card_18703",
+      "index": 18718,
+      "module": "card_18718",
       "path": "ori/alhammarret_high_arbiter.rs",
       "set": "ori",
       "category": "physical",
@@ -637318,8 +637843,8 @@
       "basic": false
     },
     {
-      "index": 18704,
-      "module": "card_18704",
+      "index": 18719,
+      "module": "card_18719",
       "path": "ori/anchor_to_the_aether.rs",
       "set": "ori",
       "category": "physical",
@@ -637347,8 +637872,8 @@
       "basic": false
     },
     {
-      "index": 18705,
-      "module": "card_18705",
+      "index": 18720,
+      "module": "card_18720",
       "path": "ori/angel_s_tomb.rs",
       "set": "ori",
       "category": "physical",
@@ -637374,8 +637899,8 @@
       "basic": false
     },
     {
-      "index": 18706,
-      "module": "card_18706",
+      "index": 18721,
+      "module": "card_18721",
       "path": "ori/animist_s_awakening.rs",
       "set": "ori",
       "category": "physical",
@@ -637403,8 +637928,8 @@
       "basic": false
     },
     {
-      "index": 18707,
-      "module": "card_18707",
+      "index": 18722,
+      "module": "card_18722",
       "path": "ori/anointer_of_champions.rs",
       "set": "ori",
       "category": "physical",
@@ -637430,8 +637955,8 @@
       "basic": false
     },
     {
-      "index": 18708,
-      "module": "card_18708",
+      "index": 18723,
+      "module": "card_18723",
       "path": "ori/avaricious_dragon.rs",
       "set": "ori",
       "category": "physical",
@@ -637459,8 +637984,8 @@
       "basic": false
     },
     {
-      "index": 18709,
-      "module": "card_18709",
+      "index": 18724,
+      "module": "card_18724",
       "path": "ori/blazing_hellhound.rs",
       "set": "ori",
       "category": "physical",
@@ -637486,8 +638011,8 @@
       "basic": false
     },
     {
-      "index": 18710,
-      "module": "card_18710",
+      "index": 18725,
+      "module": "card_18725",
       "path": "ori/blessed_spirits.rs",
       "set": "ori",
       "category": "physical",
@@ -637515,8 +638040,8 @@
       "basic": false
     },
     {
-      "index": 18711,
-      "module": "card_18711",
+      "index": 18726,
+      "module": "card_18726",
       "path": "ori/blightcaster.rs",
       "set": "ori",
       "category": "physical",
@@ -637542,8 +638067,8 @@
       "basic": false
     },
     {
-      "index": 18712,
-      "module": "card_18712",
+      "index": 18727,
+      "module": "card_18727",
       "path": "ori/blood_cursed_knight.rs",
       "set": "ori",
       "category": "physical",
@@ -637569,8 +638094,8 @@
       "basic": false
     },
     {
-      "index": 18713,
-      "module": "card_18713",
+      "index": 18728,
+      "module": "card_18728",
       "path": "ori/bounding_krasis.rs",
       "set": "ori",
       "category": "physical",
@@ -637598,8 +638123,8 @@
       "basic": false
     },
     {
-      "index": 18714,
-      "module": "card_18714",
+      "index": 18729,
+      "module": "card_18729",
       "path": "ori/brawler_s_plate.rs",
       "set": "ori",
       "category": "physical",
@@ -637627,8 +638152,8 @@
       "basic": false
     },
     {
-      "index": 18715,
-      "module": "card_18715",
+      "index": 18730,
+      "module": "card_18730",
       "path": "ori/calculated_dismissal.rs",
       "set": "ori",
       "category": "physical",
@@ -637657,8 +638182,8 @@
       "basic": false
     },
     {
-      "index": 18716,
-      "module": "card_18716",
+      "index": 18731,
+      "module": "card_18731",
       "path": "ori/call_of_the_full_moon.rs",
       "set": "ori",
       "category": "physical",
@@ -637686,8 +638211,8 @@
       "basic": false
     },
     {
-      "index": 18717,
-      "module": "card_18717",
+      "index": 18732,
+      "module": "card_18732",
       "path": "ori/chandra_s_ignition.rs",
       "set": "ori",
       "category": "physical",
@@ -637713,8 +638238,8 @@
       "basic": false
     },
     {
-      "index": 18718,
-      "module": "card_18718",
+      "index": 18733,
+      "module": "card_18733",
       "path": "ori/chandra_fire_of_kaladesh.rs",
       "set": "ori",
       "category": "physical",
@@ -637760,11 +638285,11 @@
         "legendary": true,
         "basic": false
       },
-      "back_face": 18719
+      "back_face": 18734
     },
     {
-      "index": 18719,
-      "module": "card_18719",
+      "index": 18734,
+      "module": "card_18734",
       "path": "ori/chandra_roaring_flame.rs",
       "set": "ori",
       "category": "back_face",
@@ -637788,11 +638313,11 @@
       "kind": 64,
       "legendary": true,
       "basic": false,
-      "face_parent": 18718
+      "face_parent": 18733
     },
     {
-      "index": 18720,
-      "module": "card_18720",
+      "index": 18735,
+      "module": "card_18735",
       "path": "ori/citadel_castellan.rs",
       "set": "ori",
       "category": "physical",
@@ -637821,8 +638346,8 @@
       "basic": false
     },
     {
-      "index": 18721,
-      "module": "card_18721",
+      "index": 18736,
+      "module": "card_18736",
       "path": "ori/clash_of_wills.rs",
       "set": "ori",
       "category": "physical",
@@ -637848,8 +638373,8 @@
       "basic": false
     },
     {
-      "index": 18722,
-      "module": "card_18722",
+      "index": 18737,
+      "module": "card_18737",
       "path": "ori/consecrated_by_blood.rs",
       "set": "ori",
       "category": "physical",
@@ -637879,8 +638404,8 @@
       "basic": false
     },
     {
-      "index": 18723,
-      "module": "card_18723",
+      "index": 18738,
+      "module": "card_18738",
       "path": "ori/consul_s_lieutenant.rs",
       "set": "ori",
       "category": "physical",
@@ -637909,8 +638434,8 @@
       "basic": false
     },
     {
-      "index": 18724,
-      "module": "card_18724",
+      "index": 18739,
+      "module": "card_18739",
       "path": "ori/cruel_revival.rs",
       "set": "ori",
       "category": "physical",
@@ -637936,8 +638461,8 @@
       "basic": false
     },
     {
-      "index": 18725,
-      "module": "card_18725",
+      "index": 18740,
+      "module": "card_18740",
       "path": "ori/dark_dabbling.rs",
       "set": "ori",
       "category": "physical",
@@ -637967,8 +638492,8 @@
       "basic": false
     },
     {
-      "index": 18726,
-      "module": "card_18726",
+      "index": 18741,
+      "module": "card_18741",
       "path": "ori/dark_petition.rs",
       "set": "ori",
       "category": "physical",
@@ -637996,8 +638521,8 @@
       "basic": false
     },
     {
-      "index": 18727,
-      "module": "card_18727",
+      "index": 18742,
+      "module": "card_18742",
       "path": "ori/day_s_undoing.rs",
       "set": "ori",
       "category": "physical",
@@ -638023,8 +638548,8 @@
       "basic": false
     },
     {
-      "index": 18728,
-      "module": "card_18728",
+      "index": 18743,
+      "module": "card_18743",
       "path": "ori/despoiler_of_souls.rs",
       "set": "ori",
       "category": "physical",
@@ -638050,8 +638575,8 @@
       "basic": false
     },
     {
-      "index": 18729,
-      "module": "card_18729",
+      "index": 18744,
+      "module": "card_18744",
       "path": "ori/disciple_of_the_ring.rs",
       "set": "ori",
       "category": "physical",
@@ -638077,8 +638602,8 @@
       "basic": false
     },
     {
-      "index": 18730,
-      "module": "card_18730",
+      "index": 18745,
+      "module": "card_18745",
       "path": "ori/displacement_wave.rs",
       "set": "ori",
       "category": "physical",
@@ -638104,8 +638629,8 @@
       "basic": false
     },
     {
-      "index": 18731,
-      "module": "card_18731",
+      "index": 18746,
+      "module": "card_18746",
       "path": "ori/elemental_bond.rs",
       "set": "ori",
       "category": "physical",
@@ -638131,8 +638656,8 @@
       "basic": false
     },
     {
-      "index": 18732,
-      "module": "card_18732",
+      "index": 18747,
+      "module": "card_18747",
       "path": "ori/embermaw_hellion.rs",
       "set": "ori",
       "category": "physical",
@@ -638160,8 +638685,8 @@
       "basic": false
     },
     {
-      "index": 18733,
-      "module": "card_18733",
+      "index": 18748,
+      "module": "card_18748",
       "path": "ori/enshrouding_mist.rs",
       "set": "ori",
       "category": "physical",
@@ -638187,8 +638712,8 @@
       "basic": false
     },
     {
-      "index": 18734,
-      "module": "card_18734",
+      "index": 18749,
+      "module": "card_18749",
       "path": "ori/enthralling_victor.rs",
       "set": "ori",
       "category": "physical",
@@ -638214,8 +638739,8 @@
       "basic": false
     },
     {
-      "index": 18735,
-      "module": "card_18735",
+      "index": 18750,
+      "module": "card_18750",
       "path": "ori/erebos_s_titan.rs",
       "set": "ori",
       "category": "physical",
@@ -638241,8 +638766,8 @@
       "basic": false
     },
     {
-      "index": 18736,
-      "module": "card_18736",
+      "index": 18751,
+      "module": "card_18751",
       "path": "ori/evolutionary_leap.rs",
       "set": "ori",
       "category": "physical",
@@ -638268,8 +638793,8 @@
       "basic": false
     },
     {
-      "index": 18737,
-      "module": "card_18737",
+      "index": 18752,
+      "module": "card_18752",
       "path": "ori/exquisite_firecraft.rs",
       "set": "ori",
       "category": "physical",
@@ -638297,8 +638822,8 @@
       "basic": false
     },
     {
-      "index": 18738,
-      "module": "card_18738",
+      "index": 18753,
+      "module": "card_18753",
       "path": "ori/fiery_impulse.rs",
       "set": "ori",
       "category": "physical",
@@ -638326,8 +638851,8 @@
       "basic": false
     },
     {
-      "index": 18739,
-      "module": "card_18739",
+      "index": 18754,
+      "module": "card_18754",
       "path": "ori/firefiend_elemental.rs",
       "set": "ori",
       "category": "physical",
@@ -638356,8 +638881,8 @@
       "basic": false
     },
     {
-      "index": 18740,
-      "module": "card_18740",
+      "index": 18755,
+      "module": "card_18755",
       "path": "ori/flameshadow_conjuring.rs",
       "set": "ori",
       "category": "physical",
@@ -638383,8 +638908,8 @@
       "basic": false
     },
     {
-      "index": 18741,
-      "module": "card_18741",
+      "index": 18756,
+      "module": "card_18756",
       "path": "ori/foundry_of_the_consuls.rs",
       "set": "ori",
       "category": "physical",
@@ -638410,8 +638935,8 @@
       "basic": false
     },
     {
-      "index": 18742,
-      "module": "card_18742",
+      "index": 18757,
+      "module": "card_18757",
       "path": "ori/gaea_s_revenge.rs",
       "set": "ori",
       "category": "physical",
@@ -638439,8 +638964,8 @@
       "basic": false
     },
     {
-      "index": 18743,
-      "module": "card_18743",
+      "index": 18758,
+      "module": "card_18758",
       "path": "ori/gather_the_pack.rs",
       "set": "ori",
       "category": "physical",
@@ -638468,8 +638993,8 @@
       "basic": false
     },
     {
-      "index": 18744,
-      "module": "card_18744",
+      "index": 18759,
+      "module": "card_18759",
       "path": "ori/ghirapur_aether_grid.rs",
       "set": "ori",
       "category": "physical",
@@ -638495,8 +639020,8 @@
       "basic": false
     },
     {
-      "index": 18745,
-      "module": "card_18745",
+      "index": 18760,
+      "module": "card_18760",
       "path": "ori/gideon_s_phalanx.rs",
       "set": "ori",
       "category": "physical",
@@ -638524,8 +639049,8 @@
       "basic": false
     },
     {
-      "index": 18746,
-      "module": "card_18746",
+      "index": 18761,
+      "module": "card_18761",
       "path": "ori/gilt_leaf_winnower.rs",
       "set": "ori",
       "category": "physical",
@@ -638553,8 +639078,8 @@
       "basic": false
     },
     {
-      "index": 18747,
-      "module": "card_18747",
+      "index": 18762,
+      "module": "card_18762",
       "path": "ori/gnarlroot_trapper.rs",
       "set": "ori",
       "category": "physical",
@@ -638580,8 +639105,8 @@
       "basic": false
     },
     {
-      "index": 18748,
-      "module": "card_18748",
+      "index": 18763,
+      "module": "card_18763",
       "path": "ori/goblin_glory_chaser.rs",
       "set": "ori",
       "category": "physical",
@@ -638609,8 +639134,8 @@
       "basic": false
     },
     {
-      "index": 18749,
-      "module": "card_18749",
+      "index": 18764,
+      "module": "card_18764",
       "path": "ori/goblin_piledriver.rs",
       "set": "ori",
       "category": "physical",
@@ -638638,8 +639163,8 @@
       "basic": false
     },
     {
-      "index": 18750,
-      "module": "card_18750",
+      "index": 18765,
+      "module": "card_18765",
       "path": "ori/gold_forged_sentinel.rs",
       "set": "ori",
       "category": "physical",
@@ -638667,8 +639192,8 @@
       "basic": false
     },
     {
-      "index": 18751,
-      "module": "card_18751",
+      "index": 18766,
+      "module": "card_18766",
       "path": "ori/grasp_of_the_hieromancer.rs",
       "set": "ori",
       "category": "physical",
@@ -638696,8 +639221,8 @@
       "basic": false
     },
     {
-      "index": 18752,
-      "module": "card_18752",
+      "index": 18767,
+      "module": "card_18767",
       "path": "ori/graveblade_marauder.rs",
       "set": "ori",
       "category": "physical",
@@ -638725,8 +639250,8 @@
       "basic": false
     },
     {
-      "index": 18753,
-      "module": "card_18753",
+      "index": 18768,
+      "module": "card_18768",
       "path": "ori/hallowed_moonlight.rs",
       "set": "ori",
       "category": "physical",
@@ -638752,8 +639277,8 @@
       "basic": false
     },
     {
-      "index": 18754,
-      "module": "card_18754",
+      "index": 18769,
+      "module": "card_18769",
       "path": "ori/hangarback_walker.rs",
       "set": "ori",
       "category": "physical",
@@ -638779,8 +639304,8 @@
       "basic": false
     },
     {
-      "index": 18755,
-      "module": "card_18755",
+      "index": 18770,
+      "module": "card_18770",
       "path": "ori/helm_of_the_gods.rs",
       "set": "ori",
       "category": "physical",
@@ -638808,8 +639333,8 @@
       "basic": false
     },
     {
-      "index": 18756,
-      "module": "card_18756",
+      "index": 18771,
+      "module": "card_18771",
       "path": "ori/herald_of_the_pantheon.rs",
       "set": "ori",
       "category": "physical",
@@ -638835,8 +639360,8 @@
       "basic": false
     },
     {
-      "index": 18757,
-      "module": "card_18757",
+      "index": 18772,
+      "module": "card_18772",
       "path": "ori/hixus_prison_warden.rs",
       "set": "ori",
       "category": "physical",
@@ -638864,8 +639389,8 @@
       "basic": false
     },
     {
-      "index": 18758,
-      "module": "card_18758",
+      "index": 18773,
+      "module": "card_18773",
       "path": "ori/honored_hierarch.rs",
       "set": "ori",
       "category": "physical",
@@ -638893,8 +639418,8 @@
       "basic": false
     },
     {
-      "index": 18759,
-      "module": "card_18759",
+      "index": 18774,
+      "module": "card_18774",
       "path": "ori/hydrolash.rs",
       "set": "ori",
       "category": "physical",
@@ -638920,8 +639445,8 @@
       "basic": false
     },
     {
-      "index": 18760,
-      "module": "card_18760",
+      "index": 18775,
+      "module": "card_18775",
       "path": "ori/infinite_obliteration.rs",
       "set": "ori",
       "category": "physical",
@@ -638947,8 +639472,8 @@
       "basic": false
     },
     {
-      "index": 18761,
-      "module": "card_18761",
+      "index": 18776,
+      "module": "card_18776",
       "path": "ori/into_the_void.rs",
       "set": "ori",
       "category": "physical",
@@ -638974,8 +639499,8 @@
       "basic": false
     },
     {
-      "index": 18762,
-      "module": "card_18762",
+      "index": 18777,
+      "module": "card_18777",
       "path": "ori/iroas_s_champion.rs",
       "set": "ori",
       "category": "physical",
@@ -639003,8 +639528,8 @@
       "basic": false
     },
     {
-      "index": 18763,
-      "module": "card_18763",
+      "index": 18778,
+      "module": "card_18778",
       "path": "ori/jace_s_sanctum.rs",
       "set": "ori",
       "category": "physical",
@@ -639032,8 +639557,8 @@
       "basic": false
     },
     {
-      "index": 18764,
-      "module": "card_18764",
+      "index": 18779,
+      "module": "card_18779",
       "path": "ori/jace_vryn_s_prodigy.rs",
       "set": "ori",
       "category": "physical",
@@ -639080,11 +639605,11 @@
         "legendary": true,
         "basic": false
       },
-      "back_face": 18765
+      "back_face": 18780
     },
     {
-      "index": 18765,
-      "module": "card_18765",
+      "index": 18780,
+      "module": "card_18780",
       "path": "ori/jace_telepath_unbound.rs",
       "set": "ori",
       "category": "back_face",
@@ -639110,11 +639635,11 @@
       "kind": 64,
       "legendary": true,
       "basic": false,
-      "face_parent": 18764
+      "face_parent": 18779
     },
     {
-      "index": 18766,
-      "module": "card_18766",
+      "index": 18781,
+      "module": "card_18781",
       "path": "ori/jayemdae_tome.rs",
       "set": "ori",
       "category": "physical",
@@ -639140,8 +639665,8 @@
       "basic": false
     },
     {
-      "index": 18767,
-      "module": "card_18767",
+      "index": 18782,
+      "module": "card_18782",
       "path": "ori/knight_of_the_pilgrim_s_road.rs",
       "set": "ori",
       "category": "physical",
@@ -639169,8 +639694,8 @@
       "basic": false
     },
     {
-      "index": 18768,
-      "module": "card_18768",
+      "index": 18783,
+      "module": "card_18783",
       "path": "ori/knight_of_the_white_orchid.rs",
       "set": "ori",
       "category": "physical",
@@ -639198,8 +639723,8 @@
       "basic": false
     },
     {
-      "index": 18769,
-      "module": "card_18769",
+      "index": 18784,
+      "module": "card_18784",
       "path": "ori/kothophed_soul_hoarder.rs",
       "set": "ori",
       "category": "physical",
@@ -639227,8 +639752,8 @@
       "basic": false
     },
     {
-      "index": 18770,
-      "module": "card_18770",
+      "index": 18785,
+      "module": "card_18785",
       "path": "ori/kytheon_s_irregulars.rs",
       "set": "ori",
       "category": "physical",
@@ -639256,8 +639781,8 @@
       "basic": false
     },
     {
-      "index": 18771,
-      "module": "card_18771",
+      "index": 18786,
+      "module": "card_18786",
       "path": "ori/kytheon_s_tactics.rs",
       "set": "ori",
       "category": "physical",
@@ -639285,8 +639810,8 @@
       "basic": false
     },
     {
-      "index": 18772,
-      "module": "card_18772",
+      "index": 18787,
+      "module": "card_18787",
       "path": "ori/kytheon_hero_of_akros.rs",
       "set": "ori",
       "category": "physical",
@@ -639332,11 +639857,11 @@
         "legendary": true,
         "basic": false
       },
-      "back_face": 18773
+      "back_face": 18788
     },
     {
-      "index": 18773,
-      "module": "card_18773",
+      "index": 18788,
+      "module": "card_18788",
       "path": "ori/gideon_battle_forged.rs",
       "set": "ori",
       "category": "back_face",
@@ -639360,11 +639885,11 @@
       "kind": 64,
       "legendary": true,
       "basic": false,
-      "face_parent": 18772
+      "face_parent": 18787
     },
     {
-      "index": 18774,
-      "module": "card_18774",
+      "index": 18789,
+      "module": "card_18789",
       "path": "ori/languish.rs",
       "set": "ori",
       "category": "physical",
@@ -639390,8 +639915,8 @@
       "basic": false
     },
     {
-      "index": 18775,
-      "module": "card_18775",
+      "index": 18790,
+      "module": "card_18790",
       "path": "ori/liliana_heretical_healer.rs",
       "set": "ori",
       "category": "physical",
@@ -639439,11 +639964,11 @@
         "legendary": true,
         "basic": false
       },
-      "back_face": 18776
+      "back_face": 18791
     },
     {
-      "index": 18776,
-      "module": "card_18776",
+      "index": 18791,
+      "module": "card_18791",
       "path": "ori/liliana_defiant_necromancer.rs",
       "set": "ori",
       "category": "back_face",
@@ -639467,11 +639992,11 @@
       "kind": 64,
       "legendary": true,
       "basic": false,
-      "face_parent": 18775
+      "face_parent": 18790
     },
     {
-      "index": 18777,
-      "module": "card_18777",
+      "index": 18792,
+      "module": "card_18792",
       "path": "ori/llanowar_empath.rs",
       "set": "ori",
       "category": "physical",
@@ -639499,8 +640024,8 @@
       "basic": false
     },
     {
-      "index": 18778,
-      "module": "card_18778",
+      "index": 18793,
+      "module": "card_18793",
       "path": "ori/mage_ring_network.rs",
       "set": "ori",
       "category": "physical",
@@ -639526,8 +640051,8 @@
       "basic": false
     },
     {
-      "index": 18779,
-      "module": "card_18779",
+      "index": 18794,
+      "module": "card_18794",
       "path": "ori/mage_ring_responder.rs",
       "set": "ori",
       "category": "physical",
@@ -639553,8 +640078,8 @@
       "basic": false
     },
     {
-      "index": 18780,
-      "module": "card_18780",
+      "index": 18795,
+      "module": "card_18795",
       "path": "ori/magmatic_insight.rs",
       "set": "ori",
       "category": "physical",
@@ -639580,8 +640105,8 @@
       "basic": false
     },
     {
-      "index": 18781,
-      "module": "card_18781",
+      "index": 18796,
+      "module": "card_18796",
       "path": "ori/mahamoti_djinn.rs",
       "set": "ori",
       "category": "physical",
@@ -639609,8 +640134,8 @@
       "basic": false
     },
     {
-      "index": 18782,
-      "module": "card_18782",
+      "index": 18797,
+      "module": "card_18797",
       "path": "ori/malakir_cullblade.rs",
       "set": "ori",
       "category": "physical",
@@ -639636,8 +640161,8 @@
       "basic": false
     },
     {
-      "index": 18783,
-      "module": "card_18783",
+      "index": 18798,
+      "module": "card_18798",
       "path": "ori/managorger_hydra.rs",
       "set": "ori",
       "category": "physical",
@@ -639665,8 +640190,8 @@
       "basic": false
     },
     {
-      "index": 18784,
-      "module": "card_18784",
+      "index": 18799,
+      "module": "card_18799",
       "path": "ori/mizzium_meddler.rs",
       "set": "ori",
       "category": "physical",
@@ -639694,8 +640219,8 @@
       "basic": false
     },
     {
-      "index": 18785,
-      "module": "card_18785",
+      "index": 18800,
+      "module": "card_18800",
       "path": "ori/molten_vortex.rs",
       "set": "ori",
       "category": "physical",
@@ -639721,8 +640246,8 @@
       "basic": false
     },
     {
-      "index": 18786,
-      "module": "card_18786",
+      "index": 18801,
+      "module": "card_18801",
       "path": "ori/murder_investigation.rs",
       "set": "ori",
       "category": "physical",
@@ -639750,8 +640275,8 @@
       "basic": false
     },
     {
-      "index": 18787,
-      "module": "card_18787",
+      "index": 18802,
+      "module": "card_18802",
       "path": "ori/necromantic_summons.rs",
       "set": "ori",
       "category": "physical",
@@ -639779,8 +640304,8 @@
       "basic": false
     },
     {
-      "index": 18788,
-      "module": "card_18788",
+      "index": 18803,
+      "module": "card_18803",
       "path": "ori/nightmare.rs",
       "set": "ori",
       "category": "physical",
@@ -639808,8 +640333,8 @@
       "basic": false
     },
     {
-      "index": 18789,
-      "module": "card_18789",
+      "index": 18804,
+      "module": "card_18804",
       "path": "ori/nightsnare.rs",
       "set": "ori",
       "category": "physical",
@@ -639835,8 +640360,8 @@
       "basic": false
     },
     {
-      "index": 18790,
-      "module": "card_18790",
+      "index": 18805,
+      "module": "card_18805",
       "path": "ori/nissa_s_pilgrimage.rs",
       "set": "ori",
       "category": "physical",
@@ -639864,8 +640389,8 @@
       "basic": false
     },
     {
-      "index": 18791,
-      "module": "card_18791",
+      "index": 18806,
+      "module": "card_18806",
       "path": "ori/nissa_s_revelation.rs",
       "set": "ori",
       "category": "physical",
@@ -639893,8 +640418,8 @@
       "basic": false
     },
     {
-      "index": 18792,
-      "module": "card_18792",
+      "index": 18807,
+      "module": "card_18807",
       "path": "ori/nissa_vastwood_seer.rs",
       "set": "ori",
       "category": "physical",
@@ -639940,11 +640465,11 @@
         "legendary": true,
         "basic": false
       },
-      "back_face": 18793
+      "back_face": 18808
     },
     {
-      "index": 18793,
-      "module": "card_18793",
+      "index": 18808,
+      "module": "card_18808",
       "path": "ori/nissa_sage_animist.rs",
       "set": "ori",
       "category": "back_face",
@@ -639968,11 +640493,11 @@
       "kind": 64,
       "legendary": true,
       "basic": false,
-      "face_parent": 18792
+      "face_parent": 18807
     },
     {
-      "index": 18794,
-      "module": "card_18794",
+      "index": 18809,
+      "module": "card_18809",
       "path": "ori/orbs_of_warding.rs",
       "set": "ori",
       "category": "physical",
@@ -639998,8 +640523,8 @@
       "basic": false
     },
     {
-      "index": 18795,
-      "module": "card_18795",
+      "index": 18810,
+      "module": "card_18810",
       "path": "ori/outland_colossus.rs",
       "set": "ori",
       "category": "physical",
@@ -640027,8 +640552,8 @@
       "basic": false
     },
     {
-      "index": 18796,
-      "module": "card_18796",
+      "index": 18811,
+      "module": "card_18811",
       "path": "ori/patron_of_the_valiant.rs",
       "set": "ori",
       "category": "physical",
@@ -640056,8 +640581,8 @@
       "basic": false
     },
     {
-      "index": 18797,
-      "module": "card_18797",
+      "index": 18812,
+      "module": "card_18812",
       "path": "ori/pharika_s_disciple.rs",
       "set": "ori",
       "category": "physical",
@@ -640086,8 +640611,8 @@
       "basic": false
     },
     {
-      "index": 18798,
-      "module": "card_18798",
+      "index": 18813,
+      "module": "card_18813",
       "path": "ori/pia_and_kiran_nalaar.rs",
       "set": "ori",
       "category": "physical",
@@ -640113,8 +640638,8 @@
       "basic": false
     },
     {
-      "index": 18799,
-      "module": "card_18799",
+      "index": 18814,
+      "module": "card_18814",
       "path": "ori/possessed_skaab.rs",
       "set": "ori",
       "category": "physical",
@@ -640140,8 +640665,8 @@
       "basic": false
     },
     {
-      "index": 18800,
-      "module": "card_18800",
+      "index": 18815,
+      "module": "card_18815",
       "path": "ori/priest_of_the_blood_rite.rs",
       "set": "ori",
       "category": "physical",
@@ -640167,8 +640692,8 @@
       "basic": false
     },
     {
-      "index": 18801,
-      "module": "card_18801",
+      "index": 18816,
+      "module": "card_18816",
       "path": "ori/prism_ring.rs",
       "set": "ori",
       "category": "physical",
@@ -640194,8 +640719,8 @@
       "basic": false
     },
     {
-      "index": 18802,
-      "module": "card_18802",
+      "index": 18817,
+      "module": "card_18817",
       "path": "ori/psychic_rebuttal.rs",
       "set": "ori",
       "category": "physical",
@@ -640223,8 +640748,8 @@
       "basic": false
     },
     {
-      "index": 18803,
-      "module": "card_18803",
+      "index": 18818,
+      "module": "card_18818",
       "path": "ori/ramroller.rs",
       "set": "ori",
       "category": "physical",
@@ -640250,8 +640775,8 @@
       "basic": false
     },
     {
-      "index": 18804,
-      "module": "card_18804",
+      "index": 18819,
+      "module": "card_18819",
       "path": "ori/ravaging_blaze.rs",
       "set": "ori",
       "category": "physical",
@@ -640279,8 +640804,8 @@
       "basic": false
     },
     {
-      "index": 18805,
-      "module": "card_18805",
+      "index": 18820,
+      "module": "card_18820",
       "path": "ori/reclusive_artificer.rs",
       "set": "ori",
       "category": "physical",
@@ -640308,8 +640833,8 @@
       "basic": false
     },
     {
-      "index": 18806,
-      "module": "card_18806",
+      "index": 18821,
+      "module": "card_18821",
       "path": "ori/relic_seeker.rs",
       "set": "ori",
       "category": "physical",
@@ -640337,8 +640862,8 @@
       "basic": false
     },
     {
-      "index": 18807,
-      "module": "card_18807",
+      "index": 18822,
+      "module": "card_18822",
       "path": "ori/revenant.rs",
       "set": "ori",
       "category": "physical",
@@ -640366,8 +640891,8 @@
       "basic": false
     },
     {
-      "index": 18808,
-      "module": "card_18808",
+      "index": 18823,
+      "module": "card_18823",
       "path": "ori/rhox_maulers.rs",
       "set": "ori",
       "category": "physical",
@@ -640396,8 +640921,8 @@
       "basic": false
     },
     {
-      "index": 18809,
-      "module": "card_18809",
+      "index": 18824,
+      "module": "card_18824",
       "path": "ori/scab_clan_berserker.rs",
       "set": "ori",
       "category": "physical",
@@ -640426,8 +640951,8 @@
       "basic": false
     },
     {
-      "index": 18810,
-      "module": "card_18810",
+      "index": 18825,
+      "module": "card_18825",
       "path": "ori/seismic_elemental.rs",
       "set": "ori",
       "category": "physical",
@@ -640453,8 +640978,8 @@
       "basic": false
     },
     {
-      "index": 18811,
-      "module": "card_18811",
+      "index": 18826,
+      "module": "card_18826",
       "path": "ori/send_to_sleep.rs",
       "set": "ori",
       "category": "physical",
@@ -640482,8 +641007,8 @@
       "basic": false
     },
     {
-      "index": 18812,
-      "module": "card_18812",
+      "index": 18827,
+      "module": "card_18827",
       "path": "ori/sentinel_of_the_eternal_watch.rs",
       "set": "ori",
       "category": "physical",
@@ -640511,8 +641036,8 @@
       "basic": false
     },
     {
-      "index": 18813,
-      "module": "card_18813",
+      "index": 18828,
+      "module": "card_18828",
       "path": "ori/shadows_of_the_past.rs",
       "set": "ori",
       "category": "physical",
@@ -640540,8 +641065,8 @@
       "basic": false
     },
     {
-      "index": 18814,
-      "module": "card_18814",
+      "index": 18829,
+      "module": "card_18829",
       "path": "ori/shaman_of_the_pack.rs",
       "set": "ori",
       "category": "physical",
@@ -640567,8 +641092,8 @@
       "basic": false
     },
     {
-      "index": 18815,
-      "module": "card_18815",
+      "index": 18830,
+      "module": "card_18830",
       "path": "ori/sigil_of_valor.rs",
       "set": "ori",
       "category": "physical",
@@ -640596,8 +641121,8 @@
       "basic": false
     },
     {
-      "index": 18816,
-      "module": "card_18816",
+      "index": 18831,
+      "module": "card_18831",
       "path": "ori/sigil_of_the_empty_throne.rs",
       "set": "ori",
       "category": "physical",
@@ -640623,8 +641148,8 @@
       "basic": false
     },
     {
-      "index": 18817,
-      "module": "card_18817",
+      "index": 18832,
+      "module": "card_18832",
       "path": "ori/smash_to_smithereens.rs",
       "set": "ori",
       "category": "physical",
@@ -640650,8 +641175,8 @@
       "basic": false
     },
     {
-      "index": 18818,
-      "module": "card_18818",
+      "index": 18833,
+      "module": "card_18833",
       "path": "ori/somberwald_alpha.rs",
       "set": "ori",
       "category": "physical",
@@ -640677,8 +641202,8 @@
       "basic": false
     },
     {
-      "index": 18819,
-      "module": "card_18819",
+      "index": 18834,
+      "module": "card_18834",
       "path": "ori/soulblade_djinn.rs",
       "set": "ori",
       "category": "physical",
@@ -640706,8 +641231,8 @@
       "basic": false
     },
     {
-      "index": 18820,
-      "module": "card_18820",
+      "index": 18835,
+      "module": "card_18835",
       "path": "ori/sphinx_s_tutelage.rs",
       "set": "ori",
       "category": "physical",
@@ -640735,8 +641260,8 @@
       "basic": false
     },
     {
-      "index": 18821,
-      "module": "card_18821",
+      "index": 18836,
+      "module": "card_18836",
       "path": "ori/stalwart_aven.rs",
       "set": "ori",
       "category": "physical",
@@ -640765,8 +641290,8 @@
       "basic": false
     },
     {
-      "index": 18822,
-      "module": "card_18822",
+      "index": 18837,
+      "module": "card_18837",
       "path": "ori/starfield_of_nyx.rs",
       "set": "ori",
       "category": "physical",
@@ -640792,8 +641317,8 @@
       "basic": false
     },
     {
-      "index": 18823,
-      "module": "card_18823",
+      "index": 18838,
+      "module": "card_18838",
       "path": "ori/stratus_walk.rs",
       "set": "ori",
       "category": "physical",
@@ -640821,8 +641346,8 @@
       "basic": false
     },
     {
-      "index": 18824,
-      "module": "card_18824",
+      "index": 18839,
+      "module": "card_18839",
       "path": "ori/swift_reckoning.rs",
       "set": "ori",
       "category": "physical",
@@ -640850,8 +641375,8 @@
       "basic": false
     },
     {
-      "index": 18825,
-      "module": "card_18825",
+      "index": 18840,
+      "module": "card_18840",
       "path": "ori/sword_of_the_animist.rs",
       "set": "ori",
       "category": "physical",
@@ -640879,8 +641404,8 @@
       "basic": false
     },
     {
-      "index": 18826,
-      "module": "card_18826",
+      "index": 18841,
+      "module": "card_18841",
       "path": "ori/sylvan_messenger.rs",
       "set": "ori",
       "category": "physical",
@@ -640908,8 +641433,8 @@
       "basic": false
     },
     {
-      "index": 18827,
-      "module": "card_18827",
+      "index": 18842,
+      "module": "card_18842",
       "path": "ori/tainted_remedy.rs",
       "set": "ori",
       "category": "physical",
@@ -640935,8 +641460,8 @@
       "basic": false
     },
     {
-      "index": 18828,
-      "module": "card_18828",
+      "index": 18843,
+      "module": "card_18843",
       "path": "ori/talent_of_the_telepath.rs",
       "set": "ori",
       "category": "physical",
@@ -640964,8 +641489,8 @@
       "basic": false
     },
     {
-      "index": 18829,
-      "module": "card_18829",
+      "index": 18844,
+      "module": "card_18844",
       "path": "ori/terra_stomper.rs",
       "set": "ori",
       "category": "physical",
@@ -640993,8 +641518,8 @@
       "basic": false
     },
     {
-      "index": 18830,
-      "module": "card_18830",
+      "index": 18845,
+      "module": "card_18845",
       "path": "ori/the_great_aurora.rs",
       "set": "ori",
       "category": "physical",
@@ -641020,8 +641545,8 @@
       "basic": false
     },
     {
-      "index": 18831,
-      "module": "card_18831",
+      "index": 18846,
+      "module": "card_18846",
       "path": "ori/thopter_engineer.rs",
       "set": "ori",
       "category": "physical",
@@ -641047,8 +641572,8 @@
       "basic": false
     },
     {
-      "index": 18832,
-      "module": "card_18832",
+      "index": 18847,
+      "module": "card_18847",
       "path": "ori/thopter_spy_network.rs",
       "set": "ori",
       "category": "physical",
@@ -641074,8 +641599,8 @@
       "basic": false
     },
     {
-      "index": 18833,
-      "module": "card_18833",
+      "index": 18848,
+      "module": "card_18848",
       "path": "ori/thornbow_archer.rs",
       "set": "ori",
       "category": "physical",
@@ -641101,8 +641626,8 @@
       "basic": false
     },
     {
-      "index": 18834,
-      "module": "card_18834",
+      "index": 18849,
+      "module": "card_18849",
       "path": "ori/throwing_knife.rs",
       "set": "ori",
       "category": "physical",
@@ -641130,8 +641655,8 @@
       "basic": false
     },
     {
-      "index": 18835,
-      "module": "card_18835",
+      "index": 18850,
+      "module": "card_18850",
       "path": "ori/thunderclap_wyvern.rs",
       "set": "ori",
       "category": "physical",
@@ -641160,8 +641685,8 @@
       "basic": false
     },
     {
-      "index": 18836,
-      "module": "card_18836",
+      "index": 18851,
+      "module": "card_18851",
       "path": "ori/timberpack_wolf.rs",
       "set": "ori",
       "category": "physical",
@@ -641187,8 +641712,8 @@
       "basic": false
     },
     {
-      "index": 18837,
-      "module": "card_18837",
+      "index": 18852,
+      "module": "card_18852",
       "path": "ori/topan_freeblade.rs",
       "set": "ori",
       "category": "physical",
@@ -641217,8 +641742,8 @@
       "basic": false
     },
     {
-      "index": 18838,
-      "module": "card_18838",
+      "index": 18853,
+      "module": "card_18853",
       "path": "ori/tormented_thoughts.rs",
       "set": "ori",
       "category": "physical",
@@ -641244,8 +641769,8 @@
       "basic": false
     },
     {
-      "index": 18839,
-      "module": "card_18839",
+      "index": 18854,
+      "module": "card_18854",
       "path": "ori/touch_of_moonglove.rs",
       "set": "ori",
       "category": "physical",
@@ -641271,8 +641796,8 @@
       "basic": false
     },
     {
-      "index": 18840,
-      "module": "card_18840",
+      "index": 18855,
+      "module": "card_18855",
       "path": "ori/tragic_arrogance.rs",
       "set": "ori",
       "category": "physical",
@@ -641298,8 +641823,8 @@
       "basic": false
     },
     {
-      "index": 18841,
-      "module": "card_18841",
+      "index": 18856,
+      "module": "card_18856",
       "path": "ori/turn_to_frog.rs",
       "set": "ori",
       "category": "physical",
@@ -641325,8 +641850,8 @@
       "basic": false
     },
     {
-      "index": 18842,
-      "module": "card_18842",
+      "index": 18857,
+      "module": "card_18857",
       "path": "ori/undercity_troll.rs",
       "set": "ori",
       "category": "physical",
@@ -641356,8 +641881,8 @@
       "basic": false
     },
     {
-      "index": 18843,
-      "module": "card_18843",
+      "index": 18858,
+      "module": "card_18858",
       "path": "ori/unholy_hunger.rs",
       "set": "ori",
       "category": "physical",
@@ -641385,8 +641910,8 @@
       "basic": false
     },
     {
-      "index": 18844,
-      "module": "card_18844",
+      "index": 18859,
+      "module": "card_18859",
       "path": "ori/valeron_wardens.rs",
       "set": "ori",
       "category": "physical",
@@ -641414,8 +641939,8 @@
       "basic": false
     },
     {
-      "index": 18845,
-      "module": "card_18845",
+      "index": 18860,
+      "module": "card_18860",
       "path": "ori/valor_in_akros.rs",
       "set": "ori",
       "category": "physical",
@@ -641441,8 +641966,8 @@
       "basic": false
     },
     {
-      "index": 18846,
-      "module": "card_18846",
+      "index": 18861,
+      "module": "card_18861",
       "path": "ori/war_horn.rs",
       "set": "ori",
       "category": "physical",
@@ -641468,8 +641993,8 @@
       "basic": false
     },
     {
-      "index": 18847,
-      "module": "card_18847",
+      "index": 18862,
+      "module": "card_18862",
       "path": "ori/war_oracle.rs",
       "set": "ori",
       "category": "physical",
@@ -641498,8 +642023,8 @@
       "basic": false
     },
     {
-      "index": 18848,
-      "module": "card_18848",
+      "index": 18863,
+      "module": "card_18863",
       "path": "ori/whirler_rogue.rs",
       "set": "ori",
       "category": "physical",
@@ -641525,8 +642050,8 @@
       "basic": false
     },
     {
-      "index": 18849,
-      "module": "card_18849",
+      "index": 18864,
+      "module": "card_18864",
       "path": "ori/willbreaker.rs",
       "set": "ori",
       "category": "physical",
@@ -641552,8 +642077,8 @@
       "basic": false
     },
     {
-      "index": 18850,
-      "module": "card_18850",
+      "index": 18865,
+      "module": "card_18865",
       "path": "ori/woodland_bellower.rs",
       "set": "ori",
       "category": "physical",
@@ -641579,8 +642104,8 @@
       "basic": false
     },
     {
-      "index": 18851,
-      "module": "card_18851",
+      "index": 18866,
+      "module": "card_18866",
       "path": "ori/zendikar_incarnate.rs",
       "set": "ori",
       "category": "physical",
@@ -641606,8 +642131,8 @@
       "basic": false
     },
     {
-      "index": 18852,
-      "module": "card_18852",
+      "index": 18867,
+      "module": "card_18867",
       "path": "ori/zendikar_s_roil.rs",
       "set": "ori",
       "category": "physical",
@@ -641635,8 +642160,8 @@
       "basic": false
     },
     {
-      "index": 18853,
-      "module": "card_18853",
+      "index": 18868,
+      "module": "card_18868",
       "path": "ori/token_ashaya_the_awoken_world.rs",
       "set": "ori",
       "category": "token",
@@ -641662,8 +642187,8 @@
       "basic": false
     },
     {
-      "index": 18854,
-      "module": "card_18854",
+      "index": 18869,
+      "module": "card_18869",
       "path": "ori/token_zendikars_roil_elemental.rs",
       "set": "ori",
       "category": "token",
@@ -641689,8 +642214,8 @@
       "basic": false
     },
     {
-      "index": 18855,
-      "module": "card_18855",
+      "index": 18870,
+      "module": "card_18870",
       "path": "ori/emblem_jace_telepath_unbound.rs",
       "set": "ori",
       "category": "emblem",
@@ -641716,8 +642241,8 @@
       "basic": false
     },
     {
-      "index": 18856,
-      "module": "card_18856",
+      "index": 18871,
+      "module": "card_18871",
       "path": "ori/emblem_liliana_defiant_necromancer.rs",
       "set": "ori",
       "category": "emblem",
@@ -641743,8 +642268,8 @@
       "basic": false
     },
     {
-      "index": 18857,
-      "module": "card_18857",
+      "index": 18872,
+      "module": "card_18872",
       "path": "ori/emblem_chandra_roaring_flame.rs",
       "set": "ori",
       "category": "emblem",

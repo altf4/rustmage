@@ -1,9 +1,9 @@
 {
   "name": "Smash to Smithereens",
-  "catalogue_id": 18817,
+  "catalogue_id": 18832,
   "oracle_id": "e0583f29-c344-4b56-b0dc-bef1089a95c7",
   "facts_sha256": "e3a60dd8aa48cc5e73eb9e57dc904c9dad7b09bb1ce112bf0617bf896b9a5d4d",
-  "physical_metadata_sha256": "322c57f50cb61ce151d3ea9ce9e4b1d963a1c8eda34087533159b3d8b89ac40d",
+  "physical_metadata_sha256": "5c70443e19db35a15b57a13179788ed35209f31749e791b6e73f9f1183d0cdbf",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SmashToSmithereens.java",
   "java_sha256": "fe67d311af93ffa44c3fe3378971a3900727d2b54a8c7f10700332b3321c9c7c",

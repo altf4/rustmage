@@ -225,7 +225,7 @@ impl Game {
                 }
                 let physical = top.card;
                 let faces = || {
-                    CastFace::choices(physical)
+                    CastFace::paid_choices(physical)
                         .filter_map(|face| {
                             let definition = face.definition(physical)?;
                             (!definition.is_land()
@@ -1392,17 +1392,17 @@ impl Game {
         self.finish_zone_events(&events, &[]);
     }
 
-    pub(super) fn reveal_named_top_to_hand_others_to_graveyard(
+    pub(super) fn reveal_top_to_hand_others_to_graveyard(
         &mut self,
         player: Player,
-        name: crate::CardName,
         amount: u16,
+        qualifies: impl Fn(&Game, CardId) -> bool,
     ) {
         let top = exile::top_library_cards(self, player, u128::from(amount));
         let mut moves = Vec::with_capacity(top.len());
         for id in top {
             self.record_zone_reveal(self.state.objects[id as usize].card, player, Zone::Library);
-            let matches = name.matches(self.object_name(id));
+            let matches = qualifies(self, id);
             let destination = if matches { Zone::Hand } else { Zone::Graveyard };
             let mut movement = self.entry_move(id, destination, false);
             movement.public_origin = true;

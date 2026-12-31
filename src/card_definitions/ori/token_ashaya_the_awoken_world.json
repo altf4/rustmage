@@ -1,9 +1,9 @@
 {
   "name": "@token/ori-ashaya-the-awoken-world",
-  "catalogue_id": 18853,
+  "catalogue_id": 18868,
   "oracle_id": null,
   "facts_sha256": null,
-  "physical_metadata_sha256": "e13202baf516560e618d936e5abe3cdc3d3dd38b08179aa02c56aa55a81615a1",
+  "physical_metadata_sha256": "9e6161a15bc8d1abfac0fec34e589da31a9bdd0b3e9fc991d86e5df3ed2c6de2",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/permanent/token/NissaSageAnimistToken.java",
   "java_sha256": "db0be7467f1991b979af86018ee40a7d6302519935d5b621cbd498cf2fc1b1bf",

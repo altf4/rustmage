@@ -1,9 +1,9 @@
 {
   "name": "Swift Reckoning",
-  "catalogue_id": 18824,
+  "catalogue_id": 18839,
   "oracle_id": "82b0c006-bf58-4f05-8801-e5d2857a6fd6",
   "facts_sha256": "5060c88573ebdb533de996991dce053ef5fc02b74e423ed4920b5a7ed4aba809",
-  "physical_metadata_sha256": "db3884252bae91450a5ac4f4d0dae83310737d454a91a56a5517460d6b279c0d",
+  "physical_metadata_sha256": "23cd375a57f589dacae17298afd48f3ec2bffd6e155ae79ec8cd8b494d6d5b8d",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SwiftReckoning.java",
   "java_sha256": "ad952dfa915df26e84d7ed6cb6f060fa217c85996199becc7f55e87f93002e89",

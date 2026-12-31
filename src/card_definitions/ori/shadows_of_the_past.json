@@ -1,9 +1,9 @@
 {
   "name": "Shadows of the Past",
-  "catalogue_id": 18813,
+  "catalogue_id": 18828,
   "oracle_id": "a5ba544f-b223-47c8-a408-b00512772107",
   "facts_sha256": "2edd9c2c85288277df4ddc14c3caf335a41b6a0e546200dff83a937b776ff576",
-  "physical_metadata_sha256": "5ff5ac3c4fbcc7fc9a53c5e5ef644a93b889904aa6a4ff8b3e6b7e2016a65a79",
+  "physical_metadata_sha256": "fdeb853c28934bb610773ce762adc961d0f7c1753396133800547159cd5b829e",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShadowsOfThePast.java",
   "java_sha256": "462ae54e9b2cfa8dbba2d01f73c3ca1b213a16e32add8292dd1c2ac3090d9424",

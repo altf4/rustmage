@@ -1,9 +1,9 @@
 {
   "name": "Jace, Vryn's Prodigy // Jace, Telepath Unbound",
-  "catalogue_id": 18764,
+  "catalogue_id": 18779,
   "oracle_id": "594f6881-c059-46f8-aa4e-7151d502de73",
   "facts_sha256": "68741209a7b9bde571283f22cc0128632838fcdb026ccf1d14f87ff5537e7b06",
-  "physical_metadata_sha256": "bc0a52df834f4e401148e52139fbb1e398744da096e20fea73278eea3427c456",
+  "physical_metadata_sha256": "b850d6b02bcc9078d74ae23724348fad5b833fd1410b1710db84934ea22ba682",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JaceVrynsProdigy.java",
   "java_sha256": "244f656113a75978b87cb21c0823892daf2db84c9d6a8958e5bc1f59390de63a",

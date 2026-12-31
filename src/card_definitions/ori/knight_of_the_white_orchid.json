@@ -1,9 +1,9 @@
 {
   "name": "Knight of the White Orchid",
-  "catalogue_id": 18768,
+  "catalogue_id": 18783,
   "oracle_id": "7d0efc64-151f-45b4-8c0b-c32609f9d862",
   "facts_sha256": "83fc6439e7947fa44266f6ca702d7c322cce006173c2d6799b1d58bb11943160",
-  "physical_metadata_sha256": "3ccd11d17e09240fa898522cc2e7eb1802aedaef7d6617cd96f1a47b297b82f4",
+  "physical_metadata_sha256": "6526744eda163760fc282a12fbc9341f48a012cb4a9caed33a1484e100b1ed2b",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KnightOfTheWhiteOrchid.java",
   "java_sha256": "7a0ca244c9729e9f54a77127f4de2047e21b8931fd1b965cc695fa830143d3ff",

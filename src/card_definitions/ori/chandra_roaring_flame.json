@@ -1,9 +1,9 @@
 {
   "name": "Chandra, Roaring Flame",
-  "catalogue_id": 18719,
+  "catalogue_id": 18734,
   "oracle_id": null,
   "facts_sha256": null,
-  "physical_metadata_sha256": "316bfb03af5f0bc96471902e2a08c70bcde3dd869968cd6d88debcbf300da347",
+  "physical_metadata_sha256": "6510e63f2c1ec9148ba5b724107aa17a136e45b28e14dfcb359dc87a3b31a81c",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChandraFireOfKaladesh.java",
   "java_sha256": "a09626ceca150354a5330469f44a8e1080656433927def70d006f207e394f144",

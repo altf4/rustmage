@@ -1,9 +1,9 @@
 {
   "name": "Kytheon's Irregulars",
-  "catalogue_id": 18770,
+  "catalogue_id": 18785,
   "oracle_id": "ccfddb1a-1b7f-44f9-89c4-1907e27e1c4a",
   "facts_sha256": "e0cb8804f8a2ffc5a0e5a09f3c70461a099e9d273ff0d1e6837c913708c72638",
-  "physical_metadata_sha256": "2e5a0b77baf2eae0d78e618d054e36dab36d56464efbe615211306bad8c60312",
+  "physical_metadata_sha256": "0e15a9f27d3a10fd61b1c7b4d4a3d1606c78a797586132618c1817ba0f51c07a",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KytheonsIrregulars.java",
   "java_sha256": "6db80273e6259cfd00a4ba22b4df3bb130cc9463f9310aeba78ffd4fea162381",

@@ -1,9 +1,9 @@
 {
   "name": "Unholy Hunger",
-  "catalogue_id": 18843,
+  "catalogue_id": 18858,
   "oracle_id": "ed8d8eb5-fbc8-4b7f-9b75-53ab118e72de",
   "facts_sha256": "16e456c6a8122ba9d26e3710d3fc5e56690272b428567b12ccd7eb941d2ee9f5",
-  "physical_metadata_sha256": "7f1ec8817f57f9623128fb52af05b24884376387d481b1a43dfafeab5452c9e7",
+  "physical_metadata_sha256": "755c9f785ceab8e0c994ccc03cf9c8d7a3de64350e30776ca56cc36aa9faa1d6",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UnholyHunger.java",
   "java_sha256": "6f84c70658c61dc575504f8af6ad7c5c71686a0bb814f76e172857e7c2769c8f",

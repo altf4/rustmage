@@ -676,6 +676,8 @@ pub enum TargetRule {
     },
     /// A spell with no colors in its effective stack characteristics.
     ColorlessSpell,
+    /// Recount all controlled permanents of this subtype at targeting and resolution.
+    SpellManaValueAtMostControlledSubtype(&'static str),
     SpellCharacteristics {
         colors: u8,
         min_mana: u64,
@@ -1328,6 +1330,9 @@ pub enum PlayerSet {
     /// Current or last known controller of the first legal card, spell, or
     /// ability in the selected target group.
     TargetController,
+    /// A single targeted player or the controller of the targeted object at
+    /// resolution. Keep that player through mana abilities and later choices.
+    TargetOrController,
     /// Each player for whom a prior instruction remembered a positive count.
     RememberedControllers,
     /// Players who took positive damage in the recorded damage batch.
@@ -5530,6 +5535,8 @@ pub enum Instruction {
     GrowEventPowerToughnessDifference,
     ChooseColor,
     ChooseCardType,
+    /// Choose among these types on resolution, before looking at any cards.
+    ChooseCardTypeFrom(&'static [CardTypeChoice]),
     /// Choose a permanent type on resolution, then destroy that entire group at once.
     DestroyAllOfChosenPermanentType(&'static [PermanentType]),
     /// Choose a number on resolution, then simultaneously destroy creatures with at least that power.
@@ -5689,6 +5696,11 @@ pub enum Instruction {
     RevealTopDrawIfArtifact,
     /// Reveal exactly these top cards, putting matches for the chosen name into hand.
     RevealNamedTopToHandOthersToGraveyard(u16),
+    /// Reveal the full prefix. Move all matches to hand and the rest to the graveyard.
+    RevealTopToHandOthersToGraveyard {
+        amount: u16,
+        filter: LibrarySelectionFilter,
+    },
     RevealTopDrawIf(LibrarySelectionFilter),
     /// Reveal the top card to everyone, then skip on an empty library or a name mismatch.
     RevealTopIfChosenName {
@@ -6503,6 +6515,8 @@ pub enum Instruction {
     CopySourceFromGraveyardKeepingNameLegendaryAndActivation {
         blueprint_group: u16,
     },
+    /// The selected player copies this resolving spell and may choose new targets.
+    CopyResolvingSpell(PlayerSet),
     /// Copy the captured actual spell, optionally permitting new legal targets.
     CopyCapturedSpell {
         count: SpellCopyCount,
@@ -6967,6 +6981,8 @@ pub enum Instruction {
     PreventAllCreatureDamageThisTurn,
     /// Prevent damage from sources without the Human subtype through cleanup.
     PreventNonhumanSourceDamageThisTurn,
+    /// Use each damage source's colors when damage would be dealt.
+    PreventChosenColorSourceDamageThisTurn,
     PreventDamageFromCreaturesThisTurn,
     PreventCombatFromCreaturesWithoutKeywordThisTurn(Keywords),
     PreventAttackerCombatDamageThisTurn,
@@ -7678,6 +7694,11 @@ pub enum Instruction {
     BecomeDayNight(DayNight),
     /// CR 701.49. The card library supplies the ordinary dungeons available outside the game.
     VentureIntoDungeon(&'static [Card]),
+    /// CR 727. The catalogue supplies the sole dungeon available to an
+    /// initiative venture when its recipient is not already in a dungeon.
+    TakeInitiative(&'static [Card; 1]),
+    /// Resolve one of the three inherent initiative triggers.
+    ResolveInitiative,
     /// Become day at night, or become night otherwise.
     ToggleDayNight,
     /// Transform the legal permanent target, if possible.
@@ -7712,6 +7733,8 @@ pub enum Instruction {
     RequireTargetsAttackSourcePlaneswalkerNextTurn,
     /// The exact targets must attack a player if able until your next turn.
     RequireTargetsAttackPlayerUntilNextTurn,
+    /// Goad each legal creature target until the resolving controller's next turn.
+    GoadTargets,
     /// The exact targets cannot be blocked by creatures with this power or greater this turn.
     RestrictBlockerPower {
         group: u16,
@@ -8786,6 +8809,8 @@ pub enum Instruction {
         kinds: u16,
     },
     RevealTargetHandExileLinked,
+    /// Link a mandatory nonland exile to the source for a separate return ability.
+    RevealTargetHandExileLinkedForReturn,
     /// Reveal the full target hand, then optionally link one nonland exile.
     RevealTargetHandMayExileLinked,
     /// Exile top cards one at a time until an actual nonland exile. Offer only
@@ -18475,7 +18500,14 @@ impl Card {
     pub fn front_face(self) -> Card {
         self.face_parent()
             .or_else(|| self.prototype_parent())
+            .or_else(|| self.bestow_parent())
             .unwrap_or(self)
+    }
+    pub fn bestow(self) -> Option<(Card, ManaCost)> {
+        authored::rules(self).and_then(|rules| rules.extras.bestow)
+    }
+    pub fn bestow_parent(self) -> Option<Card> {
+        authored::rules(self).and_then(|rules| rules.extras.bestow_parent)
     }
     pub fn prototype(self) -> Option<Card> {
         authored::rules(self).and_then(|rules| rules.extras.prototype)

@@ -1,9 +1,9 @@
 {
   "name": "Tragic Arrogance",
-  "catalogue_id": 18840,
+  "catalogue_id": 18855,
   "oracle_id": "8a29bd35-33ef-4317-9fe5-8aaff5d7d64d",
   "facts_sha256": "8d921ffacd664d15021aa2802209305b6d79c4f85a8632fc0df50061b0464a38",
-  "physical_metadata_sha256": "49338de9bae7df71d8fe5c88723ad4dbb96650915f9f1cb6f55315d53f27f3ea",
+  "physical_metadata_sha256": "23c2634844c7bd1071b9d6863da74e3a27733b238c9ceb762c1ab0bc41277fa5",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TragicArrogance.java",
   "java_sha256": "e2abd95568a71deb7321f44b50b090e5c0e9b1a4d4da845c0c61821ddbe4338b",

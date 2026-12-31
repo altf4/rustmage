@@ -1,9 +1,9 @@
 {
   "name": "Call of the Full Moon",
-  "catalogue_id": 18716,
+  "catalogue_id": 18731,
   "oracle_id": "3e34a3de-ae30-4d7b-88f1-03e2b79c4451",
   "facts_sha256": "65025b276f13918319974f33756fcfaf0ea199847f6f893876428c2523018ee5",
-  "physical_metadata_sha256": "4caf9172ac0ea3ad0c9851756837601e245b0d36a3076e49296807cd2c74c3a0",
+  "physical_metadata_sha256": "59635701626afd8382c6a8e31f393deb7dc42f70f2a99863520cd8576a9335a3",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/CallOfTheFullMoon.java",
   "java_sha256": "cc5d83c843026bd64d517bef190dafbcc2b612a276a8377fc3e6703d8a4b52b9",

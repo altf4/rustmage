@@ -1,9 +1,9 @@
 {
   "name": "Angel's Tomb",
-  "catalogue_id": 18705,
+  "catalogue_id": 18720,
   "oracle_id": "de3ed52e-7cc2-49ea-96d9-4254aac46168",
   "facts_sha256": "b981129bc910dbf0d86f68937f86566a0a25faf3c21e973502201adb303f5bcf",
-  "physical_metadata_sha256": "a757a80f5b7fc505310d7735f26fb04dfbc3f6e7c2fee8650b073f01bf824901",
+  "physical_metadata_sha256": "8b47fbba20973424657ad76d0978b4c0dd8e22ba39bd26b801f08a72ed7278b0",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AngelsTomb.java",
   "java_sha256": "e3674e63cae7052dec1d9802d7c7040d9d85f96abb3cf9af4aeba52fb256f0e2",

@@ -1,9 +1,9 @@
 {
   "name": "Managorger Hydra",
-  "catalogue_id": 18783,
+  "catalogue_id": 18798,
   "oracle_id": "b3f2265b-dd65-4b74-8b74-35ee0b147617",
   "facts_sha256": "db24e2ca72888dc6937a8634ad9c3e7770b3c2e91db01aa289c9669801f74684",
-  "physical_metadata_sha256": "69b61e2d8938f3cab41a00a228797cfa0c983aade4b57aff41cd943b18d9c80a",
+  "physical_metadata_sha256": "09933f4e741c751f6d8ac15b952d911101624c581b127488c94915b7278a6ae6",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/ManagorgerHydra.java",
   "java_sha256": "2b21ebb89b395fa2d0e9580f710162be52efa065a3796df9fedb40ad8ddcdab3",

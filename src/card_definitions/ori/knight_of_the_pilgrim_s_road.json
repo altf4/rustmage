@@ -1,9 +1,9 @@
 {
   "name": "Knight of the Pilgrim's Road",
-  "catalogue_id": 18767,
+  "catalogue_id": 18782,
   "oracle_id": "40999aa6-6424-42e4-9d47-33bee6bbb886",
   "facts_sha256": "6815dce441766db681c6676f0c97d79f0d872d42fab67a6d21b2a9007c80dd04",
-  "physical_metadata_sha256": "0aadf2d09e06e511d60a9e23bf651dfcf2e9874942a380b6fbab962ff0d09374",
+  "physical_metadata_sha256": "c81a328d362035c14dfba71ee5b163ffe978c18e189d6c37a1b11b98f351d24f",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KnightOfThePilgrimsRoad.java",
   "java_sha256": "f1afe55e02acc859db7875aca8e47fda2d431d85ae6ccbc10f3bb6dc7cfbc5ae",

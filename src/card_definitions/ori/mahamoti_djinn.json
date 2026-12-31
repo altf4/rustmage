@@ -1,9 +1,9 @@
 {
   "name": "Mahamoti Djinn",
-  "catalogue_id": 18781,
+  "catalogue_id": 18796,
   "oracle_id": "c39ea5f9-6ec0-4697-897b-779e326754a7",
   "facts_sha256": "6d13d427b7dd3dc2ae2a8d1f1c525da684aac77ff2763431973b8946ca63acd9",
-  "physical_metadata_sha256": "74ff780a00224320dab64f7fa912d1befeed0a968cd6067abac9b09c0badc3e5",
+  "physical_metadata_sha256": "21d9e0cd3eb97a13ea97f4758e3367649e03f4bf1de84f78260101f8dbb52739",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MahamotiDjinn.java",
   "java_sha256": "6e7e9a28ff968560b12b8020d26a343fa585056eb8b20620997d263d6ed77c55",

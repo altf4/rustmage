@@ -1,9 +1,9 @@
 {
   "name": "Sword of the Animist",
-  "catalogue_id": 18825,
+  "catalogue_id": 18840,
   "oracle_id": "d79cbc61-6c15-48ea-bbba-3cffb819ccba",
   "facts_sha256": "0d7358cfbac26ccc27d1b7e87ec4199d5d8d08f4f2f4751a7b95645b224ab0fe",
-  "physical_metadata_sha256": "bb4270e82de73432d78e4754e2c8dc165000a496613d18e8be72589774d49cbe",
+  "physical_metadata_sha256": "4d0eced02631a84608ec7fd96fcdaf796d1393f5e0496723dc5514718fd8355f",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SwordOfTheAnimist.java",
   "java_sha256": "28006381b9ae18fc007aaec8a754dea1b9b9bee6b9cd0f7d62e8b3f264d44c15",

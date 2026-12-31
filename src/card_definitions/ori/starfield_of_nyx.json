@@ -1,9 +1,9 @@
 {
   "name": "Starfield of Nyx",
-  "catalogue_id": 18822,
+  "catalogue_id": 18837,
   "oracle_id": "922d603e-6623-4455-b91f-fad76f94045a",
   "facts_sha256": "d790a4b9b8487688ec7fc15d9d8f50c2541309b1d830f9cef9a215501fa9571b",
-  "physical_metadata_sha256": "1dcd9ec866cd8bbea9e5aeaea7847781e283fa7ce948f05e070a63b916126c92",
+  "physical_metadata_sha256": "e7a4ab75d3abf52642809930891281c8f2e86a99f338b8b93a1792713de7252f",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StarfieldOfNyx.java",
   "java_sha256": "ab65f3e5b007eec30dba227fe215820d4c51a9d7a345e6d6e8b17b9cff3bb981",

@@ -1,9 +1,9 @@
 {
   "name": "Blazing Hellhound",
-  "catalogue_id": 18709,
+  "catalogue_id": 18724,
   "oracle_id": "598a7410-35e8-4d62-9bf1-d44ee7717040",
   "facts_sha256": "258865f750dbfc5d59b4d79a57fd769ced78c244ecd02c83cfd30df556f3910a",
-  "physical_metadata_sha256": "9563304c62ddfb104b5af3577c73725cd452c90c62a924d6cfb0a8357f1220a7",
+  "physical_metadata_sha256": "d757fc810956b1f7ea2f0ecf3637bf103b135d5db41a66780f5dc15b7c437d44",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlazingHellhound.java",
   "java_sha256": "a7899c83f1f80d770b287e135ad1d04e69195a81ba48e24500151bfc760c03ae",

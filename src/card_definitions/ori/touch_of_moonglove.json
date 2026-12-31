@@ -1,9 +1,9 @@
 {
   "name": "Touch of Moonglove",
-  "catalogue_id": 18839,
+  "catalogue_id": 18854,
   "oracle_id": "d3a6bff6-ea85-4e8a-b256-7427d15326b6",
   "facts_sha256": "c33c11e6f51cac68a127e4499d118503a848368702a57deba7d550ef2f30e4b2",
-  "physical_metadata_sha256": "9e8c156efb0abdd4ec1d7425e1a072516dec6ae379666eff1bd15b225e6279f6",
+  "physical_metadata_sha256": "7a59e6f4d96de5caafc6939a35264922119983f932ebc448b9db64327063f9ff",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TouchOfMoonglove.java",
   "java_sha256": "d732eba2b93cbcdc9f7fb104ceb97d2e78229eee7d81eb8b76d14e8de1e58e24",

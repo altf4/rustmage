@@ -1,9 +1,9 @@
 {
   "name": "Gold-Forged Sentinel",
-  "catalogue_id": 18750,
+  "catalogue_id": 18765,
   "oracle_id": "c338fb29-2dd2-4f76-ba3d-fa6770adcce8",
   "facts_sha256": "ee2873c131c61c8c7cb2c14f31633b3e84761f541b454c8d7e3448fb77483a73",
-  "physical_metadata_sha256": "f71a6bafda5c64a3bf09c0af41e075dc1aa60ef33c74ca4443fa217a787841d1",
+  "physical_metadata_sha256": "f9009f8f8e5a9f897c2a5d6860c90648e567851c40a89dc3d3bdff151058eea0",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GoldForgedSentinel.java",
   "java_sha256": "91842ea09fd704eb30c27e3882bc1380dc58ca8e386e901f80a53f80ae9abdf8",

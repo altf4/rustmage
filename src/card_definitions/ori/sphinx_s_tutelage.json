@@ -1,9 +1,9 @@
 {
   "name": "Sphinx's Tutelage",
-  "catalogue_id": 18820,
+  "catalogue_id": 18835,
   "oracle_id": "158db438-52ba-4c30-b7bf-d1c4f76da917",
   "facts_sha256": "4a8453ae1e6aaa78f5ea55191adcc6b2768a6dc092ecfb089c055ef893881684",
-  "physical_metadata_sha256": "29f08ff12714a8704cd03e1380ee28b5e204ab8d10065530a21c7dc4df72cd3d",
+  "physical_metadata_sha256": "8110eca8717b006e233b48562f7ca1cc0439ba1d3eda103fceba196315d81ccc",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SphinxsTutelage.java",
   "java_sha256": "46d15568331443972a163cff6c1e563100262e2da92d14eaf1e7b63162eeafcf",

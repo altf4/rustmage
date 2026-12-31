@@ -1,9 +1,9 @@
 {
   "name": "Flameshadow Conjuring",
-  "catalogue_id": 18740,
+  "catalogue_id": 18755,
   "oracle_id": "343460ea-7999-4d9e-b425-97fa1621f9d6",
   "facts_sha256": "9b6d46213256243ef3b8133ec9faa3e0b38d735034fc71f058095470801d0c29",
-  "physical_metadata_sha256": "e2513e2b654760af93589907297d80a51f7efacb059c6c4866065d695de01c4c",
+  "physical_metadata_sha256": "be114dc3184dfdf163b12a0a7433156e4bdc13e905971ab615a615218dbcd884",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FlameshadowConjuring.java",
   "java_sha256": "7e342dba970b8120a4faa98669ce71de5987314dc23ea246fe01d3a0190d636c",

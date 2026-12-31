@@ -1,9 +1,9 @@
 {
   "name": "@emblem/ori-chandra-roaring-flame",
-  "catalogue_id": 18857,
+  "catalogue_id": 18872,
   "oracle_id": null,
   "facts_sha256": null,
-  "physical_metadata_sha256": "374ce9cb9a9934a99ed58cf1bfd005951236579ec1cfcc1b8cb2a074d3c30a36",
+  "physical_metadata_sha256": "d853fb0eb331f80f562cf547fc17b2117b46ffcb2f60e9d9b9efd3a76656777a",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage/src/main/java/mage/game/command/emblems/ChandraRoaringFlameEmblem.java",
   "java_sha256": "c67561da4f11f5d86fbb22d1d0a3ff1f43adb57445ec4eaa7953f16b5b94a9a0",

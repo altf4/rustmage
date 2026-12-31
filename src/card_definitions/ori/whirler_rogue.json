@@ -1,9 +1,9 @@
 {
   "name": "Whirler Rogue",
-  "catalogue_id": 18848,
+  "catalogue_id": 18863,
   "oracle_id": "7060f2c8-fca0-4b7a-bddf-37682f434596",
   "facts_sha256": "6b71f839b4311dd09cb6837346b9a6b6d8a8fa51c0c336f557cdbdf34e31c711",
-  "physical_metadata_sha256": "899222b5a032f804f160572f61c598d2f2524406af5b4ae63fb85766c8e180fc",
+  "physical_metadata_sha256": "7b644981eba7bf5e242eac443e784e3d216210fe8d49072702137b02e157df75",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WhirlerRogue.java",
   "java_sha256": "3a35e340565abc1333e741d161cc96d822d1aff90299811bc1dcc6901b9e40ec",

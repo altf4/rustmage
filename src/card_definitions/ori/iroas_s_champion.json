@@ -1,9 +1,9 @@
 {
   "name": "Iroas's Champion",
-  "catalogue_id": 18762,
+  "catalogue_id": 18777,
   "oracle_id": "8f2252f6-69b9-4c56-b078-803db301a874",
   "facts_sha256": "65e34e2316d5054c899a30a9cc21a66463e7d0dea3d15aa09a6a106bb802489b",
-  "physical_metadata_sha256": "719269c5cc0df9e87f9467966f0f39b2e233eb90211815318a1298f2306b489b",
+  "physical_metadata_sha256": "f089d387cc418eb73540ff04849a9f4e3ce7ab1713e54f31ace0b302bf63a7e3",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/IroassChampion.java",
   "java_sha256": "1d20e853689ca899a3ffa55fd45d4f4b86d1d4d72883a03a13d7467abc7321b1",

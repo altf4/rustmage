@@ -1,9 +1,9 @@
 {
   "name": "Gnarlroot Trapper",
-  "catalogue_id": 18747,
+  "catalogue_id": 18762,
   "oracle_id": "d3cc22ea-2ccf-409b-b471-51adb63c7fda",
   "facts_sha256": "22bd6bd7b72dca8f50683312687375bdb808b90bf27097d05420eef1c57ba088",
-  "physical_metadata_sha256": "6001dafeaa10bdd4ba9b2aa61a00a77c06e944b9587b92804bb03d2b74594736",
+  "physical_metadata_sha256": "13fd4fcd7f6ad1d8ac2da4faac21f284e02b4261bd861f4b244d5ca6ba37ccbd",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GnarlrootTrapper.java",
   "java_sha256": "499adab1edc7662908b1585ba29021e3ad29e7a57b766a2226508baa880c9275",

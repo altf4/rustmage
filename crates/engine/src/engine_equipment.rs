@@ -217,6 +217,9 @@ impl Game {
         let attachment = &mut self.state.objects[object.card as usize];
         attachment.attached_to = None;
         attachment.attached_to_player = None;
+        if let Some(roles) = &mut self.state.roles {
+            returned_auras::end_bestow(roles, object);
+        }
         self.forget_reconfigure_form(object);
         self.forget_control_attachment(object);
         self.forget_attachment_origin(object);

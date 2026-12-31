@@ -307,7 +307,7 @@ impl Game {
             return false;
         }
         for (face, definition) in
-            CastFace::choices(object.card).map(|face| (face, face.definition(object.card)))
+            CastFace::paid_choices(object.card).map(|face| (face, face.definition(object.card)))
         {
             let Some(definition) = definition.filter(|card| !card.is_land()) else {
                 continue;
@@ -568,6 +568,41 @@ impl Game {
                         && offer.alternative_cost.is_none()
                         && !offer.discard_instead_of_mana
                 });
+        // CR 702.103. The permission was checked against the selected Aura
+        // face. Bestow is the only alternative that can produce that face.
+        if face == CastFace::Bestow {
+            let Some((_, cost)) = physical.bestow() else {
+                return false;
+            };
+            let Some(terms) = self.paid_cast_terms(actor, card, face, origin) else {
+                return false;
+            };
+            return offers_normal_mana
+                && self.permitted_cast_with_alternative(
+                    actor,
+                    card,
+                    PaidCastAlternative::Printed(cost).method(origin),
+                    face,
+                    sorcery,
+                    false,
+                    terms.counters,
+                    terms.additional,
+                    terms.life,
+                    false,
+                    cast_permissions::OriginAlternative {
+                        mana_base: Some(cost),
+                        printed_mana_alternative: true,
+                        ..terms.alternative
+                    },
+                )
+                && emit(Action::AnnouncePrintedManaAlternative {
+                    object: self.object_ref(card),
+                    face,
+                    cost,
+                    flash_surcharge: false,
+                    origin,
+                });
+        }
         if offers_normal_mana
             && emerge::printed_cost(definition).is_some()
             && !matches!(
@@ -660,6 +695,14 @@ impl Game {
                     if offers_normal_mana =>
                 {
                     PaidCastAlternative::PrintedGraveyardExile { mana, kinds }
+                }
+                StaticAbilityFragment::SelfAlternativeRevealHand {
+                    mana,
+                    excluded_kinds,
+                } if offers_normal_mana
+                    && ability_evaluation::hand_kinds(self, actor) & excluded_kinds == 0 =>
+                {
+                    PaidCastAlternative::Printed(mana)
                 }
                 StaticAbilityFragment::SelfAlternativeWithPayment { mana, guard, .. }
                     if offers_normal_mana
@@ -1095,6 +1138,9 @@ impl Game {
     }
 
     pub(super) fn set_fixed_alternative_x(item: &mut SpellView) {
+        if item.cast.is_some_and(|cast| cast.face == CastFace::Bestow) {
+            return;
+        }
         let card = item.source.or_rollback("object source").card;
         if item
             .cast

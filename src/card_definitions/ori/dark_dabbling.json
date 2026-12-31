@@ -1,9 +1,9 @@
 {
   "name": "Dark Dabbling",
-  "catalogue_id": 18725,
+  "catalogue_id": 18740,
   "oracle_id": "342daae1-f7f0-4bce-94bc-e9bdce53e48e",
   "facts_sha256": "e651b3306e7669d603b1733bfc424034f6e04f1d3cbf10593614751b1c2aafe5",
-  "physical_metadata_sha256": "d536df62386bbaf03df915b0c58c9b7ae41a91c79e8794823e26501ccf44b7f8",
+  "physical_metadata_sha256": "4a7987caeeaa9fed909c9621f93ed5f7e07a92ec44e01d7c1aa8bd9d7ce642c0",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/d/DarkDabbling.java",
   "java_sha256": "12544252ab5093556eb64090650d1c3b13f377354efd502562bf221667ff5404",

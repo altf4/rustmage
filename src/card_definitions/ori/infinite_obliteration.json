@@ -1,9 +1,9 @@
 {
   "name": "Infinite Obliteration",
-  "catalogue_id": 18760,
+  "catalogue_id": 18775,
   "oracle_id": "3bea62dc-14cd-4cbc-b55d-3791c444bdc7",
   "facts_sha256": "d4d4e2630d58ae9252c9ed613027ee8507fc9878c537e26bdd375edc4f868de8",
-  "physical_metadata_sha256": "7097d5b6ca01cad899d2d7ffa7f24a8592d22039229887059c4bbde73776cd33",
+  "physical_metadata_sha256": "f7a3741d7d411597cc80a237c5794b10fac2b165e069f035637dcb13d397e49e",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/i/InfiniteObliteration.java",
   "java_sha256": "a32ea8513b5d2369547075dedf7de8c1ffb8fb554b63a1ef2a2419ae38b8bf9e",

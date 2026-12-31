@@ -1,9 +1,9 @@
 {
   "name": "Animist's Awakening",
-  "catalogue_id": 18706,
+  "catalogue_id": 18721,
   "oracle_id": "6f1bfe50-b61a-4fdd-963c-40d59117bdf4",
   "facts_sha256": "526a620b2f12b609da5e9774485c52ff5abda5bf069fd50909ccd88261253867",
-  "physical_metadata_sha256": "c10c375a10d136eff69e251dc7ff44252cf958b430728db88c662b1d451aca9f",
+  "physical_metadata_sha256": "c553f4f4ce6d1e3b09d3d1015cb3f0207a6e699238fd1b1364c5181e1ae890ba",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AnimistsAwakening.java",
   "java_sha256": "1a92ff3d4c237471d96726a0075f17863cfa9052944bb6f920032ebf0271ac17",

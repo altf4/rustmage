@@ -1,9 +1,9 @@
 {
   "name": "Blessed Spirits",
-  "catalogue_id": 18710,
+  "catalogue_id": 18725,
   "oracle_id": "5fb899c1-3a2f-4b5e-a82d-fece51bdf786",
   "facts_sha256": "de0c80356c0a909b6c7ffdd982189e62fb618f5105c599b61d9009d056cecec1",
-  "physical_metadata_sha256": "6726646ac07baa66731487d6f0ccbf182ce4860de99e5f92ecadfa87a5e40244",
+  "physical_metadata_sha256": "c0722d70990dc7749011416188bc7553e6e46e5e37e3727fd63cfc968310d7ce",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/BlessedSpirits.java",
   "java_sha256": "fb6f736fb67707e9d3c8c4c12f03aad1807a8d8cd3765662b2574eb7e846ad11",

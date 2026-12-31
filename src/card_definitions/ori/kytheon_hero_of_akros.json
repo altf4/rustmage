@@ -1,9 +1,9 @@
 {
   "name": "Kytheon, Hero of Akros // Gideon, Battle-Forged",
-  "catalogue_id": 18772,
+  "catalogue_id": 18787,
   "oracle_id": "e49d745c-5130-4b54-bcbb-643b08528456",
   "facts_sha256": "83062cdc9aab4a5ee1669d0abe057c4ba48ad8e1cc33bcc2463825706c584b22",
-  "physical_metadata_sha256": "a187a584236a6bb1697fea8eabcd766ff5d680094592724ac68fe9a1ae41fbfc",
+  "physical_metadata_sha256": "893c32893da3b9c8bacfc0dd1d69cbfcefc68f078dcbb68e960a5933dd0d0b82",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/k/KytheonHeroOfAkros.java",
   "java_sha256": "1f0ddb75ac1946eeb9cba67352a6cd522e2dadc31f1ef3cf7bcb20666bdbe22e",

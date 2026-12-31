@@ -1,9 +1,9 @@
 {
   "name": "Necromantic Summons",
-  "catalogue_id": 18787,
+  "catalogue_id": 18802,
   "oracle_id": "2f921740-de98-4276-8196-47a38a1e4591",
   "facts_sha256": "aaae6b4096b2c27d7ef878cba54ba107892c4895b4fa6e7f16925d609310e409",
-  "physical_metadata_sha256": "dca991eb28932e1718fa813f9945e87281f60a44eec5ead0908bb2ce7a224d2c",
+  "physical_metadata_sha256": "e483ef4aa23f5e4a72d6b9e493709f120df005cdcc67c4ca7347a87f4df8b0a1",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NecromanticSummons.java",
   "java_sha256": "62253de3a1a1abc3f8f1d389761be4334e40054349b66567a12985fd4d566510",

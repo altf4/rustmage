@@ -146,6 +146,12 @@ pub enum StaticAbilityFragment {
         guard: &'static StepGuard,
         payment: &'static AdditionalCost,
     },
+    /// In place of the mana cost, reveal the hand if it contains no card
+    /// of the excluded kinds. The casting player may have an empty hand.
+    SelfAlternativeRevealHand {
+        mana: ManaCost,
+        excluded_kinds: u16,
+    },
     /// This fixed base also requires tapping the specified group of untapped permanents.
     SelfAlternativeManaAndTapPermanents {
         mana: ManaCost,

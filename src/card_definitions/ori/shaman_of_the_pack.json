@@ -1,9 +1,9 @@
 {
   "name": "Shaman of the Pack",
-  "catalogue_id": 18814,
+  "catalogue_id": 18829,
   "oracle_id": "39c7d2cc-4fd1-4f1a-be1a-a6ae56d2356d",
   "facts_sha256": "2c75012688e5f985820d86ee5dab5d4537d5fabe4b97a0da337ff12a7ea40c18",
-  "physical_metadata_sha256": "c10fab7a24d561ed52373e21a737b8512466764812daca0023653f519d1fd93b",
+  "physical_metadata_sha256": "11b35df56b854b3e9e2de7da858917298c98feeb30c1efa29dc1a60d8eb871af",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/ShamanOfThePack.java",
   "java_sha256": "dad7867100ad2dd80b0ef4eb796d7cf1232b56bcd284a8ad517fd921934ea203",

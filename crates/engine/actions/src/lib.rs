@@ -29,6 +29,8 @@ pub enum CastFace {
     SplitLeft,
     SplitRight,
     Prototype,
+    /// An Aura spell, available only by choosing the bestow alternative.
+    Bestow,
 }
 
 #[doc(hidden)]
@@ -46,10 +48,17 @@ impl CastFace {
         faces.iter().copied()
     }
 
+    /// Include bestow only for routes that permit payment of an alternative
+    /// cost. Restrictions on the proposed spell see the Aura characteristics.
+    pub fn paid_choices(card: Card) -> impl Iterator<Item = Self> {
+        Self::choices(card).chain(card.bestow().map(|_| Self::Bestow))
+    }
+
     pub fn definition(self, card: Card) -> Option<Card> {
         match self {
             Self::Normal => (card.room().is_none() && card.split_faces().is_none()).then_some(card),
             Self::Prototype => card.prototype(),
+            Self::Bestow => Some(card.bestow()?.0),
             Self::Adventure => card.adventure_spell(),
             Self::Omen => card.omen_spell(),
             Self::Back => card.back_face(),

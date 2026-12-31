@@ -1,9 +1,9 @@
 {
   "name": "Stalwart Aven",
-  "catalogue_id": 18821,
+  "catalogue_id": 18836,
   "oracle_id": "09cc2cda-14d1-424e-a688-1b49b1b4c392",
   "facts_sha256": "1c28c89f78c9a1568e8312b97782a0a0b1c33939aa96dc53f1d3ec294a6279e2",
-  "physical_metadata_sha256": "0b6a95a32cdfd19b4cdc6ff7ea20efefbf684c34514589272a4efd7186690032",
+  "physical_metadata_sha256": "59951a57ccd7b01d0cfd69cb8374ef8482f4b3739a38d551b6ca7178ab6535ab",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/StalwartAven.java",
   "java_sha256": "797b4d6ec444842f18dd23b9b63e3f9ce981cc87ec0560308fbb6d52cb8e639e",

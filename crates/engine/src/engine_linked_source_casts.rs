@@ -424,7 +424,7 @@ impl Game {
             }
             let exile_zero = self.exile_zero_providers(player);
             let alternatives = self.source_cast_alternatives(player);
-            for face in CastFace::choices(physical) {
+            for face in CastFace::paid_choices(physical) {
                 if let Some(grant) = self.linked_paid_permission(player, source, object, face)
                     && self.visit_linked_paid_face(
                         player,
@@ -816,7 +816,7 @@ impl Game {
             if self.visit_linked_alternatives(player, object, source, true, emit) {
                 return true;
             }
-            for face in CastFace::choices(self.state.objects[card as usize].card) {
+            for face in CastFace::paid_choices(self.state.objects[card as usize].card) {
                 if let Some(permission) = self.linked_paid_permission(player, source, object, face)
                     && self.visit_linked_paid_face(
                         player,

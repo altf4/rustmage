@@ -1,9 +1,9 @@
 {
   "name": "Throwing Knife",
-  "catalogue_id": 18834,
+  "catalogue_id": 18849,
   "oracle_id": "c3973121-ed59-48b3-8efa-754a1b2c704d",
   "facts_sha256": "81a2bf58e6e8cf2c80ce2d0734fde95dea195f5f25e62be4082a0830a4f1954d",
-  "physical_metadata_sha256": "cc373dc5d624d2e064fb45945c0a212962a2bcd583a6e81b3b6a67de59551561",
+  "physical_metadata_sha256": "01991df176f705eb0118c301e3d33b7ef6138e27e54b7c28d7c6bd5b6acf6af3",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThrowingKnife.java",
   "java_sha256": "2491092129eeb879a587a3b4578046172dc4e80c97a98886f49b5d7627d07565",

@@ -1711,6 +1711,9 @@ fn serialize_tap_mana_bonus<S: serde::Serializer>(
 pub enum SourceLessRule {
     Radiation,
     Speed,
+    InitiativeUpkeep,
+    InitiativeCombatDamage,
+    InitiativeTaken,
 }
 
 /// Cold last-known facts for a relational target that changed zones.
@@ -1745,6 +1748,47 @@ pub(crate) struct TargetingLki {
 pub(crate) struct SourceCombatOpponent {
     reference: ObjectRef,
     blocking: bool,
+}
+
+impl SourceCombatOpponent {
+    fn capture(
+        source: CardId,
+        blocks: &legality_work::Rows<(CardId, CardId)>,
+        objects: &[Object],
+    ) -> SharedVec<Self> {
+        let mut rows = Vec::new();
+        for &(blocker, attacker) in blocks {
+            let (other, blocking) = if attacker == source {
+                (blocker, true)
+            } else if blocker == source {
+                (attacker, false)
+            } else {
+                continue;
+            };
+            rows.push(SourceCombatOpponent {
+                reference: ObjectRef {
+                    card: other,
+                    generation: objects[other as usize].generation,
+                },
+                blocking,
+            });
+        }
+        linear::order(&mut rows, |row| linear::identity(Some(row.reference)));
+        SharedVec::from(rows)
+    }
+}
+
+impl SpellView {
+    fn needs_combat_opponents(&self) -> bool {
+        self.program().is_some_and(|(targets, _)| {
+            targets.visit_target_predicates(|predicate| {
+                matches!(
+                    predicate,
+                    TargetPredicate::CombatOpponentOfSource | TargetPredicate::BlockedBySource
+                )
+            })
+        })
+    }
 }
 
 /// Last controlled characteristics of an ability source when it leaves the
@@ -2629,6 +2673,13 @@ impl SpellView {
                 rule: SourceLessRule::Speed,
                 ..
             } => Some((TargetPlan::NONE, &[Instruction::IncreaseSpeed])),
+            StackKind::InherentRule {
+                rule:
+                    SourceLessRule::InitiativeUpkeep
+                    | SourceLessRule::InitiativeCombatDamage
+                    | SourceLessRule::InitiativeTaken,
+                ..
+            } => Some((TargetPlan::NONE, &[Instruction::ResolveInitiative])),
         }
     }
 }
@@ -3334,6 +3385,7 @@ enum Pending {
     },
     ResolutionCardType {
         player: Player,
+        choices: Option<&'static [crate::cards::CardTypeChoice]>,
     },
     ResolutionColor {
         player: Player,
@@ -5321,6 +5373,7 @@ impl Game {
                     || card.room_parent().is_some()
                     || card.split_parent().is_some()
                     || card.prototype_parent().is_some()
+                    || card.bestow_parent().is_some()
                     || card.face_parent().is_some()
                     || card.is_meld_face()
                     || !card.is_supported()
@@ -5423,6 +5476,7 @@ impl Game {
                     || card.room_parent().is_some()
                     || card.split_parent().is_some()
                     || card.prototype_parent().is_some()
+                    || card.bestow_parent().is_some()
                     || card.face_parent().is_some()
                     || card.is_meld_face()
                 {
@@ -5431,6 +5485,8 @@ impl Game {
                             "back face definitions cannot be submitted in decks"
                         } else if card.inset_parent().is_some() {
                             "inset spell definitions cannot be submitted in decks"
+                        } else if card.bestow_parent().is_some() {
+                            "bestow characteristics cannot be submitted separately in decks"
                         } else if card.prototype_parent().is_some() {
                             "prototype characteristics cannot be submitted separately in decks"
                         } else if card.room_parent().is_some() {
@@ -5958,7 +6014,7 @@ impl Game {
             | Pending::EntrantCounterKind { player, .. }
             | Pending::TargetExistingCounterKindToPut { player, .. }
             | Pending::AdjustTargetCounters { player, .. }
-            | Pending::ResolutionCardType { player }
+            | Pending::ResolutionCardType { player, .. }
             | Pending::ResolutionColor { player }
             | Pending::ResolutionColors { player }
             | Pending::ResolutionBasicLandType { player, .. }
@@ -7330,8 +7386,13 @@ impl Game {
                     }
                 }
             }
-            Pending::ResolutionCardType { .. } => {
+            Pending::ResolutionCardType { choices, .. } => {
                 for card_type in crate::cards::CardTypeChoice::all() {
+                    if choices
+                        .is_some_and(|allowed| !legality_work::rows(allowed).contains(&card_type))
+                    {
+                        continue;
+                    }
                     if emit(Action::ChooseResolutionCardType { card_type }) {
                         return true;
                     }
@@ -14546,25 +14607,7 @@ impl Game {
         let objects = &state.objects;
         let combat_opponents = std::cell::LazyCell::new(|| {
             let before = single.or_rollback("a battlefield source's combat opponents");
-            let mut rows = Vec::new();
-            for &(blocker, attacker) in blocks {
-                let (other, blocking) = if attacker == before.id {
-                    (blocker, true)
-                } else if blocker == before.id {
-                    (attacker, false)
-                } else {
-                    continue;
-                };
-                rows.push(SourceCombatOpponent {
-                    reference: ObjectRef {
-                        card: other,
-                        generation: objects[other as usize].generation,
-                    },
-                    blocking,
-                });
-            }
-            linear::order(&mut rows, |row| linear::identity(Some(row.reference)));
-            SharedVec::from(rows)
+            SourceCombatOpponent::capture(before.id, blocks, objects)
         });
         for item in state
             .stack
@@ -14602,11 +14645,7 @@ impl Game {
                     && packet
                         .source
                         .is_some_and(|source| source.object == before.reference)
-                    && packet.program().is_some_and(|(targets, _)| {
-                        targets.visit_target_predicates(|predicate| {
-                            predicate == TargetPredicate::CombatOpponentOfSource
-                        })
-                    })
+                    && packet.needs_combat_opponents()
                 {
                     if !combat_opponents.is_empty() {
                         packet
@@ -16939,6 +16978,7 @@ impl Game {
         self.record_combat_and_excess_damage(events);
         // Cohort guards see the actual life lost to this completed damage batch.
         self.controlled_combat_damage_cohort_triggers(events);
+        self.queue_initiative_combat_damage(events);
         self.state.excess_damage_controllers |= results.excess_damage_controllers;
         if capture_damage && results.excess_damage_controllers != 0 {
             self.record_mana_damage_step(cast_rollback_mana::ManaDamageStep::ExcessControllers(

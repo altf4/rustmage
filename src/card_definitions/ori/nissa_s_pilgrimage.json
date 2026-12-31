@@ -1,9 +1,9 @@
 {
   "name": "Nissa's Pilgrimage",
-  "catalogue_id": 18790,
+  "catalogue_id": 18805,
   "oracle_id": "e83236f8-1c45-4d31-8937-1c76db549955",
   "facts_sha256": "a52e4b2c330e2c861b579a2f28f3733033edae3a1c0f50cb55a9da01b39c6103",
-  "physical_metadata_sha256": "b3c5665765e97d274e049704bc3e11abd050030458f92a8a710ae93eb1f65ab7",
+  "physical_metadata_sha256": "9086a7fed6a5bc950f4c74e65a5ffbe917892215b47f00c27b95c5b3f91ed978",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/n/NissasPilgrimage.java",
   "java_sha256": "bbd828540f8b76026116bcd84f3a6a2a0fef999626e37ff4b2c8b7785e9aad46",

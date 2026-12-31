@@ -1,9 +1,9 @@
 {
   "name": "Exquisite Firecraft",
-  "catalogue_id": 18737,
+  "catalogue_id": 18752,
   "oracle_id": "e83c617f-1e07-40db-9b12-ae01122a3e24",
   "facts_sha256": "65f2c1e8b89b5f9c851911a941ee4ef4661a884d9dbb02f5501535958248ef75",
-  "physical_metadata_sha256": "23209d1a1de0ac6d0047f49de1d93511106089ad8ea4709cec647db4b4b12f2f",
+  "physical_metadata_sha256": "2de884dec9aef312ccd48f3c8f474e20293d8788d92fcdb875df4a1ebf16d634",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ExquisiteFirecraft.java",
   "java_sha256": "4564bc1a6852c7d41bb15db0804e278ffbd7e2bdf3b9df7e6034b954bf3fb0db",

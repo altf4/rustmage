@@ -1,9 +1,9 @@
 {
   "name": "Sentinel of the Eternal Watch",
-  "catalogue_id": 18812,
+  "catalogue_id": 18827,
   "oracle_id": "572b1aeb-d2a0-433d-b167-86e683c2127d",
   "facts_sha256": "3a9ed3426b8807d46bdddeb01d19c2f2bc8df9df94a2e70f4580b51145b02483",
-  "physical_metadata_sha256": "ba29d0d86c53e01376b39e96e30233e83671d57afb9ddcd9c11811cbea51d7b5",
+  "physical_metadata_sha256": "8eb2d61294b01314ac01b38830ad496e55830f0e2f45831055927123073336e4",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SentinelOfTheEternalWatch.java",
   "java_sha256": "e98b6dc032304eef01a7fa917546f2bca7471f8f96528cce30e0e226d711e3a3",

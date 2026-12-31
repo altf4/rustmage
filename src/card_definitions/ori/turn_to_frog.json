@@ -1,9 +1,9 @@
 {
   "name": "Turn to Frog",
-  "catalogue_id": 18841,
+  "catalogue_id": 18856,
   "oracle_id": "74c4c1e2-c50d-4c8f-889a-0d5674dc6d67",
   "facts_sha256": "da66545dad9834d096e263ae57aa93c14f30cd149fe27a6ee36cf22b3c7728fa",
-  "physical_metadata_sha256": "697693484cd857e0918aea9251fd06e502b026e3648ba2889fb90fbd770c86b2",
+  "physical_metadata_sha256": "5a09216311923b6e71a1ce6b67d6c132bad0f658deb90b2469f28a594550d228",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TurnToFrog.java",
   "java_sha256": "a6fddf100604f0a4f0128778faf6a5844dc1a5ae1c220d7b6b8a52363af46dd8",

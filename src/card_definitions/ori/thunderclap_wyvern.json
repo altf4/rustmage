@@ -1,9 +1,9 @@
 {
   "name": "Thunderclap Wyvern",
-  "catalogue_id": 18835,
+  "catalogue_id": 18850,
   "oracle_id": "15276d3b-a117-44bf-87c3-c17e032e4a26",
   "facts_sha256": "562d91893c08472c81a3134381cba9d2f7e04728c6ca20ef172c5e98e407bf0b",
-  "physical_metadata_sha256": "22c66286743156650385c97fc795125f393bd06995a7b2df4dc5a19c98255c91",
+  "physical_metadata_sha256": "a432fb4e6ceeff457d58900d7af6ef34cb1c139fcc19dae2376d0ffbbc597f3d",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/ThunderclapWyvern.java",
   "java_sha256": "caa9c79cf03e44a4f4f054f82a0492fba637e111da60c8e7760ab55aac14645f",

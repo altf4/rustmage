@@ -1,9 +1,9 @@
 {
   "name": "Enthralling Victor",
-  "catalogue_id": 18734,
+  "catalogue_id": 18749,
   "oracle_id": "fa58591b-240f-4527-8308-7b87263e784f",
   "facts_sha256": "2f18ebad1ae8bdbda8adafc3674777421cb113cea88a0f5ccccf3b1e7be324a3",
-  "physical_metadata_sha256": "52c755b751da2e8b1a0c0449e2c1c177d2f064ea3888c794d0d05a7b8cace3f2",
+  "physical_metadata_sha256": "2815052cff5185a683bb3f2a834bea30a2b62eaa9ce8d0fae9cc74bc22b3264d",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/EnthrallingVictor.java",
   "java_sha256": "73c79f6fce39d616dfbe585ecc8da3e3a41f36e388054f3352120cfcd4348e3a",

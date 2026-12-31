@@ -1,9 +1,9 @@
 {
   "name": "Gather the Pack",
-  "catalogue_id": 18743,
+  "catalogue_id": 18758,
   "oracle_id": "8f31d870-872d-4671-80d1-8d2ecd2c38d2",
   "facts_sha256": "90c17af8b634633df12a536d5ce8e42f5e870a401ba03104a8e596525f9841e2",
-  "physical_metadata_sha256": "d09530dcfe30c2b291777e283ad5031063da74e884e2831ad3da77b076f9477b",
+  "physical_metadata_sha256": "082078a503109a5c1186a93d762b246227dea1f23d81e57a4686f53d3a19200b",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GatherThePack.java",
   "java_sha256": "172df0b4ac997d78c1a2e865a244b919352ee18211c8673877b50182bce6bdcf",

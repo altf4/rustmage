@@ -1,9 +1,9 @@
 {
   "name": "Chandra, Fire of Kaladesh // Chandra, Roaring Flame",
-  "catalogue_id": 18718,
+  "catalogue_id": 18733,
   "oracle_id": "6f6b8e14-c247-4dfd-8b39-38c7a5f2f354",
   "facts_sha256": "f67ee1253307eab96511237c24dd25e0dc414b8acdcf8bf103d99c59be5a5bf1",
-  "physical_metadata_sha256": "c10f0f48b75c91399217e34054151ddbc0b93c26eea0e846811e46e22fe00d6a",
+  "physical_metadata_sha256": "dd50fa1b5303c33973aa66ddfaf033d88cf3bed53f8e6626e4ee9e33423cf84f",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChandraFireOfKaladesh.java",
   "java_sha256": "a09626ceca150354a5330469f44a8e1080656433927def70d006f207e394f144",

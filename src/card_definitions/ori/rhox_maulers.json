@@ -1,9 +1,9 @@
 {
   "name": "Rhox Maulers",
-  "catalogue_id": 18808,
+  "catalogue_id": 18823,
   "oracle_id": "019461d9-63ae-43d3-a9d4-bd745d0cf46c",
   "facts_sha256": "e0537f85f1f2c8666cd8bafcfa15cebb58420a963adb3863270741ae89643b1b",
-  "physical_metadata_sha256": "df9211a2530df4dd7c5d0a2b29311a8b291654a7069ae1d7e1d19936c249f085",
+  "physical_metadata_sha256": "3c4418c39c3fca0ef83a176bff2e4fcd7377298dd63d1ba3e666e963507c7af0",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RhoxMaulers.java",
   "java_sha256": "677795e4622a0d70f9824cdafc93ee44bb7f6755cbfaf36d94a9766a32b7267a",

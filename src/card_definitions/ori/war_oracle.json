@@ -1,9 +1,9 @@
 {
   "name": "War Oracle",
-  "catalogue_id": 18847,
+  "catalogue_id": 18862,
   "oracle_id": "aa26fb50-1b53-488e-90d1-b0c7af273622",
   "facts_sha256": "6d525c0a7645afe036bc6ab1a6445385171614d1acd0462e7d6b43bb5e078567",
-  "physical_metadata_sha256": "0ecfb02f929f5748dc9fdc454813d192dddb2d4d50ea8bde6600e3fa9ee14501",
+  "physical_metadata_sha256": "83615dddb7f401ae76a7affb771902014c6db04b3df6fc64d4a11efb8794ac15",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WarOracle.java",
   "java_sha256": "b53b6b6fa2768a06b6274d5ee5ac6b6c15214e6438d791afe458d9c71b448a28",

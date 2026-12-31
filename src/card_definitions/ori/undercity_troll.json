@@ -1,9 +1,9 @@
 {
   "name": "Undercity Troll",
-  "catalogue_id": 18842,
+  "catalogue_id": 18857,
   "oracle_id": "b7851b17-faa2-4767-9716-86997b882690",
   "facts_sha256": "bc2f01141d3fd182c5b6ab99e7f87857cf32a1c3c70b5486aac3f425f35e4fd6",
-  "physical_metadata_sha256": "edb91c9ccb2a9e5b168e5c119e2e21ebea5fce6e5fe2424cd3c61163cdf48eed",
+  "physical_metadata_sha256": "f46e649149877344e65b15f28a5d31c3817908dfe6e07544b08349ef7f2fd143",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/u/UndercityTroll.java",
   "java_sha256": "fa603ecdaaf7c65f04c0018f67093f9a20feec70c347d363b35357f0df986802",

@@ -1,9 +1,9 @@
 {
   "name": "Orbs of Warding",
-  "catalogue_id": 18794,
+  "catalogue_id": 18809,
   "oracle_id": "c420d9c8-dc54-46b8-bd22-39c21019c3d7",
   "facts_sha256": "df30876a6309d42f0665ef70aa8fd5a7df12f76a5311e5113148bca944c7bd80",
-  "physical_metadata_sha256": "c681dc3bdf119768f3034ced9900a00bbc6bb59a9530dc1707f24a36d2362609",
+  "physical_metadata_sha256": "ed3a9b762c47738d1ca90ecaa1279eafa120549b0394aba2f7dbadd3fc41cffd",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/o/OrbsOfWarding.java",
   "java_sha256": "0a22ea96c99b2918ff188342b38c95023ae326c61ddfba48f8f1e8ae826fde96",

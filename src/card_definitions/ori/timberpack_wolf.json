@@ -1,9 +1,9 @@
 {
   "name": "Timberpack Wolf",
-  "catalogue_id": 18836,
+  "catalogue_id": 18851,
   "oracle_id": "c9375dca-2b32-4185-b88a-4bd5dde9a5d6",
   "facts_sha256": "a103c0d92f3c6b5b25279558972319fbf1822e43238386ac064dc9b5554c1de8",
-  "physical_metadata_sha256": "055ea2768d425caace1b2e735dbad78b6d11579c976226d906f446aa75565a49",
+  "physical_metadata_sha256": "20fd65f892c4a91be2f79d159b097f33bd3407fa854d9960bbc6144cef2e6e98",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TimberpackWolf.java",
   "java_sha256": "b7c076896b7113f1510e2350e5fb4b824be714da66d1975260fc882ede09c0fc",

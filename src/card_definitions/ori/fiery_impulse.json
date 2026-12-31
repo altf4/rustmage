@@ -1,9 +1,9 @@
 {
   "name": "Fiery Impulse",
-  "catalogue_id": 18738,
+  "catalogue_id": 18753,
   "oracle_id": "27c84ad1-1491-459b-bf8a-0146062084dc",
   "facts_sha256": "32aa398ce43bdd0f411c072d5e8d258de01d7da1e5027043ebce72a17e197c13",
-  "physical_metadata_sha256": "e40e7147bc7e277fdf35c0581b33b1e8ec1f6f6e6b3a353180c00d0d5b12a917",
+  "physical_metadata_sha256": "e91e669e4be701361d0d57e978041fe29048224a68585806015461025da972f6",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FieryImpulse.java",
   "java_sha256": "6e0226316b48884da0cd055e2da8cd095be81336769bedf97559de310a4d00c9",

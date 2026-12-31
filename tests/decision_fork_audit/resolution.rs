@@ -97,6 +97,10 @@ fn types(audit: &mut Audit) {
     const NAME: CardRules = spell(&[
         ChooseColor,
         ChooseCardType,
+        ChooseCardTypeFrom(&[
+            CardTypeChoice::Creature,
+            CardTypeChoice::Noncreature(NoncreatureCardType::Land),
+        ]),
         ChooseCreatureType,
         ChooseNumberEachPlayerSacrificesCreatures {
             minimum: 0,
@@ -130,6 +134,7 @@ fn types(audit: &mut Audit) {
     t.resolve("Opt");
     for kind in [
         K::ResolutionColor,
+        K::ResolutionCardType,
         K::ResolutionCardType,
         K::CreatureTypeChoice,
         K::SacrificeNumber,
@@ -229,4 +234,33 @@ fn controlled_players_own_discard(audit: &mut Audit) {
     assert_eq!(t.game().semantic_actor(), Some(P1));
     t.pick(|a| matches!(a, Action::Discard { .. }));
     assert_eq!(t.kind(), K::Priority);
+}
+
+#[test]
+fn targeted_player_can_pay_for_and_retarget_a_resolving_spell_copy_in_a_fork() {
+    let mut audit = Audit::default();
+    let mut t = Deal::new(&["Chain Lightning"])
+        .other(&[STARTER])
+        .start(&mut audit);
+    t.cast("Chain Lightning", Some(Target::Player(P1)));
+    t.act(Action::Pass);
+    t.pick(|a| matches!(a, Action::ActivateMana { .. }));
+    t.until(K::ResolutionMana);
+    assert_eq!(t.game().actor(), Some(P1));
+    t.act(Action::PayResolutionMana {
+        payment: [0, 0, 0, 2, 0, 0],
+    });
+    t.act(Action::ChooseOptional { accept: true });
+    assert_eq!(t.game().actor(), Some(P1));
+    t.act(Action::SetStackTarget {
+        index: 0,
+        target: Target::Player(P0),
+    });
+    t.act(Action::FinishStackTargets);
+    assert_eq!(t.game().state.stack[0].controller, P1);
+    t.pass();
+    assert_eq!(t.game().actor(), Some(P0));
+    t.act(Action::DeclineResolutionMana);
+    assert_eq!(t.game().state.players[0].life, 17);
+    audit.check(&[K::ResolutionMana, K::EffectOptional, K::Retarget]);
 }

@@ -1,9 +1,9 @@
 {
   "name": "Abbot of Keral Keep",
-  "catalogue_id": 18698,
+  "catalogue_id": 18713,
   "oracle_id": "09be0f69-9c7f-491f-964d-bfbbc2d4251f",
   "facts_sha256": "b33906370266924d66e5ed82cf76b6648b175655e17f59919b70e2ab428899ff",
-  "physical_metadata_sha256": "10f5d8dbec583b7cc85afbe0bce0d4ff71b9710212235c1e98d3667cf55f22f0",
+  "physical_metadata_sha256": "18f53976e09e58ef52372adc27fe1f8b3c96a354da7ad5245b0b87af0d5c346a",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AbbotOfKeralKeep.java",
   "java_sha256": "b91ee6415e3a23f3503d82dd59d9c488b69fda8db2068fab6fd05d30166e0b56",

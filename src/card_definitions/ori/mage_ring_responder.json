@@ -1,9 +1,9 @@
 {
   "name": "Mage-Ring Responder",
-  "catalogue_id": 18779,
+  "catalogue_id": 18794,
   "oracle_id": "1d84fb81-2de5-4be1-9638-9ae28e3d867a",
   "facts_sha256": "d7bffc2ac825000a481365d20aa861e2ef987bb61266793411e0cf8bdbc8870d",
-  "physical_metadata_sha256": "dc55422b085e45520370e5b2de0b7a27d1ed71234cd92ce01a0c0847ea624f07",
+  "physical_metadata_sha256": "c5c0656a87b8fbabb4d62bbe8614cdf075c7ba30b536993f3edfad6a3d4619a1",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MageRingResponder.java",
   "java_sha256": "d9656b4d80475110b0419f55eeea10b7bbbeb7395c9474fe357bb89afa9f048d",

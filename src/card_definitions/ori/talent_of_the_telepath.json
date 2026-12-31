@@ -1,9 +1,9 @@
 {
   "name": "Talent of the Telepath",
-  "catalogue_id": 18828,
+  "catalogue_id": 18843,
   "oracle_id": "a3a26df4-a9d5-48f5-942f-76862bdcd146",
   "facts_sha256": "bb94f7e12e6e19ec5bac32a485722fe8fddb97fb69f9dae55de57d08509c7a2b",
-  "physical_metadata_sha256": "5cc5cde1bf57ce045f4c8090babd54dcb79abd3cd6e153d635bed5299171b715",
+  "physical_metadata_sha256": "577ed555f15beeb22a45c0512ec52fb5fad9641463dcfd0b2a032e4c7d8980aa",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TalentOfTheTelepath.java",
   "java_sha256": "20fbdbc99325ecc14d140e295f229063b69f0eb58e1de76ab8b430c43feaa60d",

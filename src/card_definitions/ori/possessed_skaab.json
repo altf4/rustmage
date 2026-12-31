@@ -1,9 +1,9 @@
 {
   "name": "Possessed Skaab",
-  "catalogue_id": 18799,
+  "catalogue_id": 18814,
   "oracle_id": "a42b567d-6bfc-49e7-8f91-917e2bb3046c",
   "facts_sha256": "7c5288d6d97393cdf7aeabe0bf9008bde2862dce0d482429a04cf8614f4623ba",
-  "physical_metadata_sha256": "de57d75513f2eef5c41b01411e79eceef0e1f878fa9032114e6994f176fcead1",
+  "physical_metadata_sha256": "e96e5843caa5373dbf19a53b30402a8377502453272c12c8d75cec770f78486f",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PossessedSkaab.java",
   "java_sha256": "fdfc97c97ca90c27a71aa0a25949b1881b5863713fc7df77a7ab664ceab352e6",

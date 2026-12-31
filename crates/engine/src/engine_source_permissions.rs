@@ -532,7 +532,7 @@ impl Game {
                             }
                         }
                     }
-                    for face in CastFace::choices(object.card) {
+                    for face in CastFace::paid_choices(object.card) {
                         let Some(definition) = face.definition(object.card) else {
                             continue;
                         };
@@ -698,7 +698,7 @@ impl Game {
                 let can_spell = !casting_prohibited
                     && (card.disguise_spec().is_some()
                         || card.morph_spec().is_some()
-                        || CastFace::choices(card).any(|face| {
+                        || CastFace::paid_choices(card).any(|face| {
                             face.definition(card)
                                 .is_some_and(|d| !d.is_land() && kind.accepts(d))
                         }));
@@ -809,7 +809,7 @@ impl Game {
         {
             return true;
         }
-        for face in CastFace::choices(definition) {
+        for face in CastFace::paid_choices(definition) {
             if !face.definition(definition).is_some_and(|d| {
                 !d.is_land()
                     && (offer.source.is_none()

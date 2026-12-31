@@ -1,9 +1,9 @@
 {
   "name": "Gilt-Leaf Winnower",
-  "catalogue_id": 18746,
+  "catalogue_id": 18761,
   "oracle_id": "53b99846-3f80-4e9d-ad3c-52a4906b8823",
   "facts_sha256": "f32fcc61e48afd805094f6fb74ec6a610f1e2d1ccb2e038e07d8c1976cf41a95",
-  "physical_metadata_sha256": "d265e50cbfed3731358bdf52de34b438350d36b951fe205857d05226712bf1dd",
+  "physical_metadata_sha256": "9f11482ada22a3b4c5cb4b05d3a5574dc1c7b993368b76e580e1d81d71ad6890",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/g/GiltLeafWinnower.java",
   "java_sha256": "6c94cc75c847047e7297c8a52b833c7c83c0b32eedd2b1f760e4b000c942ccda",

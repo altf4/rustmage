@@ -1,9 +1,9 @@
 {
   "name": "Elemental Bond",
-  "catalogue_id": 18731,
+  "catalogue_id": 18746,
   "oracle_id": "d9a7e5a6-3e41-4fc6-987a-18fe1b9d67dd",
   "facts_sha256": "cf059bdcbd17124de77ee49dbe1f8eb9bca88c782a46e0dff36fcf0b05c75577",
-  "physical_metadata_sha256": "f4342b18a272bcebd44e1a221b6011adb1714fdc718559f989c9bcaabb1bebf9",
+  "physical_metadata_sha256": "ca100ba025ec22c31260184d3991a54b401c511e2fab19589288f222cb42a696",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/e/ElementalBond.java",
   "java_sha256": "d1b0cf3d321430e735cf5954b87bc6665d5006c984802403b1a06c68eecfac6f",

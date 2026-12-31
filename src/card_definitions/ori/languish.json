@@ -1,9 +1,9 @@
 {
   "name": "Languish",
-  "catalogue_id": 18774,
+  "catalogue_id": 18789,
   "oracle_id": "ef1a83f2-6707-41a2-b5ed-861c8e45ae07",
   "facts_sha256": "dba6a9107be0687f4380e8a8eccd67ac75b4ecc8d60cd60998e99a63ddc0268c",
-  "physical_metadata_sha256": "0bbea06197b75c7a6d22d2df6e3fe5ffb10ef94b7c7e170f8730e6a3f79f2beb",
+  "physical_metadata_sha256": "58aa3bc8407a3c4abc8297d83c7eb5ec93111fa12ff93206e022b1fbc959bcb0",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/l/Languish.java",
   "java_sha256": "799ae0723317159471c59143f0388a0b25f8af13170fb1edf300e1548b184e83",

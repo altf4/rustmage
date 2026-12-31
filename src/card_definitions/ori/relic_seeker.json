@@ -1,9 +1,9 @@
 {
   "name": "Relic Seeker",
-  "catalogue_id": 18806,
+  "catalogue_id": 18821,
   "oracle_id": "1f101363-c7d1-405a-b3a9-e93b46928dbf",
   "facts_sha256": "d11bfb92329d83e8a84854c8790ddba8c1c446ce25df5d718c431bc51fad136a",
-  "physical_metadata_sha256": "2a987d02c911c6053eaca04f1cfd72b304ab74e098420023616d21460e2d54c9",
+  "physical_metadata_sha256": "3226178e95883fa8d451ba6d5cea02dff00eb912654bb7904391860bef723334",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/RelicSeeker.java",
   "java_sha256": "931e8a86194a1082a7ffbfbf156c021557bbf8c4b8f073b13a912eadfd444d90",

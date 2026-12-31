@@ -1,9 +1,9 @@
 {
   "name": "Alhammarret, High Arbiter",
-  "catalogue_id": 18703,
+  "catalogue_id": 18718,
   "oracle_id": "c2531360-61f8-4edc-886b-408811a0639d",
   "facts_sha256": "09401771d60d7d11f98d9aaa6abc2b2580e7da227c7899cad90f7cafa52a97d4",
-  "physical_metadata_sha256": "79f5442c8a95a20e325c1e0079667daae85ec1cfe5bcb42fea89152abc2774a4",
+  "physical_metadata_sha256": "36b05c84a85be84910b3800397d345782a6327790384e1d42892990f8aa2f12a",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/a/AlhammarretHighArbiter.java",
   "java_sha256": "52a9684c220d0a8458d32f763bfbfad6839fce5824076a7063eeade89605f440",

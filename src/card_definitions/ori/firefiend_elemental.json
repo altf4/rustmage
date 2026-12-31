@@ -1,9 +1,9 @@
 {
   "name": "Firefiend Elemental",
-  "catalogue_id": 18739,
+  "catalogue_id": 18754,
   "oracle_id": "59c898d8-14f0-4645-84e7-aeedb2ee6c5e",
   "facts_sha256": "6387daede13a11666b352bb2f4d10feb0f1a8967164632f950e2ef08470a3288",
-  "physical_metadata_sha256": "800e00f5f60acc97d9d0ae72db303004f629eb0c34bb5b3e577e731748184d2e",
+  "physical_metadata_sha256": "3bc07f5bf1382cf1f9cae4098387c045c4cc7718af2f181f72a3946f24fd59e6",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/f/FirefiendElemental.java",
   "java_sha256": "85cba5f3e7d3882f88511e10780b21d63e8fe903e1aef56069aa74f4aacdf7e7",

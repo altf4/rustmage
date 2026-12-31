@@ -1,9 +1,9 @@
 {
   "name": "Woodland Bellower",
-  "catalogue_id": 18850,
+  "catalogue_id": 18865,
   "oracle_id": "5859fd59-8732-414a-8932-007980af495d",
   "facts_sha256": "23fef9663239a05bab954a2d2fb932ccbe972b48ec30ec65a633f975a5c84e33",
-  "physical_metadata_sha256": "f69ddd8c19730c95e48b3cf94c640ece5ee69cea3fc29de99b58726c90132d40",
+  "physical_metadata_sha256": "87e4b319c689253daaadea101dd14785187920519916587c76eeb02c62c3de88",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/w/WoodlandBellower.java",
   "java_sha256": "11d7d3d7ab90631a63b2c2bc74732f79c59f52d8e41e7d7d597cd714e780c5c5",

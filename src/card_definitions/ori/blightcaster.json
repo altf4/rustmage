@@ -1,9 +1,9 @@
 {
   "name": "Blightcaster",
-  "catalogue_id": 18711,
+  "catalogue_id": 18726,
   "oracle_id": "b40e2aae-3a1d-4bc2-bf67-e821ec800434",
   "facts_sha256": "6a951911dad2fb84cecb7bfd2b3869ca1492e1a345d6590b72b3af40cc36fd37",
-  "physical_metadata_sha256": "4bdbe829030334fa5b5d3548fcbf3d826512724631141f454dae93841d7c6aaf",
+  "physical_metadata_sha256": "7bc0db6f335f875045199beb5e9fd25827c0f54f916ac859936993727642cf71",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/b/Blightcaster.java",
   "java_sha256": "525c0352b4e1b9be8fe9789a6dabcff537b52bc6c48ec59cb703a11209b215e3",

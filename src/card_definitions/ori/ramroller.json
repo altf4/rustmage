@@ -1,9 +1,9 @@
 {
   "name": "Ramroller",
-  "catalogue_id": 18803,
+  "catalogue_id": 18818,
   "oracle_id": "d670d937-aaa7-4a96-9c6a-916ff7a6b935",
   "facts_sha256": "b30d83b01a182a6fba2ca0bdca7b83999d5d0c3b09cd6ab40783440d8384632e",
-  "physical_metadata_sha256": "2fabc05c5350250d24b46df5a3bf2a9e28b6f1e554f9a640a10eb1a16cbc6333",
+  "physical_metadata_sha256": "e843e06178bfaee53768b37af374c2f3890bcef327aeda26e2056091734dca4d",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/r/Ramroller.java",
   "java_sha256": "efc19f03498d4d207d5abe40848fcc9f09639f744345a33d8c03327ec1dcc4f9",

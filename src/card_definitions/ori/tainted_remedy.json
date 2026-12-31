@@ -1,9 +1,9 @@
 {
   "name": "Tainted Remedy",
-  "catalogue_id": 18827,
+  "catalogue_id": 18842,
   "oracle_id": "51b114cd-c174-4d74-a854-07c68b41fc9d",
   "facts_sha256": "5e648c871b24af1ed07521074932fae049113c46d8797af43b4860d27bf3dde4",
-  "physical_metadata_sha256": "4d588dc2125c7d9238c709bfbf968a43359826132e564f59b84161a42631a0f2",
+  "physical_metadata_sha256": "564ccaa2bec10a55c12f81cea996958aeecd369f2780da4391d537bdd8a6f999",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/t/TaintedRemedy.java",
   "java_sha256": "2296f360a83cea3cd8768e97cfd0628dee774582d89ab072dbad4ff682af3a79",

@@ -1,9 +1,9 @@
 {
   "name": "Jace's Sanctum",
-  "catalogue_id": 18763,
+  "catalogue_id": 18778,
   "oracle_id": "22d7048e-d538-4fd3-9fb3-2e99e74875fe",
   "facts_sha256": "163317e1183eb33a57f1d35fdfe1d94b5c2c4683736d6956997984d64fb5cadf",
-  "physical_metadata_sha256": "3e60322607aeee49d029209bfce0eacf524f0e36142ed6ac4b8307ec9675a1d8",
+  "physical_metadata_sha256": "70d20added54b61173a91a87bdebdb4fa5299d06bb55f5c9a332806bbefe19d2",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/j/JacesSanctum.java",
   "java_sha256": "91ca1c000af6501452ba4186284d729bc24d4f7e23ab4fd2f9913bde9947a93d",

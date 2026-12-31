@@ -66,6 +66,8 @@ pub enum SourceLinkedEffectKind {
     AttackLockUntilCleanup,
     /// Exact player-qualified attack requirement until the captured controller's next turn.
     AttackPlayerUntilNextTurn,
+    /// CR 701.15. One designation per recipient and goading player.
+    Goad,
 }
 impl SourceLinkedEffectKind {
     pub(super) fn while_source_tapped(self) -> bool {
@@ -166,6 +168,7 @@ impl SourceLinkedEffectKind {
                 | Self::CombatLockUntilCleanup
                 | Self::AttackLockUntilCleanup
                 | Self::AttackPlayerUntilNextTurn
+                | Self::Goad
         )
     }
 }
@@ -470,6 +473,15 @@ impl Game {
         let timestamp = self.next_role_timestamp();
         let roles = self.state.roles.as_mut().or_rollback("active roles");
         for recipient in recipients {
+            // Repeated goads by the same player do not add requirements,
+            // even if they come from different sources.
+            if kind == SourceLinkedEffectKind::Goad
+                && roles.source_linked_effects.iter().any(|row| {
+                    row.kind == kind && row.recipient == recipient && row.controller == controller
+                })
+            {
+                continue;
+            }
             let row = SourceLinkedEffectView {
                 source,
                 recipient,
@@ -955,6 +967,7 @@ impl Game {
                         | SourceLinkedEffectKind::CombatLockUntilNextTurn
                         | SourceLinkedEffectKind::AttackLockUntilNextTurn
                         | SourceLinkedEffectKind::AttackPlayerUntilNextTurn
+                        | SourceLinkedEffectKind::Goad
                 ) || row.controller != player
             });
             before != roles.source_linked_effects.len()

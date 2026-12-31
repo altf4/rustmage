@@ -1,9 +1,9 @@
 {
   "name": "Priest of the Blood Rite",
-  "catalogue_id": 18800,
+  "catalogue_id": 18815,
   "oracle_id": "441cdd7d-6c4c-4a91-a118-7eaa35276660",
   "facts_sha256": "a895548961110003d9ac086110c0de58f10e682518b3b20e70114ce621a6af70",
-  "physical_metadata_sha256": "28acdfbb7393f116e241daa917d636d194bcccfd968db210ea605ecd2c18f29c",
+  "physical_metadata_sha256": "43220d770740916fd33f6ecd9497383082f1ffc8f2e3ee1f312e10ef344b6b24",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/p/PriestOfTheBloodRite.java",
   "java_sha256": "c7256b186384f3756075b44597d1d063fd53240a320444405d92f6b8947c8f59",

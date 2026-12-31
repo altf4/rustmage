@@ -1,9 +1,9 @@
 {
   "name": "Seismic Elemental",
-  "catalogue_id": 18810,
+  "catalogue_id": 18825,
   "oracle_id": "61ec78da-979c-45cf-8be6-12aa24dc833a",
   "facts_sha256": "0953055fe8d0211b72df0d21dc13bd28a223c60219487a779285f02ded530e2a",
-  "physical_metadata_sha256": "6707c81be539908064cae9d3fab72087256590f5c014b376a8faaf6a2064b852",
+  "physical_metadata_sha256": "a284a9ad42c604506ea70ed5cf6cb5fbe1241cd3f97588cffbd9f7c298dd3e6b",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/s/SeismicElemental.java",
   "java_sha256": "f1fb19cd6affc9963dcc8a8d52f9c94bd011cf2c659eeb19894b0ad7fb383573",

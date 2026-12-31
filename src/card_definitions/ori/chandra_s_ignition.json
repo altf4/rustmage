@@ -1,9 +1,9 @@
 {
   "name": "Chandra's Ignition",
-  "catalogue_id": 18717,
+  "catalogue_id": 18732,
   "oracle_id": "f61680da-606e-4d16-b0a0-361aa5210901",
   "facts_sha256": "bef8842e50c538f2ed73c3f90697d30b5da7098f1f3ee020f95ba411e8df6fd9",
-  "physical_metadata_sha256": "e9e31186d04cf839681ed33ee23e99aa4949bcff34aec2362d3d973d787c821f",
+  "physical_metadata_sha256": "2af9defa22c7068ffdcfda0e145b760eaf2fdeee5a609d2af9b8a96820e74302",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/c/ChandrasIgnition.java",
   "java_sha256": "c953ec6a45e2d7618c48a25b3004bdbdfa34406d3d14e8b1573372fadb45f1eb",

@@ -1,9 +1,9 @@
 {
   "name": "Malakir Cullblade",
-  "catalogue_id": 18782,
+  "catalogue_id": 18797,
   "oracle_id": "4fbaf052-a8c3-4395-8f40-0cb3a10d5ccd",
   "facts_sha256": "f5f25e9b4c91bd8f241a59da0a34bc38ec8190dc3054736d5ba2db6c43bd5ce4",
-  "physical_metadata_sha256": "b343b74c033992115673f8433dd681935a745394da39f5dea12be185c1f76d91",
+  "physical_metadata_sha256": "f4b58a5cd4bce47866f8b2e5edb50067db1d4219a611f250f127a636b0b1da5f",
   "java_revision": "492369c7844b8d76479f0393ff9eb6b0b0cf30d7",
   "java_source": "Mage.Sets/src/mage/cards/m/MalakirCullblade.java",
   "java_sha256": "ebdc909e1bdc5fc27562e0543ddca2b69fdfd6b06221819451ecb9891248555d",
