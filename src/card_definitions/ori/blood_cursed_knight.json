@@ -96,5 +96,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "b3d88bfe8ffbbd98ac1ab5969fe2b748c2c847d56b11eaa8f297db44551384d7"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::blood_cursed_knight_has_one_bonus_and_lifelink_only_with_a_controlled_enchantment"
+  ]
 }

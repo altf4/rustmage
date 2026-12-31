@@ -81,5 +81,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "c4e64cb0609c71d6a5c91c152ce6d789d4286e2538c4eb42e72b50af55588cd5"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::reclusive_artificer_has_haste_and_may_damage_for_live_controlled_artifacts"
+  ]
 }

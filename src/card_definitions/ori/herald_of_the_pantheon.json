@@ -81,5 +81,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "5b0c2b5fd32dd793c752e7b9356a6726892486e8bcd0082456b6a1d8805ce0ed"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::herald_of_the_pantheon_discounts_only_enchantments_and_gains_life_on_a_countered_cast"
+  ]
 }

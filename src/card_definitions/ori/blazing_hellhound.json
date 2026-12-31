@@ -91,5 +91,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "61af27fb925f0880159c156afe28e5033bb9419d05d9e66fbeccfdf79db9c620"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::blazing_hellhound_sacrifices_only_another_creature_and_its_damage_survives_removal"
+  ]
 }

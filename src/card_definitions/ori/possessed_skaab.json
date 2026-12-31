@@ -91,5 +91,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "f9661f57804ff3e6d13c68254b6a4b03f05f299714167a9579ceba0ed72a9ceb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::possessed_skaab_recovers_three_card_kinds_and_exiles_only_from_death"
+  ]
 }

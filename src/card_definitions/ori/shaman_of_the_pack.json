@@ -91,5 +91,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "b6586eb3a556992d3c14062c9ec0411855afad1b828ae943c36240c966d8f2b3"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::shaman_of_the_pack_targets_only_the_opponent_and_counts_live_creature_and_kindred_elves"
+  ]
 }

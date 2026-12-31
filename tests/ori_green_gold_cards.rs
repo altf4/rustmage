@@ -1098,3 +1098,224 @@ fn sylvan_messenger_reveals_four_and_takes_creature_and_kindred_elves() {
         assert_eq!(game.object_view(card).zone, Zone::Hand);
     }
 }
+
+#[test]
+fn blazing_hellhound_sacrifices_only_another_creature_and_its_damage_survives_removal() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let hound = put(&mut game, player, "Blazing Hellhound", Zone::Battlefield);
+    let donor = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let other = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let removal = put(&mut game, opponent, "Murder", Zone::Hand);
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 0, 1];
+    activate_ability(&mut game, hound, 0);
+    choose_target(&mut game, Target::Player(opponent));
+    for card in [hound, other] {
+        let object = game.object_ref(card);
+        reject(&mut game, Action::ChooseAdditionalCost { object });
+    }
+    let object = game.object_ref(donor);
+    act(&mut game, Action::ChooseAdditionalCost { object });
+    pay(&mut game);
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+    assert_eq!(game.object_view(donor).zone, Zone::Graveyard);
+    act(&mut game, Action::Pass);
+    cast(&mut game, removal, Some(Target::Card(hound)));
+    settle(&mut game);
+    assert_eq!(game.object_view(hound).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[opponent.index()].life, 19);
+}
+
+#[test]
+fn blood_cursed_knight_has_one_bonus_and_lifelink_only_with_a_controlled_enchantment() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let knight = put(&mut game, player, "Blood-Cursed Knight", Zone::Battlefield);
+    let first = put(&mut game, opponent, "Elemental Bond", Zone::Battlefield);
+    let second = put(&mut game, opponent, "Zendikar's Roil", Zone::Battlefield);
+    put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    assert_eq!(stats(&game, knight), (3, 2));
+    assert!(!game.keywords(knight).contains(Keywords::LIFELINK));
+    game.change_controller(game.object_ref(first), player);
+    assert_eq!(stats(&game, knight), (4, 3));
+    game.change_controller(game.object_ref(second), player);
+    assert_eq!(stats(&game, knight), (4, 3));
+    game.move_object(second, Zone::Graveyard);
+    let mut without = game.clone();
+    without.move_object(first, Zone::Graveyard);
+    for (mut branch, damage, gained) in [(game, 4, 4), (without, 3, 0)] {
+        declare_attackers(&mut branch, &[knight]);
+        act(&mut branch, Action::FinishBlockers);
+        passes(&mut branch);
+        assert_eq!(branch.state.players[opponent.index()].life, 20 - damage);
+        assert_eq!(branch.state.players[player.index()].life, 20 + gained);
+    }
+}
+
+#[test]
+fn herald_of_the_pantheon_discounts_only_enchantments_and_gains_life_on_a_countered_cast() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    put(
+        &mut game,
+        player,
+        "Herald of the Pantheon",
+        Zone::Battlefield,
+    );
+    let enchantment = put(&mut game, player, "Elemental Bond", Zone::Hand);
+    let creature = put(&mut game, player, "Managorger Hydra", Zone::Hand);
+    let cancel = put(&mut game, opponent, "Cancel", Zone::Hand);
+    let payment = [0, 0, 0, 0, 1, 1];
+    game.state.players[player.index()].mana = payment;
+    reject(&mut game, Action::AnnounceCast { card: creature });
+    act(&mut game, Action::AnnounceCast { card: enchantment });
+    act(&mut game, Action::PayCosts { payment });
+    assert_eq!(game.state.players[player.index()].mana, [0; 6]);
+    act(&mut game, Action::Pass);
+    cast(&mut game, cancel, Some(Target::Spell(enchantment)));
+    settle(&mut game);
+    assert_eq!(game.object_view(enchantment).zone, Zone::Graveyard);
+    assert_eq!(game.state.players[player.index()].life, 21);
+}
+
+#[test]
+fn possessed_skaab_recovers_three_card_kinds_and_exiles_only_from_death() {
+    let player = Player::P0;
+    let opponent = player.other();
+    for recovered in ["Opt", "Divination", "Bear Cub"] {
+        let mut game = scenario(player);
+        let skaab = put(&mut game, player, "Possessed Skaab", Zone::Hand);
+        let card = put(&mut game, player, recovered, Zone::Graveyard);
+        let land = put(&mut game, player, "Forest", Zone::Graveyard);
+        let enemy = put(&mut game, opponent, "Opt", Zone::Graveyard);
+        let cancel = put(&mut game, opponent, "Cancel", Zone::Hand);
+        let destroy = put(&mut game, opponent, "Murder", Zone::Hand);
+        cast(&mut game, skaab, None);
+        let mut countered = game.clone();
+        act(&mut countered, Action::Pass);
+        cast(&mut countered, cancel, Some(Target::Spell(skaab)));
+        settle(&mut countered);
+        assert_eq!(countered.object_view(skaab).zone, Zone::Graveyard);
+        passes(&mut game);
+        if matches!(game.state.pending, Pending::Targets { .. }) {
+            for ineligible in [land, enemy] {
+                reject(
+                    &mut game,
+                    Action::ChooseTarget {
+                        target: Target::Card(ineligible),
+                    },
+                );
+            }
+            choose_target(&mut game, Target::Card(card));
+        }
+        settle(&mut game);
+        assert_eq!(game.object_view(card).zone, Zone::Hand);
+        act(&mut game, Action::Pass);
+        cast(&mut game, destroy, Some(Target::Card(skaab)));
+        settle(&mut game);
+        assert_eq!(game.object_view(skaab).zone, Zone::Exile);
+    }
+}
+
+#[test]
+fn reclusive_artificer_has_haste_and_may_damage_for_live_controlled_artifacts() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let artificer = put(&mut game, player, "Reclusive Artificer", Zone::Hand);
+    let remove_me = put(&mut game, player, "Bone Saw", Zone::Battlefield);
+    put(&mut game, player, "Ornithopter", Zone::Battlefield);
+    put(&mut game, opponent, "Manalith", Zone::Battlefield);
+    let target = put(&mut game, opponent, "Giant Spider", Zone::Battlefield);
+    let disenchant = put(&mut game, opponent, "Disenchant", Zone::Hand);
+    cast(&mut game, artificer, None);
+    passes(&mut game);
+    choose_target(&mut game, Target::Card(target));
+    let mut declined = game.clone();
+    passes(&mut declined);
+    act(&mut declined, Action::ChooseOptional { accept: false });
+    assert_eq!(declined.object_view(target).damage, 0);
+    act(&mut game, Action::Pass);
+    cast(&mut game, disenchant, Some(Target::Card(remove_me)));
+    passes(&mut game);
+    passes(&mut game);
+    act(&mut game, Action::ChooseOptional { accept: true });
+    assert_eq!(game.object_view(target).damage, 1);
+    begin_attacks(&mut game);
+    act(&mut game, Action::Attack { card: artificer });
+}
+
+#[test]
+fn shaman_of_the_pack_targets_only_the_opponent_and_counts_live_creature_and_kindred_elves() {
+    let player = Player::P1;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let shaman = put(&mut game, player, "Shaman of the Pack", Zone::Hand);
+    let elf = put(&mut game, player, "Llanowar Elves", Zone::Battlefield);
+    let kindred = put(&mut game, player, "Morcant's Eyes", Zone::Battlefield);
+    put(&mut game, opponent, "Llanowar Elves", Zone::Battlefield);
+    assert!(!game.is_creature(kindred));
+    cast(&mut game, shaman, None);
+    passes(&mut game);
+    if matches!(game.state.pending, Pending::Targets { .. }) {
+        reject(
+            &mut game,
+            Action::ChooseTarget {
+                target: Target::Player(player),
+            },
+        );
+        choose_target(&mut game, Target::Player(opponent));
+    }
+    let mut ceded = game.clone();
+    ceded.change_controller(ceded.object_ref(elf), opponent);
+    settle(&mut ceded);
+    assert_eq!(ceded.state.players[opponent.index()].life, 18);
+    settle(&mut game);
+    assert_eq!(game.state.players[opponent.index()].life, 17);
+    assert_eq!(game.state.players[player.index()].life, 20);
+}
+
+#[test]
+fn somberwald_alpha_boosts_a_blocked_creature_once_and_grants_only_friendly_trample() {
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let alpha = put(&mut game, player, "Somberwald Alpha", Zone::Battlefield);
+    let blocked = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let unblocked = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let blockers = [(); 2].map(|_| put(&mut game, opponent, "Bear Cub", Zone::Battlefield));
+    declare_attackers(&mut game, &[blocked, unblocked]);
+    for blocker in blockers {
+        act(
+            &mut game,
+            Action::Block {
+                blocker,
+                attacker: blocked,
+            },
+        );
+    }
+    act(&mut game, Action::FinishBlockers);
+    settle(&mut game);
+    assert_eq!(stats(&game, blocked), (3, 3));
+    assert_eq!(stats(&game, unblocked), (2, 2));
+    assert_eq!(stats(&game, alpha), (3, 2));
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 1, 1];
+    activate_ability(&mut game, alpha, 0);
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(blockers[0]),
+        },
+    );
+    choose_target(&mut game, Target::Card(blocked));
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.keywords(blocked).contains(Keywords::TRAMPLE));
+    assert!(!game.keywords(unblocked).contains(Keywords::TRAMPLE));
+    game.finish_cleanup();
+    assert_eq!(stats(&game, blocked), (2, 2));
+    assert!(!game.keywords(blocked).contains(Keywords::TRAMPLE));
+}

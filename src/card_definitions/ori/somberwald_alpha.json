@@ -111,5 +111,8 @@
     "response_sha256": "281520168327a49f1df0f84ce8748e580ff15e80b3441307639f1d658739dd1f",
     "oracle_text_sha256": "a5463a591e03509a3ade6013fb45e63be51b4906a9ccee03694e0aa2c819bb3f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_green_gold_cards::somberwald_alpha_boosts_a_blocked_creature_once_and_grants_only_friendly_trample"
+  ]
 }
