@@ -51,7 +51,7 @@ fn provider_charges_once_for_player_and_permanent_even_across_groups() {
             let id = spawn(&mut game, player, provider, Zone::Battlefield);
             game.set_entry_value(game.object_ref(id), EntryChoiceValue::NamedMode(mode));
         }
-        let land = put(&mut game, Q, "Island", Zone::Battlefield);
+        let creature = put(&mut game, Q, "Bear Cub", Zone::Battlefield);
         let card = spawn(&mut game, P, Card::Shock, Zone::Hand);
         let generic = 2 * providers as u32;
         game.state.players[0].mana = [0, 0, 0, 1, 0, generic.saturating_sub(1)];
@@ -59,7 +59,7 @@ fn provider_charges_once_for_player_and_permanent_even_across_groups() {
             reject(&mut game, Action::AnnounceCast { card });
         }
         game.state.players[0].mana[5] = generic;
-        for second in [Target::Card(land), Target::Player(Q), Target::Player(P)] {
+        for second in [Target::Card(creature), Target::Player(Q), Target::Player(P)] {
             let mut branch = game.clone();
             announce(&mut branch, card, &[Target::Player(Q), second]);
             settle(&mut branch);
@@ -202,6 +202,9 @@ fn aura_scaling_counts_each_controlled_aura_on_either_players_creature() {
         game.state.objects[aura as usize].attached_to = Some(game.object_ref(target));
     }
     assert_eq!(stats(&game, bear), (4, 4));
+    let mut stacked = game.clone();
+    stacked.state.objects[second as usize].attached_to = Some(stacked.object_ref(bear));
+    assert_eq!(stats(&stacked, bear), (6, 6));
     game.move_object(second, Zone::Graveyard);
     assert_eq!(stats(&game, bear), (3, 3));
 }

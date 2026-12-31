@@ -210,6 +210,7 @@ pub(super) struct CharacteristicQuery<'a, W: CharacteristicWorld + ?Sized = Game
     graveyard_counts: [RefCell<Vec<(CountFilter, i128)>>; 2],
     graveyard_card_type_masks: OnceCell<[u16; 2]>,
     cycling_cards_in_graveyard: [OnceCell<i128>; 2],
+    controlled_auras_on_creatures: [OnceCell<i128>; 2],
     creature_counter_presence: RefCell<Vec<(CounterKind, bool)>>,
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -252,6 +253,7 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
             graveyard_counts: Default::default(),
             graveyard_card_type_masks: Default::default(),
             cycling_cards_in_graveyard: Default::default(),
+            controlled_auras_on_creatures: Default::default(),
             creature_counter_presence: Default::default(),
         }
     }
@@ -555,6 +557,9 @@ impl<'a, W: CharacteristicWorld + ?Sized> CharacteristicQuery<'a, W> {
     fn stat_value(&self, value: StatValue, source: ObjectRef, owner: Player) -> i128 {
         let evaluate = || self.game.stat_value_in_world(self, value, source, owner);
         match value {
+            StatValue::ControlledAurasOnCreatures => {
+                return *self.controlled_auras_on_creatures[owner.index()].get_or_init(evaluate);
+            }
             StatValue::CyclingCardsInGraveyard => {
                 return *self.cycling_cards_in_graveyard[owner.index()].get_or_init(evaluate);
             }

@@ -211,3 +211,39 @@ fn reflected_colors_ignore_counter_cost_and_restrictions_on_the_opposing_land() 
     }
     reject(&mut g, tap(stone, 0, [0, 0, 0, 0, 0, 1]));
 }
+
+#[test]
+fn each_affordable_storage_quantity_appears_once_before_choosing_its_colors() {
+    let _fixture = fixture_rules::activate(&[(Card::from_name("Rogue's Passage").unwrap(), &LAND)]);
+    let (mut g, land) = game_with_land(65);
+    let dragon = put(&mut g, P, "Sprite Dragon", Zone::Hand);
+    act(&mut g, Action::AnnounceCast { card: dragon });
+    act(&mut g, start(land));
+    let amounts: Vec<_> = g
+        .legal_actions()
+        .into_iter()
+        .filter_map(|action| match action {
+            Action::ChooseSourceCounterAmount { amount } => Some(amount),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        amounts.iter().filter(|&&n| n == 65).count(),
+        1,
+        "{amounts:?}"
+    );
+    assert_eq!(amounts.iter().filter(|&&n| n == 2).count(), 1);
+    reject(&mut g, Action::ChooseSourceCounterAmount { amount: 1 });
+    act(&mut g, Action::ChooseSourceCounterAmount { amount: 57 });
+    if !g.object_view(land).tapped {
+        pay(&mut g);
+    }
+    act(
+        &mut g,
+        Action::ChooseMana {
+            production: [20, 14, 0, 13, 10, 0],
+        },
+    );
+    pay(&mut g);
+    assert_eq!(g.counter_count(land, STORAGE), 8);
+}
