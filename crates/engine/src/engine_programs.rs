@@ -1820,6 +1820,7 @@ impl Game {
                     | TriggerCondition::OtherCreatureTargetedByControlledLandAbility { .. }
                     | TriggerCondition::ControlledCreatureTargetedByBackup
                     | TriggerCondition::ControlledCreatureTargetedBySpell
+                    | TriggerCondition::ControlledSpellOrAbilityTargetsOpposingCreature
                     | TriggerCondition::ControlledCreatureSubtypeTargeted(_)
                     | TriggerCondition::ControlledTypeTargetedByInstantSorcery(_)
                     | TriggerCondition::CommittedCrime
@@ -21016,6 +21017,13 @@ impl Game {
                     self.resolve_source_linked_effect(
                         &item,
                         SourceLinkedEffectKind::ControlWhileSourceControlled,
+                    );
+                }
+                Instruction::GainControlEventPermanentWhileSourceControlled => {
+                    self.resolve_source_linked_effect_to(
+                        &item,
+                        SourceLinkedEffectKind::ControlWhileSourceControlled,
+                        Subject::Event,
                     );
                 }
                 Instruction::GainControlTargetsUntilSourceLeaves => {

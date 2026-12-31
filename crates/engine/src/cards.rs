@@ -10196,6 +10196,8 @@ pub enum Instruction {
     GainControlWithoutAbilitiesOrCombatUntilSourceLeaves,
     /// The resolving controller gains control until they cease to control the source.
     GainControlTargetsWhileSourceControlled,
+    /// Gain control of the exact event permanent for as long as you control the source.
+    GainControlEventPermanentWhileSourceControlled,
     /// All owners gain control simultaneously, including of permanents they already control.
     OwnersGainControlOfOwnedPermanents,
     /// All owners gain control of their current creatures with one timestamp.
@@ -15309,6 +15311,8 @@ pub enum TriggerCondition {
     ControlledCreatureTargetedByBackup,
     /// Any spell acquires a creature permanent controlled by this observer.
     ControlledCreatureTargetedBySpell,
+    /// Your spell or ability acquired an opposing battlefield creature as a target.
+    ControlledSpellOrAbilityTargetsOpposingCreature,
     /// Once per controlled creature of the specified subtype becoming a target.
     ControlledCreatureSubtypeTargeted(&'static str),
     /// One trigger per controlled permanent with any of the specified creature

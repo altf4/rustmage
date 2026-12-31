@@ -44,6 +44,144 @@ const FIREBRAND: CardRules = CardRules {
     ..CardRules::EMPTY
 };
 
+const TARGET_OBSERVER: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    triggers: &[TriggeredAbility::untargeted(
+        TriggerCondition::ControlledSpellOrAbilityTargetsOpposingCreature,
+        &[Instruction::GainControlEventPermanentWhileSourceControlled],
+    )],
+    ..CardRules::EMPTY
+};
+
+#[test]
+fn opposing_creatures_are_acquired_once_per_spell_and_control_is_exact() {
+    const TWO_SLOTS: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Groups(&[
+                TargetSpec::one(TargetRule::CREATURE),
+                TargetSpec::one(TargetRule::CREATURE),
+            ]),
+            &[],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &TARGET_OBSERVER),
+        (Card::Divination, &TWO_SLOTS),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    for repeated in [false, true] {
+        let mut game = scenario(player);
+        let observer = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+        let first = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+        let second = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+        let spell = put(&mut game, player, "Divination", Zone::Hand);
+        announce(
+            &mut game,
+            spell,
+            &[
+                Target::Card(first),
+                Target::Card(if repeated { first } else { second }),
+            ],
+        );
+        while matches!(game.state.pending, Pending::OrderTriggers { .. }) {
+            choose(&mut game, |action| {
+                matches!(action, Action::PutTrigger { .. })
+            });
+        }
+        assert_eq!(game.state.stack.len(), if repeated { 2 } else { 3 });
+        assert!(
+            game.state
+                .stack
+                .iter()
+                .skip(1)
+                .all(|item| item.targets.is_empty())
+        );
+
+        let mut blinked = game.clone();
+        blinked.move_object(first, Zone::Exile);
+        blinked.move_object(first, Zone::Battlefield);
+        settle(&mut blinked);
+        assert_eq!(blinked.object_view(first).controller, opponent);
+
+        let observer_ref = game.object_ref(observer);
+        let mut lost = game.clone();
+        lost.record_control(observer_ref, opponent, None);
+        lost.record_control(observer_ref, player, None);
+        settle(&mut lost);
+        assert_eq!(lost.object_view(first).controller, opponent);
+        assert_eq!(lost.object_view(second).controller, opponent);
+
+        settle(&mut game);
+        assert_eq!(game.object_view(first).controller, player);
+        assert_eq!(
+            game.object_view(second).controller,
+            if repeated { opponent } else { player }
+        );
+        game.record_control(observer_ref, opponent, None);
+        game.record_control(observer_ref, player, None);
+        assert_eq!(game.object_view(first).controller, opponent);
+        assert_eq!(game.object_view(second).controller, opponent);
+    }
+}
+
+#[test]
+fn a_spell_copy_and_activated_ability_acquire_their_own_opposing_target() {
+    const COPY: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::Single(TargetSpec::one(TargetRule::SPELL)),
+            &[Instruction::CopyTargetSpell {
+                group: 0,
+                retarget: false,
+                exceptions: CopyExceptions::NONE,
+            }],
+        ),
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::HillGiant, &TARGET_OBSERVER),
+        (Card::from_name("Negate").unwrap(), &COPY),
+    ]);
+    let player = Player::P0;
+    let opponent = player.other();
+    let mut game = scenario(player);
+    let observer = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let first = put(&mut game, opponent, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, opponent, "Grizzly Bears", Zone::Battlefield);
+    let growth = put(&mut game, player, "Giant Growth", Zone::Hand);
+    let copier = put(&mut game, player, "Negate", Zone::Hand);
+    cast(&mut game, growth, Some(Target::Card(first)));
+    cast(&mut game, copier, Some(Target::Spell(growth)));
+    pass_pair(&mut game);
+    let exact = game.object_ref(observer);
+    assert_eq!(
+        game.state
+            .stack
+            .iter()
+            .filter(|item| { item.source.is_some_and(|source| source.object == exact) })
+            .count(),
+        2
+    );
+    settle(&mut game);
+    assert_eq!(game.object_view(first).controller, player);
+
+    let jailer = put(&mut game, player, "Akroan Jailer", Zone::Battlefield);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: jailer,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(&mut game, target(second));
+    pay(&mut game);
+    settle(&mut game);
+    assert_eq!(game.object_view(second).controller, player);
+    assert!(game.object_view(second).tapped);
+}
+
 fn rules() -> fixture_rules::Guard {
     fixture_rules::activate(&[
         (Card::from_name("Bear Cub").unwrap(), &STEAL),

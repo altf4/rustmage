@@ -20,6 +20,7 @@ pub(super) struct TargetObserverIndex {
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum ObserverEvent {
     CreatureBySpell,
+    OpposingCreatureByControlledItem,
     OpposingCreature,
     OpposingCreatureOrSpell,
     OpposingPermanent,
@@ -86,6 +87,9 @@ impl ControllerObservers {
                 return;
             }
             TriggerCondition::ControlledCreatureTargetedBySpell => CreatureBySpell,
+            TriggerCondition::ControlledSpellOrAbilityTargetsOpposingCreature => {
+                OpposingCreatureByControlledItem
+            }
             TriggerCondition::OpponentTargetsControlledCreature => OpposingCreature,
             TriggerCondition::OpponentTargetsControlledCreatureOrSpell => OpposingCreatureOrSpell,
             TriggerCondition::OpponentTargetsControlledPermanent => OpposingPermanent,
@@ -118,6 +122,10 @@ impl ControllerObservers {
         let mut found = Vec::new();
         for (key, uses_key) in [
             (CreatureBySpell, creature && permanent && spell),
+            (
+                OpposingCreatureByControlledItem,
+                opponent && creature && permanent && !inherent,
+            ),
             (OpposingCreature, opponent && creature && permanent),
             (OpposingCreatureOrSpell, opponent && creature),
             (OpposingPermanent, opponent && permanent),
@@ -242,7 +250,15 @@ impl TargetObserverIndex {
                             enchanted_creature: true
                         }
                 );
-                index.controlled[object.controller.index()].record(Observer {
+                // These buckets are keyed by the controller of the target.
+                let recipient_controller = if condition
+                    == TriggerCondition::ControlledSpellOrAbilityTargetsOpposingCreature
+                {
+                    object.controller.other()
+                } else {
+                    object.controller
+                };
+                index.controlled[recipient_controller.index()].record(Observer {
                     source_order,
                     source: id,
                     slot,
@@ -346,6 +362,7 @@ impl Game {
                             }
                             | TriggerCondition::ControlledCreatureTargetedByBackup
                             | TriggerCondition::ControlledCreatureTargetedBySpell
+                            | TriggerCondition::ControlledSpellOrAbilityTargetsOpposingCreature
                             | TriggerCondition::ControlledCreatureSubtypeTargeted(_)
                             | TriggerCondition::ControlledTypeTargetedByInstantSorcery(_)
                             | TriggerCondition::AttachedCreatureTargeted { .. }
@@ -619,6 +636,10 @@ impl Game {
         };
         let opponent = item.controller != controller;
         let permanent = matches!(bound.target, Target::Card(_));
+        let opposing_creature = opponent
+            && permanent
+            && creature
+            && !matches!(item.kind, StackKind::InherentRule { .. });
         let instant_sorcery = permanent
             && item.kind == StackKind::Spell
             && item.source.is_some_and(|source| {
@@ -666,7 +687,12 @@ impl Game {
             .iter()
             .filter(|&&id| {
                 self.on_battlefield(id)
-                    && self.state.objects[id as usize].controller == controller
+                    && (self.state.objects[id as usize].controller == controller
+                        || opposing_creature
+                            && self.state.objects[id as usize].controller == item.controller
+                            && self.has_trigger(id, |ability| {
+                                ability.condition.event() == TriggerCondition::ControlledSpellOrAbilityTargetsOpposingCreature
+                            }))
                     && (!matches!(bound.target, Target::Player(_))
                         || self.has_trigger(id, |ability| {
                             matches!(
@@ -683,6 +709,15 @@ impl Game {
         for source in sources {
             for (index, ability) in source.trigger_templates() {
                 let event = ability.condition.event();
+                if event == TriggerCondition::ControlledSpellOrAbilityTargetsOpposingCreature {
+                    if opposing_creature && source.controller == item.controller {
+                        self.queue_controlled_target_observer(item, bound, &source, index, event);
+                    }
+                    continue;
+                }
+                if source.controller != controller {
+                    continue;
+                }
                 let matched = match event {
                     TriggerCondition::ControlledTypeTargetedByInstantSorcery(types) => {
                         instant_sorcery
