@@ -519,6 +519,7 @@ impl Announcement {
             CastMethod::LinkedExileWaterbend => self.origin_alternative_cost,
             CastMethod::Warp => Some(self.warp_spec().mana),
             CastMethod::Blitz => Some(self.item.source?.card.blitz_spec()?.mana),
+            CastMethod::Dash => self.item.source?.card.dash_cost(),
             CastMethod::Cleave => Some(self.item.source?.card.cleave()?.mana),
             CastMethod::Airbend => Some(ManaCost {
                 colored: [0; 6],
@@ -1017,6 +1018,7 @@ impl Announcement {
                         CastMethod::WebSlinging
                             | CastMethod::Escape
                             | CastMethod::Blitz
+                            | CastMethod::Dash
                             | CastMethod::Cleave
                             | CastMethod::Mutate
                             | CastMethod::BeamMeUp

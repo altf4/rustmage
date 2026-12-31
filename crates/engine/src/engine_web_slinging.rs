@@ -54,6 +54,7 @@ pub(super) enum PaidCastAlternative {
         maximum: u64,
     },
     Blitz(BlitzSpec),
+    Dash(ManaCost),
     Cleave(ManaCost),
     Mutate(ManaCost),
     WebSlinging(ManaCost),
@@ -84,7 +85,8 @@ impl PaidCastAlternative {
     fn mana_base(self) -> ManaCost {
         match self {
             Self::Blitz(spec) => spec.mana,
-            Self::Cleave(cost)
+            Self::Dash(cost)
+            | Self::Cleave(cost)
             | Self::Mutate(cost)
             | Self::WebSlinging(cost)
             | Self::BeamMeUp(cost)
@@ -118,8 +120,8 @@ impl PaidCastAlternative {
     }
 
     pub(super) fn configure_announcement(self, announcement: &mut Announcement) {
-        if self == Self::Free {
-            // CastMethod::Free already fixes X and replaces only the printed mana cost.
+        if matches!(self, Self::Free | Self::Dash(_)) {
+            // These route identities already supply their fixed base to the cost planner.
             return;
         }
         if let Self::Blitz(spec) = self {
@@ -153,6 +155,7 @@ impl PaidCastAlternative {
         match self {
             Self::Free => CastMethod::Free,
             Self::Blitz(_) => CastMethod::Blitz,
+            Self::Dash(_) => CastMethod::Dash,
             Self::Cleave(_) => CastMethod::Cleave,
             Self::Mutate(_) => CastMethod::Mutate,
             Self::WebSlinging(_) => CastMethod::WebSlinging,
@@ -607,6 +610,20 @@ impl Game {
             && offers_normal_mana)
             .then(|| definition.blitz_spec())
             .flatten();
+        let dash = if offers_normal_mana
+            && !matches!(
+                origin,
+                PaidCastOrigin::BeamMeUp
+                    | PaidCastOrigin::BeamMeUpGranted(_)
+                    | PaidCastOrigin::GraveyardMutate
+            )
+            && (origin != PaidCastOrigin::GraveyardAdditional
+                || physical.self_graveyard_alternative_mana().is_none())
+        {
+            definition.dash_cost()
+        } else {
+            None
+        };
         let beam = (origin == PaidCastOrigin::BeamMeUp)
             .then(|| definition.beam_me_up_cost())
             .flatten();
@@ -684,6 +701,7 @@ impl Game {
             && !granted_beam
             && web.is_empty()
             && blitz.is_none()
+            && dash.is_none()
             && cleave.is_none()
             && intrinsic.is_empty()
             && cast_alternatives.is_empty()
@@ -711,6 +729,7 @@ impl Game {
                 .into_iter()
                 .map(PaidCastAlternative::WebSlinging)
                 .chain(blitz.map(PaidCastAlternative::Blitz))
+                .chain(dash.map(PaidCastAlternative::Dash))
                 .chain(cleave.map(|spec| PaidCastAlternative::Cleave(spec.mana)))
                 .chain(intrinsic)
                 .collect();
@@ -791,8 +810,11 @@ impl Game {
                     method == CastMethod::Free
                         && self.state.objects[card as usize].zone == Zone::Exile,
                     cast_permissions::OriginAlternative {
-                        mana_base: (!matches!(method, CastMethod::Blitz | CastMethod::Free))
-                            .then_some(cost),
+                        mana_base: (!matches!(
+                            method,
+                            CastMethod::Blitz | CastMethod::Dash | CastMethod::Free
+                        ))
+                        .then_some(cost),
                         treasure_mana_only: matches!(choice, PaidCastAlternative::Treasure(_)),
                         printed_mana_alternative: matches!(
                             choice,
@@ -833,6 +855,12 @@ impl Game {
                             origin,
                             flash_surcharge,
                         },
+                    },
+                    PaidCastAlternative::Dash(_) => Action::AnnounceDash {
+                        object: self.object_ref(card),
+                        face,
+                        origin,
+                        flash_surcharge,
                     },
                     PaidCastAlternative::Cleave(_) => Action::AnnounceCleave {
                         card,

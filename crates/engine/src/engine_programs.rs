@@ -6205,6 +6205,7 @@ impl Game {
                                         | CastMethod::Sneak
                                         | CastMethod::Disguise
                                         | CastMethod::Blitz
+                                        | CastMethod::Dash
                                         | CastMethod::Escape
                                         | CastMethod::GrantedEscape(_)
                                 )
@@ -6282,7 +6283,16 @@ impl Game {
                             movement.blitz_paid = item
                                 .cast
                                 .is_some_and(|cast| cast.method == CastMethod::Blitz);
-                            if movement.blitz_paid {
+                            movement.dash_paid = item
+                                .cast
+                                .is_some_and(|cast| cast.method == CastMethod::Dash);
+                            if movement.dash_paid {
+                                self.stage_entries_with_cleanup(
+                                    vec![movement],
+                                    &item,
+                                    entries::EntryCleanup::NextEndStepReturnToOwnerHand,
+                                );
+                            } else if movement.blitz_paid {
                                 self.stage_entries_with_delayed_sacrifice(vec![movement], &item);
                             } else {
                                 self.stage_entries(vec![movement], None);

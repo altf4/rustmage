@@ -293,7 +293,7 @@ check_record!(
         played_land, life_paid, early_entry_choice, entry_replacement_selected, offspring_paid,
         cast_payment, phyrexian_life, evoked, spectacle, surged, cast_for_impending, linked_cast_exile,
         cast_event, convokers, cast_added_creature_types, cast_origin, warp_controller,
-        blitz_paid, kicker_count, bargained, x, evidence_collected, counters
+        blitz_paid, dash_paid, kicker_count, bargained, x, evidence_collected, counters
     ]
 );
 
@@ -522,7 +522,7 @@ check_record!(
 check_record!(
     ReturnLinkView,
     switch [],
-    replay [private, exile_after, additional_returning, object, zone, controller, counter, tapped]
+    replay [private, exile_after, to_owner_hand, additional_returning, object, zone, controller, counter, tapped]
 );
 
 check_record!(

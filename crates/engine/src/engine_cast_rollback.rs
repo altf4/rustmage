@@ -466,6 +466,7 @@ impl Game {
             | Action::CastFreeDuringResolution { object, .. }
             | Action::AnnounceBlitz { object }
             | Action::AnnounceBlitzWithOrigin { object, .. }
+            | Action::AnnounceDash { object, .. }
             | Action::AnnounceTaxedExile { object, .. }
             | Action::AnnounceExileForZero { object, .. }
             | Action::AnnounceGraveyardFace { object, .. }

@@ -1434,6 +1434,9 @@ impl Game {
         let Some(definition) = definition.filter(|definition| !definition.is_land()) else {
             return false;
         };
+        if method == CastMethod::Dash && definition.dash_cost().is_none() {
+            return false;
+        }
         if method == CastMethod::Mutate
             && !definition
                 .mutate_spec()
@@ -1623,6 +1626,7 @@ impl Game {
                     | CastMethod::WebSlinging
                     | CastMethod::Mutate
                     | CastMethod::Blitz
+                    | CastMethod::Dash
                     | CastMethod::BeamMeUp
                     | CastMethod::Miracle
                     | CastMethod::ResolutionAlternative
@@ -1663,6 +1667,7 @@ impl Game {
                             | CastMethod::WebSlinging
                             | CastMethod::Mutate
                             | CastMethod::Blitz
+                            | CastMethod::Dash
                             | CastMethod::BeamMeUp
                     )
             },

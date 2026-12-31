@@ -1349,6 +1349,14 @@ impl Game {
                     && object.zone == Zone::Battlefield
                     && kinds(id, object) & 1 == 0
             })),
+            StatValue::SourceDashed => {
+                let object = world.object(source.card);
+                i128::from(
+                    world.reference(source.card) == source
+                        && object.zone == Zone::Battlefield
+                        && object.cast_marker == Some(CastMarker::Dash),
+                )
+            }
             StatValue::SourceBlitzed => {
                 let object = world.object(source.card);
                 i128::from(

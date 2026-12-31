@@ -51,6 +51,7 @@ impl Announcement {
                 CastMethod::Sneak
                 | CastMethod::Escape
                 | CastMethod::Blitz
+                | CastMethod::Dash
                 | CastMethod::LinkedExileWaterbend
                 | CastMethod::Mayhem
                 | CastMethod::WebSlinging

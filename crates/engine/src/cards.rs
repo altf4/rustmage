@@ -12496,6 +12496,8 @@ pub enum StatValue {
     SourceUntapped,
     /// The current incarnation resolves from a spell whose printed Blitz cost was selected.
     SourceBlitzed,
+    /// The current battlefield incarnation was paid for using Dash.
+    SourceDashed,
     /// Creatures attacking this player, excluding attacks on their permanents.
     CreaturesAttackingYou,
     AttackingCreatures,
@@ -14724,6 +14726,8 @@ pub enum SpellReductionAmount {
     /// One generic mana for each distinct card type shared with a linked exiled card.
     SharedTypesWithLinkedExile,
     Fixed(u32),
+    /// Reduce generic mana only when the chosen alternative is Dash.
+    Dash(u32),
     /// Apply a printed reduction to matching mana first, then generic mana.
     Mana(ManaCost),
     Attackers {
@@ -18187,6 +18191,9 @@ impl Card {
     }
     pub fn is_legendary(self) -> bool {
         self.info().legendary
+    }
+    pub fn dash_cost(self) -> Option<ManaCost> {
+        authored::extras(self).dash_cost
     }
     pub fn has_devoid(self) -> bool {
         authored::rules(self).is_some_and(|rules| rules.extras.devoid)

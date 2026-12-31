@@ -651,6 +651,7 @@ fn choose(observation: &Observation, actions: &[Action], attempts: &AttackAttemp
             | Action::AnnounceWarp { .. }
             | Action::AnnounceBlitz { .. }
             | Action::AnnounceBlitzWithOrigin { .. }
+            | Action::AnnounceDash { .. }
             | Action::AnnounceGrantedWarp { .. }
             | Action::AnnounceDisguise { .. }
             | Action::AnnounceLinkedAlternative { .. }

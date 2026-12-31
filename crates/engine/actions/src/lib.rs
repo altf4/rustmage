@@ -120,6 +120,7 @@ pub enum CastMethod {
     LibraryLife,
     Madness,
     Blitz,
+    Dash,
     Cleave,
     Mutate,
 }
@@ -967,6 +968,7 @@ define_actions! {
     AnnounceGraveyardFlashSurcharge { card: CardId },
     AnnounceWarp { card: CardId },
     AnnounceBlitz { object: ObjectRef },
+    AnnounceDash { object: ObjectRef, face: CastFace, origin: PaidCastOrigin, flash_surcharge: bool },
     AnnounceBlitzWithOrigin { object: ObjectRef, origin: PaidCastOrigin, flash_surcharge: bool },
     AnnounceGrantedWarp {
         card: CardId,

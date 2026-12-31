@@ -142,6 +142,7 @@ pub(super) struct EntryMove {
     pub cast_origin: Option<Zone>,
     pub warp_controller: Option<Player>,
     pub blitz_paid: bool,
+    pub dash_paid: bool,
     pub kicker_count: u8,
     pub bargained: bool,
     pub x: u32,
@@ -324,6 +325,7 @@ pub(super) enum EntryCleanup {
         ability: u16,
     },
     TemporaryStatsThenSacrifice(Stats),
+    NextEndStepReturnToOwnerHand,
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -410,6 +412,8 @@ impl EntryMove {
             Some(CastMarker::Impending)
         } else if self.blitz_paid {
             Some(CastMarker::Blitz)
+        } else if self.dash_paid {
+            Some(CastMarker::Dash)
         } else if self.warp_controller.is_some() && self.cast_origin.is_some() {
             Some(CastMarker::Warp)
         } else if self.cast_event.as_ref().is_some_and(|cast| cast.escaped) {
@@ -861,6 +865,7 @@ impl EntryMove {
             cast_origin: None,
             warp_controller: None,
             blitz_paid: false,
+            dash_paid: false,
             kicker_count: 0,
             bargained: false,
             x: 0,
@@ -2969,6 +2974,11 @@ impl Game {
                         recipients,
                         temporary_tokens::TokenCleanup::NextEndStepSacrifice,
                     );
+                }
+                EntryCleanup::NextEndStepReturnToOwnerHand => {
+                    for recipient in recipients {
+                        self.register_delayed_return_to_owner_hand(&packet.item, recipient);
+                    }
                 }
                 EntryCleanup::WatchDeath { ability } => {
                     self.watch_entered_creatures_dying(&packet.item, ability, recipients)

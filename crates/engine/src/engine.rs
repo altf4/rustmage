@@ -1055,6 +1055,7 @@ enum CopyKind {
 enum CastMarker {
     Warp,
     Blitz,
+    Dash,
     Escape,
     Impending,
 }
@@ -6496,6 +6497,7 @@ impl Game {
             Action::AnnounceGraveyardFace { origin, .. }
             | Action::AnnounceFreeWithOrigin { origin, .. }
             | Action::AnnounceBlitzWithOrigin { origin, .. }
+            | Action::AnnounceDash { origin, .. }
             | Action::AnnounceCleave { origin, .. }
             | Action::AnnounceMutate { origin, .. }
             | Action::AnnounceWebSlinging { origin, .. }
@@ -6639,6 +6641,7 @@ impl Game {
             | Action::AnnounceLibraryTop { object, .. }
             | Action::AnnounceBlitz { object }
             | Action::AnnounceBlitzWithOrigin { object, .. }
+            | Action::AnnounceDash { object, .. }
             | Action::AnnounceLinkedAlternative { object, .. }
             | Action::BeginRoomUnlock { object, .. }
             | Action::AnnounceForetell { object }
@@ -11638,6 +11641,25 @@ impl Game {
                 method,
             } => {
                 self.start_linked_alternative(actor, object, source, method);
+            }
+            Action::AnnounceDash {
+                object,
+                face,
+                origin,
+                flash_surcharge,
+            } => {
+                let cost = face
+                    .definition(self.state.objects[object.card as usize].card)
+                    .and_then(Card::dash_cost)
+                    .ok_or(Error::InvalidState("approved Dash cost"))?;
+                self.start_paid_cast_alternative(
+                    actor,
+                    object.card,
+                    face,
+                    PaidCastAlternative::Dash(cost),
+                    flash_surcharge,
+                    origin,
+                );
             }
             Action::AnnounceBlitzWithOrigin {
                 object,
