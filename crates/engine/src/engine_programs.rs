@@ -6525,6 +6525,7 @@ impl Game {
                     }
                     | Instruction::DrawTargetControllerIfNotAttacking
                     | Instruction::ManifestDreadForTargetController
+                    | Instruction::ManifestLibraryTopForTargetController
                     | Instruction::DrawIfTargetLegendaryKind(_)
                     | Instruction::LoseLifeTargetCardManaValue(_)
                     | Instruction::May {
@@ -9595,10 +9596,29 @@ impl Game {
                 Instruction::CloakShuffledRememberedExile => {
                     self.cloak_shuffled_remembered_exile(item.controller);
                 }
-                Instruction::ManifestLibraryTop => {
-                    if let Some(movement) = self
-                        .top_library_card(item.controller)
-                        .and_then(|id| self.manifest_entry(self.object_ref(id), item.controller))
+                Instruction::BecomeCreatureAura => {
+                    if let Some(source) = item.source {
+                        self.become_creature_aura(source.object);
+                    }
+                }
+                Instruction::ManifestShuffledSourceAndLibraryTop => {
+                    self.manifest_shuffled_source_and_top(&item);
+                }
+                Instruction::ManifestShuffledTargetGraveyardCreatures => {
+                    if let Some(owner) = self.program_players(PlayerSet::Targeted, &item).next() {
+                        self.manifest_shuffled_graveyard_creatures(item.controller, owner);
+                    }
+                }
+                Instruction::ManifestLibraryTop | Instruction::ManifestLibraryTopForTargetController => {
+                    let player = if instruction == Instruction::ManifestLibraryTop {
+                        Some(item.controller)
+                    } else {
+                        self.program_players(PlayerSet::TargetController, &item).next()
+                    };
+                    if let Some(player) = player
+                        && let Some(movement) = self
+                        .top_library_card(player)
+                        .and_then(|id| self.manifest_entry(self.object_ref(id), player))
                     {
                         self.stage_entries(vec![movement], None);
                     }
@@ -17027,6 +17047,18 @@ impl Game {
                             spec,
                             characteristic_layers::AnimationTypeMode::AddCreature,
                         );
+                    }
+                }
+                Instruction::PutEntryResultCounters { kind, amount } => {
+                    if let Some(recipient) = self.captured_entry_result() {
+                        let amount = u64::try_from(self.item_amount(amount, &item))
+                            .capacity("entry counter amount exhausted");
+                        if amount != 0 {
+                            self.effect_counters(
+                                vec![(recipient, Counters::of(kind, amount))],
+                                replacements::ResumeMode::Program,
+                            );
+                        }
                     }
                 }
                 Instruction::PutEntryResultCountersIfKinds {

@@ -1,6 +1,6 @@
 //! Resolution-created Aura forms and their abilities are not copiable values.
 //! Land forms retain printed abilities and grant abilities to a land. Creature
-//! forms instead blank the returning card and grant an activation to that Aura.
+//! forms may preserve printed abilities or replace them with an activation.
 use super::ability_order::{
     GrantedAbilityKey, GrantedAbilityKind, GrantedManaAbility, LayerSixAction, LayerSixEffect,
     ManaGrantOrigin,
@@ -14,6 +14,8 @@ use crate::cards::LandAuraSpec;
 pub(super) enum Spec {
     /// Enchant creature, ending on detachment. The creature keeps its abilities.
     Bestow,
+    /// Enchant creature for this incarnation, even if it becomes unattached.
+    Creature,
     Land(&'static LandAuraSpec),
     ControlledCreature {
         activation: u16,
@@ -23,7 +25,7 @@ pub(super) enum Spec {
 impl Spec {
     pub(super) fn activation(self) -> u16 {
         match self {
-            Self::Bestow => unreachable!("bestow grants no activation"),
+            Self::Bestow | Self::Creature => unreachable!("this Aura form grants no activation"),
             Self::Land(spec) => spec.activation,
             Self::ControlledCreature { activation } => activation,
         }
@@ -48,7 +50,8 @@ pub(super) fn install(
     spec: Spec,
 ) {
     debug_assert!(
-        spec == Spec::Bestow || definition.self_granted_activation_template(spec.activation())
+        matches!(spec, Spec::Bestow | Spec::Creature)
+            || definition.self_granted_activation_template(spec.activation())
     );
     if let Spec::ControlledCreature { .. } = spec {
         roles
@@ -124,7 +127,7 @@ pub(super) fn matches_recipient<W: CharacteristicWorld + ?Sized>(
     id: CardId,
 ) -> bool {
     match spec {
-        Spec::Bestow => world.kinds(id) & 1 != 0,
+        Spec::Bestow | Spec::Creature => world.kinds(id) & 1 != 0,
         Spec::ControlledCreature { .. } => {
             world.object(id).controller == controller && world.kinds(id) & 1 != 0
         }
@@ -241,6 +244,31 @@ impl entries::EntryMove {
     }
 }
 
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl Game {
+    pub(super) fn become_creature_aura(&mut self, source: ObjectRef) {
+        if !self.on_battlefield(source.card) || self.object_ref(source.card) != source {
+            return;
+        }
+        let definition = self.state.objects[source.card as usize].card;
+        let timestamp = self.next_role_timestamp();
+        let roles = self.state.roles.get_or_insert_default();
+        // Copied entry triggers can resolve independently. Replace the previous
+        // grant's timestamp so intervening ability removal resolves in layer six.
+        if let Some(rows) = &mut roles.returned_auras {
+            rows.retain(|row| row.object != source || row.spec != Spec::Creature);
+        }
+        install(
+            roles,
+            &mut self.state.attachment_sources,
+            source,
+            timestamp,
+            definition,
+            Spec::Creature,
+        );
+    }
+}
+
 pub(super) fn append_effects<W: CharacteristicWorld + ?Sized>(
     world: &W,
     effects: &mut Vec<LayerSixEffect>,
@@ -259,9 +287,9 @@ pub(super) fn append_effects<W: CharacteristicWorld + ?Sized>(
         }
         // Creature Auras acquire an activation on themselves via the ordinary
         // self-grant row at this timestamp. Its availability also tracks enchant.
-        let Spec::Land(spec) = row.spec else {
+        if !matches!(row.spec, Spec::Land(_) | Spec::Creature) {
             continue;
-        };
+        }
         effects.push(LayerSixEffect {
             provider: None,
             started_earlier: true,
@@ -269,6 +297,9 @@ pub(super) fn append_effects<W: CharacteristicWorld + ?Sized>(
             recipients: vec![source.card],
             action: LayerSixAction::GrantSelf(row.timestamp),
         });
+        let Spec::Land(spec) = row.spec else {
+            continue;
+        };
         let Some(land) = object.attached_to else {
             continue;
         };

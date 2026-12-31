@@ -33,8 +33,14 @@ impl Game {
             return;
         }
         ids.sort_unstable();
+        let cohort = self.exile_face_down_pile(&ids);
+        self.state.active_resolution_mut().remembered_objects =
+            (!cohort.is_empty()).then(|| cohort.into());
+    }
+
+    fn exile_face_down_pile(&mut self, ids: &[CardId]) -> Vec<ObjectRef> {
         let sources = self.death_trigger_sources();
-        let events = self.move_objects_raw(&ids, Zone::Exile);
+        let events = self.move_objects_raw(ids, Zone::Exile);
         let cohort: Vec<_> = events
             .iter()
             .filter(|event| event.moved && event.destination == Zone::Exile && event.was_card)
@@ -49,9 +55,60 @@ impl Game {
             self.remember_face_down_exile(object, 0, None);
         }
         self.group_face_down_exiles(cohort.iter().copied());
-        self.state.active_resolution_mut().remembered_objects =
-            (!cohort.is_empty()).then(|| cohort.into());
         self.finish_zone_events(&events, &sources);
+        cohort
+    }
+
+    pub(super) fn manifest_shuffled_source_and_top(&mut self, item: &SpellView) {
+        let mut ids = Vec::with_capacity(2);
+        if let Some(source) = item.source
+            && self.on_battlefield(source.id)
+            && self.object_ref(source.id) == source.object
+        {
+            ids.push(source.id);
+        }
+        ids.extend(self.top_library_card(item.controller));
+        self.manifest_exile_pile(item.controller, &ids);
+    }
+
+    pub(super) fn manifest_shuffled_graveyard_creatures(
+        &mut self,
+        controller: Player,
+        owner: Player,
+    ) {
+        let ids: Vec<_> = self
+            .state
+            .objects
+            .iter()
+            .enumerate()
+            .filter(|(id, card)| {
+                card.zone == Zone::Graveyard
+                    && card.owner == owner
+                    && card.is_card()
+                    && self.is_creature(*id as CardId)
+            })
+            .map(|(id, _)| id as CardId)
+            .collect();
+        self.manifest_exile_pile(controller, &ids);
+    }
+
+    fn manifest_exile_pile(&mut self, controller: Player, ids: &[CardId]) {
+        if ids.is_empty() {
+            return;
+        }
+        let mut pile = self.exile_face_down_pile(ids);
+        self.state.rng.shuffle(&mut pile);
+        // All cards come from exile, so the pile enters simultaneously. New
+        // public slots prevent earlier card IDs from disclosing the shuffle.
+        let moves: Vec<_> = pile
+            .into_iter()
+            .filter_map(|object| {
+                self.hidden_face_down_entry(object, controller, FaceDownCause::Manifest)
+            })
+            .collect();
+        if !moves.is_empty() {
+            self.stage_entries(moves, None);
+        }
     }
 
     pub(super) fn cloak_shuffled_remembered_exile(&mut self, controller: Player) {

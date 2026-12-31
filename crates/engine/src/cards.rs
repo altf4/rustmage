@@ -2450,6 +2450,8 @@ pub enum LibraryPickDestination {
         counters: &'static [(CounterKind, u64)],
     },
     Cloak,
+    /// Manifest the private selection before placing any optional bottom remainder.
+    Manifest,
     LandsTappedRestHand,
     Graveyard,
     Hideaway,
@@ -8019,6 +8021,14 @@ pub enum Instruction {
     TriggerWhenTargetDiesThisTurn(u16),
     /// Manifest the top card of your library without looking at another card.
     ManifestLibraryTop,
+    /// Use the targeted permanent's controller at resolution, including its last known controller.
+    ManifestLibraryTopForTargetController,
+    /// Exile the exact source and the top card face down, then shuffle and manifest the pile.
+    ManifestShuffledSourceAndLibraryTop,
+    /// Exile a targeted player's creature cards face down, then shuffle and manifest the pile.
+    ManifestShuffledTargetGraveyardCreatures,
+    /// The exact source becomes an Aura with enchant creature, retaining its other abilities.
+    BecomeCreatureAura,
     /// Cloak the top card of the selected player's library under your control.
     CloakLibraryTop(PlayerSet),
     /// Shuffle the exact face-down exile receipts from the preceding choice, then cloak them.
@@ -9555,6 +9565,11 @@ pub enum Instruction {
     AnimateEntryResultIfSubtype {
         subtype: &'static str,
         spec: AnimationSpec,
+    },
+    /// Put counters on the exact successful entry, after it enters.
+    PutEntryResultCounters {
+        kind: CounterKind,
+        amount: AmountValue,
     },
     PutEntryResultCountersIfKinds {
         kinds: u16,
@@ -11787,6 +11802,7 @@ impl Instruction {
                 threshold: value, ..
             }
             | Self::ReturnGraveyardCreaturesAtMostWithDelayedStep { maximum: value, .. }
+            | Self::PutEntryResultCounters { amount: value, .. }
             | Self::PutCountersOnManifested { amount: value, .. }
             | Self::PutCounters { amount: value, .. }
             | Self::Bolster(value)
