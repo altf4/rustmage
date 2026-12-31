@@ -1549,6 +1549,7 @@ impl Game {
                     .unwrap_or(i128::MAX)
             }
             StatValue::NoncombatDamageDealtByColorThisTurn(color) => {
+                mandatory_loops::reads_damage_total();
                 i128::try_from(world.damage_turn(owner).dealt_by_color[color.index()])
                     .capacity("noncombat damage history representation exhausted")
             }
@@ -1949,8 +1950,14 @@ impl Game {
             AmountValue::Fixed(n) | AmountValue::MadnessXOr(n) => u128::from(n),
             AmountValue::SourceMutations => u128::from(self.mutation_count(source)),
             AmountValue::CrewContributorCount => self.crew_contributors(source).len() as u128,
-            AmountValue::SourceDamageReceivedThisTurn => self.damage_received_this_turn(source),
-            AmountValue::SourceDamageDealtThisTurn => self.damage_dealt_this_turn(source),
+            AmountValue::SourceDamageReceivedThisTurn => {
+                mandatory_loops::reads_damage_total();
+                self.damage_received_this_turn(source)
+            }
+            AmountValue::SourceDamageDealtThisTurn => {
+                mandatory_loops::reads_damage_total();
+                self.damage_dealt_this_turn(source)
+            }
             AmountValue::CraftMaterialManaValue => self
                 .crafted_exiled_cards(source)
                 .into_iter()

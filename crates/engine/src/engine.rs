@@ -6273,7 +6273,7 @@ impl Game {
                     }
                 });
             }
-            if self.prove_mandatory_exile_loop() {
+            if self.prove_mandatory_exile_loop() || self.prove_mandatory_damage_loop() {
                 self.state.outcome = Some(Outcome::Draw);
                 self.state.pending = Pending::Terminal;
             }

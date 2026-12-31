@@ -1,4 +1,4 @@
-//! Conservative CR104.4b proof for closed, pure exile/return cycles.
+//! Conservative CR104.4b proofs for closed exile/return and damage cycles.
 //!
 //! This is not a decision-count heuristic. Unsupported programs, optional
 //! choices and any unexplained state change leave the game running normally.
@@ -356,5 +356,124 @@ impl Game {
             }
         }
         false
+    }
+}
+
+// A loop may increase the recorded damage even though every player is
+// protected. A guard, cost reduction or other rule reading one of those
+// totals could eventually offer an escape. Track those reads throughout
+// both the legal menu and resolution, including projected payment worlds.
+thread_local! {
+    static DAMAGE_TOTAL_READ: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
+}
+
+pub(super) fn reads_damage_total() {
+    if DAMAGE_TOTAL_READ.get().is_some() {
+        DAMAGE_TOTAL_READ.set(Some(true));
+    }
+}
+
+impl Game {
+    pub(super) fn prove_mandatory_damage_loop(&self) -> bool {
+        if self
+            .state
+            .delayed_target_events
+            .as_ref()
+            .is_none_or(|rows| rows.len() < 2)
+            || self
+                .state
+                .stack
+                .last()
+                .is_none_or(|item| item.damage_received.is_none())
+            || self.state.pending != Pending::Priority
+            || self.state.passes != 0
+            || self.state.outcome.is_some()
+        {
+            return false;
+        }
+        auto_tap::limits::manual_only();
+        let prior = DAMAGE_TOTAL_READ.replace(Some(false));
+        let result = transaction::capture(|| self.closed_damage_cycle());
+        let read = DAMAGE_TOTAL_READ.replace(prior);
+        read == Some(false) && matches!(result, Ok(Some(())))
+    }
+
+    /// Require an uninterrupted resolution with no choices for either seat.
+    /// Incomplete menus and suspended replacements cannot establish a loop.
+    fn resolve_forced_damage_watch(&mut self) -> Option<DamageReceivedView> {
+        let item = self.state.stack.last()?;
+        let hit = item.damage_received.as_deref()?.clone();
+        if !matches!(item.kind, StackKind::TriggeredAbility { .. })
+            || item.event_object.as_ref()?.object != hit.recipient
+            || item.id.checked_add(1)? != self.state.next_stack_id
+            || !matches!(
+                item.program(),
+                Some((
+                    _,
+                    [Instruction::EventObjectDamagesOtherCreaturesAndPlayers(
+                        AmountValue::DamageReceivedAmount
+                    )]
+                ))
+            )
+        {
+            return None;
+        }
+        for _ in 0..2 {
+            if self.state.pending != Pending::Priority
+                || self.check_work(|| {
+                    self.visit_actions(|a| !matches!(a, Action::Concede | Action::Pass))
+                })?
+            {
+                return None;
+            }
+            self.apply_transaction(self.semantic_actor()?, Action::Pass)
+                .ok()?;
+        }
+        Some(hit)
+    }
+
+    fn closed_damage_cycle(&self) -> Option<()> {
+        let mut probe = self.clone();
+        let a = probe.resolve_forced_damage_watch()?;
+        let b = probe.resolve_forced_damage_watch()?;
+        if a.recipient == b.recipient || a.amount == 0 || a.amount != b.amount {
+            return None;
+        }
+        let mut expected = self.state.clone();
+        for (from, to) in [(a.recipient, b.recipient), (b.recipient, a.recipient)] {
+            // Marks are read by lethal and excess calculations. Additional
+            // marks leave both answers unchanged only once lethal is reached.
+            if !self.on_battlefield(from.card)
+                || self.object_ref(from.card) != from
+                || !self.is_creature(from.card)
+                || self.lethal_damage_to_creature(from.card, false) != 0
+                || !self.keywords(from.card).contains(Keywords::INDESTRUCTIBLE)
+            {
+                return None;
+            }
+            let damage = &mut expected.objects[to.card as usize].damage;
+            *damage = damage.checked_add(i128::try_from(a.amount).ok()?)?;
+            // Require both exact source/recipient rows to exist already.
+            // All event flags and controller/type histories must be stable.
+            let row = expected
+                .permanent_damage_history
+                .as_mut()?
+                .iter_mut()
+                .find(|row| row.view.source == from && row.view.recipient == to)?;
+            row.view.amount = row.view.amount.checked_add(a.amount)?;
+            let source = self.damage_source(from.card);
+            damage_triggers::add_noncombat_color_totals(
+                &mut expected.players[source.controller.index()]
+                    .noncombat_damage_dealt_by_color_this_turn,
+                source.facts.colors(),
+                a.amount,
+            );
+        }
+        // The same exact trigger must recur, including its full frozen
+        // packet. No differences in life, spendable shields, choices, lower
+        // stack items, hidden information or any other state are admitted.
+        expected.stack.last_mut()?.id = expected.next_stack_id.checked_add(1)?;
+        expected.next_stack_id = expected.next_stack_id.checked_add(2)?;
+        (probe.state == expected).then_some(())
     }
 }
