@@ -16,6 +16,16 @@ struct Groups {
 
 impl Groups {
     fn insert(&mut self, state: &State, id: CardId, interchangeable: bool) -> Option<usize> {
+        self.insert_with_reserve(state, id, interchangeable, 0)
+    }
+
+    fn insert_with_reserve(
+        &mut self,
+        state: &State,
+        id: CardId,
+        interchangeable: bool,
+        reserve: usize,
+    ) -> Option<usize> {
         if interchangeable
             && let Some(index) = self.first.iter().enumerate().position(|(i, &other)| {
                 self.shared & (1 << i) != 0
@@ -25,7 +35,7 @@ impl Groups {
             return Some(index);
         }
         let index = self.first.len();
-        if index == CLASSES {
+        if index >= CLASSES - reserve {
             return None;
         }
         if interchangeable {
@@ -130,6 +140,30 @@ impl Game {
                 .all(|o| o.card.static_ability_groups().is_empty())
     }
 
+    pub(super) fn free_block_witnesses(
+        &self,
+        selected: &blocking::BlockSelections,
+        taxes: &combat_restrictions::BlockTaxes,
+    ) -> Vec<CardId> {
+        // Give possible animation effects the same separate search budget
+        // as the optimizer. Untapped lands cannot crowd out later creatures.
+        let mut extra = 0;
+        let candidates = legality_work::rows(&self.state.objects)
+            .iter()
+            .enumerate()
+            .filter_map(|(index, object)| {
+                let id = index as CardId;
+                (object.zone == Zone::Battlefield
+                    && object.controller != self.state.active
+                    && !object.tapped
+                    && selected.used(id) == 0
+                    && taxes.for_blocker(id) == 0
+                    && self.combat_candidate(id, 1, false, &mut extra))
+                .then_some(id)
+            });
+        self.block_witnesses(candidates, None)
+    }
+
     pub(super) fn block_target_witnesses(&self, started: &[bool]) -> Vec<CardId> {
         // An unstarted target may be the last open member of a long row of
         // identical attackers. Keep started targets in the search as well:
@@ -145,7 +179,7 @@ impl Game {
     /// Probe different evasion profiles and distinct on-card records before
     /// repeated bodies. External grants only affect the probe order. Every
     /// prospective pair still passes the complete live restriction check.
-    pub(super) fn block_witnesses(
+    fn block_witnesses(
         &self,
         candidates: impl Iterator<Item = CardId>,
         started: Option<&[bool]>,
@@ -170,16 +204,58 @@ impl Game {
                 ) << 3
                 | u8::from(keywords.contains(Keywords::MAX_ONE_BLOCKER)) << 4
         };
-        if let Some(roles) = &self.state.roles {
-            for grant in &roles.keyword_effects {
-                *grants.entry(linear::identity(Some(grant.recipient))) |=
-                    profile(grant.keywords.union(grant.rules));
+        // A full layer-six evaluation already accounts for counters, removal
+        // and independent grants. Otherwise index sparse receipts once instead
+        // of evaluating every ability provider against every creature.
+        let evaluation = self.evaluated_abilities();
+        if evaluation.is_none() {
+            use crate::cards::StaticAbilityFragment;
+            if let Some(roles) = &self.state.roles {
+                if let Some(rows) = &roles.delved_keywords {
+                    for &(recipient, keywords) in rows {
+                        *grants.entry(linear::identity(Some(recipient))) |= profile(keywords);
+                    }
+                }
+                for grant in &roles.keyword_effects {
+                    *grants.entry(linear::identity(Some(grant.recipient))) |=
+                        profile(grant.keywords.union(grant.rules));
+                }
+            }
+            if let Some(rows) = &self.state.copy_recipes {
+                for copy in rows {
+                    let extra = copy
+                        .recipe
+                        .overrides
+                        .map_or(Keywords::NONE, |row| row.keywords);
+                    *grants.entry(linear::identity(Some(copy.object))) |=
+                        profile(copy.recipe.intrinsic_keywords().union(extra));
+                }
+            }
+            for &id in &self.state.attachment_sources {
+                let source = &self.state.objects[id as usize];
+                if source.zone == Zone::Battlefield
+                    && let Some(recipient) = source.attached_to
+                {
+                    for fragment in source.card.static_fragments() {
+                        let keywords = match fragment {
+                            StaticAbilityFragment::AttachmentKeywords(keywords) => *keywords,
+                            StaticAbilityFragment::AttachmentConditionalBonus { bonus, .. } => {
+                                bonus.keywords
+                            }
+                            _ => continue,
+                        };
+                        *grants.entry(linear::identity(Some(recipient))) |= profile(keywords);
+                    }
+                }
             }
         }
         for id in candidates {
             let row = &self.state.objects[id as usize];
             let occupied = started.is_some_and(|slots| slots[id as usize]);
-            let keywords = row.card.keywords().union(row.gained_keywords);
+            let keywords = evaluation.as_ref().map_or_else(
+                || row.card.keywords().union(row.gained_keywords),
+                |layer| layer.result.objects[id as usize].keywords,
+            );
             // Only plain rows prove the restriction without a live query.
             // Other rows get a distinct occupied profile; the bounded pair
             // check still validates their actual maximum and minimum.
@@ -273,6 +349,15 @@ impl Game {
         // Share provider and equipment indexes across this visit only when a
         // blocker restriction actually consults live power or toughness.
         let query = std::cell::LazyCell::new(|| self.characteristic_query());
+        // Keep room for the exact witnesses used to reject a premature
+        // finish. They still pass all the ordinary pair and bundle checks.
+        // Reserve slots without reordering the emitted blocker rows.
+        let reserve = pair.is_none()
+            && s.objects.len() > CLASSES
+            && self.block_declaration_chooser() != s.active.other();
+        let witnesses =
+            reserve.then(|| linear::IdSet::cards(&self.free_block_witnesses(&selected, taxes)));
+        let mut remaining = witnesses.as_ref().map_or(0, linear::IdSet::len);
         let mut blockers = Groups::default();
         let mut rows: Vec<Vec<CardId>> = Vec::new();
         let mut extra = 0;
@@ -282,15 +367,21 @@ impl Game {
                 || b.zone != Zone::Battlefield
                 || b.controller != s.active.other()
                 || b.tapped
-                || pair.is_none() && !self.combat_candidate(blocker, 1, plain, &mut extra)
             {
+                continue;
+            }
+            if witnesses.as_ref().is_some_and(|ids| ids.contains(blocker)) {
+                remaining -= 1;
+            } else if pair.is_none() && !self.combat_candidate(blocker, 1, plain, &mut extra) {
                 continue;
             }
             let used = selected.used(blocker);
             if used != 0 && used >= self.blocker_capacity(blocker) {
                 continue;
             }
-            let Some(index) = blockers.insert(s, blocker, plain && used == 0) else {
+            let Some(index) =
+                blockers.insert_with_reserve(s, blocker, plain && used == 0, remaining)
+            else {
                 continue;
             };
             if index == rows.len() {

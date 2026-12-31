@@ -971,24 +971,8 @@ impl Game {
         for &(_, attacker) in chosen {
             started[attacker as usize] = true;
         }
-        // Give possible animation effects the same separate search budget
-        // as the optimizer. Untapped lands cannot crowd out later creatures.
-        let mut extra = 0;
-        let candidates = legality_work::rows(&self.state.objects)
-            .iter()
-            .enumerate()
-            .filter_map(|(index, object)| {
-                let id = index as CardId;
-                (object.zone == Zone::Battlefield
-                    && object.controller != self.state.active
-                    && !object.tapped
-                    && selected.used(id) == 0
-                    && taxes.for_blocker(id) == 0
-                    && self.combat_candidate(id, 1, false, &mut extra))
-                .then_some(id)
-            });
         let available: Vec<_> = self
-            .block_witnesses(candidates, None)
+            .free_block_witnesses(&selected, taxes)
             .into_iter()
             .filter(|&id| self.can_be_blocker(id))
             .collect();
