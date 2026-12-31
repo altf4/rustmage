@@ -81,5 +81,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "1190cb9713ac0ff1e296074761fd06bdf6800b31a2a5a69022a0eb4599cc8769"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::soulflayer_keeps_all_listed_keywords_only_from_paid_creatures"
+  ]
 }

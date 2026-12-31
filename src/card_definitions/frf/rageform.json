@@ -76,5 +76,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "149ab38b8b977dcb8b1f9b6336183c7a15bbac8bde3c69b9d64016d0b22035fe"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::rageform_attaches_after_entry_and_gives_double_strike_to_both_faces"
+  ]
 }

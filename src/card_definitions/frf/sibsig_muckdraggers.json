@@ -81,5 +81,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "ced26573f8f06457080f8f3d437b6785428a967444cb77f3af0e8f387774534d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::muckdraggers_return_only_a_surviving_creature_after_paying_delve"
+  ]
 }

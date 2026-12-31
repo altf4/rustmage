@@ -101,5 +101,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "b8fc85f6f7283e0911405b0cead54d2436d0a809f051537383ffdea4b2d67584"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::archfiend_lets_only_the_opponent_keep_up_to_two_at_their_end_step"
+  ]
 }

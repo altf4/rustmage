@@ -61,5 +61,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "eca4f80ea4128d3b5457f32850fd149c304fbd683c8a3228ee5228f2b23fffd9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::executioner_and_opponent_choose_their_own_sacrifices_before_either_dies"
+  ]
 }

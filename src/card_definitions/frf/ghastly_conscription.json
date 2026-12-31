@@ -86,5 +86,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "630e1b74d45ae0d7e276fa29de73fe92f14bce3fbaf1a49f8db9d112efad8b7d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::conscription_manifests_only_the_chosen_players_creatures_under_our_control"
+  ]
 }

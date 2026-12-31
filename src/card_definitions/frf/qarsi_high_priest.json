@@ -91,5 +91,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "195a032e70448f95b4daddbff7e6aae09b0ee3f3788dae932c578522ebdf20c3"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::priest_taps_and_sacrifices_another_creature_before_manifesting"
+  ]
 }

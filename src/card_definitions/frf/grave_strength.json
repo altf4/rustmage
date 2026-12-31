@@ -71,5 +71,8 @@
     "response_sha256": "68763df287d52a9a2d6f947f2fae674c56b8aa04784991e655219fae2ec9ea24",
     "oracle_text_sha256": "6feb9376e31d4e527bde71be51941da0a0e3af914ce6c687ce344d50253bd5bb"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "frf_black_red_cards::grave_strength_counts_old_and_new_creature_cards_after_milling"
+  ]
 }
