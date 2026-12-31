@@ -6905,6 +6905,16 @@ impl Game {
                 [self.state.active, self.state.active.other()]
                     .map(|player| (counts[player.index()] > 0).then_some(player))
             }
+            PlayerSet::RecordedDamagePlayers => {
+                let players = self
+                    .state
+                    .resolving
+                    .as_ref()
+                    .and_then(|resolution| resolution.facts.as_ref()?.damage.as_ref())
+                    .map_or(0, |damage| damage.players);
+                [self.state.active, self.state.active.other()]
+                    .map(|player| (players & (1 << player.index()) != 0).then_some(player))
+            }
             PlayerSet::PlayersAttackedBySource => {
                 let attacked = item
                     .source
@@ -19703,7 +19713,8 @@ impl Game {
                 }
                 Instruction::Damage { .. }
                 | Instruction::DamageByObject { .. }
-                | Instruction::DamagePlayers(_, _) => {
+                | Instruction::DamagePlayers(_, _)
+                | Instruction::DamageOpponentsRecordPlayers(_) => {
                     use crate::cards::{DamageActor, DamageMode};
                     let value = |n| {
                         i128::try_from(self.item_amount(n, &item))
@@ -19718,6 +19729,12 @@ impl Game {
                             Some(players),
                             value(amount),
                             DamageMode::Normal,
+                        ),
+                        Instruction::DamageOpponentsRecordPlayers(amount) => (
+                            self.program_damage_source(&item),
+                            Some(PlayerSet::Opponent),
+                            value(amount),
+                            DamageMode::Record(crate::cards::DamageRecord::Players),
                         ),
                         Instruction::DamageByObject { actor, players } => {
                             let Some(source) = self.damage_actor(&item, actor) else {

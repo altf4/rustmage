@@ -1319,6 +1319,8 @@ pub enum PlayerSet {
     TargetController,
     /// Each player for whom a prior instruction remembered a positive count.
     RememberedControllers,
+    /// Players who took positive damage in the recorded damage batch.
+    RecordedDamagePlayers,
     CastingPlayer,
     OtherThanCastingPlayer,
     /// Untargeted player frozen when the triggering event occurred.
@@ -9624,6 +9626,8 @@ pub enum Instruction {
     /// A lasting prohibition for actual player recipients of the remembered batch.
     DamagedPlayersCannotGainLifeForGame,
     DamagePlayers(PlayerSet, AmountValue),
+    /// Deal one damage batch to opponents, retaining its actual player recipients.
+    DamageOpponentsRecordPlayers(AmountValue),
     /// Damage the player or planeswalker the source is attacking.
     DamageAttackedPlayerOrPlaneswalker(i32),
     /// Deal damage to the exact battlefield object referenced by the event, without targeting.
@@ -11418,6 +11422,7 @@ impl Instruction {
             | Self::DamageDivided { total: value, .. }
             | Self::DamageForExcess(value)
             | Self::DamagePlayers(_, value)
+            | Self::DamageOpponentsRecordPlayers(value)
             | Self::Damage { amount: value, .. }
             | Self::DamageToEventObject { amount: value, .. }
             | Self::DamageWithController {

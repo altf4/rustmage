@@ -476,3 +476,90 @@ fn command_emblem_returns_each_exact_dead_card_under_its_control_at_the_next_end
     resolve_returns(&mut indexed);
     assert_eq!(indexed.snapshot(), game.snapshot());
 }
+
+#[test]
+fn only_actual_player_damage_recipients_get_the_emblem_after_an_untargeted_batch() {
+    const DAMAGE_EMBLEM: CardRules = CardRules {
+        effect: Effect::Spell(
+            TargetPlan::NONE,
+            &[
+                Instruction::DamageOpponentsRecordPlayers(AmountValue::Fixed(6)),
+                Instruction::CreateEmblems {
+                    players: PlayerSet::RecordedDamagePlayers,
+                    factory: EMBLEM,
+                },
+            ],
+        ),
+        ..CardRules::EMPTY
+    };
+    const REDIRECTION: CardRules = CardRules {
+        effect: Effect::Aura(TargetPlan::Single(TargetSpec::one(
+            TargetRule::YOUR_CREATURE,
+        ))),
+        aura: Some(AuraSpec::YOUR_CREATURE),
+        static_groups: &[StaticAbilityGroup {
+            line: 0,
+            first_layer: AbilityLayer::Rule,
+            fragments: &[StaticAbilityFragment::Replacement(
+                0,
+                ReplacementSpec::RedirectControllerDamageToEnchantedCreature,
+            )],
+        }],
+        ..CardRules::EMPTY
+    };
+    let spell = Card::from_name("Opt").unwrap();
+    let redirecting_aura = Card::from_name("Pacifism").unwrap();
+    let _rules = fixture_rules::activate(&[
+        (spell, &DAMAGE_EMBLEM),
+        (EMBLEM, &OPPONENT_EMBLEM),
+        (redirecting_aura, &REDIRECTION),
+    ]);
+    let caster = Player::P0;
+    let recipient = caster.other();
+    for (amount, protector) in [(6, None), (0, Some("The Wanderer")), (0, Some("Pacifism"))] {
+        let mut game = scenario(caster);
+        let redirect = put(&mut game, recipient, "Gigantosaurus", Zone::Battlefield);
+        if let Some(name) = protector {
+            let object = put(&mut game, recipient, name, Zone::Battlefield);
+            if name == "Pacifism" {
+                game.state.objects[object as usize].attached_to = Some(game.object_ref(redirect));
+            } else {
+                game.add_counter(object, CounterKind::Loyalty, 5);
+            }
+        }
+        let spell = put(&mut game, caster, spell.name(), Zone::Hand);
+        cast(&mut game, spell, None);
+        let saved = game.snapshot();
+        let actor = game.actor().unwrap();
+        let index = game
+            .legal_actions()
+            .iter()
+            .position(|action| *action == Action::Pass)
+            .unwrap();
+        let mut indexed = game.clone();
+        indexed.apply_index(actor, game.revision(), index).unwrap();
+        act(&mut game, Action::Pass);
+        settle(&mut game);
+        settle(&mut indexed);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+        assert_eq!(game.state.players[recipient.index()].life, 20 - amount);
+        assert_eq!(
+            game.object_view(redirect).damage,
+            if protector == Some("Pacifism") { 6 } else { 0 }
+        );
+        let emblems: Vec<_> = game
+            .state
+            .objects
+            .iter()
+            .filter(|object| object.card == EMBLEM && object.zone == Zone::Command)
+            .collect();
+        assert_eq!(emblems.len(), usize::from(amount > 0));
+        if let [emblem] = emblems.as_slice() {
+            assert_eq!((emblem.owner, emblem.controller), (recipient, recipient));
+        }
+        indexed.restore(&saved).unwrap();
+        act(&mut indexed, Action::Pass);
+        settle(&mut indexed);
+        assert_eq!(game.snapshot(), indexed.snapshot());
+    }
+}
