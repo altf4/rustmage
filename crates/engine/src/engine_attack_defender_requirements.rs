@@ -14,6 +14,7 @@ struct Route {
 struct AttackAssignments {
     edges: Vec<Vec<Route>>,
     potential: Vec<i128>,
+    directed_edges: usize,
 }
 
 impl AttackAssignments {
@@ -21,10 +22,13 @@ impl AttackAssignments {
         Self {
             edges: legality_work::table(Vec::new(), nodes),
             potential: legality_work::table(0, nodes),
+            directed_edges: 0,
         }
     }
 
     fn add(&mut self, from: usize, to: usize, capacity: usize, score: usize) {
+        legality_work::charge(2);
+        self.directed_edges += 2;
         let outgoing = self.edges[from].len();
         let incoming = self.edges[to].len();
         self.edges[from].push(Route {
@@ -44,9 +48,12 @@ impl AttackAssignments {
     fn initialize_distances(&mut self) {
         // All initially usable edges point forward through the route graph.
         // One topological pass handles their negative costs before Dijkstra.
-        for (from, routes) in self.edges.iter().enumerate() {
+        for (from, routes) in legality_work::rows(&self.edges).iter().enumerate() {
             legality_work::relation_reads(routes.len());
-            for route in routes.iter().filter(|route| route.capacity != 0) {
+            for route in legality_work::rows(routes)
+                .iter()
+                .filter(|route| route.capacity != 0)
+            {
                 self.potential[route.to] =
                     self.potential[route.to].min(self.potential[from] + route.cost);
             }
@@ -58,12 +65,20 @@ impl AttackAssignments {
         let mut previous = legality_work::table(None, self.edges.len());
         distances[0] = 0;
         let mut queue = BinaryHeap::from([Reverse((0, 0))]);
-        while let Some(Reverse((distance, from))) = queue.pop() {
+        let heap_levels = |len: usize| (usize::BITS - len.leading_zeros()) as usize;
+        // Reduced costs are nonnegative, so each vertex settles once.
+        // Each directed edge can add one entry, besides the initial seed.
+        for _ in 0..=self.directed_edges {
+            legality_work::charge(2 * heap_levels(queue.len()));
+            let Some(Reverse((distance, from))) = queue.pop() else {
+                break;
+            };
             if distance != distances[from] {
                 continue;
             }
-            legality_work::relation_reads(self.edges[from].len());
-            for (index, route) in self.edges[from].iter().enumerate() {
+            let routes = &self.edges[from];
+            legality_work::relation_reads(routes.len());
+            for (index, route) in legality_work::rows(routes).iter().enumerate() {
                 if route.capacity == 0 {
                     continue;
                 }
@@ -73,26 +88,34 @@ impl AttackAssignments {
                 if next < distances[route.to] {
                     distances[route.to] = next;
                     previous[route.to] = Some((from, index));
+                    legality_work::charge(heap_levels(queue.len() + 1));
                     queue.push(Reverse((next, route.to)));
                 }
             }
         }
+        debug_assert!(queue.is_empty());
         if distances[destination] == i128::MAX {
             return None;
         }
         let delta = distances[destination] + self.potential[destination] - self.potential[0];
+        legality_work::charge(distances.len());
         for (potential, distance) in self.potential.iter_mut().zip(distances) {
             if distance != i128::MAX {
                 *potential += distance;
             }
         }
         let mut to = destination;
-        while let Some((from, index)) = previous[to] {
+        for _ in 1..self.edges.len() {
+            let Some((from, index)) = previous[to] else {
+                break;
+            };
+            legality_work::charge(1);
             let reverse = self.edges[from][index].reverse;
             self.edges[from][index].capacity -= 1;
             self.edges[to][reverse].capacity += 1;
             to = from;
         }
+        debug_assert_eq!(to, 0);
         Some(-delta)
     }
 }
@@ -112,6 +135,7 @@ pub(super) fn maximum_specific_attack_matching(
     fixed_can_finish: bool,
     qualifying_bonus: usize,
 ) -> Option<usize> {
+    assert!(attackers.len() <= COMBATANTS);
     let mut slots = BTreeMap::new();
     let mut best = fixed_can_finish.then_some(fixed_score);
     for attacker in &attackers {
@@ -132,7 +156,9 @@ pub(super) fn maximum_specific_attack_matching(
                 );
         }
     }
-    let first_slot = 1 + attackers.len();
+    assert!(slots.len() <= COMBATANTS);
+    let attacker_count = attackers.len();
+    let first_slot = 1 + attacker_count;
     let qualifying = first_slot + slots.len();
     let destination = qualifying + 1;
     let mut assignments = AttackAssignments::new(destination + 1);
@@ -161,7 +187,11 @@ pub(super) fn maximum_specific_attack_matching(
     assignments.initialize_distances();
     let mut score = fixed_score as i128;
     let mut count = fixed_count;
-    while let Some(delta) = assignments.augment(destination) {
+    // Each augmentation consumes one of the source's attacker edges.
+    for _ in 0..attacker_count {
+        let Some(delta) = assignments.augment(destination) else {
+            break;
+        };
         score += delta;
         count += 1;
         if count >= minimum_count {
@@ -190,16 +220,5 @@ impl Game {
             .filter(|row| {
                 row.first_declaration_reached && row.next_controller_turn == Some(self.state.turn)
             })
-    }
-
-    pub(super) fn specific_defender_attack_score(
-        &self,
-        card: CardId,
-        defender: ObjectRef,
-    ) -> usize {
-        let attacker = self.object_ref(card);
-        self.active_planeswalker_attack_requirements()
-            .filter(|row| row.attacker == attacker && row.defender == defender)
-            .count()
     }
 }

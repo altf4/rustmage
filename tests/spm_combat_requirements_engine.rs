@@ -671,6 +671,55 @@ const COMPANY: CardRules = CardRules {
 };
 
 #[test]
+fn exact_walker_completion_scores_a_raw_attacker_beyond_the_bounded_inventory() {
+    let _rules = fixture_rules::activate(&[
+        (card("Liliana, Dreadhorde General"), &EXACT_DEFENDER),
+        (card("Elspeth, Storm Slayer"), &EXACT_DEFENDER),
+    ]);
+    let owner = Player::P0;
+    let attacker = owner.other();
+    let mut game = scenario(owner);
+    let first = walker(&mut game, owner);
+    let second = put(&mut game, owner, "Elspeth, Storm Slayer", Zone::Battlefield);
+    game.add_counter(second, CounterKind::Loyalty, 5);
+    let second = game.object_ref(second);
+    let early = put(&mut game, attacker, "Bear Cub", Zone::Battlefield);
+    for _ in 0..64 {
+        put(&mut game, attacker, "Grizzly Bears", Zone::Battlefield);
+    }
+    let late = put(&mut game, attacker, "Hill Giant", Zone::Battlefield);
+    require_exact_defender(&mut game, first, Some(early));
+    require_exact_defender(&mut game, second, Some(late));
+    advance_to_attackers_for(&mut game, attacker);
+
+    // The late attacker is a valid raw choice even though the menu omits
+    // it, and the other independently required attack remains mandatory.
+    reject(&mut game, Action::FinishAttackers);
+    let action = Action::AttackPlaneswalker {
+        card: late,
+        defender: second,
+    };
+    let menu = game.legal_action_space();
+    assert!(menu.manual_actions);
+    assert!(!game.legal_actions().contains(&action));
+    act(&mut game, action);
+    reject(&mut game, Action::FinishAttackers);
+    act(
+        &mut game,
+        Action::AttackPlaneswalker {
+            card: early,
+            defender: first,
+        },
+    );
+    finish_combat_choice(&mut game);
+    assert_eq!(game.state.attackers.len(), 2);
+    assert_eq!(
+        game.state.attackers[0].defender,
+        Some(CombatDefender::Planeswalker(second))
+    );
+}
+
+#[test]
 fn a_taxable_lone_attacker_can_use_the_required_walker_attacker_as_its_companion() {
     let _rules = fixture_rules::activate(&[
         (card("Liliana, Dreadhorde General"), &EXACT_DEFENDER),
