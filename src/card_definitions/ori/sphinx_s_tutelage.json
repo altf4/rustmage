@@ -101,5 +101,9 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "f98b25128eef3d9bb3c34eb8a7099d2811c5620ab1305a944eb77faaea9571e0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::sphinxs_tutelage_draws_then_discards_and_mills_until_a_pair_stops_matching",
+    "dsk_tamiyo_chapters_engine::shared_nonland_colors_repeat_exact_mills_only_from_public_results"
+  ]
 }

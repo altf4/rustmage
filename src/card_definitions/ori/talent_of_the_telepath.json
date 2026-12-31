@@ -106,5 +106,12 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "9d2490a44a0aca37304067a39a99d640f23d81cf6f14b449d7dd94570f6e5101"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::talent_of_the_telepath_reveals_seven_and_casts_only_the_mastery_quota",
+    "soi_resolution_cast_engine::an_opposing_library_reveal_casts_exact_faces_with_a_live_resolution_quota",
+    "soi_resolution_cast_engine::a_revealed_spell_pays_its_discard_before_the_next_free_cast_fixes_x_at_zero",
+    "kld_library::public_opposing_library_offer_reconstructs_before_each_of_two_free_casts",
+    "kld_library::publicly_revealed_library_remainder_keeps_exact_evidence_during_zone_replacements"
+  ]
 }

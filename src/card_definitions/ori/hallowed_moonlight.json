@@ -96,5 +96,9 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "204b971b0b7075a63dd6cbdbdb1090fece79bd675968ef0774956f9afb3ab6c2"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::hallowed_moonlight_draws_and_exiles_token_entries_but_allows_a_creature_spell",
+    "priest_entries::inclusive_entry_exile_replaces_tokens_without_erasing_creation_or_real_casts"
+  ]
 }

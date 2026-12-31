@@ -111,5 +111,11 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "cc56e5082b42c90a6626fe48299e78c76653f5cc5d7f99416dfdaa8e747ba89d"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::psychic_rebuttal_copies_the_successfully_countered_spell_only_with_mastery",
+    "aer_countered_spell_engine::the_copy_offer_requires_a_successful_counter_and_samples_mastery_afterward",
+    "aer_countered_spell_engine::the_counter_targets_only_instant_or_sorcery_spells_actually_targeting_you",
+    "kld_spells::a_countered_spells_public_template_survives_the_optional_copy_fork"
+  ]
 }

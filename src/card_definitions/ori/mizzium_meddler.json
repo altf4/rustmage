@@ -71,5 +71,11 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "ebef9f0b4d2810823b5699c530aef8b11fbb85b83cd929993ffd384b5c29364f"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::mizzium_meddler_can_take_the_exact_target_of_a_spell_cast_in_response",
+    "war_tomik_engine::the_resolving_player_can_redirect_only_one_occurrence_to_the_live_source",
+    "war_tomik_engine::redirecting_an_activated_ability_notifies_its_controllers_target_observer",
+    "kld_spells::a_forced_single_retarget_has_a_public_exact_recipient_and_replays_once"
+  ]
 }

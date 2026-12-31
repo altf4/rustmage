@@ -56,5 +56,10 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "47defef4b95d63081403c74c09677fb881b66da2c4edebdfabeb03df42360a85"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::willbreaker_acquires_the_opponent_creature_until_its_source_leaves",
+    "dmu_power_control_engine::opposing_creatures_are_acquired_once_per_spell_and_control_is_exact",
+    "dmu_power_control_engine::a_spell_copy_and_activated_ability_acquire_their_own_opposing_target"
+  ]
 }

@@ -106,5 +106,11 @@
     "response_sha256": "5e627cf2bcdd08e4884f1e106e4e0f37e1f9cb9eb6405036b61867d65ad45f5e",
     "oracle_text_sha256": "6b9df28ee6b7275937b8f1207bc717c205dba427a0e015b59ae3289a916af8d2"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "ori_white_blue_cards::alhammarret_reveals_the_opposing_hand_and_restricts_only_the_named_spell",
+    "named_protection::an_entry_reveals_both_copies_and_its_name_ban_follows_control",
+    "named_protection::an_all_land_reveal_is_public_and_skips_the_name_decision",
+    "named_protection::the_opposing_hand_is_revealed_only_if_its_entry_replacement_applies"
+  ]
 }
