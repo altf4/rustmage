@@ -657,6 +657,10 @@ name = "frf_scenarios"
 path = "tests/suite_frf_scenarios.rs"
 
 [[test]]
+name = "frf_complete_games"
+path = "tests/frf_complete_games.rs"
+
+[[test]]
 name = "dtk_scenarios"
 path = "tests/suite_dtk_scenarios.rs"
 
