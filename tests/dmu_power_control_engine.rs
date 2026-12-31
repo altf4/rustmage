@@ -382,6 +382,14 @@ fn an_attack_trigger_uses_signed_departure_power_and_the_frozen_defender() {
     }
 }
 
+const COPY_TARGETS_FOR_OBSERVER_TEST: CardRules = CardRules {
+    effect: Effect::Spell(
+        TargetPlan::Single(TargetSpec::one(TargetRule::YOUR_ABILITY)),
+        &[Instruction::COPY_TARGET_ABILITY],
+    ),
+    ..CardRules::EMPTY
+};
+
 #[test]
 fn many_friendly_ability_targets_do_not_project_unrelated_opposing_target_observers() {
     const ACTIVATOR: CardRules = CardRules {
@@ -399,6 +407,7 @@ fn many_friendly_ability_targets_do_not_project_unrelated_opposing_target_observ
     let _rules = fixture_rules::activate(&[
         (Card::HillGiant, &TARGET_OBSERVER),
         (Card::GrizzlyBears, &ACTIVATOR),
+        (Card::Shock, &COPY_TARGETS_FOR_OBSERVER_TEST),
     ]);
     let player = Player::P0;
     for width in [8, 24] {
@@ -424,22 +433,28 @@ fn many_friendly_ability_targets_do_not_project_unrelated_opposing_target_observ
         if matches!(game.state.pending, Pending::Targets { .. }) {
             act(&mut game, Action::FinishTargets);
         }
-        let (index, payment) = game
+        pay(&mut game);
+        let original = game.state.stack[0].id;
+        let copier = spawn(&mut game, player, Card::Shock, Zone::Hand);
+        cast(&mut game, copier, Some(Target::Stack(original)));
+        pass_pair(&mut game);
+        let action = Action::FinishStackTargets;
+        let index = game
             .legal_actions()
-            .into_iter()
-            .enumerate()
-            .find(|(_, action)| matches!(action, Action::PayCosts { .. }))
+            .iter()
+            .position(|candidate| *candidate == action)
             .unwrap();
         let mut indexed = game.clone();
         Game::take_activation_target_source_views();
-        act(&mut game, payment);
+        act(&mut game, action);
         assert_eq!(Game::take_activation_target_source_views(), 0);
         indexed
             .apply_index(player, indexed.revision(), index)
             .unwrap();
         assert_eq!(Game::take_activation_target_source_views(), 0);
         assert!(indexed.snapshot() == game.snapshot());
-        assert_eq!(game.state.stack.len(), 1);
-        assert_eq!(game.state.stack[0].targets.len(), width);
+        assert_eq!(game.state.stack.len(), 2);
+        assert!(game.state.stack[1].is_copy);
+        assert_eq!(game.state.stack[1].targets.len(), width);
     }
 }
