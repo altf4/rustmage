@@ -365,3 +365,71 @@ fn sylvan_scrying_selects_nonbasic_land_and_reveals_the_card_taken_to_hand() {
             .contains(&game.object_ref(land))
     );
 }
+
+#[test]
+fn brutal_expulsion_returns_an_uncounterable_spell_and_exiles_even_after_prevented_damage() {
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut response = scenario(enemy);
+    let ceratops = put(&mut response, enemy, "Shifting Ceratops", Zone::Hand);
+    let expulsion = put(&mut response, player, "Brutal Expulsion", Zone::Hand);
+    cast(&mut response, ceratops, None);
+    act(&mut response, Action::Pass);
+    act(&mut response, Action::AnnounceCast { card: expulsion });
+    act(&mut response, Action::ChooseMode { mode: 0 });
+    act(
+        &mut response,
+        Action::ChooseTarget {
+            target: Target::Spell(ceratops),
+        },
+    );
+    pay(&mut response);
+    assert_eq!(response.object_view(expulsion).colors, 0);
+    settle(&mut response);
+    assert_eq!(response.object_view(ceratops).zone, Zone::Hand);
+
+    let mut game = scenario(player);
+    let expulsion = put(&mut game, player, "Brutal Expulsion", Zone::Hand);
+    let bear = put(&mut game, enemy, "Grizzly Bears", Zone::Battlefield);
+    let passage = put(&mut game, enemy, "Safe Passage", Zone::Hand);
+    let murder = put(&mut game, player, "Murder", Zone::Hand);
+    act(&mut game, Action::AnnounceCast { card: expulsion });
+    act(&mut game, Action::ChooseMode { mode: 1 });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Player(enemy),
+        },
+    );
+    act(&mut game, target(bear));
+    pay(&mut game);
+    act(&mut game, Action::Pass);
+    cast(&mut game, passage, None);
+    settle(&mut game);
+    assert_eq!(game.object_view(bear).damage, 0);
+    assert_eq!(game.object_view(bear).zone, Zone::Battlefield);
+    cast(&mut game, murder, Some(Target::Card(bear)));
+    settle(&mut game);
+    assert_eq!(game.object_view(bear).zone, Zone::Exile);
+}
+
+#[test]
+fn plated_crusher_has_trample_and_allows_its_own_controllers_target() {
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let crusher = put(&mut game, player, "Plated Crusher", Zone::Hand);
+    let growth = put(&mut game, player, "Giant Growth", Zone::Hand);
+    let murder = put(&mut game, enemy, "Murder", Zone::Hand);
+    cast(&mut game, crusher, None);
+    settle(&mut game);
+    let expected = Keywords::TRAMPLE.union(Keywords::HEXPROOF);
+    assert!(game.keywords(crusher).contains(expected));
+    assert_eq!(stats(&game, crusher), (7, 6));
+    let mut hostile = game.clone();
+    act(&mut hostile, Action::Pass);
+    reject(&mut hostile, Action::AnnounceCast { card: murder });
+    cast(&mut game, growth, Some(Target::Card(crusher)));
+    settle(&mut game);
+    assert_eq!(stats(&game, crusher), (10, 9));
+}

@@ -340,3 +340,42 @@ fn murasa_ranger_asks_once_per_land_and_only_paid_landfall_adds_two_counters() {
     assert_eq!(game.counter_count(ranger, CounterKind::PlusOne), 2);
     assert_eq!(game.state.players[player.index()].mana, payment);
 }
+
+#[test]
+fn retreat_to_kazandu_chooses_a_creature_target_for_counters_and_can_gain_life_without_one() {
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let retreat = put(&mut game, player, "Retreat to Kazandu", Zone::Battlefield);
+    let land = put(&mut game, player, "Forest", Zone::Hand);
+    let mut no_creatures = game.clone();
+    act(&mut no_creatures, Action::PlayLand { card: land });
+    reject(&mut no_creatures, Action::ChooseMode { mode: 0 });
+    if no_creatures
+        .legal_actions()
+        .contains(&Action::ChooseMode { mode: 1 })
+    {
+        act(&mut no_creatures, Action::ChooseMode { mode: 1 });
+    }
+    settle(&mut no_creatures);
+    assert_eq!(no_creatures.state.players[player.index()].life, 22);
+
+    let bear = put(&mut game, enemy, "Grizzly Bears", Zone::Battlefield);
+    act(&mut game, Action::PlayLand { card: land });
+    act(&mut game, Action::ChooseMode { mode: 0 });
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(retreat),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(bear),
+        },
+    );
+    settle(&mut game);
+    assert_eq!(game.counter_count(bear, CounterKind::PlusOne), 1);
+    assert_eq!(game.state.players[player.index()].life, 20);
+}

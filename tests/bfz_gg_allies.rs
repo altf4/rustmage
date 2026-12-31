@@ -310,3 +310,53 @@ fn dranas_emissary_drains_the_opponent_only_on_its_controllers_upkeep() {
         assert_eq!(game.state.players[enemy.index()].life, 20 - change);
     }
 }
+
+#[test]
+fn rally_reaches_non_allies_but_leaves_opponents_without_the_bonus_and_double_strike() {
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let rally = [
+        "Tajuru Beastmaster",
+        "Tajuru Warcaller",
+        "Resolute Blademaster",
+    ]
+    .map(|name| put(&mut game, player, name, Zone::Battlefield));
+    let bear = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    let foe = put(&mut game, enemy, "Grizzly Bears", Zone::Battlefield);
+    let ally = put(&mut game, player, "Zada's Commando", Zone::Hand);
+    cast(&mut game, ally, None);
+    passes(&mut game);
+    for _ in 0..2 {
+        choose(&mut game, |action| {
+            matches!(action, Action::PutTrigger { .. })
+        });
+    }
+    assert_eq!(game.state.stack.len(), 3);
+    settle(&mut game);
+    for own in rally.into_iter().chain([bear, ally]) {
+        assert!(game.keywords(own).contains(Keywords::DOUBLE_STRIKE));
+    }
+    assert_eq!(stats(&game, bear), (5, 5));
+    assert_eq!(stats(&game, foe), (2, 2));
+    assert!(!game.keywords(foe).contains(Keywords::DOUBLE_STRIKE));
+    let late = put(&mut game, player, "Grizzly Bears", Zone::Battlefield);
+    assert_eq!(stats(&game, late), (2, 2));
+    assert!(!game.keywords(late).contains(Keywords::DOUBLE_STRIKE));
+
+    game.begin_step(Step::BeginCombat);
+    passes(&mut game);
+    act(&mut game, Action::Attack { card: bear });
+    act(&mut game, Action::FinishAttackers);
+    passes(&mut game);
+    act(&mut game, Action::FinishBlockers);
+    passes(&mut game);
+    assert_eq!(game.state.step, Step::FirstStrikeDamage);
+    assert_eq!(game.state.players[enemy.index()].life, 15);
+    passes(&mut game);
+    assert_eq!(game.state.step, Step::CombatDamage);
+    assert_eq!(game.state.players[enemy.index()].life, 10);
+    game.finish_cleanup();
+    assert_eq!(stats(&game, bear), (2, 2));
+    assert!(!game.keywords(bear).contains(Keywords::DOUBLE_STRIKE));
+}

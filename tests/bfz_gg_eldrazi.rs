@@ -338,3 +338,251 @@ fn from_beyond_creates_a_scion_on_own_upkeep_and_sacrifices_before_its_eldrazi_s
             .contains(&game.object_ref(eldrazi))
     );
 }
+
+#[test]
+fn dust_stalker_checks_for_another_colorless_creature_at_each_end_step_and_again_on_resolution() {
+    let controller = Player::P1;
+    let enemy = controller.other();
+    for active in [controller, enemy] {
+        let mut game = scenario(active);
+        let stalker = put(&mut game, controller, "Dust Stalker", Zone::Battlefield);
+        put(&mut game, controller, "Bone Saw", Zone::Battlefield);
+        put(&mut game, controller, "Hill Giant", Zone::Battlefield);
+        let helper = put(&mut game, controller, "Dimensional Infiltrator", Zone::Hand);
+        game.begin_step(Step::End);
+        game.prepare_triggers();
+        assert_eq!(game.state.stack.len(), 1);
+
+        let mut alone = game.clone();
+        settle(&mut alone);
+        assert_eq!(alone.object_view(stalker).zone, Zone::Hand);
+
+        if active != controller {
+            act(&mut game, Action::Pass);
+        }
+        cast(&mut game, helper, None);
+        settle(&mut game);
+        assert_eq!(game.object_view(helper).zone, Zone::Battlefield);
+        assert_eq!(game.object_view(stalker).zone, Zone::Battlefield);
+        assert!(game.keywords(stalker).contains(Keywords::HASTE));
+    }
+}
+
+#[test]
+fn herald_discounts_its_devoid_spells_without_waiving_explicit_colorless_mana() {
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    put(&mut game, player, "Herald of Kozilek", Zone::Battlefield);
+    let [drone, colored, needs_colorless] = ["Stalking Drone", "Grizzly Bears", "Matter Reshaper"]
+        .map(|name| put(&mut game, player, name, Zone::Hand));
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 1, 0];
+    reject(&mut game, Action::AnnounceCast { card: colored });
+    let mut discounted = game.clone();
+    cast(&mut discounted, drone, None);
+    settle(&mut discounted);
+    assert!(discounted.on_battlefield(drone));
+    assert_eq!(discounted.object_view(drone).colors, 0);
+
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 2, 0];
+    reject(
+        &mut game,
+        Action::AnnounceCast {
+            card: needs_colorless,
+        },
+    );
+    game.state.players[player.index()].mana = [0, 0, 0, 0, 1, 1];
+    cast(&mut game, needs_colorless, None);
+    settle(&mut game);
+    assert!(game.on_battlefield(needs_colorless));
+
+    let mut opposing = scenario(enemy);
+    put(
+        &mut opposing,
+        player,
+        "Herald of Kozilek",
+        Zone::Battlefield,
+    );
+    let drone = put(&mut opposing, enemy, "Stalking Drone", Zone::Hand);
+    opposing.state.players[enemy.index()].mana = [0, 0, 0, 0, 1, 0];
+    reject(&mut opposing, Action::AnnounceCast { card: drone });
+}
+
+#[test]
+fn forerunner_grants_haste_to_an_opposing_colorless_creature_until_cleanup() {
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let forerunner = put(
+        &mut game,
+        player,
+        "Forerunner of Slaughter",
+        Zone::Battlefield,
+    );
+    let colored = put(&mut game, player, "Hill Giant", Zone::Battlefield);
+    let devoid = put(&mut game, enemy, "Stalking Drone", Zone::Battlefield);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: forerunner,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    reject(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(colored),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(devoid),
+        },
+    );
+    pay(&mut game);
+    settle(&mut game);
+    assert!(game.keywords(devoid).contains(Keywords::HASTE));
+    game.finish_cleanup();
+    assert!(!game.keywords(devoid).contains(Keywords::HASTE));
+}
+
+#[test]
+fn catacomb_sifter_scries_when_its_scion_dies_and_keeps_that_choice_private() {
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let sifter = put(&mut game, player, "Catacomb Sifter", Zone::Hand);
+    let first = put(&mut game, player, "Mountain", Zone::Library);
+    let shown = put(&mut game, player, "Island", Zone::Library);
+    cast(&mut game, sifter, None);
+    settle(&mut game);
+    let scion = game.controlled_token_ids(player).next().unwrap();
+    act(
+        &mut game,
+        Action::ActivateMana {
+            card: scion,
+            ability: 0,
+            payment: [0; 6],
+            counter_payment: Counters::default(),
+            production: [0, 0, 0, 0, 0, 1],
+        },
+    );
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    assert!(game.observe(enemy).library_selection.is_none());
+    let choice = Action::ArrangeLibrary {
+        card: shown,
+        destination: LibraryDestination::Bottom,
+    };
+    act(&mut game, choice);
+    settle(&mut game);
+    let library = &game.state.players[player.index()].library;
+    assert_eq!(library.first(), Some(&shown));
+    assert_eq!(library.last(), Some(&first));
+    assert!(game.observe(enemy).zone_reveals.is_empty());
+}
+
+#[test]
+fn brood_butcher_can_sacrifice_itself_as_part_of_bg_to_shrink_another_creature() {
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let butcher = put(&mut game, player, "Brood Butcher", Zone::Battlefield);
+    let bear = put(&mut game, enemy, "Grizzly Bears", Zone::Battlefield);
+    let payment = [0, 0, 1, 0, 1, 0];
+    game.state.players[player.index()].mana = payment;
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: butcher,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(
+        &mut game,
+        Action::ChooseTarget {
+            target: Target::Card(bear),
+        },
+    );
+    let source = game.object_ref(butcher);
+    act(&mut game, Action::ChooseAdditionalCost { object: source });
+    act(&mut game, Action::PayCosts { payment });
+    assert_eq!(game.object_view(butcher).zone, Zone::Graveyard);
+    assert_eq!(stats(&game, bear), (2, 2));
+    settle(&mut game);
+    assert_eq!(game.object_view(bear).zone, Zone::Graveyard);
+}
+
+#[test]
+fn fathom_feeder_ingests_combat_damage_to_a_player_and_the_paid_ability_draws_then_exiles() {
+    let player = Player::P0;
+    let enemy = player.other();
+    let mut game = scenario(player);
+    let feeder = put(&mut game, player, "Fathom Feeder", Zone::Battlefield);
+    let first = put(&mut game, enemy, "Mountain", Zone::Library);
+    let top = put(&mut game, enemy, "Swamp", Zone::Library);
+    let chandra = put(&mut game, enemy, "Chandra, Flamecaller", Zone::Battlefield);
+    game.add_counter(chandra, CounterKind::Loyalty, 4);
+    assert!(game.keywords(feeder).contains(Keywords::DEATHTOUCH));
+    assert_eq!(game.object_view(feeder).colors, 0);
+
+    game.begin_step(Step::BeginCombat);
+    act(&mut game, Action::Pass);
+    act(&mut game, Action::Pass);
+    for planeswalker in [true, false] {
+        let mut combat = game.clone();
+        let attack = if planeswalker {
+            Action::AttackPlaneswalker {
+                card: feeder,
+                defender: combat.object_ref(chandra),
+            }
+        } else {
+            Action::Attack { card: feeder }
+        };
+        act(&mut combat, attack);
+        act(&mut combat, Action::FinishAttackers);
+        act(&mut combat, Action::Pass);
+        act(&mut combat, Action::Pass);
+        act(&mut combat, Action::FinishBlockers);
+        act(&mut combat, Action::Pass);
+        act(&mut combat, Action::Pass);
+        settle(&mut combat);
+        let expected = if planeswalker {
+            Zone::Library
+        } else {
+            Zone::Exile
+        };
+        assert_eq!(combat.object_view(top).zone, expected);
+        assert_eq!(combat.object_view(first).zone, Zone::Library);
+        let life = if planeswalker { 20 } else { 19 };
+        assert_eq!(combat.state.players[enemy.index()].life, life);
+        assert_eq!(
+            combat.counter_count(chandra, CounterKind::Loyalty),
+            if planeswalker { 3 } else { 4 },
+        );
+    }
+
+    let mut ability = scenario(player);
+    let feeder = put(&mut ability, player, "Fathom Feeder", Zone::Battlefield);
+    let own_top = put(&mut ability, player, "Forest", Zone::Library);
+    let top = put(&mut ability, enemy, "Swamp", Zone::Library);
+    let payment = [0, 1, 1, 0, 0, 3];
+    ability.state.players[player.index()].mana = payment;
+    act(
+        &mut ability,
+        Action::AnnounceActivate {
+            card: feeder,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(&mut ability, Action::PayCosts { payment });
+    assert_eq!(ability.object_view(own_top).zone, Zone::Library);
+    assert_eq!(ability.object_view(top).zone, Zone::Library);
+    settle(&mut ability);
+    assert_eq!(ability.object_view(own_top).zone, Zone::Hand);
+    assert_eq!(ability.object_view(top).zone, Zone::Exile);
+}
