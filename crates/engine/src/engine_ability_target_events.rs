@@ -49,6 +49,8 @@ struct ControllerObservers {
     creature_types: BTreeMap<usize, Vec<Observer>>,
     instant_sorcery_types: BTreeMap<usize, Vec<Observer>>,
     other_subtypes: BTreeMap<&'static str, Vec<Observer>>,
+    controlled_abilities: Vec<Observer>,
+    named_land_abilities: BTreeMap<&'static str, Vec<Observer>>,
 }
 
 struct TargetObservation {
@@ -89,6 +91,17 @@ impl ControllerObservers {
             }
             TriggerCondition::OpponentSpellTargetsControlledCreatureWithCounter(kind) => {
                 self.counters.entry(kind).or_default().push(observer);
+                return;
+            }
+            TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent => {
+                self.controlled_abilities.push(observer);
+                return;
+            }
+            TriggerCondition::OtherCreatureTargetedByControlledLandAbility { name } => {
+                self.named_land_abilities
+                    .entry(name)
+                    .or_default()
+                    .push(observer);
                 return;
             }
             TriggerCondition::ControlledCreatureTargetedBySpell => CreatureBySpell,
@@ -479,6 +492,7 @@ impl Game {
         &mut self,
         item: &SpellView,
         bound: BoundTarget,
+        observers: Option<&OnceCell<TargetObserverIndex>>,
     ) {
         if self.state.ability_target_sources.is_none() || item.kind == StackKind::Spell {
             return;
@@ -514,47 +528,103 @@ impl Game {
                 .filter(|object| self.is_creature(object.card))
                 .map(|target| (name, controller, target))
         });
+        let matches = |condition, source_controller, source| match condition {
+            TriggerCondition::OtherCreatureTargetedByControlledLandAbility { name } => land
+                .is_some_and(|(current_name, controller, target)| {
+                    name == current_name && controller == source_controller && target != source
+                }),
+            TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent => {
+                source_controller == item.controller
+            }
+            _ => false,
+        };
+        if let Some(observers) = observers {
+            let observers = observers.get_or_init(|| TargetObserverIndex::build(self));
+            let mut rows = Vec::new();
+            append_observers(
+                &mut rows,
+                &observers.controlled[item.controller.index()].controlled_abilities,
+            );
+            if let Some((name, controller, _)) = land
+                && let Some(land_rows) = observers.controlled[controller.index()]
+                    .named_land_abilities
+                    .get(name)
+            {
+                append_observers(&mut rows, land_rows);
+            }
+            linear::order(&mut rows, |row| {
+                ((row.source_order as u128) << 64) | row.slot as u128
+            });
+            let mut cached: Option<ObjectView> = None;
+            for row in rows {
+                if matches(
+                    row.condition,
+                    self.state.objects[row.source as usize].controller,
+                    self.object_ref(row.source),
+                ) {
+                    if cached.as_ref().is_none_or(|view| view.id != row.source) {
+                        cached = Some(self.activation_target_source_view(row.source));
+                    }
+                    self.queue_activation_target_observer(
+                        item,
+                        bound,
+                        cached.as_ref().or_rollback("observer view"),
+                        row.slot,
+                        row.condition,
+                    );
+                }
+            }
+            return;
+        }
+
         let sources: Vec<_> = self
             .state
             .ability_target_sources
-            .as_ref()
-            .into_iter()
-            .flat_map(|rows| rows.iter())
-            .filter(|&&id| {
+            .iter()
+            .flat_map(|rows| legality_work::rows(rows).iter().copied())
+            .filter(|&id| {
                 let controller = self.state.objects[id as usize].controller;
                 self.on_battlefield(id)
-                    && (controller == item.controller
-                        || land
-                            .is_some_and(|(_, land_controller, _)| controller == land_controller))
+                    && self.has_trigger(id, |ability| {
+                        matches(ability.condition.event(), controller, self.object_ref(id))
+                    })
             })
-            .map(|&id| self.activation_target_source_view(id))
+            .map(|id| self.activation_target_source_view(id))
             .collect();
         for source in sources {
             for (index, ability) in source.trigger_templates() {
-                let event = ability.condition.event();
-                if let TriggerCondition::OtherCreatureTargetedByControlledLandAbility { name } =
-                    event
-                    && let Some((current_name, controller, target)) = land
-                    && name == current_name
-                    && controller == source.controller
-                    && target != source.reference
-                    && self.queue_trigger(&source, index)
-                {
-                    let packet = self.state.pending_trigger_mut();
-                    packet.refer_objects([target]);
-                    packet.refer_sources(item.semantic_stack_reference());
-                }
-                if event == TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent
-                    && source.controller == item.controller
-                    && self.queue_trigger(&source, index)
-                {
-                    let packet = self.state.pending_trigger_mut();
-                    packet.refer_sources(item.semantic_stack_reference());
-                    packet.refer_objects(bound.object);
+                let condition = ability.condition.event();
+                if matches(condition, source.controller, source.reference) {
+                    self.queue_activation_target_observer(item, bound, &source, index, condition);
                 }
             }
         }
     }
+
+    fn queue_activation_target_observer(
+        &mut self,
+        item: &SpellView,
+        bound: BoundTarget,
+        source: &ObjectView,
+        index: usize,
+        condition: TriggerCondition,
+    ) {
+        if !self.queue_trigger(source, index) {
+            return;
+        }
+        let packet = self.state.pending_trigger_mut();
+        let ability = item.semantic_stack_reference();
+        // The old templates refer to different primary objects. Preserve
+        // their event-object order when merging their registration buckets.
+        if condition == TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent {
+            packet.refer_sources(ability);
+            packet.refer_objects(bound.object);
+        } else {
+            packet.refer_objects(bound.object);
+            packet.refer_sources(ability);
+        }
+    }
+
     pub(super) fn backup_target_acquired(&mut self, item: &SpellView, bound: BoundTarget) {
         if !item.is_backup() || self.state.ability_target_sources.is_none() {
             return;

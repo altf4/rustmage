@@ -458,3 +458,84 @@ fn many_friendly_ability_targets_do_not_project_unrelated_opposing_target_observ
         assert_eq!(game.state.stack[1].targets.len(), width);
     }
 }
+
+#[test]
+fn indexed_ability_observers_keep_both_legacy_packet_orders_and_primary_objects() {
+    const LAND: CardRules = CardRules {
+        effect: Effect::Land,
+        activated: &[ActivatedAbility::battlefield(
+            ActivationCost::mana(ManaCost {
+                generic: 1,
+                colored: [0; 6],
+            }),
+            TargetPlan::Single(TargetSpec::exactly(2, TargetRule::CREATURE)),
+            &[],
+        )],
+        ..CardRules::EMPTY
+    };
+    const OBSERVER: CardRules = CardRules {
+        effect: Effect::Creature(3, 3),
+        triggers: &[
+            TriggeredAbility::untargeted(
+                TriggerCondition::OtherCreatureTargetedByControlledLandAbility { name: "Forest" },
+                &[Instruction::gain_life(1)],
+            ),
+            TriggeredAbility::untargeted(
+                TriggerCondition::ControlledAbilityTargetsPlayerOrPermanent,
+                &[Instruction::gain_life(2)],
+            ),
+        ],
+        ..CardRules::EMPTY
+    };
+    let _rules = fixture_rules::activate(&[
+        (Card::Forest, &LAND),
+        (Card::HillGiant, &OBSERVER),
+        (Card::Shock, &COPY_TARGETS_FOR_OBSERVER_TEST),
+    ]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    let land = spawn(&mut game, player, Card::Forest, Zone::Battlefield);
+    let first = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    let second = put(&mut game, player, "Bear Cub", Zone::Battlefield);
+    act(
+        &mut game,
+        Action::AnnounceActivate {
+            card: land,
+            ability: 0,
+            counter_payment: Counters::default(),
+        },
+    );
+    act(&mut game, target(first));
+    act(&mut game, target(second));
+    pay(&mut game);
+    let original = game.state.stack[0].id;
+    let observer = spawn(&mut game, player, Card::HillGiant, Zone::Battlefield);
+    let copier = spawn(&mut game, player, Card::Shock, Zone::Hand);
+    cast(&mut game, copier, Some(Target::Stack(original)));
+    pass_pair(&mut game);
+    act(&mut game, Action::FinishStackTargets);
+
+    let ability = DamageSourceRef::StackObject {
+        stack_object: game.state.stack[1].id,
+    };
+    let observer = game.object_ref(observer);
+    let first = game.object_ref(first);
+    let second = game.object_ref(second);
+    let expected = [
+        (0, first, vec![ability]),
+        (1, observer, vec![ability, DamageSourceRef::Object(first)]),
+        (0, second, vec![ability]),
+        (1, observer, vec![ability, DamageSourceRef::Object(second)]),
+    ];
+    assert_eq!(game.state.pending_triggers.len(), expected.len());
+    for (packet, (slot, primary, related)) in game.state.pending_triggers.iter().zip(expected) {
+        let event = packet.event_object.as_ref().unwrap();
+        assert_eq!(packet.kind, StackKind::TriggeredAbility { ability: slot });
+        assert_eq!(packet.source.unwrap().object, observer);
+        assert_eq!(event.object, primary);
+        assert_eq!(
+            event.semantic_objects.as_deref().unwrap().as_slice(),
+            related.as_slice()
+        );
+    }
+}

@@ -632,7 +632,7 @@ impl Game {
         observers: Option<&std::cell::OnceCell<ability_target_events::TargetObserverIndex>>,
     ) {
         if !previous.binding {
-            self.controlled_ability_target_acquired(item, bound);
+            self.controlled_ability_target_acquired(item, bound, observers);
         }
         if !previous.object {
             self.backup_target_acquired(item, bound);
