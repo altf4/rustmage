@@ -14223,12 +14223,27 @@ impl Game {
                     || !(1..=3).contains(&self.state.players[controller.index()].turns_started)
             }
             EntryTapped::UnlessLowLife => self.state.players.iter().all(|p| p.life > 13),
-            EntryTapped::UnlessBasic => !self.state.objects.iter().enumerate().any(|(id, o)| {
-                o.zone == Zone::Battlefield
-                    && o.controller == controller
-                    && self.current_kinds(id as CardId) & 2 != 0
-                    && o.card.is_basic_land()
-            }),
+            entry @ (EntryTapped::UnlessBasic | EntryTapped::UnlessControlsBasicLands(_)) => {
+                let minimum = match entry {
+                    EntryTapped::UnlessControlsBasicLands(minimum) => usize::from(minimum),
+                    _ => 1,
+                };
+                legality_work::rows(&self.state.objects)
+                    .iter()
+                    .enumerate()
+                    .filter(|&(other, object)| {
+                        let other = other as CardId;
+                        other != id
+                            && object.zone == Zone::Battlefield
+                            && object.controller == controller
+                            && object.card.is_basic_land()
+                            && !self.is_face_down(self.object_ref(other))
+                            && self.current_kinds(other) & crate::cards::LAND_KIND != 0
+                    })
+                    .take(minimum)
+                    .count()
+                    < minimum
+            }
             entry @ (EntryTapped::UnlessAtMostTwo
             | EntryTapped::UnlessAtLeastTwo
             | EntryTapped::IfOtherLandsAtLeast(_)) => {

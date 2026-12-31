@@ -17705,6 +17705,8 @@ pub enum EntryTapped {
     OpponentsTurn,
     DuringFirstThreeTurns,
     UnlessBasic,
+    /// Count basic lands this player controls before the entry batch.
+    UnlessControlsBasicLands(u16),
     UnlessAtMostTwo,
     /// Count other lands already controlled before this entry batch.
     IfOtherLandsAtLeast(u16),
