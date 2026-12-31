@@ -46,8 +46,7 @@ fn fixed_domain(f: &Body, local: &str) -> bool {
         | ("engine_paradigm.rs","possible_paradigm_name","names")
         | ("engine_declared_attack_history.rs","guard","result")
         | ("engine_card_quantities.rs","read_counter_amount" | "read_counter_kinds","kinds")
-        // One u64 keyword mask, five color bits, FOLLOWUP_LIMIT and MAX_CLASSES.
-        | ("engine_target_costs.rs","visit_target_mana_rates","taxes")
+        // Five color bits, FOLLOWUP_LIMIT and MAX_CLASSES.
         | ("funding/auto_tap.rs","solve","reservations" | "targets")
         | ("funding/units.rs","classify","classes")
     )

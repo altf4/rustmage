@@ -81,7 +81,7 @@ impl CounterMana {
                 if partial && output.iter().zip(due).all(|(&n, cap)| u64::from(n) <= cap) {
                     continue;
                 }
-                if left == 0 && !seen[..count].contains(&output) {
+                if left == 0 && !legality_work::rows(&seen[..count]).contains(&output) {
                     if emit(output) {
                         return true;
                     }

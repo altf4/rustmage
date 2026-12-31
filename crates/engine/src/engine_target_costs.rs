@@ -422,8 +422,10 @@ impl Game {
                             {
                                 continue;
                             }
-                            if let Some((_, total)) = taxes.iter_mut().find(|(k, _)| *k == keyword)
+                            if let Some(slot) = legality_work::rows(&taxes)
+                                .iter().position(|(k, _)| *k == keyword)
                             {
+                                let total = &mut taxes[slot].1;
                                 *total = total.saturating_add(u64::from(generic));
                             } else {
                                 // Each condition is a printed keyword. Keep the lookup independent
@@ -1345,8 +1347,12 @@ impl Game {
             _ => false,
         };
         let mut distinct = linear::IdSet::default();
-        for bound in targets.iter() {
+        // A Siege charges once over the full target list. Carry that fact
+        // forward when adding new target groups instead of rereading them.
+        let mut controller_unpaid = controller_tax != 0 && !completion.rank_without_controller_fee;
+        for bound in legality_work::rows(targets) {
             distinct.insert(linear::target(bound.target));
+            controller_unpaid = controller_unpaid && !protected(bound.target);
         }
         // A recipient already bound in a different group pays its distinct-
         // target tax only once.
@@ -1369,9 +1375,7 @@ impl Game {
                 selected.insert(linear::target(t.target));
             }
             let mut count = selected.len();
-            let charge_controller = controller_tax != 0
-                && !completion.rank_without_controller_fee
-                && !targets.iter().any(|bound| protected(bound.target));
+
             let reduced_already = reduction != 0
                 && legality_work::rows(targets)
                     .iter()
@@ -1441,7 +1445,7 @@ impl Game {
                                 -i128::from(controller == Some(player))
                                     * i128::from(completion.discount_for_own_creature),
                             ];
-                            let additional_tax = if charge_controller && protected(candidate) {
+                            let additional_tax = if controller_unpaid && protected(candidate) {
                                 controller_tax
                             } else {
                                 0
@@ -1545,6 +1549,7 @@ impl Game {
                             return true;
                         }
                         distinct.insert(linear::target(target));
+                        controller_unpaid = controller_unpaid && !protected(target);
                         let mut bound = self.bind_target(target);
                         bound.group = index;
                         if let Some(object) = bound.object {
