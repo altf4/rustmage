@@ -84,6 +84,8 @@ pub(super) struct RoleState {
     pub attached: legality_work::Rows<RoleTimestampView>,
     /// Cold rows only for attachments that have dispatched a duration trigger.
     pub attachment_origins: legality_work::Rows<(ObjectRef, u64)>,
+    /// Sorted exact permanent incarnations with nonempty historic delve payments.
+    pub delved_keywords: Option<SharedVec<(ObjectRef, Keywords)>>,
     /// Frozen layer-one values, keyed by the incarnation of the selecting Aura.
     pub attachment_copy_recipes: Option<SharedVec<temporary_copy::AttachmentCopyChoice>>,
     pub base_stats: legality_work::Rows<BaseStatsEffectView>,
@@ -200,6 +202,10 @@ impl RoleState {
             })
             + self.attached.len() * std::mem::size_of::<RoleTimestampView>()
             + self.attachment_origins.len() * std::mem::size_of::<(ObjectRef, u64)>()
+            + self.delved_keywords.as_ref().map_or(0, |rows| {
+                std::mem::size_of::<Vec<(ObjectRef, Keywords)>>()
+                    + rows.len() * std::mem::size_of::<(ObjectRef, Keywords)>()
+            })
             + self.attachment_copy_recipes.as_ref().map_or(0, |rows| {
                 rows.len() * std::mem::size_of::<temporary_copy::AttachmentCopyChoice>()
             })

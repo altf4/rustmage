@@ -1038,6 +1038,7 @@ impl Game {
         copy.copy_event = None;
         copy.mana_copy_sources = None;
         copy.mana_provenance = None;
+        copy.record_delved_keywords(template.delved_keywords());
         copy.cast_event = None;
         if template
             .source

@@ -4,8 +4,56 @@ use super::*;
 use crate::cards::StaticAbilityFragment;
 use ability_world::CharacteristicWorld;
 
-pub(super) fn no_keywords(value: &Keywords) -> bool {
-    *value == Keywords::NONE
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl SpellView {
+    /// Exact characteristics of exiled delve fuel relevant to this spell.
+    pub fn delved_keywords(&self) -> Keywords {
+        self.mana_provenance
+            .as_ref()
+            .and_then(|receipt| receipt.delved_keywords)
+            .unwrap_or(Keywords::NONE)
+    }
+
+    pub(super) fn record_delved_keywords(&mut self, keywords: Keywords) {
+        if keywords != Keywords::NONE {
+            self.mana_provenance.get_or_insert_default().delved_keywords = Some(keywords);
+        }
+    }
+}
+
+// The receipt belongs to the permanent, not to its copiable values. Keep
+// sparse exact records only for payments with qualifying characteristics.
+#[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
+impl roles::RoleState {
+    pub(super) fn delved_keywords(&self, source: ObjectRef) -> Keywords {
+        self.delved_keywords
+            .as_ref()
+            .and_then(|rows| {
+                rows.search_ordered_key(&source, |row| row.0)
+                    .ok()
+                    .map(|i| rows[i].1)
+            })
+            .unwrap_or(Keywords::NONE)
+    }
+
+    pub(super) fn record_delved_keywords(&mut self, source: ObjectRef, keywords: Keywords) {
+        let rows = self.delved_keywords.get_or_insert_default();
+        match rows.search_ordered_key(&source, |row| row.0) {
+            Ok(i) => rows[i].1 = keywords,
+            Err(i) => rows.insert(i, (source, keywords)),
+        }
+    }
+
+    pub(super) fn forget_delved_keywords(&mut self, source: ObjectRef) {
+        if let Some(rows) = &mut self.delved_keywords
+            && let Ok(i) = rows.search_ordered_key(&source, |row| row.0)
+        {
+            rows.remove(i);
+            if rows.is_empty() {
+                self.delved_keywords = None;
+            }
+        }
+    }
 }
 
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -188,9 +236,8 @@ impl Game {
                         }
                     })
             });
-            if allowed != Keywords::NONE
-                && let Some(cast) = &mut a.item.cast
-            {
+            if allowed != Keywords::NONE && a.item.cast.is_some() {
+                let mut keywords = Keywords::NONE;
                 let world = self.characteristic_query();
                 for event in &events {
                     let id = event.after.card;
@@ -207,9 +254,9 @@ impl Game {
                             donated = donated.union(filter.hexproof_keyword());
                         }
                     }
-                    cast.delved_keywords =
-                        cast.delved_keywords.union(donated.intersection(allowed));
+                    keywords = keywords.union(donated.intersection(allowed));
                 }
+                a.item.record_delved_keywords(keywords);
             }
             self.finish_zone_events(&events, &[]);
         }

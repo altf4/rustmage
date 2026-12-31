@@ -444,9 +444,9 @@ check_record!(
     ]
 );
 check_record!(
-    IncarnationHistory,
+    mana_lots::SpellManaProvenance,
     switch [],
-    replay [flags, delved_keywords]
+    replay [sources, creature_mana_spent, snow_mana_spent, snow_colors, convokers, delved_keywords]
 );
 
 check_record!(
@@ -476,7 +476,7 @@ check_record!(
         opposing_noncreature_tax_until_next_turn,
         prohibited_opponent_cast_values, opponent_spell_targeting_colors_this_turn,
         prohibited_opponent_cast_names, owner_cast_prohibitions, attached,
-        attachment_origins, base_stats, until_next_turn_stats, power_toughness_switches,
+        attachment_origins, delved_keywords, base_stats, until_next_turn_stats, power_toughness_switches,
         live_static, stat_subjects, ability_timestamps, creature_types, basic_land_types,
         animations, returned_auras, attachment_copy_recipes, keyword_effects, source_linked_effects, counter_prohibitions, phase_in_holds,
         next_controller_untap_locks, next_players_untap_locks, next_untap_kind_locks, exile_grant_cast_history,

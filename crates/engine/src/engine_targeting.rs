@@ -5749,7 +5749,6 @@ impl Game {
                 chosen_creature_type: None,
                 physical_card: None,
                 face: CastFace::Normal,
-                delved_keywords: Keywords::NONE,
                 payment,
                 treasure_mana_spent: false,
                 treasure_mana_units: 0,

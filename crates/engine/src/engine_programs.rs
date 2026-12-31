@@ -6325,7 +6325,7 @@ impl Game {
                             self.stage_entries(vec![movement], None);
                         } else if item.cast.is_some_and(|c| {
                             c.offspring == Some(true)
-                                || c.delved_keywords != Keywords::NONE
+                                || item.delved_keywords() != Keywords::NONE
                                 || c.kicker_count() != 0
                                 || c.bargain == Some(true)
                                 || c.evidence == Some(true)
@@ -6422,9 +6422,7 @@ impl Game {
                             movement.blitz_paid = item
                                 .cast
                                 .is_some_and(|cast| cast.method == CastMethod::Blitz);
-                            movement.delved_keywords = item
-                                .cast
-                                .map_or(Keywords::NONE, |cast| cast.delved_keywords);
+                            movement.delved_keywords = item.delved_keywords();
                             movement.dash_paid = item
                                 .cast
                                 .is_some_and(|cast| cast.method == CastMethod::Dash);

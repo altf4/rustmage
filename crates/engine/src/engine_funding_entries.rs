@@ -654,9 +654,6 @@ impl FundingState<'_> {
             o.targeted_this_turn_by = 0;
             o.exerted_this_turn = false;
             o.incarnation_history = IncarnationHistory::EMPTY;
-            if m.destination == Zone::Battlefield {
-                o.incarnation_history.delved_keywords = m.delved_keywords;
-            }
             o.deathtouch_since_sba = false;
             o.attached_to = m.attachment;
             o.attached_to_player = m.player_attachment;
@@ -669,6 +666,10 @@ impl FundingState<'_> {
             let Some(projection) = next.entry_projection.as_mut() else {
                 return false;
             };
+            projection.roles.forget_delved_keywords(m.before.reference);
+            if m.destination == Zone::Battlefield && m.delved_keywords != Keywords::NONE {
+                projection.roles.record_delved_keywords(source, m.delved_keywords);
+            }
             if m.uses_next_enchantment_creature_counters && m.destination == Zone::Battlefield {
                 projection.roles.next_enchantment_creature_entry_counters[m.controller.index()] = 0;
             }

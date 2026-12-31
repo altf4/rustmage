@@ -89,7 +89,7 @@ fn historical_fuel_uses_only_paid_creatures_and_their_actual_hexproof_quality() 
         .union(Keywords::LIFELINK)
         .union(Keywords::hexproof_from_color(ChoiceColor::White));
     assert_eq!(
-        g.state.stack.last().unwrap().cast.unwrap().delved_keywords,
+        g.state.stack.last().unwrap().delved_keywords(),
         expected
     );
     assert_eq!(g.object_view(unpaid).zone, Zone::Graveyard);

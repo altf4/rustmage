@@ -1033,9 +1033,8 @@ pub(super) trait CharacteristicWorld {
                         // Like a printed keyword, this source-only ability is removed
                         // normally by layer six. A copied permanent has its own history.
                         StaticAbilityFragment::DelvedCreatureKeywords(mask) => self
-                            .object(id)
-                            .incarnation_history
-                            .delved_keywords
+                            .roles()
+                            .map_or(Keywords::NONE, |roles| roles.delved_keywords(self.reference(id)))
                             .intersection(*mask),
                         _ => continue,
                     };

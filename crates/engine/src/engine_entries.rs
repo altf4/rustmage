@@ -2447,8 +2447,11 @@ impl Game {
             if event.moved && event.destination == Zone::Battlefield {
                 let object = &mut self.state.objects[event.after.card as usize];
                 object.cast_marker = cast_marker;
-                object.incarnation_history.delved_keywords = movement.delved_keywords;
                 object.attached_to_player = movement.player_attachment;
+                if movement.delved_keywords != Keywords::NONE {
+                    self.state.roles.get_or_insert_default()
+                        .record_delved_keywords(event.after, movement.delved_keywords);
+                }
                 if movement
                     .copy_preparation
                     .as_ref()
