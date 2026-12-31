@@ -2375,6 +2375,11 @@ impl Game {
         let mut copy_exile_results = Vec::new();
         let mut played_lands = Vec::new();
         for (movement, counters) in moves {
+            let entry_link_card = movement
+                .exile_preparation
+                .as_ref()
+                .and_then(|_| movement.intrinsic_entry_card())
+                .filter(|card| card.entry_link_graveyard_exile().is_some());
             let cast_marker = movement.cast_marker();
             let chosen_riot_haste = movement.has_riot_haste();
             let equipment_attachment = movement.equipment_attachment();
@@ -2606,6 +2611,18 @@ impl Game {
                     if self.object_ref(exiled.card) == exiled
                         && self.state.objects[exiled.card as usize].zone == Zone::Exile
                     {
+                        self.link_exile_to_ability(event.after, origin, exiled);
+                    }
+                }
+            }
+            if event.moved
+                && event.destination == Zone::Battlefield
+                && entry_link_card == Some(self.state.objects[event.after.card as usize].card)
+                && let Some(preparation) = &movement.exile_preparation
+            {
+                let origin = self.copy_ability_origin(event.after);
+                for &exiled in &preparation.exiled {
+                    if self.is_exact_face_up_exile_card(exiled) {
                         self.link_exile_to_ability(event.after, origin, exiled);
                     }
                 }

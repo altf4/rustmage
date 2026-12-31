@@ -24,14 +24,37 @@ pub struct EntryExileChoiceView {
     pub selected: Vec<ObjectRef>,
     pub candidates: Vec<ObjectRef>,
 }
+struct Selection {
+    filter: SearchFilter,
+    maximum: u32,
+    optional: bool,
+}
+
+fn selection(movement: &entries::EntryMove) -> Option<Selection> {
+    let card = movement.intrinsic_entry_card()?;
+    let extras = crate::cards::authored::rules(card)?.extras;
+    if let Some(filter) = extras.entry_link_graveyard_exile {
+        return Some(Selection {
+            filter,
+            maximum: 1,
+            optional: false,
+        });
+    }
+    let counters = extras.entry_exile_counters?;
+    Some(Selection {
+        filter: counters.filter,
+        maximum: movement.x,
+        optional: true,
+    })
+}
+
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
 pub(super) fn needs_exile(m: &entries::EntryMove) -> bool {
     m.destination == Zone::Battlefield
         && m.before.zone != Zone::Battlefield
         && !m.skipped
         && m.face_down.is_none()
-        && m.intrinsic_entry_card()
-            .is_some_and(|card| card.entry_exile_counters().is_some())
+        && selection(m).is_some()
         && m.exile_preparation.as_ref().is_none_or(|p| !p.done)
 }
 #[cfg_attr(feature = "test-support", rustmage_test_access::fixture)]
@@ -72,6 +95,12 @@ impl Game {
             .min_by_key(|(i, m)| (m.controller != self.state.active, *i))
             .map(|(i, _)| i)
     }
+    pub(super) fn can_finish_entry_exile(&self) -> bool {
+        self.current_entry_exile_index()
+            .and_then(|index| selection(&self.state.entry_batch.as_ref()?.moves[index]))
+            .is_some_and(|spec| spec.optional)
+    }
+
     pub(super) fn entry_exile_candidates(&self) -> Vec<ObjectRef> {
         let Some(index) = self.current_entry_exile_index() else {
             return Vec::new();
@@ -82,14 +111,10 @@ impl Game {
             .exile_preparation
             .as_ref()
             .map_or(&[][..], |p| p.selected.as_slice());
-        if selected.len() >= m.x as usize {
+        let spec = selection(m).or_rollback("entry exile selection");
+        if selected.len() >= spec.maximum as usize {
             return Vec::new();
         }
-        let spec = m
-            .before
-            .card
-            .entry_exile_counters()
-            .or_rollback("entry exile counters");
         let mut reserved = linear::IdSet::default();
         for other in &batch.moves {
             if !other.skipped && other.destination == Zone::Battlefield {
@@ -184,7 +209,7 @@ impl Game {
         let events = self.move_objects_raw(&ids, Zone::Exile);
         let exiled = events
             .iter()
-            .filter(|e| e.moved && e.destination == Zone::Exile)
+            .filter(|e| e.was_card && e.moved && e.destination == Zone::Exile)
             .map(|e| e.after)
             .collect();
         let prep = self
@@ -209,7 +234,7 @@ impl Game {
         }
         Some(EntryExileChoiceView {
             entrant: m.before.reference,
-            maximum: m.x,
+            maximum: selection(m)?.maximum,
             selected: m
                 .exile_preparation
                 .as_ref()

@@ -7163,7 +7163,7 @@ impl Game {
                 }
             }
             Pending::EntryExile { .. } => {
-                if emit(Action::FinishEntryExile) {
+                if self.can_finish_entry_exile() && emit(Action::FinishEntryExile) {
                     return true;
                 }
                 for object in self.entry_exile_candidates() {

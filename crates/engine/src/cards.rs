@@ -12659,6 +12659,8 @@ pub enum StatValue {
     GrossLifeLostThisTurn,
     OpponentLostLifeThisTurn,
     LinkedExileCardTypes,
+    /// The mana value of cards linked to this exact entrant and its current ability origin.
+    LinkedExileManaValue,
     LinkedExileCardCount,
     /// Physical cards still exiled by the source's exact leave-and-return link.
     ReturnLinkedExileCardCount,
@@ -18756,6 +18758,19 @@ impl Card {
     #[doc(hidden)]
     pub fn entry_exile_counters(self) -> Option<EntryExileCountersSpec> {
         authored::rules(self).and_then(|rules| rules.extras.entry_exile_counters)
+    }
+
+    #[doc(hidden)]
+    pub fn entry_link_graveyard_exile(self) -> Option<SearchFilter> {
+        authored::rules(self)?.extras.entry_link_graveyard_exile
+    }
+
+    #[doc(hidden)]
+    pub fn has_graveyard_entry_exile(self) -> bool {
+        authored::rules(self).is_some_and(|rules| {
+            rules.extras.entry_exile_counters.is_some()
+                || rules.extras.entry_link_graveyard_exile.is_some()
+        })
     }
     #[doc(hidden)]
     pub fn entry_processor(self) -> Option<EntryProcessorSpec> {

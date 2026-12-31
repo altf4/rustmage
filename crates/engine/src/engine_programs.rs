@@ -6300,7 +6300,7 @@ impl Game {
                             || source.card.entry_choice().is_some()
                             || source.card.entry_copy().is_some()
                             || !next_entry_copies::rows(self).is_empty()
-                            || source.card.entry_exile_counters().is_some()
+                            || source.card.has_graveyard_entry_exile()
                             || source.card.entry_processor().is_some()
                             || source.card.devour().is_some()
                             || ability_world::CharacteristicWorld::exiles_uncast_creature_entries(

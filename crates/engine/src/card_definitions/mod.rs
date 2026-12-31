@@ -374,6 +374,7 @@ impl CardRules {
                     && self.static_groups.is_empty()
                     && self.extras.entry_copy.is_none()
                     && self.extras.entry_exile_counters.is_none()
+                    && self.extras.entry_link_graveyard_exile.is_none()
                     && self.extras.entry_processor.is_none(),
                 "abilityless definition has rules abilities"
             );
@@ -693,6 +694,8 @@ pub struct CardExtras {
     /// Copiable keyword exceptions added by this as-entry copy replacement.
     pub entry_copy_keywords: Keywords,
     pub entry_exile_counters: Option<EntryExileCountersSpec>,
+    /// Exile one matching card from the entrant's controller's graveyard as it enters.
+    pub entry_link_graveyard_exile: Option<SearchFilter>,
     pub entry_processor: Option<EntryProcessorSpec>,
     pub devour: Option<DevourSpec>,
     pub chosen_entry_counters: Option<CounterKind>,
@@ -941,6 +944,7 @@ impl CardExtras {
         entry_copy_options: None,
         entry_copy_keywords: Keywords::NONE,
         entry_exile_counters: None,
+        entry_link_graveyard_exile: None,
         entry_processor: None,
         devour: None,
         chosen_entry_counters: None,
