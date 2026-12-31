@@ -747,3 +747,40 @@ fn the_fifth_enchantment_qualifies_for_entry_triggers_before_the_sixth_qualifies
     assert!(game.object_view(sixth).tapped);
     assert_eq!(game.state.players[opponent.index()].life, 22);
 }
+
+#[test]
+fn an_actual_returned_aura_activates_the_enchantment_threshold_without_becoming_a_creature() {
+    let source = Card::from_name("Leyline of Hope").unwrap();
+    let _rules = fixture_rules::activate(&[(source, &ENCHANTMENT_ANIMATOR)]);
+    let player = Player::P0;
+    let mut game = scenario(player);
+    spawn(&mut game, player, source, Zone::Battlefield);
+    let class = put(&mut game, player, "Paladin Class", Zone::Battlefield);
+    put(&mut game, player, "Phyrexian Arena", Zone::Battlefield);
+    put(&mut game, player, "Bamboo Grove Archer", Zone::Battlefield);
+    let troll = put(&mut game, player, "Old-Growth Troll", Zone::Battlefield);
+    let forest = put(&mut game, player, "Forest", Zone::Battlefield);
+    let murder = put(&mut game, player, "Murder", Zone::Hand);
+    let attach = Action::ChooseAuraAttachment {
+        object: game.object_ref(forest),
+    };
+    assert_eq!(game.object_view(class).kinds, ENCHANTMENT_KIND);
+
+    cast(&mut game, murder, Some(Target::Card(troll)));
+    passes(&mut game);
+    passes(&mut game);
+    act(&mut game, attach);
+    settle(&mut game);
+
+    let aura = game.object_view(troll);
+    assert_eq!(aura.kinds, ENCHANTMENT_KIND);
+    assert!(aura.has_subtype("Aura"));
+    assert_eq!(aura.attached_to, Some(game.object_ref(forest)));
+    assert_eq!(
+        game.object_view(class).kinds,
+        ENCHANTMENT_KIND | CREATURE_KIND
+    );
+    assert_eq!(stats(&game, class), (1, 1));
+    game.move_object(troll, Zone::Hand);
+    assert_eq!(game.object_view(class).kinds, ENCHANTMENT_KIND);
+}

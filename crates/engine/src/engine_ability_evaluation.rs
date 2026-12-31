@@ -103,6 +103,7 @@ struct Layers {
     face_down: Option<linear::IdIndex>,
     provider_times: Option<linear::IdIndex>,
     melded_permanents: Option<linear::IdIndex>,
+    returned_auras: Option<linear::IdIndex>,
     temporary_copies: Option<linear::IdIndex>,
     borrowed_links: Option<Rc<borrowed_activations::LinkIndex>>,
     source_slots: Option<linear::IdMap<Vec<usize>>>,
@@ -224,6 +225,7 @@ pub(super) fn during_visit<T>(
             face_down: None,
             provider_times: None,
             melded_permanents: None,
+            returned_auras: None,
             temporary_copies: None,
             borrowed_links: None,
             source_slots: None,
@@ -1815,6 +1817,23 @@ pub(super) fn meld_entry<W: CharacteristicWorld + ?Sized>(
         legality_work::relation_reads,
     )
     .map(|row| row.entry)
+}
+
+pub(super) fn returned_aura<W: CharacteristicWorld + ?Sized>(
+    world: &W,
+    object: ObjectRef,
+) -> Option<returned_auras::Row> {
+    let rows = world.roles()?.returned_auras.as_ref()?;
+    exact_reference_row(
+        world,
+        || rows.iter(),
+        |i| &rows[i],
+        object,
+        |layers| &mut layers.returned_auras,
+        |row| row.object,
+        legality_work::relation_reads,
+    )
+    .copied()
 }
 
 pub(super) fn provider_time<W: CharacteristicWorld + ?Sized>(
