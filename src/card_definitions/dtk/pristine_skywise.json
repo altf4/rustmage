@@ -81,5 +81,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "acb3e751f75c6932ecd47ace4a2337fa66aa5466b8faf6b7f0bd69f4f7c236d0"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::harbinger_hits_nonflyers_or_other_flyers_and_skywise_untaps_on_noncreature_cast"
+  ]
 }

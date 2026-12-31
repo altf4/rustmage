@@ -86,5 +86,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "1aade7c8fbd1e91f71baa8fbd008865aa4bde65d400c719bb672d7eccbcebdba"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::silumgar_controls_a_planeswalker_until_silumgar_changes_controllers"
+  ]
 }

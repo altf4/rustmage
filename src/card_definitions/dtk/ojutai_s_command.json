@@ -96,5 +96,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "b06219bc1504e36db38f2efecf59293bd18cfe5feb8f43b8152db3f8f525c855"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::ojutais_and_silumgars_commands_use_the_bestow_spells_effective_type"
+  ]
 }

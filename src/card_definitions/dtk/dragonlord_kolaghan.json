@@ -111,5 +111,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "47b519306028bca43f5b1a76ea29394e856a47b1bf700e7f12422e0d76116db1"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::kolaghan_grants_live_haste_and_charges_only_the_actual_caster_with_the_matching_name"
+  ]
 }

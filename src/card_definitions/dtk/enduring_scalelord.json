@@ -86,5 +86,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "a2af64a395bfabec8dcd1efc8698bd1694bb2ee8639edb5de0c0f94f0ade7014"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::regent_delays_exact_fighter_counters_and_scalelord_uses_actual_placement"
+  ]
 }

@@ -91,5 +91,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "783795545edde41a24282970d37abdb4de05b33cecc48529363a904d54d568f9"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::necromaster_requires_payment_for_its_exact_zombie_and_mill"
+  ]
 }

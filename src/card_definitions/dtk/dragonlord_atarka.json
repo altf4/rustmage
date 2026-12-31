@@ -91,5 +91,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "6ea06e8b7fba41cff543dcddbacfa82709c2d5f091198a4a5a784af7acc5a2e5"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::atarka_splits_five_damage_and_never_reassigns_a_lost_share"
+  ]
 }

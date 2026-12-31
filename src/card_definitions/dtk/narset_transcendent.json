@@ -161,5 +161,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "03627ca8da94912bedf74c94fe1e93da97d0da94317f7d1de21632fe2a9c9162"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::narset_draws_selectively_grants_one_hand_spell_rebound_and_creates_its_cast_ban"
+  ]
 }

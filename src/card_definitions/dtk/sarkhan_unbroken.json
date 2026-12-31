@@ -86,5 +86,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "7d53b4e4546484341a59766ce0f11e1d9105ccdab5e796b8fe730ab435a7c2d3"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::sarkhan_draws_then_adds_colored_mana_creates_the_dragon_and_searches_only_dragon_creatures"
+  ]
 }

@@ -76,5 +76,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "a370355722af8aab4601f326770a9bf15753c91b9a5dea18bef378796cecf41c"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::deathfang_only_observes_own_creature_sacrifices_and_warkite_returns_the_chosen_entrant"
+  ]
 }

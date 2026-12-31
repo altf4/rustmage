@@ -116,5 +116,8 @@
     "response_sha256": "74b8b61da61daf080d6e3f8bbe162bac6c9812b53343ba39e4ac31d75a2626cc",
     "oracle_text_sha256": "fb5085fa5770c689e35bbf47c1cca86f66f7b241baff13ca6f6a061dafd38885"
   },
-  "complete": false
+  "complete": true,
+  "rules_tests": [
+    "dtk_green_gold_cards::dromokas_command_preserves_mode_order_and_shields_only_the_bound_spell"
+  ]
 }
