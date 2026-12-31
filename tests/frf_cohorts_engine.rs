@@ -243,22 +243,43 @@ fn signed_power_is_sampled_once_before_stealing_untapping_and_haste() {
 fn temporary_control_indexes_existing_bases_once_per_cohort() {
     let spell = Card::from_name("Divination").unwrap();
     let _rules = fixture_rules::activate(&[(spell, &SMALL)]);
-    for width in [12, 48] {
+    let [small, large] = [12, 48].map(|width| {
         let mut g = scenario(P);
-        for _ in 0..width {
-            put(&mut g, Q, "Bear Cub", Zone::Battlefield);
-        }
-        for _ in 0..2 {
+        let recipients: Vec<_> = (0..width)
+            .map(|_| {
+                let id = put(&mut g, Q, "Bear Cub", Zone::Battlefield);
+                g.object_ref(id)
+            })
+            .collect();
+        [1, 2].map(|round| {
+            // Count just the baseline index on an independent branch. The
+            // repeat visits the existing bases and the same recipients once.
+            let mut probe = g.clone();
+            Game::take_control_batch_rows();
+            probe.ensure_control_bases(recipients.iter().copied());
+            assert_eq!(Game::take_control_batch_rows(), round * width);
+
             let id = spawn(&mut g, P, spell, Zone::Hand);
             cast(&mut g, id, None);
             Game::take_control_batch_rows();
             passes(&mut g);
             let work = Game::take_control_batch_rows();
+            let controls = g.state.controls.as_ref().unwrap();
+            assert_eq!(controls.bases.len(), width);
+            assert_eq!(controls.effects.len(), round * width);
+            assert!(controls.bases.iter().all(|base| base.controller == Q));
             assert!(
-                (width..=3 * width).contains(&work),
-                "{width} recipients cost {work}"
+                recipients
+                    .iter()
+                    .all(|r| g.object_view(r.card).controller == P)
             );
-        }
+            work
+        })
+    });
+    // Full resolution also refreshes controllers and runs state-based actions.
+    // Quadrupling the cohort must at most quadruple total work on either pass.
+    for (few, many) in small.into_iter().zip(large) {
+        assert!(few > 0 && many <= 4 * few, "12 cost {few}, 48 cost {many}");
     }
 }
 
