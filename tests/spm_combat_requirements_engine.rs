@@ -660,17 +660,18 @@ fn exact_walker_requirements_reassign_tied_attackers_on_a_large_defender_board()
     }
 }
 
+const COMPANY: CardRules = CardRules {
+    effect: Effect::Creature(3, 3),
+    static_groups: &[StaticAbilityGroup {
+        line: 0,
+        first_layer: AbilityLayer::Rule,
+        fragments: &[StaticAbilityFragment::CantAttackAlone],
+    }],
+    ..CardRules::EMPTY
+};
+
 #[test]
 fn a_taxable_lone_attacker_can_use_the_required_walker_attacker_as_its_companion() {
-    const COMPANY: CardRules = CardRules {
-        effect: Effect::Creature(3, 3),
-        static_groups: &[StaticAbilityGroup {
-            line: 0,
-            first_layer: AbilityLayer::Rule,
-            fragments: &[StaticAbilityFragment::CantAttackAlone],
-        }],
-        ..CardRules::EMPTY
-    };
     let _rules = fixture_rules::activate(&[
         (card("Liliana, Dreadhorde General"), &EXACT_DEFENDER),
         (card("Hill Giant"), &COMPANY),
@@ -706,4 +707,97 @@ fn a_taxable_lone_attacker_can_use_the_required_walker_attacker_as_its_companion
         Pending::AttackPayment { player: attacker }
     );
     assert_eq!(game.observe(attacker).attack_payment.unwrap().generic, 2);
+}
+
+#[test]
+fn a_required_walker_companion_cannot_also_pay_the_lone_attackers_tax() {
+    let _rules = fixture_rules::activate(&[
+        (card("Liliana, Dreadhorde General"), &EXACT_DEFENDER),
+        (card("Hill Giant"), &COMPANY),
+        (card("Swiftfoot Boots"), &ATTACK_TAX),
+    ]);
+    let owner = Player::P0;
+    let attacker = owner.other();
+    for lands in [1, 2] {
+        let mut game = scenario(owner);
+        let source = walker(&mut game, owner);
+        put(&mut game, owner, "Tomik, Orzhov Lawmage", Zone::Battlefield);
+        put(&mut game, owner, "Swiftfoot Boots", Zone::Battlefield);
+        let elf = put(&mut game, attacker, "Llanowar Elves", Zone::Battlefield);
+        let giant = put(&mut game, attacker, "Hill Giant", Zone::Battlefield);
+        for _ in 0..lands {
+            put(&mut game, attacker, "Plains", Zone::Battlefield);
+        }
+        require_exact_defender(&mut game, source, Some(elf));
+        advance_to_attackers_for(&mut game, attacker);
+        game.state.players[attacker.index()].mana = [0; 6];
+        let paid_attack = Action::Attack { card: giant };
+        if lands == 1 {
+            assert!(!game.legal_actions().contains(&paid_attack));
+            reject(&mut game, paid_attack);
+        } else {
+            let index = game
+                .legal_actions()
+                .iter()
+                .position(|a| *a == paid_attack)
+                .unwrap();
+            let mut indexed = game.clone();
+            indexed
+                .apply_index(attacker, game.revision(), index)
+                .unwrap();
+            act(&mut game, paid_attack);
+            assert_eq!(game.snapshot(), indexed.snapshot());
+            act(
+                &mut game,
+                Action::AttackPlaneswalker {
+                    card: elf,
+                    defender: source,
+                },
+            );
+            act(&mut game, Action::FinishAttackers);
+            assert_eq!(game.observe(attacker).attack_payment.unwrap().generic, 2);
+            assert!(game.object_view(elf).tapped);
+        }
+    }
+}
+
+#[test]
+fn an_optional_paid_companion_can_leave_the_required_mana_creature_untapped() {
+    let _rules = fixture_rules::activate(&[
+        (card("Liliana, Dreadhorde General"), &EXACT_DEFENDER),
+        (card("Hill Giant"), &COMPANY),
+    ]);
+    let owner = Player::P0;
+    let attacker = owner.other();
+    let mut game = scenario(owner);
+    let source = walker(&mut game, owner);
+    put(
+        &mut game,
+        owner,
+        "Baird, Steward of Argive",
+        Zone::Battlefield,
+    );
+    let elf = put(&mut game, attacker, "Llanowar Elves", Zone::Battlefield);
+    let bears = put(&mut game, attacker, "Grizzly Bears", Zone::Battlefield);
+    let giant = put(&mut game, attacker, "Hill Giant", Zone::Battlefield);
+    let plains = put(&mut game, attacker, "Plains", Zone::Battlefield);
+    require_exact_defender(&mut game, source, Some(elf));
+    advance_to_attackers_for(&mut game, attacker);
+    game.state.players[attacker.index()].mana = [0; 6];
+    act(&mut game, Action::Attack { card: giant });
+    reject(&mut game, Action::Attack { card: elf });
+    act(&mut game, Action::Attack { card: bears });
+    act(&mut game, Action::FinishAttackers);
+    assert_eq!(game.observe(attacker).attack_payment.unwrap().generic, 2);
+    assert!(!game.object_view(elf).tapped);
+    act(&mut game, Action::TapMana { card: plains });
+    choose(
+        &mut game,
+        |action| matches!(action, Action::TapMana { card } | Action::ActivateMana { card, .. } if *card == elf),
+    );
+    choose(&mut game, |action| {
+        matches!(action, Action::PayAttackCost { .. })
+    });
+    assert!(game.object_view(elf).tapped);
+    assert_eq!(game.state.pending, Pending::Priority);
 }
