@@ -66,13 +66,16 @@ fn force(g: &mut Game, caster: Player) {
     cast(g, spell, None);
     settle(g);
 }
-fn declare(g: &mut Game, attackers: &[CardId]) {
+fn attack(g: &mut Game, attackers: &[CardId]) {
     g.state.step = Step::Attackers;
     g.state.pending = Pending::Attackers;
     for &card in attackers {
         act(g, Action::Attack { card });
     }
     act(g, Action::FinishAttackers);
+}
+fn declare(g: &mut Game, attackers: &[CardId]) {
+    attack(g, attackers);
     passes(g);
     assert_eq!(g.state.pending, Pending::Blockers);
 }
@@ -195,7 +198,10 @@ fn proposing_a_taxed_block_cannot_probe_private_mana_sources() {
                     exile_self: true,
                     ..ActivationCost::ZERO
                 },
-                &[Instruction::AddMana(ManaProduction::Fixed(GREEN))],
+                &[Instruction::AddMana(ManaProduction::Tagged {
+                    production: &ManaProduction::Fixed(GREEN),
+                    quality: &ManaQuality::THROUGH_TURN,
+                })],
             )
         }],
         ..CardRules::EMPTY
@@ -210,21 +216,13 @@ fn proposing_a_taxed_block_cannot_probe_private_mana_sources() {
     let attacker = put(&mut g, P, "Hill Giant", Zone::Battlefield);
     let payer = spawn(&mut g, Q, taxed, Zone::Battlefield);
     force(&mut g, P);
-    declare(&mut g, &[attacker]);
+    attack(&mut g, &[attacker]);
     g.state.players[Q.index()].mana = [0; 6];
-    let mut funded = g.clone();
-    let fuel = spawn(&mut funded, Q, Card::GrizzlyBears, Zone::Hand);
-    put(&mut g, Q, "Island", Zone::Hand);
-    let view = |game: &Game| serde_json::to_value(game.observe(P)).unwrap();
-    let before = g.snapshot();
-    for action in [block(payer, attacker), Action::FinishBlockers] {
-        assert_eq!(view(&g), view(&funded));
-        assert_eq!(g.legal_actions(), funded.legal_actions());
-        branch(&mut g, action.clone());
-        branch(&mut funded, action);
-    }
+    act(&mut g, Action::Pass);
     assert_eq!(g.actor(), Some(Q));
-    assert_eq!(view(&g), view(&funded));
+    let mut private = g.clone();
+    let fuel = spawn(&mut private, Q, Card::GrizzlyBears, Zone::Hand);
+    put(&mut g, Q, "Island", Zone::Hand);
     let activate = Action::ActivateMana {
         card: fuel,
         ability: 0,
@@ -233,13 +231,41 @@ fn proposing_a_taxed_block_cannot_probe_private_mana_sources() {
         production: GREEN,
     };
     reject(&mut g, activate.clone());
-    reject(&mut g, Action::PayBlockCost { payment: GREEN });
-    branch(&mut g, Action::AbortBlockPayment);
-    assert_eq!(g.snapshot(), before);
+    // Exiling a hand card is a manual mana ability. Generate the mana at
+    // priority and retain it across the step boundary on the paid branch.
+    let mut funded = private.clone();
     branch(&mut funded, activate);
+    passes(&mut funded);
+    assert_eq!(funded.state.pending, Pending::Blockers);
+    assert_eq!(funded.state.players[Q.index()].mana, GREEN);
+    branch(&mut funded, block(payer, attacker));
+    branch(&mut funded, Action::FinishBlockers);
     branch(&mut funded, Action::PayBlockCost { payment: GREEN });
     assert_eq!(funded.state.blocks.as_slice(), &[(payer, attacker)]);
     assert_eq!(funded.object_view(fuel).zone, Zone::Exile);
+
+    // With no activation, neither private hand can change the proposer's
+    // information or skip the defender's payment decision.
+    act(&mut g, Action::Pass);
+    act(&mut private, Action::Pass);
+    let view = |game: &Game| serde_json::to_value(game.observe(P)).unwrap();
+    let before = g.snapshot();
+    let private_before = private.snapshot();
+    for action in [block(payer, attacker), Action::FinishBlockers] {
+        assert_eq!(view(&g), view(&private));
+        assert_eq!(g.legal_actions(), private.legal_actions());
+        branch(&mut g, action.clone());
+        branch(&mut private, action);
+    }
+    assert_eq!(g.actor(), Some(Q));
+    assert_eq!(private.actor(), Some(Q));
+    assert_eq!(view(&g), view(&private));
+    for game in [&mut g, &mut private] {
+        reject(game, Action::PayBlockCost { payment: GREEN });
+        branch(game, Action::AbortBlockPayment);
+    }
+    assert_eq!(g.snapshot(), before);
+    assert_eq!(private.snapshot(), private_before);
 }
 
 #[test]
